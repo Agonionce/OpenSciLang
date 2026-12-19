@@ -24,7 +24,9 @@
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./home.css">
+  <link rel="stylesheet" href="./afterglow.css">
   <script defer src="./lang.js"></script>
+  <script defer src="./afterglow.js"></script>
   <script defer src="./live.js"></script>
   <script defer src="./catalog-en.js"></script>
   <script defer src="./site.js"></script>
@@ -52,26 +54,50 @@
     </nav>
     <div class="utilities">
       <a href="./zh/" id="language" lang="zh-CN">中文</a>
-      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
     </div>
   </header>
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="mission">
       <div class="intro">
-        <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
-        <h1 id="mission"><span data-zh="AI 能验证">Can AI verify</span><br><em data-zh="三百年">300 years</em><span data-zh="的科学吗？"> of science?</span></h1>
-        <p class="question" data-zh="把论文里的科学命题写成能运行的测试。你可以亲手找出反例，也可以带上 AI Agent，一起核对原文、模型和证明。">Turn claims from scientific papers into tests you can run. Find a counterexample yourself or bring an AI agent to check the math against the original text.</p>
-        <div class="actions">
-          <a class="btn primary" href="./challenges.html"><span data-zh="开始科学挑战">Try the challenges</span><span aria-hidden="true">→</span></a>
-          <a class="btn" href="./research.html" data-zh="Agent 挑战 · L1–L5">Agent challenges · L1–L5</a>
+        <div>
+          <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
+          <h1 id="mission"><span data-zh="AI 能验证">Can AI verify</span><br><em data-zh="三百年">300 years</em><span data-zh="的科学吗？"> of science?</span></h1>
+          <p class="question" data-zh="把论文里的主张写成可以运行的测试。亲手找一个反例，或只给 Agent 一篇论文，让它找出隐藏的假设。">Turn a claim from a paper into a test you can run. Find a counterexample or give your agent a paper and ask which assumptions matter.</p>
+          <div class="actions">
+            <a class="btn primary" href="./research.html"><span data-zh="Agent 挑战 · L1–L5">Agent challenges · L1–L5</span><span aria-hidden="true">→</span></a>
+            <a class="btn" href="./challenges.html" data-zh="三道入门题">Three warm-ups</a>
+          </div>
         </div>
-        <a class="atlas-link" href="./explorer.html"><span data-zh="探索 10,000 项候选研究任务">Explore 10,000 candidate tasks</span> ↗</a>
-        <br><a class="atlas-link" href="./conjectures.html"><span data-zh="科学猜想库 · Claude 的 270 条生物学猜想">Explore 270 biology conjectures from Claude</span> ↗</a>
+        <div class="hero-links">
+          <a class="atlas-link" href="./explorer.html"><span data-zh="探索 10,000 项候选研究任务">Explore 10,000 candidate tasks</span> ↗</a>
+          <br><a class="atlas-link" href="./conjectures.html"><span data-zh="科学猜想库 · Claude 的 270 条生物学猜想">Explore 270 biology conjectures from Claude</span> ↗</a>
+        </div>
       </div>
-      <figure class="wave">
-        <img src="./art/wave.svg" width="655" height="436" alt="A damped cosine surface with the central cross section in orange" data-zh-alt="衰减余弦曲面，橙色线标出中央截面">
-        <figcaption><span>FIG. 01</span> ψ(x, y) = e<sup>−0.94(x²+y²)</sup> cos(5x) cos(4y)</figcaption>
-      </figure>
+      <!-- afterglow:start -->
+      <section id="afterglow" class="glow-card" aria-labelledby="glow-question">
+        <div class="glow-kicker"><span data-zh="余辉实验">Afterglow</span><span data-zh="每秒一次 · 精确读数">1 s apart · exact readings</span></div>
+        <div class="exposures">
+          <div><i aria-hidden="true"></i><b>512</b><small>0 s</small></div>
+          <div><i aria-hidden="true"></i><b>192</b><small>1 s</small></div>
+          <div><i aria-hidden="true"></i><b>80</b><small>2 s</small></div>
+          <div><i aria-hidden="true"></i><b>36</b><small>3 s</small></div>
+          <div><i aria-hidden="true" class="unknown"></i><b>?</b><small>4 s</small></div>
+        </div>
+        <h2 id="glow-question" data-zh="四次读数能确定第五次吗？">Do four readings fix the fifth?</h2>
+        <p class="glow-model" data-zh="总亮度来自多种发光成分。每秒，每种成分都保留自身亮度的固定比例，大于 0，最多为 100%。">The light comes from a mixture of sources. Each keeps a fixed fraction of its own brightness every second, above 0% and up to 100%.</p>
+        <div id="glow-choices" hidden>
+          <button type="button" value="yes" data-zh="能，只有一个值">Yes, only one value</button>
+          <button type="button" value="no" data-zh="不能，有多个值">No, several fit</button>
+        </div>
+        <div id="glow-outcome" tabindex="-1" hidden>
+          <p id="glow-feedback"></p>
+          <a id="glow-next" href="./afterglow.html#bench" data-zh="动手调出更多读数 →">Build more samples →</a>
+          <button id="glow-again" type="button" data-zh="重试">Reset</button>
+        </div>
+        <noscript><a href="./afterglow.html#proof" data-zh="阅读完整实验和证明 →">Read the experiment and proof →</a></noscript>
+      </section>
+      <!-- afterglow:end -->
     </section>
     <a class="milestone" href="#rattle">
       <time datetime="2026-12-19">2026.12.19</time>
@@ -112,6 +138,7 @@
         <div class="actions">
           <a class="btn primary" href="./research.html#discovery" data-zh="只给论文，让 Agent 选题 →">Give your agent just the paper →</a>
           <a class="jump" href="./research.html#layer" data-zh="匹配层能消除反射吗？">Can a layer eliminate reflection?</a>
+          <a class="jump" href="./afterglow.html" data-zh="余辉实验 · 证明精确范围">Afterglow · Prove the exact range</a>
           <a class="jump" href="./replay.html#pair-decay" data-zh="双模型盲评 · 五个读数够吗？">Blind review · Are five readings enough?</a>
           <a class="jump" href="./replay.html" data-zh="证书通过，推导有错？">Can a flawed argument pass?</a>
           <a class="jump" href="./agent.html" data-zh="L1 入门练习">L1 starter lab</a>

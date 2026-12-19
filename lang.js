@@ -49,7 +49,8 @@
     const destination = switchedURL();
     try { localStorage.setItem("osl-language",next); } catch { /* The URL works without storage. */ }
     // Restore form values and the reading position only on a language switch.
-    const inputs = [...document.querySelectorAll("input[id],select[id]")].map(el => [el.id, el.value]);
+    const inputs = [...document.querySelectorAll("input[id],select[id]")].map(el =>
+      [el.id, el.type === "checkbox" ? el.checked : el.value]);
     try {
       sessionStorage.setItem("osl-switch", JSON.stringify({href:destination.href, y:scrollY, inputs}));
     } catch { /* Optional. */ }
@@ -61,7 +62,9 @@
       sessionStorage.removeItem("osl-switch");
       for (const [id,value] of state.inputs) {
         const input = document.getElementById(id);
-        if (input && !input.closest("#library")) input.value = value;
+        if (!input || input.closest("#library")) continue;
+        if (input.type === "checkbox") input.checked = value === true;
+        else input.value = value;
       }
       window.addEventListener("load", () => {
         if (!location.hash) scrollTo({top:state.y, behavior:"instant"});

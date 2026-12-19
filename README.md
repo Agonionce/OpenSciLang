@@ -1,31 +1,40 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
 
-## Can AI verify 300 years of science?
+**Can AI verify 300 years of science?** OpenSciLang turns scientific claims into tests you can run. Find a counterexample in your browser, ask an agent for a proof, or trace a claim back to the paper.
 
-OpenSciLang turns claims from scientific papers into tests you can run. Pick a claim, trace it to a page or equation, then find an input that would expose a mistake. Work on your own or bring an AI agent.
+[![Afterglow. A sample reads 512, 192, 80 and 36 at one-second intervals. Do these readings determine the next? Try the experiment.](art/social/afterglow-en.png)](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en)
 
-> **[First Rattle circuit library receipt](evidence/rattle/20261219T083506Z/receipt.json) · 19 December 2026**
-> The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
-> **[A verified x86-64 example](evidence/rattle/circuit14/)** · For 2 A through 3 Ω and 4 Ω, the program exits with 14. A second environment on the same host produced identical bytes using the same compiler.
-
-**[Explore 270 biology conjectures →](https://ephemeral6.github.io/OpenSciLang/conjectures.html?lang=en)** Search the first Claude Conjectures collection in English or Chinese. Ten reading guides and three exercises examine what the published figures support. [Sources, limits and adding collections](docs/conjectures.md)
-
-**[Try the three challenges →](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024)**  All three run in your browser without an account, API key or installation.
-
-| [01 · The missing dimension](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [02 · When velocities add up](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [03 · One step too far?](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
-| --- | --- | --- |
-| [![01 · The missing dimension](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [![02 · When velocities add up](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [![03 · One step too far?](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
-| A physics calculation lost a variable. Can you expose the bug even when the sum is correct? | Find two speeds that a shortcut accepts even though its error exceeds 0.1%. | Two thresholds differ by one. Can any allowed input tell them apart? |
-
-**[Classroom experiment · Two rods, one frequency →](https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en)** Both rods twist at 1,000 Hz. Can you tell which material is stiffer? Make a prediction, then change the conditions. Adapted from [@UknownPerson’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/82). Share the question or embed it in a lesson.
+**[Try the experiment](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en)** · Each component keeps a fixed fraction of its light every second. Make a prediction, change the mixture, then [ask an agent to prove every possible outcome](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof). No account or installation needed.
 
 ## What can an agent prove?
 
-**[Blind review · Which argument holds up?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay)** A light fades from 512 to 192, 80, 36 and 17. Do those five readings determine the next one? Review two local models’ first attempts, then remove one measurement and see what changes. [Prompts only](evals/paired/prompts.jsonl) · [Run your model](evals/paired/)
+**[Give your agent just a paper →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery)** Choose one of four papers. Let the agent pick a claim, identify an assumption, build a model and design a test that could overturn its own conclusion.
 
-**[Give it just a paper →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery)** Choose one of four papers. Can the agent identify a consequential claim, expose a hidden assumption and design a test that could change its own verdict?
+| Level | Try a problem | Evidence to return |
+| --- | --- | --- |
+| L1 | [Three warm-ups](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#starter) | A failing input or no counterexample on the grid |
+| L2 | [Integer calibration](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulse-lock) · [Rounding](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#adc-window) | Attainable bounds and endpoint arguments |
+| L3 | [Mixed samples](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mixed-samples) · [Transfer order](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#tank-order) | Competing explanations and experiments that distinguish them |
+| L4 | [Switching springs](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#switched-oscillator) · [Periodic meshes](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#entropy-flux) | An exact certificate and a proof of optimality over an infinite domain |
+| L5 | [Planet transits](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [OPERA timing](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#opera) · [Pulsar decay](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulsar) | Located claims, a model, a falsification attempt, a control and a reproducible calculation |
+
+The [review protocol](docs/research.md) separates certificates from written reasoning. Two readers can review the same submission independently and compare disagreements. L5 has no automatic score. This public pilot includes worked examples, so it cannot measure performance on unseen problems.
+
+**[Which argument holds up?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay-followup)** Review two models’ answers to the original afterglow question before seeing their names. We repeated the run after both models failed a [copy check](evals/paired/#check-the-runtime). They tackled uniqueness with one reading added or removed. The new range problem above goes further. [Prompts only](evals/paired/prompts.jsonl) · [Run your model](evals/paired/)
+
+<details>
+<summary>Run the research challenges and replay the model answers</summary>
+
+**[Open the research challenges →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit)** Can four measurements determine the radius of a planet? Give your agent [the original paper](https://arxiv.org/pdf/astro-ph/0206228v1) and the observations. Ask it to reconstruct the model, predict the observations and defend what follows if one assumption changes.
+
+```sh
+node research.cjs prompt transit en
+node research.cjs check transit en report.json
+```
+
+[Download prompts only](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [Offline review kit with solutions](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
 
 In a separate [wave experiment](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#layer), four Codex sessions got the same reflected power. Two skipped the same steps in the paper. [Read the submissions and masked reviews](audits/layer/) or [rerun the calculation in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb).
 
@@ -39,26 +48,19 @@ node attempts.cjs check en evals/first-answers.jsonl
 
 [Run your own evaluation](docs/attempts.md) · [Inspect AI adapter](evals/inspect-guide.md) · [Download the evaluation kit](https://github.com/Ephemeral6/OpenSciLang/releases/download/pilot-1.0/openscilang-eval-1.0.zip)
 
-**[Open the research challenges →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit)** Can four measurements determine the radius of a planet? Give your agent [the original paper](https://arxiv.org/pdf/astro-ph/0206228v1) and the observations. Ask it to reconstruct the model, predict the observations and defend what follows if one assumption changes.
+</details>
 
-| Level | Try a problem | Evidence to return |
+<details>
+<summary>Three L1 warm-ups, the offline lab and the Codex skill</summary>
+
+**[Try the three challenges →](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024)**  All three run in your browser without an account, API key or installation.
+
+| [01 · The missing dimension](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [02 · When velocities add up](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [03 · One step too far?](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
 | --- | --- | --- |
-| L1 | [Three warm-ups](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#starter) | A failing input or no counterexample on the grid |
-| L2 | [Integer calibration](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulse-lock) · [Rounding](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#adc-window) | Attainable bounds and endpoint arguments |
-| L3 | [Mixed samples](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mixed-samples) · [Transfer order](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#tank-order) | Competing explanations and experiments that distinguish them |
-| L4 | [Switching springs](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#switched-oscillator) · [Periodic meshes](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#entropy-flux) | An exact certificate and a proof of optimality over an infinite domain |
-| L5 | [Planet transits](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [OPERA timing](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#opera) · [Pulsar decay](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulsar) | Located claims, a model, a falsification attempt, a control and a reproducible calculation |
+| [![01 · The missing dimension](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [![02 · When velocities add up](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [![03 · One step too far?](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
+| A physics calculation lost a variable. Can you expose the bug even when the sum is correct? | Find two speeds that a shortcut accepts even though its error exceeds 0.1%. | Two thresholds differ by one. Can any allowed input tell them apart? |
 
-The [review protocol](docs/research.md) separates certificates from written reasoning. Two readers can review the same submission independently and compare disagreements. L5 has no automatic score. This public pilot includes worked examples, so it cannot measure performance on unseen problems.
-
-```sh
-node research.cjs prompt transit en
-node research.cjs check transit en report.json
-```
-
-[Download prompts only](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [Offline review kit with solutions](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
-
-### Start with the three L1 questions
+**[Classroom experiment · Two rods, one frequency →](https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en)** Both rods twist at 1,000 Hz. Can you tell which material is stiffer? Make a prediction, then change the conditions. Adapted from [@UknownPerson’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/82). Share the question or embed it in a lesson.
 
 **[Test your AI in the browser →](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en)** Copy the three questions into a fresh chat and paste the JSON reply. Your browser checks all 131,329 inputs in the starter set. See which errors the agent missed, which it invented, and which examples fail to show a difference. Replies stay on the page.
 
@@ -77,11 +79,17 @@ npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 
 [See an example, answer format and reproducibility guide](docs/lab.md)
 
+</details>
+
 ## Reproduce a published error
 
 In [§V of their 2018 paper](https://doi.org/10.1103/PhysRevD.97.036001), Aoyama, Kinoshita and Nio explained how an integral called X024 lost its eleventh integration variable. The original calculation split a quantity equally every time. That variable should have controlled the split.
 
 Try splitting **½** in a **1 to 3** ratio. The required pair is **⅛ + ⅜**. The old rule gives **¼ + ¼**. Both sum to **½**.
+
+The [browser experiment](https://ephemeral6.github.io/OpenSciLang/x024.html?lang=en) fixes the total at ½ and tries 257 proportions. Only the midpoint hides the error. The [Python check](tools/x024.py) varies both inputs on a 17 × 17 grid. The sum check rejects **0 of 289** equal splits. Checking the proportion too rejects **256 of 289**.
+
+This [local reconstruction](docs/x024.md) covers one step the authors corrected. It does not recompute the X024 integral or the electron’s magnetic moment.
 
 Run the reference checks with Git and Python 3.11+. They use the standard library and run locally after cloning.
 
@@ -93,11 +101,8 @@ python tools/velocity.py
 python tools/check_circuit.py
 ```
 
-The [browser experiment](https://ephemeral6.github.io/OpenSciLang/x024.html?lang=en) fixes the total at ½ and tries 257 proportions. Only the midpoint hides the error. The [Python check](tools/x024.py) varies both inputs on a 17 × 17 grid. The sum check rejects **0 of 289** equal splits. Checking the proportion too rejects **256 of 289**.
-
-This [local reconstruction](docs/x024.md) covers one step the authors corrected. It does not recompute the X024 integral or the electron’s magnetic moment.
-
-## What can you verify?
+<details>
+<summary>Check sources, circuits and Rattle build receipts</summary>
 
 | Evidence | What you can inspect |
 | --- | --- |
@@ -108,17 +113,33 @@ This [local reconstruction](docs/x024.md) covers one step the authors corrected.
 
 A proof can check a program against a specification under stated assumptions. The circuit still needs independent source review and physical measurements. See the [research roadmap](docs/flagship.md).
 
-## Can the same paper appear on both sides of a data split?
+> **[First Rattle circuit library receipt](evidence/rattle/20261219T083506Z/receipt.json) · 19 December 2026**
+> The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
+> **[A verified x86-64 example](evidence/rattle/circuit14/)** · For 2 A through 3 Ω and 4 Ω, the program exits with 14. A second environment on the same host produced identical bytes using the same compiler.
 
-In one fixed split of the **10,000 candidate tasks**, 637 of the 2,000 held-out papers also appeared as comparison papers in the working set. Keeping linked papers together reduced that DOI overlap to zero. The [notebook](notebooks/atlas.ipynb) shows a real pair, the full calculation and how the field mix changed.
-
-[Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [Download the bilingual CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [Fields, selection bias and known mismatches](docs/atlas-data.md)
+</details>
 
 ## Contribute one check
 
 **[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace one source, compare two calculations and prepare a JSON record in your browser. [How to submit](CONTRIBUTING.md)
 
 [Start with a featured task](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) or [explore 10,000 candidate tasks](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en). The atlas uses Crossref metadata for 50 topics across eight fields. Check the paper before accepting the premise of a [generated question](docs/atlas.md).
+
+**[Explore 270 biology conjectures →](https://ephemeral6.github.io/OpenSciLang/conjectures.html?lang=en)** Search the first Claude Conjectures collection in English or Chinese. Ten reading guides and three exercises examine what the published figures support. [Sources, limits and adding collections](docs/conjectures.md)
+
+<details>
+<summary>Explore the atlas and check for data leakage</summary>
+
+### Can the same paper appear on both sides of a data split?
+
+In one fixed split of the **10,000 candidate tasks**, 637 of the 2,000 held-out papers also appeared as comparison papers in the working set. Keeping linked papers together reduced that DOI overlap to zero. The [notebook](notebooks/atlas.ipynb) shows a real pair, the full calculation and how the field mix changed.
+
+[Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [Download the bilingual CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [Fields, selection bias and known mismatches](docs/atlas-data.md)
+
+</details>
+
+<details>
+<summary>Claim a task, run a team of agents and test a contribution</summary>
 
 - **Read a source.** Add an edition and page to [Newton’s parallelogram of forces](https://github.com/Ephemeral6/OpenSciLang/issues/8).
 - **Test a model.** [Move a heat source](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#task-heat-f22f227bf6b9). Can you distinguish a failed proof assumption from actual instability?
@@ -148,6 +169,8 @@ python -m unittest discover -s tests
 node --test
 ```
 
-[Maintenance](docs/maintenance.md) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md)
+</details>
+
+[Maintenance](docs/maintenance.md) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
 Original project code is licensed under [Apache 2.0](LICENSE). Third-party papers, quotations, data and metadata retain their own terms.

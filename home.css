@@ -1,6 +1,6 @@
-/* The public entry point pairs a research question with a plotted surface. */
-.hero {grid-template-columns: 1.02fr 1fr; gap: 2%; padding: clamp(44px,5.2vw,78px) 0}
-.hero h1 {margin:20px 0 24px; font-size:clamp(53px,5.28vw,75px); font-weight:400; line-height:1.04; letter-spacing:-.054em}
+/* Public entry point */
+.hero {grid-template-columns: minmax(0,1.02fr) minmax(0,1fr); gap: 2%; padding: clamp(44px,5.2vw,78px) 0}
+.hero h1 {margin:20px 0 24px; font-size:clamp(51px,5.08vw,71px); font-weight:400; line-height:1.04; letter-spacing:-.054em}
 .hero em {color:var(--accent);white-space:nowrap}
 .hero h1 span {color:inherit;white-space:nowrap}
 @media(max-width:1080px) and (min-width:801px), (max-width:380px) {
@@ -12,10 +12,7 @@
 .hero .actions {margin:28px 0 14px}
 .hero .primary span:last-child {font-size:21px;line-height:1}
 .atlas-link {display:inline-block;font-size:14px;color:var(--muted);border-bottom:1px solid #a7b3a5}
-.wave {margin:0;min-width:0}
-.wave img,.case img {display:block;width:100%;height:auto}
-.wave figcaption {font:italic 16px Georgia,serif;text-align:center;color:var(--muted);margin-top:12px}
-.wave figcaption span {font:12px var(--mono);color:var(--accent);margin-right:12px}
+.case img {display:block;width:100%;height:auto}
 .cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .case {padding:17px 22px 22px;display:block;background:#fbfaf4;border:1px solid #c6cfc3;border-radius:7px}
 .case:hover {border-color:var(--accent);background:#fffefa}
@@ -56,8 +53,10 @@
   .hero h1 {font-size:clamp(40px,10vw,62px);margin:16px 0}
   :lang(zh) .hero h1 {font-size:clamp(31px,8.8vw,53px)}
   .hero .question {font-size:16px}
-  .wave {width:min(95%,445px);margin:auto}
-  .wave figcaption {font-size:14px;margin-top:6px}
+  .hero .intro {display:contents}
+  .hero .intro>div:first-child {grid-row:1}
+  .hero .hero-links {grid-row:3}
+  .hero .actions {margin-bottom:0}
   .experiments {padding-top:32px}
   .cards {gap:14px}
   .case {padding:15px 20px 20px}
@@ -66,7 +65,7 @@
   .case p {margin-top:6px}
 }
 @media(max-width:410px) {
-  .hero .actions {gap:7px;margin-top:21px}
+  .hero .actions {gap:7px;margin:21px 0 0}
   .hero .btn {font-size:13px;gap:6px;padding:11px 9px}
 }
 

@@ -1,31 +1,40 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
 
-## AI 能验证三百年的科学吗？
+**AI 能验证三百年的科学吗？** OpenSciLang 把科学命题写成能运行的测试。你可以在浏览器里找反例，让 Agent 给出证明，或沿着公式回到论文原文。
 
-OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命题出发，找到对应的页码或公式，再想想什么样的输入能暴露实现中的错误。你可以亲手试，也可以带上自己的 AI Agent。
+[![余辉实验。每秒测得的亮度依次为 512、192、80、36，能确定第五次读数吗？点击动手做实验。](art/social/afterglow-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)
 
-> **[首份 Rattle 电路库构建回执](evidence/rattle/20261219T083506Z/receipt.json) · 2026 年 12 月 19 日**
-> 原版通过。把第二个电阻误写成第一个，Rattle 就拒绝了错误实现。[试算 14 V 与 12 V 的差别](https://ephemeral6.github.io/OpenSciLang/zh/#rattle) · [独立复现](kernel/README.md)
-> **[x86-64 程序验证回执](evidence/rattle/circuit14/)** · 2 A 通过串联的 3 Ω 和 4 Ω 电阻，程序返回 14。同机隔离环境使用相同编译器，复现了完全一致的可执行文件。
-
-**[浏览 270 条生物学猜想 →](https://ephemeral6.github.io/OpenSciLang/zh/conjectures.html)**　中英文检索 Claude Conjectures 首批目录。跟着 10 条精选导读和 3 道交互练习，检查原图数据能支持哪些结论。[来源、局限与新目录接入](docs/conjectures.md)
-
-**[开始三道科学挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024)**　打开浏览器就能参与，无需登录、安装或提供 API 密钥。
-
-| [01 · 消失的积分维度](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [02 · 速度何时可以相加？](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [03 · 阈值多放宽了 1](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
-| --- | --- | --- |
-| [![01 · 消失的积分维度](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [![02 · 速度何时可以相加？](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [![03 · 阈值多放宽了 1](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
-| 一段物理计算程序漏掉了一个变量。每次检查总和都正确，你能找出问题吗？ | 找到两个速度，让简化判据误以为经典加法的误差还在千分之一以内。 | 两个判据的阈值相差 1。在允许的输入范围内，有办法区分它们吗？ |
-
-**[课堂实验 · 两根圆杆，同一频率 →](https://ephemeral6.github.io/OpenSciLang/zh/rods.html)** 两根圆杆的扭振频率都是 1,000 Hz。哪种材料的杨氏模量更大？先做预测，再改变条件。实验改编自 [@UknownPerson 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/82)，可以分享题目或嵌入课堂网页。
+**[动手做实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)**　每种发光成分每秒保留各自固定的比例。先预测，再调节样本，最后[让 Agent 证明所有可能的结果](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。无需登录或安装。
 
 ## Agent 能证明什么？
 
-**[双模型盲评 · 你相信哪份推导？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay)**　余辉从 512 降到 192、80、36、17。五个读数足以确定下一个吗？先审查两款本地模型的首答，再删去一次观测，看看结论如何改变。[仅下载题面](evals/paired/prompts.jsonl) · [接入自己的模型](evals/paired/)
+**[只给 Agent 一篇论文 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中任选一篇，让 Agent 独立挑选关键命题、识别假设、建立模型，再设计一项可能推翻自己结论的检验。
 
-**[只给论文，让 Agent 自己选题 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中选一篇。Agent 能找出关键主张、识别隐含假设，再设计一项可能推翻自己判断的检验吗？
+| 等级 | 选题 | 需要提交的证据 |
+| --- | --- | --- |
+| L1 | [三道入门题](https://ephemeral6.github.io/OpenSciLang/zh/research.html#starter) | 给出反例，或判断网格内不存在反例 |
+| L2 | [整数校准](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulse-lock) · [舍入边界](https://ephemeral6.github.io/OpenSciLang/zh/research.html#adc-window) | 证明最优值可达，说明端点能否取到 |
+| L3 | [混合样本](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mixed-samples) · [传质顺序](https://ephemeral6.github.io/OpenSciLang/zh/research.html#tank-order) | 构造多种解释，设计能区分它们的实验 |
+| L4 | [变刚度弹簧](https://ephemeral6.github.io/OpenSciLang/zh/research.html#switched-oscillator) · [周期网格](https://ephemeral6.github.io/OpenSciLang/zh/research.html#entropy-flux) | 提交精确证书，证明整个无穷域上的最优性 |
+| L5 | [行星凌星](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [OPERA 计时](https://ephemeral6.github.io/OpenSciLang/zh/research.html#opera) · [脉冲星轨道衰减](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulsar) | 定位原文、建立模型、尝试证伪、提供对照和可独立复算的数据 |
+
+[评审协议](docs/research.md)将证书核验和文字推导分开。两位读者可以独立评审同一份材料，再比较分歧。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+
+**[哪份推导站得住脚？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay-followup)**　两款模型在最初的运行环境下都未通过[原文抄录检查](evals/paired/#check-the-runtime)。我们更换设置后重新测试。你可以先审查匿名答卷，再揭晓模型名称。原题考察增减一次测量对唯一性的影响。上面的区间证明是新增的加试题。[仅下载题面](evals/paired/prompts.jsonl) · [接入自己的模型](evals/paired/)
+
+<details>
+<summary>运行研究挑战，复核模型答卷</summary>
+
+**[进入研究挑战区 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)**　四个观测量能确定一颗行星的半径吗？把[原始论文](https://arxiv.org/pdf/astro-ph/0206228v1)和观测数据交给 Agent，让它还原模型、正向算回观测量，再证明改变一条假设后哪些结论仍然成立。
+
+```sh
+node research.cjs prompt transit zh
+node research.cjs check transit zh report.json
+```
+
+[下载纯题面包](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [离线评审工具包，含参考解](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
 
 另一项[声波实验](https://ephemeral6.github.io/OpenSciLang/zh/research.html#layer)中，四个 Codex 会话算出了相同的反射功率占比，其中两份答卷跳过了原文中相同的推导步骤。[查看四份首答与隐去分组的评审](audits/layer/) · [在 Colab 复算](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb)
 
@@ -39,26 +48,19 @@ node attempts.cjs check en evals/first-answers.jsonl
 
 [自行运行评测](docs/attempts.md) · [Inspect AI 接口](evals/inspect-guide.md) · [下载评测包](https://github.com/Ephemeral6/OpenSciLang/releases/download/pilot-1.0/openscilang-eval-1.0.zip)
 
-**[进入研究挑战区 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)**　四个观测量能确定一颗行星的半径吗？把[原始论文](https://arxiv.org/pdf/astro-ph/0206228v1)和观测数据交给 Agent，让它还原模型、正向算回观测量，再证明改变一条假设后哪些结论仍然成立。
+</details>
 
-| 等级 | 选题 | 需要提交的证据 |
+<details>
+<summary>三道 L1 入门题、离线实验室与 Codex 技能</summary>
+
+**[开始三道科学挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024)**　打开浏览器就能参与，无需登录、安装或提供 API 密钥。
+
+| [01 · 消失的积分维度](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [02 · 速度何时可以相加？](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [03 · 阈值多放宽了 1](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
 | --- | --- | --- |
-| L1 | [三道入门题](https://ephemeral6.github.io/OpenSciLang/zh/research.html#starter) | 给出反例，或判断网格内不存在反例 |
-| L2 | [整数校准](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulse-lock) · [舍入边界](https://ephemeral6.github.io/OpenSciLang/zh/research.html#adc-window) | 证明最优值可达，说明端点能否取到 |
-| L3 | [混合样本](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mixed-samples) · [传质顺序](https://ephemeral6.github.io/OpenSciLang/zh/research.html#tank-order) | 构造多种解释，设计能区分它们的实验 |
-| L4 | [变刚度弹簧](https://ephemeral6.github.io/OpenSciLang/zh/research.html#switched-oscillator) · [周期网格](https://ephemeral6.github.io/OpenSciLang/zh/research.html#entropy-flux) | 提交精确证书，证明整个无穷域上的最优性 |
-| L5 | [行星凌星](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [OPERA 计时](https://ephemeral6.github.io/OpenSciLang/zh/research.html#opera) · [脉冲星轨道衰减](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulsar) | 定位原文、建立模型、尝试证伪、提供对照和可独立复算的数据 |
+| [![01 · 消失的积分维度](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [![02 · 速度何时可以相加？](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [![03 · 阈值多放宽了 1](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
+| 一段物理计算程序漏掉了一个变量。每次检查总和都正确，你能找出问题吗？ | 找到两个速度，让简化判据误以为经典加法的误差还在千分之一以内。 | 两个判据的阈值相差 1。在允许的输入范围内，有办法区分它们吗？ |
 
-[评审协议](docs/research.md)将证书核验和文字推导分开。两位读者可以独立评审同一份材料，再比较分歧。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
-
-```sh
-node research.cjs prompt transit zh
-node research.cjs check transit zh report.json
-```
-
-[下载纯题面包](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [离线评审工具包，含参考解](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
-
-### 从三道 L1 入门题开始
+**[课堂实验 · 两根圆杆，同一频率 →](https://ephemeral6.github.io/OpenSciLang/zh/rods.html)** 两根圆杆的扭振频率都是 1,000 Hz。哪种材料的杨氏模量更大？先做预测，再改变条件。实验改编自 [@UknownPerson 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/82)，可以分享题目或嵌入课堂网页。
 
 **[在浏览器里测试你的 AI →](https://ephemeral6.github.io/OpenSciLang/zh/agent.html)**　复制三道题，发给 AI，再粘贴它的 JSON 回复。浏览器会穷举入门题的 131,329 组输入，逐题解释漏报、误报或无效反例。页面不会上传答案。
 
@@ -77,11 +79,17 @@ npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 
 [查看使用示例、答案格式和复现步骤](docs/lab.md)
 
+</details>
+
 ## 复现一处已公开的计算错误
 
 Aoyama、Kinoshita 和 Nio 在 [2018 年论文第 V 节](https://doi.org/10.1103/PhysRevD.97.036001)解释了积分 X024 为什么少算了一维。原本应该由第 11 个积分变量决定如何拆分一个量，旧程序却每次都把它平分。
 
 试着把 **1/2** 按 **1 比 3** 拆开。正确结果是 **1/8 + 3/8**，旧程序给出 **1/4 + 1/4**。两组数加起来都是 **1/2**。
+
+[浏览器实验](https://ephemeral6.github.io/OpenSciLang/zh/x024.html)固定总量为 1/2，提供 257 个比例，只有中点能掩盖错误。[Python 对照程序](tools/x024.py)同时改变总量和比例，遍历 17 × 17 的网格。只检查总和，**289 组输入全部通过**。再检查分配比例，**其中 256 组暴露了错误**。
+
+这项[局部复现](docs/x024.md)只重建原作者更正过的一步变量映射，没有重算 X024 积分或电子磁矩。
 
 安装 Git 和 Python 3.11+ 即可复跑。克隆仓库后，下列检查只用 Python 标准库，在本机完成。
 
@@ -93,11 +101,8 @@ python tools/velocity.py
 python tools/check_circuit.py
 ```
 
-[浏览器实验](https://ephemeral6.github.io/OpenSciLang/zh/x024.html)固定总量为 1/2，提供 257 个比例，只有中点能掩盖错误。[Python 对照程序](tools/x024.py)同时改变总量和比例，遍历 17 × 17 的网格。只检查总和，**289 组输入全部通过**。再检查分配比例，**其中 256 组暴露了错误**。
-
-这项[局部复现](docs/x024.md)只重建原作者更正过的一步变量映射，没有重算 X024 积分或电子磁矩。
-
-## 现在能验证什么？
+<details>
+<summary>核对原文、电路与 Rattle 构建回执</summary>
 
 | 证据 | 可以动手复核的内容 |
 | --- | --- |
@@ -108,17 +113,33 @@ python tools/check_circuit.py
 
 形式证明可以检查程序在给定假设下是否满足规范。规范是否忠于原文、模型是否符合真实电路，还需要独立的文献复核和实际测量。详见[研究路线与验收标准](docs/flagship.md)。
 
-## 为什么留出了论文，另一组里却还能见到它？
+> **[首份 Rattle 电路库构建回执](evidence/rattle/20261219T083506Z/receipt.json) · 2026 年 12 月 19 日**
+> 原版通过。把第二个电阻误写成第一个，Rattle 就拒绝了错误实现。[试算 14 V 与 12 V 的差别](https://ephemeral6.github.io/OpenSciLang/zh/#rattle) · [独立复现](kernel/README.md)
+> **[x86-64 程序验证回执](evidence/rattle/circuit14/)** · 2 A 通过串联的 3 Ω 和 4 Ω 电阻，程序返回 14。同机隔离环境使用相同编译器，复现了完全一致的可执行文件。
 
-从 **10,000 条候选任务**中按固定规则留出 2,000 条，其中 637 篇主论文仍出现在工作集的对读列表中。把互相关联的任务放在同一侧后，这项 DOI 重叠降为零。[Notebook](notebooks/atlas.ipynb) 展示了一对实际论文、完整计算以及分组后各学科比例的变化。
-
-[在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [下载双语 CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [字段、抽样偏差和已知错配](docs/atlas-data.md)
+</details>
 
 ## 参与一次复核
 
 **[第一次投稿，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对一处原文、比较两组计算，在浏览器里生成投稿文件。[查看投稿指南](CONTRIBUTING.md)
 
 从[精选任务](https://ephemeral6.github.io/OpenSciLang/zh/#tasks)入手，或[探索 10,000 项候选任务](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)。任务库依据 Crossref 元数据生成，覆盖 8 个方向、50 个主题。请先读论文，确认[候选问题](docs/atlas.md)的前提是否成立。
+
+**[浏览 270 条生物学猜想 →](https://ephemeral6.github.io/OpenSciLang/zh/conjectures.html)**　中英文检索 Claude Conjectures 首批目录。跟着 10 条精选导读和 3 道交互练习，检查原图数据能支持哪些结论。[来源、局限与新目录接入](docs/conjectures.md)
+
+<details>
+<summary>探索研究任务库，检查数据泄漏</summary>
+
+### 为什么留出了论文，另一组里却还能见到它？
+
+从 **10,000 条候选任务**中按固定规则留出 2,000 条，其中 637 篇主论文仍出现在工作集的对读列表中。把互相关联的任务放在同一侧后，这项 DOI 重叠降为零。[Notebook](notebooks/atlas.ipynb) 展示了一对实际论文、完整计算以及分组后各学科比例的变化。
+
+[在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [下载双语 CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [字段、抽样偏差和已知错配](docs/atlas-data.md)
+
+</details>
+
+<details>
+<summary>认领任务、运行多 Agent 协作与检查投稿</summary>
 
 - **核对原文**　为[牛顿的力平行四边形](https://github.com/Ephemeral6/OpenSciLang/issues/8)补充版本、页码和定位线索。
 - **检验模型**　[改变热源的位置](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#task-heat-f22f227bf6b9)后，怎样区分原证明不再适用和系统实际失稳？
@@ -148,6 +169,8 @@ python -m unittest discover -s tests
 node --test
 ```
 
-[维护手册](docs/maintenance.md) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md)
+</details>
+
+[维护手册](docs/maintenance.md) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
 项目自有源代码采用 [Apache License 2.0](LICENSE)。第三方论文、引文、数据和元数据各自遵循原始来源的许可条款。
