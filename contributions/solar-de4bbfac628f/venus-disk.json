@@ -1,0 +1,17 @@
+{
+  "task": "solar-de4bbfac628f",
+  "source": "ref-de4bbfac628f",
+  "kind": "proposal",
+  "draft": {
+    "summary": "BepiColombo 首次飞越金星时，BERM 的银河宇宙线代理量在近遇期间下降约 12%（Volwerk 等，doi:10.5194/angeo-39-811-2021，图13b）。若按直线完全遮挡、全天等权及稳定未遮挡基线计算，最近点最多损失 3.3684%。单靠遮挡达到 12% 要求盘内方向平均计数权重至少为盘外的 3.912 倍（约值）。非均匀入射、仪器方向响应和积分窗均能改变检验结果，不能把差额直接归给日冕物质抛射。",
+    "artifact": "哪些条件进入检验\n\n明示｜主文 §2、§5.1 图13b。2020-10-15 03:58:31 UT 最近点距表面 h=10720.5 km，金星半径 R=6052 km，中心距 d=R+h=16772.5 km。BERM 高能通道背景计数用作银河宇宙线代理。作者另述持续近两天的低水平；这里仅取近遇的 12% 为名义比较目标，未把它当成逐秒峰值。橙线表示未被金星遮住的全天立体角比例。\n\n隐含｜由金星视圆盘算损失须把轨迹当直线，盘内完全截断，忽略次级粒子与偏转。再将几何比例直接译成计数比例，须各方向单位立体角贡献相同，且没有额外的不可遮背景。\n\n新增｜以同一时刻、同姿态、假设移去金星的期望计数作分母。比较实测参考段还需未遮挡率稳定或已独立校正。把能量积分后的入射强度与探测响应乘积在盘内外分别取方向平均，令其比为 k，盘外均值为正。仅在入射各向同性且能谱相同时，k 才可解释为有效角效率之比。\n\n从弧度半角 θ=asin(R/d)、Ω=2π(1−cosθ) sr 得盘占比 f=Ω/(4π)。遮挡损失为\n    D=kf/(1−f+kf)，达到 t 所需 k≥t(1−f)/[(1−t)f]。\nd 增大时 f 下降，固定 k 时 D 也下降。最近点 f=0.0336839531546081，t=0.12 给 k*=3.91196275032。若方向权重比始终不超过某上界，把它与最近点 f 组合就给所有时窗的损失上界。\n\n窗口反例｜窗内损失为 ΣCᵢDᵢ/ΣCᵢ，Cᵢ 是各段未遮挡期望计数，含有效曝光。合成两段分别在 d、2d，Cᵢ 相同，每段相对各自盘面取同一 k。等权天空下窗损失为 2.09443%；k=4 时近段单独为 12.23701%，两段合计仅 7.72002%。要使合窗达到 12%，k 的千分位网格首次通过值为 6.640。此构造不假定真实姿态会维持此比值，也未用图13重建轨道。\n\nRattle 草案 reaches(R,d,K,p) → bool，单时刻，R,d 用 0.1 km 整数，K=1000k，p=10000t。requires 整数 0<R<d≤10⁶，1≤K≤10⁵，1≤p≤9999。越界拒绝。AnTT 目标为返回真当且仅当 D≥t。令 a=1000p、b=K(10000−p)，等价于 f≥a/(a+b)。因 f<1/2，先拒判 a≥b 为假，再将 √(1−R²/d²)≤(b−a)/(a+b) 平方。两边乘积均≤10¹²(1.01×10⁹)²，先扩为无符号 128 位再算。整数判据不舍入，十进制仅复算显示和合成窗。\n\n```python\nif not __debug__:\n    raise RuntimeError(\"assertions required\")\nfrom decimal import Decimal as D, getcontext\ngetcontext().prec = 40\n\ndef reaches(R,d,K,p):\n    if (any(type(x) is not int for x in (R,d,K,p))\n        or not 0<R<d<=1000000 or not 1<=K<=100000\n        or not 1<=p<=9999):\n        raise ValueError\n    a,b = 1000*p,K*(10000-p)\n    return a<b and R*R*(a+b)**2 >= 4*a*b*d*d\n\nR,d = 60520,167725\ndef loss(r,k):\n    x = (D(R)/r)**2\n    f = x/(2*(1+(1-x).sqrt()))\n    return k*f/(1-f+k*f)\n\nt = D(12)/100\nf = loss(d,1)\nk = t*(1-f)/((1-t)*f)\ndef avg(g):\n    return (loss(d,g)+loss(2*d,g))/2\nprint(f,k,loss(d,4),avg(4),avg(1))\nassert not reaches(R,d,3911,1200) and reaches(R,d,3912,1200)\nassert not reaches(R,d,1000,1200)\nassert reaches(3,5,1000,1000) and not reaches(3,5,1000,1001)\nassert not reaches(1,2,1000,9000)\nassert loss(d,4)>t>avg(4)\nfor g in range(4001,10001):\n    if avg(D(g)/1000)>=t:\n        print(g-1,g)\n        break\nelse:\n    raise AssertionError\nfor bad in [(R,R,1000,1200),(R,d,0,1200),(R,d,1000,10000),\n            (R,1000001,1000,1),(True,d,1,1),(R,d,4.0,1)]:\n    try:\n        reaches(*bad)\n    except ValueError:\n        continue\n    raise AssertionError(bad)\n```",
+    "evidence": [
+      "主文出版版 https://angeo.copernicus.org/articles/39/811/2021/ §2、§5.1 图12–13。几何遮挡取航天器当地时刻，无需套用上游传播时延。§5.1 的 SUSANOO 模拟结果正文给出 CME 约于 10 月 13 日正午抵达金星，15 日 15:00 UT 左右离开金星。图 12 图注中的 15 日 12:00 UT 指尾缘离开 BepiColombo。图13覆盖 12–17 日；作者指出几何效应比观测低谷短。§2 的 1 s 是 MPO-MAG 采样间隔，04:14–12:00 UT 为磁层分析段，均未用作 BERM 的分箱或基线。",
+      "输入 (60520,167725,3911,1200) 为假，K 改为 3912 为真。合成 3:5 半径与中心距比给 f=0.1，等权时恰过 1000 基点，1001 不过。另检验平方前符号、地表、类型和范围。",
+      "指定对读 ref-3e8636b3846a，https://doi.org/10.3389/fspas.2022.1060072 §2.1 图1A–E、§2.2。Wind 所见约 90 min 的质子密度变化在改用其他上游监测点时会改变解释。地球上游密度与金星当地高能背景计数不可直接互换；检验外源变化需另校位置、传播时间及时间分辨率。"
+    ],
+    "limitations": [
+      "未取得逐箱有效曝光、12% 的确切参考段、BERM 角响应或姿态史。应把星历盘面与姿态相关响应逐箱积分，比较相同中心距进出段及独立未遮挡监测器。若预测遮挡消退后低谷仍在，可检验纯遮挡解释；仍需区分航天器自遮挡与入射变化。仅回放 Python，未运行 Rattle 或 AnTT。"
+    ]
+  }
+}
