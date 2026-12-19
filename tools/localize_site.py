@@ -17,6 +17,7 @@ PAGES = {
     "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
     "casebook": ("Research casebook, 108 submissions on 79 sources", "科学复核案例库，108 份投稿与 79 份来源"),
     "afterglow": ("Brightness readings 512, 192, 80, 36. Do they fix the fifth?", "亮度读数为 512、192、80、36，能确定第五次读数吗？"),
+    "classification-report": ("One binary classification report can hide up to 98 mistakes", "这一份满分二分类报告可能藏着 98 个错误"),
     "metrics": ("Two scores and 300,000 simulated light curves. Can the numbers agree?", "30 万条模拟光变曲线，两项指标能否同时成立？"),
     "one-degree": ("Two melting ranges and a one-degree heat test", "两种熔化区间与一度升温实验"),
     "challenges": ("Three browser challenges about scientific counterexamples", "三道交互式科学反例挑战"),
