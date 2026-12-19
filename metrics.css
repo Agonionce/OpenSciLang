@@ -31,6 +31,8 @@
 .scores strong {display:inline-block;font:clamp(25px,2.9vw,42px)/1.55 var(--mono);margin-right:16px;letter-spacing:-.04em}
 .scores b {color:#186044;font-weight:600}
 .scores .miss {color:#a3341f}
+.trial-math {margin-top:16px}
+.trial-math p+p {margin-top:6px}
 .equation,.formula,pre {font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
 .equation {color:var(--muted);font-size:14px}
 .fine {font-size:14px;color:var(--muted);margin:20px 0 10px}
@@ -45,7 +47,6 @@
   .matrix-board {padding:18px 12px}
   .matrix-lead h1 {font-size:clamp(34px,8.4vw,58px)}
   .actions .btn {font-size:14px;padding:10px 12px}
-  .scores {padding:20px 16px}
   .topline {font-size:12px}
   .text-block p:not(.eyebrow) {font-size:16px}
 }
@@ -83,6 +84,38 @@
 #bound {border-top:1px solid #c9d0c4;padding-top:15px;margin-top:18px;color:var(--ink)}
 #trial-notice:not(:empty),#puzzle-note:not(:empty) {font-size:14px;margin:12px 0 0;color:var(--accent)}
 #trial-fallback,#puzzle-text {width:100%;padding:12px;margin-top:12px;border:1px solid var(--edge);font:14px/1.5 var(--mono)}
+/* Keep a single live region for the readings. Stack it before the
+   sliders on smaller screens while the derivation stays below them. */
+@media(max-width:870px) {
+  #test {padding:12px 0 32px;gap:0}
+  #test .controls,#test .scores {display:contents}
+  .trial-intro {order:-2;font-size:15px;line-height:1.45}
+  #test h2 {font-size:clamp(22px,5.9vw,30px);margin:6px 0}
+  #test .eyebrow {font-size:12px}
+  .trial-live {
+    order:-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;
+    background:#153832;color:var(--paper);border-radius:8px;padding:12px 14px;margin-top:14px
+  }
+  #test #status {grid-column:1/-1;color:#ffcf9b;font:12px/1.4 var(--mono);letter-spacing:.07em}
+  .reading {display:grid;line-height:1.45}
+  .metric {display:contents}
+  .metric h3 {font-size:17px}
+  .metric span {grid-row:3;color:#d1e4da;font-size:13px}
+  .scores strong {grid-row:2;margin:0;font-size:clamp(14px,4.2vw,22px);overflow-wrap:anywhere}
+  .scores b {font-size:14px;color:#a7f3c9}
+  .scores .miss {color:#ffbb91}
+  .matrix-adjust {margin-top:16px}
+  .matrix-adjust input {height:32px;margin:0 0 6px}
+  .positive-steps input {margin:0}
+  .round-choice {margin:8px 0 0}
+  .trial-cases:not([hidden]) {margin:14px 0}
+  .trial-math {border-top:1px solid var(--edge);padding-top:18px}
+  #test .sample-links {margin-bottom:14px}
+}
+@media(max-width:870px) and (min-height:460px) {
+  .trial-live {position:sticky;top:0;z-index:1}
+  #test :is(input,button,select,a,textarea) {scroll-margin-top:165px}
+}
 .one-sample {display:grid;grid-template-columns:1.04fr 1fr;gap:25px 5%;padding:48px 0;border-top:1px solid var(--edge);align-items:center}
 .sample-intro h2 {margin:14px 0;font-size:clamp(33px,3.3vw,45px);letter-spacing:-.035em;text-wrap:balance}
 .sample-intro p:not(.eyebrow) {font-size:17px;line-height:1.65;margin-bottom:12px}

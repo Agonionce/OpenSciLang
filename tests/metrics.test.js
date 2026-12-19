@@ -174,6 +174,37 @@ test("home and README share the unmodified casebook task with no hints from eith
   }
 });
 
+test("edits turn a direct experiment link into a replay without replacing unrelated anchors", () => {
+  const row = table(2940,2940,146999,"truncate");
+  for (const from of ["#test","#m1/nearest/2938/2475/150227"]) {
+    const hash = table.editedTrialHash(from,row);
+    assert.deepEqual(table.parseTrial(hash),row);
+    for (const zh of [true,false]) assert.equal(new URL(table.trialLink(row,zh)).hash,hash);
+  }
+  for (const hash of ["","#proof","#one-sample","#test-other","#independent"])
+    assert.equal(table.editedTrialHash(hash,row), hash);
+});
+
+test("the first action opens the working sliders and both scores share one live region", () => {
+  for (const prefix of ["", "zh/"]) {
+    const home = read(prefix + "index.html");
+    const actions = home.split('class="actions"')[1].split("</div>")[0];
+    assert.ok(actions.includes('href="./metrics.html#test"'));
+    assert.ok(actions.includes('id="copy-paper"'));
+    assert.ok(home.includes('class="paper-play" href="./metrics.html#test"'));
+    const page = read(prefix + "metrics.html");
+    const trial = page.split('<section id="test"')[1].split("</section>")[0];
+    const scores = trial.split('class="trial-live" aria-live="polite" aria-atomic="true"')[1]
+      .split('class="trial-math"')[0];
+    for (const id of ["accuracy","score","acc-check","tss-check","status"]) {
+      assert.ok(scores.includes('id="'+id+'"'));
+      assert.equal(page.split('id="'+id+'"').length, 2);
+    }
+    for (const id of ["total","miss","positives"])
+      assert.ok(trial.includes('id="'+id+'" type="range"'));
+  }
+});
+
 test("both versions link the source-only task, evidence, proof and offline lab", () => {
   for (const prefix of ["", "zh/"]) {
     const html = read(prefix + "metrics.html");

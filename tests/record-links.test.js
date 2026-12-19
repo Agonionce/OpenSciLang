@@ -55,6 +55,69 @@ test("two tasks share a single anonymous request and never fetch the submissions
   assert.ok(first.hidden && second.hidden);
 });
 
+test("review links share one recent page, match full Atlas IDs and never display GitHub text", async t => {
+  const base = "https://github.com/Ephemeral6/OpenSciLang/pull/";
+  const heat = "heat-7167d23c0b0f", ice = "elastic-da776708bece";
+  const pr = (number, title = heat) => ({number, state:"open", title, pull_request:{html_url:base+number}});
+  const rows = [
+    pr(363, "["+heat+"] <img src=x>"), pr(362, ice+"：复核 "+heat), pr(362),
+    pr(361, heat+"a"), pr(360, heat+"-other"), pr(359, "pre_"+heat), pr(358, "x-"+heat),
+    pr(357, heat.toUpperCase()), pr(356, [heat]), pr("355"), pr(0), pr(-1), pr(2.3), pr(2**53),
+    {...pr(354), state:"closed"}, {...pr(353), pull_request:null},
+    {...pr(352), pull_request:{html_url:base+"1"}},
+    {...pr(351), pull_request:{html_url:"https://example.org/pull/351"}}, null
+  ];
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    requests.push({url, options});
+    return {ok:true, json:async () => rows};
+  });
+  globalThis.document = {createElement: tag => ({tag})};
+  t.after(() => { delete globalThis.document; });
+  const {showReviews} = await import("../record-links.mjs?reviews");
+  for (const id of [null, [heat], "heat", heat+"/files", heat+" other"]) {
+    await showReviews({}, id, en => en);
+  }
+  assert.equal(requests.length, 0);
+  const slot = () => ({parts:[], append(...args) { this.parts.push(...args); }});
+  const a = slot(), b = slot(), c = slot();
+  await Promise.all([showReviews(a, heat, en => en), showReviews(b, ice, (_,zh) => zh)]);
+  await showReviews(c, "heat-aaaaaaaaaaaa", en => en);
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].url, "https://api.github.com/repos/Ephemeral6/OpenSciLang/issues?state=open&sort=created&direction=desc&per_page=100");
+  assert.equal(requests[0].options.credentials, "omit");
+  assert.equal(requests[0].options.referrerPolicy, "no-referrer");
+  const links = node => node.parts.filter(child => child.tag === "a");
+  assert.deepEqual(links(a).map(a => a.href), [base+"363", base+"362"]);
+  assert.deepEqual(links(b).map(a => a.href), [base+"362"]);
+  assert.ok(links(a).every(a => a.rel === "noopener noreferrer" && a.target === "_blank"));
+  assert.doesNotMatch(JSON.stringify(a), /img src|example\.org/);
+  assert.match(a.parts.join(""), /incomplete/);
+  assert.match(b.parts.join(""), /独立复核/);
+  assert.match(c.textContent, /No recent title match/);
+});
+
+test("review lookup failures stay distinct from an empty result, with no per-task retries", async t => {
+  const failures = [
+    {ok:false, status:403}, {ok:false, status:429}, {ok:true, json:async () => ({})}, null
+  ];
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    const response = failures[calls++];
+    if (!response) throw new Error("offline");
+    return response;
+  });
+  for (let i=0; i<failures.length; i++) {
+    const {showReviews} = await import("../record-links.mjs?error="+i);
+    const a = {}, b = {};
+    await showReviews(a, "heat-7167d23c0b0f", en => en);
+    await showReviews(b, "elastic-da776708bece", (_,zh) => zh);
+    assert.match(a.textContent, /unavailable/);
+    assert.match(b.textContent, /暂时无法读取/);
+    assert.equal(calls, i+1);
+  }
+});
+
 test("rate limits fall back to public paths under either language", async t => {
   const saved = JSON.parse(fs.readFileSync(path.join(__dirname, "../record-index.json"), "utf8"));
   assert.equal(saved.length, new Set(saved).size);
