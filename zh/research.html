@@ -143,12 +143,18 @@
             <option value="codex">Codex</option>
             <option value="claude-code">Claude Code</option>
           </select>
+          <label for="skill-source">安装来源</label>
+          <select id="skill-source" disabled>
+            <option value="repo">GitHub · Ephemeral6/OpenSciLang</option>
+            <option value="site" selected>项目网站 · 只下载技能</option>
+          </select>
           <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
           <button class="btn primary" type="button" id="copy-skill" hidden>复制安装命令</button>
-          <p>先查看源码。用 Node.js 在项目目录运行上面的命令，只下载这项技能。内置复算脚本使用 Python 3.11 以上版本的标准库。</p>
+          <p>先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。</p>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看源码 ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json">索引与校验值</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install">手动安装与移除 ↗</a></p>
         </div>
         <div>
+          <p><a class="jump" href="./paper.html">无需安装，直接用 DOI 或 arXiv 编号生成题面 →</a></p>
           <label for="skill-task">2　新开对话，选择复核任务</label>
           <select id="skill-task" disabled>
             <option value="report">复算一份满分报告 · 合成示例</option>

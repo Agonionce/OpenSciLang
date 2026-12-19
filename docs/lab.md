@@ -61,9 +61,18 @@ Each `matches` checks the given table. A non-null `compatible_matrix` gives one 
 
 [Choose a task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) · [选择首个任务](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill) · [Skill source](../skills/openscilang) · [Index and checksum](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json)
 
-Review the five files first. With Node.js and the [Skills CLI](https://github.com/vercel-labs/skills), run one command in your project. Use the first for Codex or the second for Claude Code. This fetches the skill from the project website without cloning the repository. Its Python 3.11+ checks run locally with the standard library. Models and paper retrieval may need separate access.
+From a project directory with Node.js and Git, review the [skill files](../skills/openscilang), then choose one client. The CLI clones the public repository to locate the skill. [Skills CLI documentation](https://www.skills.sh/docs/faq) describes its aggregate installation counts and telemetry settings.
 
-先查看这五个文件。在装有 Node.js 的项目目录里任选一条命令，第一条用于 Codex，第二条用于 Claude Code。安装程序从官网下载技能，无需克隆仓库。复算脚本在本地运行，只用 Python 3.11 及以上版本的标准库。模型与论文原文可能需要另外联网。
+在装有 Node.js 和 Git 的项目目录中，先检查[技能文件](../skills/openscilang)，再选一条对应客户端的命令。CLI 会克隆公开仓库以查找技能。[Skills CLI 说明](https://www.skills.sh/docs/faq)介绍了安装统计和遥测选项。
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent claude-code
+```
+
+For a smaller download, use the project site instead. With Node.js and the [Skills CLI](https://github.com/vercel-labs/skills), run one command in your project. Use the first for Codex or the second for Claude Code. This fetches the skill from the project website without cloning the repository. Its Python 3.11+ checks run locally with the standard library. Models and paper retrieval may need separate access.
+
+想减少下载量，可以从官网只下载技能，无需克隆仓库。在装有 Node.js 的项目目录里任选一条命令，第一条用于 Codex，第二条用于 Claude Code。复算脚本在本地运行，只用 Python 3.11 及以上版本的标准库。模型与论文原文可能需要另外联网。
 
 ```sh
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex

@@ -142,12 +142,18 @@
             <option value="codex">Codex</option>
             <option value="claude-code">Claude Code</option>
           </select>
+          <label for="skill-source" data-zh="安装来源">Install from</label>
+          <select id="skill-source" disabled>
+            <option value="repo">GitHub · Ephemeral6/OpenSciLang</option>
+            <option value="site" selected data-zh="项目网站 · 只下载技能">Project site · Skill only</option>
+          </select>
           <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
           <button class="btn primary" type="button" id="copy-skill" hidden data-zh="复制安装命令">Copy install command</button>
-          <p data-zh="先查看源码。用 Node.js 在项目目录运行上面的命令，只下载这项技能。内置复算脚本使用 Python 3.11 以上版本的标准库。">Inspect the files first. Run the command with Node.js from your project directory. It fetches just this skill. The bundled checks use Python 3.11+ and its standard library.</p>
+          <p data-zh="先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。">Inspect the files first. Run the command with Node.js in your project. GitHub clones the repository. The site downloads only the skill. Checks use the Python 3.11+ standard library.</p>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang" data-zh="查看源码 ↗">Inspect files ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json" data-zh="索引与校验值">Index and checksum</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install" data-zh="手动安装与移除 ↗">Manual setup and removal ↗</a></p>
         </div>
         <div>
+          <p><a class="jump" href="./paper.html" data-zh="无需安装，直接用 DOI 或 arXiv 编号生成题面 →">Use a DOI or arXiv ID without installing anything →</a></p>
           <label for="skill-task" data-zh="2　新开对话，选择复核任务">2　Try one check in a fresh chat</label>
           <select id="skill-task" disabled>
             <option value="report" data-zh="复算一份满分报告 · 合成示例">Audit a perfect-looking report · Synthetic</option>
