@@ -6,10 +6,10 @@
 
 ## Install and try
 
-Install the versioned wheel from [GitHub Releases](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.4.0) in a virtual environment. In a notebook use `%pip` instead of `python -m pip`. From a local checkout you can also run `python -m pip install .`.
+Install the versioned wheel from [GitHub Releases](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.5.0) in a virtual environment. In a notebook use `%pip` instead of `python -m pip`. From a local checkout you can also run `python -m pip install .`.
 
 ```sh
-python -m pip install https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-0.4.0-py3-none-any.whl
+python -m pip install https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-0.5.0-py3-none-any.whl
 ```
 
 ```python
@@ -28,6 +28,34 @@ print(result.worst)  # ((9950, 49), (49, 9950))
 ```
 
 The example is synthetic. At two decimal places each recall can be as low as 0.995. Each class can have at most 49 errors. With 49 in both classes every displayed score still rounds to 1.00. Correcting any error cannot lower any score. Hence all 50 × 50 choices fit.
+
+## Precision and recall without a full report
+
+[Run the handwritten digits notebook](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [Try the same inputs in a browser](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#pr1/python/899/0.94/0.92/-/-)
+
+In our nearest-neighbor test on 899 handwritten digits, the positive class is 8. Precision prints as 0.94 and recall as 0.92. Can the classifier have made exactly 13 mistakes?
+
+```python
+from openscilang import from_precision_recall
+
+r = from_precision_recall(899, "0.94", "0.92", mode="python")
+print(r.count, r.distinct)  # 21259 tables, 117 distinct correct counts
+print(r.is_possible(886), r.is_possible(887))  # False True
+print(r.witness(887))  # one possible set of counts
+s = from_precision_recall(899, "0.94", "0.92", actual=88, mode="python")
+assert s.count == 1 and s.best == (81, 5, 7, 806)  # TP, FP, FN, TN
+```
+
+Use strings to preserve trailing zeros. The default `mode="rounded"` admits both midpoint ties. It gives 21,357 tables here. The other 98 have recall 37/40, which prints as 0.93 with Python float formatting. Use `mode="exact"` only for exact ratios. A percent sign requests percent units at the printed precision. In Python mode, that uses the `%` format, which can differ at ties from formatting the original fraction with `f`.
+
+Input must describe one unweighted binary test at one threshold with both true classes present. Precision is zero when nothing is predicted positive. Use `actual` for TP + FN, `accuracy` for the optional printed overall score. Supply 2 to 1,000,000 cases and up to six decimal places. `witness(k)` raises `ValueError` if no table has exactly k correct predictions. The replay URL includes the numerical inputs and mode. It omits the requested witness.
+
+```sh
+openscilang accuracy --n 899 --precision 0.94 --recall 0.92 --python-format --correct 887 --json
+openscilang accuracy --demo --correct 69 --check
+```
+
+The second command exits 1 because 69 correct is impossible for the built-in 100-case example. With `--check`, incompatible inputs or an unattainable probe exit 1. Malformed input exits 2. The `count` field always describes the whole set before the probe. Large counts are exact Python integers. Use a lossless JSON reader for counts beyond 2^53.
 
 ## Use a real report
 
@@ -100,21 +128,23 @@ Read a UTF-8 file or stdin, at most 16 KiB. Add `--link` only for public data. I
 | 2 | Invalid input, command or file. The Python API raises `ValueError` for malformed text or `TypeError` for non-text input. |
 | 3 | Unresolved. Do not count this as a contradiction. |
 
-Use the same commands with `python -m openscilang` or the [standalone archive](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang.pyz). With [uvx](https://docs.astral.sh/uv/guides/tools/), run a single command without installing in your project.
+Use the same commands with `python -m openscilang` or the [standalone archive](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang.pyz). With [uvx](https://docs.astral.sh/uv/guides/tools/), run a single command without installing in your project.
 
 ```sh
-uvx --from https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-0.4.0-py3-none-any.whl openscilang reconstruct --demo
+uvx --from https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-0.5.0-py3-none-any.whl openscilang reconstruct --demo
 ```
 
 For a known table and two reported metrics use `openscilang audit --demo`. For a paper without a suggested answer use `openscilang source`. The [offline guide](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md) covers the agent skill and the three warm-ups.
 
-## Scope
+## Scope of full-report reconstruction
 
 Assume a single unweighted test, all two or three classes present and undefined precision set to zero. The solver checks the supplied per-class scores and optional accuracy, macro and support-weighted averages. It accepts either nearest midpoint independently for each score. Some compatible tables may rely on different tie choices. A witness cannot establish the original counts, and an inconsistency cannot establish its cause. Check folds, weights, missing classes, intermediate rounding and transcription before drawing conclusions.
 
 Class sizes are limited to one billion each and scores to nine decimal places. In the binary solver, if the corners cannot settle a case and the sum of the two error-range widths exceeds 100,000, the result is unresolved. See the [proof, format and independent checks](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md).
 
 ## 中文
+
+只有正类精确率、召回率和测试集大小时，使用 `from_precision_recall(899, "0.94", "0.92", mode="python")`。保留显示的小数位。手写数字示例有 21,259 张相容矩阵、117 种正确数。默认模式允许两端中点，另有 98 张表相容。用 `actual=88` 补充正类总数后只剩一张。用 `is_possible(886)` 检查某个正确数，用 `witness(887)` 构造可达示例。仅适用于同一阈值下的一次无权重二分类，要求两类均有真实样本。最多 100 万例，分数最多六位小数。没有预测为正时精确率按零处理。[在浏览器中复算](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html#pr1/python/899/0.94/0.92/-/-)
 
 [GitHub Action](https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report#中文) 可直接在发布前检查报告精度，要求错误总数或整张混淆矩阵能被唯一确定。
 

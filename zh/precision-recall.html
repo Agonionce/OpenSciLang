@@ -66,7 +66,8 @@
           </div>
           <label class="mode"><span>分数含义</span>
             <select id="mode">
-              <option value="rounded">显示的舍入值</option>
+              <option value="rounded">最近舍入，含两端</option>
+              <option value="python">Python 浮点格式化</option>
               <option value="exact">精确值</option>
             </select>
           </label>
@@ -82,6 +83,7 @@
             <button type="button" data-example="known">准确率 80%</button>
             <button type="button" data-example="possible">试试 67%</button>
             <button type="button" data-example="gap">试试 69%</button>
+            <button type="button" data-example="digit">手写数字 8</button>
           </div>
         </form>
         <noscript><p>计算器需要启用 JavaScript。下方保留了示例和证明。</p></noscript>
@@ -133,6 +135,32 @@
         <textarea id="manual" readonly hidden aria-label="手动复制"></textarea>
       </section>
     </div>
+    <section id="digits" aria-labelledby="digit-title">
+      <div>
+        <p class="eyebrow">真实数据　/　手写数字</p>
+        <h2 id="digit-title">哪一个数字能还原整张表？</h2>
+        <p>我们用最近邻识别 899 个手写数字，把 8 视为正类。精确率显示 0.94，召回率显示 0.92。试着只补充准确率，或只补充真实的 8 有多少个。</p>
+        <div class="presets">
+          <button type="button" data-example="digit">仅精确率和召回率</button>
+          <button type="button" data-example="digitScore">加上准确率 0.99</button>
+          <button type="button" data-example="digitCount">改为给出 88 个正类</button>
+        </div>
+        <figure>
+          <img src="../art/digits-12.png" width="1011" height="421" loading="lazy" alt="7 个漏判的 8 被识别为 3、3、1、9、1、1 和 1。误报为 8 的有一个 7、两个 1 和两个 3。">
+          <figcaption class="fine">真值 → 预测。漏判 7 个 8，另有 5 次误报。</figcaption>
+          <a class="fine" href="https://ephemeral6.github.io/OpenSciLang/art/digits-12.png">查看大图 ↗</a>
+        </figure>
+      </div>
+      <div>
+        <h3>0.925 打印成什么？</h3>
+        <p>仅给两项分数时，允许两端中点可得 21,357 张表。Python 浮点格式化只留下 21,259 张。相差的 98 张表的召回率都恰好为 37/40。转成浮点数后略大于 0.925，保留两位小数显示 0.93。</p>
+        <p>把分数含义切换到 Python 浮点格式化，再试一次。补充准确率 0.99 还剩 28 张表。改为只补充实际正类数 88，唯一相容的表是 81 个真阳性、5 个假阳性、7 个假阴性、806 个真阴性。</p>
+        <p><a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb">在 Colab 中复现 12 个误判 ↗</a> · <a href="./research.html?task=digits#skill">交给 Agent →</a></p>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md#precision-and-recall-without-a-full-report">使用 OpenSciLang 0.5.0 在本地复算 ↗</a></p>
+        <pre><code>openscilang accuracy --n 899 --precision 0.94 --recall 0.92 --python-format --correct 887</code></pre>
+        <p class="fine"><a href="https://doi.org/10.24432/C50P49">Alpaydin &amp; Kaynak (1998), UCI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span>重新划分并二值化</span></p>
+      </div>
+    </section>
     <article class="guide">
       <section>
         <h2>为什么 67% 可以，69% 却不行？</h2>

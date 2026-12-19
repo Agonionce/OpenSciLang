@@ -89,8 +89,9 @@ INSTRUCTIONS = {
 
 """OpenSciLang offline paper audits and counterexample exercises."""
 
-__version__ = "0.4.0"
-__all__ = ["Reconstruction", "reconstruct", "ThreeReconstruction", "reconstruct_three"]
+__version__ = "0.5.0"
+__all__ = ["Reconstruction", "reconstruct", "ThreeReconstruction", "reconstruct_three",
+           "BinaryCounts", "PrecisionRecall", "from_precision_recall"]
 
 """Offline counterparts of the three browser exercises in rules.js."""
 
@@ -842,6 +843,200 @@ def reconstruct_three(text: str) -> ThreeReconstruction:
                                least, most, best, worst, None, numbers,
                                tuple(min_tables), tuple(max_tables))
 
+"""Recover attainable binary accuracies from printed positive-class scores."""
+from array import array
+from dataclasses import dataclass, field
+import re
+from typing import NamedTuple
+from urllib.parse import quote
+
+
+class BinaryCounts(NamedTuple):
+    """Counts named by outcome, with the positive class first."""
+    tp: int
+    fp: int
+    fn: int
+    tn: int
+
+
+def _pr_integer(value, low, high, key):
+    if type(value) is not int or not low <= value <= high:
+        raise ValueError(f"{key} must be an integer in {low}..{high}")
+    return value
+
+
+def _pr_score(text, mode, key):
+    if not isinstance(text, str) or len(text) > 32 or not re.fullmatch(
+            r"(?:[0-9]+(?:\.[0-9]{1,6})?|\.[0-9]{1,6})%?", text.strip()):
+        raise ValueError(f"{key} needs a decimal or percentage string with at most six decimal places")
+    text = text.strip()
+    whole, _, frac = text.removesuffix("%").partition(".")
+    scale = (100 if text.endswith("%") else 1) * 10**len(frac)
+    m = int(whole + frac)
+    if m > scale:
+        raise ValueError(f"{key} must be between 0 and 1 or 0% and 100%")
+    tie = 0 if mode == "exact" else 1
+    lo, hi, den = max(0, 2*m-tie), min(2*scale, 2*m+tie), 2*scale
+    if mode == "python":
+        # Non-midpoints differ by at least 1/(den * 10**6). Only the
+        # endpoints can change under binary64 conversion and formatting.
+        spec = f".{len(frac)}" + ("%" if text.endswith("%") else "f")
+        def excluded(endpoint):
+            shown = format(endpoint/den, spec)
+            return int(shown.removesuffix("%").replace(".", "")) != m
+        # Open an excluded edge by less than the smallest nonzero gap.
+        factor = 1_000_001
+        return lo*factor + excluded(lo), hi*factor - excluded(hi), den*factor
+    return lo, hi, den
+
+
+def _pr_interval(t, band, cap):
+    """Integer x with lo/d <= t/(t+x) <= hi/d, defining 0/0 to be zero."""
+    lo, hi, d = band
+    if not t:
+        return (1, 0) if lo else (0, cap)
+    if not hi:
+        return 1, 0
+    return (t*(d-hi)+hi-1)//hi, min(cap, t*(d-lo)//lo) if lo else cap
+
+
+def _pr_slices(n, precision, recall, actual, accuracy, mode):
+    p = _pr_score(precision, mode, "precision")
+    r = _pr_score(recall, mode, "recall")
+    emin, emax = 0, n
+    if accuracy is not None:
+        lo, hi, den = _pr_score(accuracy, mode, "accuracy")
+        emin, emax = n - n*hi//den, n - (n*lo+den-1)//den
+    # The true support bounds also limit TP. Both actual classes must occur.
+    least, most = (actual, actual) if actual is not None else (1, n-1)
+    for t in range((r[0]*least+r[2]-1)//r[2], r[1]*most//r[2]+1):
+        a, b = _pr_interval(t, p, n-t)
+        if a > b:
+            continue
+        c, d = _pr_interval(t, r, most-t)
+        c = max(c, least-t)
+        if c > d:
+            continue
+        low, high = max(a+c, emin), min(b+d, emax, n-t)
+        if low <= high:
+            yield t, a, b, c, d, low, high
+
+
+def _pr_triangle(k):
+    return (k+1)*(k+2)//2 if k >= 0 else 0
+
+
+def _pr_area(k, w, h):
+    return (_pr_triangle(k) - _pr_triangle(k-w)
+            - _pr_triangle(k-h) + _pr_triangle(k-w-h))
+
+
+@dataclass(frozen=True)
+class PrecisionRecall:
+    """Exact table count and attainable correct counts under the stated assumptions."""
+    n: int
+    precision: str
+    recall: str
+    actual: int | None
+    accuracy: str | None
+    mode: str
+    count: int
+    distinct: int
+    best: BinaryCounts | None
+    worst: BinaryCounts | None
+    _possible: bytes = field(repr=False, compare=False)
+
+    @property
+    def status(self):
+        return "compatible" if self.count else "incompatible"
+
+    @property
+    def min_correct(self):
+        return None if self.worst is None else self.worst.tp + self.worst.tn
+
+    @property
+    def max_correct(self):
+        return None if self.best is None else self.best.tp + self.best.tn
+
+    def is_possible(self, k):
+        """Does some matching table have exactly k correct predictions?"""
+        return bool(self._possible[_pr_integer(k, 0, self.n, "correct")])
+
+    def witness(self, k):
+        """Return one table with exactly k correct predictions, or raise ValueError."""
+        if not self.is_possible(k):
+            raise ValueError("No matching table at that correct count")
+        e = self.n-k
+        for t, a, _, _, d, low, high in _pr_slices(
+                self.n, self.precision, self.recall, self.actual, self.accuracy, self.mode):
+            if low <= e <= high:
+                x = max(a, e-d)
+                return BinaryCounts(t, x, e-x, k-t)
+        raise AssertionError("Missing witness for reachable count")
+
+    def replay_url(self, lang="en"):
+        """Build locally. Anyone with the link can read all numerical inputs."""
+        if lang not in ("en", "zh"):
+            raise ValueError("Expected en or zh")
+        page = "zh/precision-recall.html" if lang == "zh" else "precision-recall.html?lang=en"
+        fields = (self.mode, self.n, self.precision, self.recall, self.actual, self.accuracy)
+        return ("https://ephemeral6.github.io/OpenSciLang/" + page + "#pr1/" +
+                "/".join("-" if v is None else quote(str(v), safe="") for v in fields))
+
+    def as_dict(self):
+        return {
+            "schema": "openscilang.precision-recall.v1", "status": self.status,
+            "n": self.n, "precision": self.precision, "recall": self.recall,
+            "actual": self.actual, "accuracy": self.accuracy, "mode": self.mode,
+            "count": self.count, "distinct": self.distinct,
+            "min_correct": self.min_correct, "max_correct": self.max_correct,
+            "best": self.best._asdict() if self.best else None,
+            "worst": self.worst._asdict() if self.worst else None,
+        }
+
+
+def from_precision_recall(n: int, precision: str, recall: str, *, actual: int | None = None,
+                          accuracy: str | None = None, mode: str = "rounded") -> PrecisionRecall:
+    """Invert one unweighted binary test, with both true classes present.
+
+    Supply printed scores as strings. Rounded mode admits either nearest tie at
+    each displayed precision. Python mode uses float formatting at the printed
+    decimal places (f or %). Exact mode treats the values as ratios. Undefined
+    positive-class precision is zero. Optional actual counts true positives
+    plus false negatives. O(n) time and space, no enumeration of tables.
+    """
+    _pr_integer(n, 2, 1_000_000, "n")
+    if actual is not None:
+        _pr_integer(actual, 1, n-1, "actual")
+    if mode not in ("rounded", "exact", "python"):
+        raise ValueError("mode must be rounded, python or exact")
+    diff = array("i", [0]) * (n+2)
+    total = 0
+    best = worst = None
+    fewest, most = n+1, -1
+    for t, a, b, c, d, low, high in _pr_slices(n, precision, recall, actual, accuracy, mode):
+        # Count an integer rectangle clipped to two error diagonals.
+        w, h = b-a+1, d-c+1
+        total += _pr_area(high-a-c, w, h) - _pr_area(low-a-c-1, w, h)
+        diff[n-high] += 1
+        diff[n-low+1] -= 1
+        if low <= fewest:
+            fewest = low
+            x = min(b, low-c)
+            best = BinaryCounts(t, x, low-x, n-t-low)
+        if high > most:
+            most = high
+            x = max(a, high-d)
+            worst = BinaryCounts(t, x, high-x, n-t-high)
+    active = 0
+    possible = bytearray(n+1)
+    for k in range(n+1):
+        active += diff[k]
+        possible[k] = active > 0
+    return PrecisionRecall(n, precision.strip(), recall.strip(), actual,
+                           accuracy.strip() if accuracy is not None else None, mode,
+                           total, possible.count(1), best, worst, bytes(possible))
+
 """Offline exercises. Only parse data supplied by the participant, never run it."""
 import argparse
 import json
@@ -1025,16 +1220,79 @@ def render_reconstruction(result, lang, cell=None):
     return "\n".join(lines)
 
 
+def _accuracy_command(parser, args):
+    if (args.answers is not None or args.seed is not None or args.round
+            or args.classes is not None or args.cell):
+        parser.error("accuracy uses named score and count options only")
+    if args.demo:
+        if any(v is not None for v in (args.n, args.precision, args.recall)):
+            parser.error("--demo supplies --n, --precision and --recall")
+        args.n, args.precision, args.recall = 100, "0.80", "0.80"
+    if any(v is None for v in (args.n, args.precision, args.recall)):
+        parser.error("accuracy needs --n, --precision and --recall, or --demo")
+    try:
+        result = from_precision_recall(args.n, args.precision, args.recall,
+                                       actual=args.actual, accuracy=args.accuracy,
+                                       mode="exact" if args.exact else "python" if args.python_format else "rounded")
+        data = result.as_dict()
+        found = bool(result.count)
+        if args.correct is not None:
+            found = result.is_possible(args.correct)
+            data["correct"] = args.correct
+            data["witness"] = result.witness(args.correct)._asdict() if found else None
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.link:
+        data["replay_url"] = result.replay_url(args.lang)
+    if args.json:
+        print(json.dumps(data, indent=2))
+    else:
+        zh = args.lang == "zh"
+        if result.count:
+            if zh:
+                print(f"{result.count} 张相容矩阵，{result.distinct} 种正确数。"
+                      f"共 {result.n} 例，最少正确 {result.min_correct}，最多 {result.max_correct}。")
+            else:
+                print(f"Matching tables: {result.count}. Distinct correct totals: {result.distinct}. "
+                      f"Out of {result.n}, min {result.min_correct}, max {result.max_correct}.")
+            for key, label in [("worst", "最低"), ("best", "最高"), ("witness", "指定正确数")]:
+                if data.get(key):
+                    print(label if zh else key, json.dumps(data[key]))
+            if not found:
+                print(f"正确 {args.correct} 例不可达。" if zh else f"No table with {args.correct} correct.")
+        else:
+            print("这些假设下没有相容矩阵。" if zh else "No table fits these assumptions.")
+        if args.exact:
+            print("分数按精确值处理。" if zh else "Scores treated as exact.")
+        elif args.python_format:
+            print("按 Python 浮点格式化处理。" if zh else "Python float formatting at the printed precision.")
+        else:
+            print("最近舍入，包含两端中点。" if zh else "Nearest rounding includes both midpoint ties.")
+        if args.link:
+            print(data["replay_url"])
+    return int(args.check and not found)
+
+
 def main(argv=None):
     # Keep redirected output portable on Windows as well as UTF-8 terminals.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="openscilang", description="Reconstruct a classification report, draw a paper (source), audit a matrix, or try three exercises. No network or model calls.")
-    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit", "reconstruct"])
+    parser = argparse.ArgumentParser(prog="openscilang", description="Find accuracy from precision and recall, reconstruct a report, draw a paper, audit a matrix or try exercises. No network or model calls.")
+    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit", "reconstruct", "accuracy"])
     parser.add_argument("answers", nargs="?", metavar="input", help="source ID, grade/audit JSON or reconstruct report file (- for stdin)")
-    parser.add_argument("--demo", action="store_true", help="use the audit or reconstruction example")
-    parser.add_argument("--check", action="store_true", help="reconstruct exits 1 for incompatible scores")
+    parser.add_argument("--demo", action="store_true", help="use an audit, accuracy or reconstruction example")
+    parser.add_argument("--check", action="store_true", help="exit 1 for incompatible scores or an impossible correct count")
+    partial = parser.add_argument_group("accuracy from positive-class scores")
+    partial.add_argument("--n", type=int, help="number of test cases")
+    partial.add_argument("--precision", help="positive precision as printed, e.g. 0.94")
+    partial.add_argument("--recall", help="positive recall as printed, e.g. 0.92")
+    partial.add_argument("--actual", type=int, help="actual positive count, TP + FN")
+    partial.add_argument("--accuracy", help="optional accuracy as printed")
+    modes = partial.add_mutually_exclusive_group()
+    modes.add_argument("--exact", action="store_true", help="treat scores as exact ratios")
+    modes.add_argument("--python-format", action="store_true", help="match Python float formatting (f or %%)")
+    partial.add_argument("--correct", type=int, help="request a witness with this many correct predictions")
     parser.add_argument("--classes", type=int, choices=(2, 3), help="reconstruct a two- or three-class report (default 2)")
     parser.add_argument("--cell", nargs=2, type=int, metavar=("ROW", "COLUMN"),
                         help="show two witnesses for a three-class cell, indexed from 0 in report order")
@@ -1045,6 +1303,11 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--version", action="version", version="OpenSciLang " + __version__)
     args = parser.parse_intermixed_args(argv)
+    if args.command == "accuracy":
+        return _accuracy_command(parser, args)
+    if args.exact or args.python_format or any(v is not None for v in (args.n, args.precision, args.recall,
+                                               args.actual, args.accuracy, args.correct)):
+        parser.error("positive-class score options require the accuracy command")
     if args.command != "reconstruct" and (args.classes is not None or args.cell):
         parser.error("--classes and --cell are only available for reconstruct")
     if args.command == "reconstruct":

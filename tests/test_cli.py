@@ -131,6 +131,7 @@ class CliTests(unittest.TestCase):
                 self.assertTrue(all(p.endswith(".py") or p == "LICENSE" for p in archive.namelist()))
             self.assertEqual(run("--json", app=app), run("--json"))
             for args in (("reconstruct","--demo","--json"), ("audit", "--demo", "--json"),
+                         ("accuracy", "--demo", "--correct", "67", "--link", "--json"),
                          ("reconstruct", "--demo", "--classes", "3", "--cell", "1", "2", "--json"),
                          ("source", "boyle", "--lang", "zh")):
                 self.assertEqual(run(*args, app=app), run(*args))

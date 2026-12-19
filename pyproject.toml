@@ -4,14 +4,14 @@ build-backend = "uv_build"
 
 [project]
 name = "openscilang"
-version = "0.4.0"
-description = "Reconstruct two- and three-class confusion matrices, check scientific claims and draw source-only paper prompts offline."
+version = "0.5.0"
+description = "Recover possible accuracies from precision and recall, reconstruct confusion matrices and audit scientific claims offline."
 readme = "docs/python.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [{ name = "OpenSciLang contributors" }]
-keywords = ["reproducibility", "classification-report", "confusion-matrix", "scientific-computing"]
+keywords = ["reproducibility", "classification-report", "confusion-matrix", "precision-recall", "scientific-computing"]
 
 [project.scripts]
 openscilang = "openscilang.cli:main"

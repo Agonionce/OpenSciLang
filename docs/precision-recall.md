@@ -23,6 +23,26 @@ Use **Copy model card line** in any of the three calculators. Paste the line bel
 
 Each link opens a different example. In the first, 69 correct is impossible even though it lies between 66 and 98. In the second, printing every score as 1.00 can conceal 98 mistakes. In the third, the selected cell counts actual B predicted as A. Class letters follow input order and omit the original names.
 
+## A real test with handwritten digits
+
+[Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [Read the executed notebook](../notebooks/digits.ipynb) · [Give an agent the question](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=digits#skill)
+
+Use the first 898 images from [scikit-learn's digits dataset](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html) for training and the remaining 899 for testing. For each query choose the nearest image by squared pixel distance, resolving ties by the first training index. Treat 8 as positive. This new split of the UCI test data illustrates what a reader can recover. It is unsuitable for ranking classifiers.
+
+| Information | Either nearest tie | Python float formatting |
+| --- | ---: | ---: |
+| Precision 0.94, recall 0.92 | [21,357](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#pr1/rounded/899/0.94/0.92/-/-) | [21,259](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#pr1/python/899/0.94/0.92/-/-) |
+| Also accuracy 0.99 | 29 | 28 |
+| Instead add 88 actual positives | 1 | 1 |
+
+There are 12 actual mistakes. Can there be 13? Write $t,x,y$ for TP, FP, FN. For 13 errors, $x+y=13$. If $x\le5$, precision at most 0.945 requires $t\le85$, while recall at least 0.915 and $y\ge8$ require $t\ge87$. If $x\ge6$, precision at least 0.935 requires $t\ge87$, but recall at most 0.925 and $y\le7$ require $t\le86$. Thus even the inclusive rule excludes 13. The actual counts $(81,5,7,806)$ witness 12.
+
+**Why 98 tables disappear.** Every excluded table has recall 37/40. Binary64 stores this just above 0.925, so Python prints 0.93. Try `format(37/40, ".2f")` and `format(37/40, ".0%")`. The latter scales the float by 100 before rounding and yields 92%. Select the mode that matches the reporting pipeline. Intermediate rounding, float32 and averages need separate checks.
+
+For score scale $s$ and denominator $q$, any ratio unequal to a rounding midpoint is at least $1/(2sq)$ from it. Here $s\le10^8$ and $q\le10^6$, leaving a gap of at least $5\times10^{-15}$ in fraction units. Conversion to binary64 and optional percent scaling together perturb the ratio by less than $3\times10^{-16}$ in those units. Only the midpoint decisions can differ. The Python solver formats each endpoint directly. The browser compares its binary64 value with the exact decimal midpoint, applying ties to even on equality.
+
+Data adapted from [Alpaydin & Kaynak (1998), Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), UCI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes include a new split, binary labels, predictions and the illustrated mistakes.
+
 ## Assumptions and counting algorithm
 
 Use a single, unweighted binary classification table with both true classes present. Scores must use one threshold and the same positive class. Treat precision as zero for an empty predicted positive class. An average across folds, classes or detection thresholds can violate this model. A contradiction is conditional on these assumptions.

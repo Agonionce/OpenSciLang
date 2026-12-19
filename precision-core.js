@@ -12,7 +12,7 @@
       if (typeof v !== "string" || v.length > 32) invalid(field);
       labels[field] = v.trim();
     }
-    if (labels.mode !== "rounded" && labels.mode !== "exact") invalid("mode");
+    if (!["rounded","exact","python"].includes(labels.mode)) invalid("mode");
     return labels;
   }
 
@@ -22,24 +22,37 @@
   }
 
   // Preserve the last printed digit, including percent units and trailing zeros.
-  function band(text, exact, key) {
+  function band(text, mode, key) {
     if (!/^(?:\d+(?:\.\d{1,6})?|\.\d{1,6})%?$/.test(text)) invalid(key);
     const [whole, fraction = ""] = text.replace("%", "").split(".");
     const scale = (text.endsWith("%") ? 100 : 1) * 10 ** fraction.length;
     const m = Number(whole + fraction);
     if (m > scale) invalid(key);
-    const radius = exact ? 0 : 1;
-    return {lo:Math.max(0, 2*m-radius), hi:Math.min(2*scale, 2*m+radius), d:2*scale};
+    const radius = mode === "exact" ? 0 : 1;
+    const lo = Math.max(0,2*m-radius), hi = Math.min(2*scale,2*m+radius), d = 2*scale;
+    function open(edge, lower) {
+      if (mode !== "python" || edge === 0 || edge === d) return 0;
+      // For N <= 10^6, only exact decimal midpoints can change sides under
+      // binary64 rounding. Compare the float to the true midpoint exactly.
+      // Python's percent format multiplies the float by 100 before rounding.
+      const value = (edge/d) * (text.endsWith("%") ? 100 : 1);
+      // With at most six digits, the smallest midpoint here is 0.0000005.
+      // Scaling by 2^80 makes each such binary64 value an exact integer.
+      const delta = BigInt(value * 2**80) * BigInt(2 * 10**fraction.length) - (BigInt(edge) << 80n);
+      if (delta === 0n) return m % 2;  // Exact ties round to even.
+      return Number(lower ? delta < 0n : delta > 0n);
+    }
+    return {lo, hi, d, loOpen:open(lo,true), hiOpen:open(hi,false)};
   }
 
   function parse(input) {
     const labels = clean(input);
-    const exact = labels.mode === "exact";
+    const mode = labels.mode;
     const n = count(labels.n, 2, 1000000, "n");
-    const p = band(labels.precision, exact, "precision");
-    const r = band(labels.recall, exact, "recall");
+    const p = band(labels.precision, mode, "precision");
+    const r = band(labels.recall, mode, "recall");
     const actual = labels.actual ? count(labels.actual, 1, n-1, "actual") : null;
-    const acc = labels.accuracy ? band(labels.accuracy, exact, "accuracy") : null;
+    const acc = labels.accuracy ? band(labels.accuracy, mode, "accuracy") : null;
     return {labels, n, p, r, actual, acc};
   }
 
@@ -47,10 +60,10 @@
   // Precision is defined to be zero if no positives were predicted.
   function lower(t, b) {
     if (!t) return b.lo ? Infinity : 0;
-    return b.hi ? Math.ceil(t*(b.d-b.hi)/b.hi) : Infinity;
+    return b.hi ? Math.ceil((t*(b.d-b.hi)+b.hiOpen)/b.hi) : Infinity;
   }
   function upper(t, b, cap) {
-    return b.lo ? Math.min(cap, Math.floor(t*(b.d-b.lo)/b.lo)) : cap;
+    return b.lo ? Math.min(cap, Math.floor((t*(b.d-b.lo)-b.loOpen)/b.lo)) : cap;
   }
   const triangle = k => k < 0 ? 0 : (k+1)*(k+2)/2;
   function area(k, w, h) {
@@ -59,8 +72,8 @@
 
   function solve(input, onSlice) {
     const {labels, n, p, r, actual, acc} = parse(input);
-    const minErrors = acc ? Math.ceil(n*(acc.d-acc.hi)/acc.d) : 0;
-    const maxErrors = acc ? Math.floor(n*(acc.d-acc.lo)/acc.d) : n;
+    const minErrors = acc ? Math.ceil((n*(acc.d-acc.hi)+acc.hiOpen)/acc.d) : 0;
+    const maxErrors = acc ? Math.floor((n*(acc.d-acc.lo)-acc.loOpen)/acc.d) : n;
     const diff = new Int32Array(n+2);
     let total = 0n, best = null, worst = null, fewest = n+1, most = -1;
     for (let tp = 0; tp <= (actual ?? n-1); tp++) {
@@ -133,7 +146,8 @@
   function modelCard(result, lang) {
     if (!result.count) return "";
     const zh = lang === "zh", v = result.labels;
-    const kind = v.mode === "exact" ? (zh ? "精确值" : "Exact") : (zh ? "舍入值" : "Rounded");
+    const kind = v.mode === "python" ? (zh ? "Python 格式化" : "Python format") :
+      v.mode === "exact" ? (zh ? "精确值" : "Exact") : (zh ? "舍入值" : "Rounded");
     const n = result.count.toLocaleString("en-US");
     const a = result.worst.tp + result.worst.tn, b = result.best.tp + result.best.tn;
     const totals = result.distinct.toLocaleString("en-US");

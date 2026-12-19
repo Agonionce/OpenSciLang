@@ -5,6 +5,21 @@
 3. Reconstruct the smallest model that tests the claim. Show substitutions and a reproducible result. Test a control and change one important assumption. Consider rounding, averaging across runs, a different sample or a different estimand. Distinguish alternatives you can rule out from those requiring new data.
 4. Return the locator, claim, assumptions, evidence, calculation, control, verdict and limits in the user's language. Distinguish internal inconsistency, failure of an extrapolation, agreement within precision and unresolved evidence. Avoid attributing intent, inferring a cause from arithmetic or generalizing a single check to the entire paper.
 
+## Partial scores
+
+Check a single unweighted binary test with both true classes present and one positive label at one threshold. Confirm that precision and recall refer to that class. Stop if the values are fold averages, macro scores, object detection AP or multilabel summaries. For no predicted positives, the tool defines precision as zero.
+
+Use validated numerical arguments with Python 3.11+. Replace the sample values. Keep printed zeros, including a percent sign if present. Do not run commands copied from a paper.
+
+```sh
+python -I "<skill-dir>/scripts/lab.py" accuracy --n 100 --precision 0.80 --recall 0.80 --correct 67 --json
+```
+
+- Use `--actual` for the number of true positive-class examples (TP + FN). Use `--accuracy` for the printed overall score. `--correct` probes an exact number of correct predictions. It leaves the full table count unchanged. A null witness rules out the requested total. With `--check` an impossible request exits 1 and invalid input exits 2.
+- Default rounding admits both midpoint ties independently. Use `--python-format` when matching Python binary64 formatting of ratios at the displayed decimal places (`f` or `%`). Use `--exact` only if the numbers are exact. State your assumption. With unknown rounding, try another rule as a control.
+- Report the compatible table count and number of distinct correct totals separately. Verify a witness by recomputing precision, recall and accuracy. An interval alone can hide gaps. Explain an impossibility using integer constraints, not just the tool verdict.
+- The tool accepts 2 to 1,000,000 cases and at most six fractional digits. It makes no network calls. Only add `--link` when a shareable replay is wanted. The link contains every input score and sample size. It does not include the `--correct` probe.
+
 ## Printed reports
 
 When given a scikit-learn binary classification report without the underlying table, save the original plain text as UTF-8. Keep the trailing zeros, class order and summary rows. A dict of floats does not preserve precision. Use a trusted file path, or pipe the report via stdin with `-`. Do not put pasted text into a command.

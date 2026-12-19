@@ -15,6 +15,13 @@ from tools.sync_skill import ROOT, SKILL, archive, hosted_files, outputs
 
 
 class SkillTests(unittest.TestCase):
+    def test_directory_lists_the_portable_skill(self):
+        config = json.loads((ROOT / "skills.sh.json").read_bytes())
+        public = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+        self.assertEqual([name for group in config["groupings"] for name in group["skills"]],
+                         sorted(public))
+        self.assertIn(SKILL.name, public)
+
     def test_skill_is_current(self):
         for path, content in outputs():
             self.assertTrue(path.read_text(encoding="utf-8") == content,
@@ -75,6 +82,11 @@ class SkillTests(unittest.TestCase):
                 self.assertEqual(run("prompt", "--lang", lang, "--seed", "42").stdout.strip(),
                                  ask(questions(42), lang))
             self.assertIn("2500", run("reconstruct","--demo","--lang","zh").stdout)
+            partial = json.loads(run("accuracy", "--n", "899", "--precision", "0.94",
+                                     "--recall", "0.92", "--actual", "88", "--json").stdout)
+            self.assertEqual(partial["best"], {"tp":81, "fp":5, "fn":7, "tn":806})
+            self.assertEqual(partial["count"], 1)
+            run("accuracy", "--demo", "--correct", "69", "--check", status=1)
             tri = json.loads(run("reconstruct", "--classes", "3", "--demo", "--cell", "0", "1", "--json").stdout)
             self.assertEqual((tri["count"], tri["cell"]["min"], tri["cell"]["max"]), (11, 0, 10))
             conflict = "night 1.00 1.00 1.00 20\nday 1.00 1.00 1.00 20\naccuracy 0.50 40"

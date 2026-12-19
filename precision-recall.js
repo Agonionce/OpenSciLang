@@ -87,6 +87,15 @@
 
   function refresh() {
     clearTimeout(timer);
+    const notes = {
+      rounded:t("0.80 and 80% use the same rounding interval. The interval for 0.8 is wider.",
+        "0.80 和 80% 的舍入区间相同。0.8 的区间更宽。"),
+      exact:t("Use this when the supplied values are exact ratios, without rounding.",
+        "只在所给分数为未经舍入的精确比值时使用。"),
+      python:t("Match Python float formatting at the displayed digits. A percent sign uses Python’s % format.",
+        "按显示位数匹配 Python 浮点格式。带百分号时使用 Python 的 % 格式。")
+    };
+    get("unit-note").textContent = notes[get("mode").value];
     get("manual").hidden = true;
     get("manual").value = get("notice").textContent = "";
     for (const key of fields) get(key).removeAttribute("aria-invalid");
@@ -130,10 +139,15 @@
     timer = setTimeout(refresh, 110);
   };
   for (const btn of document.querySelectorAll("[data-example]")) btn.onclick = () => {
-    const variants = {start:{}, support:{actual:"50"}, known:{accuracy:"80%"}, possible:{accuracy:"67%"}, gap:{accuracy:"69%"}};
+    const digit = {n:"899",precision:"0.94",recall:"0.92"};
+    const variants = {start:{}, support:{actual:"50"}, known:{accuracy:"80%"}, possible:{accuracy:"67%"}, gap:{accuracy:"69%"},
+      digit, digitScore:{...digit, accuracy:"0.99"}, digitCount:{...digit, actual:"88"}};
     clearLink();
-    fill({...demo, ...variants[btn.dataset.example]});
-    if (get("output").getBoundingClientRect().top > innerHeight*.68) get("output").scrollIntoView();
+    const key = btn.dataset.example;
+    const mode = key.startsWith("digit") && get("mode").value === "python" ? "python" : "rounded";
+    fill({...demo, mode, ...variants[key]});
+    const box = get("output").getBoundingClientRect();
+    if (box.top > innerHeight*.68 || box.top < 0) get("output").scrollIntoView();
   };
 
   async function copy(line) {
