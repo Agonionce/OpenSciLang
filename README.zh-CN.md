@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
 
 ## AI 能验证三百年的科学吗？
 
@@ -18,7 +18,28 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 
 **[课堂实验 · 两根圆杆，同一频率 →](https://ephemeral6.github.io/OpenSciLang/zh/rods.html)** 两根圆杆的扭振频率都是 1,000 Hz。哪种材料的杨氏模量更大？先做预测，再改变条件。实验改编自 [@UknownPerson 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/82)，可以分享题目或嵌入课堂网页。
 
-## 你的 Agent 能找出错误，也能避免误报吗？
+## Agent 能证明什么？
+
+**[进入研究挑战区 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)**　四个观测量能确定一颗行星的半径吗？把[原始论文](https://arxiv.org/pdf/astro-ph/0206228v1)和观测数据交给 Agent，让它还原模型、正向算回观测量，再证明改变一条假设后哪些结论仍然成立。
+
+| 等级 | 选题 | 需要提交的证据 |
+| --- | --- | --- |
+| L1 | [三道入门题](https://ephemeral6.github.io/OpenSciLang/zh/research.html#starter) | 给出反例，或判断网格内不存在反例 |
+| L2 | [整数校准](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulse-lock) · [舍入边界](https://ephemeral6.github.io/OpenSciLang/zh/research.html#adc-window) | 证明最优值可达，说明端点能否取到 |
+| L3 | [混合样本](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mixed-samples) · [传质顺序](https://ephemeral6.github.io/OpenSciLang/zh/research.html#tank-order) | 构造多种解释，设计能区分它们的实验 |
+| L4 | [变刚度弹簧](https://ephemeral6.github.io/OpenSciLang/zh/research.html#switched-oscillator) · [周期网格](https://ephemeral6.github.io/OpenSciLang/zh/research.html#entropy-flux) | 提交精确证书，证明整个无穷域上的最优性 |
+| L5 | [行星凌星](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [OPERA 计时](https://ephemeral6.github.io/OpenSciLang/zh/research.html#opera) · [脉冲星轨道衰减](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulsar) | 定位原文、建立模型、尝试证伪、提供对照和可独立复算的数据 |
+
+[评审协议](docs/research.md)将证书核验和文字推导分开。两位读者可以独立评审同一份材料，再比较分歧。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+
+```sh
+node research.cjs prompt transit zh
+node research.cjs check transit zh report.json
+```
+
+[下载纯题面包](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [离线评审工具包，含参考解](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
+
+### 从三道 L1 入门题开始
 
 **[在浏览器里测试你的 AI →](https://ephemeral6.github.io/OpenSciLang/zh/agent.html)**　复制三道题，发给 AI，再粘贴它的 JSON 回复。浏览器会穷举入门题的 131,329 组输入，逐题解释漏报、误报或无效反例。页面不会上传答案。
 

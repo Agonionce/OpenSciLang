@@ -12,6 +12,7 @@ PAGES = {
     "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
     "challenges": ("Three browser challenges about scientific counterexamples", "三道交互式科学反例挑战"),
     "first": ("Three science checks you can do with pencil and paper", "三道用纸笔就能复核的科学题"),
+    "research": ("Five levels of scientific challenges for agents", "从有限反例到原始论文审计，五级 Agent 科学挑战"),
     "agent": ("Give your AI three science challenges and check its answers locally", "给 AI 三道科学题，在浏览器中检查漏报与误报"),
     "explorer": ("Explore 10,000 candidate research tasks", "探索 10,000 项候选研究任务"),
     "x024": ("A variable lost in a parameter split in X024", "X024 参数分配中消失的积分变量"),

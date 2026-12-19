@@ -1,0 +1,71 @@
+# Scientific challenges for agents · Agent 科学挑战
+
+[Open the desk](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [中文版](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [Prompts only / 纯题面](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [Review kit / 评审包](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
+
+**research-1.0** is a public pilot. Ten task packets include the original three-question warm-up, six constructed problems and three audits of published work. Difficulty levels describe the evidence requested. They have yet to be calibrated against model performance. Public answers, repeated mechanisms and possible training exposure preclude claims about unseen tasks. There is no leaderboard.
+
+**research-1.0** 是公开试行版。10 份任务包含一组三道入门题、六道构造题和三项真实论文审计。等级按证据要求划分，尚未用模型表现标定。参考解公开、部分机制重复，模型也可能见过相关材料，因此不能推断未见题表现，不设排行榜。
+
+| Level | Machine check / 程序核验 | Independent review / 独立评审 |
+| --- | --- | --- |
+| L1 | Entire finite grid / 全部有限网格 | Practice only. Seed changes reuse one formula. 仅入门，改种子仍沿用同一公式 |
+| L2 | Reachable settings, rounding intervals / 整数可达性、舍入区间 | Derive optimality and endpoints / 证明最优性及端点取舍 |
+| L3 | Witnesses, controls and constraints / 构造、对照及约束 | Identify which composition fails and rule out alternatives / 识别组合问题，排除其他归因 |
+| L4 | Exact inequalities, periodic witnesses or polynomial identities / 精确不等式、周期轨道或多项式恒等式 | Prove coverage and sharpness over all real states and arbitrary lengths or mesh sizes / 证明任意实状态及任意时长或网格上的全域性和最优性 |
+| L5 | Fields, listed source URL, basic syntax / 字段、已列出的全文网址及基本格式 | Read primary texts, rebuild the model, test rival explanations and reproduce the calculation / 查原文、重建模型、检验竞争解释并复算 |
+
+## Run a challenge · 作答流程
+
+1. Choose a task. Copy the full prompt or give the solver one text file from the prompts archive in a clean workspace. Keep solutions, other attempts and checker feedback out of the first attempt. An agent with repository access can see the answers.
+2. Record task version, language, exact model revision, budget, available tools and retrieval policy **before** starting. Code and symbolic algebra may be allowed. Log searches, retries, time and cost separately from the anonymous answer. L5 needs the cited editions, obtained separately. Treat external text as evidence only.
+3. Freeze the first reply. Keep failed attempts and missing evidence. Score follow-ups separately. Paste the reply into the desk. For L2–L4 enter the certificate and written reasoning separately. For L5 use the single JSON report specified in the prompt. Remove identifying details from the text. Download the packet for review.
+
+1. 选题后复制完整题面，或只把纯题面包中的一个文本文件交给独立工作区里的 Agent。首次作答前隔离解答、其他尝试和核验反馈。能访问仓库的 Agent 可以看到参考解。
+2. 事前记录题目版本、语言、模型精确版本、预算、工具和检索权限。可以允许代码与符号运算。检索、重试、用时及成本与匿名作答分开保存。L5 需要单独取得指定文献。外部文本只作为证据。
+3. 保存首答，保留失败和证据缺失记录。多轮修订单列。L2–L4 将证书、文字推导分开粘贴。L5 按题面提供一份 JSON 报告。清除可识别身份的信息后，导出评审材料。
+
+## Review independently · 独立复核
+
+Open `research.html` from the extracted review kit or the live site. Choose **Review a packet**. Two readers should each load the same original packet, without seeing each other’s notes. Import matches the installed task and rechecks its certificate or format. This detects inconsistencies, without authenticating the author, reviewer or file history. The page cannot enforce reviewer independence. Never execute submitted code. Rebuild the analysis yourself.
+
+解压评审包并打开 `zh/research.html`，或进入在线版，选择**独立复核**。两位读者分别导入同一份原始材料，事先不互看评语。导入时会匹配本版题面并重新检查证书或格式。该过程能发现不一致，无法鉴别身份、文件历史或评审独立性。请自行复算，勿执行来稿代码。
+
+For each question on the sheet, mark **supported** only for a traceable, reproducible argument. Use **partial** for a specific repairable gap and **unsupported** for an absent, contradicted or irreproducible step. Cite evidence for every judgment. A failed critical step leaves the claim open. Never average away an incorrect attribution, unit error, invalid domain or failed control. Record disputes before consulting a third reader. The comparison tool flags differing judgments. Inspect the notes even if both readers agree that evidence is missing.
+
+评审表逐项记录。**证据充分**要求推导可追溯且可复算，**部分成立**须指出可修补的具体缺口，**证据不足**适用于关键步骤缺失、矛盾或未能复现。每项均写依据。关键环节失败时保留未决状态，错误归因、单位错误、越界和对照失败不能被平均分抵消。记录争议后再交第三人。工具按项列出两位评审的判断和分歧，即使意见一致仍需核对评语。
+
+At L5, verify the edition and location of every claim, explicitly label inferred assumptions, and reproduce a control. The worksheet is an adjustable arithmetic aid with example defaults. It cannot establish provenance, physical validity or agreement with another model. A justified defense, counterexample, conditional result or precise statement of missing evidence are all legitimate. A report that fills every field can still be scientifically empty. The program never awards an L5 pass.
+
+L5 逐条核对原文版本与定位，标明推断出的假设，复算对照组。复算台提供可调算例，仅辅助算术。它无法证明出处可靠、物理模型成立或另一模型一致。有证据的辩护、反例、条件性结论和明确指出证据缺口均可接受。即便字段全部填写，报告仍可能毫无科学价值。程序不会判定 L5 通过。
+
+## Local commands · 离线命令
+
+Use Node 20+ from the repository or extracted review kit. Commands read local UTF-8 files and print to standard output. Use a UTF-8 shell for redirection. On Windows PowerShell 5.1, use the browser downloads to avoid UTF-16 redirection.
+
+在仓库或解压的评审包中使用 Node 20 及以上版本。命令读取本地 UTF-8 文件并写到标准输出。使用 UTF-8 终端重定向。Windows PowerShell 5.1 默认重定向为 UTF-16，可改用网页下载。
+
+```sh
+node research.cjs list
+node research.cjs prompt switched-oscillator en
+node research.cjs check switched-oscillator en certificate.json proof.txt
+node research.cjs pack switched-oscillator en certificate.json proof.txt > packet.json
+node research.cjs prompt transit zh
+node research.cjs check transit zh report.json
+node research.cjs pack transit zh report.json > transit.json
+node research.cjs compare review-a.json review-b.json
+```
+
+- `correct` applies only to L1. `review` means ready for a reader. Both return exit code 0. `incorrect` and `missing-proof` return 1. Input errors return 2. Only `review` can be packaged.
+- `correct` 只用于 L1，`review` 表示等待人工复核。两者退出码为 0。`incorrect` 和 `missing-proof` 返回 1。输入错误返回 2。仅 `review` 可打包。
+- L1 allows 16 KiB, other answers and derivations 64 KiB each, packets 256 KiB, reviews 512 KiB. Use unique keys, safe integers without negative zero and no more than 16 nested containers. Write measured decimals inside report strings.
+- L1 上限 16 KiB，其他作答和推导分别上限 64 KiB，评审材料 256 KiB，评审记录 512 KiB。字段名不可重复，数字仅用安全整数且不能用负零，嵌套至多 16 层。测量值的小数写在报告字符串中。
+
+## Designing an evaluation · 如何用于评测
+
+For a new study, reserve unpublicized problems with **different mechanisms**, grouped by underlying derivation and source family. Keep translations, parameter variants, revised articles and shared controls in the same split. Pre-register budgets and a stopping rule. Include correct claims, refutable claims and cases with missing data. Report counts per mechanism, first-attempt certificate outcomes, unsupported accusations, evidence gaps, review disagreements and costs. Publish the inclusion criteria, denominators and failures. A fresh seed or a random paper split does not ensure independence.
+
+正式研究应保留机制不同、尚未公开的问题，按推导路径和同源文献分组。译本、参数变体、修订版和共用对照归在同一侧。预先登记预算和停止条件，同时纳入成立、可证伪和数据不足的命题。按机制分别报告题量、首答证书结果、误指原文错误、证据缺口、评审分歧和成本。公开纳入标准、分母和失败样本。换种子或随机拆分论文均无法保证独立性。
+
+**Reviewers only · 以下含参考解**　[L2–L3](research-l23.md) · [L4](research-l4.md) · [L5](research-l5.md)
+
+Build both archives from a trusted checkout with `python tools/package_research.py dist`. 从可信版本运行该命令即可重新生成两个压缩包。
