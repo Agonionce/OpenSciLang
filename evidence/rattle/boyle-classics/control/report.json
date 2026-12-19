@@ -1,0 +1,183 @@
+{
+  "all_mutants": [
+    "allow_zero_volume",
+    "invert_monotonicity",
+    "relax_tolerance_bound",
+    "narrow_u32_tol_mul",
+    "truncate_int_div"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_volume": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_boyle.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "boyle_within_tolerance return goals (falsely accepts zero volumes v1 = v2 = 0 where 0 <= 0 <= 0, e.g. (466, 0, 100, 0))",
+      "inputs_sha256": {
+        "BUILD.bazel": "91a8771992ea30dedbf720c4a4aa325e10f65153adb999f0ca5811a1148cd442",
+        "proofs/Lib.antt": "db05a64d3fae1d604cd2d2f0f238a7d18e3cb58edc95151c3c5522fd30878fb8",
+        "specs/Lib.antt": "f7aae0349ad793e6415466319598328b4f5707b258e352834a2596f3902b16ff",
+        "src/lib.rt": "9bc53c0942948589b2f9eca0574d5fee732ebbfef3ac3ba1a81fa7fd5513b1de"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_volume.stderr": "cc04e8315b55af6cf2951ad2e379c226a48fd3ad9af419e2b32b2413bbbda3ef",
+        "mutant_allow_zero_volume.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        466,
+        0,
+        100,
+        0
+      ]
+    },
+    "invert_monotonicity": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_boyle.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "boyle_compression_raises_pressure return goal PredictedExceedsInitial (inverts Boyle's inverse proportionality: claims expansion raises pressure, e.g. (466, 48, 24))",
+      "inputs_sha256": {
+        "BUILD.bazel": "91a8771992ea30dedbf720c4a4aa325e10f65153adb999f0ca5811a1148cd442",
+        "proofs/Lib.antt": "db05a64d3fae1d604cd2d2f0f238a7d18e3cb58edc95151c3c5522fd30878fb8",
+        "specs/Lib.antt": "f7aae0349ad793e6415466319598328b4f5707b258e352834a2596f3902b16ff",
+        "src/lib.rt": "6535e414d47e463bd3d6dbb6fecc224d38086004539980b4e4e08fcc9110f46f"
+      },
+      "logs_sha256": {
+        "mutant_invert_monotonicity.stderr": "e060874d93f032d676fc9746a79eb2ec40828189d9baa046d7e9951987bfe1a9",
+        "mutant_invert_monotonicity.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        466,
+        48,
+        24
+      ]
+    },
+    "narrow_u32_tol_mul": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_boyle.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "boyle_within_tolerance overflow_mul obligation (79 * pv1, 80 * pv2, or 81 * pv1 exceeds 2^32 - 1, e.g. p1 = 10000, v1 = 6000 -> 81 * 6e7 = 4.86e9 >= 2^32)",
+      "inputs_sha256": {
+        "BUILD.bazel": "91a8771992ea30dedbf720c4a4aa325e10f65153adb999f0ca5811a1148cd442",
+        "proofs/Lib.antt": "db05a64d3fae1d604cd2d2f0f238a7d18e3cb58edc95151c3c5522fd30878fb8",
+        "specs/Lib.antt": "f7aae0349ad793e6415466319598328b4f5707b258e352834a2596f3902b16ff",
+        "src/lib.rt": "aa79ff42c72bff619358021b7bc42d0b6b8b3c0b0cdec9fde6d7d2299f88a7e7"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u32_tol_mul.stderr": "968a885bd7719aae159fc60fe651f08890a37d7277d2611884db8bcb444776ef",
+        "mutant_narrow_u32_tol_mul.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        10000,
+        6000,
+        10000,
+        6000
+      ]
+    },
+    "relax_tolerance_bound": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_boyle.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "boyle_within_tolerance return goals (relaxes upper tolerance from 1/80 = 1.25% to 2/80 = 2.5%, falsely accepting A=34, D=667/16 at +1.386%)",
+      "inputs_sha256": {
+        "BUILD.bazel": "91a8771992ea30dedbf720c4a4aa325e10f65153adb999f0ca5811a1148cd442",
+        "proofs/Lib.antt": "db05a64d3fae1d604cd2d2f0f238a7d18e3cb58edc95151c3c5522fd30878fb8",
+        "specs/Lib.antt": "f7aae0349ad793e6415466319598328b4f5707b258e352834a2596f3902b16ff",
+        "src/lib.rt": "1b513fc21dca3002cf57345cd77f3bf3e9cd14117de6d5f19babd155a72efd8b"
+      },
+      "logs_sha256": {
+        "mutant_relax_tolerance_bound.stderr": "ee8cd2e0c044a58d4de57bdbc5a455bf474837749a9833be1c4a568b9ba725d9",
+        "mutant_relax_tolerance_bound.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        466,
+        48,
+        667,
+        34
+      ]
+    },
+    "truncate_int_div": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_boyle.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "boyle_predict_pressure return goal ExactBoylePrediction (truncates non-integer Column E* values, e.g. Boyle A=42 gives 532/1 != 3728/7)",
+      "inputs_sha256": {
+        "BUILD.bazel": "91a8771992ea30dedbf720c4a4aa325e10f65153adb999f0ca5811a1148cd442",
+        "proofs/Lib.antt": "db05a64d3fae1d604cd2d2f0f238a7d18e3cb58edc95151c3c5522fd30878fb8",
+        "specs/Lib.antt": "f7aae0349ad793e6415466319598328b4f5707b258e352834a2596f3902b16ff",
+        "src/lib.rt": "72ba5540fd489c512dc3ff430fb1ba43bf4f28eaa8d71a497cd8b69af30602dd"
+      },
+      "logs_sha256": {
+        "mutant_truncate_int_div.stderr": "180e29b295f64895c4fe4b56a90cd1ab11bffe9c8ec13a3eaa6f93edb79836ba",
+        "mutant_truncate_int_div.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        466,
+        48,
+        42
+      ]
+    }
+  },
+  "mutants_requested": [
+    "allow_zero_volume",
+    "invert_monotonicity",
+    "relax_tolerance_bound",
+    "narrow_u32_tol_mul",
+    "truncate_int_div"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_boyle.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "91a8771992ea30dedbf720c4a4aa325e10f65153adb999f0ca5811a1148cd442",
+      "proofs/Lib.antt": "db05a64d3fae1d604cd2d2f0f238a7d18e3cb58edc95151c3c5522fd30878fb8",
+      "specs/Lib.antt": "f7aae0349ad793e6415466319598328b4f5707b258e352834a2596f3902b16ff",
+      "src/lib.rt": "b27ae77f49d1f749d05d67aba562ff7e4aedb522e1b47e9af144028d979780f9"
+    },
+    "logs_sha256": {
+      "positive.stderr": "666406a34c65b16bd21cd8a859bac31206d443eb438ca315ca18dd3e895fe60e",
+      "positive.stdout": "52652d397938f8f37896cfcda2d67298c6010f7f1960f201b4d4df0d06039e28"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "0b15cf9ef50bd09dbb1d91ba7d3f50ba579e4c5e91e5558d4ee63a7e2bcc98b4",
+  "status": "review_required",
+  "target": "openscilang_boyle",
+  "verifier_sha256": "13c2472334398e7d82e6d170769fbd778dc68bf4b5f8fb551493302fc720ff1b"
+}

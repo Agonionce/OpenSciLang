@@ -1,0 +1,84 @@
+-- Specifications for Boyle's Isothermal Ideal-Gas Law (Featured Task #23).
+--
+-- Primary source: R. Boyle, A Defence of the Doctrine touching the Spring and
+-- Weight of the Air (London, 1662), Part II, Chap. V, p. 60 ("A Table of the
+-- Condensation of the Air", 25 rows A = 48..12 quarter-inch tube divisions,
+-- total absolute pressure D = B + C in sixteenths of an inch of mercury with
+-- atmospheric pressure C = 29 1/8 in Hg = 466/16, theoretical Column E
+-- computed by reciprocal proportion E* = P1 * V1 / V2).
+--
+-- Modeling choices (Featured Task #23, boyle-source):
+--   - p1, v1, p2, v2 in u16 encode positive integer-scaled absolute pressures
+--     (e.g. sixteenths of an inch of Hg: P16 = 16 * D) and volumes (e.g. tube
+--     divisions A in uniform-bore glass tube).
+--   - Strict positivity domain: 0 < p1, 0 < v1, 0 < p2, 0 < v2 (excluding zero
+--     volume, zero absolute pressure, and gauge-only B = 0 at atmospheric row).
+--   - Relative tolerance 1 / 80 (= 1.25%) brackets all 25 rows of Boyle's 1662
+--     p. 60 table (-0.0805% at A = 15 to +1.2339% at A = 34) while rejecting
+--     gauge-pressure misuse and larger isothermal/leakage violations.
+--
+-- Anti-cheating invariant:
+--   - BoyleWithinTolRat states the exact rational relative-deviation inequality
+--     |P2 - E*| <= E* / 80 where E* = (P1 * V1) / V2 directly in native.Rat (Q),
+--     without writing the cleared-denominator bounds 79*(p1*v1) <= 80*(p2*v2) <= 81*(p1*v1).
+--   - PredictedExceedsInitial states P1 < E* directly in Q without writing v2 < v1.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Rat use
+    abs, nat, ℚ, ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Path use ◌≡◌
+
+-- Relative-deviation tolerance denominator (1 / 80 = 1.25%).
+abbrev pub TOL_DEN : ℕ
+TOL_DEN = 80
+
+-- ---- Valid strict-positivity domains ----
+
+abbrev pub ValidBoyleTriple : ℕ → ℕ → ℕ → Type 0
+ValidBoyleTriple p1 v1 v2 = (0 < p1) × (0 < v1) × (0 < v2)
+
+abbrev pub ValidBoylePair : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidBoylePair p1 v1 p2 v2 = (0 < p1) × (0 < v1) × (0 < p2) × (0 < v2)
+
+-- ---- Exact rational Boyle model (native.Rat) ----
+
+-- Boyle Column E* theoretical pressure under reciprocal proportion: E* = (P1 * V1) / V2.
+abbrev pub boyle_predicted_p2 : ℕ → ℕ → ℕ → ℚ
+boyle_predicted_p2 p1 v1 v2 = (nat p1 *ℚ nat v1) /ℚ nat v2
+
+-- Exact isothermal Boyle relation in Q: P1 * V1 = P2 * V2 on strictly positive states.
+unfoldable pub BoyleExactRat : ℕ → ℕ → ℕ → ℕ → Type 0
+BoyleExactRat p1 v1 p2 v2 =
+    ValidBoylePair p1 v1 p2 v2 × (nat p1 *ℚ nat v1 ≡ nat p2 *ℚ nat v2)
+
+-- Anti-cheating exact rational tolerance specification (two-sided |P2 - E*| <= E* / 80):
+-- stated directly in native.Rat without division by P2 or cleared-denominator constants 79/81.
+unfoldable pub BoyleWithinTolRat : ℕ → ℕ → ℕ → ℕ → Type 0
+BoyleWithinTolRat p1 v1 p2 v2 =
+    ValidBoylePair p1 v1 p2 v2
+    × (abs (nat p2 -ℚ boyle_predicted_p2 p1 v1 v2)
+       ≤ℚ boyle_predicted_p2 p1 v1 v2 /ℚ nat TOL_DEN)
+
+-- Cleared-denominator natural-number tolerance specification (no division or truncated sub):
+--   79 * (p1 * v1) <= 80 * (p2 * v2)  and  80 * (p2 * v2) <= 81 * (p1 * v1).
+unfoldable pub BoyleWithinTolNat : ℕ → ℕ → ℕ → ℕ → Type 0
+BoyleWithinTolNat p1 v1 p2 v2 =
+    ValidBoylePair p1 v1 p2 v2
+    × ((TOL_DEN - 1) * (p1 * v1) ≤ TOL_DEN * (p2 * v2))
+    × (TOL_DEN * (p2 * v2) ≤ (TOL_DEN + 1) * (p1 * v1))
+
+-- Anti-cheating inverse-proportionality monotonicity predicate in Q:
+-- strictly positive inputs where Boyle's predicted pressure strictly exceeds P1.
+unfoldable pub PredictedExceedsInitial : ℕ → ℕ → ℕ → Type 0
+PredictedExceedsInitial p1 v1 v2 =
+    ValidBoyleTriple p1 v1 v2 × (nat p1 <ℚ boyle_predicted_p2 p1 v1 v2)
+
+-- Exact rational output specification for Column E* = num / den in Q:
+--   den > 0, exact rational equality with (P1*V1)/V2, exact cleared relation,
+--   and inverse-proportionality order equivalence with P1.
+unfoldable pub ExactBoylePrediction : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ExactBoylePrediction p1 v1 v2 num den =
+    ValidBoyleTriple p1 v1 v2
+    × (0 < den)
+    × (num // den ≡ boyle_predicted_p2 p1 v1 v2)
+    × (nat p1 *ℚ nat v1 ≡ (num // den) *ℚ nat v2)

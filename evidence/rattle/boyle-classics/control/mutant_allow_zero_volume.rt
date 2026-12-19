@@ -1,0 +1,78 @@
+//! Boyle's isothermal ideal-gas law kernel (Featured Task #23, boyle-source).
+//!
+//! Primary source: R. Boyle, A Defence of the Doctrine touching the Spring and
+//! Weight of the Air (London, 1662), Part II, Chap. V, p. 60 Compression Table
+//! (25 rows, A = 48..12 quarter-inch divisions, total absolute pressure
+//! D = B + C in sixteenths of an inch of mercury, C = 29 1/8 in Hg = 466/16,
+//! theoretical Column E* = P1 * V1 / V2).
+//!
+//! Inputs:
+//!   - p1, v1, p2, v2 in u16: strictly positive scaled absolute pressures
+//!     (e.g. P16 = 16 * D) and volumes (e.g. tube divisions A).
+//!
+//! Physical applicability (constant temperature, fixed amount of gas with no
+//! leakage/trapped air gain, uniform tube bore, absolute pressure D = B + C
+//! rather than gauge reading B, and ideal-gas regime) is a caller assumption.
+
+/// Exact P * V product widened from u16 x u16 to u32.
+/// Maximum value is 65,535 * 65,535 = 4,294,836,225 < 2^32, never overflowing u32.
+#[total]
+pub fn pv_product(p: u16, v: u16) -> u32
+    ensures { result ≡ p * v }
+{
+    (p as u32) * (v as u32)
+}
+
+/// Decides whether two strictly positive (P, V) states satisfy Boyle's
+/// isothermal law within exact 1/80 (= 1.25%) relative deviation of P2 from
+/// theoretical Column E* = P1 * V1 / V2.
+///
+/// Widening P*V to u64 keeps 81 * (65,535^2) = 347,881,734,225 << 2^64
+/// unconditionally overflow-free across all u16^4 inputs.
+#[total]
+pub fn boyle_within_tolerance(p1: u16, v1: u16, p2: u16, v2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.BoyleWithinTolRat p1 v1 p2 v2 }
+    ensures cleared { (result ≡ true) ↔ specs.BoyleWithinTolNat p1 v1 p2 v2 }
+{
+    if p1 == 0 || p2 == 0 {
+        false
+    } else {
+        let pv1: u64 = pv_product(p1, v1) as u64;
+        let pv2: u64 = pv_product(p2, v2) as u64;
+        79u64 * pv1 <= 80u64 * pv2 && 80u64 * pv2 <= 81u64 * pv1
+    }
+}
+
+/// Decides whether changing volume from v1 to v2 strictly raises Boyle's
+/// theoretical pressure E* = (P1 * V1) / V2 above P1 (inverse proportionality:
+/// P1 < E* iff V2 < V1 on strictly positive states).
+#[total]
+pub fn boyle_compression_raises_pressure(p1: u16, v1: u16, v2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.PredictedExceedsInitial p1 v1 v2 }
+{
+    if p1 == 0 || v1 == 0 || v2 == 0 {
+        false
+    } else {
+        v2 < v1
+    }
+}
+
+/// Returns Boyle's exact rational Column E* theoretical pressure as an
+/// unreduced pair (num: u32, den: u16) = (p1 * v1, v2) with den > 0 and no
+/// integer division truncation iff all three inputs are strictly positive;
+/// returns None if any input is zero.
+#[total]
+pub fn boyle_predict_pressure(p1: u16, v1: u16, v2: u16) -> Option<(u32, u16)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.ExactBoylePrediction p1 v1 v2 q.0 q.1
+          | None ↦ ¬ specs.ValidBoyleTriple p1 v1 v2
+        ]
+    }
+{
+    if p1 == 0 || v1 == 0 || v2 == 0 {
+        None
+    } else {
+        Some((pv_product(p1, v1), v2))
+    }
+}
