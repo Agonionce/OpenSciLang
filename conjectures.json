@@ -1,0 +1,2001 @@
+{
+  "schema": 1,
+  "fields": {
+    "biology": {
+      "en": "Biology",
+      "zh": "生物学"
+    }
+  },
+  "topics": {
+    "translation": {
+      "en": "Genetic code & translation",
+      "zh": "遗传密码与翻译"
+    },
+    "rna": {
+      "en": "RNA processing",
+      "zh": "RNA 加工"
+    },
+    "dna": {
+      "en": "DNA recognition & modification",
+      "zh": "DNA 识别与修饰"
+    },
+    "genomes": {
+      "en": "Genome organization",
+      "zh": "基因组结构"
+    },
+    "mobility": {
+      "en": "Mobile elements & inheritance",
+      "zh": "移动元件与遗传"
+    },
+    "proteins": {
+      "en": "Protein structure & function",
+      "zh": "蛋白质结构与功能"
+    },
+    "evolution": {
+      "en": "Evolution & physiology",
+      "zh": "演化与生理"
+    }
+  },
+  "collections": [
+    {
+      "id": "claude-gg",
+      "name": "Claude Conjectures · Genome Gazing",
+      "publisher": "Anthropic",
+      "model": "Claude",
+      "field": "biology",
+      "url": "https://conjectures.claude.com/genome-gazing",
+      "published": "2026-12-17",
+      "accessed": "2026-12-19",
+      "announcement": "https://www.anthropic.com/conjectures",
+      "entries": [
+        {
+          "key": "1",
+          "url": "https://conjectures.claude.com/genome-gazing/1",
+          "topic": "rna",
+          "en": "Codon assembly from tiny exons in stalked ciliates",
+          "zh": "有柄纤毛虫用微小外显子拼接密码子的可能性",
+          "guide": {
+            "locator": "Fig. 1b",
+            "en": "Compare the three denominators before pooling splice evidence. A read spanning a join does not establish that the resulting message is translated.",
+            "zh": "先核对三个物种各自的分母。读段跨过拼接处，可以为剪接提供证据，还无法确认拼接后的 RNA 会被翻译。"
+          }
+        },
+        {
+          "key": "2",
+          "url": "https://conjectures.claude.com/genome-gazing/2",
+          "topic": "rna",
+          "en": "Recovery of chloroplast reading frames in Cladophora",
+          "zh": "刚毛藻叶绿体转录本的阅读框恢复"
+        },
+        {
+          "key": "4",
+          "url": "https://conjectures.claude.com/genome-gazing/4",
+          "topic": "translation",
+          "en": "An extra amino acid assignment in soil bacteria",
+          "zh": "土壤细菌中的第 23 种编码氨基酸"
+        },
+        {
+          "key": "5",
+          "url": "https://conjectures.claude.com/genome-gazing/5",
+          "topic": "dna",
+          "en": "Uneven base modification across the two strands in E. huxleyi",
+          "zh": "赫氏圆石藻两条 DNA 链的修饰差异"
+        },
+        {
+          "key": "6",
+          "url": "https://conjectures.claude.com/genome-gazing/6",
+          "topic": "dna",
+          "en": "Repeat domains and methylation specificity in tailed phages",
+          "zh": "有尾噬菌体的重复结构域与甲基化特异性"
+        },
+        {
+          "key": "7",
+          "url": "https://conjectures.claude.com/genome-gazing/7",
+          "topic": "mobility",
+          "en": "Whole genes as possible cargo in microbial CRISPR-like arrays",
+          "zh": "微生物类 CRISPR 阵列中的完整外源基因"
+        },
+        {
+          "key": "8",
+          "url": "https://conjectures.claude.com/genome-gazing/8",
+          "topic": "genomes",
+          "en": "Loss of heterozygosity near lamprey VLRB",
+          "zh": "七鳃鳗抗体细胞中 VLRB 附近的杂合性丢失"
+        },
+        {
+          "key": "9",
+          "url": "https://conjectures.claude.com/genome-gazing/9",
+          "topic": "genomes",
+          "en": "Stored templates and surface variation in a mouse gut bacterium",
+          "zh": "小鼠肠道细菌的储存模板与表面蛋白变化"
+        },
+        {
+          "key": "10",
+          "url": "https://conjectures.claude.com/genome-gazing/10",
+          "topic": "rna",
+          "en": "Extensive mitochondrial U-to-G editing in soil protists",
+          "zh": "土壤原生生物线粒体中广泛的 U 到 G 编辑"
+        },
+        {
+          "key": "11",
+          "url": "https://conjectures.claude.com/genome-gazing/11",
+          "topic": "dna",
+          "en": "An unclassified DNA mark in Bacteroides",
+          "zh": "拟杆菌中未归类的 DNA 修饰"
+        },
+        {
+          "key": "12",
+          "url": "https://conjectures.claude.com/genome-gazing/12",
+          "topic": "genomes",
+          "en": "Rearrangement of imperfect repeats in a gut phage gene",
+          "zh": "肠道噬菌体基因内不完全重复序列的重排"
+        },
+        {
+          "key": "13",
+          "url": "https://conjectures.claude.com/genome-gazing/13",
+          "topic": "proteins",
+          "en": "An external source of the bacterial hydrogenase cofactor",
+          "zh": "细菌氢化酶双铁辅因子的外源获取"
+        },
+        {
+          "key": "14",
+          "url": "https://conjectures.claude.com/genome-gazing/14",
+          "topic": "evolution",
+          "en": "Jerboa receptor gene loss and gamma delta T cells",
+          "zh": "跳鼠的受体基因缺失与 γδ T 细胞"
+        },
+        {
+          "key": "15",
+          "url": "https://conjectures.claude.com/genome-gazing/15",
+          "topic": "genomes",
+          "en": "Tiny exon shuffling in the marine alga Storeatula",
+          "zh": "海藻 Storeatula 单密码子外显子的重排"
+        },
+        {
+          "key": "17",
+          "url": "https://conjectures.claude.com/genome-gazing/17",
+          "topic": "rna",
+          "en": "Signal peptide exons shared across paddle worm chromosomes",
+          "zh": "多毛类蠕虫跨染色体共享信号肽外显子"
+        },
+        {
+          "key": "18",
+          "url": "https://conjectures.claude.com/genome-gazing/18",
+          "topic": "mobility",
+          "en": "Traces of sesame transcripts in ribosomal DNA",
+          "zh": "芝麻核糖体 DNA 中的宿主转录本痕迹"
+        },
+        {
+          "key": "19",
+          "url": "https://conjectures.claude.com/genome-gazing/19",
+          "topic": "genomes",
+          "en": "Interrupted kinase genes in a freshwater myxobacterium",
+          "zh": "淡水黏细菌中断裂激酶基因的恢复"
+        },
+        {
+          "key": "20",
+          "url": "https://conjectures.claude.com/genome-gazing/20",
+          "topic": "translation",
+          "en": "Glutamine readthrough in amphipod testes",
+          "zh": "端足类精巢中的谷氨酰胺通读现象"
+        },
+        {
+          "key": "21",
+          "url": "https://conjectures.claude.com/genome-gazing/21",
+          "topic": "mobility",
+          "en": "Segmented recognition of bacterial genomic island boundaries",
+          "zh": "细菌基因组岛边界的分段识别"
+        },
+        {
+          "key": "22",
+          "url": "https://conjectures.claude.com/genome-gazing/22",
+          "topic": "evolution",
+          "en": "Could GPR139-like proteins account for most shark smell receptors?",
+          "zh": "鲨鱼的大多数嗅觉受体是否属于 GPR139 类家族？",
+          "guide": {
+            "locator": "Fig. 3a",
+            "en": "In one zebra shark sample, the two groups total 4,080 and 141 TPM respectively. Which other transcripts count toward the total? Abundance alone cannot establish smell receptor function.",
+            "zh": "一个斑马鲨样本中，GPR139 类和经典受体的转录本丰度分别为 4,080 和 141 TPM。还有哪些转录本该计入总数？丰度本身无法确认嗅觉功能。",
+            "exercise": "share"
+          }
+        },
+        {
+          "key": "23",
+          "url": "https://conjectures.claude.com/genome-gazing/23",
+          "topic": "proteins",
+          "en": "Repeat protein recognition of insect ribosomal genes",
+          "zh": "重复蛋白对昆虫核糖体基因的识别"
+        },
+        {
+          "key": "24",
+          "url": "https://conjectures.claude.com/genome-gazing/24",
+          "topic": "rna",
+          "en": "Overlapping RNA templates in a marine kinetoplastid",
+          "zh": "海洋动基体生物用重叠 RNA 模板组装线粒体转录本的可能性"
+        },
+        {
+          "key": "25",
+          "url": "https://conjectures.claude.com/genome-gazing/25",
+          "topic": "translation",
+          "en": "A conserved peptide hidden in human LINC03112 RNA",
+          "zh": "人类 LINC03112 转录本中可能隐藏的保守肽"
+        },
+        {
+          "key": "26",
+          "url": "https://conjectures.claude.com/genome-gazing/26",
+          "topic": "rna",
+          "en": "Rejoining human RNA fragments after RNase L cleavage",
+          "zh": "人类细胞中 RNase L 切割后片段的重新连接与翻译"
+        },
+        {
+          "key": "27",
+          "url": "https://conjectures.claude.com/genome-gazing/27",
+          "topic": "dna",
+          "en": "Two unusual DNA bases in a wastewater phage",
+          "zh": "污水噬菌体中两种异常 DNA 碱基"
+        },
+        {
+          "key": "28",
+          "url": "https://conjectures.claude.com/genome-gazing/28",
+          "topic": "dna",
+          "en": "An unknown adenine derivative in a landfill virus",
+          "zh": "填埋场病毒中的未知腺嘌呤衍生物"
+        },
+        {
+          "key": "29",
+          "url": "https://conjectures.claude.com/genome-gazing/29",
+          "topic": "translation",
+          "en": "Double-loop tRNA and unusually long codons in viruses",
+          "zh": "病毒双环 tRNA 与超长密码子"
+        },
+        {
+          "key": "30",
+          "url": "https://conjectures.claude.com/genome-gazing/30",
+          "topic": "translation",
+          "en": "Four-letter proline decoding in marine protist mitochondria",
+          "zh": "海洋原生生物线粒体中的四碱基脯氨酸密码子"
+        },
+        {
+          "key": "31",
+          "url": "https://conjectures.claude.com/genome-gazing/31",
+          "topic": "dna",
+          "en": "RNA recognition in a phage nuclease family",
+          "zh": "噬菌体核酸酶家族的 RNA 识别机制",
+          "sourceReport": "support"
+        },
+        {
+          "key": "32",
+          "url": "https://conjectures.claude.com/genome-gazing/32",
+          "topic": "proteins",
+          "en": "A collagen derivative as a candidate substrate for E. coli Ebg",
+          "zh": "胶原衍生物作为大肠杆菌 Ebg 酶天然底物的可能性",
+          "sourceReport": "support"
+        },
+        {
+          "key": "33",
+          "url": "https://conjectures.claude.com/genome-gazing/33",
+          "topic": "proteins",
+          "en": "Bacterial enzyme relatives in reef-building corals",
+          "zh": "造礁石珊瑚中细菌限制酶同源物的活性",
+          "sourceReport": "support"
+        },
+        {
+          "key": "34",
+          "url": "https://conjectures.claude.com/genome-gazing/34",
+          "topic": "mobility",
+          "en": "Animal inteins and mobile polymerase genes",
+          "zh": "动物内含肽在 Polinton 聚合酶基因间移动的可能性",
+          "sourceReport": "support"
+        },
+        {
+          "key": "35",
+          "url": "https://conjectures.claude.com/genome-gazing/35",
+          "topic": "evolution",
+          "en": "Histidine synthesis in the ancestor of sponges and cnidarians",
+          "zh": "海绵与刺胞动物共同祖先的组氨酸合成能力"
+        },
+        {
+          "key": "36",
+          "url": "https://conjectures.claude.com/genome-gazing/36",
+          "topic": "evolution",
+          "en": "A complete shikimate pathway in bdelloid rotifers",
+          "zh": "蛭态轮虫基因组中的完整莽草酸途径"
+        },
+        {
+          "key": "37",
+          "url": "https://conjectures.claude.com/genome-gazing/37",
+          "topic": "dna",
+          "en": "Wolbachia and inherited changes in insect ribosomal genes",
+          "zh": "沃尔巴克氏体与昆虫核糖体基因的遗传变异"
+        },
+        {
+          "key": "38",
+          "url": "https://conjectures.claude.com/genome-gazing/38",
+          "topic": "evolution",
+          "en": "Possible loss of two immune components in hummingbirds",
+          "zh": "蜂鸟是否丢失了 MHC I 类抗原呈递与 CD8 T 细胞？"
+        },
+        {
+          "key": "39",
+          "url": "https://conjectures.claude.com/genome-gazing/39",
+          "topic": "mobility",
+          "en": "Inheritance of fragmented viral DNA in bread molds",
+          "zh": "毛霉目霉菌中巨型病毒来源 DNA 的分片遗传",
+          "guide": {
+            "locator": "Supporting evidence · Limitations",
+            "en": "Two libraries from the same fungal genotype did not always agree. What evidence would distinguish detection of DNA fragments from stable inheritance?",
+            "zh": "同一真菌基因型的两次测序结果有时不同。看到 DNA 片段和确认它们稳定遗传，各自需要什么证据？"
+          }
+        },
+        {
+          "key": "40",
+          "url": "https://conjectures.claude.com/genome-gazing/40",
+          "topic": "rna",
+          "en": "Coding potential after RNA editing in a green algal symbiont",
+          "zh": "绿藻内共生体 RNA 编辑与编码能力恢复"
+        },
+        {
+          "key": "42",
+          "url": "https://conjectures.claude.com/genome-gazing/42",
+          "topic": "translation",
+          "en": "Four-base decoding alternatives in large phages",
+          "zh": "大型噬菌体的四碱基解码歧义"
+        },
+        {
+          "key": "43",
+          "url": "https://conjectures.claude.com/genome-gazing/43",
+          "topic": "translation",
+          "en": "A glycine tRNA with four-letter decoding in gut bacteria",
+          "zh": "肠道细菌甘氨酸 tRNA 的四碱基解码"
+        },
+        {
+          "key": "44",
+          "url": "https://conjectures.claude.com/genome-gazing/44",
+          "topic": "dna",
+          "en": "Zinc finger arrays in giant virus DNA recognition",
+          "zh": "巨型病毒的锌指阵列与 DNA 识别"
+        },
+        {
+          "key": "45",
+          "url": "https://conjectures.claude.com/genome-gazing/45",
+          "topic": "proteins",
+          "en": "Long paired strands in aquatic phage proteins",
+          "zh": "水生噬菌体蛋白的长反平行配对结构"
+        },
+        {
+          "key": "46",
+          "url": "https://conjectures.claude.com/genome-gazing/46",
+          "topic": "rna",
+          "en": "Shared signal peptides in acantharians or their symbionts",
+          "zh": "棘骨虫或其共生体通过反式剪接共享信号肽"
+        },
+        {
+          "key": "48",
+          "url": "https://conjectures.claude.com/genome-gazing/48",
+          "topic": "translation",
+          "en": "Translation across the genetic codes of SR1 bacteria and their hosts",
+          "zh": "SR1 细菌与宿主之间的跨遗传密码翻译"
+        },
+        {
+          "key": "49",
+          "url": "https://conjectures.claude.com/genome-gazing/49",
+          "topic": "genomes",
+          "en": "Mosaic chromosome origins in moths and butterflies",
+          "zh": "蛾与蝴蝶染色体的片段拼合起源"
+        },
+        {
+          "key": "50",
+          "url": "https://conjectures.claude.com/genome-gazing/50",
+          "topic": "genomes",
+          "en": "Somatic DNA movement and receptor diversity in sea cucumbers",
+          "zh": "海参体细胞 DNA 移动与受体多样性"
+        },
+        {
+          "key": "51",
+          "url": "https://conjectures.claude.com/genome-gazing/51",
+          "topic": "dna",
+          "en": "Repeat-based DNA recognition in GIY-YIG proteins",
+          "zh": "GIY-YIG 蛋白重复单元与 DNA 识别"
+        },
+        {
+          "key": "52",
+          "url": "https://conjectures.claude.com/genome-gazing/52",
+          "topic": "genomes",
+          "en": "Somatic loss of CD3 genes in cartilaginous fishes",
+          "zh": "鲨鱼及其近亲体细胞中 CD3 基因的缺失"
+        },
+        {
+          "key": "53",
+          "url": "https://conjectures.claude.com/genome-gazing/53",
+          "topic": "dna",
+          "en": "Repeat proteins and crossover locations in brown algae",
+          "zh": "褐藻重复蛋白与减数分裂交换位置"
+        },
+        {
+          "key": "54",
+          "url": "https://conjectures.claude.com/genome-gazing/54",
+          "topic": "genomes",
+          "en": "Targeted DNA loss in naidid worm neurons",
+          "zh": "仙女虫神经细胞中重复序列之间的 DNA 缺失"
+        },
+        {
+          "key": "55",
+          "url": "https://conjectures.claude.com/genome-gazing/55",
+          "topic": "genomes",
+          "en": "DNA inversions and CD2 expression in gar",
+          "zh": "雀鳝体细胞 DNA 倒位与 CD2 基因表达切换"
+        },
+        {
+          "key": "56",
+          "url": "https://conjectures.claude.com/genome-gazing/56",
+          "topic": "proteins",
+          "en": "Bacterial repeat proteins and phage gene recognition",
+          "zh": "细菌重复蛋白与噬菌体基因识别"
+        },
+        {
+          "key": "57",
+          "url": "https://conjectures.claude.com/genome-gazing/57",
+          "topic": "rna",
+          "en": "Unusual mitochondrial RNA insertions in a kinetoplastid",
+          "zh": "动基体生物线粒体 RNA 的特殊核苷插入"
+        },
+        {
+          "key": "58",
+          "url": "https://conjectures.claude.com/genome-gazing/58",
+          "topic": "rna",
+          "en": "Guide RNA splicing in archaea and its similarity to tRNA processing",
+          "zh": "古菌引导 RNA 剪接与 tRNA 加工的相似性"
+        },
+        {
+          "key": "59",
+          "url": "https://conjectures.claude.com/genome-gazing/59",
+          "topic": "proteins",
+          "en": "DUF7487 repeats and neighboring genes in phages",
+          "zh": "噬菌体 DUF7487 重复单元与相邻基因"
+        },
+        {
+          "key": "60",
+          "url": "https://conjectures.claude.com/genome-gazing/60",
+          "topic": "genomes",
+          "en": "Extensive programmed DNA loss in bdelloid rotifers",
+          "zh": "蛭态轮虫体细胞中的大规模程序性 DNA 缺失"
+        },
+        {
+          "key": "63",
+          "url": "https://conjectures.claude.com/genome-gazing/63",
+          "topic": "translation",
+          "en": "Bacterial tRNAs with exceptionally long D loops",
+          "zh": "细菌中 D 环超长的 tRNA 家族"
+        },
+        {
+          "key": "65",
+          "url": "https://conjectures.claude.com/genome-gazing/65",
+          "topic": "proteins",
+          "en": "Repeated motifs at protein boundaries in Omnitrophales",
+          "zh": "Omnitrophales 细菌大型蛋白边界的重复基序"
+        },
+        {
+          "key": "66",
+          "url": "https://conjectures.claude.com/genome-gazing/66",
+          "topic": "translation",
+          "en": "A split between two serine codons in fungal mitochondria",
+          "zh": "真菌线粒体中两个丝氨酸密码子的含义分化"
+        },
+        {
+          "key": "67",
+          "url": "https://conjectures.claude.com/genome-gazing/67",
+          "topic": "translation",
+          "en": "Valine tRNA and stop bypass in fungal mitochondria",
+          "zh": "真菌线粒体缬氨酸 tRNA 与终止信号跳读"
+        },
+        {
+          "key": "68",
+          "url": "https://conjectures.claude.com/genome-gazing/68",
+          "topic": "rna",
+          "en": "A phage origin for some ribosomal RNA in freshwater bacteria",
+          "zh": "淡水细菌核糖体中噬菌体来源的 RNA"
+        },
+        {
+          "key": "69",
+          "url": "https://conjectures.claude.com/genome-gazing/69",
+          "topic": "rna",
+          "en": "An additional splicing role for EndA and RtcB in Asgard archaea",
+          "zh": "阿斯加德古菌 EndA 与 RtcB 的信使 RNA 剪接作用"
+        },
+        {
+          "key": "70",
+          "url": "https://conjectures.claude.com/genome-gazing/70",
+          "topic": "rna",
+          "en": "Conserved ribosomal RNA edits in a deep-water euglenid",
+          "zh": "海底裸藻核糖体 RNA 中的保守编辑"
+        },
+        {
+          "key": "72",
+          "url": "https://conjectures.claude.com/genome-gazing/72",
+          "topic": "translation",
+          "en": "Five-letter decoding by a soil virus tRNA",
+          "zh": "土壤病毒 tRNA 与五碱基解码"
+        },
+        {
+          "key": "73",
+          "url": "https://conjectures.claude.com/genome-gazing/73",
+          "topic": "genomes",
+          "en": "Somatic DNA loss and reading frame recovery in mites",
+          "zh": "跗线螨体细胞 DNA 切除与阅读框恢复"
+        },
+        {
+          "key": "74",
+          "url": "https://conjectures.claude.com/genome-gazing/74",
+          "topic": "translation",
+          "en": "Backward ribosome shifts in symbiotic dinoflagellates",
+          "zh": "共生甲藻中核糖体的向后移码"
+        },
+        {
+          "key": "75",
+          "url": "https://conjectures.claude.com/genome-gazing/75",
+          "topic": "genomes",
+          "en": "Large-scale changes in chromosome order in Trichoplax",
+          "zh": "丝盘虫不同细胞中染色体大片段的排列差异"
+        },
+        {
+          "key": "76",
+          "url": "https://conjectures.claude.com/genome-gazing/76",
+          "topic": "proteins",
+          "en": "Coevolution of bacterial receptor pockets and peptide residues",
+          "zh": "土壤细菌受体口袋与肽残基的协同演化"
+        },
+        {
+          "key": "77",
+          "url": "https://conjectures.claude.com/genome-gazing/77",
+          "topic": "mobility",
+          "en": "Antisense fragments in Polinton arrays of a tunicate",
+          "zh": "被囊动物 Polinton 阵列中的反义片段"
+        },
+        {
+          "key": "78",
+          "url": "https://conjectures.claude.com/genome-gazing/78",
+          "topic": "genomes",
+          "en": "Giant phage protein diversity and DNA cassettes",
+          "zh": "巨型噬菌体的储存基因盒与蛋白质多样性"
+        },
+        {
+          "key": "79",
+          "url": "https://conjectures.claude.com/genome-gazing/79",
+          "topic": "evolution",
+          "en": "Preassembled antibody genes in deep-sea bristlemouth fish",
+          "zh": "深海钻光鱼预先组装的抗体基因"
+        },
+        {
+          "key": "80",
+          "url": "https://conjectures.claude.com/genome-gazing/80",
+          "topic": "genomes",
+          "en": "Reconstruction of incomplete V-type genes in brook lamprey",
+          "zh": "溪七鳃鳗体细胞中不完整 V 型基因的重建"
+        },
+        {
+          "key": "81",
+          "url": "https://conjectures.claude.com/genome-gazing/81",
+          "topic": "translation",
+          "en": "An atypical bacterial synthetase and repeated stop signals",
+          "zh": "非典型细菌合成酶与多重终止信号"
+        },
+        {
+          "key": "82",
+          "url": "https://conjectures.claude.com/genome-gazing/82",
+          "topic": "dna",
+          "en": "Alternative recognition patterns in TIGR-Tas systems",
+          "zh": "TIGR-Tas 系统的多种识别模式"
+        },
+        {
+          "key": "83",
+          "url": "https://conjectures.claude.com/genome-gazing/83",
+          "topic": "rna",
+          "en": "A prophage ribozyme associated with circular RNA",
+          "zh": "前噬菌体核酶与下游 RNA 成环"
+        },
+        {
+          "key": "84",
+          "url": "https://conjectures.claude.com/genome-gazing/84",
+          "topic": "rna",
+          "en": "Repeat proteins and mitochondrial RNA changes in a peat protist",
+          "zh": "泥炭原生生物的重复蛋白与线粒体 RNA 编辑"
+        },
+        {
+          "key": "85",
+          "url": "https://conjectures.claude.com/genome-gazing/85",
+          "topic": "rna",
+          "en": "Host exons in transcripts of toti-like viruses",
+          "zh": "类 Toti 病毒转录本中的宿主外显子"
+        },
+        {
+          "key": "86",
+          "url": "https://conjectures.claude.com/genome-gazing/86",
+          "topic": "translation",
+          "en": "Alanine decoding and skipped bases in Amoebophrya relatives",
+          "zh": "类 Amoebophrya 生物的丙氨酸解码与跳读"
+        },
+        {
+          "key": "87",
+          "url": "https://conjectures.claude.com/genome-gazing/87",
+          "topic": "dna",
+          "en": "RNA editing and inherited mitochondrial changes in bananas",
+          "zh": "蕉麻及近缘香蕉的 RNA 编辑与线粒体遗传变异"
+        },
+        {
+          "key": "88",
+          "url": "https://conjectures.claude.com/genome-gazing/88",
+          "topic": "rna",
+          "en": "Male-biased RNA joining on the caddisfly Z chromosome",
+          "zh": "石蛾 Z 染色体上偏向雄性的反式剪接"
+        },
+        {
+          "key": "89",
+          "url": "https://conjectures.claude.com/genome-gazing/89",
+          "topic": "translation",
+          "en": "Cysteine and tryptophan in the pygmy woodlouse mitochondrial code",
+          "zh": "侏儒潮虫线粒体中半胱氨酸与色氨酸的编码"
+        },
+        {
+          "key": "90",
+          "url": "https://conjectures.claude.com/genome-gazing/90",
+          "topic": "dna",
+          "en": "Codon bias and chemical mark spacing in gut phages",
+          "zh": "肠道噬菌体的密码子偏好与修饰间距"
+        },
+        {
+          "key": "92",
+          "url": "https://conjectures.claude.com/genome-gazing/92",
+          "topic": "rna",
+          "en": "Single-codon exon repeats in fungal HET proteins",
+          "zh": "真菌 HET 蛋白中的单密码子外显子重复"
+        },
+        {
+          "key": "93",
+          "url": "https://conjectures.claude.com/genome-gazing/93",
+          "topic": "rna",
+          "en": "Adenosine insertion patterns in shelled amoebae",
+          "zh": "有壳变形虫线粒体 RNA 的腺苷插入模式"
+        },
+        {
+          "key": "94",
+          "url": "https://conjectures.claude.com/genome-gazing/94",
+          "topic": "proteins",
+          "en": "Variable CUB domain surfaces in a pencil urchin",
+          "zh": "铅笔海胆 CUB 结构域的可变表面"
+        },
+        {
+          "key": "95",
+          "url": "https://conjectures.claude.com/genome-gazing/95",
+          "topic": "mobility",
+          "en": "Variable peptide cores in bacteria of the equine gut",
+          "zh": "马科动物肠道细菌的可变肽核心与逆转录元件"
+        },
+        {
+          "key": "97",
+          "url": "https://conjectures.claude.com/genome-gazing/97",
+          "topic": "rna",
+          "en": "DNA discontinuities at mitochondrial RNA edits in Filamoeba",
+          "zh": "丝变形虫线粒体 RNA 编辑与 DNA 不连续处的关系"
+        },
+        {
+          "key": "98",
+          "url": "https://conjectures.claude.com/genome-gazing/98",
+          "topic": "dna",
+          "en": "Host guide RNAs and DNA marks on mobile elements",
+          "zh": "宿主引导 RNA 与移动元件的 DNA 修饰"
+        },
+        {
+          "key": "99",
+          "url": "https://conjectures.claude.com/genome-gazing/99",
+          "topic": "rna",
+          "en": "Nascent proteins and their own mRNA marks in dinoflagellates",
+          "zh": "甲藻新生蛋白与自身信使 RNA 修饰"
+        },
+        {
+          "key": "100",
+          "url": "https://conjectures.claude.com/genome-gazing/100",
+          "topic": "rna",
+          "en": "Host splicing of plant RNA virus introns",
+          "zh": "植物宿主与双链 RNA 病毒的内含子剪接"
+        },
+        {
+          "key": "101",
+          "url": "https://conjectures.claude.com/genome-gazing/101",
+          "topic": "rna",
+          "en": "Developmental variation in Toxoplasma intron length limits",
+          "zh": "弓形虫发育阶段与可剪接内含子长度下限"
+        },
+        {
+          "key": "103",
+          "url": "https://conjectures.claude.com/genome-gazing/103",
+          "topic": "proteins",
+          "en": "Additional SMC complex candidates in algae and plants",
+          "zh": "藻类、原生生物及植物中的新 SMC 复合体候选"
+        },
+        {
+          "key": "104",
+          "url": "https://conjectures.claude.com/genome-gazing/104",
+          "topic": "genomes",
+          "en": "Silent exon copies and sea anemone receptor diversity",
+          "zh": "海葵沉默外显子副本与 SRCR 受体多样性"
+        },
+        {
+          "key": "105",
+          "url": "https://conjectures.claude.com/genome-gazing/105",
+          "topic": "rna",
+          "en": "Translated RNA as a possible source of cyanobacterial CRISPR spacers",
+          "zh": "蓝细菌 CRISPR 间隔序列与翻译中 RNA 的关联"
+        },
+        {
+          "key": "108",
+          "url": "https://conjectures.claude.com/genome-gazing/108",
+          "topic": "mobility",
+          "en": "Host-derived fragments and coding potential in lake phages",
+          "zh": "湖泊噬菌体内宿主来源片段的编码潜力"
+        },
+        {
+          "key": "109",
+          "url": "https://conjectures.claude.com/genome-gazing/109",
+          "topic": "translation",
+          "en": "Frameshifts as a sign of tRNA scarcity in foraminifera",
+          "zh": "有孔虫以移码感知特定 tRNA 短缺的可能性"
+        },
+        {
+          "key": "110",
+          "url": "https://conjectures.claude.com/genome-gazing/110",
+          "topic": "mobility",
+          "en": "Whole transcripts and gene acquisition in gut clostridia",
+          "zh": "肠道梭菌的完整转录本与外源基因获取"
+        },
+        {
+          "key": "111",
+          "url": "https://conjectures.claude.com/genome-gazing/111",
+          "topic": "evolution",
+          "en": "Independent origins of heavy-chain antibodies in hippos",
+          "zh": "河马重链抗体是否独立于骆驼科演化？",
+          "guide": {
+            "locator": "Fig. 1b",
+            "en": "Five common hippos include two parents and their calf. How many independent observations of this deletion does the sample provide?",
+            "zh": "五只普通河马中有一对亲本及其幼崽。判断这种缺失有多常见时，能把五只都算作独立样本吗？"
+          }
+        },
+        {
+          "key": "112",
+          "url": "https://conjectures.claude.com/genome-gazing/112",
+          "topic": "evolution",
+          "en": "Antibody-like fragments encoded in horse gut bacteria",
+          "zh": "马肠道细菌基因中的宿主抗体相似片段"
+        },
+        {
+          "key": "113",
+          "url": "https://conjectures.claude.com/genome-gazing/113",
+          "topic": "rna",
+          "en": "Hairpin intron removal in an acanthocephalan worm",
+          "zh": "棘头虫发卡内含子的非典型去除机制"
+        },
+        {
+          "key": "114",
+          "url": "https://conjectures.claude.com/genome-gazing/114",
+          "topic": "rna",
+          "en": "A long RNA as a possible leader donor in ciliates",
+          "zh": "纤毛虫长非编码 RNA 作为剪接前导序列供体"
+        },
+        {
+          "key": "115",
+          "url": "https://conjectures.claude.com/genome-gazing/115",
+          "topic": "genomes",
+          "en": "Heritable receptor exon combinations in brown seaweeds",
+          "zh": "水云目褐藻可遗传的受体外显子组合"
+        },
+        {
+          "key": "117",
+          "url": "https://conjectures.claude.com/genome-gazing/117",
+          "topic": "proteins",
+          "en": "Recombinase-like folds in fungal helicases near telomeres",
+          "zh": "真菌染色体末端解旋酶中的重组酶样折叠"
+        },
+        {
+          "key": "118",
+          "url": "https://conjectures.claude.com/genome-gazing/118",
+          "topic": "translation",
+          "en": "Stop signals within longer codons in soil viruses",
+          "zh": "土壤病毒长密码子中的终止信号"
+        },
+        {
+          "key": "119",
+          "url": "https://conjectures.claude.com/genome-gazing/119",
+          "topic": "dna",
+          "en": "Gapped symmetry in Naegleria methylation sites",
+          "zh": "耐格里阿米巴甲基化位点的间隔对称性"
+        },
+        {
+          "key": "120",
+          "url": "https://conjectures.claude.com/genome-gazing/120",
+          "topic": "genomes",
+          "en": "Seven-base periodicity in uncultured viral genomes",
+          "zh": "未培养病毒基因组的七碱基周期"
+        },
+        {
+          "key": "121",
+          "url": "https://conjectures.claude.com/genome-gazing/121",
+          "topic": "translation",
+          "en": "Two-letter threonine decoding in parasitoid wasps",
+          "zh": "寄生蜂线粒体的双碱基苏氨酸编码"
+        },
+        {
+          "key": "122",
+          "url": "https://conjectures.claude.com/genome-gazing/122",
+          "topic": "rna",
+          "en": "A third splicing system in distant eukaryotic groups",
+          "zh": "珊瑚、真菌与社会性变形虫中的第三类剪接系统"
+        },
+        {
+          "key": "123",
+          "url": "https://conjectures.claude.com/genome-gazing/123",
+          "topic": "mobility",
+          "en": "Germline retention of giant Crypton elements in pigeon lice",
+          "zh": "鸽虱大型 Crypton 转座子在生殖细胞中的保留"
+        },
+        {
+          "key": "125",
+          "url": "https://conjectures.claude.com/genome-gazing/125",
+          "topic": "genomes",
+          "en": "Seasonal shifts in DNA deletion boundaries in a ciliate",
+          "zh": "海洋纤毛虫 DNA 删除边界的季节变化"
+        },
+        {
+          "key": "126",
+          "url": "https://conjectures.claude.com/genome-gazing/126",
+          "topic": "dna",
+          "en": "Radical SAM chemistry and DNA marks in tailed phages",
+          "zh": "有尾噬菌体的自由基 SAM 酶与 DNA 修饰"
+        },
+        {
+          "key": "127",
+          "url": "https://conjectures.claude.com/genome-gazing/127",
+          "topic": "translation",
+          "en": "Two forms of lysine in the genetic code of soil bacteria",
+          "zh": "土壤细菌用不同密码子区分两种赖氨酸形式的可能性"
+        },
+        {
+          "key": "128",
+          "url": "https://conjectures.claude.com/genome-gazing/128",
+          "topic": "mobility",
+          "en": "Reverse transcription and variable protein ends in Alistipes",
+          "zh": "Alistipes 肠道细菌的逆转录与表面蛋白末端变异"
+        },
+        {
+          "key": "129",
+          "url": "https://conjectures.claude.com/genome-gazing/129",
+          "topic": "dna",
+          "en": "Spacing of DNA marks near plasmid repressor Upf31",
+          "zh": "质粒阻遏蛋白 Upf31 附近的 DNA 修饰间距"
+        },
+        {
+          "key": "131",
+          "url": "https://conjectures.claude.com/genome-gazing/131",
+          "topic": "mobility",
+          "en": "Host chromosome traces in mucosal bacterial CRISPR arrays",
+          "zh": "黏膜细菌 CRISPR 阵列中的动物宿主染色体痕迹"
+        },
+        {
+          "key": "132",
+          "url": "https://conjectures.claude.com/genome-gazing/132",
+          "topic": "translation",
+          "en": "Leucine decoding in large DNA elements of lake bacteria",
+          "zh": "湖泊细菌大型 DNA 元件中的亮氨酸解码"
+        },
+        {
+          "key": "133",
+          "url": "https://conjectures.claude.com/genome-gazing/133",
+          "topic": "mobility",
+          "en": "TAL-like repeats and mobile gene locations in plankton",
+          "zh": "浮游生物的类 TAL 重复序列与移动基因位置"
+        },
+        {
+          "key": "134",
+          "url": "https://conjectures.claude.com/genome-gazing/134",
+          "topic": "mobility",
+          "en": "Green algal mobile DNA and alternative final exons",
+          "zh": "绿藻移动元件的末端外显子与位点偏好"
+        },
+        {
+          "key": "135",
+          "url": "https://conjectures.claude.com/genome-gazing/135",
+          "topic": "mobility",
+          "en": "End recognition in insect Helitron elements",
+          "zh": "昆虫 Helitron 元件的末端识别"
+        },
+        {
+          "key": "136",
+          "url": "https://conjectures.claude.com/genome-gazing/136",
+          "topic": "proteins",
+          "en": "Selective iodine marks on bacterial proteins",
+          "zh": "细菌蛋白中特定芳香族氨基酸的碘化"
+        },
+        {
+          "key": "137",
+          "url": "https://conjectures.claude.com/genome-gazing/137",
+          "topic": "proteins",
+          "en": "Peptide recognition by repeat proteins in Asgard archaea",
+          "zh": "阿斯加德古菌重复蛋白与相邻基因编码短肽的识别"
+        },
+        {
+          "key": "138",
+          "url": "https://conjectures.claude.com/genome-gazing/138",
+          "topic": "mobility",
+          "en": "An RNA-only route for intron persistence in hypoviruses",
+          "zh": "低毒病毒中内含子以纯 RNA 形式延续的可能性"
+        },
+        {
+          "key": "139",
+          "url": "https://conjectures.claude.com/genome-gazing/139",
+          "topic": "proteins",
+          "en": "An animal-like sugar modification in Acidobacteria",
+          "zh": "酸杆菌中类似动物的 EGF 重复区糖修饰"
+        },
+        {
+          "key": "140",
+          "url": "https://conjectures.claude.com/genome-gazing/140",
+          "topic": "mobility",
+          "en": "Unusual Cas1 fusions and whole gene mobility",
+          "zh": "罕见 Cas1 融合蛋白与整基因移动"
+        },
+        {
+          "key": "141",
+          "url": "https://conjectures.claude.com/genome-gazing/141",
+          "topic": "mobility",
+          "en": "Ciliate chromosome tips and LINE retrotransposition",
+          "zh": "纤毛虫染色体末端与 LINE 逆转座"
+        },
+        {
+          "key": "142",
+          "url": "https://conjectures.claude.com/genome-gazing/142",
+          "topic": "rna",
+          "en": "A plant-like editing pattern in dinoflagellate mitochondria",
+          "zh": "寄生甲藻线粒体中类似植物的 RNA 编辑规律"
+        },
+        {
+          "key": "143",
+          "url": "https://conjectures.claude.com/genome-gazing/143",
+          "topic": "rna",
+          "en": "Rearranged 5S RNA and circularization in Asgard archaea",
+          "zh": "阿斯加德古菌重排的 5S 核糖体 RNA 与成环"
+        },
+        {
+          "key": "144",
+          "url": "https://conjectures.claude.com/genome-gazing/144",
+          "topic": "rna",
+          "en": "Human HSP70 transcripts joined to distant gene products",
+          "zh": "人类 HSP70 转录本与远端基因转录本的拼接"
+        },
+        {
+          "key": "145",
+          "url": "https://conjectures.claude.com/genome-gazing/145",
+          "topic": "proteins",
+          "en": "Repeat domains linking RNA binding and nucleotide signals",
+          "zh": "微生物重复结构域与 RNA 识别及环核苷酸信号"
+        },
+        {
+          "key": "146",
+          "url": "https://conjectures.claude.com/genome-gazing/146",
+          "topic": "genomes",
+          "en": "An extrachromosomal polymerase gene in Conidiobolus",
+          "zh": "冠状耳霉染色体外的 DNA 聚合酶 δ 基因"
+        },
+        {
+          "key": "148",
+          "url": "https://conjectures.claude.com/genome-gazing/148",
+          "topic": "rna",
+          "en": "Sequence context of RNA edits in termite gut flagellates",
+          "zh": "白蚁肠道鞭毛虫 RNA 编辑的序列偏好"
+        },
+        {
+          "key": "150",
+          "url": "https://conjectures.claude.com/genome-gazing/150",
+          "topic": "mobility",
+          "en": "Mobile self-splicing RNA elements in fungi and protists",
+          "zh": "真菌和原生生物中可移动的自剪接 RNA 元件"
+        },
+        {
+          "key": "151",
+          "url": "https://conjectures.claude.com/genome-gazing/151",
+          "topic": "genomes",
+          "en": "An alternative chromosome polymerase in Patescibacteria",
+          "zh": "候选辐射类群细菌的染色体复制酶替代"
+        },
+        {
+          "key": "152",
+          "url": "https://conjectures.claude.com/genome-gazing/152",
+          "topic": "genomes",
+          "en": "Parental origins of short human DNA duplications",
+          "zh": "人类热点区域短片段重复的亲本来源"
+        },
+        {
+          "key": "153",
+          "url": "https://conjectures.claude.com/genome-gazing/153",
+          "topic": "genomes",
+          "en": "Mutation bias and TA depletion in a diatom genome",
+          "zh": "硅藻基因组的突变偏好与 TA 二核苷酸减少"
+        },
+        {
+          "key": "155",
+          "url": "https://conjectures.claude.com/genome-gazing/155",
+          "topic": "proteins",
+          "en": "Origins of prokaryote-like Argonautes in dinoflagellates",
+          "zh": "甲藻中原核型 Argonaute 蛋白的来源"
+        },
+        {
+          "key": "156",
+          "url": "https://conjectures.claude.com/genome-gazing/156",
+          "topic": "rna",
+          "en": "A possible protein partner for Arisong RNA",
+          "zh": "小 RNA Arisong 与泛素结合酶同源物的相互作用"
+        },
+        {
+          "key": "157",
+          "url": "https://conjectures.claude.com/genome-gazing/157",
+          "topic": "rna",
+          "en": "Fungal enzymes and RNA changes in walnut hosts",
+          "zh": "炭疽菌属酶与核桃等宿主的 RNA 变化"
+        },
+        {
+          "key": "158",
+          "url": "https://conjectures.claude.com/genome-gazing/158",
+          "topic": "mobility",
+          "en": "Phage ancestry of mitochondrial genes in truffles and morels",
+          "zh": "松露和羊肚菌线粒体基因的噬菌体来源"
+        },
+        {
+          "key": "161",
+          "url": "https://conjectures.claude.com/genome-gazing/161",
+          "topic": "evolution",
+          "en": "Where coastal X11 fits between archaea and eukaryotes",
+          "zh": "海岸泥中 X11 类群在古菌和真核生物之间的位置"
+        },
+        {
+          "key": "163",
+          "url": "https://conjectures.claude.com/genome-gazing/163",
+          "topic": "proteins",
+          "en": "Protein substrates of bacterial spermidine ligases",
+          "zh": "细菌亚精胺连接酶的候选蛋白底物"
+        },
+        {
+          "key": "164",
+          "url": "https://conjectures.claude.com/genome-gazing/164",
+          "topic": "genomes",
+          "en": "Within-gene DNA loss in oncaeid copepods",
+          "zh": "Oncaeidae 桡足类体细胞的基因内部片段缺失"
+        },
+        {
+          "key": "165",
+          "url": "https://conjectures.claude.com/genome-gazing/165",
+          "topic": "rna",
+          "en": "Antisense control of error-prone tRNAs in soil bacteria",
+          "zh": "土壤细菌中反义 RNA 对易误译 tRNA 的调控"
+        },
+        {
+          "key": "166",
+          "url": "https://conjectures.claude.com/genome-gazing/166",
+          "topic": "evolution",
+          "en": "An inflammasome-like system in mosses and hornworts",
+          "zh": "藓类和角苔中的炎症小体样系统"
+        },
+        {
+          "key": "168",
+          "url": "https://conjectures.claude.com/genome-gazing/168",
+          "topic": "dna",
+          "en": "Palindrome recognition in samples from three marine animals",
+          "zh": "海绵、海葵和猫鲨样本中的回文序列识别"
+        },
+        {
+          "key": "169",
+          "url": "https://conjectures.claude.com/genome-gazing/169",
+          "topic": "rna",
+          "en": "Viral exon sharing in bichir fish transcripts",
+          "zh": "多鳍鱼转录本中的病毒外显子共享"
+        },
+        {
+          "key": "170",
+          "url": "https://conjectures.claude.com/genome-gazing/170",
+          "topic": "proteins",
+          "en": "A split jelly-roll fold and broad protein binding",
+          "zh": "分体式果冻卷折叠与细菌蛋白的广泛结合"
+        },
+        {
+          "key": "171",
+          "url": "https://conjectures.claude.com/genome-gazing/171",
+          "topic": "rna",
+          "en": "Fungal associations with RNA editing in fruit fly tissues",
+          "zh": "白僵菌与果蝇脂肪体的 RNA 编辑"
+        },
+        {
+          "key": "172",
+          "url": "https://conjectures.claude.com/genome-gazing/172",
+          "topic": "mobility",
+          "en": "A rearranged ribozyme associated with plasmid transfer",
+          "zh": "重排核酶与质粒转移的关联"
+        },
+        {
+          "key": "174",
+          "url": "https://conjectures.claude.com/genome-gazing/174",
+          "topic": "rna",
+          "en": "Unusual chloroplast RNA editing in coral-associated algae",
+          "zh": "珊瑚共生藻叶绿体的特殊 RNA 编辑"
+        },
+        {
+          "key": "175",
+          "url": "https://conjectures.claude.com/genome-gazing/175",
+          "topic": "rna",
+          "en": "Catalytic RNA inside spliceosomal introns",
+          "zh": "真菌和原生生物剪接体内含子中的催化 RNA"
+        },
+        {
+          "key": "176",
+          "url": "https://conjectures.claude.com/genome-gazing/176",
+          "topic": "proteins",
+          "en": "Archaeal Fic proteins and their own promoters",
+          "zh": "古菌 Fic 蛋白与自身启动子的结合"
+        },
+        {
+          "key": "177",
+          "url": "https://conjectures.claude.com/genome-gazing/177",
+          "topic": "genomes",
+          "en": "GC asymmetry beyond replication origins in gut bacteria",
+          "zh": "肠道细菌复制起点外的 GC 偏斜与重复阵列"
+        },
+        {
+          "key": "178",
+          "url": "https://conjectures.claude.com/genome-gazing/178",
+          "topic": "dna",
+          "en": "Proteins recognizing symmetry in their own genes",
+          "zh": "微生物蛋白与自身编码区的回文结构"
+        },
+        {
+          "key": "180",
+          "url": "https://conjectures.claude.com/genome-gazing/180",
+          "topic": "translation",
+          "en": "Cysteate as a candidate coded amino acid in peat bacteria",
+          "zh": "泥炭细菌中半胱磺酸作为编码氨基酸的可能性"
+        },
+        {
+          "key": "181",
+          "url": "https://conjectures.claude.com/genome-gazing/181",
+          "topic": "evolution",
+          "en": "A bacterial partner on the path to becoming a ciliate organelle",
+          "zh": "纤毛虫中好氧细菌向细胞器演化的线索"
+        },
+        {
+          "key": "182",
+          "url": "https://conjectures.claude.com/genome-gazing/182",
+          "topic": "translation",
+          "en": "Two incompatible stop rules in a freshwater giant virus",
+          "zh": "淡水巨型病毒中两套互斥的翻译终止规则"
+        },
+        {
+          "key": "183",
+          "url": "https://conjectures.claude.com/genome-gazing/183",
+          "topic": "mobility",
+          "en": "CRISPR transposons and replacement patterns in bacteria",
+          "zh": "细菌 CRISPR 相关转座子与片段替换模式"
+        },
+        {
+          "key": "184",
+          "url": "https://conjectures.claude.com/genome-gazing/184",
+          "topic": "dna",
+          "en": "Inherited changes in swamp guppy retrotransposons",
+          "zh": "沼泽孔雀鱼逆转座子的可遗传变异"
+        },
+        {
+          "key": "186",
+          "url": "https://conjectures.claude.com/genome-gazing/186",
+          "topic": "rna",
+          "en": "Circular products of message processing in molds",
+          "zh": "霉菌信使 RNA 加工产生的环状片段"
+        },
+        {
+          "key": "187",
+          "url": "https://conjectures.claude.com/genome-gazing/187",
+          "topic": "rna",
+          "en": "Distant surface protein exons joined in bacteria",
+          "zh": "细菌表面蛋白远距离外显子的拼接"
+        },
+        {
+          "key": "188",
+          "url": "https://conjectures.claude.com/genome-gazing/188",
+          "topic": "proteins",
+          "en": "Pairing rules for repeated peptides in bifidobacteria",
+          "zh": "双歧杆菌重复肽段间的一一配对规律"
+        },
+        {
+          "key": "189",
+          "url": "https://conjectures.claude.com/genome-gazing/189",
+          "topic": "translation",
+          "en": "Potential coding roles of embedded phage arrays",
+          "zh": "噬菌体基因内嵌阵列的潜在编码作用"
+        },
+        {
+          "key": "191",
+          "url": "https://conjectures.claude.com/genome-gazing/191",
+          "topic": "translation",
+          "en": "An alternative glycine assignment in filamentous phage relatives",
+          "zh": "丝状噬菌体近缘类群的甘氨酸替代编码"
+        },
+        {
+          "key": "192",
+          "url": "https://conjectures.claude.com/genome-gazing/192",
+          "topic": "mobility",
+          "en": "Split LINE proteins encoded by separate ciliate elements",
+          "zh": "纤毛虫不同 LINE 元件共同编码的分体蛋白"
+        },
+        {
+          "key": "193",
+          "url": "https://conjectures.claude.com/genome-gazing/193",
+          "topic": "translation",
+          "en": "Local exceptions to translation termination in Bacteroidota",
+          "zh": "拟杆菌门少数基因的翻译终止例外"
+        },
+        {
+          "key": "198",
+          "url": "https://conjectures.claude.com/genome-gazing/198",
+          "topic": "genomes",
+          "en": "Neurospora recombination hotspots and endonuclease relatives",
+          "zh": "脉孢菌重组热点与归巢内切酶同源物"
+        },
+        {
+          "key": "199",
+          "url": "https://conjectures.claude.com/genome-gazing/199",
+          "topic": "translation",
+          "en": "Glutamate decoding in archaea with tiny genomes",
+          "zh": "微型基因组古菌的谷氨酸解码"
+        },
+        {
+          "key": "200",
+          "url": "https://conjectures.claude.com/genome-gazing/200",
+          "topic": "translation",
+          "en": "A duplicated anticodon feature in viral tRNAs",
+          "zh": "病毒 tRNA 上疑似重复的反密码子"
+        },
+        {
+          "key": "201",
+          "url": "https://conjectures.claude.com/genome-gazing/201",
+          "topic": "mobility",
+          "en": "Archaeal guide RNAs and unoccupied insertion sites",
+          "zh": "古菌移动元件的引导 RNA 与空置插入位点"
+        },
+        {
+          "key": "202",
+          "url": "https://conjectures.claude.com/genome-gazing/202",
+          "topic": "rna",
+          "en": "Protein involvement in phage tRNA maturation",
+          "zh": "噬菌体 tRNA 成熟中的蛋白质作用"
+        },
+        {
+          "key": "204",
+          "url": "https://conjectures.claude.com/genome-gazing/204",
+          "topic": "rna",
+          "en": "Processing of Wolbachia-derived transcripts in fruit flies",
+          "zh": "果蝇对沃尔巴克氏体来源转录本的加工"
+        },
+        {
+          "key": "206",
+          "url": "https://conjectures.claude.com/genome-gazing/206",
+          "topic": "mobility",
+          "en": "A mobile element shared by bacteria and DPANN archaea",
+          "zh": "细菌与 DPANN 古菌共享的移动元件"
+        },
+        {
+          "key": "207",
+          "url": "https://conjectures.claude.com/genome-gazing/207",
+          "topic": "evolution",
+          "en": "A fifth type of T cell receptor chain in some sharks",
+          "zh": "部分鲨鱼中潜在的第五类 T 细胞受体链"
+        },
+        {
+          "key": "208",
+          "url": "https://conjectures.claude.com/genome-gazing/208",
+          "topic": "proteins",
+          "en": "Distant bacterial relatives of the Orai calcium channel",
+          "zh": "细菌中的 Orai 钙通道远缘同源物"
+        },
+        {
+          "key": "212",
+          "url": "https://conjectures.claude.com/genome-gazing/212",
+          "topic": "mobility",
+          "en": "Enzyme genes of Maverick elements in hagfish",
+          "zh": "盲鳗染色体中 Maverick 元件的酶基因"
+        },
+        {
+          "key": "213",
+          "url": "https://conjectures.claude.com/genome-gazing/213",
+          "topic": "rna",
+          "en": "Hammerhead ribozymes and Euglena leader sequences",
+          "zh": "锤头核酶与裸藻信使 RNA 前导序列"
+        },
+        {
+          "key": "216",
+          "url": "https://conjectures.claude.com/genome-gazing/216",
+          "topic": "evolution",
+          "en": "Sediment RNA viruses and possible Asgard hosts",
+          "zh": "沉积物 RNA 病毒与候选阿斯加德古菌宿主"
+        },
+        {
+          "key": "217",
+          "url": "https://conjectures.claude.com/genome-gazing/217",
+          "topic": "evolution",
+          "en": "Land plant proteins with possible bacterial defense ancestry",
+          "zh": "陆生植物应答蛋白与细菌防御蛋白的亲缘关系"
+        },
+        {
+          "key": "218",
+          "url": "https://conjectures.claude.com/genome-gazing/218",
+          "topic": "mobility",
+          "en": "Prophages and host recognition of related phage RNA",
+          "zh": "前噬菌体与宿主对近缘噬菌体 RNA 的识别"
+        },
+        {
+          "key": "219",
+          "url": "https://conjectures.claude.com/genome-gazing/219",
+          "topic": "proteins",
+          "en": "An algal enzyme in the nitrogen-fixing nitroplast",
+          "zh": "固氮细胞器中来自藻类的 RNA 修饰酶"
+        },
+        {
+          "key": "220",
+          "url": "https://conjectures.claude.com/genome-gazing/220",
+          "topic": "evolution",
+          "en": "Retroviral ancestry of primate cXnorep39",
+          "zh": "灵长类 cXnorep39 的逆转录病毒起源"
+        },
+        {
+          "key": "221",
+          "url": "https://conjectures.claude.com/genome-gazing/221",
+          "topic": "dna",
+          "en": "Strand asymmetry and atypical guanine in mobile DNA",
+          "zh": "移动 DNA 的链不对称与异常鸟嘌呤"
+        },
+        {
+          "key": "222",
+          "url": "https://conjectures.claude.com/genome-gazing/222",
+          "topic": "translation",
+          "en": "Ribosomal skipping of hairpins in marine SAR11 bacteria",
+          "zh": "海洋 SAR11 细菌中核糖体跳过发卡插入区的可能性"
+        },
+        {
+          "key": "223",
+          "url": "https://conjectures.claude.com/genome-gazing/223",
+          "topic": "proteins",
+          "en": "A sensor-like domain in oomycete and diatom enzymes",
+          "zh": "卵菌与硅藻脱氨酶中的感受器样结构域"
+        },
+        {
+          "key": "224",
+          "url": "https://conjectures.claude.com/genome-gazing/224",
+          "topic": "translation",
+          "en": "Multiple translation gaps in a protist mitochondrial gene",
+          "zh": "原生生物线粒体单个基因中的多段翻译跳读"
+        },
+        {
+          "key": "225",
+          "url": "https://conjectures.claude.com/genome-gazing/225",
+          "topic": "mobility",
+          "en": "Resolvases and cassette organization in flavobacteria",
+          "zh": "黄杆菌解离酶与基因盒排列"
+        },
+        {
+          "key": "226",
+          "url": "https://conjectures.claude.com/genome-gazing/226",
+          "topic": "rna",
+          "en": "Shared terminal exons in a calcareous sponge",
+          "zh": "钙质海绵不同基因共享末端编码外显子"
+        },
+        {
+          "key": "228",
+          "url": "https://conjectures.claude.com/genome-gazing/228",
+          "topic": "dna",
+          "en": "Bacterial repeat length variation and a GIY-YIG protein",
+          "zh": "细菌短重复长度变异与 GIY-YIG 蛋白"
+        },
+        {
+          "key": "229",
+          "url": "https://conjectures.claude.com/genome-gazing/229",
+          "topic": "evolution",
+          "en": "Possible BRCA1 loss in two groups of toads",
+          "zh": "两类蟾蜍是否丢失了 DNA 修复基因 BRCA1？"
+        },
+        {
+          "key": "230",
+          "url": "https://conjectures.claude.com/genome-gazing/230",
+          "topic": "mobility",
+          "en": "RNA associations of IS1380 elements near tRNA genes",
+          "zh": "tRNA 基因附近 IS1380 元件与 RNA 的关联"
+        },
+        {
+          "key": "231",
+          "url": "https://conjectures.claude.com/genome-gazing/231",
+          "topic": "mobility",
+          "en": "Variable endings of cyanobacterial GUN4 genes",
+          "zh": "蓝细菌 GUN4 感受器基因的末端多样性"
+        },
+        {
+          "key": "232",
+          "url": "https://conjectures.claude.com/genome-gazing/232",
+          "topic": "genomes",
+          "en": "Maternal allele silencing in mature peanut leaves",
+          "zh": "成年花生叶片中的母源等位基因沉默",
+          "guide": {
+            "locator": "Fig. 1c",
+            "en": "The parental lines also differ by strain. Can the reported comparison separate the effect of lineage from that of maternal inheritance?",
+            "zh": "父母本也来自不同品系。现有比较能否把品系差异和母源效应分开？"
+          }
+        },
+        {
+          "key": "233",
+          "url": "https://conjectures.claude.com/genome-gazing/233",
+          "topic": "evolution",
+          "en": "Could sleep currents shift the phase of human MRI signals?",
+          "zh": "人类睡眠慢波的神经电流能否直接改变 MRI 相位？",
+          "guide": {
+            "locator": "Fig. 1b–c",
+            "en": "The two estimates use different sleepers from one dataset. The timing comparison still leaves motion and fluid flow as possible explanations.",
+            "zh": "两次估计用了同一数据集里的不同受试者。即使考虑信号的时间关系，运动和液体流动仍可能解释现象。",
+            "exercise": "independence"
+          }
+        },
+        {
+          "key": "234",
+          "url": "https://conjectures.claude.com/genome-gazing/234",
+          "topic": "proteins",
+          "en": "Paired zinc finger arrays in gut bacterial proteins",
+          "zh": "肠道细菌蛋白的成对锌指阵列与噬菌体识别"
+        },
+        {
+          "key": "235",
+          "url": "https://conjectures.claude.com/genome-gazing/235",
+          "topic": "genomes",
+          "en": "DNA replication without POLE1 in mites",
+          "zh": "螨类在缺少 POLE1 时的基因组复制"
+        },
+        {
+          "key": "237",
+          "url": "https://conjectures.claude.com/genome-gazing/237",
+          "topic": "genomes",
+          "en": "Two-turn periodicity in Bacteroidales DNA",
+          "zh": "拟杆菌目 DNA 的双螺旋两圈周期性"
+        },
+        {
+          "key": "238",
+          "url": "https://conjectures.claude.com/genome-gazing/238",
+          "topic": "rna",
+          "en": "Inherited RNA recognition in a subset of Cas13a systems",
+          "zh": "部分 Cas13a 系统中可遗传的 RNA 识别特征"
+        },
+        {
+          "key": "239",
+          "url": "https://conjectures.claude.com/genome-gazing/239",
+          "topic": "mobility",
+          "en": "Signs of natural DNA transfer between root bacteria and fungi",
+          "zh": "根部细菌与真菌之间自然 DNA 转移的线索"
+        },
+        {
+          "key": "242",
+          "url": "https://conjectures.claude.com/genome-gazing/242",
+          "topic": "mobility",
+          "en": "Small tandem genetic elements in Patescibacteriota",
+          "zh": "Patescibacteriota 中串联排列的小型遗传元件"
+        },
+        {
+          "key": "243",
+          "url": "https://conjectures.claude.com/genome-gazing/243",
+          "topic": "mobility",
+          "en": "The origins of CRISPR spacers associated with DRT2",
+          "zh": "与 DRT2 相关的 CRISPR 间隔序列来源"
+        },
+        {
+          "key": "245",
+          "url": "https://conjectures.claude.com/genome-gazing/245",
+          "topic": "mobility",
+          "en": "Inherited phage proteins and bacterial chromosome exchange",
+          "zh": "噬菌体来源蛋白与细菌染色体片段交换"
+        },
+        {
+          "key": "246",
+          "url": "https://conjectures.claude.com/genome-gazing/246",
+          "topic": "rna",
+          "en": "A separate RNA partner for archaeal selenoprotein messages",
+          "zh": "古菌硒蛋白信使 RNA 的独立 RNA 配对伙伴"
+        },
+        {
+          "key": "247",
+          "url": "https://conjectures.claude.com/genome-gazing/247",
+          "topic": "genomes",
+          "en": "Hairpin-ended DNA molecules in cyanobacteria",
+          "zh": "蓝细菌中末端呈发卡结构的小型 DNA"
+        },
+        {
+          "key": "250",
+          "url": "https://conjectures.claude.com/genome-gazing/250",
+          "topic": "rna",
+          "en": "Reading frames and premature stop edits in radiolarians",
+          "zh": "放射虫阅读框与提前终止信号的 RNA 编辑"
+        },
+        {
+          "key": "252",
+          "url": "https://conjectures.claude.com/genome-gazing/252",
+          "topic": "evolution",
+          "en": "Independent losses of PD-1 in pangolins and jerboas",
+          "zh": "穿山甲与跳鼠独立丢失 PD-1 的可能性"
+        },
+        {
+          "key": "254",
+          "url": "https://conjectures.claude.com/genome-gazing/254",
+          "topic": "mobility",
+          "en": "Inherited bacterial structural genes in soil fungi",
+          "zh": "被孢霉科土壤真菌中来自细菌的结构基因"
+        },
+        {
+          "key": "255",
+          "url": "https://conjectures.claude.com/genome-gazing/255",
+          "topic": "dna",
+          "en": "Uneven cytosine modification in gut Gubaphages",
+          "zh": "肠道 Gubaphages 中分布不均的胞嘧啶修饰"
+        },
+        {
+          "key": "256",
+          "url": "https://conjectures.claude.com/genome-gazing/256",
+          "topic": "translation",
+          "en": "Nuclear repeat proteins and mitochondrial frameshifts in mealybugs",
+          "zh": "粉蚧核编码重复蛋白与线粒体移码"
+        },
+        {
+          "key": "257",
+          "url": "https://conjectures.claude.com/genome-gazing/257",
+          "topic": "mobility",
+          "en": "RNA splicing in BEL/Pao retrotransposons",
+          "zh": "BEL/Pao 逆转座子的 RNA 剪接与引物来源"
+        },
+        {
+          "key": "258",
+          "url": "https://conjectures.claude.com/genome-gazing/258",
+          "topic": "rna",
+          "en": "RNA virus enzymes and rare triplets in algal virus genomes",
+          "zh": "藻类 RNA 病毒的核酸酶与稀有三联体"
+        },
+        {
+          "key": "260",
+          "url": "https://conjectures.claude.com/genome-gazing/260",
+          "topic": "rna",
+          "en": "An atypical self-splicing boundary in Loki archaea",
+          "zh": "洛基古菌自剪接内含子的异常边界"
+        },
+        {
+          "key": "261",
+          "url": "https://conjectures.claude.com/genome-gazing/261",
+          "topic": "rna",
+          "en": "Variable RNA guides and strain differences in marine algae",
+          "zh": "海藻可变 RNA 向导与株系间差异"
+        },
+        {
+          "key": "262",
+          "url": "https://conjectures.claude.com/genome-gazing/262",
+          "topic": "mobility",
+          "en": "A histone bridge between Sola1 element ends",
+          "zh": "Sola1 转座子两端的组蛋白桥接"
+        },
+        {
+          "key": "264",
+          "url": "https://conjectures.claude.com/genome-gazing/264",
+          "topic": "dna",
+          "en": "Solitary phage enzymes and missing recognition sites",
+          "zh": "噬菌体独立限制酶与自身识别位点缺失"
+        },
+        {
+          "key": "265",
+          "url": "https://conjectures.claude.com/genome-gazing/265",
+          "topic": "translation",
+          "en": "An unconventional translation start in gut phages",
+          "zh": "肠道噬菌体的非典型翻译起点"
+        },
+        {
+          "key": "266",
+          "url": "https://conjectures.claude.com/genome-gazing/266",
+          "topic": "genomes",
+          "en": "Helical periodicity in the gaps between bacterial genes",
+          "zh": "细菌反向转录基因间距与 DNA 螺旋周期"
+        },
+        {
+          "key": "269",
+          "url": "https://conjectures.claude.com/genome-gazing/269",
+          "topic": "proteins",
+          "en": "A miniature bacterial RNA polymerase candidate",
+          "zh": "细菌 σ 因子邻近基因编码的微型 RNA 聚合酶候选"
+        },
+        {
+          "key": "270",
+          "url": "https://conjectures.claude.com/genome-gazing/270",
+          "topic": "proteins",
+          "en": "A histone fusion in a deep-sea bacterial complex",
+          "zh": "深海细菌收缩复合体中的组蛋白融合物"
+        },
+        {
+          "key": "271",
+          "url": "https://conjectures.claude.com/genome-gazing/271",
+          "topic": "proteins",
+          "en": "Potassium channels related to cnidarian glutamate receptors",
+          "zh": "刺胞动物谷氨酸受体近缘蛋白的钾通道功能"
+        },
+        {
+          "key": "272",
+          "url": "https://conjectures.claude.com/genome-gazing/272",
+          "topic": "mobility",
+          "en": "Plasmid recognition in array-free mycobacterial systems",
+          "zh": "分枝杆菌无阵列 CRISPR 系统与自身质粒识别"
+        },
+        {
+          "key": "273",
+          "url": "https://conjectures.claude.com/genome-gazing/273",
+          "topic": "evolution",
+          "en": "Repeated joint loss of five mammalian inner ear genes",
+          "zh": "哺乳动物五个内耳毛细胞基因的多次共同丢失",
+          "guide": {
+            "locator": "Fig. 1b",
+            "en": "The analysis includes a sixth, more loosely associated gene. Of 104 reported losses, 72 coincide with losses of at least three others. How was the comparison group chosen?",
+            "zh": "分析还包括第六个关联较弱的基因。在报告的 104 次丢失中，有 72 次同一谱系还丢失了至少三个其他基因。对照组是怎么选出的？",
+            "exercise": "baseline"
+          }
+        },
+        {
+          "key": "274",
+          "url": "https://conjectures.claude.com/genome-gazing/274",
+          "topic": "mobility",
+          "en": "Fungal domestication of Fanzor2 and its RNA partner",
+          "zh": "真菌对 Fanzor2 及配对 RNA 的驯化"
+        },
+        {
+          "key": "275",
+          "url": "https://conjectures.claude.com/genome-gazing/275",
+          "topic": "proteins",
+          "en": "An alternative oxygen requirement in bacterial sterol metabolism",
+          "zh": "细菌甾醇代谢中部分反应的氧依赖性"
+        },
+        {
+          "key": "276",
+          "url": "https://conjectures.claude.com/genome-gazing/276",
+          "topic": "rna",
+          "en": "Pairing variation in VIPR guide RNAs",
+          "zh": "VIPR 引导 RNA 的配对差异"
+        },
+        {
+          "key": "277",
+          "url": "https://conjectures.claude.com/genome-gazing/277",
+          "topic": "genomes",
+          "en": "Highly fragmented circular genomes in soil and peat viruses",
+          "zh": "土壤和泥炭病毒的多片段环状基因组"
+        },
+        {
+          "key": "278",
+          "url": "https://conjectures.claude.com/genome-gazing/278",
+          "topic": "proteins",
+          "en": "Z-DNA recognition by bacterial defense proteins",
+          "zh": "细菌防御蛋白对病毒 Z 型 DNA 的识别"
+        },
+        {
+          "key": "279",
+          "url": "https://conjectures.claude.com/genome-gazing/279",
+          "topic": "evolution",
+          "en": "Possible bacterial roots of animal immune GTPases",
+          "zh": "动物免疫相关 GTP 酶的细菌起源"
+        },
+        {
+          "key": "280",
+          "url": "https://conjectures.claude.com/genome-gazing/280",
+          "topic": "dna",
+          "en": "PurZ relatives and an alternative base in bacterial defense",
+          "zh": "细菌防御中的 PurZ 同源物与替代碱基"
+        },
+        {
+          "key": "281",
+          "url": "https://conjectures.claude.com/genome-gazing/281",
+          "topic": "translation",
+          "en": "A human frameshift and the long form of sarcalumenin",
+          "zh": "人类常见移码与肌肉蛋白 sarcalumenin 长亚型变化"
+        },
+        {
+          "key": "282",
+          "url": "https://conjectures.claude.com/genome-gazing/282",
+          "topic": "proteins",
+          "en": "Domain specialization in phage relatives of Cas12f",
+          "zh": "噬菌体 Cas12f 同源蛋白中的结构域分工"
+        },
+        {
+          "key": "283",
+          "url": "https://conjectures.claude.com/genome-gazing/283",
+          "topic": "proteins",
+          "en": "Natural Fanzor enzyme fusions",
+          "zh": "天然 Fanzor 与核酸修饰酶融合现象"
+        },
+        {
+          "key": "284",
+          "url": "https://conjectures.claude.com/genome-gazing/284",
+          "topic": "rna",
+          "en": "An unusual tRNA association in archaeal TnpB relatives",
+          "zh": "古菌 TnpB 近缘蛋白与宿主 tRNA 的关系"
+        },
+        {
+          "key": "286",
+          "url": "https://conjectures.claude.com/genome-gazing/286",
+          "topic": "mobility",
+          "en": "Repeated DNA exchange among coral and anemone lineages",
+          "zh": "珊瑚和海葵谱系之间多次发生的水平基因转移"
+        },
+        {
+          "key": "287",
+          "url": "https://conjectures.claude.com/genome-gazing/287",
+          "topic": "rna",
+          "en": "An embedded RNA partner in long bacterial CRISPR repeats",
+          "zh": "细菌超长 CRISPR 重复序列内的 RNA 伙伴"
+        },
+        {
+          "key": "288",
+          "url": "https://conjectures.claude.com/genome-gazing/288",
+          "topic": "rna",
+          "en": "An archaeal tyrosine tRNA intron and precursor modification",
+          "zh": "古菌酪氨酸 tRNA 内含子参与前体修饰的可能性"
+        },
+        {
+          "key": "289",
+          "url": "https://conjectures.claude.com/genome-gazing/289",
+          "topic": "evolution",
+          "en": "Possible loss of luteinizing hormone in four fish lineages",
+          "zh": "灯笼鱼等四支鱼类的促黄体生成素缺失"
+        },
+        {
+          "key": "290",
+          "url": "https://conjectures.claude.com/genome-gazing/290",
+          "topic": "evolution",
+          "en": "Do MC38 mouse cell samples share a single origin?",
+          "zh": "公开的 MC38 小鼠细胞样本是否来自同一肿瘤？",
+          "guide": {
+            "locator": "Fig. 1a–b",
+            "en": "MC38 is a shared label. Check which observations distinguish separate origins from changes accumulated after samples diverged.",
+            "zh": "这些样本都标作 MC38。哪些观察能区分来源不同和样本分开后累积的差异？"
+          }
+        },
+        {
+          "key": "291",
+          "url": "https://conjectures.claude.com/genome-gazing/291",
+          "topic": "translation",
+          "en": "Release factor loss and codon reassignment in gut clostridia",
+          "zh": "肠道梭菌的释放因子缺失与密码子重分配"
+        },
+        {
+          "key": "292",
+          "url": "https://conjectures.claude.com/genome-gazing/292",
+          "topic": "proteins",
+          "en": "A possible second catalytic role for human ERFAD",
+          "zh": "人类 ERFAD 除参与蛋白降解外的溴化活性"
+        },
+        {
+          "key": "293",
+          "url": "https://conjectures.claude.com/genome-gazing/293",
+          "topic": "proteins",
+          "en": "Tubulin folding without CCT in a marine bacterium",
+          "zh": "海洋细菌微管蛋白能否脱离 CCT 折叠"
+        },
+        {
+          "key": "294",
+          "url": "https://conjectures.claude.com/genome-gazing/294",
+          "topic": "proteins",
+          "en": "Mirror symmetry and long beta hairpins in copepod proteins",
+          "zh": "桡足类蛋白中半胱氨酸镜像间距与长 β 发卡",
+          "guide": {
+            "locator": "Fig. 1a–b",
+            "en": "Separate the observed symmetry of the spacing from the proposed fold. Which figure uses a structural prediction to decide which positions count as neighbors?",
+            "zh": "把间距的镜像对称和推测的折叠形态分开。哪幅图用结构预测来判断哪些位置相邻？"
+          }
+        },
+        {
+          "key": "295",
+          "url": "https://conjectures.claude.com/genome-gazing/295",
+          "topic": "proteins",
+          "en": "Context-dependent signal recognition in membrane protein folding",
+          "zh": "细菌膜蛋白对信号识别颗粒的依赖是否随宿主改变"
+        },
+        {
+          "key": "296",
+          "url": "https://conjectures.claude.com/genome-gazing/296",
+          "topic": "mobility",
+          "en": "Scattered ancestral gene groups in invertebrates",
+          "zh": "无脊椎动物祖先连锁基因群的分散与逆转座"
+        },
+        {
+          "key": "297",
+          "url": "https://conjectures.claude.com/genome-gazing/297",
+          "topic": "rna",
+          "en": "Cross-chromosome RNA joins in spiders and horseshoe crabs",
+          "zh": "蜘蛛和鲎的锌指转录本跨染色体拼接",
+          "guide": {
+            "locator": "Fig. 1a",
+            "en": "Some spider positions were assigned using a related species. How does that affect the evidence for a join across chromosomes?",
+            "zh": "有些蜘蛛读段的位置借助近缘物种的参考基因组推定。这对跨染色体拼接的判断有什么影响？"
+          }
+        },
+        {
+          "key": "298",
+          "url": "https://conjectures.claude.com/genome-gazing/298",
+          "topic": "rna",
+          "en": "A putative transcription signal in bacterial obelisk RNAs",
+          "zh": "细菌 Obelisk 环状 RNA 内的候选转录信号"
+        },
+        {
+          "key": "300",
+          "url": "https://conjectures.claude.com/genome-gazing/300",
+          "topic": "mobility",
+          "en": "Egg-derived small RNAs and LINE-1 copies in mammals",
+          "zh": "哺乳动物卵细胞小 RNA 与 LINE-1 拷贝"
+        },
+        {
+          "key": "301",
+          "url": "https://conjectures.claude.com/genome-gazing/301",
+          "topic": "proteins",
+          "en": "Bacterial DUF6261 proteins and nearby DNA repeats",
+          "zh": "细菌 DUF6261 蛋白与相邻串联重复序列"
+        },
+        {
+          "key": "302",
+          "url": "https://conjectures.claude.com/genome-gazing/302",
+          "topic": "translation",
+          "en": "An additional translation stop in a myxobacterial lineage",
+          "zh": "黏细菌一个分支中的第四种终止密码子"
+        },
+        {
+          "key": "303",
+          "url": "https://conjectures.claude.com/genome-gazing/303",
+          "topic": "mobility",
+          "en": "Multiple RNA loops and site diversity in mobile DNA",
+          "zh": "细菌移动元件的多个 RNA 环与位点多样性"
+        },
+        {
+          "key": "304",
+          "url": "https://conjectures.claude.com/genome-gazing/304",
+          "topic": "mobility",
+          "en": "Traces of ADAR editing in inherited human retrocopies",
+          "zh": "人类遗传性逆转录拷贝中 ADAR 编辑的痕迹"
+        },
+        {
+          "key": "305",
+          "url": "https://conjectures.claude.com/genome-gazing/305",
+          "topic": "mobility",
+          "en": "Maternal RNA ancestry in a paternal ant clone",
+          "zh": "父系克隆蚂蚁中来自异种母本 RNA 的逆转录拷贝"
+        },
+        {
+          "key": "306",
+          "url": "https://conjectures.claude.com/genome-gazing/306",
+          "topic": "proteins",
+          "en": "Very short intein fragments in phage proteins",
+          "zh": "噬菌体核糖核苷酸还原酶中的超短内含肽片段"
+        },
+        {
+          "key": "307",
+          "url": "https://conjectures.claude.com/genome-gazing/307",
+          "topic": "mobility",
+          "en": "A polymerase fusion and circular replication of mobile DNA",
+          "zh": "聚合酶融合蛋白与移动元件的滚环复制"
+        },
+        {
+          "key": "308",
+          "url": "https://conjectures.claude.com/genome-gazing/308",
+          "topic": "rna",
+          "en": "Dual RNA deamination in marine sediment microbes",
+          "zh": "海洋沉积物微生物 RNA 的双重脱氨现象"
+        },
+        {
+          "key": "310",
+          "url": "https://conjectures.claude.com/genome-gazing/310",
+          "topic": "evolution",
+          "en": "Inherited luminous bacteria in the sea squirt Pyrosoma",
+          "zh": "大西洋火体虫发光共生菌的代际传递"
+        },
+        {
+          "key": "311",
+          "url": "https://conjectures.claude.com/genome-gazing/311",
+          "topic": "proteins",
+          "en": "RNA polymerase associations with bacterial contractile complexes",
+          "zh": "细菌收缩复合体与 RNA 聚合酶的关联"
+        },
+        {
+          "key": "312",
+          "url": "https://conjectures.claude.com/genome-gazing/312",
+          "topic": "genomes",
+          "en": "Could hundreds of plankton RNAs belong to one genome?",
+          "zh": "浮游生物中数百条单基因 RNA 是否同属一个基因组？"
+        },
+        {
+          "key": "313",
+          "url": "https://conjectures.claude.com/genome-gazing/313",
+          "topic": "proteins",
+          "en": "Shared terminal features in large T4-like phage proteins",
+          "zh": "大型类 T4 噬菌体蛋白共有的末端定位特征"
+        },
+        {
+          "key": "314",
+          "url": "https://conjectures.claude.com/genome-gazing/314",
+          "topic": "proteins",
+          "en": "Virus-like structural proteins on bacterial chromosomes",
+          "zh": "细菌染色体上的病毒衣壳样蛋白"
+        },
+        {
+          "key": "315",
+          "url": "https://conjectures.claude.com/genome-gazing/315",
+          "topic": "evolution",
+          "en": "A bacterial counterpart of the eukaryotic TFIIH subunit p52",
+          "zh": "真核 TFIIH 亚基 p52 的细菌同源物"
+        },
+        {
+          "key": "316",
+          "url": "https://conjectures.claude.com/genome-gazing/316",
+          "topic": "rna",
+          "en": "A rearranged ribozyme and RNA joining in Thermus",
+          "zh": "栖热菌重排核酶与宿主 RNA 反式剪接"
+        },
+        {
+          "key": "317",
+          "url": "https://conjectures.claude.com/genome-gazing/317",
+          "topic": "proteins",
+          "en": "A fungal-like domain in Thoeris defense proteins",
+          "zh": "Thoeris 防御蛋白中的真菌 HET 样结构域"
+        },
+        {
+          "key": "318",
+          "url": "https://conjectures.claude.com/genome-gazing/318",
+          "topic": "proteins",
+          "en": "Natural enzyme domain combinations in a marine alga",
+          "zh": "海洋藻类中 DNA 修饰酶与锌指的天然组合"
+        },
+        {
+          "key": "319",
+          "url": "https://conjectures.claude.com/genome-gazing/319",
+          "topic": "mobility",
+          "en": "Animal transposases and the two turns of nucleosomal DNA",
+          "zh": "动物转座酶对核小体两圈 DNA 的识别"
+        },
+        {
+          "key": "320",
+          "url": "https://conjectures.claude.com/genome-gazing/320",
+          "topic": "mobility",
+          "en": "A possible primase substitute on bacterial mobile elements",
+          "zh": "拟杆菌门移动元件中引物酶的潜在替代物"
+        },
+        {
+          "key": "321",
+          "url": "https://conjectures.claude.com/genome-gazing/321",
+          "topic": "mobility",
+          "en": "Co-mobility of telomerase components and host telomere formation",
+          "zh": "端粒酶组分的共同移动与宿主端粒形成"
+        },
+        {
+          "key": "322",
+          "url": "https://conjectures.claude.com/genome-gazing/322",
+          "topic": "rna",
+          "en": "Human MITD1 and selective RNA excision",
+          "zh": "人类胞质分裂蛋白 MITD1 与信使 RNA 选择性切除"
+        },
+        {
+          "key": "323",
+          "url": "https://conjectures.claude.com/genome-gazing/323",
+          "topic": "mobility",
+          "en": "Recombinase associations in Desulfobulbales mobile elements",
+          "zh": "脱硫球茎菌目移动元件与重组酶的关联"
+        },
+        {
+          "key": "324",
+          "url": "https://conjectures.claude.com/genome-gazing/324",
+          "topic": "evolution",
+          "en": "Possible movement of aphid RNA into foxtail millet roots",
+          "zh": "瘿绵蚜来源的 RNA 能否进入谷子根细胞？"
+        }
+      ]
+    }
+  ]
+}

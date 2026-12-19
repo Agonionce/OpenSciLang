@@ -1,0 +1,27 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_h4w3ylil:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_h4w3ylil:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_h4w3ylil:openscilang (1 packages loaded, 5 targets configured).
+[21 / 22] [Prepa] Checking the typing of //openscilang_h4w3ylil:openscilang
+INFO: Found 1 target...
+Target //openscilang_h4w3ylil:openscilang up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_h4w3ylil/openscilang.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_h4w3ylil/openscilang.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_h4w3ylil/openscilang.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_h4w3ylil/openscilang.rto
+  bazel-bin/openscilang_h4w3ylil/openscilang.rti
+  bazel-bin/openscilang_h4w3ylil/openscilang.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_h4w3ylil/openscilang.tests.theorem
+  bazel-bin/openscilang_h4w3ylil/openscilang.typing
+INFO: Elapsed time: 2.235s, Critical Path: 1.87s
+INFO: 9 processes: 1 internal, 8 processwrapper-sandbox.
+INFO: Build completed successfully, 9 total actions

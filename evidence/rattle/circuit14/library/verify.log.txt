@@ -1,0 +1,56 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //openscilang_fmx5m1ic:openscilang (3 packages loaded)
+Analyzing: target //openscilang_fmx5m1ic:openscilang (6 packages loaded, 6 targets configured)
+Analyzing: target //openscilang_fmx5m1ic:openscilang (6 packages loaded, 6 targets configured)
+
+Analyzing: target //openscilang_fmx5m1ic:openscilang (98 packages loaded, 3207 targets configured)
+
+Analyzing: target //openscilang_fmx5m1ic:openscilang (149 packages loaded, 6362 targets configured)
+
+Analyzing: target //openscilang_fmx5m1ic:openscilang (164 packages loaded, 6575 targets configured)
+
+Analyzing: target //openscilang_fmx5m1ic:openscilang (164 packages loaded, 6575 targets configured)
+
+Analyzing: target //openscilang_fmx5m1ic:openscilang (164 packages loaded, 6575 targets configured)
+
+INFO: Analyzed target //openscilang_fmx5m1ic:openscilang (168 packages loaded, 6839 targets configured).
+[1 / 22] [Prepa] Action bazel/compiler_logic.hashes
+[6 / 22] Running the interface step of //library/core:core; 0s processwrapper-sandbox ... (3 actions, 2 running)
+[11 / 22] Checking the logic of //bazel:checked_logic; 1s processwrapper-sandbox ... (2 actions, 1 running)
+[11 / 22] Checking the logic of //bazel:checked_logic; 12s processwrapper-sandbox ... (2 actions, 1 running)
+[12 / 22] Running the object step of //library/core:core; 0s processwrapper-sandbox ... (2 actions, 1 running)
+[14 / 22] Checking the theorem of //library/core:core.tests; 1s processwrapper-sandbox ... (2 actions running)
+[15 / 22] Checking the contracts of //library/core:core; 2s processwrapper-sandbox
+[15 / 22] Checking the contracts of //library/core:core; 11s processwrapper-sandbox
+[16 / 22] [Prepa] Checking the contracts of //openscilang_fmx5m1ic:openscilang ... (2 actions, 0 running)
+[19 / 22] Checking the theorem of //library/core:core; 1s processwrapper-sandbox ... (2 actions, 1 running)
+[20 / 22] Checking the theorem of //library/core:core; 2s processwrapper-sandbox
+[20 / 22] Checking the theorem of //library/core:core; 13s processwrapper-sandbox
+[20 / 22] Checking the theorem of //library/core:core; 43s processwrapper-sandbox
+[21 / 22] [Prepa] Checking the typing of //library/core:core
+[21 / 22] Checking the typing of //library/core:core; 1s processwrapper-sandbox
+INFO: Found 1 target...
+Target //openscilang_fmx5m1ic:openscilang up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_fmx5m1ic/openscilang.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_fmx5m1ic/openscilang.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_fmx5m1ic/openscilang.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_fmx5m1ic/openscilang.rto
+  bazel-bin/openscilang_fmx5m1ic/openscilang.rti
+  bazel-bin/openscilang_fmx5m1ic/openscilang.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_fmx5m1ic/openscilang.tests.theorem
+  bazel-bin/openscilang_fmx5m1ic/openscilang.typing
+INFO: Elapsed time: 181.942s, Critical Path: 161.09s
+INFO: 22 processes: 2 internal, 20 processwrapper-sandbox.
+INFO: Build completed successfully, 22 total actions

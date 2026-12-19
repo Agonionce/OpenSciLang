@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //osc_qfa1cdjr/machine:circuit14 (6 packages loaded)
+Analyzing: target //osc_qfa1cdjr/machine:circuit14 (6 packages loaded, 6 targets configured)
+Analyzing: target //osc_qfa1cdjr/machine:circuit14 (6 packages loaded, 6 targets configured)
+
+Analyzing: target //osc_qfa1cdjr/machine:circuit14 (67 packages loaded, 3210 targets configured)
+
+Analyzing: target //osc_qfa1cdjr/machine:circuit14 (167 packages loaded, 6695 targets configured)
+
+INFO: Analyzed target //osc_qfa1cdjr/machine:circuit14 (169 packages loaded, 6844 targets configured).
+[1 / 1] no actions running
+[17 / 29] Checking the logic of //bazel:checked_linux_logic; 0s processwrapper-sandbox ... (3 actions, 1 running)
+[18 / 29] Checking the logic of //bazel:checked_linux_logic; 2s processwrapper-sandbox ... (2 actions running)
+[21 / 29] Checking the logic of //bazel:checked_linux_logic; 3s processwrapper-sandbox ... (4 actions running)
+[23 / 29] Checking the logic of //bazel:checked_linux_logic; 4s processwrapper-sandbox ... (3 actions running)
+[24 / 29] Checking the logic of //bazel:checked_linux_logic; 5s processwrapper-sandbox ... (2 actions running)
+[25 / 29] Checking the logic of //bazel:checked_linux_logic; 6s processwrapper-sandbox
+[26 / 29] [Prepa] Checking the verdict of //osc_qfa1cdjr/machine:circuit14
+[26 / 29] Checking the verdict of //osc_qfa1cdjr/machine:circuit14; 1s processwrapper-sandbox
+[27 / 29] RattlePublish osc_qfa1cdjr/machine/circuit14; 0s processwrapper-sandbox
+INFO: Found 1 target...
+Target //osc_qfa1cdjr/machine:circuit14 up-to-date:
+  bazel-bin/osc_qfa1cdjr/machine/circuit14
+INFO: Elapsed time: 17.304s, Critical Path: 11.46s
+INFO: 18 processes: 11 action cache hit, 5 internal, 13 processwrapper-sandbox.
+INFO: Build completed successfully, 18 total actions

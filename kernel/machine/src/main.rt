@@ -1,0 +1,8 @@
+//! The exit status encodes whole volts for this one worked example.
+#![total]
+
+fn main() -> u8
+    ensures { result ≡ 14 }
+{
+    openscilang::circuit(2, 3, 4) as u8
+}

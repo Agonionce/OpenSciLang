@@ -1,6 +1,6 @@
 # Rattle kernel · 直流串联电路
 
-**Local library checks passed on 19 December 2026. Independent reproduction is open.** The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers [baseline 4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). We repeated it on the same host. Substituting the first resistance for the second then failed the return obligation for `circuit`. See the [logs and trust boundaries](../evidence/rattle/20261219T083506Z/). This result covers the integer library contracts. A standalone executable and a physical experiment would each need separate evidence.
+**The library and a fixed program passed local checks on 19 December 2026.** The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover the 14 V example in two environments sharing a host and compiler. Reproduction on another host and experimental measurements are open.
 
 ## Scope
 
@@ -42,6 +42,18 @@ python3 kernel/verify.py ../rattle
 For an existing bootstrap, use only the last command with the path to the **repository root**. The [runner](verify.py) checks the upstream commit and tracked edits, stages the four files in a temporary package inside upstream's Bazel workspace, and requests a full library build. It uses upstream's own toolchain registration. On success it prints a local JSON receipt with file digests, compiler digest and Bazel version. On failure it returns nonzero. It never publishes results.
 
 For review, include the OpenSciLang commit, the complete build log with warnings and the receipt if available. An independent reviewer should rerun the same revision in a clean environment. Reviewers must inspect the model assumptions, contracts and build rules separately. A successful build alone cannot show that the chosen model describes a particular physical circuit.
+
+## Check the fixed program
+
+Use a trusted checkout and the bootstrapped upstream repository from the steps above. The program check runs the newly built ELF in that environment. Choose a fresh output directory.
+
+```bash
+python3 -I kernel/verify_machine.py ../rattle --output ../circuit14-run
+```
+
+The [driver](verify_machine.py) checks the pinned inputs, builds a [client](machine/src/main.rt) with proofs enabled, checks the verdict against the published ELF and executes it. The client calls the library once. The [guarantee](machine/proofs/Guarantee.antt) fixes the generated contract independently. Two further builds must fail for the expected reasons. Changing 4 Ω to 3 Ω invalidates the return goal. Changing only the guarantee to 15 invalidates its equality proof.
+
+Success writes a receipt, logs, a Bazel execution trace and an ELF copy. Review the logs for local paths before sharing. Compare the compiler digest and the ELF digest with the [recorded runs](../evidence/rattle/circuit14/). The driver records the compiler digest so independent builders can spot differences.
 
 ## Audit an existing run
 
