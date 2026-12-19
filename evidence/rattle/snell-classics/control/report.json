@@ -1,0 +1,183 @@
+{
+  "all_mutants": [
+    "relax_tir_bound",
+    "allow_zero_n2",
+    "swap_indices",
+    "truncate_int_div",
+    "narrow_u8_mul"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_n2": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_snell.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "snell_transmits return goals (falsely accepts zero medium-2 index at normal incidence, e.g. (1, 0, 0, 1))",
+      "inputs_sha256": {
+        "BUILD.bazel": "578f83753ecdbe533e2d8c8e25b45579c4fba2850d8d6c3fe5d6c17afe3dae78",
+        "proofs/Lib.antt": "8047d194c4cd27920c3f345a85a731a8900a05117a1816c6d4e5c61d49a9a4f6",
+        "specs/Lib.antt": "59b546d41b64ffe0f0aa3347016194a1fa1e693288a38a41d3d70b730f867614",
+        "src/lib.rt": "8139b2ff609def611612e87a848bdb371db7e336cebdb005bdaa60d3692a14a6"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_n2.stderr": "5e5071fb79d8e73896eb88d9000da62190d307ab83da92e5464103a7c379c3a0",
+        "mutant_allow_zero_n2.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    "narrow_u8_mul": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_snell.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "optical_moment overflow_mul obligation ((n * h) < 2^8 fails at e.g. (16, 16))",
+      "inputs_sha256": {
+        "BUILD.bazel": "578f83753ecdbe533e2d8c8e25b45579c4fba2850d8d6c3fe5d6c17afe3dae78",
+        "proofs/Lib.antt": "8047d194c4cd27920c3f345a85a731a8900a05117a1816c6d4e5c61d49a9a4f6",
+        "specs/Lib.antt": "59b546d41b64ffe0f0aa3347016194a1fa1e693288a38a41d3d70b730f867614",
+        "src/lib.rt": "cc446405e2361dbdb66749f7a6f0e30dafe63d6d09e4ad237b7e6b87725ba8fe"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u8_mul.stderr": "0fe7c242cb4f75d68aa98f2419cb972bdd714b36186b5d00c38af0f92c4bee38",
+        "mutant_narrow_u8_mul.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        16,
+        16
+      ]
+    },
+    "relax_tir_bound": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_snell.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "snell_transmits return goals (falsely accepts TIR inputs with n1*h1 = n2*radius + 1, e.g. (3, 2, 67, 100) and (2, 1, 1, 1))",
+      "inputs_sha256": {
+        "BUILD.bazel": "578f83753ecdbe533e2d8c8e25b45579c4fba2850d8d6c3fe5d6c17afe3dae78",
+        "proofs/Lib.antt": "8047d194c4cd27920c3f345a85a731a8900a05117a1816c6d4e5c61d49a9a4f6",
+        "specs/Lib.antt": "59b546d41b64ffe0f0aa3347016194a1fa1e693288a38a41d3d70b730f867614",
+        "src/lib.rt": "0bef131cb85027cba2382946a8a33ba8b2d4dce981c27d3f8c0bf131afbadb13"
+      },
+      "logs_sha256": {
+        "mutant_relax_tir_bound.stderr": "4b4f6df78aeecae78047ce1e15b6acb0a1ab0a7e7c2c04c820fa6e1e2ea3eaba",
+        "mutant_relax_tir_bound.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        3,
+        2,
+        67,
+        100
+      ]
+    },
+    "swap_indices": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_snell.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "snell_transmits return goals (swaps n1/n2: falsely transmits glass->air TIR (3, 2, 71, 100) and rejects valid air->water (3, 4, 87, 100))",
+      "inputs_sha256": {
+        "BUILD.bazel": "578f83753ecdbe533e2d8c8e25b45579c4fba2850d8d6c3fe5d6c17afe3dae78",
+        "proofs/Lib.antt": "8047d194c4cd27920c3f345a85a731a8900a05117a1816c6d4e5c61d49a9a4f6",
+        "specs/Lib.antt": "59b546d41b64ffe0f0aa3347016194a1fa1e693288a38a41d3d70b730f867614",
+        "src/lib.rt": "131f7d68a9e88193b6edf9fd2d332a6e657e51437dbfa1bf1ca23b0098442253"
+      },
+      "logs_sha256": {
+        "mutant_swap_indices.stderr": "5a4577c6558c21699ce54d183b3500bff0da21a0b0e02d0ceb57a7a942eb62a6",
+        "mutant_swap_indices.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        3,
+        2,
+        71,
+        100
+      ]
+    },
+    "truncate_int_div": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_snell.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "snell_refract_exact return goal ExactRefractedPair (truncates non-integer half-chords, e.g. (3, 4, 87, 100) gives 65/1 != 261/4)",
+      "inputs_sha256": {
+        "BUILD.bazel": "578f83753ecdbe533e2d8c8e25b45579c4fba2850d8d6c3fe5d6c17afe3dae78",
+        "proofs/Lib.antt": "8047d194c4cd27920c3f345a85a731a8900a05117a1816c6d4e5c61d49a9a4f6",
+        "specs/Lib.antt": "59b546d41b64ffe0f0aa3347016194a1fa1e693288a38a41d3d70b730f867614",
+        "src/lib.rt": "cfcc2cb6683f59a978af0a82b8d83389e6b06a1fa33e0e78d9ef84ba7811fb18"
+      },
+      "logs_sha256": {
+        "mutant_truncate_int_div.stderr": "9f2f7b185cbb881663f421510039ccc0e3577f5eb6d800599e876f27a6d90d0a",
+        "mutant_truncate_int_div.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        3,
+        4,
+        87,
+        100
+      ]
+    }
+  },
+  "mutants_requested": [
+    "relax_tir_bound",
+    "allow_zero_n2",
+    "swap_indices",
+    "truncate_int_div",
+    "narrow_u8_mul"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_snell.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "578f83753ecdbe533e2d8c8e25b45579c4fba2850d8d6c3fe5d6c17afe3dae78",
+      "proofs/Lib.antt": "8047d194c4cd27920c3f345a85a731a8900a05117a1816c6d4e5c61d49a9a4f6",
+      "specs/Lib.antt": "59b546d41b64ffe0f0aa3347016194a1fa1e693288a38a41d3d70b730f867614",
+      "src/lib.rt": "a94b1cfc4a7cc27bc5098d1052b99f2bb422111be41c829b5c61480c8ad41d2e"
+    },
+    "logs_sha256": {
+      "positive.stderr": "e90fab22a9ce19145bfbf04c070c4622717c48a5f57680eafdd8f59485ab2757",
+      "positive.stdout": "eb44c977da6737d4110be1b0c4afbccdfe5a7c44090d7fa1180b1bb9fa51581f"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "18cbfdd0b712e28d8e1bac56ac630a4eea86f09c7af5d7c93f14b6b9e7246060",
+  "status": "review_required",
+  "target": "openscilang_snell",
+  "verifier_sha256": "9afc3c9df1586b7b557373de5d416f22dc1d904d2c4ac93e4bf9ef5306e82a7f"
+}

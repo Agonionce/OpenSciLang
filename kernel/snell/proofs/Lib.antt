@@ -1,0 +1,608 @@
+-- Proofs for Descartes's Half-Chord Refraction Law (Snell-Descartes).
+--
+-- Proves with zero axioms:
+--   1. Solvability equivalence across pure existential geometric form
+--      (`SnellExistsRat`), exact rational sine bounds (`SnellTransmitsRat`),
+--      and cleared-denominator natural numbers (`SnellTransmitsNat`).
+--   2. Exact TIR characterization (`TotalInternalReflectionRat`), valid-ray
+--      transmission/TIR dichotomy, and necessity of denser-to-rarer media
+--      (`n2 < n1` for TIR; rarer-to-denser `n1 <= n2` always transmits).
+--   3. Exact critical half-chord / grazing refraction boundary (`h2 = R` iff
+--      `n1 * h1 = n2 * R`) and sharp +1 transition into TIR.
+--   4. Uniqueness of the refracted half-chord, normal incidence (`h1 = 0 => h2 = 0`),
+--      and optical reversibility (Descartes p. 28, djvu/32).
+--   5. Exact rational output contract (`ExactRefractedPair`) and u8 -> u16
+--      overflow safety (`255 * 255 = 65,025 <= 65,535`).
+--   6. Non-vacuity primary-history witnesses (air->water `3:4` with non-integer
+--      `261/4` rejecting truncated `65`, glass->air `3:2` TIR & sharp boundary
+--      `66`/`67`, and exact critical grazing `(13, 11, 11, 13)` avoiding float
+--      `asin` domain failure).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_snell.specs use
+    CriticalGrazingRat, ExactRefractedPair, SnellExistsRat, SnellRelationRat, SnellTransmitsNat,
+    SnellTransmitsRat, TotalInternalReflectionRat, ValidIncident, refracted_half_chord,
+    sin_incident, sin_refracted
+from native.Nat use
+    le_of_mul-le-mul_left, mul-le-mul, mul-le-mul_left, mul-zero, zero-lt-suc
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_of_Below, ≤_prop, field_computes, ind₂, inv, mk, mul-inv,
+    mul-inv_of_pos, mul-one, mul_assoc, mul_comm, nat, nat-mul, nat_mono, nat_reflects, sound,
+    zero-lt-one, zero-mul as qzero-mul, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌,
+    ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.HLevel use →_prop
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Overflow safety on u8 x u8 ----
+
+-- Widened u8 * u8 fits in u16 (max 255 * 255 = 65,025 <= 65,535 = u16::MAX).
+pub moment_bound : (n h : ℕ) → n ≤ 255 → h ≤ 255 → n * h ≤ 255 * 255
+moment_bound n h hn hh = mul-le-mul hn hh
+
+-- ---- Basic native.Rat field & order helpers ----
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+nat_suc_pos_rat : (k : ℕ) → 𝟘 <ℚ nat (suc k)
+unfolding field_computes
+nat_suc_pos_rat k h = omega (Below-of_≤ (frac (suc k) 0 0) (frac 0 0 0) h)
+
+pub nat_pos_rat : (n : ℕ) → 0 < n → 𝟘 <ℚ nat n
+nat_pos_rat zero h = absurd omega
+nat_pos_rat (suc k) h = nat_suc_pos_rat k
+
+mul_nat_suc_inv : (k : ℕ) → nat (suc k) *ℚ mk (frac 1 0 k) ≡ 𝟙
+unfolding field_computes
+mul_nat_suc_inv k = sound omega
+
+inv_nat_suc : (k : ℕ) → inv (nat (suc k)) ≡ mk (frac 1 0 k)
+inv_nat_suc k = inv_eq_of_mul (nat (suc k)) (mk (frac 1 0 k)) (mul_nat_suc_inv k)
+
+nat_mul_le_of_le : (n : ℕ) → (x y : ℚ) → x ≤ℚ y → nat n *ℚ x ≤ℚ nat n *ℚ y
+unfolding field_computes
+nat_mul_le_of_le n =
+    ind₂ (λ x y. →_prop (≤_prop (nat n *ℚ x) (nat n *ℚ y)))
+      λ a b h.
+        ≤_of_Below (Frac.mul (frac n 0 0) a) (Frac.mul (frac n 0 0) b)
+          (omega (mul-le-mul_left n (Below-of_≤ a b h)))
+
+-- Exact fraction normal forms for positive indices and radius.
+mul_frac : (a b c : ℕ) → (nat a *ℚ nat b) *ℚ mk (frac 1 0 c) ≡ mk (frac (a * b) 0 c)
+unfolding field_computes
+mul_frac a b c = sound omega
+
+refracted_half_chord_mk : (n1 k h1 : ℕ) → refracted_half_chord n1 (suc k) h1 ≡ mk (frac (n1 * h1) 0 k)
+refracted_half_chord_mk n1 k h1 =
+    ap (λ (t : ℚ). (nat n1 *ℚ nat h1) *ℚ t) (inv_nat_suc k)
+    ∙ mul_frac n1 h1 k
+
+pub refracted_half_chord_eq_slash :
+    (n1 n2 h1 : ℕ) → 0 < n2 → refracted_half_chord n1 n2 h1 ≡ (n1 * h1) // n2
+unfolding ◌//◌
+refracted_half_chord_eq_slash n1 zero h1 h = absurd omega
+refracted_half_chord_eq_slash n1 (suc k) h1 h = refracted_half_chord_mk n1 k h1
+
+mul_sin :
+    (a c b d : ℕ)
+    → (nat a *ℚ (b // suc d)) *ℚ mk (frac 1 0 c) ≡ mk (frac (a * b) 0 (d + suc d * c))
+unfolding field_computes
+mul_sin a c b d = sound omega
+
+sin_refracted_mk :
+    (n1 k h1 r' : ℕ) → sin_refracted n1 (suc k) h1 (suc r') ≡ mk (frac (n1 * h1) 0 (r' + suc r' * k))
+sin_refracted_mk n1 k h1 r' =
+    ap (λ (t : ℚ). (nat n1 *ℚ sin_incident h1 (suc r')) *ℚ t) (inv_nat_suc k)
+    ∙ mul_sin n1 k h1 r'
+
+sin_incident_le_one_iff : (h1 r' : ℕ) → (sin_incident h1 (suc r') ≤ℚ 𝟙) ↔ (h1 ≤ suc r')
+unfolding field_computes
+sin_incident_le_one_iff h1 r' = (
+  λ h. omega (Below-of_≤ (frac h1 0 r') (frac 1 0 0) h),
+  λ h. ≤_of_Below (frac h1 0 r') (frac 1 0 0) (omega h)
+)
+
+sin_refracted_le_one_iff :
+    (n1 k h1 r' : ℕ) → (sin_refracted n1 (suc k) h1 (suc r') ≤ℚ 𝟙) ↔ (n1 * h1 ≤ suc k * suc r')
+unfolding ◌//◌
+sin_refracted_le_one_iff n1 k h1 r' = (
+  λ h.
+    let h1' : mk (frac (n1 * h1) 0 (r' + suc r' * k)) ≤ℚ 𝟙 =
+      subst (λ (t : ℚ). t ≤ℚ 𝟙) (sin_refracted_mk n1 k h1 r') h in
+    omega (Below-of_≤ (frac (n1 * h1) 0 (r' + suc r' * k)) (frac 1 0 0) h1'),
+  λ h.
+    let h1' : mk (frac (n1 * h1) 0 (r' + suc r' * k)) ≤ℚ 𝟙 =
+      ≤_of_Below (frac (n1 * h1) 0 (r' + suc r' * k)) (frac 1 0 0) (omega h) in
+    subst (λ (t : ℚ). t ≤ℚ 𝟙) (sym (sin_refracted_mk n1 k h1 r')) h1'
+)
+
+-- ---- Solvability equivalences (existential Q <-> sine-bound Q <-> cleared N) ----
+
+pub snell_nat_iff_fields :
+    (n1 n2 h1 radius : ℕ)
+    → SnellTransmitsNat n1 n2 h1 radius
+      ↔ ((0 < n1) × (0 < n2) × (0 < radius) × (h1 ≤ radius) × (n1 * h1 ≤ n2 * radius))
+unfolding SnellTransmitsNat
+snell_nat_iff_fields n1 n2 h1 radius = (
+  λ h. (h.0.0, h.0.1, h.0.2, h.0.3, h.1),
+  λ h. ((h.0, h.1, h.2, h.3), h.4)
+)
+
+snell_rat_iff_nat_pos :
+    (n1 k h1 r' : ℕ)
+    → SnellTransmitsRat n1 (suc k) h1 (suc r') ↔ SnellTransmitsNat n1 (suc k) h1 (suc r')
+unfolding SnellTransmitsRat SnellTransmitsNat
+snell_rat_iff_nat_pos n1 k h1 r' = (
+  λ h.
+    let h_inc : h1 ≤ suc r' = (sin_incident_le_one_iff h1 r').0 h.3 in
+    let h_ref : n1 * h1 ≤ suc k * suc r' = (sin_refracted_le_one_iff n1 k h1 r').0 h.4 in
+    ((h.0, h.1, h.2, h_inc), h_ref),
+  λ h.
+    let h_inc : sin_incident h1 (suc r') ≤ℚ 𝟙 = (sin_incident_le_one_iff h1 r').1 h.0.3 in
+    let h_ref : sin_refracted n1 (suc k) h1 (suc r') ≤ℚ 𝟙 =
+      (sin_refracted_le_one_iff n1 k h1 r').1 h.1 in
+    (h.0.0, h.0.1, h.0.2, h_inc, h_ref)
+)
+
+pub snell_rat_iff_nat :
+    (n1 n2 h1 radius : ℕ) → SnellTransmitsRat n1 n2 h1 radius ↔ SnellTransmitsNat n1 n2 h1 radius
+unfolding SnellTransmitsRat SnellTransmitsNat
+snell_rat_iff_nat n1 zero h1 radius = (
+  λ h. absurd (omega h.1),
+  λ h. absurd (omega h.0.1)
+)
+snell_rat_iff_nat n1 (suc k) h1 zero = (
+  λ h. absurd (omega h.2),
+  λ h. absurd (omega h.0.2)
+)
+snell_rat_iff_nat n1 (suc k) h1 (suc r') = snell_rat_iff_nat_pos n1 k h1 r'
+
+snell_rel_witness_pos :
+    (n1 k h1 : ℕ) → SnellRelationRat n1 (suc k) h1 (mk (frac (n1 * h1) 0 k))
+unfolding field_computes
+snell_rel_witness_pos n1 k h1 = sound omega
+
+snell_exists_iff_nat_pos :
+    (n1 k h1 radius : ℕ)
+    → SnellExistsRat n1 (suc k) h1 radius ↔ SnellTransmitsNat n1 (suc k) h1 radius
+unfolding SnellExistsRat SnellTransmitsNat ◌//◌
+snell_exists_iff_nat_pos n1 k h1 radius = (
+  λ h.
+    let h2 = h.1.0 in
+    let h_le : h2 ≤ℚ nat radius = h.1.2 in
+    let h_eq : nat n1 *ℚ nat h1 ≡ nat (suc k) *ℚ h2 = h.1.3 in
+    let h_scaled : nat (suc k) *ℚ h2 ≤ℚ nat (suc k) *ℚ nat radius =
+      nat_mul_le_of_le (suc k) h2 (nat radius) h_le in
+    let h_lhs : nat (n1 * h1) ≤ℚ nat (suc k) *ℚ nat radius =
+      subst (λ (t : ℚ). t ≤ℚ nat (suc k) *ℚ nat radius) (sym (nat-mul n1 h1 ∙ h_eq)) h_scaled in
+    let h_both : nat (n1 * h1) ≤ℚ nat (suc k * radius) =
+      subst (λ (t : ℚ). nat (n1 * h1) ≤ℚ t) (sym (nat-mul (suc k) radius)) h_lhs in
+    (h.0, nat_reflects (n1 * h1) (suc k * radius) h_both),
+  λ h.
+    let w : ℚ = mk (frac (n1 * h1) 0 k) in
+    let w_nonneg : 𝟘 ≤ℚ w = ≤_of_Below (frac 0 0 0) (frac (n1 * h1) 0 k) omega in
+    let w_le_r : w ≤ℚ nat radius =
+      ≤_of_Below (frac (n1 * h1) 0 k) (frac radius 0 0) (omega h.1) in
+    let w_rel : SnellRelationRat n1 (suc k) h1 w = snell_rel_witness_pos n1 k h1 in
+    (h.0, (w, w_nonneg, w_le_r, w_rel))
+)
+
+pub snell_exists_iff_nat :
+    (n1 n2 h1 radius : ℕ) → SnellExistsRat n1 n2 h1 radius ↔ SnellTransmitsNat n1 n2 h1 radius
+unfolding SnellExistsRat SnellTransmitsNat
+snell_exists_iff_nat n1 zero h1 radius = (
+  λ h. absurd (omega h.0.1),
+  λ h. absurd (omega h.0.1)
+)
+snell_exists_iff_nat n1 (suc k) h1 radius = snell_exists_iff_nat_pos n1 k h1 radius
+
+pub snell_exists_iff_rat :
+    (n1 n2 h1 radius : ℕ) → SnellExistsRat n1 n2 h1 radius ↔ SnellTransmitsRat n1 n2 h1 radius
+snell_exists_iff_rat n1 n2 h1 radius = (
+  λ h. (snell_rat_iff_nat n1 n2 h1 radius).1 ((snell_exists_iff_nat n1 n2 h1 radius).0 h),
+  λ h. (snell_exists_iff_nat n1 n2 h1 radius).1 ((snell_rat_iff_nat n1 n2 h1 radius).0 h)
+)
+
+pub snell_exists_iff_fields :
+    (n1 n2 h1 radius : ℕ)
+    → SnellExistsRat n1 n2 h1 radius
+      ↔ ((0 < n1) × (0 < n2) × (0 < radius) × (h1 ≤ radius) × (n1 * h1 ≤ n2 * radius))
+snell_exists_iff_fields n1 n2 h1 radius = (
+  λ h. (snell_nat_iff_fields n1 n2 h1 radius).0 ((snell_exists_iff_nat n1 n2 h1 radius).0 h),
+  λ h. (snell_exists_iff_nat n1 n2 h1 radius).1 ((snell_nat_iff_fields n1 n2 h1 radius).1 h)
+)
+
+pub snell_rat_iff_fields :
+    (n1 n2 h1 radius : ℕ)
+    → SnellTransmitsRat n1 n2 h1 radius
+      ↔ ((0 < n1) × (0 < n2) × (0 < radius) × (h1 ≤ radius) × (n1 * h1 ≤ n2 * radius))
+snell_rat_iff_fields n1 n2 h1 radius = (
+  λ h. (snell_nat_iff_fields n1 n2 h1 radius).0 ((snell_rat_iff_nat n1 n2 h1 radius).0 h),
+  λ h. (snell_rat_iff_nat n1 n2 h1 radius).1 ((snell_nat_iff_fields n1 n2 h1 radius).1 h)
+)
+
+-- ---- Total internal reflection & valid-ray dichotomy ----
+
+tir_iff_nat_pos :
+    (n1 k h1 r' : ℕ)
+    → TotalInternalReflectionRat n1 (suc k) h1 (suc r')
+      ↔ (ValidIncident n1 (suc k) h1 (suc r') × (suc k * suc r' < n1 * h1))
+unfolding TotalInternalReflectionRat
+tir_iff_nat_pos n1 k h1 r' = (
+  λ h.
+    let h_not_le : ¬ (n1 * h1 ≤ suc k * suc r') =
+      λ hle. h.1 ((sin_refracted_le_one_iff n1 k h1 r').1 hle) in
+    (h.0, omega h_not_le),
+  λ h.
+    let h_gt : 𝟙 <ℚ sin_refracted n1 (suc k) h1 (suc r') =
+      λ hle. omega (h.1, (sin_refracted_le_one_iff n1 k h1 r').0 hle) in
+    (h.0, h_gt)
+)
+
+pub tir_iff_nat :
+    (n1 n2 h1 radius : ℕ)
+    → TotalInternalReflectionRat n1 n2 h1 radius
+      ↔ (ValidIncident n1 n2 h1 radius × (n2 * radius < n1 * h1))
+unfolding TotalInternalReflectionRat
+tir_iff_nat n1 zero h1 radius = (
+  λ h. absurd (omega h.0.1),
+  λ h. absurd (omega h.0.1)
+)
+tir_iff_nat n1 (suc k) h1 zero = (
+  λ h. absurd (omega h.0.2),
+  λ h. absurd (omega h.0.2)
+)
+tir_iff_nat n1 (suc k) h1 (suc r') = tir_iff_nat_pos n1 k h1 r'
+
+pub tir_iff_fields :
+    (n1 n2 h1 radius : ℕ)
+    → TotalInternalReflectionRat n1 n2 h1 radius
+      ↔ ((0 < n1) × (0 < n2) × (0 < radius) × (h1 ≤ radius) × (n2 * radius < n1 * h1))
+tir_iff_fields n1 n2 h1 radius = (
+  λ h.
+    let t = (tir_iff_nat n1 n2 h1 radius).0 h in
+    (t.0.0, t.0.1, t.0.2, t.0.3, t.1),
+  λ h.
+    (tir_iff_nat n1 n2 h1 radius).1 ((h.0, h.1, h.2, h.3), h.4)
+)
+
+pub tir_implies_no_solution :
+    (n1 n2 h1 radius : ℕ) → TotalInternalReflectionRat n1 n2 h1 radius → ¬ SnellExistsRat n1 n2 h1 radius
+tir_implies_no_solution n1 n2 h1 radius ht hs =
+    let t = (tir_iff_nat n1 n2 h1 radius).0 ht in
+    let s = (snell_exists_iff_fields n1 n2 h1 radius).0 hs in
+    omega (t.1, s.4)
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+-- Every valid incident ray either transmits or undergoes total internal reflection.
+pub valid_dichotomy :
+    (n1 n2 h1 radius : ℕ)
+    → ValidIncident n1 n2 h1 radius
+    → SnellExistsRat n1 n2 h1 radius ⊎ TotalInternalReflectionRat n1 n2 h1 radius
+valid_dichotomy n1 n2 h1 radius hv =
+    elim (nat_le_dec (n1 * h1) (n2 * radius)) [
+      | inl hle ↦ inl ((snell_exists_iff_fields n1 n2 h1 radius).1 (hv.0, hv.1, hv.2, hv.3, hle))
+      | inr hgt ↦ inr ((tir_iff_nat n1 n2 h1 radius).1 (hv, hgt))
+    ]
+
+-- ---- Exact critical boundary, denser-to-rarer necessity, and rarer-to-denser totality ----
+
+-- Rarer to denser (n1 <= n2): every valid incident ray transmits (TIR is impossible).
+pub rarer_to_denser_always_transmits :
+    (n1 n2 h1 radius : ℕ)
+    → ValidIncident n1 n2 h1 radius
+    → n1 ≤ n2
+    → SnellExistsRat n1 n2 h1 radius
+rarer_to_denser_always_transmits n1 n2 h1 radius hv hle =
+    let hprod : n1 * h1 ≤ n2 * radius = mul-le-mul hle hv.3 in
+    (snell_exists_iff_fields n1 n2 h1 radius).1 (hv.0, hv.1, hv.2, hv.3, hprod)
+
+-- Total internal reflection requires strictly denser-to-rarer incidence (n2 < n1).
+pub tir_implies_denser_to_rarer :
+    (n1 n2 h1 radius : ℕ) → TotalInternalReflectionRat n1 n2 h1 radius → n2 < n1
+tir_implies_denser_to_rarer n1 n2 h1 radius ht =
+    let t = (tir_iff_nat n1 n2 h1 radius).0 ht in
+    let not_le : ¬ (n1 ≤ n2) = λ hle.
+      tir_implies_no_solution n1 n2 h1 radius ht
+        (rarer_to_denser_always_transmits n1 n2 h1 radius t.0 hle) in
+    omega not_le
+
+-- Exact critical half-chord / grazing ray characterization:
+-- h2 = R in Q iff n1 * h1 = n2 * R in N.
+pub grazing_iff_critical :
+    (n1 n2 h1 radius : ℕ)
+    → ValidIncident n1 n2 h1 radius
+    → (refracted_half_chord n1 n2 h1 ≡ nat radius) ↔ (n1 * h1 ≡ n2 * radius)
+unfolding ◌//◌
+grazing_iff_critical n1 zero h1 radius hv = absurd (omega hv.1)
+grazing_iff_critical n1 (suc k) h1 radius hv = (
+  λ eq_q.
+    let h_frac : mk (frac (n1 * h1) 0 k) ≡ mk (frac radius 0 0) =
+      sym (refracted_half_chord_mk n1 k h1) ∙ eq_q in
+    let h_le1 : mk (frac (n1 * h1) 0 k) ≤ℚ mk (frac radius 0 0) =
+      subst (λ (t : ℚ). t ≤ℚ mk (frac radius 0 0)) (sym h_frac) (≤_of_Below (frac radius 0 0) (frac radius 0 0) omega) in
+    let h_le2 : mk (frac radius 0 0) ≤ℚ mk (frac (n1 * h1) 0 k) =
+      subst (λ (t : ℚ). mk (frac radius 0 0) ≤ℚ t) (sym h_frac) (≤_of_Below (frac radius 0 0) (frac radius 0 0) omega) in
+    omega (
+      Below-of_≤ (frac (n1 * h1) 0 k) (frac radius 0 0) h_le1,
+      Below-of_≤ (frac radius 0 0) (frac (n1 * h1) 0 k) h_le2
+    ),
+  λ eq_n.
+    let h_same : mk (frac (n1 * h1) 0 k) ≡ mk (frac radius 0 0) = sound (omega eq_n) in
+    refracted_half_chord_mk n1 k h1 ∙ h_same
+)
+
+-- Exact critical ray transmits at grazing exit (h2 = R), with no domain error.
+pub critical_transmits :
+    (n1 n2 h1 radius : ℕ)
+    → ValidIncident n1 n2 h1 radius
+    → n1 * h1 ≡ n2 * radius
+    → SnellExistsRat n1 n2 h1 radius × CriticalGrazingRat n1 n2 h1 radius
+critical_transmits n1 n2 h1 radius hv eq_n = (
+  (snell_exists_iff_fields n1 n2 h1 radius).1 (hv.0, hv.1, hv.2, hv.3, omega eq_n),
+  (hv, (grazing_iff_critical n1 n2 h1 radius hv).1 eq_n)
+)
+
+-- Sharpness of the critical boundary: incrementing h1 by +1 past an exact
+-- critical half-chord (while staying on the circle) immediately produces TIR.
+pub above_critical_is_tir :
+    (n1 n2 h1 radius : ℕ)
+    → ValidIncident n1 n2 (suc h1) radius
+    → n1 * h1 ≡ n2 * radius
+    → TotalInternalReflectionRat n1 n2 (suc h1) radius
+above_critical_is_tir n1 n2 h1 radius hv eq_n =
+    let h_gt : n2 * radius < n1 * suc h1 = omega (hv.0, eq_n) in
+    (tir_iff_nat n1 n2 (suc h1) radius).1 (hv, h_gt)
+
+-- ---- Uniqueness, normal incidence, and optical reversibility (Descartes p. 23 & p. 28) ----
+
+pub snell_unique :
+    (n1 n2 h1 : ℕ)
+    → (h2 h2' : ℚ)
+    → 0 < n2
+    → SnellRelationRat n1 n2 h1 h2
+    → SnellRelationRat n1 n2 h1 h2'
+    → h2 ≡ h2'
+snell_unique n1 n2 h1 h2 h2' hn2 r1 r2 =
+    let eq_mul : nat n2 *ℚ h2 ≡ nat n2 *ℚ h2' = sym r1 ∙ r2 in
+    let inv_n2 = inv (nat n2) in
+    let cancel : inv_n2 *ℚ nat n2 ≡ 𝟙 =
+      mul_comm inv_n2 (nat n2) ∙ mul-inv_of_pos (nat n2) (nat_pos_rat n2 hn2) in
+    sym (mul_comm 𝟙 h2 ∙ mul-one h2)
+    ∙ ap (λ (t : ℚ). t *ℚ h2) (sym cancel)
+    ∙ mul_assoc inv_n2 (nat n2) h2
+    ∙ ap (λ (t : ℚ). inv_n2 *ℚ t) eq_mul
+    ∙ sym (mul_assoc inv_n2 (nat n2) h2')
+    ∙ ap (λ (t : ℚ). t *ℚ h2') cancel
+    ∙ mul_comm 𝟙 h2' ∙ mul-one h2'
+
+-- Descartes p. 23 (djvu/27): normal incidence (h1 = 0) passes straight through (h2 = 0).
+pub normal_incidence :
+    (n1 n2 radius : ℕ)
+    → 0 < n1
+    → 0 < n2
+    → 0 < radius
+    → SnellExistsRat n1 n2 0 radius × (refracted_half_chord n1 n2 0 ≡ 𝟘)
+unfolding ◌//◌
+normal_incidence n1 zero radius hn1 hn2 hr = absurd omega
+normal_incidence n1 (suc k) radius hn1 hn2 hr =
+    let h_tx : SnellExistsRat n1 (suc k) 0 radius =
+      (snell_exists_iff_fields n1 (suc k) 0 radius).1 (hn1, hn2, hr, omega, omega (mul-zero n1)) in
+    let h_zero : refracted_half_chord n1 (suc k) 0 ≡ 𝟘 =
+      refracted_half_chord_mk n1 k 0 ∙ sound (omega (mul-zero n1)) in
+    (h_tx, h_zero)
+
+cancel_roundtrip :
+    (j k h : ℕ)
+    → (nat (suc k) *ℚ mk (frac (suc j * h) 0 k)) *ℚ mk (frac 1 0 j) ≡ nat h
+unfolding field_computes
+cancel_roundtrip j k h = sound omega
+
+-- Exact rational round-trip reversibility (Descartes p. 28, djvu/32):
+-- refracting from n1 -> n2 and back from n2 -> n1 recovers nat h1 identically.
+pub refracted_roundtrip_rat :
+    (n1 n2 h1 : ℕ)
+    → 0 < n1
+    → 0 < n2
+    → (nat n2 *ℚ refracted_half_chord n1 n2 h1) /ℚ nat n1 ≡ nat h1
+refracted_roundtrip_rat zero n2 h1 hn1 hn2 = absurd omega
+refracted_roundtrip_rat (suc j) zero h1 hn1 hn2 = absurd omega
+refracted_roundtrip_rat (suc j) (suc k) h1 hn1 hn2 =
+    ap (λ (t : ℚ). (nat (suc k) *ℚ t) *ℚ inv (nat (suc j))) (refracted_half_chord_mk (suc j) k h1)
+    ∙ ap (λ (t : ℚ). (nat (suc k) *ℚ mk (frac (suc j * h1) 0 k)) *ℚ t) (inv_nat_suc j)
+    ∙ cancel_roundtrip j k h1
+
+back_eq : (a b x y : ℕ) → 0 < a → a * x ≡ b * y → refracted_half_chord b a y ≡ nat x
+unfolding ◌//◌
+back_eq zero b x y ha e = absurd omega
+back_eq (suc j) b x y ha e =
+    refracted_half_chord_mk b j y ∙ sound (omega e)
+
+-- Integer-grid reversibility: whenever an integer refracted half-chord h2
+-- satisfies n1 * h1 = n2 * h2 under valid transmission, reversing the ray
+-- from n2 -> n1 transmits on the same circle and recovers h1.
+pub snell_reversible_nat :
+    (n1 n2 h1 h2 radius : ℕ)
+    → SnellTransmitsNat n1 n2 h1 radius
+    → n1 * h1 ≡ n2 * h2
+    → SnellTransmitsNat n2 n1 h2 radius × (refracted_half_chord n2 n1 h2 ≡ nat h1)
+snell_reversible_nat n1 n2 h1 h2 radius hs eq_rel =
+    let f = (snell_nat_iff_fields n1 n2 h1 radius).0 hs in
+    let h2_le_r : h2 ≤ radius =
+      le_of_mul-le-mul_left (subst (λ (z : ℕ). z ≤ n2 * radius) eq_rel f.4) f.1 in
+    let rev_prod : n2 * h2 ≤ n1 * radius =
+      subst (λ (z : ℕ). z ≤ n1 * radius) eq_rel (mul-le-mul_left n1 f.3) in
+    let rev_tx : SnellTransmitsNat n2 n1 h2 radius =
+      (snell_nat_iff_fields n2 n1 h2 radius).1 (f.1, f.0, f.2, h2_le_r, rev_prod) in
+    let rev_eq : refracted_half_chord n2 n1 h2 ≡ nat h1 =
+      back_eq n1 n2 h1 h2 f.0 eq_rel in
+    (rev_tx, rev_eq)
+
+-- General rational optical reversibility (Descartes p. 28, djvu/32):
+-- any pair (h1q, h2q) on [0, R] obeying n1 * h1q = n2 * h2q is symmetrically
+-- recoverable in both directions: (n2 * h2q) / n1 = h1q and (n1 * h1q) / n2 = h2q.
+pub snell_reversible_rat :
+    (n1 n2 radius : ℕ)
+    → (h1q h2q : ℚ)
+    → 0 < n1
+    → 0 < n2
+    → 0 < radius
+    → 𝟘 ≤ℚ h1q
+    → h1q ≤ℚ nat radius
+    → 𝟘 ≤ℚ h2q
+    → h2q ≤ℚ nat radius
+    → nat n1 *ℚ h1q ≡ nat n2 *ℚ h2q
+    → (nat n2 *ℚ h2q ≡ nat n1 *ℚ h1q)
+      × ((nat n2 *ℚ h2q) /ℚ nat n1 ≡ h1q)
+      × ((nat n1 *ℚ h1q) /ℚ nat n2 ≡ h2q)
+snell_reversible_rat n1 n2 radius h1q h2q hn1 hn2 hr h10 h1r h20 h2r eq =
+    let inv1 = inv (nat n1) in
+    let inv2 = inv (nat n2) in
+    let back1 : (nat n2 *ℚ h2q) /ℚ nat n1 ≡ h1q =
+      ap (λ (t : ℚ). t *ℚ inv1) (sym eq)
+      ∙ ap (λ (t : ℚ). t *ℚ inv1) (mul_comm (nat n1) h1q)
+      ∙ mul_assoc h1q (nat n1) inv1
+      ∙ ap (λ (t : ℚ). h1q *ℚ t) (mul-inv_of_pos (nat n1) (nat_pos_rat n1 hn1))
+      ∙ mul-one h1q in
+    let fwd2 : (nat n1 *ℚ h1q) /ℚ nat n2 ≡ h2q =
+      ap (λ (t : ℚ). t *ℚ inv2) eq
+      ∙ ap (λ (t : ℚ). t *ℚ inv2) (mul_comm (nat n2) h2q)
+      ∙ mul_assoc h2q (nat n2) inv2
+      ∙ ap (λ (t : ℚ). h2q *ℚ t) (mul-inv_of_pos (nat n2) (nat_pos_rat n2 hn2))
+      ∙ mul-one h2q in
+    (sym eq, back1, fwd2)
+
+-- ---- Exact rational output pair proof (for snell_refract_exact) ----
+
+exact_refracted_pair_pos :
+    (n1 k h1 radius : ℕ)
+    → n1 * h1 ≤ suc k * radius
+    → ExactRefractedPair n1 (suc k) h1 radius (n1 * h1) (suc k)
+unfolding ExactRefractedPair ◌//◌
+exact_refracted_pair_pos n1 k h1 radius hle = (
+  zero-lt-suc k,
+  sym (refracted_half_chord_mk n1 k h1),
+  snell_rel_witness_pos n1 k h1,
+  ≤_of_Below (frac (n1 * h1) 0 k) (frac radius 0 0) (omega hle)
+)
+
+pub exact_refracted_pair_of_exists :
+    (n1 n2 h1 radius : ℕ)
+    → SnellExistsRat n1 n2 h1 radius
+    → ExactRefractedPair n1 n2 h1 radius (n1 * h1) n2
+exact_refracted_pair_of_exists n1 zero h1 radius hs =
+    absurd (omega ((snell_exists_iff_fields n1 zero h1 radius).0 hs).1)
+exact_refracted_pair_of_exists n1 (suc k) h1 radius hs =
+    exact_refracted_pair_pos n1 k h1 radius ((snell_exists_iff_fields n1 (suc k) h1 radius).0 hs).4
+
+-- ---- Non-vacuity primary-history witnesses (Descartes / sine-lines-domain.json) ----
+
+-- Air -> water positive case: n1:n2 = 3:4, R = 100, h1 = 87 -> h2 = 261/4 = 65.25.
+pub witness_air_water_87 :
+    SnellExistsRat 3 4 87 100 × (refracted_half_chord 3 4 87 ≡ 261 // 4)
+witness_air_water_87 = (
+  (snell_exists_iff_fields 3 4 87 100).1 (omega, omega, omega, omega, omega),
+  refracted_half_chord_eq_slash 3 4 87 omega
+)
+
+-- Truncating 261/4 to integer 65 violates Descartes's relation (4 * 65 = 260 != 261).
+pub witness_truncation_65_invalid : ¬ SnellRelationRat 3 4 87 (nat 65)
+witness_truncation_65_invalid h =
+    let h_nat : nat (3 * 87) ≡ nat (4 * 65) =
+      nat-mul 3 87 ∙ h ∙ sym (nat-mul 4 65) in
+    let h_le : 3 * 87 ≤ 4 * 65 =
+      nat_reflects (3 * 87) (4 * 65)
+        (subst (λ (t : ℚ). nat (3 * 87) ≤ℚ t) h_nat (nat_mono (3 * 87) (3 * 87) omega)) in
+    omega h_le
+
+-- Glass -> air TIR failure A: n1:n2 = 3:2, R = 100, h1 = 71 (approx 45 deg, 3*71 = 213 > 200).
+pub witness_glass_air_tir_71 :
+    TotalInternalReflectionRat 3 2 71 100 × (¬ SnellExistsRat 3 2 71 100)
+witness_glass_air_tir_71 =
+    let ht = (tir_iff_fields 3 2 71 100).1 (omega, omega, omega, omega, omega) in
+    (ht, tir_implies_no_solution 3 2 71 100 ht)
+
+-- Glass -> air sharp discrete boundary on R = 100: h1 = 66 transmits, h1 = 67 is TIR.
+pub witness_glass_air_boundary_66_67 :
+    SnellExistsRat 3 2 66 100 × TotalInternalReflectionRat 3 2 67 100
+witness_glass_air_boundary_66_67 = (
+  (snell_exists_iff_fields 3 2 66 100).1 (omega, omega, omega, omega, omega),
+  (tir_iff_fields 3 2 67 100).1 (omega, omega, omega, omega, omega)
+)
+
+-- Exact critical grazing boundary (Failure B float asin witness: n1=13, n2=11):
+-- (13, 11, 11, 13) is exact grazing transmission (h2 = 13 = R, no domain error);
+-- (13, 11, 12, 13) is TIR.
+pub witness_critical_grazing_13_11 :
+    CriticalGrazingRat 13 11 11 13 × TotalInternalReflectionRat 13 11 12 13
+witness_critical_grazing_13_11 = (
+  (critical_transmits 13 11 11 13 (omega, omega, omega, omega) refl).1,
+  above_critical_is_tir 13 11 11 13 (omega, omega, omega, omega) refl
+)
+
+-- Platform-independent IEEE-754 binary64 critical grazing witness (n1=25, n2=7):
+-- 25.0 * (7.0 / 25.0) / 7.0 rounds to 1.0000000000000002 > 1.0 in IEEE-754
+-- round-to-nearest-even (throwing math.asin ValueError on every IEEE-754 host),
+-- while exact Q gives CriticalGrazingRat 25 7 7 25 (h2 = 25 = R) and TIR at h1 = 8.
+pub witness_critical_grazing_25_7 :
+    CriticalGrazingRat 25 7 7 25 × TotalInternalReflectionRat 25 7 8 25
+witness_critical_grazing_25_7 = (
+  (critical_transmits 25 7 7 25 (omega, omega, omega, omega) refl).1,
+  above_critical_is_tir 25 7 7 25 (omega, omega, omega, omega) refl
+)
+
+-- Invalid inputs (n2 = 0, R = 0, h1 > R) are neither transmission nor TIR.
+pub witness_invalid_zero_n2 :
+    (¬ SnellExistsRat 1 0 0 1) × (¬ TotalInternalReflectionRat 1 0 0 1)
+witness_invalid_zero_n2 = (
+  λ h. omega ((snell_exists_iff_fields 1 0 0 1).0 h).1,
+  λ h. omega ((tir_iff_fields 1 0 0 1).0 h).1
+)
+
+pub witness_invalid_zero_radius :
+    (¬ SnellExistsRat 3 4 0 0) × (¬ TotalInternalReflectionRat 3 4 0 0)
+witness_invalid_zero_radius = (
+  λ h. omega ((snell_exists_iff_fields 3 4 0 0).0 h).2,
+  λ h. omega ((tir_iff_fields 3 4 0 0).0 h).2
+)
+
+pub witness_invalid_out_of_circle :
+    (¬ SnellExistsRat 3 4 101 100) × (¬ TotalInternalReflectionRat 3 4 101 100)
+witness_invalid_out_of_circle = (
+  λ h. omega ((snell_exists_iff_fields 3 4 101 100).0 h).3,
+  λ h. omega ((tir_iff_fields 3 4 101 100).0 h).3
+)
+
+-- Discharge casts, overflow checks, and postconditions at the generated goals.
+pub ruleset default_tactic = (
+  auto,
+  moment_bound,
+  snell_exists_iff_fields,
+  snell_rat_iff_fields,
+  snell_nat_iff_fields,
+  tir_iff_fields,
+  exact_refracted_pair_of_exists
+)
