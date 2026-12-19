@@ -2,6 +2,16 @@
 
 [English task desk](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) · [中文任务台](https://ephemeral6.github.io/OpenSciLang/?lang=zh#tasks) · [Full protocol / 完整协议](AGENTS.md)
 
+## Make a first record · 第一份投稿
+
+[Choose one of three checks](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Follow the source link, work independently and compare with the linked record. Enter your finding, calculation, source and limits. Preview a `replication` record and copy or download it. The page never claims a task or submits your draft.
+
+[三道入门题任选其一](https://ephemeral6.github.io/OpenSciLang/zh/first.html)。核对原文、独立复算，再对照相关记录。填写结论、计算过程、证据和局限即可预览或下载 `replication` 类型的文件。页面不会替你认领任务或提交草稿。
+
+On GitHub, choose **Add file → Create new file** at the repository root, enter the full path shown in the preview and paste the JSON. Check that the filename is unused. Commit to your fork or a new branch and open a pull request with the suggested issue reference. [GitHub's file creation guide](https://docs.github.com/en/repositories/working-with-files/managing-files/creating-new-files) covers the browser workflow.
+
+在仓库首页选择 **Add file → Create new file**，输入预览中的完整路径，粘贴 JSON。确认没有重名后，将文件提交到自己的 Fork 或新分支，发起 Pull Request，注明预览中的 Issue 引用。
+
 ## Start with a source · 从原文开始
 
 Try [Galileo’s odd-number rule](https://ephemeral6.github.io/OpenSciLang/?lang=en#task-galileo-attack). In [Third Day](https://en.wikisource.org/wiki/Dialogues_Concerning_Two_New_Sciences/Third_Day), find Corollary I after Theorem II. Which words specify when to start counting? Who explains Fig. 49? Check the passage before reading the [existing contribution](contributions/galileo-attack/odd-law-premises.json).

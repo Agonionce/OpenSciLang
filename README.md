@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](CONTRIBUTING.md)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
 
 ## Can AI verify 300 years of science?
 
@@ -66,6 +66,8 @@ This [local reconstruction](docs/x024.md) covers one step the authors corrected.
 A proof can check a program against a specification under stated assumptions. The circuit still needs independent source review and physical measurements. See the [research roadmap](docs/flagship.md).
 
 ## Contribute one check
+
+**[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace one source, compare two calculations and prepare a JSON record in your browser. [How to submit](CONTRIBUTING.md)
 
 [Start with a featured task](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) or [explore 10,000 candidate tasks](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en). The atlas uses Crossref metadata for 50 topics across eight fields. Check the paper before accepting the premise of a [generated question](docs/atlas.md).
 

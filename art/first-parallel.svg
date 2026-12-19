@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img" aria-labelledby="parallel-title">
+  <title id="parallel-title">A voltage source V with two resistors R₁ and R₂ in parallel.</title>
+  <rect width="480" height="160" fill="#fbfaf4"/>
+  <g stroke="#123e37" stroke-width="3" stroke-linejoin="round">
+    <path d="M80 52V24h288v24M80 108v28h288v-24M219 24v24m0 64v24"/>
+    <rect x="204" y="48" width="30" height="64"/>
+    <rect x="353" y="48" width="30" height="64"/>
+  </g>
+  <circle cx="219" cy="24" r="5.8" fill="#123e37"/>
+  <circle cx="219" cy="136" r="5.8" fill="#123e37"/>
+  <circle cx="80" cy="80" r="28" stroke="#c84e2c" stroke-width="3.2"/>
+  <path d="M72 70h16m-8-8v16m-8 14h16" stroke="#c84e2c" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#123e37" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-style="italic">
+    <text x="16" y="91" fill="#b54422">V</text>
+    <text x="249" y="89">R<tspan font-style="normal" font-size="22" dy="6">1</tspan></text>
+    <text x="398" y="89">R<tspan font-style="normal" font-size="22" dy="6">2</tspan></text>
+  </g>
+</svg>

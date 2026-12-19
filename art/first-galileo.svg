@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img" aria-labelledby="galileo-title">
+  <title id="galileo-title">Two timelines with equal intervals Δt. The second starts half an interval later.</title>
+  <rect width="480" height="160" fill="#fbfaf4"/>
+  <path d="M40 56v55m80-55v55m80-55v55m80-55v55m80-55v55" stroke="#799589" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <path d="M40 56h395M40 111h395" stroke="#123e37" stroke-width="2.6"/>
+  <path d="M445 56l-15-7v14zM445 111l-15-7v14z" fill="#123e37"/>
+  <path d="M40 45V33h80v12" stroke="#123e37" stroke-width="1.8"/>
+  <path d="M40 103v16m0 5v13h40v-13" stroke="#c84e2c" stroke-width="2"/>
+  <g fill="#123e37">
+    <circle cx="40" cy="56" r="6.5"/>
+    <circle cx="120" cy="56" r="6.5"/>
+    <circle cx="200" cy="56" r="6.5"/>
+    <circle cx="280" cy="56" r="6.5"/>
+    <circle cx="360" cy="56" r="6.5"/>
+  </g>
+  <g fill="#c84e2c">
+    <circle cx="80" cy="111" r="6.5"/>
+    <circle cx="160" cy="111" r="6.5"/>
+    <circle cx="240" cy="111" r="6.5"/>
+    <circle cx="320" cy="111" r="6.5"/>
+    <circle cx="400" cy="111" r="6.5"/>
+  </g>
+  <g fill="#123e37" font-family="Georgia, 'Times New Roman', serif" font-size="26">
+    <text x="80" y="26" text-anchor="middle">Δ<tspan font-style="italic">t</tspan></text>
+    <text x="93" y="147" fill="#b54422">Δ<tspan font-style="italic">t</tspan>/2</text>
+    <text x="12" y="65" font-family="'Times New Roman', serif">0</text>
+    <text x="12" y="120" font-family="'Times New Roman', serif">0</text>
+    <text x="454" y="65" font-style="italic">t</text>
+    <text x="454" y="120" font-style="italic">t</text>
+  </g>
+</svg>

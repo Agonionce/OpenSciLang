@@ -164,7 +164,7 @@
       bonus.textContent = t("Bonus experiment · Two rods, one frequency →", "加试实验 · 两根圆杆，同一频率 →");
       $("feedback").append(bonus);
     }
-    $("advance").textContent = complete ? t("Explore research tasks →", "探索研究任务 →") : t("Next challenge →", "下一题 →");
+    $("advance").textContent = complete ? t("Contribute your first check →", "参与第一次科学复核 →") : t("Next challenge →", "下一题 →");
     $("share").textContent = complete ? t("Copy score and link", "复制成绩和挑战链接") : t("Copy challenge link", "复制挑战链接");
   }
 
@@ -230,7 +230,7 @@
   $("none").onclick = () => check(true);
   $("advance").onclick = () => {
     const next = run.findIndex(s => !s.solved);
-    if (next < 0) location.href = pageURL("./#tasks");
+    if (next < 0) location.href = pageURL("first.html");
     else location.hash = cases[next].id;
   };
   $("restart").onclick = () => {

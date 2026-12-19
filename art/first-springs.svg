@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="160" viewBox="0 0 480 160" fill="none" role="img" aria-labelledby="spring-title">
+  <title id="spring-title">A force F pulls two springs k₁ and k₂ in series.</title>
+  <rect width="480" height="160" fill="#fbfaf4"/>
+  <g stroke="#123e37" stroke-linejoin="round" stroke-linecap="round">
+    <path stroke-width="1.8" d="M23 51l18-18M23 67l18-18M23 83l18-18M23 99l18-18M23 115l18-18M23 131l18-18M34 136l7-7"/>
+    <path stroke-width="4" d="M42 31v105"/>
+    <path stroke-width="3.2" d="M42 92h24l6-25 12 50 12-50 12 50 12-50 12 50 12-50 12 50 12-50 12 50 6-25h48l6-25 12 50 12-50 12 50 12-50 12 50 12-50 12 50 12-50 12 50 6-25h24"/>
+  </g>
+  <circle cx="210" cy="92" r="6" fill="#123e37"/>
+  <path d="M378 92h64" stroke="#c84e2c" stroke-width="4"/>
+  <path d="M458 92l-21-10v20z" fill="#c84e2c"/>
+  <circle cx="378" cy="92" r="6" fill="#c84e2c"/>
+  <g fill="#123e37" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-style="italic">
+    <text x="126" y="47">k<tspan font-style="normal" font-size="22" dy="6">1</tspan></text>
+    <text x="294" y="47">k<tspan font-style="normal" font-size="22" dy="6">2</tspan></text>
+    <text x="415" y="61" fill="#b54422">F</text>
+  </g>
+</svg>
