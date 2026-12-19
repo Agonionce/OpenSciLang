@@ -1,0 +1,17 @@
+{
+  "task": "exoplanet-8053e54cdcff",
+  "source": "ref-8053e54cdcff",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "未分辨的整条凌星曲线可以同时吻合两种宿主假设；按同一波段分辨两颗星的时序，才可在此例中区分。",
+    "artifact": "单波段、固定背景、归一到凌星外总通量。令凌星外两星的通量份额 wA=3/5、wB=3/10，恒定背景 wG=1/10；份额为无量纲，来自合成设定，不是 Kepler-13 测量。固定合成模板 s(t)∈[0,1]（全时刻同一个形状），总光峰值相对损失 D=3/50。只允许一颗候选星变暗，宿主 h 自身的峰值相对损失为 D/w_h；总光曲线始终是 1−D s(t)。基线选择 A，扰动只换宿主选择 B，相应本征深度由同一总模板强制确定，分别是 1/10 与 1/5。两种不同宿主的总光曲线在所有时刻完全相同，不只是相同峰值；但按各自恒星凌星外通量归一的可分辨两通道分别为 (1−s/10,1) 与 (1,1−s/5)。对“总光曲线能唯一确定宿主”的预测，失败判据为不同宿主间总曲线差的精确阈值0，且至少一个分辨通道有非零差；不是仪器噪声阈值。\n\n显式域：候选分量光份额已知且正，同一波段同一归一化，D∈[0,w_h]，等号表示所选分量最多完全熄灭，仅为代数边界而非凌星必可达。故 D≤3/10 两候选在振幅上可行，3/10<D≤3/5 只能通过 A 的幅值检查（不是宿主分类）；D>3/5 两者都拒绝；D=0 无宿主信号。未知/零份额不盲猜；其他星可变、不同模板或多个宿主不在域内。检查范围就是两候选、五个模板采样点与边界；全曲线结论来自上式。阈值仅针对这种同形模板的不可辨识，不推断真实系统半径。\n\n复现：用 python -I -B - 执行以下代码；目录格式检查用 python -B contribute.py check。\n\nfrom fractions import Fraction as F\ndef allocate(weight, profile, peak):\n    if weight is None or weight<=0 or weight>1 or peak<0 or peak>weight:\n        raise ValueError(\"unknown/invalid share or impossible depth\")\n    if any(q<0 or q>1 for q in profile):\n        raise ValueError(\"profile outside [0,1]\")\n    return tuple(peak*q/weight for q in profile)\n\nA,B,G=F(3,5),F(3,10),F(1,10)\nassert A+B+G==1\ns=tuple(map(F,(0,F(1,2),1,F(1,2),0)))\nD=F(3,50)\ndA,dB=allocate(A,s,D),allocate(B,s,D)\nassert (max(dA),max(dB))==(F(1,10),F(1,5))\nassert tuple(A*d for d in dA)==tuple(B*d for d in dB)==tuple(D*q for q in s)\nassert A*dA[2]==F(3,50) and B*dB[2]==F(3,50)\nassert tuple((1-x,1) for x in dA)!=tuple((1,1-y) for y in dB)\nassert max(allocate(B,s,B))==1\nassert max(allocate(A,s,F(2,5)))==F(2,3)\nfor w,p in ((B,F(2,5)),(None,D),(F(0),D)):\n    try: allocate(w,s,p)\n    except ValueError: pass\n    else: raise AssertionError((w,p))\nprint(dA,dB)",
+    "evidence": [
+      "主源 Howell 等，Frontiers in Astronomy and Space Sciences 2021，https://doi.org/10.3389/fspas.2021.635864，§6(3)–(4) 说明视线伴星仍会导致稀释，宿主选择影响行星属性推断；本文不估计真实半径。§6 同时引 Howell 等2019 的分辨时序已确定该真实事件发生在 Kepler-13A；此发表事实与本合成的宿主模糊性不矛盾。",
+      "原观测 Howell 等2019，High-resolution Imaging Transit Photometry of Kepler-13AB，AJ 158,113，https://doi.org/10.3847/1538-3881/ab2f7b ，§4与Table 4：832 nm 孔径测光 0.0126±0.0020 mag，832 nm speckle 0.018±0.017 mag，均为文中1σ；是同一观测的不同分析方法，不当独立复现或做合并估计。562 nm 孔径 0.0231±0.0029 mag 属不同波段，不合并。正星等差 Δm 可经 d=1−10^(−Δm/2.5) 转成相对通量损失；不直接把星等差当作合成算例的线性通量百分比。"
+    ],
+    "limitations": [
+      "没有读取或重做观测原始时序，不估计相关误差、真实恒星光份额、行星半径或归属置信度。可分辨的反例通道在这里是假定无噪声且已分离；真实分辨能力和判定需要自己的标定及不确定度。",
+      "固定观测波段、常量背景、单个变化源和同一人为模板是必要前提；与一般模型的光球或轨道参数变化不同，不能外推为所有未分辨系统都不可判定。"
+    ]
+  }
+}
