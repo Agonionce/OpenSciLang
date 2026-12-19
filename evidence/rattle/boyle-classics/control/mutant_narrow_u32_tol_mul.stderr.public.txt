@@ -1,0 +1,45 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_boyle_5o4rvwv9:openscilang_boyle (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_boyle_5o4rvwv9:openscilang_boyle (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_boyle_5o4rvwv9:openscilang_boyle (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_boyle_5o4rvwv9/BUILD.bazel:3:15: Checking the theorem of //openscilang_boyle_5o4rvwv9:openscilang_boyle failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_boyle_5o4rvwv9:openscilang_boyle) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_boyle --output bazel-out/k8-fastbuild/bin/openscilang_boyle_5o4rvwv9/openscilang_boyle.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `boyle_within_tolerance` has goals that its tactic doesn't prove
+  --> openscilang_boyle_5o4rvwv9/src/lib.rt:33:1
+   |
+33 | pub fn boyle_within_tolerance(p1: u16, v1: u16, p2: u16, v2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { p1 : ℕ; v1 : ℕ; p2 : ℕ; v2 : ℕ; }
+      ranges : { p1 : args.p1 < (2 ^ 16); v1 : args.v1 < (2 ^ 16); p2 : args.p2 < (2 ^ 16); v2 : args.v2 < (2 ^ 16); }
+      if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+      if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+      if-p2-eq0 : { is : ¬ (args.p2 ≡ 0); }
+      if-v2-eq0 : { is : ¬ (args.v2 ≡ 0); }
+      pv_product-pv1 : { result : ℕ; ensures : { value : ⟦result ≡ p * v⟧ where p = args.p1, v = args.v1, result = pv_product-pv1.result; }; range : pv_product-pv1.result < (2 ^ 32); }
+      pv_product-pv2 : { result : ℕ; ensures : { value : ⟦result ≡ p * v⟧ where p = args.p2, v = args.v2, result = pv_product-pv2.result; }; range : pv_product-pv2.result < (2 ^ 32); }
+    goal overflow_mul-pv1, line 42 : (79 * pv_product-pv1.result) < (2 ^ 32)
+    goal overflow_mul-pv2, line 42 : (80 * pv_product-pv2.result) < (2 ^ 32)
+      if-pv1-pv2 : { is : (79 * pv_product-pv1.result) ≤ (80 * pv_product-pv2.result); }
+    goal overflow_mul-pv2-then-pv1-pv2, line 42 : (80 * pv_product-pv2.result) < (2 ^ 32)
+    goal overflow_mul-pv1-then-pv1-pv2, line 42 : (81 * pv_product-pv1.result) < (2 ^ 32)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_boyle.crate.needs use boyle_within_tolerance-overflow_mul-pv1-goal
+      pub boyle_within_tolerance-overflow_mul-pv1 {𝓁} : boyle_within_tolerance-overflow_mul-pv1-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      boyle_within_tolerance-overflow_mul-pv1 known = grind_qf
+
+found 1 error
+Target //openscilang_boyle_5o4rvwv9:openscilang_boyle failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.124s, Critical Path: 1.01s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Boyle kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_boyle_5o4rvwv9:openscilang_boyle']' returned non-zero exit status 1.
