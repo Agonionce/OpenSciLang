@@ -38,6 +38,27 @@
       $("selection").select();
     }
   }
+  // Use a pinned package, never a command from a URL parameter or user input.
+  const codex = $("mcp-command").textContent;
+  const [command,...args] = codex.split(" -- ")[1].split(" ");
+  const setup = {
+    codex, claude:codex.replace("codex mcp add","claude mcp add --scope local --transport stdio"),
+    json:JSON.stringify({mcpServers:{openscilang:{command,args}}},null,2)
+  };
+  const first = $("mcp-example").textContent;
+  function showSetup() {
+    const target = $("mcp-client").value;
+    $("mcp-desktop").hidden = target !== "desktop";
+    $("mcp-cli").hidden = target === "desktop";
+    $("mcp-command").textContent = setup[target] || codex;
+    $("mcp-example").textContent = $("mcp-task").value === "challenge" ? first :
+      t("Use OpenSciLang’s audit_source with no id. Show the citation. If you can access the original text, choose a claim independently, test one assumption and report a control. If you cannot, state what is missing. Do not consult existing submissions.",
+        "请调用 OpenSciLang 的 audit_source，语言选 zh，不指定 id。先给出来源。能查到原文时，自选关键命题、检验一条假设并给出对照。无法查阅时说明缺失材料。不要查已有投稿。");
+  }
+  $("mcp-client").onchange = $("mcp-task").onchange = showSetup;
+  $("copy-command").onclick = () => copy($("mcp-command").textContent);
+  $("copy-example").onclick = () => copy($("mcp-example").textContent);
+  showSetup();
   $("copy").onclick = () => copy(prompt());
   $("save-audit").onclick = () => {
     const response = $("audit-response").value;
@@ -321,6 +342,7 @@
   });
 
   function route() {
+    if (location.hash === "#mcp") $("mcp").open = true;
     const next = find(location.hash.slice(1)) || find("transit");
     if (next !== item) render(next);
   }
