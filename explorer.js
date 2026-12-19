@@ -175,6 +175,15 @@
       body.append(experiment);
       submissions.append(link(repo + "/blob/main/contributions/" + id + "/density-identifiability.json",
         tr("Read the rod proposal ↗", "阅读圆杆提案 ↗")));
+    } else if (id === "elastic-2549eed17857") {
+      body.append(el("p", tr(
+        "Section 2 lists nominal pre-strains up to 10%. Figure 4 also shows points beyond 10%. The counterexample compares two predictions over the stated interval. It does not reproduce the plot or measure springback error.",
+        "第 2 节列出的名义预应变最高为 10%，图 4 在 10% 右侧仍有数据点。投稿按正文所列区间比较两条预测曲线，未复现整张图或测量回弹误差。"
+      )));
+      body.append(link(repo + "/blob/main/docs/extrapolation.md" + tr("", "#中文"),
+        tr("What if we extend the boundary to 12.5%? ↗", "把分界点移到 12.5% 会怎样？ ↗"), "source-title"));
+      submissions.append(link(repo + "/blob/main/contributions/" + id + "/roll-forming-fit-boundary.json",
+        tr("Read the extrapolation counterexample ↗", "阅读外推反例 ↗")));
     } else {
       submissions.append(link(repo + "/tree/main/contributions", tr("Browse submissions ↗", "浏览投稿目录 ↗")));
     }
