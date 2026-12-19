@@ -58,8 +58,10 @@
       if (!res.ok) {
         if (res.status === 429 || (res.status === 403 && res.headers?.get('x-ratelimit-remaining') === '0')) {
           const epoch = Number(res.headers?.get('x-ratelimit-reset'));
-          const resume = epoch > 0 ? new Date(epoch*1000).toLocaleTimeString('zh-CN') : '';
-          const message = 'GitHub 匿名请求已限流' + (resume ? '，可在本地时间 ' + resume + ' 后重试' : '');
+          const resume = epoch > 0 ? new Date(epoch*1000).toLocaleTimeString(root.OSL?.locale || 'zh-CN') : '';
+          const message = root.OSL?.lang === 'en'
+            ? 'GitHub rate limit reached' + (resume ? '. Retry after ' + resume + ' local time' : '')
+            : 'GitHub 匿名请求已限流' + (resume ? '，可在本地时间 ' + resume + ' 后重试' : '');
           throw Object.assign(Error(message), {rateLimit:message});
         }
         throw Error('GitHub ' + res.status);

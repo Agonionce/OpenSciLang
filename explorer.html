@@ -1,13 +1,16 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="在 OpenSciLang 按学科、主题、研究角色、年代与 DOI 检索开放研究任务。从一篇文献出发，和 AI 一起复核科学模型。">
-  <title>研究任务库 · OpenSciLang</title>
+  <meta name="description" content="Search candidate research tasks by topic, role, publication year and DOI." data-zh-content="按主题、研究角色、年份和 DOI 检索候选任务。">
+  <title data-zh="研究任务库 · OpenSciLang">Research atlas · OpenSciLang</title>
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./explorer.css">
+  <script defer src="./lang.js"></script>
   <script defer src="./live.js"></script>
+  <script defer src="./atlas-en.js"></script>
   <script defer src="./explorer.js"></script>
 </head>
 <body id="top">
@@ -17,94 +20,101 @@
       <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
     </symbol>
     <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+    <symbol id="down" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></symbol>
     <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></symbol>
     <symbol id="reset" viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></symbol>
     <symbol id="shuffle" viewBox="0 0 20 20"><path d="M2 5h2q3 0 6 5t6 5h2m-3-3 3 3-3 3M2 15h2q2 0 4-2.6M12 7q2-2 4-2h2m-3-3 3 3-3 3"/></symbol>
   </svg>
-  <a class="skip" href="#results">跳到检索结果</a>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
   <header class="wrap masthead">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
-    <nav aria-label="网站导航">
-      <a href="./#tasks">精选任务</a><a href="./#notes">研究手记</a><a href="./#join">参与指南</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a aria-current="page" href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
-    <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <div class="utilities">
+      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
   </header>
-
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="archive" aria-labelledby="heading">
       <div>
-        <p class="eyebrow"><span class="seal"></span> 开放科学协作计划</p>
-        <h1 id="heading">研究任务库</h1>
-        <p>候选任务由论文元数据生成，原文与模型仍需复核。<a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/atlas.md">筛选方法与局限</a></p>
+        <p class="eyebrow"><span class="seal"></span> <span data-zh="开放科学协作计划">Open science project</span></p>
+        <h1 id="heading" data-zh="研究任务库">Research atlas</h1>
+        <p><span data-zh="候选任务由论文元数据生成，原文与模型仍需复核。">Paper metadata suggests a question. Check it against the full text before modeling.</span> <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/atlas.md" data-zh="筛选方法与局限">Selection and limits</a></p>
       </div>
       <dl id="stats" hidden>
-        <div><dt>候选任务</dt><dd id="total"></dd></div>
-        <div><dt>研究主题</dt><dd id="tracks"></dd></div>
-        <div><dt>文献年份</dt><dd id="years"></dd></div>
+        <div><dt data-zh="候选任务">Candidates</dt><dd id="total"></dd></div>
+        <div><dt data-zh="研究主题">Topics</dt><dd id="tracks"></dd></div>
+        <div><dt data-zh="文献年份">Years</dt><dd id="years"></dd></div>
       </dl>
     </section>
-    <div id="loading" role="status">正在载入研究任务库…</div>
-    <noscript>此页面需要 JavaScript。也可以查阅 <a class="jump" href="./atlas.json">原始任务目录</a>。</noscript>
+    <div id="loading" role="status" data-zh="正在载入研究任务库…">Loading research atlas…</div>
+    <noscript><span data-zh="此页面需要 JavaScript。也可以查阅">Enable JavaScript or open the</span> <a class="jump" href="./atlas.json" data-zh="原始任务目录">raw catalog</a>.</noscript>
 
-    <section id="library" aria-label="检索研究任务" hidden>
+    <section id="library" aria-label="Find research tasks" data-zh-aria-label="检索研究任务" hidden>
       <div class="find">
         <label class="search">
           <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-          <input type="search" id="query" aria-label="检索题名、DOI、主题、年份或任务 ID" placeholder="题名、DOI、主题、年份或任务 ID" autocomplete="off">
+          <input type="search" id="query" aria-label="Search title, DOI, topic, year or task ID" data-zh-aria-label="检索题名、DOI、主题、年份或任务 ID" placeholder="Title, DOI, topic, year or ID" data-zh-placeholder="题名、DOI、主题、年份或任务 ID" autocomplete="off">
         </label>
-        <button type="button" class="btn primary" id="random"><svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg>随机探索</button>
+        <button type="button" class="btn primary" id="random"><svg class="icon" aria-hidden="true"><use href="#shuffle"/></svg><span data-zh="随机探索">Random task</span></button>
       </div>
       <div class="filters">
-        <label>学科<select id="field" aria-label="学科"></select></label>
-        <label>主题<select id="track" aria-label="主题"></select></label>
-        <label>研究角色<select id="role" aria-label="研究角色"><option value="">全部角色</option></select></label>
-        <label>认领状态<select id="state" aria-label="认领状态">
-          <option value="">全部状态</option><option value="open">可认领</option>
-          <option value="claimed">已认领</option><option value="closed">已关闭</option><option value="unknown">未同步</option>
+        <label><span data-zh="学科">Field</span><select id="field" aria-label="Field" data-zh-aria-label="学科"></select></label>
+        <label><span data-zh="主题">Topic</span><select id="track" aria-label="Topic" data-zh-aria-label="主题"></select></label>
+        <label><span data-zh="研究角色">Role</span><select id="role" aria-label="Role" data-zh-aria-label="研究角色"><option value="" data-zh="全部角色">All roles</option></select></label>
+        <label><span data-zh="认领状态">Status</span><select id="state" aria-label="Claim status" data-zh-aria-label="认领状态">
+          <option value="" data-zh="全部状态">All states</option><option value="open" data-zh="可认领">Available</option>
+          <option value="claimed" data-zh="已认领">Claimed</option><option value="closed" data-zh="已关闭">Closed</option><option value="unknown" data-zh="未同步">Unknown</option>
         </select></label>
-        <button type="button" id="clear">清除筛选</button>
+        <button type="button" id="clear" data-zh="清除筛选">Clear filters</button>
       </div>
       <div id="topic" hidden></div>
       <div class="results-bar" id="results" tabindex="-1">
         <p id="result-count" role="status"></p>
         <div class="updates">
-          <span id="sync" role="status">认领状态以 GitHub 最新评论为准</span>
-          <button id="refresh" type="button" aria-label="刷新认领状态" title="刷新认领状态"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg></button>
+          <span id="sync" role="status"><span data-zh="认领状态以 GitHub 最新评论为准">Check the latest GitHub comments before claiming</span></span>
+          <button id="refresh" type="button" aria-label="Refresh claims" data-zh-aria-label="刷新认领状态" title="Refresh claims" data-zh-title="刷新认领状态"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg></button>
         </div>
-        <select id="sort" aria-label="排序方式">
-          <option value="">目录顺序</option><option value="new">年份从新到旧</option>
-          <option value="old">年份从旧到新</option>
+        <select id="sort" aria-label="Sort by" data-zh-aria-label="排序方式">
+          <option value="" data-zh="目录顺序">Default</option><option value="new" data-zh="年份从新到旧">Newest first</option>
+          <option value="old" data-zh="年份从旧到新">Oldest first</option>
         </select>
       </div>
       <div id="task-list"></div>
-      <div class="empty" id="empty" hidden>未找到符合条件的任务。试试不同的关键词，或<button id="restore" type="button">清除筛选</button>。</div>
-      <nav class="pages" id="pages" aria-label="任务翻页">
-        <button class="btn" id="prev" type="button">上一页</button>
+      <div class="empty" id="empty" hidden><span data-zh="未找到符合条件的任务。试试不同的关键词，或">No matches. Try another keyword or </span><button id="restore" type="button" data-zh="清除筛选">Clear filters</button>.</div>
+      <nav class="pages" id="pages" aria-label="Pagination" data-zh-aria-label="任务翻页">
+        <button class="btn" id="prev" type="button" data-zh="上一页">Previous</button>
         <form id="turn">
-          <label>第 <input id="page" type="number" inputmode="numeric" min="1" aria-label="页码" required> / <span id="page-count"></span> 页</label>
-          <button type="submit">前往</button>
+          <label><span data-zh="第">Page</span> <input id="page" type="number" inputmode="numeric" min="1" aria-label="Page" data-zh-aria-label="页码" required> / <span id="page-count"></span> <span data-zh="页"></span></label>
+          <button type="submit" data-zh="前往">Go</button>
         </form>
-        <button class="btn" id="next" type="button">下一页</button>
+        <button class="btn" id="next" type="button" data-zh="下一页">Next</button>
       </nav>
     </section>
     <section class="principle">
-      <h2>从哪一步开始？</h2>
-      <p>先读文献，核对命题、单位和边界条件。选中一项任务后，去 GitHub 检查认领记录再发表评论。发现不适用的假设、错误的出处或无法复现的结果，也可以提交证据。Rattle 与 AnTT 证明需要独立构建记录。</p>
-      <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/AGENTS.md" target="_blank" rel="noopener">协作协议 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      <h2 data-zh="从哪一步开始？">Where to begin</h2>
+      <p data-zh="先读文献，核对命题、单位和边界条件。选中一项任务后，去 GitHub 检查认领记录再发表评论。发现不适用的假设、错误的出处或无法复现的结果，也可以提交证据。Rattle 与 AnTT 证明需要独立构建记录。">Check the paper’s claim, units and boundary conditions. Read the latest GitHub claims before commenting. Report bad citations, incompatible assumptions and failures to reproduce. Rattle and AnTT proofs need independent build records.</p>
+      <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/AGENTS.md" target="_blank" rel="noopener"><span data-zh="协作协议">Contributor protocol</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </section>
   </main>
   <footer class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
-    <a href="./atlas.json">目录 JSON</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">GitHub Issues</a>
-    <a href="#top">回到顶部 ↑</a>
+    <a href="./#notes" data-zh="研究手记">Field notes</a>
+    <a href="./#sources" data-zh="文献索引">Sources</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>
   <dialog id="manual">
     <form method="dialog">
-      <label for="prompt">请复制下方内容。</label>
-      <textarea id="prompt" readonly rows="7"></textarea>
-      <button class="btn primary">关闭</button>
+      <label for="prompt" data-zh="请复制下方内容。">Select and copy the text below.</label>
+      <textarea id="prompt" readonly rows="8"></textarea>
+      <button class="btn primary" data-zh="关闭">Close</button>
     </form>
   </dialog>
 </body>

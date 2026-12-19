@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 120" fill="none">
+<rect width="340" height="120" fill="#fbfaf4"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 33.0H82C142 33.0 153 15.0 218 15.0H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 35.2H82C142 35.2 153 17.200000000000003 218 17.200000000000003H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 37.4H82C142 37.4 153 19.4 218 19.4H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 39.6H82C142 39.6 153 21.6 218 21.6H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 41.8H82C142 41.8 153 23.799999999999997 218 23.799999999999997H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 44.0H82C142 44.0 153 26.0 218 26.0H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 46.2H82C142 46.2 153 28.200000000000003 218 28.200000000000003H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 48.400000000000006H82C142 48.400000000000006 153 30.400000000000006 218 30.400000000000006H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 50.599999999999994H82C142 50.599999999999994 153 32.599999999999994 218 32.599999999999994H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 52.8H82C142 52.8 153 34.8 218 34.8H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 55.0H82C142 55.0 153 37.0 218 37.0H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 57.2H82C142 57.2 153 39.2 218 39.2H317"/>
+<path stroke="#123e37" stroke-width="1.05" d="M24 59.400000000000006H82C142 59.400000000000006 153 41.400000000000006 218 41.400000000000006H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 61.0H82C142 61.0 153 79.0 218 79.0H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 63.2H82C142 63.2 153 81.2 218 81.2H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 65.4H82C142 65.4 153 83.4 218 83.4H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 67.6H82C142 67.6 153 85.6 218 85.6H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 69.8H82C142 69.8 153 87.8 218 87.8H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 72.0H82C142 72.0 153 90.0 218 90.0H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 74.2H82C142 74.2 153 92.2 218 92.2H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 76.4H82C142 76.4 153 94.4 218 94.4H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 78.6H82C142 78.6 153 96.6 218 96.6H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 80.8H82C142 80.8 153 98.8 218 98.8H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 83.0H82C142 83.0 153 101.0 218 101.0H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 85.2H82C142 85.2 153 103.2 218 103.2H317"/>
+<path stroke="#c84e2c" stroke-width="1.05" d="M24 87.4H82C142 87.4 153 105.4 218 105.4H317"/>
+<path d="M95.0,12.0 95.0,108.0" stroke="#123e37" stroke-width="0.85" stroke-dasharray="3 4"/>
+<circle cx="95.0" cy="60.0" r="4" fill="#c84e2c" />
+</svg>

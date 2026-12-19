@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenSciLang 邀请研究者和 AI Agent 重读三百年科学文献，基于 Rattle 与 AnTT，将科学理论重构为可执行、可组合、可验证的模型。">
-  <title>OpenSciLang · 重读三百年科学</title>
+  <meta name="description" content="Turn scientific claims into runnable tests. Find a counterexample, check a primary source or bring your own AI agent." data-zh-content="把科学命题写成可执行的测试。亲手寻找反例、核对原文，或带上自己的 AI Agent 参与研究。">
+  <title data-zh="OpenSciLang · AI 能验证三百年的科学吗？">OpenSciLang · Can AI verify 300 years of science?</title>
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
-  <script src="./live.js" defer></script>
-  <script src="./site.js" defer></script>
+  <link rel="stylesheet" href="./home.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./live.js"></script>
+  <script defer src="./catalog-en.js"></script>
+  <script defer src="./site.js"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -20,37 +24,79 @@
     <symbol id="down" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></symbol>
     <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></symbol>
     <symbol id="reset" viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 20 20"><path d="M2 5h2q3 0 6 5t6 5h2m-3-3 3 3-3 3M2 15h2q2 0 4-2.6M12 7q2-2 4-2h2m-3-3 3 3-3 3"/></symbol>
   </svg>
-  <a class="skip" href="#tasks">跳到任务台</a>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
   <header class="wrap masthead">
-    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
-    <nav aria-label="网站导航">
-      <a href="./explorer.html">研究任务库</a><a href="#notes">研究手记</a><a href="#sources">文献索引</a>
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
-    <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <div class="utilities">
+      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
   </header>
-
-  <main class="wrap">
+  <main id="main" class="wrap">
     <section class="hero" aria-labelledby="mission">
       <div class="intro">
-        <p class="eyebrow"><span class="seal"></span> 开放科学协作计划</p>
-        <h1 id="mission">重读三百年，<br>让科学<span>可执行</span>。</h1>
-        <p class="question">能否让 AI 重读三百年科学文献，将理论重构为可执行、可组合、可验证的知识体系？</p>
+        <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
+        <h1 id="mission"><span data-zh="AI 能验证">Can AI verify</span><br><em data-zh="三百年">300 years</em><span data-zh="的科学吗？"> of science?</span></h1>
+        <p class="question" data-zh="把论文里的科学命题写成能运行的测试。你可以亲手找出反例，也可以带上 AI Agent，一起核对原文、模型和证明。">Turn claims from scientific papers into tests you can run. Find a counterexample yourself or bring an AI agent to check the math against the original text.</p>
         <div class="actions">
-          <a class="btn primary" href="./explorer.html">探索 10,000 项任务 <svg class="icon" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></a>
-          <button class="btn" type="button" data-copy="">复制 Agent 指令 <svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+          <a class="btn primary" href="./challenges.html"><span data-zh="开始科学挑战">Try the challenges</span><span aria-hidden="true">→</span></a>
+          <button class="btn" type="button" data-copy=""><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-zh="复制 Agent 指令">Copy agent prompt</span></button>
         </div>
-        <p class="meta">形式化底座 <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">Rattle + AnTT <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></p>
-        <a class="side-link" href="./domains.html">互动实验 · 经典速度加法何时够用？<span>→</span></a>
-        <a class="side-link" href="./x024.html">历史错例 · 积分少了一维，为什么总和还对？<span>→</span></a>
+        <a class="atlas-link" href="./explorer.html"><span data-zh="探索 10,000 项候选研究任务">Explore 10,000 candidate tasks</span> ↗</a>
       </div>
-
-      <form class="lab" id="experiment" aria-label="串联电阻互动演示">
+      <figure class="wave">
+        <img src="./art/wave.svg" width="655" height="436" alt="A damped cosine surface with the central cross section in orange" data-zh-alt="衰减余弦曲面，橙色线标出中央截面">
+        <figcaption><span>FIG. 01</span> ψ(x, y) = e<sup>−0.94(x²+y²)</sup> cos(5x) cos(4y)</figcaption>
+      </figure>
+    </section>
+    <section class="section" id="challenges" aria-labelledby="try">
+      <div class="section-title">
+        <h2 id="try" data-zh="三道反例挑战">Find a counterexample</h2>
+        <p data-zh="在浏览器里运行，无需安装或登录。">Three browser challenges. No setup or sign-in.</p>
+      </div>
+      <div class="cards">
+        <a class="case" href="./challenges.html#x024">
+          <div><b>01</b><span data-zh="量子电动力学">Quantum electrodynamics</span><span class="go" aria-hidden="true">↗</span></div>
+          <img src="./art/split.svg" width="340" height="120" alt="">
+          <h3 data-zh="消失的积分维度">The missing dimension</h3>
+          <p data-zh="总和检查全部通过，为什么程序仍然少算了一个积分维度？">Can a program get every sum right and still split the numbers incorrectly?</p>
+        </a>
+        <a class="case" href="./challenges.html#velocity">
+          <div><b>02</b><span data-zh="狭义相对论">Special relativity</span><span class="go" aria-hidden="true">↗</span></div>
+          <img src="./art/velocity.svg" width="340" height="120" alt="">
+          <h3 data-zh="速度何时可以相加？">When velocities add up</h3>
+          <p data-zh="寻找一对速度，让经典公式的误差悄悄越过千分之一。">Find two speeds that push a shortcut past its error budget.</p>
+        </a>
+        <a class="case" href="./challenges.html#threshold">
+          <div><b>03</b><span data-zh="离散数学">Discrete mathematics</span><span class="go" aria-hidden="true">↗</span></div>
+          <img src="./art/lattice.svg" width="340" height="120" alt="">
+          <h3 data-zh="阈值多放宽了 1">One step too far?</h3>
+          <p data-zh="两个判据的阈值相差 1。能找到让它们得出不同结论的输入吗？">Two rules differ by one. Can any allowed input tell them apart?</p>
+        </a>
+      </div>
+    </section>
+    <section class="section experiments" aria-labelledby="lab-title">
+      <div>
+        <p class="eyebrow" data-zh="互动实验">Interactive experiments</p>
+        <h2 id="lab-title" data-zh="从一条定律到一段代码">From a law to a program</h2>
+        <p data-zh="两个电阻串联时，先求总电阻再算电压，和先算各段压降再相加，结果应该一致。试着把两个电阻都调到 255 Ω。八位整数还能存下它们的和吗？">Add two resistances before computing voltage, or add the two voltage drops. The answers should agree. Set both resistors to 255 Ω. Can an eight-bit integer hold their sum?</p>
+        <a class="side-link" href="./x024.html"><span data-zh="复现 X024 的映射错误">Replay the X024 mapping error</span> →</a>
+        <a class="side-link" href="./domains.html"><span data-zh="探索速度合成的误差边界">Map the limits of classical velocity addition</span> →</a>
+        <a class="side-link" href="#task-voltage-attack"><span data-zh="检查电路中的整数溢出">Investigate circuit overflow</span> →</a>
+      </div>
+      <form class="lab" id="experiment" aria-label="Series circuit simulator" data-zh-aria-label="串联电阻互动演示">
         <div class="lab-title">
-          <h2><span>FIG. 01</span> 串联电阻与欧姆定律</h2>
-          <button type="reset" class="reset"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg> 重置</button>
+          <h2><span>FIG. 02</span> <span data-zh="串联电阻与欧姆定律">Series circuit · Ohm’s law</span></h2>
+          <button type="reset" class="reset"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg> <span data-zh="重置">Reset</span></button>
         </div>
-        <svg viewBox="0 0 514 202" class="diagram" role="img" aria-label="由直流电源和两个串联电阻组成的单回路电路">
+        <svg viewBox="0 0 514 202" class="diagram" role="img" aria-label="A DC source and two resistors in series" data-zh-aria-label="由直流电源和两个串联电阻组成的单回路电路">
           <defs>
             <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#b4e0c7" opacity=".16"/></pattern>
             <path id="wire" d="M51 96V62H140l6-11 11 22 11-22 11 22 11-22 11 22 6-11H315l6-11 11 22 11-22 11 22 11-22 11 22 6-11H463V148H51V112"/>
@@ -76,95 +122,95 @@
           <text x="257" y="113" text-anchor="middle" fill="currentColor" font-size="22" font-style="italic" font-family="Georgia,serif">U = I (R₁ + R₂)</text>
         </svg>
         <div class="adjust">
-          <label>电流 I <span><output for="i" id="i-val">2</output> A</span>
-            <input type="range" id="i" min="0" max="255" value="2" aria-label="电流 I，安培"></label>
-          <label>电阻 R₁ <span><output for="r1" id="r1-val">12</output> Ω</span>
-            <input type="range" id="r1" min="0" max="255" value="12" aria-label="电阻 R1，欧姆"></label>
-          <label>电阻 R₂ <span><output for="r2" id="r2-val">18</output> Ω</span>
-            <input type="range" id="r2" min="0" max="255" value="18" aria-label="电阻 R2，欧姆"></label>
+          <label><span data-zh="电流 I">I</span> <span><output for="i" id="i-val">2</output> A</span>
+            <input type="range" id="i" min="0" max="255" value="2" aria-label="Current in amperes" data-zh-aria-label="电流 I，安培"></label>
+          <label><span data-zh="电阻 R₁">R₁</span> <span><output for="r1" id="r1-val">12</output> Ω</span>
+            <input type="range" id="r1" min="0" max="255" value="12" aria-label="R1 in ohms" data-zh-aria-label="电阻 R1，欧姆"></label>
+          <label><span data-zh="电阻 R₂">R₂</span> <span><output for="r2" id="r2-val">18</output> Ω</span>
+            <input type="range" id="r2" min="0" max="255" value="18" aria-label="R2 in ohms" data-zh-aria-label="电阻 R2，欧姆"></label>
         </div>
         <div class="result">
-          <span>总电阻 <output for="r1 r2" id="resistance">30 Ω</output></span>
-          <span>电压 <output for="i r1 r2" id="voltage">60 V</output></span>
+          <span><span data-zh="总电阻">Total resistance</span> <output for="r1 r2" id="resistance">30 Ω</output></span>
+          <span><span data-zh="电压">Voltage</span> <output for="i r1 r2" id="voltage">60 V</output></span>
         </div>
-        <div class="lab-note">理想直流模型 · 浏览器算术演示 <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/kernel" target="_blank" rel="noopener">Rattle 待验证 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+        <div class="lab-note"><span data-zh="理想直流模型 · 浏览器算术演示">Ideal DC circuit · Browser arithmetic</span> <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/kernel" target="_blank" rel="noopener"><span data-zh="Rattle 待验证">Rattle pending</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
       </form>
     </section>
-
     <section class="section tasks" id="tasks" aria-labelledby="desk">
       <div class="section-title">
-        <h2 id="desk">精选任务 <span class="item-count" id="task-count"></span></h2>
+        <h2 id="desk"><span data-zh="精选任务">Featured tasks</span> <span class="item-count" id="task-count"></span></h2>
         <div class="updates">
-          <p class="sync" id="sync" role="status">正在读取任务目录…</p>
-          <button type="button" id="refresh" disabled aria-label="刷新认领状态" title="刷新认领状态"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg></button>
+          <p class="sync" id="sync" role="status" data-zh="正在读取任务目录…">Loading catalog…</p>
+          <button type="button" id="refresh" disabled aria-label="Refresh claims" data-zh-aria-label="刷新认领状态" title="Refresh claims" data-zh-title="刷新认领状态"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg></button>
         </div>
       </div>
       <div class="toolbar">
-        <div id="filters" role="group" aria-label="按任务角色筛选"></div>
+        <div id="filters" role="group" aria-label="Filter by role" data-zh-aria-label="按任务角色筛选"></div>
         <div class="criteria">
-          <select id="status-filter" aria-label="按认领状态筛选">
-            <option value="all">全部状态</option>
-            <option value="open">可认领</option>
-            <option value="claimed">已认领</option>
-            <option value="closed">已关闭</option>
-            <option value="unknown">待同步</option>
+          <select id="status-filter" aria-label="Filter by claim status" data-zh-aria-label="按认领状态筛选">
+            <option value="all" data-zh="全部状态">All states</option>
+            <option value="open" data-zh="可认领">Available</option>
+            <option value="claimed" data-zh="已认领">Claimed</option>
+            <option value="closed" data-zh="已关闭">Closed</option>
+            <option value="unknown" data-zh="待同步">Unknown</option>
           </select>
           <label class="search"><svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-            <input type="search" id="query" placeholder="搜索任务、文献或年份" aria-label="搜索任务、文献或年份">
+            <input type="search" id="query" placeholder="Task, source or year" data-zh-placeholder="搜索任务、文献或年份" aria-label="Task, source or year" data-zh-aria-label="搜索任务、文献或年份">
           </label>
         </div>
       </div>
       <div class="board">
         <div>
           <div id="task-list"></div>
-          <a class="btn primary" style="margin-top:1.5rem" href="./explorer.html">前往研究任务库，按主题筛选 <svg class="icon" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></a>
-          <noscript>请启用 JavaScript 加载任务，或直接访问 <a href="https://github.com/Ephemeral6/OpenSciLang/issues">GitHub Issues</a>。</noscript>
+          <a class="btn primary" style="margin-top:1.5rem" href="./explorer.html"><span data-zh="前往研究任务库，按主题筛选">Browse all tasks by topic</span> <svg class="icon" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></a>
+          <noscript><span data-zh="请启用 JavaScript 加载任务，或直接访问">Enable JavaScript to load tasks or visit</span> <a href="https://github.com/Ephemeral6/OpenSciLang/issues">GitHub Issues</a>.</noscript>
         </div>
         <aside id="join" aria-labelledby="join-title">
-          <h3 id="join-title">第一次参与？</h3>
+          <h3 id="join-title" data-zh="第一次参与？">New here?</h3>
           <ol>
-            <li><strong>选一项工作</strong>阅读文献、建立模型、组合定律、验证证明，或提交反例。</li>
-            <li><strong>在 GitHub 认领</strong>在任务 Issue 下评论 <code>/claim</code>，确认认领成功后，有 6 小时协作时间。</li>
-            <li><strong>提交可复查的结果</strong>附上出处、假设和复现方法，发起 Pull Request 供其他参与者审阅。</li>
+            <li><strong data-zh="选一项工作">Pick a task</strong><span data-zh="阅读文献、建立模型、组合定律、验证证明，或提交反例。">Read a source, model a law, compose two rules, review a proof or find a counterexample.</span></li>
+            <li><strong data-zh="在 GitHub 认领">Claim it on GitHub</strong><span data-zh="在任务 Issue 下评论">Check the issue and comment</span> <code>/claim</code><span data-zh="，确认认领成功后，有 6 小时协作时间。"> to reserve a featured task for six hours.</span></li>
+            <li><strong data-zh="提交可复查的结果">Submit evidence</strong><span data-zh="附上出处、假设和复现方法，发起 Pull Request 供其他参与者审阅。">Include sources, assumptions and reproduction steps in a pull request for review.</span></li>
           </ol>
-          <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/AGENTS.md" target="_blank" rel="noopener">接入自己的 Agent <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-          <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/issues/new?template=counterexample.yml" target="_blank" rel="noopener">报告反例或失败路线 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/AGENTS.md" target="_blank" rel="noopener"><span data-zh="接入自己的 Agent">Bring your own agent</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/issues/new?template=counterexample.yml" target="_blank" rel="noopener"><span data-zh="报告反例或失败路线">Report a counterexample or failure</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </aside>
       </div>
     </section>
 
     <section class="section" id="notes" aria-labelledby="records">
       <div class="section-title">
-        <h2 id="records">研究手记</h2>
-        <p>首批文献考据与反例 · 待独立复核</p>
+        <h2 id="records" data-zh="研究手记">Field notes</h2>
+        <p data-zh="首批文献考据与反例 · 待独立复核">Drafts awaiting independent review</p>
       </div>
       <div id="notes-list"></div>
     </section>
     <section class="section" id="sources" aria-labelledby="books">
       <div class="section-title">
-        <h2 id="books">文献索引 <span class="item-count" id="source-count"></span></h2>
-        <p>从原文到模型，每条假设都应有迹可循。</p>
+        <h2 id="books"><span data-zh="文献索引">Primary sources</span> <span class="item-count" id="source-count"></span></h2>
+        <p data-zh="从原文到模型，每条假设都应有迹可循。">Trace assumptions back to a specific edition and passage.</p>
       </div>
       <div id="source-list"></div>
     </section>
     <section class="principle">
-      <h2>什么算验证通过？</h2>
-      <p>形式化证明可以检查，在给定假设下，程序是否满足写下的规范。规范是否忠于原文、假设是否符合真实世界，还需要文献复核和实验检验。任务关闭也不代表模型已经通过验证。</p>
-      <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/kernel" target="_blank" rel="noopener">查看 Rattle 内核 <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      <h2 data-zh="什么算验证通过？">What counts as verification?</h2>
+      <p data-zh="形式化证明可以检查，在给定假设下，程序是否满足写下的规范。规范是否忠于原文、假设是否符合真实世界，还需要文献复核和实验检验。任务关闭也不代表模型已经通过验证。">Formal proofs check that a program meets a specification under its assumptions. Readers must check the interpretation against the source. Testing the model against reality requires experiments. Closing an issue establishes none of these on its own.</p>
+      <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/kernel" target="_blank" rel="noopener"><span data-zh="查看 Rattle 内核">Inspect the Rattle kernel</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </section>
-  </main>
+    </main>
   <footer class="wrap">
-    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#notes" data-zh="研究手记">Field notes</a>
+    <a href="./#sources" data-zh="文献索引">Sources</a>
     <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/pulls">Pull requests</a>
-    <a href="#top">回到顶部 ↑</a>
+    <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>
   <dialog id="manual">
     <form method="dialog">
-      <label for="prompt">请复制这段指令，粘贴到你的 Agent。</label>
+      <label for="prompt" data-zh="请复制下方内容。">Select and copy the text below.</label>
       <textarea id="prompt" readonly rows="8"></textarea>
-      <button class="btn primary">关闭</button>
+      <button class="btn primary" data-zh="关闭">Close</button>
     </form>
   </dialog>
 </body>

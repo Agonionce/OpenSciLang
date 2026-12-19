@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  const {t} = window.OSL;
   const byId = id => document.getElementById(id);
   const slider = byId("q");
   const presets = document.querySelectorAll("[data-k]");
@@ -30,14 +31,14 @@
     byId("split").style.setProperty("--share", position);
     byId("z7").textContent = fraction(k, 512);
     byId("z8").textContent = fraction(256 - k, 512);
-    byId("match").textContent = matches ? "此处通过" : "未通过";
+    byId("match").textContent = matches ? t("Pass here", "此处通过") : t("Fail", "未通过");
     byId("match").classList.toggle("same", matches);
     byId("comparison").textContent = "1/4 " + (matches ? "=" : "≠") + " 1/2 × " + q;
-    byId("verdict").textContent = matches ? "中点漏检" : "找到反例";
+    byId("verdict").textContent = matches ? t("Hidden at the midpoint", "中点漏检") : t("Counterexample found", "找到反例");
     byId("detail").textContent = matches
-      ? "这里恰好需要平分。把滑杆向任一侧移动一格，就能发现问题。"
-      : "旧程序给 z₇ " + (difference > 0 ? "多" : "少") + "分了 " +
-        fraction(Math.abs(difference), 512) + "。试试 1/2，看看错误何时会隐藏起来。";
+      ? t("The required split is exactly even here. Move one step in either direction to expose the error.", "这里恰好需要平分。把滑杆向任一侧移动一格，就能发现问题。")
+      : t("The old value of z₇ is ", "旧程序给 z₇ ") + (difference > 0 ? t("too high", "多") : t("too low", "少")) + t(" by ", "分了 ") +
+        fraction(Math.abs(difference), 512) + t(". Try 1/2 to hide the error.", "。试试 1/2，看看错误何时会隐藏起来。");
   }
 
   for (const button of presets) {

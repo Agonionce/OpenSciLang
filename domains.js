@@ -1,5 +1,6 @@
 "use strict";
 (() => {
+  const {t} = window.OSL;
   const $ = id => document.getElementById(id);
   const presets = document.querySelectorAll("[data-pair]");
   function add(svg, name, attrs, text = "") {
@@ -43,9 +44,9 @@
       marker.setAttribute("visibility",inside?"visible":"hidden");
       marker.setAttribute("cx",x(p));
       marker.setAttribute("cy",y(q));
-      svg.setAttribute("aria-label","误差边界图，坐标轴从 0 到 "+limit+"。"+
-        (inside ? "当前输入点为 "+p+"，"+q : "当前输入点在图外"));
-      if (id==="zoom") $("zoom-label").textContent = "原点放大 · 0–16" + (inside ? "" : "（当前点在图外）");
+      svg.setAttribute("aria-label",t("Error boundary with axes from 0 to ", "误差边界图，坐标轴从 0 到 ")+limit+t(". ", "。")+
+        (inside ? t("Selected point ", "当前输入点为 ")+p+t(", ", "，")+q : t("Selected point outside the plot", "当前输入点在图外")));
+      if (id==="zoom") $("zoom-label").textContent = t("Near the origin · 0–16", "原点放大 · 0–16") + (inside ? "" : t(" (point outside)", "（当前点在图外）"));
     };
   }
   const drawFull = chart("full",255), drawZoom = chart("zoom",16);
@@ -57,19 +58,19 @@
       const input = $(name);
       $(name+"v").value = input.value;
       input.style.setProperty("--position",100*input.valueAsNumber/255+"%");
-      input.setAttribute("aria-valuetext",input.value+" / 256 倍光速");
+      input.setAttribute("aria-valuetext",input.value+t(" / 256 of light speed", " / 256 倍光速"));
     }
     for (const choice of presets) choice.setAttribute("aria-pressed",choice.dataset.pair === p+","+q);
     $("classical").textContent = (sum/256).toFixed(6)+" c";
     $("einstein").textContent = (sum*256/(65536+product)).toFixed(6)+" c";
-    $("error").textContent = sum===0 ? "未定义" : (product*100/65536).toFixed(5)+"%";
-    $("decision").textContent = pass ? "满足千分之一条件" : "超出千分之一";
+    $("error").textContent = sum===0 ? t("Undefined", "未定义") : (product*100/65536).toFixed(5)+"%";
+    $("decision").textContent = pass ? t("Within 0.1%", "满足千分之一条件") : t("Exceeds 0.1%", "超出千分之一");
     $("decision").parentElement.classList.toggle("over",!pass);
     $("comparison").textContent = "pq = "+product+(pass?" ≤ 65":" > 65");
-    $("why").textContent = sum===0 ? "原点处两种结果均为零，绝对误差为零。相对误差的分母为零，不能相除。"
-      : product===66 ? "66 是越过边界的最小整数乘积。两种结果都低于光速，误差仍会超限。"
-      : sum>=256 ? "经典加法已经达到或超过光速。相对论合成结果仍小于光速。"
-      : "相对误差为 "+product+" / 65,536。判定使用整数，显示值经过四舍五入。";
+    $("why").textContent = sum===0 ? t("Both results are zero at the origin. Absolute error is zero and relative error is undefined.", "原点处两种结果均为零，绝对误差为零。相对误差的分母为零，不能相除。")
+      : product===66 ? t("66 is the smallest integer product outside the budget. Both predictions are still below light speed.", "66 是越过边界的最小整数乘积。两种结果都低于光速，误差仍会超限。")
+      : sum>=256 ? t("Classical addition reaches or exceeds light speed. The relativistic result stays below it.", "经典加法已经达到或超过光速。相对论合成结果仍小于光速。")
+      : t("Relative error is ", "相对误差为 ")+product+t(" / 65,536. Integers decide the verdict. Display values are rounded.", " / 65,536。判定使用整数，显示值经过四舍五入。");
     drawFull(p,q);
     drawZoom(p,q);
   }

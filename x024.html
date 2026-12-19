@@ -1,44 +1,58 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="拖动 X024 的第 11 个积分变量，亲手检验电子反常磁矩计算中一处误将参数平分的错误。">
-  <title>总和对了，分法就对吗？ · OpenSciLang</title>
+  <meta name="description" content="Reproduce the split that dropped one integration variable in X024." data-zh-content="移动第 11 个积分变量，复现 X024 的参数映射错误。">
+  <title data-zh="总和对了，分法就对吗？ · OpenSciLang">The missing dimension · OpenSciLang</title>
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./x024.css">
-  <script src="./x024.js" defer></script>
+  <script defer src="./lang.js"></script>
+  <script defer src="./x024.js"></script>
 </head>
 <body id="top">
-  <a class="skip" href="#q">跳到积分变量滑杆</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+    <symbol id="down" viewBox="0 0 20 20"><path d="M10 2v15m-6-6 6 6 6-6"/></symbol>
+    <symbol id="search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></symbol>
+    <symbol id="reset" viewBox="0 0 20 20"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></symbol>
+    <symbol id="shuffle" viewBox="0 0 20 20"><path d="M2 5h2q3 0 6 5t6 5h2m-3-3 3 3-3 3M2 15h2q2 0 4-2.6M12 7q2-2 4-2h2m-3-3 3 3-3 3"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
   <header class="wrap masthead">
-    <a class="brand" href="./">
-      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
-        <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
-        <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
-      </svg>OpenSciLang
-    </a>
-    <nav aria-label="网站导航">
-      <a href="./domains.html">速度合成实验</a><a href="./explorer.html">研究任务库</a><a href="./#join">参与指南</a>
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
-    <a class="repo" href="https://doi.org/10.1103/PhysRevD.97.036001">论文 ↗</a>
+    <div class="utilities">
+      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
   </header>
-  <main class="wrap">
+  <main class="wrap" id="main">
     <section class="intro">
-      <p class="eyebrow"><span class="seal"></span> 科学计算错例 · X024</p>
-      <h1>总和对了，<span>分法</span>就对吗？</h1>
-      <p>在计算电子反常磁矩时，研究者发现积分 X024 的程序把两个参数一律平分了。拖动第 11 个积分变量，看看这处错误如何通过总和检查。</p>
+      <p class="eyebrow"><span class="seal"></span> <span data-zh="科学计算错例 · X024">Historical error · X024</span></p>
+      <h1><span data-zh="总和对了，">Right sum, </span><span><span data-zh="分法">right split</span></span><span data-zh="就对吗？">?</span></h1>
+      <p data-zh="在计算电子反常磁矩时，研究者发现积分 X024 的程序把两个参数一律平分了。拖动第 11 个积分变量，看看这处错误如何通过总和检查。">In a calculation of the electron’s anomalous magnetic moment, the X024 code always halved a pair of parameters. Move the 11th integration variable to see why the sum check missed it.</p>
     </section>
-    <noscript>当前显示 q(11) = 1/4 的静态反例。启用 JavaScript 即可改变输入。</noscript>
+    <noscript data-zh="当前显示 q(11) = 1/4 的静态反例。启用 JavaScript 即可改变输入。">This static example uses q(11) = 1/4. Enable JavaScript to change the input.</noscript>
     <div class="experiment">
       <section class="lab" aria-labelledby="figure-title">
         <div class="lab-title">
-          <h2 id="figure-title"><span>FIG. 01</span> 同一个总量，两种分法</h2>
+          <h2 id="figure-title"><span>FIG. 01</span> <span data-zh="同一个总量，两种分法">One total, two ways to split it</span></h2>
           <span>z₇₈ = 1/2</span>
         </div>
-        <label for="q">第 11 个积分变量 <span>q(11) = <output for="q" id="q-value">1/4</output></span></label>
+        <label for="q"><span data-zh="第 11 个积分变量">Integration variable 11</span> <span>q(11) = <output for="q" id="q-value">1/4</output></span></label>
         <input type="range" id="q" min="0" max="256" value="64" step="1" aria-describedby="grid" aria-valuetext="1/4">
-        <div class="presets" role="group" aria-label="选取示例值">
+        <div class="presets" role="group" aria-label="Sample values" data-zh-aria-label="选取示例值">
           <button data-k="0">0</button>
           <button data-k="64" aria-pressed="true">1/4</button>
           <button data-k="128">1/2</button>
@@ -46,54 +60,64 @@
           <button data-k="256">1</button>
         </div>
         <figure>
-          <figcaption>按变量分配 <span>z₇ = z₇₈ × q(11)</span></figcaption>
+          <figcaption><span data-zh="按变量分配">Required split</span> <span>z₇ = z₇₈ × q(11)</span></figcaption>
           <div class="bar" aria-hidden="true" id="split"></div>
           <div class="values"><span>z₇ = <b id="z7">1/8</b></span><span>z₈ = <b id="z8">3/8</b></span></div>
         </figure>
         <figure>
-          <figcaption>旧程序平分 <span>z₇ = z₇₈ / 2</span></figcaption>
+          <figcaption><span data-zh="旧程序平分">Historical split</span> <span>z₇ = z₇₈ / 2</span></figcaption>
           <div class="bar" aria-hidden="true"></div>
           <div class="values"><span>z₇ = <b>1/4</b></span><span>z₈ = <b>1/4</b></span></div>
         </figure>
-        <p id="grid">每格 1/256。可用方向键微调，或点击上方的分数。</p>
+        <p id="grid" data-zh="每格 1/256。可用方向键微调，或点击上方的分数。">Each step is 1/256. Use the arrow keys or pick a fraction.</p>
       </section>
       <section class="checks" aria-labelledby="check-title">
-        <h2 id="check-title">旧程序过得了哪一关？</h2>
+        <h2 id="check-title" data-zh="旧程序过得了哪一关？">Which checks catch the error?</h2>
         <div class="check">
-          <h3>01　检查总和 <strong>通过</strong></h3>
+          <h3><span data-zh="01　检查总和">01　Sum</span> <strong data-zh="通过">Pass</strong></h3>
           <p class="equation">1/4 + 1/4 = 1/2</p>
-          <p>两种分法都把剩余量给了 z₈，总和始终相同。</p>
+          <p data-zh="两种分法都把剩余量给了 z₈，总和始终相同。">Both methods assign the remainder to z₈, preserving the total.</p>
         </div>
         <div class="check">
-          <h3>02　检查分配比例 <strong id="match">未通过</strong></h3>
+          <h3><span data-zh="02　检查分配比例">02　Proportion</span> <strong id="match" data-zh="未通过">Fail</strong></h3>
           <p class="equation" id="comparison">1/4 ≠ 1/2 × 1/4</p>
-          <p>检查旧程序给出的 z₇ 是否等于总量乘以所选变量。</p>
+          <p data-zh="检查旧程序给出的 z₇ 是否等于总量乘以所选变量。">Does the old value of z₇ equal the total times the selected variable?</p>
         </div>
         <div id="conclusion" role="status" aria-atomic="true">
-          <strong id="verdict">找到反例</strong>
-          <p id="detail">旧程序给 z₇ 多分了 1/8。试试 1/2，看看错误何时会隐藏起来。</p>
+          <strong id="verdict" data-zh="找到反例">Counterexample found</strong>
+          <p id="detail" data-zh="旧程序给 z₇ 多分了 1/8。试试 1/2，看看错误何时会隐藏起来。">The old code gives z₇ an extra 1/8. Try 1/2 to hide the mistake.</p>
         </div>
       </section>
     </div>
     <section class="notes">
       <div>
-        <h2>为什么只测中点会漏掉错误？</h2>
-        <p>两种分法都满足 <i>z₇ + z₈ = z₇₈</i>。如果再要求 <i>z₇ = z₇₈ × q(11)</i>，平分结果只有在 <i>q(11) = 1/2</i> 时才符合这个要求，前提是总量大于零。若总量为零，两种分法都得到两个零。</p>
-        <p>这里固定总量为 1/2，将变量设为 <i>k/256</i>，其中 <i>k</i> 从 0 取到 256。以 1/512 为单位，按比例分得的两份是 <i>k</i> 和 <i>256 − k</i>，平分则永远是 128 和 128。<strong>257 个取值中有 256 个能揭示错误。</strong></p>
-        <p>这个网格是为演示选取的。浏览器以整数比较并显示精确分数，仅复现论文描述的一步变量映射，未重算 X024 积分或电子 g−2，也未通过 Rattle 证明检查。</p>
+        <h2 data-zh="为什么只测中点会漏掉错误？">Why does the midpoint hide the bug?</h2>
+        <p><span data-zh="两种分法都满足">Both methods satisfy </span> <i>z₇ + z₈ = z₇₈</i><span data-zh="。如果再要求">. If we also require </span> <i>z₇ = z₇₈ × q(11)</i><span data-zh="，平分结果只有在">, the equal split works for positive totals only at </span> <i>q(11) = 1/2</i><span data-zh="时才符合这个要求，前提是总量大于零。若总量为零，两种分法都得到两个零。">. When the total is zero, both methods return two zeros.</span></p>
+        <p><span data-zh="这里固定总量为 1/2，将变量设为">Fix the total at 1/2. Set the variable to </span> <i>k/256</i><span data-zh="，其中">, where </span> <i>k</i> <span data-zh="从 0 取到 256。以 1/512 为单位，按比例分得的两份是"> ranges from 0 to 256. In units of 1/512, the required split gives </span> <i>k</i> <span data-zh="和"> and </span> <i>256 − k</i><span data-zh="，平分则永远是 128 和 128。">. The old code always gives 128 and 128. </span><strong data-zh="257 个取值中有 256 个能揭示错误。">Of 257 settings, 256 expose the bug.</strong></p>
+        <p data-zh="这个网格是为演示选取的。浏览器以整数比较并显示精确分数，仅复现论文描述的一步变量映射，未重算 X024 积分或电子 g−2，也未通过 Rattle 证明检查。">This integer grid illustrates one local mapping with exact fractions. It does not recompute X024 or electron g−2. No Rattle proof has been checked.</p>
       </div>
       <aside>
-        <h3>核对原始记录</h3>
-        <p>T. Aoyama、T. Kinoshita 和 M. Nio 在 <i>Physical Review D</i> 97, 036001 (2018) 第 V 节第 13–14 页说明了这处错误及其更正。</p>
-        <a class="side-link" href="https://scoap3-prod-backend.s3.cern.ch/media/files/23624/10.1103/PhysRevD.97.036001.pdf#page=13">原文第 V 节 · PDF <span>↗</span></a>
-        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/tools/x024.py">Python 对照程序 <span>↗</span></a>
+        <h3 data-zh="核对原始记录">Original report</h3>
+        <p><span data-zh="T. Aoyama、T. Kinoshita 和 M. Nio 在">T. Aoyama, T. Kinoshita and M. Nio describe the error and correction in</span> <i>Physical Review D</i> <span data-zh="97, 036001 (2018) 第 V 节第 13–14 页说明了这处错误及其更正。">97, 036001 (2018), §V, pp. 13–14.</span></p>
+        <a class="side-link" href="https://scoap3-prod-backend.s3.cern.ch/media/files/23624/10.1103/PhysRevD.97.036001.pdf#page=13"><span data-zh="原文第 V 节 · PDF">Section V · PDF</span> <span>↗</span></a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/tools/x024.py"><span data-zh="Python 对照程序">Python reference</span> <span>↗</span></a>
       </aside>
     </section>
   </main>
   <footer class="wrap">
-    <a href="./" class="brand">OpenSciLang</a>
-    <a href="./domains.html">速度合成实验</a>
-    <a href="#top">回到顶部 ↑</a>
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#notes" data-zh="研究手记">Field notes</a>
+    <a href="./#sources" data-zh="文献索引">Sources</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
+  <div id="notice" role="status"></div>
+  <dialog id="manual">
+    <form method="dialog">
+      <label for="prompt" data-zh="请复制下方内容。">Select and copy the text below.</label>
+      <textarea id="prompt" readonly rows="8"></textarea>
+      <button class="btn primary" data-zh="关闭">Close</button>
+    </form>
+  </dialog>
 </body>
 </html>

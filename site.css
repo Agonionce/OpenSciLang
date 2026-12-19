@@ -1,9 +1,9 @@
 :root {
-  --paper: #f8f7ef;
+  --paper: #f8f7f0;
   --ink: #152f2b;
   --muted: #52635e;
   --edge: #d2d7ca;
-  --accent: #ae4126;
+  --accent: #b54422;
   --faint: #edefe4;
   --serif: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
@@ -27,17 +27,21 @@ svg {vertical-align:middle}
 .skip:focus {top:10px}
 .wrap {width:min(1210px,90%);margin-inline:auto}
 .masthead,.masthead nav,.brand,.repo,footer,.actions,.btn,.meta,.meta a,.lab-title,.reset,.section-title,.toolbar,.side-link,.search,.principle a,.lab-note,.lab-note a {display:flex;align-items:center}
-.masthead {min-height:82px;border-bottom:1px solid var(--ink);gap:min(5.2vw,76px)}
+.masthead {min-height:82px;border-bottom:1px solid var(--ink);gap:clamp(18px,4vw,64px)}
+.utilities {display:flex;align-items:center;gap:clamp(12px,2vw,26px)}
+#language {font:600 14px/1.5 system-ui,sans-serif;padding:6px 0}
+#language:hover,.masthead [aria-current] {color:var(--accent)}
+[hidden] {display:none!important}
 .brand {font:700 27px/1 Georgia,serif;letter-spacing:-1.1px;gap:9px;margin-right:auto}
 .brand svg {width:42px;height:42px;color:var(--accent)}
-.masthead nav {gap:clamp(24px,3.4vw,50px);font-size:15px;font-weight:550}
+.masthead nav {gap:clamp(14px,2.8vw,44px);font-size:15px;font-weight:550}
 .repo {border:1px solid #99a69b;border-radius:4px;font-weight:600;font-size:14px;gap:12px;padding:6px 14px}
 .repo:hover {border-color:var(--accent)}
 .hero {display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(30px,5vw,80px);align-items:center;padding:clamp(38px,4.5vw,74px) 0}
 .eyebrow {display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600;color:var(--accent);letter-spacing:.13em}
 .seal {width:31px;height:8px;border-block:1px solid currentColor}
 h1 {font-size:clamp(44px,4.58vw,65px);line-height:1.26;font-weight:700;letter-spacing:-.045em;margin:20px 0}
-h1 span {color:var(--accent)}
+h1 span:not([data-zh]) {color:var(--accent)}
 .question {font-size:clamp(17px,1.39vw,20px);line-height:1.85;max-width:24em;color:#334840;text-wrap:pretty}
 .actions {gap:12px;flex-wrap:wrap;margin:32px 0 18px}
 .btn {border:1px solid #94a296;border-radius:4px;justify-content:center;padding:12px 20px;gap:14px;font-size:15px;line-height:1.6;font-weight:600}
@@ -55,7 +59,7 @@ h1 span {color:var(--accent)}
 .lab-title,.lab-note,.section-title,.toolbar,.side-link {justify-content:space-between}
 .lab-title {gap:6px}
 .lab-title h2 {display:flex;align-items:center;gap:15px;font-size:18px}
-.lab-title h2 span {color:#f8d29b;font:13px var(--mono);letter-spacing:.03em}
+.lab-title h2 span:first-child {color:#f8d29b;font:13px var(--mono);letter-spacing:.03em}
 .reset {gap:5px;color:#c6ded2;font-size:13px;padding:3px}
 .reset:hover,.lab a:hover {color:#f8d29b}
 .diagram {display:block;width:100%;margin:14px 0;font-family:var(--mono);color:#dbf1e1}
@@ -147,7 +151,7 @@ details[open] summary::after {content:"−"}
 footer {border-top:1px solid var(--ink);font-size:14px;padding:32px 0;gap:24px}
 footer .brand {font-size:21px}
 footer .brand svg {width:31px;height:31px}
-#notice:not(:empty) {position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 20px;background:var(--ink);color:white;z-index:2;border-radius:5px;box-shadow:0 3px 14px #0003;font-size:14px;min-width:max-content}
+#notice:not(:empty) {position:fixed;bottom:28px;left:50%;transform:translateX(-50%);padding:12px 20px;background:var(--ink);color:white;z-index:2;border-radius:5px;box-shadow:0 3px 14px #0003;font-size:14px;width:max-content;max-width:90vw}
 dialog {background:var(--paper);border:1px solid var(--ink);border-radius:4px;color:var(--ink);width:min(495px,94vw);padding:24px}
 dialog::backdrop {background:#08282270}
 textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;font-size:14px}
@@ -194,7 +198,9 @@ textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;f
   .principle {padding:22px;margin-bottom:40px}
 }
 @media(max-width:540px) {
-  .brand {font-size:23px;gap:5px}
+  .brand {font-size:21px;gap:5px}
+  .masthead nav {font-size:13px}
+  #language {font-size:13px}
   .brand svg {width:35px;height:35px}
   .repo {padding:5px 10px;gap:6px;font-size:13px}
   .hero {padding-top:27px;gap:24px}
@@ -202,7 +208,7 @@ textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;f
   .question {font-size:16px}
   .lab {padding:16px 14px}
   .lab-title h2 {font-size:16px;gap:8px}
-  .lab-title h2 span,.reset {font-size:12px}
+  .lab-title h2 span:first-child,.reset {font-size:12px}
   .diagram {margin:12px 0}
   .adjust {grid-template-columns:1fr;gap:4px}
   .adjust label {grid-template-columns:62px 1fr 49px;gap:8px}
@@ -224,9 +230,14 @@ textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;f
   footer .brand {width:100%}
 }
 @media(max-width:365px) {
+  .brand {font-size:19px}
+  .brand svg {width:27px;height:27px}
+  .repo {padding:5px;gap:3px}
+  .repo svg {display:none}
+  .masthead nav {font-size:12px;gap:5px}
   h1 {font-size:35px}
   .btn {padding:11px;font-size:13px}
-  .lab-title h2 span {display:none}
+  .lab-title h2 span:first-child {display:none}
   .lab-note {flex-wrap:wrap}
   .result span {display:grid}
 }
