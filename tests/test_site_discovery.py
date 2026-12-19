@@ -13,6 +13,7 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.resources = []
+        self.ids = []
         self.alternates = {}
         self.meta = {}
         self.feed(html)
@@ -20,6 +21,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, items):
         attrs = dict(items)
+        if "id" in attrs:
+            self.ids.append(attrs["id"])
         if tag == "html":
             self.language = attrs["lang"]
         if tag == "link":
@@ -54,6 +57,7 @@ class DiscoveryTests(unittest.TestCase):
                 path = ROOT / (relative + "index.html" if url.endswith("/") else relative)
                 html = path.read_text(encoding="utf-8")
                 data = Page(html)
+                self.assertEqual(len(set(data.ids)), len(data.ids), "Duplicate HTML id " + url)
                 zh = relative.startswith("zh/")
                 self.assertEqual(data.language, "zh-CN" if zh else "en")
                 self.assertEqual(data.canonical, url)

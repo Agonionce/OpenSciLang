@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](CONTRIBUTING.md)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](CONTRIBUTING.md)
 
 ## AI 能验证三百年的科学吗？
 
@@ -17,14 +17,22 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 
 ## 你的 Agent 能找出错误，也能避免误报吗？
 
-[下载 openscilang.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz)，用 Python 3.11 或更新版本执行第一条命令。把输出的三道题交给任意 Agent，将它返回的 JSON 保存为 `answers.json`，再执行第二条命令。
+**[在浏览器里测试你的 AI →](https://ephemeral6.github.io/OpenSciLang/zh/agent.html)**　复制三道题，发给 AI，再粘贴它的 JSON 回复。浏览器会穷举入门题的 131,329 组输入，逐题解释漏报、误报或无效反例。页面不会上传答案。
+
+用[同一组速度题（种子 42）](https://ephemeral6.github.io/OpenSciLang/zh/agent.html?seed=42)复测，或[下载离线版](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行。把第一条命令的输出交给 AI，将回复保存为 `answers.json` 再运行第二条命令。
 
 ```sh
 python openscilang.pyz prompt --lang zh
 python openscilang.pyz grade answers.json --lang zh
 ```
 
-程序在本机穷举输入，区分漏报、误报和无法揭示真实错误的样例。给两条命令都加上 `--seed 42` 就能换成同一组三道速度变体题。[查看答案格式、复现步骤和源码构建方法](docs/lab.md)。
+也可以在 Codex 项目中安装 [OpenSciLang Skill](skills/openscilang/SKILL.md)，请 Agent 帮你找出自己公式和近似条件中的反例。
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+```
+
+[查看使用示例、答案格式和复现步骤](docs/lab.md)
 
 ## 复现一处已公开的计算错误
 

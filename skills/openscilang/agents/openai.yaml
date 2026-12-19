@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenSciLang"
+  short_description: "Check scientific claims with counterexamples"
+  default_prompt: "Use $openscilang to test a scientific formula on a stated domain."
