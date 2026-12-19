@@ -13,9 +13,11 @@ When given a scikit-learn binary classification report without the underlying ta
 python -I "<skill-dir>/scripts/lab.py" reconstruct report.txt --json --check
 ```
 
-Assume a single unweighted test with two observed classes, one label per sample and zero precision for a class with no predictions. For the two class rows read precision, recall, F1 and integer support. Check accuracy, macro avg and weighted avg when present. The solver admits either nearest tie independently for each decimal. Real software can choose ties differently. Verify the rounding and aggregation conventions before interpreting a discrepancy.
+For three class rows, add `--classes 3`. If the question concerns one cell, add `--cell ROW COLUMN` using zero-based indices in printed order. With `--classes 3 --demo --cell 0 1`, eleven tables have 30 total errors. A → B can range from zero to ten. `cell.min_witness` and `cell.max_witness` give possible tables. Bounds in `min` and `max` are separate for every cell and may require different tables. Never present either grid as a reconstructed matrix. If the report has more than three classes, report the unsupported scope. Never silently drop classes.
 
-- Exit 0 with `--check` means at least one matrix fits. Report the exact count and bounds. `best` and `worst` are possible tables in order A, B, with actual rows and predicted columns. They cannot establish what was observed. Even a unique reconstruction depends on the assumptions.
+Assume a single unweighted test with two or three observed classes, one label per sample and zero precision for a class with no predictions. For all class rows read precision, recall, F1 and integer support. Check accuracy, macro avg and weighted avg when present. The solver admits either nearest tie independently for each decimal. Real software can choose ties differently. Verify the rounding and aggregation conventions before interpreting a discrepancy.
+
+- Exit 0 with `--check` means at least one matrix fits. Report the exact count and bounds. `best` and `worst` are possible tables in input order, with actual rows and predicted columns. They cannot establish what was observed. Even a unique reconstruction depends on the assumptions.
 - Exit 1 with `--check` means no table fits. Recheck transcription and ask about sample weights, folds and definitions. Without `--check` both conclusive results exit 0, so always inspect `status`.
 - Exit 2 means invalid input. Exit 3 and a null count mean the search limit was exceeded. Keep either failure separate from a contradiction.
 - Use `--lang zh` in place of `--json` for a Chinese explanation. The optional `--link` includes every score and support in plain text. Only use it when the user wants a link and the numbers are suitable for sharing.

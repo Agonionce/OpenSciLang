@@ -95,6 +95,29 @@ class CliTests(unittest.TestCase):
         for message in ["", "x"*16385, "hello", "private 1.01 0 1 5\nnext 1 1 1 5"]:
             run("reconstruct","-",stdin=message,expected=2)
 
+    def test_three_class_reconstruction(self):
+        example = ("reconstruct", "--classes", "3", "--demo", "--cell", "0", "1")
+        result = json.loads(run(*example, "--json"))
+        self.assertEqual((result["count"], result["min_errors"], result["max_errors"]), (11, 30, 30))
+        self.assertNotIn("replay_url", result)
+        self.assertEqual(result["cell"]["min_witness"][0], [90, 0, 10])
+        self.assertEqual(result["cell"]["max_witness"][0], [90, 10, 0])
+        zh = run(*example, "--lang", "zh", "--link")
+        self.assertIn("最小值实例", zh)
+        self.assertIn("zh/three-classes.html#t1/", zh)
+        text = "private label 1.00 1.00 1.00 20\nB 1.00 1.00 1.00 20\nC 1.00 1.00 1.00 20"
+        raw = run("reconstruct", "--classes", "3", "-", "--json", "--link", stdin=text)
+        self.assertNotIn("private", raw)
+        self.assertEqual(json.loads(raw)["count"], 1)
+        for message, status in [(text + "\naccuracy 0.50 60", 1), (text.replace("20", "1000000000"), 3)]:
+            result = json.loads(run("reconstruct", "-", "--classes", "3", "--cell", "0", "1",
+                                    "--json", "--check", stdin=message, expected=status))
+            self.assertNotIn("cell", result)
+            self.assertIsNone(result["min"])
+        for args in [("source", "--classes", "3"), ("reconstruct", "--demo", "--cell", "0", "1"),
+                     (*example[:-1], "3"), (*example[:-1], "-1")]:
+            run(*args, expected=2)
+
     def test_standalone(self):
         with tempfile.TemporaryDirectory() as tmp:
             app, second = (Path(tmp) / f"{n}.pyz" for n in ["OpenSciLang", "second"])
@@ -107,7 +130,9 @@ class CliTests(unittest.TestCase):
                 self.assertIn("LICENSE", archive.namelist())
                 self.assertTrue(all(p.endswith(".py") or p == "LICENSE" for p in archive.namelist()))
             self.assertEqual(run("--json", app=app), run("--json"))
-            for args in (("reconstruct","--demo","--json"), ("audit", "--demo", "--json"), ("source", "boyle", "--lang", "zh")):
+            for args in (("reconstruct","--demo","--json"), ("audit", "--demo", "--json"),
+                         ("reconstruct", "--demo", "--classes", "3", "--cell", "1", "2", "--json"),
+                         ("source", "boyle", "--lang", "zh")):
                 self.assertEqual(run(*args, app=app), run(*args))
             text = Path(tmp) / "a report.txt"
             text.write_text("sky 1.00 1.00 1.00 9999\nnight 1.00 1.00 1.00 9999", encoding="utf-8-sig")
