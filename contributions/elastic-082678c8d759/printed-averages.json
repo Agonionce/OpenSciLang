@@ -1,0 +1,18 @@
+{
+  "task": "elastic-082678c8d759",
+  "source": "ref-082678c8d759",
+  "kind": "replication",
+  "draft": {
+    "summary": "连续碳纤维打印复合材料平拉试验表 1 的五行等权均值为厚 10.854 mm、宽 16.362 mm、失效载荷 1308.608 N，三者均与均值行不相容。即使允许按失效模式任选非空子集并给输入、输出各半个末位的舍入余量，仍无法得到 1228.79 N。",
+    "artifact": "数据口径。§2 在增强平面法向以 0.50 mm/min 拉伸，试前量尺寸，Instron 5500R 记录载荷，中央两片应变计取平均应变。每条件原则上至少五件，较少件取得有效结果时允许例外。§3 图 5 附近以结构内部、距中部至多 2 mm 的破坏为可接受模式；初试钢端头脱粘达到的 7 MPa 不能充作材料断裂强度。表 1 未逐行关联断口、构型及纳入标记。以下穷举只问删行能否解释均值，不据载荷大小判废。\n\n计算。按表头分别用 0.01 mm、0.01 mm、0.01 N 作一格。设 n 行印数之和 S，均值栏印数 m，均以整数格表示。各印数独立就近舍入，保守保留两个中点。真均值可落在 S/n±1/2，均值栏容许 m±1/2，故两闭区间相交当且仅当 |S−nm|≤n。等号只共用一点，具体舍入规则还可能排除。五行的有符号残差依次为 −98、21、39909 格。即便各列分别选行，载荷最接近的是 (1309.12+1136.79)/2=1222.955 N，两区间仍隔 5.825 N。厚度取前四行得 11.0525 mm，可显示 11.05；宽度取第 2、3 行得 16.31 mm，只在 16.315 mm 接触。\n\n```python\nfrom fractions import Fraction as Q\nfrom itertools import combinations\nif not __debug__:\n    raise RuntimeError(\"run without -O or -OO\")\n# Table 1, rows 1..5 then Average values, hundredths of mm, mm, N\nrows = [(1105,1643,130912),(1106,1627,191930),(1104,1635,96843),\n        (1106,1639,120940),(1006,1637,113679)]\ntarget = (1105,1632,122879)\ndef residual(ids):\n    n = len(ids)\n    if not 1 <= n <= 5 or any(type(i) is not int or not 1 <= i <= 5 for i in ids) or len(set(ids)) != n:\n        raise ValueError(\"select distinct specimen IDs 1..5\")\n    return tuple(sum(rows[i-1][j] for i in ids)-n*m for j,m in enumerate(target))\nall5 = tuple(range(1,6))\nassert residual(all5) == (-98,21,39909)\nassert abs(residual(all5[:4])[0]) < 4 and residual((2,3))[1] == -2\nfor ids in [(), (2,2), (0,), (6,), (True,), (1.0,)]:\n    try: residual(ids)\n    except ValueError: continue\n    raise AssertionError(ids)\ngaps = {}\nfor n in range(1,6):\n    for ids in combinations(all5,n):\n        gaps[ids] = Q(abs(residual(ids)[2])-n,100*n)\nassert len(gaps) == 31 and min(gaps.values()) == gaps[1,5] == Q('5.825')\nprint([float(Q(sum(c),500)) for c in zip(*rows)], min(gaps.values()))\n# Synthetic normal areas in mm^2, forces in N\nA, P = (100,200), (1000,1200)\nassert sum(Q(p,a) for p,a in zip(P,A))/2 == 8\nassert Q(sum(P),sum(A)) == Q(22,3)\n```\n\n几何与平均。§3 的强度为 Pmax/A，A 须为垂直载荷的有效受力截面。§2 的圆件名义直径 25 mm、高 7 mm，另有方形及图 6 矩形试件；表头 t、W 未证实为每件受力面的两条正交边，若 t 沿加载方向便不能乘 W 求面积。合成例中两个合格试件的等权平均强度为 8 MPa，平均载荷除以平均面积得 22/3 MPa，后者按面积加权（1 N/mm²=1 MPa）。即使两边已知，平均边长之积也未必等于平均面积。图 8 用同步应力和应变的线性段；表 1 没有应变点，无法从失效载荷并列复现切线与割线模量。\n\n整数契约草案，按列调用，调用方先检查编号、单位、同一条件与求和来源。S≤5×200000、m≤200000，覆盖本表；加法两边最大 1000005。空集不得以 0=0 通过。以 kernel/specs/Lib.antt 的 ℕ、+、* 表达两个自然数上界，数值见证 n=2、S=3262、m=1632，S+n=m*n=3264。\n\n```rattle\n#[total]\npub fn compatible(s: u32, n: u32, m: u32) -> bool\n    requires { (1 ≤ n) × (n ≤ 5) × (s ≤ 1000000) × (m ≤ 200000) }\n    ensures { (result ≡ true) ↔ ((s ≤ n*m + n) × (n*m ≤ s + n)) }\n{\n    s <= n*m + n && n*m <= s + n\n}\n```\n\n对读 §2.1–2.2 的 8 mm 螺旋槽玻纤筋沿轴拉伸，LVDT 测伸长，速率 0.01 min⁻¹，每条件五件。热稳态和自然冷却三天分别统计。350 °C 试验在首次破裂时移除 LVDT，其余约在破坏载荷的 50% 移除，模量只能使用已记录的伸长区间。可复用同单位、同条件、同显示精度的均值判据，不能沿用平拉断口筛选或把横梁速度直接当应变率。",
+    "evidence": [
+      "数据出处：Khalid Saeed 等，Materials 15 (2022) 1002，2022-01-27 出版版，§2 图 1–2，§3 表 1、图 5–8。https://www.mdpi.com/1996-1944/15/3/1002",
+      "对读 ref-42d4f639e5a8：Rafael Trevisan 等，Buildings 15 (2025) 4398，2025-12-05 出版版，§§2.1–2.2。https://www.mdpi.com/2075-5309/15/24/4398",
+      "计算复核：独立运行上方 Python，逐列求和并枚举 31 个载荷子集，最小区间间隔 233/40 N。面积例为合成输入。"
+    ],
+    "limitations": [
+      "只排除表内非空子集的等权算术平均配合所述舍入。未取得未舍入记录、断口对应表及汇总工作表，不能判定差异来源。",
+      "半格只反映显示，未估仪器误差。Rattle/AnTT 仅为草案，未编译或机证区间等价性。"
+    ]
+  }
+}
