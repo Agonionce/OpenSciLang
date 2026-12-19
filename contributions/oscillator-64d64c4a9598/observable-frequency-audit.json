@@ -1,0 +1,21 @@
+{
+  "task": "oscillator-64d64c4a9598",
+  "source": "ref-64d64c4a9598",
+  "kind": "replication",
+  "draft": {
+    "summary": "区分 9 Hz 强迫台架的记录、每周期耗能的处理量和由刚度线性化推断的 11.6/8.6 Hz；复算两井小振频并用受控合成探针对比拟合摩擦。",
+    "artifact": "主基线：用论文式(2)、(4)、表1和 m=0.26 kg 对 K(z)=0 三根逐段二分（z 以 m），稳定根由 K'>0 判别，自然频率 f=sqrt(K'/m)/(2π)，单位 Hz。以原文显示一位小数的 ±0.05 Hz 为复算容差（不是测量误差）；超差即本复算失败。另定义合成假设 H：在同一 +0.015 m/s 下，从负井换到正井，拟合阻尼力差的绝对值不超过 0.10 N。固定表3 c、v_t、k_s，只变井位置所对应的 f_d；式(5)–(7)，其中 f_s=(k_s−1)f_d，预测差约0.353 N，拒绝 H。这是对拟合模型的合成探针，0.10 N 是预先规定的对照门槛，而非仪器精度或论文发表的统计界限。\n\n仓库标准库补测（合成、非实验复现）：运行 python -B -m tools.oscillator_observer 和 python -B -m unittest discover -s tests -p test_oscillator_observer.py。取已知正弦 f=f₀ sin(ω(t−t₀))，逐驱动周期积分式(11)的有符号 ∫z df；闭合回路时等于 −∮f dz。时间戳输入为秒，位移为米，端点 t₀+k/f_drive 处线性插值位移，用解析正弦与梯形近似，避免把 512/9 非整数的每周期采样间隔硬设为56或57。对 T 周期 z=A cosθ，加任意正交整数高次谐波并不改变连续式(13)的 π f₀ A。对于合成 2T 响应，另加 B sin(θ/2) 时相邻窗分别为 π f₀ A ∓4f₀B/3，两窗均值仍等于式(13)；若改 B cos(θ/2)，两个能量都不变，但同相位位移不同。因此窗口能量仅用于发现不一致，不能据此鉴别或证实周期。\n\nfrom math import pi, sqrt, tanh\ndef K(z):\n    return ((735000*z+1560)*z-550)*z+2.4\ndef root(a,b):\n    assert K(a)*K(b)<0\n    for _ in range(60):\n        m=(a+b)/2\n        if K(a)*K(m)<=0: b=m\n        else: a=m\n    return (a+b)/2\ndef slope(z): return 2205000*z*z+3120*z-550\nzs=[root(-.04,-.02),root(0,.01),root(.02,.03)]\nassert slope(zs[1])<0\nfreq=[sqrt(slope(z)/.26)/(2*pi) for z in (zs[0],zs[2])]\nassert all(abs(a-b)<.05 for a,b in zip(freq,(11.6,8.6)))\ndef D(fd,v=.015):\n    r=v/.015\n    return fd*tanh(4*r)+(1.07-1)*fd*r/(r*r/4+3/4)**2+2.02*v\na,b=D(.33),D(.66)\nassert abs((b-a)-.3528786689)<1e-8\nassert b-a>.10\nprint(\"Hz\",freq,\"N\",a,b,\"difference\",b-a)",
+    "evidence": [
+      "主源 Experimental Characterization of Friction in a Negative Stiffness Nonlinear Oscillator，Vibration 3(2), 2020，https://doi.org/10.3390/vibration3020011 。§2 相对位移 z=y−b，移动端 y(t) 用激光测振仪记录，基座加速度 b̈ 用加速度计记录，b 由 b̈ 两次积分；z=y−b 和 f=−m b̈ 均为计算量，并非独立传感读数。§3 报告 512 Hz 采样（不是响应频率误差界）。§3.2 图6 为两井的实测位移时序，驱动设定 9 Hz；§4.1 图9 的记录示例规定 f0=1.3 N，两个井均有力—位移闭环。9 Hz 和1.3 N 是报告的试验设定，不是读图估测或自然频率。",
+      "§4.1 图10：对 0.2–2.7 N 各平台，剔除瞬态，逐周期数值积分 ∮z df（J）并平均；误差条为周期样本均值±3σ，表示周期散布而非置信区间或仪器误差。作者报告越过2.7 N后实测开始出现周期倍化；不能把2.7 N认作精确临界点，也不能把模型图17约3 N作实测。没有独立重复试验/原始时序供这里估计能量或其不确定度。表3摩擦量来自对耗能的优化拟合，不是图中的直接读数。 图10分别显示两井经作者处理的周期耗能曲线；不从图上建立末端同振幅配对，不据此估计摩擦因果效应。原图：https://mdpi-res.com/vibration/vibration-03-00011/article_deploy/html/images/vibration-03-00011-g010-550.jpg 。",
+      "§3.1 表1、式(2)/(4)：K 的系数 735000 N/m³、1560 N/m²、−550 N/m、2.4 N，恢复两井根约−30.337/23.666 mm，频率约11.6146/8.5983 Hz。中间根约4.548 mm、局部刚度负，无线性稳定小振频。两井 11.6、8.6 Hz 都是作者按式(4)报告的理论量，不是从图6时序重测；周期分别约86.10及116.30 ms，也不能说是受迫平台的 1/9 s。",
+      "对读 ref-6fa9b3885587，The Characterization of the Mechanical Harmonic Oscillator Extremum Envelope Shape According to Different Friction Types，https://doi.org/10.3390/axioms14080554 ，引言限定简单线性振子，明确排除非线性振子，讨论相对平衡点位移、速度和加速度的极值衰减包络。本研究相对移动基座的 z 参与双势阱外力—位移环积分；衰减包络不能代替受驱稳态耗能。若仅作近似类比，须先限制在单井小位移、以该井为原点、去除外驱并复核摩擦模型。",
+      "合成采样对照：9 Hz、512 Hz 采样、t₀=0.017 s、f₀=1.3 N、A=2 mm、B=1 mm。基频连续积分 0.008168140899 J；半频正弦两窗口连续积分约 0.006434807566 和 0.009901474233 J，半频余弦两个积分都与基频相同。测试同时检查 2T 余弦盲点、相位边界、符号、单位、非单调时间和不足覆盖。"
+    ],
+    "limitations": [
+      "复算刊出表值和模型，不代替新实验、图像数字化或摩擦参数重新辨识；原始重复数据和仪器误差这里未取得。",
+      "表3合成对照只表明位置无关的简化不复现这组拟合值，不能量化真实因果效应，也不能外推到跨井运动。",
+      "相位窗口测试只复核选定合成波形和采样率；容差 3×10⁻⁵ J 不是论文测量误差、任意信号精度界或抗混叠承诺。未获取原论文波形，也不把合成半频示例当实验观察。"
+    ]
+  }
+}
