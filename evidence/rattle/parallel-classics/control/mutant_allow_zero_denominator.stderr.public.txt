@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_parallel_7ruxsl9x:openscilang_parallel (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_parallel_7ruxsl9x:openscilang_parallel (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_parallel_7ruxsl9x:openscilang_parallel (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_parallel_7ruxsl9x/BUILD.bazel:3:15: Checking the theorem of //openscilang_parallel_7ruxsl9x:openscilang_parallel failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_parallel_7ruxsl9x:openscilang_parallel) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_parallel --output bazel-out/k8-fastbuild/bin/openscilang_parallel_7ruxsl9x/openscilang_parallel.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `parallel_defined` has goals that its tactic doesn't prove
+  --> openscilang_parallel_7ruxsl9x/src/lib.rt:26:1
+   |
+26 | pub fn parallel_defined(r1: u8, r2: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { r1 : ℕ; r2 : ℕ; }
+      ranges : { r1 : args.r1 < (2 ^ 8); r2 : args.r2 < (2 ^ 8); }
+    goal returns, line 29 : ⟦(result ≡ true) ↔ specs.ParallelDefined r1 r2⟧ where r1 = args.r1, r2 = args.r2, result = true
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_parallel.crate.needs use parallel_defined-returns-goal
+      pub parallel_defined-returns {𝓁} : parallel_defined-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      parallel_defined-returns known = grind_qf
+
+found 1 error
+Target //openscilang_parallel_7ruxsl9x:openscilang_parallel failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.058s, Critical Path: 0.93s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Parallel kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_parallel_7ruxsl9x:openscilang_parallel']' returned non-zero exit status 1.

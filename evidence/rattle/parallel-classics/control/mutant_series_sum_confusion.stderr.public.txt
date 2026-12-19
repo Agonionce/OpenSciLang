@@ -1,0 +1,50 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_parallel_53mexf9b:openscilang_parallel (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_parallel_53mexf9b:openscilang_parallel (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_parallel_53mexf9b:openscilang_parallel (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_parallel_53mexf9b/BUILD.bazel:3:15: Checking the theorem of //openscilang_parallel_53mexf9b:openscilang_parallel failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_parallel_53mexf9b:openscilang_parallel) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_parallel --output bazel-out/k8-fastbuild/bin/openscilang_parallel_53mexf9b/openscilang_parallel.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `parallel_exact` has goals that its tactic doesn't prove
+  --> openscilang_parallel_53mexf9b/src/lib.rt:40:1
+   |
+40 | pub fn parallel_exact(r1: u8, r2: u8) -> Option<(u16, u16)>
+   | ^
+      this-call : ThisCall
+      args : { r1 : ℕ; r2 : ℕ; }
+      ranges : { r1 : args.r1 < (2 ^ 8); r2 : args.r2 < (2 ^ 8); }
+      parallel_defined : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ParallelDefined r1 r2⟧ where r1 = args.r1, r2 = args.r2, result = parallel_defined.result; }; }
+      if-parallel_defined : { is : parallel_defined.result ≡ true; }
+      num : { result : ℕ; is : num.result ≡ args.r1 * args.r2; range : num.result < (2 ^ 16); }
+      -- no longer known: if-parallel_defined, num
+      if-parallel_defined : { value : option-Option-Value (TupleOf (cons ℕ (cons ℕ nil))); branch :
+      | inl way
+        if-parallel_defined : { is : parallel_defined.result ≡ true; }
+        num : { result : ℕ; is : num.result ≡ args.r1 * args.r2; range : num.result < (2 ^ 16); }
+        den : { result : ℕ; is : den.result ≡ args.r1 + args.r2; range : den.result < (2 ^ 16); }
+        value-is : if-parallel_defined.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) (den.result, 1)
+      | inr way
+        if-parallel_defined : { is : parallel_defined.result ≡ false; }
+        value-is : if-parallel_defined.value ≡ option-Option-make-None (TupleOf (cons ℕ (cons ℕ nil)))
+      }
+      ranges-if-parallel_defined : { value-variants : { Some : (this-field-0 : TupleOf (cons ℕ (cons ℕ nil))) → (if-parallel_defined.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) this-field-0) → BothFacts (this-field-0.0 < (2 ^ 16)) (this-field-0.1 < (2 ^ 16)); }; }
+    goal returns, line 54 : ⟦elim result [ | Some q ↦ specs.ParallelRatPair r1 r2 q.0 q.1 | None ↦ ¬ specs.ParallelDefined r1 r2 ]⟧ where r1 = args.r1, r2 = args.r2, result = if-parallel_defined.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_parallel.crate.needs use parallel_exact-returns-goal
+      pub parallel_exact-returns {𝓁} : parallel_exact-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      parallel_exact-returns known = grind_qf
+
+found 1 error
+Target //openscilang_parallel_53mexf9b:openscilang_parallel failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.071s, Critical Path: 0.96s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Parallel kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_parallel_53mexf9b:openscilang_parallel']' returned non-zero exit status 1.

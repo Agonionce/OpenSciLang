@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_parallel_jx22ha46:openscilang_parallel (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_parallel_jx22ha46:openscilang_parallel (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_parallel_jx22ha46:openscilang_parallel (1 packages loaded, 5 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //openscilang_parallel_jx22ha46:openscilang_parallel
+[8 / 9] [Prepa] Checking the typing of //openscilang_parallel_jx22ha46:openscilang_parallel
+INFO: Found 1 target...
+Target //openscilang_parallel_jx22ha46:openscilang_parallel up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.rto
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.rti
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.tests.theorem
+  bazel-bin/openscilang_parallel_jx22ha46/openscilang_parallel.typing
+INFO: Elapsed time: 3.289s, Critical Path: 3.13s
+INFO: 9 processes: 1 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 9 total actions

@@ -1,0 +1,92 @@
+-- Specifications for Exact Rational Parallel Resistors & Series Hookean Springs.
+--
+-- Primary sources:
+--   - OpenStax, University Physics Volume 2 (2016), §10.2 Resistors in Series
+--     and Parallel, Equation 10.3: R_P = (1/R1 + 1/R2)^(-1), with same voltage
+--     across both branches, total current I = I1 + I2, and R_P strictly less
+--     than the smallest individual positive resistance.
+--   - R. Hooke, Lectures de Potentia Restitutiva, or of Spring (London, 1678),
+--     pp. [1]-[4] (Ut tensio sic vis, linear force-extension proportionality);
+--     modern series-spring composition obeys the exact same harmonic-sum law
+--     for stiffness: 1/k_eq = 1/k1 + 1/k2 (equivalently compliance c_eq = c1 + c2).
+--
+-- Modeling choices (Featured Tasks #19 spring-compose & #20 parallel-model):
+--   - r1, r2 in u8 encode either ideal ohmic resistances (Ohm) in parallel or
+--     linear spring stiffnesses (N/m) in series.
+--   - Double short (r1 = 0, r2 = 0) is excluded from the rational interface
+--     (ParallelDefined r1 r2 := 0 < r1 + r2) because branch current sharing is
+--     indeterminate and 0/0 is undefined. A single ideal short (exactly one of
+--     r1, r2 equal to 0 under prescribed finite total current) gives 0 / (r1+r2) = 0.
+--   - Outputs are exact unreduced rational pairs (num, den) with den > 0
+--     (never integer-truncated), preserving exact closure in Q.
+--
+-- Anti-cheating invariant:
+--   - ReciprocalLawRat states the unsimplified harmonic-sum equation
+--     1/R = 1/R1 + 1/R2 directly in native.Rat (Q), without writing R1*R2/(R1+R2).
+--   - harmonic_eq_rat states OpenStax Eq. 10.3 directly as inv(inv r1 + inv r2).
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌<◌
+from native.Rat use
+    inv, min, nat, ℚ, 𝟘, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌
+from std.Path use ◌≡◌
+
+-- ---- Exact rational harmonic-sum model (native.Rat) ----
+
+-- Sum of reciprocals in Q: 1/r1 + 1/r2
+-- (total conductance G_eq for parallel resistors; total compliance c_eq for series springs).
+abbrev pub inv_sum_rat : ℕ → ℕ → ℚ
+inv_sum_rat r1 r2 = inv (nat r1) +ℚ inv (nat r2)
+
+-- Alias highlighting Featured #19 (spring-compose): series spring compliance c = 1/k1 + 1/k2.
+abbrev pub series_compliance_rat : ℕ → ℕ → ℚ
+series_compliance_rat k1 k2 = inv_sum_rat k1 k2
+
+-- OpenStax Eq. 10.3 harmonic composition directly in Q: (1/r1 + 1/r2)^(-1).
+-- Equivalently, series spring effective stiffness k_eq = (1/k1 + 1/k2)^(-1).
+abbrev pub harmonic_eq_rat : ℕ → ℕ → ℚ
+harmonic_eq_rat r1 r2 = inv (inv_sum_rat r1 r2)
+
+abbrev pub series_stiffness_rat : ℕ → ℕ → ℚ
+series_stiffness_rat k1 k2 = harmonic_eq_rat k1 k2
+
+-- Pure anti-cheating reciprocal law in Q:
+-- for positive inputs r1, r2 > 0, req > 0 satisfies 1/req = 1/r1 + 1/r2.
+abbrev pub ReciprocalLawRat : ℕ → ℕ → ℚ → Type 0
+ReciprocalLawRat r1 r2 req =
+    (0 < r1) × (0 < r2) × (𝟘 <ℚ req) × (inv req ≡ inv (nat r1) +ℚ inv (nat r2))
+
+-- Exact non-double-short domain: at least one branch is strictly positive (r1 + r2 > 0).
+unfoldable pub ParallelDefined : ℕ → ℕ → Type 0
+ParallelDefined r1 r2 = 0 < r1 + r2
+
+-- Exact cleared-denominator cross-multiplication relation without division:
+-- den > 0 and num * (r1 + r2) = den * (r1 * r2).
+abbrev pub ClearedParallelEq : ℕ → ℕ → ℕ → ℕ → Type 0
+ClearedParallelEq r1 r2 num den =
+    (0 < den) × (num * (r1 + r2) ≡ den * (r1 * r2))
+
+-- Full specification for an exact rational parallel-resistance / series-stiffness pair (num, den):
+--   1. Non-double-short domain (r1 + r2 > 0),
+--   2. Exact cleared-denominator equation (den > 0, num * (r1 + r2) = den * (r1 * r2)),
+--   3. Whenever both inputs are positive: obeys the unsimplified reciprocal law
+--      1/(num/den) = 1/r1 + 1/r2 AND strict monotonicity (num/den) < min(r1, r2),
+--   4. Whenever exactly one branch is an ideal short (0 Ohm): output equals 0 in Q.
+unfoldable pub ParallelRatPair : ℕ → ℕ → ℕ → ℕ → Type 0
+ParallelRatPair r1 r2 num den =
+    ParallelDefined r1 r2
+    × ClearedParallelEq r1 r2 num den
+    × ((0 < r1) → (0 < r2) → ReciprocalLawRat r1 r2 (num // den))
+    × ((0 < r1) → (0 < r2) → (num // den) <ℚ min (nat r1) (nat r2))
+    × ((r1 ≡ 0) → (0 < r2) → (num // den ≡ 𝟘))
+    × ((0 < r1) → (r2 ≡ 0) → (num // den ≡ 𝟘))
+
+-- Exact specification for terminal voltage V = I * R_p (under prescribed total current I)
+-- as a rational pair (num, den) with u32 numerator and positive u16 denominator.
+unfoldable pub ParallelVoltagePair : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ParallelVoltagePair current r1 r2 num den =
+    ParallelDefined r1 r2
+    × (0 < den)
+    × (num * (r1 + r2) ≡ den * (current * (r1 * r2)))
+    × ((0 < r1) → (0 < r2) → (num // den ≡ nat current *ℚ harmonic_eq_rat r1 r2))
+    × ((r1 ≡ 0) → (0 < r2) → (num // den ≡ 𝟘))
+    × ((0 < r1) → (r2 ≡ 0) → (num // den ≡ 𝟘))
