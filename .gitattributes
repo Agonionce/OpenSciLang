@@ -24,9 +24,5 @@ kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/index.json text eol=lf
 .well-known/agent-skills/*.zip binary
-kernel/velocity_io/core/BUILD.bazel text eol=lf
-kernel/velocity_io/app/BUILD.bazel text eol=lf
-kernel/velocity_io/verify_velocity_io.py text eol=lf
-kernel/velocity_io/replay_velocity_io.py text eol=lf
 rounding/*.jsonl text eol=lf
 rounding/*.json text eol=lf
