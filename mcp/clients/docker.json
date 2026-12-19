@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "openscilang": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "--pull=never",
+        "--network=none",
+        "--read-only",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges=true",
+        "openscilang-mcp:0.1.0"
+      ]
+    }
+  }
+}
