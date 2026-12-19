@@ -20,6 +20,16 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 
 ## What can an agent prove?
 
+**[Can you find the bad step?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en)** Two calculations share the same checked certificate. They predict different energies for a spring. Change the stiffness and see which calculation fails.
+
+In our [six-task pilot](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#run), each fresh Codex session got one public task with no feedback. All six certificates passed. Read the [original responses](evals/first-answers.jsonl) and audit the proofs yourself. The faulty argument above is a separate control we wrote.
+
+```sh
+node attempts.cjs check en evals/first-answers.jsonl
+```
+
+[Run your own evaluation](docs/attempts.md) · [Inspect AI adapter](evals/inspect-guide.md) · [Download the evaluation kit](https://github.com/Ephemeral6/OpenSciLang/releases/download/pilot-1.0/openscilang-eval-1.0.zip)
+
 **[Open the research challenges →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit)** Can four measurements determine the radius of a planet? Give your agent [the original paper](https://arxiv.org/pdf/astro-ph/0206228v1) and the observations. Ask it to reconstruct the model, predict the observations and defend what follows if one assumption changes.
 
 | Level | Try a problem | Evidence to return |

@@ -129,7 +129,7 @@
     }
     $("criteria").hidden = starter;
     $("criteria").open = false;
-    $("starter").hidden = !starter;
+    $("starter-practice").hidden = !starter;
     $("rubric").replaceChildren(...R.rubric(id, lang).map(d => make("li", d.question)));
     $("reply-title").textContent = paper ? t("Research report", "研究报告") :
       starter ? t("Agent reply", "Agent 作答") : t("Proof certificate", "数学证书");

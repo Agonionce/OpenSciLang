@@ -1,0 +1,29 @@
+#!/usr/bin/env node
+"use strict";
+const A = require("./attempts.js");
+const fs = require("node:fs");
+const [command,lang,file,id] = process.argv.slice(2);
+try {
+  const n = process.argv.length - 2;
+  if (!["en","zh"].includes(lang)) throw Error("Use en or zh / 请选择 en 或 zh");
+  if (command === "tasks" && n === 2) {
+    for (const task of A.tasks(lang)) console.log(JSON.stringify(task));
+  } else if ((command === "check" && n === 3) || (command === "packet" && n === 4)) {
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || stat.size > A.fileLimit) throw Error("Expected a regular JSONL file up to 3 MiB.");
+    const text = new TextDecoder("utf-8", {fatal:true}).decode(fs.readFileSync(file));
+    const run = A.replay(text,lang);
+    if (command === "packet") {
+      console.log(JSON.stringify(run.packet(id)));
+    } else {
+      console.log(JSON.stringify(run.summary,null,2));
+      if (run.summary.awaitingReview !== run.summary.total) process.exitCode = 1;
+    }
+  } else {
+    throw Error(["node attempts.cjs tasks en|zh", "node attempts.cjs check en|zh FILE.jsonl",
+      "node attempts.cjs packet en|zh FILE.jsonl TASK"].join("\n"));
+  }
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 2;
+}

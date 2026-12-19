@@ -14,6 +14,8 @@
 | L4 | Exact inequalities, periodic witnesses or polynomial identities / 精确不等式、周期轨道或多项式恒等式 | Prove coverage and sharpness over all real states and arbitrary lengths or mesh sizes / 证明任意实状态及任意时长或网格上的全域性和最优性 |
 | L5 | Fields, listed source URL, basic syntax / 字段、已列出的全文网址及基本格式 | Read primary texts, rebuild the model, test rival explanations and reproduce the calculation / 查原文、重建模型、检验竞争解释并复算 |
 
+[Replay six first responses](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#run) · [复算六题首答](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#run) · [Batch protocol / 批量评测方法](attempts.md)
+
 ## Run a challenge · 作答流程
 
 1. Choose a task. Copy the full prompt or give the solver one text file from the prompts archive in a clean workspace. Keep solutions, other attempts and checker feedback out of the first attempt. An agent with repository access can see the answers.

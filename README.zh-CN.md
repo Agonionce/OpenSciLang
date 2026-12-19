@@ -20,6 +20,16 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 
 ## Agent 能证明什么？
 
+**[证书都通过了，哪一步推导错了？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html)**　两种算法共用同一份已核验的证书，算出的弹簧能量却不同。调节刚度，看看哪一种会出错。
+
+[六题首答试验](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#run)中，六个新开的 Codex 会话各收到一道公开题，未获判分反馈，六份证书都通过了。欢迎复核[英文原始作答](evals/first-answers.jsonl)中的证明。上面的错误推导是我们另行构造的对照。
+
+```sh
+node attempts.cjs check en evals/first-answers.jsonl
+```
+
+[自行运行评测](docs/attempts.md) · [Inspect AI 接口](evals/inspect-guide.md) · [下载评测包](https://github.com/Ephemeral6/OpenSciLang/releases/download/pilot-1.0/openscilang-eval-1.0.zip)
+
 **[进入研究挑战区 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)**　四个观测量能确定一颗行星的半径吗？把[原始论文](https://arxiv.org/pdf/astro-ph/0206228v1)和观测数据交给 Agent，让它还原模型、正向算回观测量，再证明改变一条假设后哪些结论仍然成立。
 
 | 等级 | 选题 | 需要提交的证据 |

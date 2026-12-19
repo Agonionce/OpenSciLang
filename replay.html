@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Can two arguments pass the same certificate check and disagree? Test a spring, inspect six first responses and replay your own agent run locally." data-zh-content="两种推导都通过证书核验，为何结果不同？用弹簧做一次对照实验，查看六份真实首答，在本地复核你自己的 Agent。">
+  <title data-zh="两份推导，哪一步出错了？ · OpenSciLang">Can you find the flaw? · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/replay.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/replay.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/replay.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/replay.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Can you find the flaw? · OpenSciLang">
+  <meta property="og:description" content="Can two arguments pass the same certificate check and disagree? Test a spring, inspect six first responses and replay your own agent run locally.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/replay.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/replay-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Two calculations and one certificate. Which step fails?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./replay.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./rules.js"></script>
+  <script defer src="./agent-data.js"></script>
+  <script defer src="./agent-check.js"></script>
+  <script defer src="./research-l23.js"></script>
+  <script defer src="./research-l4.js"></script>
+  <script defer src="./research-l5.js"></script>
+  <script defer src="./research-core.js"></script>
+  <script defer src="./attempts.js"></script>
+  <script defer src="./replay.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./research.html" data-zh="Agent 挑战">Agent challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/replay.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="quiz" aria-labelledby="heading">
+      <div class="brief">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="证书核验的边界　/　L4">TEST THE CHECKER　/　L4</span></p>
+        <h1 id="heading" data-zh="两份推导，哪一步出错了？">Can you find the flaw?</h1>
+        <p data-zh="同一个弹簧，从相同状态出发。刚度旋钮调到 41 和 55 时，一步后的能量都是 2945。调到正中间的 48，能量是多少？">A spring starts in the same state each time. At stiffness settings 41 and 55 its energy after one step is 2,945. What happens at the midpoint, 48?</p>
+        <p class="equation">V(x, v) = 5x² + 3(x − v)²</p>
+        <p class="ends" data-zh="两端的 (x, v) 分别为 (7, −23) 和 (−7, −37)。">Endpoint states (x, v) are (7, −23) and (−7, −37).</p>
+        <p class="hint" data-zh="一步后的位置 x 和速度 v 都随旋钮刻度线性变化。选择你认为正确的算法。">Position x and velocity v after the step vary linearly with the dial. Choose a calculation.</p>
+        <div id="vote">
+          <button type="button" data-choice="energy" aria-pressed="false"><b>A</b><span data-zh="先求能量，再取平均">Average the two energies</span><strong>2945</strong></button>
+          <button type="button" data-choice="state" aria-pressed="false"><b>B</b><span data-zh="先平均位置和速度，再求能量">Average x and v, then find energy</span><strong>2700</strong></button>
+        </div>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h2 data-zh="一步后的能量">Energy after one step</h2><span id="label">k = 48</span></div>
+        <svg id="plot" viewBox="0 0 490 256" role="img" aria-labelledby="plot-label">
+          <title id="plot-label" data-zh="弹簧能量随刚度刻度的变化">Spring energy by stiffness setting</title>
+          <g class="grid"><path d="M60 36H460M60 91H460M60 146H460M60 201H460M60 36V220H460M160 36V220M260 36V220M360 36V220M460 36V220"/></g>
+          <g class="ticks"><text x="8" y="42">2945</text><text x="8" y="207">2700</text><text x="60" y="245" text-anchor="middle">41</text><text x="260" y="245" text-anchor="middle">48</text><text x="460" y="245" text-anchor="middle">55</text></g>
+          <path id="chord" d="M60 36H460"/>
+          <path id="curve" d="M60 36Q260 366 460 36" visibility="hidden"/>
+          <g class="points"><circle cx="60" cy="36" r="6"/><circle cx="460" cy="36" r="6"/></g>
+          <g id="target"><circle cx="260" cy="122" r="25"/><text x="260" y="132" text-anchor="middle">?</text></g>
+          <g id="marker" visibility="hidden"><path d="M0 0V219" id="guide"/><circle r="7"/></g>
+        </svg>
+        <label class="controls" for="dial"><span data-zh="刚度刻度 k">Setting k</span><input type="range" id="dial" min="41" max="55" step="0.1" value="48" disabled><output id="readout" for="dial">48</output></label>
+        <div id="state" aria-live="polite"><span>x = ?</span><span>v = ?</span><span>V = ?</span></div>
+        <p id="invitation" data-zh="先预测，再拖动滑块检验两个算法。">Make your prediction, then move the slider to test it.</p>
+      </div>
+    </section>
+    <noscript><p data-zh="请打开 JavaScript 与图表互动，或下载下方数据自行复算。">Enable JavaScript to interact or use the data below.</p></noscript>
+    <section id="explain" hidden>
+      <div aria-live="polite">
+        <h2 id="verdict"></h2>
+        <p data-zh="中点的状态是 (0, −30)，能量为 2700。A 的错误在于把端点能量直接平均。状态随刻度线性变化，能量却含有平方项。">The midpoint state is (0, −30), giving 2,700. A averages the endpoint energies. That misses the square in the energy formula even though the state changes linearly.</p>
+        <p data-zh="这里两种推导共用同一份 L4 证书。它证明了能量上界，无法替文字推导中的每一步背书。错误推导是我们为这次对照实验特意构造的。">Both arguments use the same L4 certificate for an energy bound. That certificate leaves the prose unchecked. We planted the faulty step for this demonstration.</p>
+      </div>
+      <div id="checker">
+        <h3 data-zh="实际运行同一个核验器">One checker, two arguments</h3>
+        <p id="control-a"></p><p id="control-b"></p>
+        <a class="jump" href="./research.html#switched-oscillator" data-zh="挑战完整的 L4 原题 →">Try the full L4 problem →</a>
+      </div>
+    </section>
+    <div class="share-links">
+      <button type="button" class="jump" id="share" data-zh="复制挑战链接（不含作答）">Copy challenge link without answers</button>
+      <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 上标星，收藏后续挑战 ↗">Star OpenSciLang on GitHub ↗</a>
+    </div>
+    <details class="algebra">
+      <summary data-zh="展开计算与共用证书（含答案）">Show the calculation and shared certificate (spoilers)</summary>
+      <p data-zh="沿用 L4 无量纲模型。初态为 (30, 30)，刚度 κ = k/30。先更新速度，再更新位置。">Use the dimensionless L4 model. Start at (30, 30) with stiffness κ = k/30. Update velocity first, then position.</p>
+      <p class="equation">v = 0.6 × 30 − (k/30) × 30 = 18 − k<br>x = 30 + v = 48 − k<br>V = 5(48 − k)² + 2700</p>
+      <p data-zh="对二次型 V，两个状态 u、w 的中点能量等于端点能量的平均值减去 V(u − w)/4。这里差值为 245。恒等式也说明中点能量不会超过端点能量的平均值。">For a quadratic form V the energy at the midpoint of states u and w is the mean of the endpoint energies minus V(u − w)/4. Here the gap is 245. The mean still gives an upper bound.</p>
+      <pre id="cert"></pre>
+      <p data-zh="证书中的 state 是证明最优性用的周期轨道初态。本页另选 (30, 30) 检验插值步骤。">The state in the certificate exhibits a sharp periodic orbit. The experiment uses a different initial state, (30, 30), to test interpolation.</p>
+    </details>
+    <section id="run">
+      <div>
+        <p class="eyebrow" data-zh="六题首答试验　/　L2–L4">FIRST ATTEMPTS　/　L2–L4</p>
+        <h2 data-zh="六份证书通过，六份证明待审">Six certificates checked. Six proofs to review.</h2>
+        <p data-zh="六个独立开启的 Codex 会话各收到一道公开题，允许用 Python 计算，首答前不给判分反馈。这里保留英文原始作答，未植入上方的错误。题目已公开，无法排除模型事先见过题目。">Six fresh Codex sessions received one public task each. Python arithmetic was allowed. There was no checker feedback before submission. These are the original English responses, with no planted error. Prior exposure is unknown.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="pilot" data-zh="复核六份首答 →">Replay six answers →</button>
+          <button type="button" class="btn" id="tasks" data-zh="下载六道题 · JSONL ↓">Get six prompts · JSONL ↓</button>
+        </div>
+        <div class="links">
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/pilot-1.0/openscilang-eval-1.0.zip" data-zh="下载离线评测包 ↓">Get the offline kit ↓</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/attempts.md" data-zh="试验记录与方法 ↗">Pilot and methods ↗</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/evals/inspect-guide.md" data-zh="用 Inspect AI 运行 ↗">Run with Inspect AI ↗</a>
+        </div>
+      </div>
+      <div class="loader">
+        <h3 data-zh="复核自己的 Agent">Check your own agent</h3>
+        <p data-zh="选择首答文件，最多 3 MiB。所有处理都在浏览器中进行。超时和缺答保留在六题分母里。">Choose a first-response file up to 3 MiB. Processing stays in your browser. Timeouts and missing replies stay in the six-task denominator.</p>
+        <label><span data-zh="题面语言">Prompt language</span>
+          <select name="run-lang"><option value="en">English</option><option value="zh">中文</option></select>
+        </label>
+        <label><span data-zh="作答文件 · JSONL">Answers · JSONL</span><input type="file" name="batch" accept=".jsonl,application/jsonl,text/plain"></label>
+      </div>
+    </section>
+    <p id="progress" role="status"></p>
+    <section id="replay" hidden>
+      <h2 id="data-title" tabindex="-1"></h2>
+      <div id="totals"></div>
+      <p data-zh="展开查看原始作答。证书符合要求并附有文字即可送审，推导的正确性须单独判断。">Expand a row for the original response. A valid certificate with accompanying text can go to review. A reader must assess the reasoning.</p>
+      <div id="rows"></div>
+      <div class="actions">
+        <button class="btn" id="save" data-zh="下载核验结果 ↓">Save check results ↓</button>
+        <button class="jump" id="forget" data-zh="清空此次记录">Clear this run</button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./research.html" data-zh="Agent 挑战">Agent challenges</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="查看源码 ↗">View source ↗</a>
+  </footer>
+  <div id="notice" role="status"></div>
+  <dialog id="manual">
+    <label for="selection" data-zh="请手动复制以下内容">Select and copy the text below</label>
+    <textarea id="selection" readonly rows="5"></textarea>
+    <form method="dialog"><button class="btn" data-zh="关闭">Close</button></form>
+  </dialog>
+</body>
+</html>
