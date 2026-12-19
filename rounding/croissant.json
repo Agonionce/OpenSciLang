@@ -1,0 +1,303 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "sc": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/",
+    "dct": "http://purl.org/dc/terms/",
+    "conformsTo": "dct:conformsTo",
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "source": "cr:source",
+    "transform": "cr:transform",
+    "repeated": "cr:repeated",
+    "subField": "cr:subField",
+    "isLiveDataset": "cr:isLiveDataset",
+    "path": "cr:path",
+    "includes": "cr:includes",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "parentField": "cr:parentField",
+    "equivalentProperty": "cr:equivalentProperty",
+    "md5": "cr:md5",
+    "fileProperty": "cr:fileProperty",
+    "replace": "cr:replace",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "regex": "cr:regex"
+  },
+  "@type": "sc:Dataset",
+  "@id": "https://ephemeral6.github.io/OpenSciLang/rounding.html#dataset",
+  "name": "Rounded classification reports and compatible confusion matrices",
+  "url": "https://ephemeral6.github.io/OpenSciLang/rounding.html",
+  "version": "1.0.0",
+  "datePublished": "2026-12-19",
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": {
+    "@type": "sc:Organization",
+    "name": "OpenSciLang contributors",
+    "url": "https://github.com/Ephemeral6/OpenSciLang"
+  },
+  "license": "https://spdx.org/licenses/Apache-2.0.html",
+  "citeAs": "OpenSciLang contributors (2026). Rounded classification reports and compatible confusion matrices. Version 1.0.0. https://ephemeral6.github.io/OpenSciLang/rounding.html",
+  "inLanguage": "en",
+  "keywords": [
+    "classification report",
+    "confusion matrix",
+    "rounding",
+    "model evaluation"
+  ],
+  "description": "5,978 distinct synthetic classification reports and exact answer keys from all 81 binary and 3,375 three-class confusion matrices with eight and four examples per class respectively. Each table contributes one report at each of 0, 1, 2 and 4 decimal places. Exact scores use zero precision for an empty predicted class. Reports round ties to even. The keys also count tables allowing either midpoint choice independently. Frequencies describe this finite design only.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "reports.jsonl",
+      "name": "reports.jsonl",
+      "contentUrl": "https://ephemeral6.github.io/OpenSciLang/rounding/reports.jsonl",
+      "encodingFormat": "application/jsonlines",
+      "contentSize": "1367687 B",
+      "sha256": "b0c4c32af7f4b81e68219ac8e30c48b9fba9ed81ed200c2165733ea6bce5410b"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "answers.jsonl",
+      "name": "answers.jsonl",
+      "contentUrl": "https://ephemeral6.github.io/OpenSciLang/rounding/answers.jsonl",
+      "encodingFormat": "application/jsonlines",
+      "contentSize": "755885 B",
+      "sha256": "9dc2bb2383ea954d944eaa5d4e7e32dfe9b20c06fdb3afdea37155f6b2ed4032"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "reports",
+      "name": "reports",
+      "description": "One row per distinct printed report at each precision.",
+      "key": {
+        "@id": "reports/id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "reports/id",
+          "name": "id",
+          "description": "Unique report ID shared with the answer key.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "reports.jsonl"
+            },
+            "extract": {
+              "column": "id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "reports/classes",
+          "name": "classes",
+          "description": "Two classes of eight or three classes of four.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "reports.jsonl"
+            },
+            "extract": {
+              "column": "classes"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "reports/digits",
+          "name": "digits",
+          "description": "Decimal places printed for each score.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "reports.jsonl"
+            },
+            "extract": {
+              "column": "digits"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "reports/report",
+          "name": "report",
+          "description": "Complete report with precision, recall, F1, support, accuracy, macro averages and weighted averages. Preserve trailing zeros.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "reports.jsonl"
+            },
+            "extract": {
+              "column": "report"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "answers",
+      "name": "answers",
+      "description": "Exact counts and attainable error bounds by report ID.",
+      "key": {
+        "@id": "answers/id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "answers/id",
+          "name": "id",
+          "description": "ID of the corresponding report.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "id"
+            }
+          },
+          "references": {
+            "field": {
+              "@id": "reports/id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "answers/half_even_count",
+          "name": "half_even_count",
+          "description": "Number of compatible matrices when rounding midpoint ties to even.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "half_even"
+            },
+            "transform": {
+              "jsonPath": "$.count"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "answers/half_even_min_errors",
+          "name": "half_even_min_errors",
+          "description": "Smallest total number of mistakes when rounding midpoint ties to even.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "half_even"
+            },
+            "transform": {
+              "jsonPath": "$.min_errors"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "answers/half_even_max_errors",
+          "name": "half_even_max_errors",
+          "description": "Largest total number of mistakes when rounding midpoint ties to even.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "half_even"
+            },
+            "transform": {
+              "jsonPath": "$.max_errors"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "answers/both_ties_count",
+          "name": "both_ties_count",
+          "description": "Number of compatible matrices when allowing either direction at each midpoint.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "both_ties"
+            },
+            "transform": {
+              "jsonPath": "$.count"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "answers/both_ties_min_errors",
+          "name": "both_ties_min_errors",
+          "description": "Smallest total number of mistakes when allowing either direction at each midpoint.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "both_ties"
+            },
+            "transform": {
+              "jsonPath": "$.min_errors"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "answers/both_ties_max_errors",
+          "name": "both_ties_max_errors",
+          "description": "Largest total number of mistakes when allowing either direction at each midpoint.",
+          "dataType": "sc:Integer",
+          "source": {
+            "fileObject": {
+              "@id": "answers.jsonl"
+            },
+            "extract": {
+              "column": "both_ties"
+            },
+            "transform": {
+              "jsonPath": "$.max_errors"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -112,8 +112,9 @@ class ReconstructionTests(unittest.TestCase):
         self.assertFalse(meta.get("dependencies"))
         book = json.loads((ROOT/"notebooks/reconstruct.ipynb").read_bytes())
         code = {c["id"]:c for c in book["cells"] if c["cell_type"]=="code"}
-        self.assertIn("openscilang-0.3.0-py3-none-any.whl","".join(code["setup"]["source"]))
+        self.assertIn(f"openscilang-{__version__}-py3-none-any.whl","".join(code["setup"]["source"]))
         self.assertTrue(all(cell["execution_count"] for cell in code.values()))
         self.assertIn("2500",str(code["bounds"]["outputs"]))
+        self.assertIn("11 tables", str(code["directions"]["outputs"]))
         self.assertIn("incompatible accuracy",str(code["changed"]["outputs"]))
         self.assertIn("image/png",code["intervals"]["outputs"][0]["data"])

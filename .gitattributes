@@ -27,3 +27,5 @@ kernel/runtime/BUILD.bazel text eol=lf
 kernel/galileo/BUILD.bazel text eol=lf
 kernel/galileo/verify_galileo.py text eol=lf
 kernel/galileo/negative_control_galileo.py text eol=lf
+rounding/*.jsonl text eol=lf
+rounding/*.json text eol=lf
