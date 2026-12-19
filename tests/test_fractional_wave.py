@@ -132,7 +132,7 @@ class FractionalWaveTests(unittest.TestCase):
         self.assertTrue(result["bound_holds"])
 
     def test_caputo_extreme_rescaling_and_unrepresentable_outputs(self):
-        # Doubling every input and quartering h preserves this half-order sum.
+        # Halving every input and quadrupling h preserves this half-order sum.
         original = full_and_truncated([1e308, -5e307, 1e307], 1.5, 1e-300, 2)
         scaled = full_and_truncated([1e308 / 2, -5e307 / 2, 1e307 / 2], 1.5, 4e-300, 2)
         for field in ("full", "truncated", "truncation_error", "error_bound", "relative_error"):
