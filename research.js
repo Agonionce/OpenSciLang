@@ -38,24 +38,66 @@
       $("selection").select();
     }
   }
-  // Use a pinned package, never a command from a URL parameter or user input.
-  const codex = $("mcp-command").textContent;
-  const [command,...args] = codex.split(" -- ")[1].split(" ");
-  const setup = {
-    codex, claude:codex.replace("codex mcp add","claude mcp add --scope local --transport stdio"),
-    json:JSON.stringify({mcpServers:{openscilang:{command,args}}},null,2)
+  // The query string selects a fixed preset. Never launch an application
+  // from routing or from a select change. Opening the link is a separate action.
+  const selector = $("mcp-client");
+  const task = $("mcp-task");
+  const params = new URLSearchParams(location.search);
+  if (params.has("client")) selector.value = MCPSetup.preset(params.get("client"));
+  const examples = {
+    challenge:$("mcp-example").textContent,
+    probe:t("Call OpenSciLang's list_challenges with level 3 and lang en. Show only the IDs returned by the tool. If unavailable, report the connection error without guessing.",
+      "调用 OpenSciLang 的 list_challenges，参数为 level 3、lang zh。只显示工具实际返回的题目编号。若无法调用，请报告连接错误，不要猜测。"),
+    proof:t("Use OpenSciLang's get_challenge with id entropy-flux and lang en. Derive a sharp bound for every allowed mesh without enumeration. Preserve your first answer. Call check_submission with the certificate as an answer_json string and the proof in derivation. Identify the steps the certificate alone cannot verify.",
+      "调用 OpenSciLang 的 get_challenge，参数为 id entropy-flux、lang zh。推导适用于所有允许网格的最优界，不能穷举。保留首答，再调用 check_submission，把证书以字符串形式传入 answer_json，证明放在 derivation 中。指出证书本身无法验证的步骤。"),
+    paper:t("Use OpenSciLang’s audit_source with no id. Show the citation. If you can access the original text, choose a claim independently, test one assumption and report a control. If you cannot, state what is missing. Do not consult existing submissions.",
+      "请调用 OpenSciLang 的 audit_source，语言选 zh，不指定 id。先给出来源。能查到原文时，自选关键命题、检验一条假设并给出对照。无法查阅时说明缺失材料。不要查已有投稿。")
   };
-  const first = $("mcp-example").textContent;
+  if (Object.hasOwn(examples, params.get("example"))) task.value = params.get("example");
+  const guide = {
+    copilot:t("For VS Code’s Copilot harness, merge the openscilang entry under mcpServers at the workspace root. Keep existing servers. Review the command before allowing it to run.",
+      "使用 VS Code 的 Copilot 时，在工作区根目录把 openscilang 合并到 mcpServers 下。保留原有配置，运行前核对命令。"),
+    vscode:t("For editor-managed servers, review in VS Code or merge the entry under servers. For native Copilot setup, select VS Code · Copilot above. Use only one setup.",
+      "由编辑器管理时，可打开 VS Code 查看或把该项合并到 servers 下。使用 Copilot 原生配置时请在上方选 VS Code · Copilot。任选一种即可。"),
+    cursor:t("Open the local editor to review the request or merge the openscilang entry under mcpServers. Keep existing servers. Check the command before approving.",
+      "可打开本地编辑器核对请求，或把 openscilang 合并到 mcpServers 下。保留已有服务，确认前核对命令。")
+  };
   function showSetup() {
-    const target = $("mcp-client").value;
+    const target = selector.value, config = MCPSetup.config(target);
     $("mcp-desktop").hidden = target !== "desktop";
     $("mcp-cli").hidden = target === "desktop";
-    $("mcp-command").textContent = setup[target] || codex;
-    $("mcp-example").textContent = $("mcp-task").value === "challenge" ? first :
-      t("Use OpenSciLang’s audit_source with no id. Show the citation. If you can access the original text, choose a claim independently, test one assumption and report a control. If you cannot, state what is missing. Do not consult existing submissions.",
-        "请调用 OpenSciLang 的 audit_source，语言选 zh，不指定 id。先给出来源。能查到原文时，自选关键命题、检验一条假设并给出对照。无法查阅时说明缺失材料。不要查已有投稿。");
+    $("mcp-command").textContent = config.text || "";
+    $("mcp-editor").hidden = $("save-config").hidden = $("mcp-local").hidden = !config.path;
+    $("local-command").textContent = config.path ? "node setup.cjs " + MCPSetup.preset(target) : "";
+    $("mcp-path").textContent = config.path || "";
+    $("mcp-offline-guide").hidden = !!config.path;
+    $("mcp-guidance").textContent = guide[target] || "";
+    const link = $("open-editor");
+    link.hidden = !config.url;
+    link.removeAttribute("href");
+    if (config.url) {
+      link.href = config.url;
+      link.textContent = target === "vscode" ? t("Open VS Code ↗","打开 VS Code ↗") :
+        t("Open Cursor / Grok Build ↗","打开 Cursor / Grok Build ↗");
+    }
+    $("copy-command").classList.toggle("primary", !config.url);
+    $("mcp-example").textContent = examples[task.value];
+    $("probe-result").hidden = task.value !== "probe";
+    $("proof-result").hidden = task.value !== "proof";
   }
-  $("mcp-client").onchange = $("mcp-task").onchange = showSetup;
+  selector.onchange = task.onchange = () => {
+    showSetup();
+    if (location.hash === "#mcp") {
+      const url = new URL(location.href);
+      url.searchParams.set("client",selector.value);
+      url.searchParams.set("example",task.value);
+      history.replaceState(null,"",url);
+    }
+  };
+  $("save-config").onclick = () => {
+    const config = MCPSetup.config(selector.value);
+    if (config.path) save(selector.value + ".json",config.text + "\n");
+  };
   $("copy-command").onclick = () => copy($("mcp-command").textContent);
   $("copy-example").onclick = () => copy($("mcp-example").textContent);
   showSetup();

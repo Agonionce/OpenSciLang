@@ -24,6 +24,8 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 ## What can an agent prove?
 
+**Solve these in your editor with MCP** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
+
 | Level | Try a problem | Evidence to return |
 | --- | --- | --- |
 | L1 | [Three warm-ups](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#starter) | A failing input or no counterexample on the grid |
