@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-19T16:00:26Z</updated>
+  <updated>2026-12-19T17:08:14Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html</id>
+    <title>30 次误判，究竟错在哪？</title>
+    <updated>2026-12-19T17:08:14Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html" type="text/html" />
+    <category term="机器学习" />
+    <summary>三个类别各有 100 个样本。每类的精确率、召回率和 F1 都恰好等于 0.9。有多少个 A 被误判成了 B？能否让所有错误的方向反过来，同时保持报告不变？</summary>
+    <content type="html">&lt;p&gt;三个类别各有 100 个样本。每类的精确率、召回率和 F1 都恰好等于 0.9。有多少个 A 被误判成了 B？能否让所有错误的方向反过来，同时保持报告不变？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;每类都有 10 次漏报和 10 次误报。如果 A 判成 B 的次数是 x，那么 B 判成 C、C 判成 A 的次数也都是 x。三个反方向各有 10 − x 次。0 到 10 的每个整数都可行，11 张矩阵给出的指标完全相同。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/three-classes.md"&gt;数学证明与 Python 示例&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#one-sample</id>
     <title>行星检测能同时报出 99.02% 和 0.97 吗？</title>

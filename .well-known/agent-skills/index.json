@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "openscilang",
+      "description": "Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, reconstruct a scikit-learn classification report, check a binary confusion matrix, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.",
+      "type": "archive",
+      "url": "openscilang.zip",
+      "digest": "sha256:efd354103902b3739914a55442aa1ba07d338884bf8451b4f70a21e153fc1cb5"
+    }
+  ]
+}

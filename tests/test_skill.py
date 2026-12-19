@@ -1,4 +1,6 @@
 """Check an isolated installation without repository imports or a network."""
+from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
 import shutil
@@ -6,9 +8,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from zipfile import ZipFile
 
 from openscilang.cli import ask, questions
-from tools.sync_skill import SKILL, outputs
+from tools.sync_skill import ROOT, SKILL, archive, hosted_files, outputs
 
 
 class SkillTests(unittest.TestCase):
@@ -18,6 +21,42 @@ class SkillTests(unittest.TestCase):
                             "Run python tools/sync_skill.py")
         self.assertTrue((SKILL / "SKILL.md").read_text(encoding="utf-8").startswith(
             "---\nname: openscilang\ndescription: "))
+
+    def test_site_install_matches_manual_install(self):
+        folder = ROOT / ".well-known/agent-skills"
+        for path, data in hosted_files():
+            self.assertTrue(path.read_bytes() == data, "Run python tools/sync_skill.py")
+        index = json.loads((folder / "index.json").read_bytes())
+        self.assertEqual(index["$schema"], "https://schemas.agentskills.io/discovery/0.2.0/schema.json")
+        entry, = index["skills"]
+        self.assertEqual((entry["name"], entry["type"], entry["url"]),
+                         ("openscilang", "archive", "openscilang.zip"))
+        self.assertIn("description: " + entry["description"] + "\n",
+                      (SKILL / "SKILL.md").read_text(encoding="utf-8"))
+        payload = (folder / entry["url"]).read_bytes()
+        self.assertEqual(entry["digest"], "sha256:" + sha256(payload).hexdigest())
+        names = ["SKILL.md", "agents/openai.yaml", "references/audit.md", "scripts/lab.py", "LICENSE"]
+        with ZipFile(BytesIO(payload)) as site, ZipFile(BytesIO(archive("openscilang/"))) as manual:
+            self.assertCountEqual(site.namelist(), names)
+            self.assertCountEqual(manual.namelist(), ["openscilang/" + name for name in names])
+            for name in names:
+                data = (SKILL / name).read_text(encoding="utf-8").encode()
+                self.assertEqual(site.read(name), data)
+                self.assertEqual(manual.read("openscilang/" + name), data)
+
+    def test_site_install_links(self):
+        site = "https://ephemeral6.github.io/OpenSciLang"
+        command = f"npx skills add {site} --skill openscilang --agent "
+        docs = (ROOT / "docs/lab.md").read_text(encoding="utf-8")
+        for client in ("codex", "claude-code"):
+            self.assertIn(command + client, docs)
+        for readme, page in (("README.md", "research.html?lang=en"), ("README.zh-CN.md", "zh/research.html")):
+            content = (ROOT / readme).read_text(encoding="utf-8")
+            html = (ROOT / page.split("?")[0]).read_text(encoding="utf-8")
+            self.assertIn(f"{site}/{page}#skill", content)
+            self.assertIn('<details id="skill">', html)
+            self.assertIn(command + "codex", html)
+            self.assertIn(f"{site}/.well-known/agent-skills/index.json", html)
 
     def test_isolated_install(self):
         with tempfile.TemporaryDirectory() as tmp:

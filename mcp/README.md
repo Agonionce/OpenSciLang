@@ -8,6 +8,26 @@ Give your agent a detector with four unknown event counts. Two calibration sched
 
 For the commands below use Node.js 20+ and npm with npx. The first launch fetches a versioned package from GitHub. The archive contains the server, its runtime libraries, their licenses and two source-only input files. To work without the package manager at runtime, use the [offline setup](#offline-setup).
 
+### In your editor
+
+Choose one setup. The links open the OpenSciLang setup panel with a connection test. Check the command and merge only the `openscilang` entry into an existing file. Downloaded JSON examples use neutral filenames. If you opt for manual setup, use the project paths below.
+
+| Setup and connection test | Project file | Example JSON | Client reference |
+| --- | --- | --- | --- |
+| [VS Code · Copilot](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) | `.mcp.json` | [mcpServers](clients/copilot.json) | [Native Copilot configuration](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) |
+| [VS Code · Editor-managed](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=vscode&example=probe#mcp) | `.vscode/mcp.json` | [servers](clients/vscode.json) | [VS Code installation links](https://code.visualstudio.com/api/extension-guides/ai/mcp) |
+| [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) | `.cursor/mcp.json` | [mcpServers](clients/cursor.json) | [Local install links](https://docs.grok.com/build/agents-window/mcp/install-links) |
+
+For a new Copilot setup in VS Code use the first row. The last two rows also offer an **Open** button for desktop apps with the corresponding URL handler. If the browser cannot open your editor, copy the JSON. Each configuration runs the same versioned server with Node.js 20+ and npx.
+
+In a new chat, ask the agent to call `list_challenges` with `level: 3` and `lang: "en"`. Inspect the tool call. It should return both `mixed-samples` and `tank-order`. For a harder task, [try the L4 periodic mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=proof#mcp). Keep the agent's first answer for independent review. To remove the integration, remove the server in your editor or delete only its entry in the project file.
+
+**Local editor ZIP** · [Download 0.1.0](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip) · [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip.sha256) · [Instructions](clients/OFFLINE.md)
+
+Check the digest and extract the entire ZIP. Inside that folder, run `node setup.cjs copilot`, `node setup.cjs vscode` or `node setup.cjs cursor`. Use this output in place of the online example. It uses absolute paths to Node and the included server, so the tools can start without npx or internet access. The helper only prints JSON. The ZIP contains the original [MCPB](https://github.com/Ephemeral6/OpenSciLang/releases/tag/mcp-0.1.0) files plus the [helper](clients/setup.cjs) and bilingual instructions. To rebuild from that release in a fresh directory, run `python tools/package_editors.py openscilang-0.1.0.mcpb dist` from the repository root.
+
+### Other clients
+
 **[Codex CLI](https://developers.openai.com/codex/mcp)**
 
 ```sh
@@ -116,6 +136,22 @@ To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/ver
 ## 中文
 
 [按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
+
+### 在编辑器里接入
+
+三种方式选一种。打开链接可以预览命令、复制设置或下载 JSON。需要 Node.js 20+ 与 npx。如果项目已有配置文件，请只合并 `openscilang` 这一项。
+
+| 设置与连接检查 | 项目根目录下的文件 | 配置示例 |
+| --- | --- | --- |
+| [VS Code · Copilot](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) | `.mcp.json` | [mcpServers](clients/copilot.json) |
+| [VS Code · 编辑器管理](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=vscode&example=probe#mcp) | `.vscode/mcp.json` | [servers](clients/vscode.json) |
+| [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) | `.cursor/mcp.json` | [mcpServers](clients/cursor.json) |
+
+在 VS Code 中新配置 Copilot 时使用第一行。后两种方式也可以点击按钮打开桌面编辑器。若浏览器没有对应的应用处理程序，请手动合并 JSON。新开对话，让 Agent 用 `level: 3`、`lang: "zh"` 调用 `list_challenges`，在工具记录里核对是否返回了 `mixed-samples` 和 `tank-order`。再试试 [L4 周期网格证明题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=proof#mcp)。移除时在客户端删除该服务，或只删除相应配置项。
+
+如果不想依赖 npx，下载[编辑器离线包](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip)，核对 [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip.sha256) 后完整解压。进入解压目录，按上表顺序选用 `node setup.cjs copilot`、`node setup.cjs vscode` 或 `node setup.cjs cursor`。命令只打印 JSON，其中使用本机绝对路径，请勿公开。用输出的配置代替在线示例。[离线包说明](clients/OFFLINE.md#中文)
+
+### 其他客户端
 
 Codex CLI 和 Claude Code 使用上面的命令，需要 Node.js 20+ 和 npx。首次启动会从 GitHub 下载指定版本。Claude Desktop 用户请先核对 SHA-256，再到扩展的高级设置中安装下载的 MCPB。此包没有签名，更新需要手动安装，组织策略可能限制使用。首次下载超时或无法联网时，可使用[离线启动命令](#offline-setup)。
 

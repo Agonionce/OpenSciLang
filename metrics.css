@@ -21,6 +21,10 @@
 .matrix-adjust label,.metric {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .matrix-adjust output {font:600 17px var(--mono)}
 .matrix-adjust input {width:100%;margin:4px 0 10px;accent-color:var(--accent);cursor:pointer;height:24px}
+.trial-cases:not([hidden]) {display:flex;flex-wrap:wrap;gap:7px;margin:20px 0 14px}
+.trial-cases button {padding:9px 12px;border:1px solid #94a296;border-radius:4px;font-weight:600;font-size:14px;line-height:1.35}
+.trial-cases button:hover {background:#e3e9dc}
+.trial-cases button[aria-pressed=true] {border-color:var(--ink);background:var(--ink);color:var(--paper)}
 .scores {padding:clamp(22px,3vw,44px);background:var(--faint);border:1px solid var(--edge);border-radius:8px}
 .metric {margin-top:22px}
 .metric h3 {font-size:22px}

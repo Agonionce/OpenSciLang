@@ -36,6 +36,7 @@
   <script defer src="../research-core.js"></script>
   <script defer src="../research-replication.js"></script>
   <script defer src="../research-layer.js"></script>
+  <script defer src="../mcp-setup.js"></script>
   <script defer src="../research.js"></script>
 </head>
 <body id="top">
@@ -76,7 +77,7 @@
         <a class="jump" href="./replay.html#run">复核六份 Agent 首答 →</a></p>
     </section>
     <details id="mcp">
-      <summary><span>通过 MCP 接入 Agent</span><small>Codex · Claude · JSON</small></summary>
+      <summary><span>通过 MCP 接入 Agent</span><small>Codex · Claude · VS Code · Cursor</small></summary>
       <div class="connect">
         <div>
           <label for="mcp-client">1　选择客户端</label>
@@ -84,13 +85,31 @@
             <option value="codex">Codex CLI</option>
             <option value="claude">Claude Code</option>
             <option value="desktop">Claude Desktop</option>
+            <option value="copilot">VS Code · Copilot</option>
+            <option value="vscode">VS Code · 编辑器管理</option>
+            <option value="cursor">Cursor / Grok Build</option>
             <option value="json">其他客户端 · JSON</option>
           </select>
           <div id="mcp-cli">
+            <div id="mcp-editor" hidden>
+              <p><span>在项目根目录使用</span> <code id="mcp-path"></code></p>
+              <p id="mcp-guidance"></p>
+            </div>
             <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp</pre>
-            <button class="btn primary" type="button" id="copy-command">复制配置</button>
-            <p><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
+            <div class="mcp-buttons">
+              <a class="btn primary" id="open-editor" hidden></a>
+              <button class="btn" type="button" id="copy-command">复制配置</button>
+              <button class="btn" type="button" id="save-config" hidden>下载 JSON ↓</button>
+            </div>
+            <p><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
           </div>
+          <details id="mcp-local" hidden>
+            <summary>在本地启动，跳过 npx</summary>
+            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip">下载编辑器离线包 ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip.sha256">SHA-256</a></p>
+            <p>核对校验和后完整解压到固定目录。在该目录用 Node.js 20+ 运行下方命令。它只打印配置。</p>
+            <pre id="local-command"></pre>
+            <p>把输出中的 openscilang 项合并到上方所示项目文件。绝对路径可能含本机用户名，请勿公开。</p>
+          </details>
           <div id="mcp-desktop" hidden>
             <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb">下载桌面扩展 ↓</a>
             <p>在 Claude Desktop 扩展的高级设置中安装下载的 .mcpb。此包未签名，组织策略可能限制安装。</p>
@@ -101,14 +120,46 @@
           <label for="mcp-task">2　新开对话，试一次</label>
           <select id="mcp-task">
             <option value="challenge">L3 · 混合样本实验</option>
+            <option value="probe">检查连接 · 只读取两道题的编号</option>
+            <option value="proof">L4 · 证明周期网格上的最优界</option>
             <option value="paper">独立审读 · 随机抽取原文</option>
           </select>
           <pre id="mcp-example">用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？</pre>
           <button class="btn" type="button" id="copy-example">复制试用提示词</button>
+          <p id="probe-result" hidden><span>在客户端核对实际工具调用，结果应包含</span> <code>mixed-samples</code> <span>和</span> <code>tank-order</code>.</p>
+          <p id="proof-result" hidden>证书通过后，仍要复核推导是否覆盖任意网格和实数状态。</p>
           <p>工具在本机核验。查阅文献需要另行访问原文。L5 只查格式，科学结论需独立复核。</p>
         </div>
       </div>
       <noscript><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">查看其他客户端的安装步骤</a></noscript>
+    </details>
+    <details id="skill">
+      <summary><span>让 Agent 复算自己的论文</span><small>Codex · Claude Code</small></summary>
+      <div class="connect">
+        <div>
+          <label for="skill-client">1　安装到当前项目</label>
+          <select id="skill-client" disabled>
+            <option value="codex">Codex</option>
+            <option value="claude-code">Claude Code</option>
+          </select>
+          <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
+          <button class="btn primary" type="button" id="copy-skill" hidden>复制安装命令</button>
+          <p>先查看源码。用 Node.js 在项目目录运行上面的命令，只下载这项技能。内置复算脚本使用 Python 3.11 以上版本的标准库。</p>
+          <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看源码 ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json">索引与校验值</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install">手动安装与移除 ↗</a></p>
+        </div>
+        <div>
+          <label for="skill-task">2　新开对话，选择复核任务</label>
+          <select id="skill-task" disabled>
+            <option value="report">复算一份满分报告 · 合成示例</option>
+            <option value="paper">复核自己提供的论文</option>
+            <option value="draw">从 79 份来源中抽一道独立审读题</option>
+          </select>
+          <pre id="skill-example">使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。</pre>
+          <button class="btn" type="button" id="copy-skill-example" hidden>复制题面</button>
+          <p id="skill-check"><a class="jump" href="./classification-report.html">保留首答后，在浏览器中复核 →</a></p>
+          <p>脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。</p>
+        </div>
+      </div>
     </details>
     <nav id="levels" aria-label="难度等级">
       <a href="#starter" data-level="1">

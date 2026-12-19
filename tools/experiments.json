@@ -1,5 +1,24 @@
 [
   {
+    "path": "three-classes.html",
+    "updated": "2026-12-19T17:08:14Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/three-classes.md",
+    "en": {
+      "topic": "Machine learning",
+      "title": "Where did the 30 mistakes go?",
+      "question": "Three classes have 100 examples each. Every precision, recall and F1 score is exactly 0.9. How many A examples could the model have called B? Can you reverse every mistake without changing the report?",
+      "check": "Each class sends and receives ten mistakes. If A sends x to B, then B sends x to C and C sends x to A. Each reverse direction has 10 − x mistakes. Every integer from 0 through 10 works, giving 11 matrices with identical scores.",
+      "credit": "Proof and Python example"
+    },
+    "zh": {
+      "topic": "机器学习",
+      "title": "30 次误判，究竟错在哪？",
+      "question": "三个类别各有 100 个样本。每类的精确率、召回率和 F1 都恰好等于 0.9。有多少个 A 被误判成了 B？能否让所有错误的方向反过来，同时保持报告不变？",
+      "check": "每类都有 10 次漏报和 10 次误报。如果 A 判成 B 的次数是 x，那么 B 判成 C、C 判成 A 的次数也都是 x。三个反方向各有 10 − x 次。0 到 10 的每个整数都可行，11 张矩阵给出的指标完全相同。",
+      "credit": "数学证明与 Python 示例"
+    }
+  },
+  {
     "path": "metrics.html#one-sample",
     "updated": "2026-12-19T16:00:26Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/246",

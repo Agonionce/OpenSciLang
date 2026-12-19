@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="386" viewBox="0 0 780 386" role="img" aria-labelledby="title info" lang="en">
+<title id="title">Can 99.02% accuracy and 0.97 TSS agree?</title>
+<desc id="info">The published table and even the minimum for its class sizes are above the target band. A synthetic table with different class sizes fits both scores.</desc>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes appear {from {opacity:0} to {opacity:1}}
+  .reveal {animation:appear .55s ease-out backwards}
+  .row1 {animation-delay:.85s}
+  .row2 {animation-delay:1.7s}
+}
+</style>
+<rect width="780" height="386" fill="#faf9f2" rx="12"/>
+<g fill="#173933" font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif">
+  <text x="26" y="36" font-size="16" font-weight="bold" letter-spacing="1.4" fill="#96411e">PLANET DETECTION   /   300,000 SIMULATED LIGHT CURVES</text>
+  <text x="26" y="81" font-family="Georgia, Songti SC, SimSun, serif" font-weight="bold" font-size="32">99.02% accuracy. Can TSS round to 0.97?</text>
+  <rect x="293" y="108" width="158" height="192" rx="4" fill="#d5e9da"/>
+  <text x="372" y="128" text-anchor="middle" font-weight="bold" font-size="16" fill="#155848">0.97 target band</text>
+  <text x="748" y="128" text-anchor="end" font-size="17" font-weight="bold">TSS</text>
+  <path d="M214 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="214" y="324" text-anchor="middle" font-size="18">0.960</text>
+<path d="M293 131V300" stroke="#438275" stroke-dasharray="4 3"/>
+<text x="293" y="324" text-anchor="middle" font-size="18">0.965</text>
+<path d="M372 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="372" y="324" text-anchor="middle" font-size="18">0.970</text>
+<path d="M451 131V300" stroke="#438275" stroke-dasharray="4 3"/>
+<text x="451" y="324" text-anchor="middle" font-size="18">0.975</text>
+<path d="M530 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="530" y="324" text-anchor="middle" font-size="18">0.980</text>
+<path d="M609 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="609" y="324" text-anchor="middle" font-size="18">0.985</text>
+  <g>
+  <text x="26" y="168" font-weight="600" font-size="22">Figure 9</text>
+  <path d="M214 161H609" stroke="#9cb1a5"/>
+  <g fill="#a9411f" class="reveal row0">
+    <g stroke="#fffcf3" stroke-width="2"><circle cx="536.851" cy="161" r="10"/></g>
+    <text x="748" y="169" text-anchor="end" font-size="24" font-weight="bold" font-family="Consolas,monospace">0.980434</text>
+  </g>
+</g>
+<g>
+  <text x="26" y="223" font-weight="600" font-size="22">Minimum¹</text>
+  <path d="M214 216H609" stroke="#9cb1a5"/>
+  <g fill="#a9411f" class="reveal row1">
+    <g stroke="#fffcf3" stroke-width="2"><circle cx="534.268" cy="216" r="10"/></g>
+    <text x="748" y="224" text-anchor="end" font-size="24" font-weight="bold" font-family="Consolas,monospace">0.980270</text>
+  </g>
+</g>
+<g>
+  <text x="26" y="278" font-weight="600" font-size="22">Synthetic</text>
+  <path d="M214 271H609" stroke="#9cb1a5"/>
+  <g fill="#116453" class="reveal row2">
+    <g stroke="#fffcf3" stroke-width="2"><path d="M372 260l11 11-11 11-11-11Z"/></g>
+    <text x="748" y="279" text-anchor="end" font-size="24" font-weight="bold" font-family="Consolas,monospace">0.970000</text>
+  </g>
+</g>
+  <path d="M26 341H752" stroke="#bdc8bc"/>
+  <text x="26" y="369" font-size="17">¹ Same class sizes as Figure 9. Round to nearest, allowing either choice at a tie.</text>
+</g>
+</svg>
