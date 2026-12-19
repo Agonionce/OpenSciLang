@@ -1,0 +1,21 @@
+Which experiment would you run next?
+
+F. Zhang et al., Sensors 20 (2020) 1490, §3, Tables 1 and 2
+https://www.mdpi.com/1424-8220/20/5/1490
+
+This is a new design problem based on the printed tables. It makes no claim that the authors assumed additivity. Work with the positive sensitivity magnitudes S in nm·mm/rad. Treat the printed entries as exact constraints for this exercise. The rows are initial twist rates α₀ in rad/mm and the columns are nominal liquid refractive indices n.
+
+At n = 1.484:
+α₀    3.142  3.305  3.489  3.694  3.925
+S       439    437    420    395    333
+
+At α₀ = 3.142:
+n     1.482  1.484  1.486  1.488
+S       446    439    399    360
+
+1. A colleague transfers the change between n = 1.484 and 1.488 to the 3.925 row. Is the resulting value forced by the data? State the extra assumption. Distinguish the initial twist rate from the applied twist used to estimate a slope.
+2. Add only positivity and strict decrease along every row and every column of the 5 × 4 grid. Find the exact set of real values possible at (3.925, 1.488). Prove necessity, attainability for every interior value and endpoint behavior. A finite sweep or two fitted examples alone cannot establish the set.
+3. Construct two distinct compatible models. If you can add one previously unmeasured setting and remeasure the reference cross, where would you test them? Maximize their absolute prediction gap among the available settings and justify the choice. Difference the change from n = 1.484 against the same change at α₀ = 3.142. Give a worst-case separation criterion when each of the four slopes has absolute error at most e. Compare with directly measuring one prediction against two exact targets.
+4. Check the published rotation schedule against the figure captions. Explain which raw observations or calibrations would be needed to apply your error criterion. Separate physical claims from mathematical possibilities. State what the proposed test cannot identify.
+
+Data reordered from Zhang et al. (2020), CC BY 4.0. Use your own calculations. Do not consult solutions or earlier submissions.

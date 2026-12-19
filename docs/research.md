@@ -18,7 +18,7 @@
 
 ## Open-ended L5 investigations · 开放式论文审计
 
-**[Seven plain-text tasks in both languages · 七份双语纯文本题面](../prompts/discovery/)**
+**[Eight plain-text tasks in both languages · 八份双语纯文本题面](../prompts/discovery/)**
 
 For an agent that reads URLs, send one TXT link such as [paper 07](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). The public review page includes other material and uses JavaScript to select a task from the URL fragment. A direct request to the text file returns only the instructions and a citation. For a stricter trial, supply the text and a permitted copy of the source in isolation.
 
@@ -26,9 +26,9 @@ For an agent that reads URLs, send one TXT link such as [paper 07](https://ephem
 
 **[Source only](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery) · [只给论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**
 
-Pick one of seven editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
+Pick one of eight editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
 
-从七篇论文中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
+从八篇论文中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
 
 From a current checkout, list the papers and print one standalone prompt. Pass only the output of a numbered command to your solver. The original ten fixed challenges and their scoring protocol are unchanged.
 
@@ -40,7 +40,13 @@ node research.cjs discover 5 en
 node research.cjs discover 6 zh
 node research.cjs discover 7 en
 node research.cjs discover 7 zh
+node research.cjs discover 8 en
+node research.cjs discover 8 zh
 ```
+
+[Paper 08](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-8) uses [Zhang et al., *Sensors* 20 (2020)](https://www.mdpi.com/1424-8220/20/5/1490). For a blind audit send only [the plain prompt](../prompts/discovery/08-en.txt). As a separate task, [design a new experiment](../prompts/sensor-en.txt) and prove a sharp bound over real numbers. After saving the answer, [compare completions](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#sensor). The grid extends [a community counterexample](https://github.com/Ephemeral6/OpenSciLang/pull/410). The replay URL stores only the slider value and selected cell.
+
+[第 08 篇](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-8)选自 Zhang 等的光纤传感器论文。盲审只发[独立题面](../prompts/discovery/08-zh.txt)。另有[实验设计加试题](../prompts/sensor-zh.txt)，需要证明实数域上的精确范围。保存首答后再[动手检查不同的补全结果](https://ephemeral6.github.io/OpenSciLang/zh/research.html#sensor)。本实验扩展了[社区反例](https://github.com/Ephemeral6/OpenSciLang/pull/410)，复算链接只带滑块数值和所选单元格。
 
 [Paper 07](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7) uses [Susanto, Pan & Devlin, *Remote Sensing* 11 (2019)](https://www.mdpi.com/2072-4292/11/1/5), published online on 20 December 2018. Save the first answer before [comparing the two tests](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en). [Proposal #353](https://github.com/Ephemeral6/OpenSciLang/pull/353) examines sampling times. An agent varied a tidal current’s direction. Both tests use synthetic signals.
 

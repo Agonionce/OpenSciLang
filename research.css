@@ -40,6 +40,31 @@
 #rain-rows .excess {background:#34534a;color:#ffdda4;font-weight:700}
 #flow-review svg {max-width:480px;margin:12px auto}
 #flow-review input[type=checkbox] {width:auto}
+#sensor-review {scroll-margin-top:18px}
+#sensor-review details {border-top:1px solid var(--edge)}
+#sensor-review details summary {color:var(--ink);font-weight:600}
+#sensor-grid {width:100%;table-layout:fixed;border-spacing:3px;font:clamp(11px,1.45vw,15px) var(--mono);font-variant-numeric:tabular-nums}
+#sensor-grid caption {text-align:left;font:14px/1.45 system-ui,sans-serif;padding:4px 0 10px}
+#sensor-grid th {font-weight:500;color:#cee2d9;padding:5px 0}
+#sensor-grid th:first-child {text-align:left}
+#sensor-grid td {padding:0}
+#sensor-grid button {display:block;width:100%;min-height:42px;border:0;position:relative;font:inherit;border-radius:3px;padding:6px 0;color:#fff;background:#2d574e;cursor:pointer}
+#sensor-grid button::after {content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--fill);background:#97cdbb}
+#sensor-grid button.reported {background:#d9eadd;color:#132f2b;font-weight:bold}
+#sensor-grid button.reported::after {background:#75a797}
+#sensor-grid button[aria-pressed=true] {outline:2px solid #ffc183;outline-offset:-2px}
+#sensor-grid button:focus-visible,#sensor-grid button:hover {outline:2px solid white;outline-offset:0}
+.sensor-key {display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px}
+.sensor-key span::before {content:"";display:inline-block;width:10px;height:10px;border:1px solid #d9eadd;margin-right:5px;background:#d9eadd}
+.sensor-key span:nth-child(2)::before {background:#2d574e;border-color:#97cdbb}
+.sensor-key span:last-child::before {background:none;border:2px solid #ffc183}
+#sensor-design {color:#ffdda4;font-weight:600}
+#sensor-copy {color:inherit;font:inherit;border:0;border-bottom:1px solid #98c4b4;background:transparent;cursor:pointer;padding:5px 0}
+.sensor-equation {padding:12px;background:var(--faint);font:15px/1.6 var(--mono)}
+@media(max-width:420px) {
+  #sensor-grid {font-size:clamp(10px,2.9vw,12px);border-spacing:2px}
+  #sensor-grid button {min-height:37px}
+}
 #layer-lab,#discovery-lab {padding-top:22px}
 #layer-lab h2,#discovery-lab h2 {margin-top:13px}
 #discovery-lab label {display:block;margin-top:18px;font-weight:600}

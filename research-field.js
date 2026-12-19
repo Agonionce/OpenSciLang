@@ -39,7 +39,33 @@
     };
   }
 
-  const api = {budget, front};
+  // Zhang et al. (2020), Tables 1–2. Rows reordered by increasing initial twist.
+  // https://doi.org/10.3390/s20051490 · https://creativecommons.org/licenses/by/4.0/
+  const twist = [[3.142,439],[3.305,437],[3.489,420],[3.694,395],[3.925,333]];
+  const liquidIndex = [[1.482,446],[1.484,439],[1.486,399],[1.488,360]];
+  function sensorGrid(corner) {
+    if (!Number.isInteger(corner) || corner < 0 || corner > 333) throw new RangeError("Sensor slider");
+    const scale = 106*79;
+    const cells = twist.map(([alpha,a],i) => liquidIndex.map(([index,b],j) => {
+      const product = (439-a)*(439-b);
+      const numerator = scale*(a+b-439) + (corner-254)*product;
+      // The design comparison always uses the original pair, even when the slider moves.
+      return {alpha, index, printed:i === 0 || j === 1, numerator, value:numerator/scale,
+        contrast:product/158};
+    }));
+    const positive = cells.every(row => row.every(c => c.numerator > 0));
+    const decreasing = cells.every((row,i) => row.every(({numerator:n},j) =>
+      (!i || n < cells[i-1][j].numerator) && (!j || n < row[j-1].numerator)));
+    return {cells, positive, decreasing};
+  }
+
+  function sensorState(hash) {
+    if (hash === "#sensor") return [254,2,2];
+    const match = /^#sensor\/(0|[1-9]\d{0,2})\/([0-4])\/([0-3])$/.exec(hash);
+    return match && Number(match[1]) <= 333 ? match.slice(1).map(Number) : null;
+  }
+
+  const api = {budget, front, sensorGrid, sensorState};
   if (typeof module !== "undefined") module.exports = api;
   else root.FieldAudit = api;
 })(globalThis);
