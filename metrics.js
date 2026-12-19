@@ -53,6 +53,15 @@ function trialLink(row, zh) {
     "#m1/" + [row.rule, fp+fn, fn, tp+fn].join("/");
 }
 
+// The cuts for two-place rounding and truncation are multiples of 1/200.
+// Distinct ratios here differ from a cut by at least 1/(200 * 150000²).
+// Use extra digits only when nine places would hide which side we are on.
+function displayTSS(value) {
+  const nine = value.toFixed(9);
+  const cut = Math.round(value * 200) / 200;
+  return value !== cut && nine === cut.toFixed(9) ? value.toFixed(13) : nine;
+}
+
 function evidence(row, zh) {
   const t = (en, cn) => zh ? cn : en;
   const {tn, fp, fn, tp} = row.counts;
@@ -69,7 +78,7 @@ function evidence(row, zh) {
     "- " + t("Accuracy", "准确率") + " = 100 × (" + tn + " + " + tp + ") / 300000 ≈ " +
       row.accuracy.toFixed(9) + "% · 99.02% " + verdict(row.accOK),
     "- TSS = " + tp + "/" + (tp+fn) + " − " + fp + "/" + (tn+fp) + " ≈ " +
-      row.tss.toFixed(9) + " · 0.97 " + verdict(row.tssOK),
+      displayTSS(row.tss) + " · 0.97 " + verdict(row.tssOK),
     "",
     t("Only this table is checked. The calculation cannot establish the cause or the training procedure.",
       "只核对这张表，不能据此确定差异成因或训练过程。"),
@@ -107,7 +116,7 @@ if (typeof window !== "undefined") {
     for (const [id, value] of Object.entries({tn, fp, fn, tp, errors:e})) get(id).textContent = fmt(value);
     for (const el of [total, miss, positives]) get("num-" + el.id).textContent = fmt(+el.value);
     get("accuracy").textContent = row.accuracy.toFixed(6) + "%";
-    get("score").textContent = row.tss.toFixed(9);
+    get("score").textContent = displayTSS(row.tss);
     get("acc-eq").textContent = "100 × (" + tn + " + " + tp + ") / 300000";
     get("tss-eq").textContent = tp + " / " + p + " − " + fp + " / " + (300000 - p);
     showMatch("acc-check", row.accOK);
@@ -219,6 +228,16 @@ if (typeof window !== "undefined") {
       t("Only A fits. Check the exact fractions before truncating.", "只有 A 可行。截断前，先看下方的精确分数。");
     get("sample-proof").open = true;
   });
+  // An edit can already have put the replay fragment in the address bar.
+  // Selecting that same link again does not fire hashchange.
+  for (const link of document.querySelectorAll('a[href^="#m1/"]')) {
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey || link.hash !== location.hash) return;
+      event.preventDefault();
+      route();
+    });
+  }
   window.addEventListener("hashchange", route);
   if (!route()) refresh();
 }
