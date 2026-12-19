@@ -2,6 +2,16 @@
 
 [Download CSV · 16.3 MB](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [Preview results](../notebooks/atlas.ipynb) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [Release files](https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19) · [中文方法说明](atlas.md)
 
+## Share a reading list · 给读书会选题
+
+[Draw from your search](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#club) · [按筛选条件抽取](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club) · [Bring your own DOIs or arXiv IDs](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#organize) · [自选文献](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#organize)
+
+The browser draws 2–20 distinct primary papers without replacement from the entire filtered result, skipping primary sources in the [flag list](../atlas-flags.json). Companion links are unused. A draw does not check full-text access or scientific relevance. Check the papers before assigning them. Save the generated link to preserve the order. The link contains public identifiers and a starting number. It does not include search terms, prompts, responses or a roster. The Markdown handout contains separate links for each paper.
+
+浏览器从全部筛选结果中不放回抽取 2 到 20 篇主文献，跳过[标记清单](../atlas-flags.json)中的主文献，不使用对读线索。发给小组前，请核对主题和全文可访问性。保存整组链接即可保留顺序。链接只带公开文献编号和起始序号，不带搜索词、题面、作答或人员名单。下载的 Markdown 分发单提供逐篇链接。
+
+This is an assignment tool. Drawing again can produce a different set. The split and overlap analysis below use the fixed release separately.
+
 ## What is in a row?
 
 Each row links one candidate task to a paper by DOI. Use the table to find a paper, plan a reading exercise or test a retrieval workflow. Check the full text before drawing a scientific conclusion. There are no verified solutions, model scores, abstracts or paper texts in this export.

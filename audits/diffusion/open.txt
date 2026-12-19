@@ -1,0 +1,5 @@
+Use the openscilang skill to audit one claim in the paper I supply. Locate the passage, state the assumptions, reconstruct the smallest model that tests the claim and try to refute your conclusion. Give a control, the calculation and what remains unknown.
+
+https://www.mdpi.com/2227-7390/14/2/285
+
+Read only the original paper. Focus on its numerical scheme. Do not consult OpenSciLang submissions, other answers or outside discussions. If you cannot access the source, say what evidence is missing and stop.

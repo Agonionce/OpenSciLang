@@ -18,7 +18,7 @@ Each row below is a true class and each column a predicted class, in A, B, C ord
 
 The mistakes go around the cycle in opposite directions. Each row and column sums to 100. All three diagonal entries are 90. Every class therefore has precision, recall and F1 equal to 9/10. Accuracy and both averages are also 9/10.
 
-Run this with Python and scikit-learn. Paste the printed [classification report](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html) into the experiment. Keep the trailing zeros.
+Run this with [OpenSciLang for Python](python.md#install-and-try) and scikit-learn. Paste the printed [classification report](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html) into the experiment. Keep the trailing zeros.
 
 ```python
 from sklearn.metrics import classification_report, confusion_matrix
@@ -36,6 +36,12 @@ def report(x):
 reports = [report(x) for x in range(11)]
 assert len(set(reports)) == 1
 print(reports[0])
+
+# With OpenSciLang 0.4.0 or newer
+from openscilang import reconstruct_three
+result = reconstruct_three(reports[0])
+assert result.count == 11
+assert result.witness(0, 1, "max")[0] == (90, 10, 0)
 ```
 
 **Why exactly 11?** Recall printed as 0.9000 forces 90 correct out of 100. With 90 correct, the nearest other precision values are 90/101 and 90/99. Both fall outside [0.89995, 0.90005], so each predicted total must be 100. Once A sends `x` mistakes to B, the row and column totals force every other cell as in the code. All integers from 0 through 10 work. Even infinitely many decimal places would leave these same 11 tables. A single additional count, A → B, would identify the whole table here.
@@ -85,6 +91,8 @@ At eight places, start with all of A’s mistakes going to B. Redirect just one 
 [打开三分类实验](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html) · [二分类报告](classification-report.md#中文)
 
 A 类的 100 个样本中有 90 个判对。**剩下 10 个里，多少被判成 B？** 即使知道精确率、召回率、F1 和准确率的精确值，答案仍可能是从 0 到 10 的任意整数。
+
+[安装 Python 包](python.md#中文)后运行 `python -m openscilang reconstruct --classes 3 --demo --cell 0 1 --lang zh`，或把原始报告文本传给 `reconstruct_three(text)`。
 
 ### 为什么恰好有 11 张表？
 
