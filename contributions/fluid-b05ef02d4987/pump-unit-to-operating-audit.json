@@ -1,0 +1,19 @@
+{
+  "task": "fluid-b05ef02d4987",
+  "source": "ref-b05ef02d4987",
+  "kind": "replication",
+  "draft": {
+    "summary": "从表 6 区分实测轴工况、单位化表值与反推水头；同刊出转速不代表同水头，额定水头不能替代这两行的运行水头。",
+    "artifact": "使用主文计算部分 Table 3 后的单位工况定义 n₁₁=nD₂/√H、Q₁₁=Q/(D₂²√H)，按原文以 m 数值代入 H、D₂。表头保留 L/s、r/min 的单位工况记法，不将 Q₁₁ 等同原流量或 n₁₁ 等同轴转速。Table 1 名义 D₂=250 mm=0.25 m，Hᵣ=59.8 m 是额定值，不是每行 H。Table 6 的 OP18-2 和 OP18-3 同为泵工况 GVO 18°，刊出 n=−599.89 r/min；对应 (Q₁₁,n₁₁) 分别为 (−192.84,−36.42) 和 (−322.74,−36.26)。保留表中负号方向。n 与 n₁₁ 必须同号且非零，才可用正平方根 s=nD₂/n₁₁。反推 H=s²、Q=Q₁₁D₂²s，把 D₂ 视为固定名义量，近似得到 (16.95678 m,−49.63052 L/s) 与 (17.10676 m,−83.42892 L/s)。这是回算量，不是独立水头或流量仪读数。\n\n替代检验：以每个刊出两位小数值按末位四舍五入扩展 ±0.005，求 H、Q 最宽外包络（固定名义 D₂）。两个 H 包络不重合，且均不含 Hᵣ；即便考虑表值末位舍入，不能把同刊出轴转速等同同水头，更不能直接代 Hᵣ。此 ±0.005 假设只列印值舍入，不是传感器误差、置信区间或 D₂ 的误差预算。\n\n复现：将下列代码保存为 audit.py，运行 python -I audit.py：\nfrom fractions import Fraction as F\nd, rated, eps = F(1,4), F(\"59.8\"), F(\".005\")\nrows = [(\"-192.84\",\"-36.42\",\"-599.89\"), (\"-322.74\",\"-36.26\",\"-599.89\")]\ndef recover(q11,n11,n):\n    if n*n11 <= 0:\n        raise ValueError(\"speed signs inconsistent or zero\")\n    s = n*d/n11\n    return s*s, q11*d*d*s\ndef bounds(q11,n11,n):\n    assert max(q11,n11,n) < -eps\n    s0 = d*(-n-eps)/(-n11+eps)\n    s1 = d*(-n+eps)/(-n11-eps)\n    return (s0*s0,s1*s1), ((q11-eps)*d*d*s1,(q11+eps)*d*d*s0)\nhs=[]\nfor data in rows:\n    row=tuple(map(F,data))\n    h,q=recover(*row)\n    hb,qb=bounds(*row)\n    assert hb[0] <= h <= hb[1] and qb[0] <= q <= qb[1]\n    assert rated>hb[1]\n    hs.append(hb)\n    print(f\"H={float(h):.8f} m Q={float(q):.8f} L/s\", [tuple(map(float,k)) for k in (hb,qb)])\nassert hs[0][1] < hs[1][0]\ntry:\n    recover(F(\"-192.84\"),F(\"36.42\"),F(\"-599.89\"))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"opposite signs would create a spurious head after squaring\")\n",
+    "evidence": [
+      "主文 https://doi.org/10.3389/fenrg.2022.911874 。定位：Table 1 名义直径与额定水头、计算部分 Table 3 后的单位工况定义、Table 6 OP18-2/OP18-3。原文泵模式负号表方向；由单位工况定义逆算 H、Q，保留方向而不把负值误读为负水头。",
+      "PIV Technology Principle 与 Fig. 4：相机直接记录双曝光示踪粒子图像；PIVview3C 互相关推速度矢量，非相机的直接速度读数。试验台段说明双向电磁流量计用于流量校准，并报告转速稳定精度 0.1%；后者不是 Table 6 的 H/Q 行误差。Fig. 11 各点是特性曲线的一部分；原文描述 OP18-3 出现驼峰相关涡，本文不据此判定 OP18-2 无涡或推断单一因果。",
+      "不能从两行单位工况表给出闭合控制体的入口/出口通量、壁面应力或体源贡献：缺完整边界上的场、法向及壁面数据，平面 PIV 不等于闭合三维边界。这里用带舍入外包络的单位变换检查替代，不补编质量或力平衡项。",
+      "对读 https://doi.org/10.3390/en18143726 ，§3 Numerical Simulation 的 10°周期环隙计算域和边界条件、Fig. 4 轴向观测平面及 Fig. 5 周向速度。压力入口/出口、旋转内壁 7.96 rad/s 和静止无滑移外壁是 CFD 条件；环隙周向速度（m/s）是模拟场输出，不是整机单位流量（L/s），不能替换进 Table 6 单位工况换算。若要比较守恒，仅在两边都提供匹配控制体边界上的有符号法向通量积分时才可进行。"
+    ],
+    "limitations": [
+      "反推与舍入包络基于刊出表值、假设按两位小数四舍五入及固定名义直径，未取得原始时间序列、逐点仪器误差或不确定度；不是新实验、CFD 复现或形式化证明。",
+      "只核验这两个泵工况的单位变换。不同 Q 与 H 不能被当作只改变一个变量的受控对照，也不从表推断普适因果关系。"
+    ]
+  }
+}
