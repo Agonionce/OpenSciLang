@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_io_fiv4zyyh/runtime:circuit_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_io_fiv4zyyh/runtime:circuit_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_io_fiv4zyyh/runtime:circuit_io (8 packages loaded, 1317 targets configured).
+[22 / 52] Checking the contracts of //library/os:os; 0s linux-sandbox ... (6 actions, 3 running)
+[32 / 52] Checking the contracts of //library/alloc:alloc; 1s linux-sandbox ... (5 actions, 2 running)
+[37 / 52] Checking the contracts of //library/alloc:alloc; 2s linux-sandbox ... (3 actions, 2 running)
+[39 / 52] Checking the theorem of //library/heap:heap; 1s linux-sandbox ... (4 actions running)
+[40 / 52] Checking the theorem of //library/heap:heap; 2s linux-sandbox ... (3 actions running)
+[41 / 52] Checking the contracts of //library/std:std; 4s linux-sandbox ... (3 actions, 2 running)
+[42 / 52] Checking the contracts of //library/std:std; 5s linux-sandbox ... (2 actions running)
+[44 / 52] Checking the contracts of //library/std:std; 7s linux-sandbox
+[45 / 52] [Prepa] Checking the theorem of //osc_io_fiv4zyyh/runtime:circuit_io ... (3 actions, 0 running)
+[47 / 52] Checking the theorem of //library/std:std; 1s linux-sandbox
+[47 / 52] Checking the theorem of //library/std:std; 11s linux-sandbox
+[47 / 52] Checking the theorem of //library/std:std; 41s linux-sandbox
+[48 / 52] [Prepa] Checking the typing of //library/std:std ... (2 actions, 0 running)
+[49 / 52] Checking the typing of //library/std:std; 1s linux-sandbox ... (2 actions, 1 running)
+[51 / 52] Checking the typing of //library/std:std; 2s linux-sandbox
+INFO: Found 1 target...
+Target //osc_io_fiv4zyyh/runtime:circuit_io up-to-date:
+  bazel-bin/osc_io_fiv4zyyh/runtime/circuit_io
+INFO: Elapsed time: 72.912s, Critical Path: 72.70s
+INFO: 52 processes: 5 internal, 47 linux-sandbox.
+INFO: Build completed successfully, 52 total actions

@@ -1,0 +1,277 @@
+[
+  {
+    "mnemonic": "RattleTheorem",
+    "targetLabel": "//osc_mfys6hif:openscilang",
+    "runner": "linux-sandbox",
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/rattle",
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "sizeBytes": "111869920",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ],
+    "actualOutputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/openscilang.theorem",
+        "digest": {
+          "hash": "640b1b1ea7e72ae216a8f4dfc3334ebe926f0825f8519b6a8e287c47aae9ad1d",
+          "sizeBytes": "1442634",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ]
+  },
+  {
+    "mnemonic": "RattleTyping",
+    "targetLabel": "//osc_mfys6hif:openscilang",
+    "runner": "linux-sandbox",
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/openscilang.theorem",
+        "digest": {
+          "hash": "640b1b1ea7e72ae216a8f4dfc3334ebe926f0825f8519b6a8e287c47aae9ad1d",
+          "sizeBytes": "1442634",
+          "hashFunctionName": "SHA-256"
+        }
+      },
+      {
+        "path": "bazel-out/k8-fastbuild/bin/rattle",
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "sizeBytes": "111869920",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ],
+    "actualOutputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/openscilang.typing",
+        "digest": {
+          "hash": "86b5d4c0719665c2d1d2256ae774b8ab06e799887744152f179b9cb854c6cf38",
+          "sizeBytes": "1622416",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ]
+  },
+  {
+    "mnemonic": "RattleTheorem",
+    "targetLabel": "//osc_mfys6hif/machine:circuit14",
+    "runner": "linux-sandbox",
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/rattle",
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "sizeBytes": "111869920",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ],
+    "actualOutputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.theorem",
+        "digest": {
+          "hash": "47ee1c9702ccd5cddac56f2d1e18964304049d3dd5d750b2089d378b85c20a08",
+          "sizeBytes": "1382655",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ]
+  },
+  {
+    "mnemonic": "RattleVerdict",
+    "targetLabel": "//osc_mfys6hif/machine:circuit14",
+    "runner": "linux-sandbox",
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "sizeBytes": "881076800",
+          "hashFunctionName": "SHA-256"
+        }
+      },
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.theorem",
+        "digest": {
+          "hash": "47ee1c9702ccd5cddac56f2d1e18964304049d3dd5d750b2089d378b85c20a08",
+          "sizeBytes": "1382655",
+          "hashFunctionName": "SHA-256"
+        }
+      },
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/openscilang.typing",
+        "digest": {
+          "hash": "86b5d4c0719665c2d1d2256ae774b8ab06e799887744152f179b9cb854c6cf38",
+          "sizeBytes": "1622416",
+          "hashFunctionName": "SHA-256"
+        }
+      },
+      {
+        "path": "bazel-out/k8-fastbuild/bin/rattle",
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "sizeBytes": "111869920",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ],
+    "actualOutputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.verdict",
+        "digest": {
+          "hash": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+          "sizeBytes": "78976",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ],
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "circuit14",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_mfys6hif/openscilang.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_mfys6hif/openscilang.typing",
+      "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.theorem"
+    ]
+  },
+  {
+    "mnemonic": "RattlePublish",
+    "targetLabel": "//osc_mfys6hif/machine:circuit14",
+    "runner": "linux-sandbox",
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14.verdict",
+        "digest": {
+          "hash": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+          "sizeBytes": "78976",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ],
+    "actualOutputs": [
+      {
+        "path": "bazel-out/k8-fastbuild/bin/osc_mfys6hif/machine/circuit14",
+        "digest": {
+          "hash": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+          "sizeBytes": "78976",
+          "hashFunctionName": "SHA-256"
+        }
+      }
+    ]
+  }
+]

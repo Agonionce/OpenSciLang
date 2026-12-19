@@ -1,0 +1,16 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build option --define has changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //osc_mfys6hif/machine:circuit14 (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_mfys6hif/machine:circuit14 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_mfys6hif/machine:circuit14 (2 packages loaded, 1366 targets configured).
+[23 / 29] Checking the logic of //bazel:checked_linux_logic; 0s linux-sandbox ... (3 actions, 2 running)
+[26 / 29] [Prepa] Checking the verdict of //osc_mfys6hif/machine:circuit14
+INFO: Found 1 target...
+Target //osc_mfys6hif/machine:circuit14 up-to-date:
+  bazel-bin/osc_mfys6hif/machine/circuit14
+INFO: Elapsed time: 3.782s, Critical Path: 3.49s
+INFO: 18 processes: 11 action cache hit, 5 internal, 13 linux-sandbox.
+INFO: Build completed successfully, 18 total actions
