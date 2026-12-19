@@ -2,23 +2,25 @@
 
 [English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments)
 
-**AI 能验证三百年的科学吗？** OpenSciLang 把科学命题变成可以复算的实验。先试一篇真实论文。研究者用 30 万条模拟光变曲线测试行星凌日识别模型。论文报告的两项指标能从同一组计数得出吗？
+**OpenSciLang 把论文中的科学命题变成可复算的实验。** 你可以在浏览器里亲手验证，也可以只给 Agent 原文，再审查它的推导。
 
-**[亲手复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)**　调整误报和漏报，检验舍入能否解释差异。无需安装或登录。[查看完整推导](audits/transit-metrics/zh.md)
+一篇[系外行星检测论文](https://doi.org/10.3390/axioms12040348)用 30 万条模拟光变曲线测试模型。**99.02% 的准确率和 0.97 的真技能统计量（TSS）能从同一张表算出来吗？**
 
-**20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
+[![图 9 的 TSS 约为 0.980434。固定两类样本数时，最低也有 0.980270。改变类别比例后，可以达到 0.97。](art/transit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#test)
 
-**[把纯题面交给 Agent →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**　新开对话，只粘贴链接里的文字。Agent 要自己选命题、找假设、建模并尝试推翻自己的判断。题面不指定图表，也不预设论文有错。
+[在浏览器里复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227) · [固定两类样本数，求最低 TSS](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2955/0/150227) · [改变类别比例的合成对照](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2940/2940/98000)
 
-[![论文复核。准确率 99.02% 和真技能统计量 0.97 能同时成立吗？点击检验图 9 中的四个计数。](art/social/metrics-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)
+假设两项指标使用同一阈值、每条样本等权，最后才舍入。即使把允许的最多 2,955 个错误全放进较小的类别，TSS 仍高于 0.975。改变类别比例后，两项指标就能同时成立。[查看假设与证明](audits/transit-metrics/zh.md)
 
-**[同一篇论文，三种查法 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)** 我们让两个独立的 Agent 会话审读这篇论文。一个选了损失函数，另一个重建了轨道。先复算两份首答，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
+**[让 Agent 独立审读这篇论文 →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)** 新开对话，只粘贴链接里的题面。由 Agent 自己选命题、识别假设、建模并尝试推翻自己的结论。
 
 ## 接下来可以试什么？
 
 - **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 - **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
 - **复核 Agent 首答。** 摆从平衡点静止出发，数值误差还能大于零吗？[评审三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c) · [复算三组结果](casebook/pilot/#中文) · [从 79 份来源中抽题，批量测试自己的 Agent](casebook/RUN.md#中文)
+- **20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
 
 ## Agent 能证明什么？
 
@@ -52,12 +54,12 @@ codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.co
 
 </details>
 
+<details>
+<summary>运行研究挑战，复核模型答卷</summary>
+
 **[哪份推导站得住脚？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay-followup)**　两款模型在最初的运行环境下都未通过[原文抄录检查](evals/paired/#check-the-runtime)。我们更换设置后重新测试。你可以先审查匿名答卷，再揭晓模型名称。原题考察增减一次测量对唯一性的影响。余辉实验的区间证明是新增的加试题。[仅下载题面](evals/paired/prompts.jsonl) · [接入自己的模型](evals/paired/)
 
 **[复核案例库 · 108 份投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)**　波动求解器能安全忘掉多少历史？[先独立审读原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-6fda25e2f20d)，再与 [@ExamineeRedBamboo 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/87)对照。[获取 79 份纯题面](casebook/METHOD.md#中文)
-
-<details>
-<summary>运行研究挑战，复核模型答卷</summary>
 
 **[进入研究挑战区 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)**　四个观测量能确定一颗行星的半径吗？把[原始论文](https://arxiv.org/pdf/astro-ph/0206228v1)和观测数据交给 Agent，让它还原模型、正向算回观测量，再证明改变一条假设后哪些结论仍然成立。
 
@@ -115,7 +117,8 @@ npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 
 </details>
 
-## 复现一处已公开的计算错误
+<details>
+<summary>复现积分 X024 中已公开的计算错误</summary>
 
 Aoyama、Kinoshita 和 Nio 在 [2018 年论文第 V 节](https://doi.org/10.1103/PhysRevD.97.036001)解释了积分 X024 为什么少算了一维。原本应该由第 11 个积分变量决定如何拆分一个量，旧程序却每次都把它平分。
 
@@ -134,6 +137,8 @@ python tools/x024.py
 python tools/velocity.py
 python tools/check_circuit.py
 ```
+
+</details>
 
 <details>
 <summary>核对原文、电路与 Rattle 构建回执</summary>

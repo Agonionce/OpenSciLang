@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="386" viewBox="0 0 780 386" role="img" aria-labelledby="title info" lang="zh-CN">
+<title id="title">99.02% 的准确率与 0.97 的 TSS 能同时成立吗？</title>
+<desc id="info">论文原表和固定两类样本数时的最低值都高于目标区间。改变类别比例后，一张合成表可以同时满足两项指标。</desc>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes appear {from {opacity:0} to {opacity:1}}
+  .reveal {animation:appear .55s ease-out backwards}
+  .row1 {animation-delay:.85s}
+  .row2 {animation-delay:1.7s}
+}
+</style>
+<rect width="780" height="386" fill="#faf9f2" rx="12"/>
+<g fill="#173933" font-family="Arial, Microsoft YaHei, PingFang SC, sans-serif">
+  <text x="26" y="36" font-size="16" font-weight="bold" letter-spacing="1.4" fill="#96411e">行星检测   /   30 万条模拟光变曲线</text>
+  <text x="26" y="81" font-family="Georgia, Songti SC, SimSun, serif" font-weight="bold" font-size="32">准确率 99.02%，TSS 能舍入为 0.97 吗？</text>
+  <rect x="293" y="108" width="158" height="192" rx="4" fill="#d5e9da"/>
+  <text x="372" y="128" text-anchor="middle" font-weight="bold" font-size="16" fill="#155848">0.97 目标区间</text>
+  <text x="748" y="128" text-anchor="end" font-size="17" font-weight="bold">TSS</text>
+  <path d="M214 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="214" y="324" text-anchor="middle" font-size="18">0.960</text>
+<path d="M293 131V300" stroke="#438275" stroke-dasharray="4 3"/>
+<text x="293" y="324" text-anchor="middle" font-size="18">0.965</text>
+<path d="M372 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="372" y="324" text-anchor="middle" font-size="18">0.970</text>
+<path d="M451 131V300" stroke="#438275" stroke-dasharray="4 3"/>
+<text x="451" y="324" text-anchor="middle" font-size="18">0.975</text>
+<path d="M530 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="530" y="324" text-anchor="middle" font-size="18">0.980</text>
+<path d="M609 131V300" stroke="#becfc5" stroke-dasharray="2 5"/>
+<text x="609" y="324" text-anchor="middle" font-size="18">0.985</text>
+  <g>
+  <text x="26" y="168" font-weight="600" font-size="22">论文图 9</text>
+  <path d="M214 161H609" stroke="#9cb1a5"/>
+  <g fill="#a9411f" class="reveal row0">
+    <g stroke="#fffcf3" stroke-width="2"><circle cx="536.851" cy="161" r="10"/></g>
+    <text x="748" y="169" text-anchor="end" font-size="24" font-weight="bold" font-family="Consolas,monospace">0.980434</text>
+  </g>
+</g>
+<g>
+  <text x="26" y="223" font-weight="600" font-size="22">最低值¹</text>
+  <path d="M214 216H609" stroke="#9cb1a5"/>
+  <g fill="#a9411f" class="reveal row1">
+    <g stroke="#fffcf3" stroke-width="2"><circle cx="534.268" cy="216" r="10"/></g>
+    <text x="748" y="224" text-anchor="end" font-size="24" font-weight="bold" font-family="Consolas,monospace">0.980270</text>
+  </g>
+</g>
+<g>
+  <text x="26" y="278" font-weight="600" font-size="22">合成对照</text>
+  <path d="M214 271H609" stroke="#9cb1a5"/>
+  <g fill="#116453" class="reveal row2">
+    <g stroke="#fffcf3" stroke-width="2"><path d="M372 260l11 11-11 11-11-11Z"/></g>
+    <text x="748" y="279" text-anchor="end" font-size="24" font-weight="bold" font-family="Consolas,monospace">0.970000</text>
+  </g>
+</g>
+  <path d="M26 341H752" stroke="#bdc8bc"/>
+  <text x="26" y="369" font-size="17">¹ 固定图 9 两类的样本数。舍入到最近值，恰在中点时可向任一侧取舍。</text>
+</g>
+</svg>

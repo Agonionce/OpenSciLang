@@ -106,9 +106,10 @@
             <button type="button" id="one-more" hidden aria-label="One more actual transit" data-zh-aria-label="阳性数增加 1">+1</button>
           </div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn" id="reset" data-zh="恢复图 9">Reset Figure 9</button>
-          <button type="button" class="btn" id="control" data-zh="试试合成对照">Try a synthetic control</button>
+        <div class="trial-cases" id="trial-cases" hidden role="group" aria-label="Compare three tables" data-zh-aria-label="对比三张计数表">
+          <button type="button" id="reset" data-zh="图 9 原表">Figure 9</button>
+          <button type="button" id="minimum" data-zh="固定原样本比例，取最低 TSS">Lowest TSS at the original split</button>
+          <button type="button" id="control" data-zh="合成对照">Synthetic control</button>
         </div>
         <a class="matrix-source" href="#one-sample" data-zh="阳性数只差 1，结论会变吗？ ↓">Try the one-sample challenge ↓</a>
       </div>
