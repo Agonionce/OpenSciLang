@@ -1,0 +1,84 @@
+//! Verified 2D signed vector composition kernel for Newton's Principia
+//! Book I, Axioms, or Laws of Motion, Corollary I (parallelogram of
+//! displacements / impulses).
+//!
+//! All coordinates are signed `i16` (`-32768 ..= 32767`). Quadratic quantities
+//! (`norm_sq`, `dot_product`, `resultant_norm_sq`) return `i64` because even a
+//! single `i16` vector `(-32768, -32768)` has squared norm `2,147,483,648 =
+//! i32::MAX + 1`, overflowing `i32` by 1.
+
+/// X-component of the parallelogram resultant `v + w`.
+/// Range over `i16`: `-65536 ..= 65534`, fitting in `i32`.
+#[total]
+pub fn resultant_x(vx: i16, wx: i16) -> i32
+    ensures { result ≡ specs.resultant_x vx wx }
+{
+    (vx as i32) + (wx as i32)
+}
+
+/// Y-component of the parallelogram resultant `v + w`.
+/// Range over `i16`: `-65536 ..= 65534`, fitting in `i32`.
+#[total]
+pub fn resultant_y(vy: i16, wy: i16) -> i32
+    ensures { result ≡ specs.resultant_y vy wy }
+{
+    (vy as i32) + (wy as i32)
+}
+
+/// Exact squared Euclidean norm `x^2 + y^2`.
+/// Max over `i16`: `(-32768)^2 + (-32768)^2 = 2,147,483,648 = i32::MAX + 1`,
+/// requiring `i64`.
+#[total]
+pub fn norm_sq(x: i16, y: i16) -> i64
+    ensures { result ≡ specs.norm_sq x y }
+{
+    let x64 = x as i64;
+    let y64 = y as i64;
+    x64 * x64 + y64 * y64
+}
+
+/// Exact 2D dot product `vx * wx + vy * wy`.
+/// Range over `i16`: `-2,147,418,112 ..= 2,147,483,648`, requiring `i64`.
+#[total]
+pub fn dot_product(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+    ensures { result ≡ specs.dot vx vy wx wy }
+{
+    let vx64 = vx as i64;
+    let vy64 = vy as i64;
+    let wx64 = wx as i64;
+    let wy64 = wy as i64;
+    vx64 * wx64 + vy64 * wy64
+}
+
+/// Exact resultant squared norm `|v + w|^2`, evaluated via the law-of-cosines
+/// decomposition `|v|^2 + |w|^2 + 2*(v . w)` and proved equal to the direct
+/// componentwise definition `(vx + wx)^2 + (vy + wy)^2`.
+/// Max over `i16`: `(-65536)^2 + (-65536)^2 = 8,589,934,592 <= i64::MAX`.
+#[total]
+pub fn resultant_norm_sq(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+    ensures { result ≡ specs.resultant_norm_sq vx vy wx wy }
+{
+    norm_sq(vx, vy) + norm_sq(wx, wy) - 2 * dot_product(vx, vy, wx, wy)
+}
+
+/// Exact orthogonality decision (`v . w == 0`), equivalent to Pythagoras
+/// `|v + w|^2 == |v|^2 + |w|^2` (proved in `proofs/Lib.antt`).
+#[total]
+pub fn are_orthogonal(vx: i16, vy: i16, wx: i16, wy: i16) -> bool
+    ensures { (result ≡ true) ↔ specs.orthogonal vx vy wx wy }
+{
+    dot_product(vx, vy, wx, wy) == 0
+}
+
+/// Exact collinearity decision (`v x w == 0`). When false, scalar addition
+/// `(|v| + |w|)^2` strictly exceeds `|v + w|^2` (proved in `proofs/Lib.antt`).
+#[total]
+pub fn are_collinear(vx: i16, vy: i16, wx: i16, wy: i16) -> bool
+    ensures { (result ≡ true) ↔ specs.collinear vx vy wx wy }
+{
+    let vx64 = vx as i64;
+    let vy64 = vy as i64;
+    let wx64 = wx as i64;
+    let wy64 = wy as i64;
+    vx64 * wy64 - vy64 * wx64 == 0
+}

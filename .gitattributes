@@ -24,3 +24,6 @@ kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/index.json text eol=lf
 .well-known/agent-skills/*.zip binary
+kernel/newton/BUILD.bazel text eol=lf
+kernel/newton/verify_newton.py text eol=lf
+kernel/newton/negative_control_newton.py text eol=lf

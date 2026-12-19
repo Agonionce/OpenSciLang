@@ -1,0 +1,49 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_newton_2w2xbke_:openscilang_newton (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_newton_2w2xbke_:openscilang_newton (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_newton_2w2xbke_:openscilang_newton (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_newton_2w2xbke_/BUILD.bazel:3:15: Checking the theorem of //openscilang_newton_2w2xbke_:openscilang_newton failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_newton_2w2xbke_:openscilang_newton) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton --output bazel-out/k8-fastbuild/bin/openscilang_newton_2w2xbke_/openscilang_newton.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `resultant_norm_sq` has goals that its tactic doesn't prove
+  --> openscilang_newton_2w2xbke_/src/lib.rt:58:1
+   |
+58 | pub fn resultant_norm_sq(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+   | ^
+      this-call : ThisCall
+      args : { vx : ℤ; vy : ℤ; wx : ℤ; wy : ℤ; }
+      ranges : { vx : InRange (int_sort i16) args.vx; vy : InRange (int_sort i16) args.vy; wx : InRange (int_sort i16) args.wx; wy : InRange (int_sort i16) args.wy; }
+      norm_sq : { result : ℤ; ensures : { value : ⟦result ≡ specs.norm_sq x y⟧ where x = args.vx, y = args.vy, result = norm_sq.result; }; range : InRange (int_sort i64) norm_sq.result; }
+      norm_sq-2 : { result : ℤ; ensures : { value : ⟦result ≡ specs.norm_sq x y⟧ where x = args.wx, y = args.wy, result = norm_sq-2.result; }; range : InRange (int_sort i64) norm_sq-2.result; }
+      dot_product : { result : ℤ; ensures : { value : ⟦result ≡ specs.dot vx vy wx wy⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, result = dot_product.result; }; range : InRange (int_sort i64) dot_product.result; }
+    goal returns, line 61 : ⟦result ≡ specs.resultant_norm_sq vx vy wx wy⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, result = (norm_sq.result +ℤ norm_sq-2.result) -ℤ ((pos 2) *ℤ dot_product.result)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `Rattle.openscilang_newton.contracts.resultant_norm_sq-ensures-as-written {𝓁} record {} known.this-call known.args.vx known.args.vy known.args.wx known.args.wy (RattleIntegers.Integer.◌-ℤ◌ (RattleIntegers.Integer.◌+ℤ◌ known.norm_sq.result known.norm_sq-2.result) (RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result))`
+      -- at `Rattle.openscilang_newton.specs.resultant_norm_sq known.args.vx known.args.vy known.args.wx known.args.wy` = `RattleIntegers.Integer.pos 575252093`
+      -- `RattleIntegers.Integer.◌-ℤ◌ (RattleIntegers.Integer.◌+ℤ◌ known.norm_sq.result known.norm_sq-2.result) (RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result)`
+      -- = `RattleIntegers.Integer.pos 86536885`, `known.norm_sq.result` = `RattleIntegers.Integer.pos 184290824`, `known.norm_sq-2.result` = `RattleIntegers.Integer.pos 146603665`, `RattleIntegers.Integer.◌+ℤ◌ known.norm_sq.result known.norm_sq-2.result`
+      -- = `RattleIntegers.Integer.pos 330894489`, `known.dot_product.result` = `RattleIntegers.Integer.pos 122178802`, `RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result`
+      -- = `RattleIntegers.Integer.pos 244357604`, `RattleIntegers.Integer.neg_ℤ (RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result)`
+      -- = `RattleIntegers.Integer.negsuc 244357603`, `known.args.vx` = `RattleIntegers.Integer.pos 9082`, `known.args.wx` = `RattleIntegers.Integer.pos 1`, `Rattle.openscilang_newton.specs.resultant_x known.args.vx known.args.wx`
+      -- = `RattleIntegers.Integer.pos 9083`, `RattleIntegers.Integer.◌*ℤ◌ (Rattle.openscilang_newton.specs.resultant_x known.args.vx known.args.wx) (Rattle.openscilang_newton.specs.resultant_x known.args.vx known.args.wx)`
+      -- = `RattleIntegers.Integer.pos 82500889`, and 27 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton.crate.needs use resultant_norm_sq-returns-goal
+      pub resultant_norm_sq-returns {𝓁} : resultant_norm_sq-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      resultant_norm_sq-returns known = grind_qf
+
+found 1 error
+Target //openscilang_newton_2w2xbke_:openscilang_newton failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.225s, Critical Path: 1.10s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Newton kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--define=checked=off', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_newton_2w2xbke_:openscilang_newton']' returned non-zero exit status 1.

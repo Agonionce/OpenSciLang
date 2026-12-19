@@ -1,0 +1,170 @@
+{
+  "all_mutants": [
+    "drop_y_component",
+    "drop_cross_term",
+    "wrong_dot_sign",
+    "scalar_sum_conflation",
+    "i32_overflow_narrow"
+  ],
+  "command": [
+    "python3",
+    "kernel/newton/negative_control_newton.py",
+    "$RATTLE_ROOT",
+    "--output",
+    "$OUT_DIR"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "drop_cross_term": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "resultant_norm_sq postcondition (unconditional Pythagoras drops 2*v.w)",
+      "inputs_sha256": {
+        "BUILD.bazel": "2a69b779da1cc6a104bdf7cbd00f00f770ebd34b0fe7e0646a99325535c5f6b4",
+        "proofs/Lib.antt": "c12b340ff1d4c374faef90dccda8238acdb8dd1860c4298e3ff9467165d77d37",
+        "specs/Lib.antt": "6945c5c516d882129f3d534f9d04ecfaddcc24bccdd8050f2d553fabc7105511",
+        "src/lib.rt": "1dc420dd45b2d3d88fa142618c9545ef90b8f667db9ff21c716bd33acf9c57d0"
+      },
+      "logs_sha256": {
+        "drop_cross_term.stderr": "b3933eb956b936a2576a984467a26e092686bfc8268228cdca209575c0f8f666",
+        "drop_cross_term.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "drop_y_component": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "norm_sq postcondition (dropping y^2 projection bug)",
+      "inputs_sha256": {
+        "BUILD.bazel": "2a69b779da1cc6a104bdf7cbd00f00f770ebd34b0fe7e0646a99325535c5f6b4",
+        "proofs/Lib.antt": "c12b340ff1d4c374faef90dccda8238acdb8dd1860c4298e3ff9467165d77d37",
+        "specs/Lib.antt": "6945c5c516d882129f3d534f9d04ecfaddcc24bccdd8050f2d553fabc7105511",
+        "src/lib.rt": "ff840c2aebb4d42679cbaad54a47ec2952c482536107743e5898109102b3c14a"
+      },
+      "logs_sha256": {
+        "drop_y_component.stderr": "fcf08d12c2828689aff0f83e1b31562d0fb951a96902c43c746b4283a12a6009",
+        "drop_y_component.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "i32_overflow_narrow": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "norm_sq i32 addition overflow ((-32768)^2 + (-32768)^2 = 2,147,483,648 = i32::MAX + 1)",
+      "inputs_sha256": {
+        "BUILD.bazel": "2a69b779da1cc6a104bdf7cbd00f00f770ebd34b0fe7e0646a99325535c5f6b4",
+        "proofs/Lib.antt": "c12b340ff1d4c374faef90dccda8238acdb8dd1860c4298e3ff9467165d77d37",
+        "specs/Lib.antt": "6945c5c516d882129f3d534f9d04ecfaddcc24bccdd8050f2d553fabc7105511",
+        "src/lib.rt": "eb918ebe289d1b118d3ddaa6abfe7ec16e8f9f689853f9146d80c76afc588328"
+      },
+      "logs_sha256": {
+        "i32_overflow_narrow.stderr": "d0216d44be3591e65290dbac646fa81e90d541359b22ada00c90594f6b5667e6",
+        "i32_overflow_narrow.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "scalar_sum_conflation": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "resultant_norm_sq postcondition (cross-axis scalar product yields 49 = (3+4)^2 != 25 on (3,0)+(0,4))",
+      "inputs_sha256": {
+        "BUILD.bazel": "2a69b779da1cc6a104bdf7cbd00f00f770ebd34b0fe7e0646a99325535c5f6b4",
+        "proofs/Lib.antt": "c12b340ff1d4c374faef90dccda8238acdb8dd1860c4298e3ff9467165d77d37",
+        "specs/Lib.antt": "6945c5c516d882129f3d534f9d04ecfaddcc24bccdd8050f2d553fabc7105511",
+        "src/lib.rt": "5e9e19bf3662eca36771df4a9fceabdd342eb7c3dd6aa239429c784061470f44"
+      },
+      "logs_sha256": {
+        "scalar_sum_conflation.stderr": "08edda849015c954d978ddd6e4224ee140f99acf84825a8c434acd1c4742f05c",
+        "scalar_sum_conflation.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "wrong_dot_sign": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "resultant_norm_sq postcondition (computes |v - w|^2 instead of |v + w|^2)",
+      "inputs_sha256": {
+        "BUILD.bazel": "2a69b779da1cc6a104bdf7cbd00f00f770ebd34b0fe7e0646a99325535c5f6b4",
+        "proofs/Lib.antt": "c12b340ff1d4c374faef90dccda8238acdb8dd1860c4298e3ff9467165d77d37",
+        "specs/Lib.antt": "6945c5c516d882129f3d534f9d04ecfaddcc24bccdd8050f2d553fabc7105511",
+        "src/lib.rt": "1fd0e27612bfc03b73da40224e0a2bfedd1527546247e62019e4f5909ae1b031"
+      },
+      "logs_sha256": {
+        "wrong_dot_sign.stderr": "cb43d05a15e9149af5de9b0680057d974ee4f75ce6e58612165fa625712120d0",
+        "wrong_dot_sign.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    }
+  },
+  "mutants_requested": [
+    "drop_y_component",
+    "drop_cross_term",
+    "wrong_dot_sign",
+    "scalar_sum_conflation",
+    "i32_overflow_narrow"
+  ],
+  "positive": {
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "2a69b779da1cc6a104bdf7cbd00f00f770ebd34b0fe7e0646a99325535c5f6b4",
+      "proofs/Lib.antt": "c12b340ff1d4c374faef90dccda8238acdb8dd1860c4298e3ff9467165d77d37",
+      "specs/Lib.antt": "6945c5c516d882129f3d534f9d04ecfaddcc24bccdd8050f2d553fabc7105511",
+      "src/lib.rt": "2760a22251487f0e8768df6e70ca7c7199c0f38ffed80faf803d3e1db5294731"
+    },
+    "logs_sha256": {
+      "positive.stderr": "64eea9b88707f7500ef9da53adc741cbde7f37423c447669b0e2dbb83ad38d8b",
+      "positive.stdout": "8a952f863f9a64117216e634669f75c91820858473f819f1e634d3e976195c37"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "reference_examples": {
+    "i32_overflow": {
+      "exact_norm_sq": 2147483648,
+      "i32_max": 2147483647,
+      "x": -32768,
+      "y": -32768
+    },
+    "oblique_3_0_and_2_2": {
+      "resultant_norm_sq": 29,
+      "sum_norm_sq": 17,
+      "v": [
+        3,
+        0
+      ],
+      "w": [
+        2,
+        2
+      ]
+    },
+    "opposing_3_0_and_neg3_0": {
+      "resultant_norm_sq": 0,
+      "scalar_sum_sq": 36,
+      "v": [
+        3,
+        0
+      ],
+      "w": [
+        -3,
+        0
+      ]
+    },
+    "orthogonal_3_4_5": {
+      "resultant_norm_sq": 25,
+      "scalar_sum_sq": 49,
+      "v": [
+        3,
+        0
+      ],
+      "w": [
+        0,
+        4
+      ]
+    }
+  },
+  "runner_sha256": "08898c4b5e3185aa0a15ccc5ede15c7f9de1c494b1665ca2d4adcc21d8888de4",
+  "status": "review_required",
+  "target": "openscilang_newton",
+  "verifier_sha256": "aee2d3313df9d5655e655a652189f11eb4943b49682d441695fa33dc1a538c15"
+}
