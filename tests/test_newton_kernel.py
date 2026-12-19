@@ -178,11 +178,11 @@ class NewtonKernelTests(unittest.TestCase):
         self.assertEqual(missing.returncode, nnc.EX_USAGE)
 
     def test_privacy_and_gitattributes_pins(self):
-        gitattrs = (ROOT / ".gitattributes").read_text("utf-8")
+        gitattrs = (KDIR / ".gitattributes").read_text("utf-8")
         for line in (
-            "kernel/newton/BUILD.bazel text eol=lf",
-            "kernel/newton/verify_newton.py text eol=lf",
-            "kernel/newton/negative_control_newton.py text eol=lf",
+            "BUILD.bazel text eol=lf",
+            "verify_newton.py text eol=lf",
+            "negative_control_newton.py text eol=lf",
         ):
             self.assertIn(line, gitattrs)
 
