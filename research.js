@@ -54,13 +54,17 @@
   if (new URLSearchParams(location.search).get("task") === "diffusion") $("skill-task").value = "diffusion";
   function showSkill() {
     const client = $("skill-client").value === "claude-code" ? "claude-code" : "codex";
-    $("skill-command").textContent = skillCommand.replace(/--agent codex$/, "--agent " + client);
+    const command = $("skill-source").value === "repo" ?
+      skillCommand.replace("https://ephemeral6.github.io/OpenSciLang", "Ephemeral6/OpenSciLang") : skillCommand;
+    $("skill-command").textContent = command.replace(/--agent codex$/, "--agent " + client);
     const task = $("skill-task").value;
     $("skill-check").hidden = task !== "report";
     $("skill-review").hidden = task !== "diffusion";
     $("skill-example").textContent = skillTasks.get(task) || firstCheck;
   }
-  $("skill-client").onchange = $("skill-task").onchange = showSkill;
+  $("skill-source").value = "repo";
+  $("skill-source").disabled = false;
+  $("skill-source").onchange = $("skill-client").onchange = $("skill-task").onchange = showSkill;
   $("skill-client").disabled = $("skill-task").disabled = false;
   $("copy-skill").hidden = $("copy-skill-example").hidden = false;
   $("copy-skill").onclick = () => copy($("skill-command").textContent);
@@ -242,6 +246,12 @@
     }
     $("layer-lab").hidden = item !== layer;
     $("discovery-lab").hidden = !item.openAudit;
+    $("paper-one-link").hidden = id !== "discovery";
+    for (const [paper, panel, draw] of [["discovery-5", "rain-review", showRain], ["discovery-6", "flow-review", showFlow]]) {
+      $(panel).hidden = id !== paper;
+      $(panel).open = false;
+      if (id === paper) draw();
+    }
     $("ordinary-lab").hidden = !!standalone(item);
     $("criteria").hidden = starter || !!standalone(item);
     $("criteria").open = false;
@@ -412,11 +422,79 @@
     };
   });
 
+  // Keep the comparison out of the solver's copied and downloaded task.
+  const depth = $("soil-depth");
+  function showRain() {
+    const rows = FieldAudit.budget(Number(depth.value));
+    const mm = x => (x/1000).toFixed(3);
+    $("depth-mm").value = depth.value + " mm";
+    const body = $("rain-rows").tBodies[0];
+    body.replaceChildren();
+    for (const {id, site, gain, supply, excess, low} of rows) {
+      const tr = body.insertRow();
+      const header = make("th", id + " " + site);
+      header.scope = "row";
+      tr.append(header);
+      tr.insertCell().textContent = mm(gain);
+      tr.insertCell().textContent = (supply/1000).toFixed(1);
+      tr.insertCell().textContent = (excess > 0 ? "+" : "") + mm(excess) + (low > 0 ? "＊" : "");
+      if (low > 0) tr.className = "excess";
+    }
+    const nominal = rows.filter(r => r.excess > 0).length;
+    const robust = rows.filter(r => r.low > 0).length;
+    $("rain-result").textContent = t(
+      "Above rainfall at printed values · " + nominal + " / 11. Still above after rounding allowance · " + robust + " / 11.",
+      "按印数有 " + nominal + " / 11 例超额，考虑舍入后仍有 " + robust + " / 11 例超额。");
+  }
+  depth.oninput = showRain;
+  for (const button of document.querySelectorAll("[data-depth]")) {
+    button.onclick = () => { depth.value = button.dataset.depth; showRain(); };
+  }
+
+  const time = $("flow-time"), frame = $("flow-moving");
+  function showFlow() {
+    const moving = frame.checked;
+    const f = FieldAudit.front(Number(time.value), moving);
+    $("flow-t").value = "t = " + f.time;
+    const x = v => (moving ? 282 : 138) + 18*v;
+    const base = 145;
+    // A quadratic Bézier reaches half the control point's height at its midpoint.
+    const profile = c => "M" + x(c - 3*f.s) + " " + base +
+      " Q" + x(c) + " " + (base - 84*f.height) + " " + x(c + 3*f.s) + " " + base;
+    $("front-main").setAttribute("d", profile(f.centre));
+    $("front-control").setAttribute("d", profile(f.control));
+    $("front-edge").setAttribute("cx", x(f.left));
+    $("front-edge").setAttribute("cy", base);
+    $("flow-axis").setAttribute("d", "M12 145 H408 M" + x(0) + " 10 V150");
+    $("flow-ticks").replaceChildren();
+    for (let i = moving ? -12 : -4; i <= (moving ? 4 : 12); i += 4) {
+      const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      label.setAttribute("x", x(i));
+      label.setAttribute("y", 166);
+      label.setAttribute("text-anchor","middle");
+      label.textContent = i;
+      $("flow-ticks").append(label);
+    }
+    const edge = (moving ? "z" : "x") + " = " + f.left.toFixed(3);
+    const direction = f.speed < 0 ? t("left", "向左") : f.speed > 0 ? t("right", "向右") : t("turning", "折返");
+    $("front-result").textContent = t(
+      "Gold left edge " + edge + " · " + direction + ". Dashed lab residual " + f.residual.toFixed(4) + ".",
+      "金色左缘 " + edge + "，" + direction + "。虚线的实验室方程残差为 " + f.residual.toFixed(4) + "。");
+  }
+  time.oninput = frame.onchange = showFlow;
+  for (const button of document.querySelectorAll("[data-tick]")) {
+    button.onclick = () => { time.value = button.dataset.tick; showFlow(); };
+  }
+
   function route() {
     if (location.hash === "#mcp") $("mcp").open = true;
     if (location.hash === "#skill") $("skill").open = true;
-    const next = find(location.hash.slice(1)) || find("transit");
+    const requested = find(location.hash.slice(1));
+    const next = requested || find("transit");
     if (next !== item) render(next);
+    // The shared task IDs are routes, not HTML anchors. Keep the task picker
+    // visible when visiting a specific question, including from a phone.
+    if (requested) $("levels").scrollIntoView({behavior:"instant", block:"start"});
   }
   window.addEventListener("hashchange", route);
   route();

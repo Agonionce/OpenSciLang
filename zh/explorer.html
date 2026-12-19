@@ -31,6 +31,7 @@
   <script defer src="../lang.js"></script>
   <script defer src="../live.js"></script>
   <script defer src="../atlas-en.js"></script>
+  <script defer src="../paper-source.js"></script>
   <script defer src="../explorer.js"></script>
 </head>
 <body id="top">
@@ -116,6 +117,24 @@
         <button type="button" id="clear">清除筛选</button>
       </div>
       <div id="topic" hidden></div>
+      <details id="club">
+        <summary>为读书会抽取论文 · 使用当前筛选结果</summary>
+        <p id="pool-size" role="status"></p>
+        <p>抽取不重复的主文献，跳过已标记的编者按与主题错配。请先核对全文能否访问。清单只发文献编号，不含任务提示、研究角色或认领记录。</p>
+        <form id="draw-form">
+          <label for="club-count">篇数</label>
+          <input type="number" id="club-count" min="2" max="20" required value="3">
+          <button type="submit" class="btn primary" id="draw-list">抽取清单</button>
+          <a class="jump" href="./paper.html#organize">或粘贴自己的清单 →</a>
+        </form>
+        <div id="selection" hidden>
+          <div class="actions">
+            <a id="open-list" class="btn" target="_blank" rel="noopener noreferrer">预览清单 ↗</a>
+            <button type="button" class="jump" id="send-list">复制整组链接</button>
+          </div>
+          <ol id="picked"></ol>
+        </div>
+      </details>
       <div class="results-bar" id="results" tabindex="-1">
         <p id="result-count" role="status"></p>
         <div class="updates">

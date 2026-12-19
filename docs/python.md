@@ -2,14 +2,14 @@
 
 [Try the browser calculator](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) · [Run the notebook](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb) · [Source](https://github.com/Ephemeral6/OpenSciLang) · [中文](#中文)
 
-**Every score reads 1.00. Could the classifier still have made 98 mistakes?** Reconstruct the exact number of compatible binary confusion matrices from a printed classification report, including the best and worst error counts. Use Python 3.11 or later. The package has no runtime dependencies and makes no network requests.
+**Every score reads 1.00. Could the classifier still have made 98 mistakes?** Reconstruct the exact number of compatible binary confusion matrices from a printed classification report, including the best and worst error counts. For three classes [check which class gets the errors](#three-classes). Use Python 3.11 or later. The package has no runtime dependencies and makes no network requests.
 
 ## Install and try
 
-Install the versioned wheel from [GitHub Releases](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.3.0) in a virtual environment. In a notebook use `%pip` instead of `python -m pip`. From a local checkout you can also run `python -m pip install .`.
+Install the versioned wheel from [GitHub Releases](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.4.0) in a virtual environment. In a notebook use `%pip` instead of `python -m pip`. From a local checkout you can also run `python -m pip install .`.
 
 ```sh
-python -m pip install https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang-0.3.0-py3-none-any.whl
+python -m pip install https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-0.4.0-py3-none-any.whl
 ```
 
 ```python
@@ -56,9 +56,34 @@ assert result.count == 1 and result.worst == ((18, 2), (3, 17))
 
 Use `result.as_dict()` for a JSON-compatible record. It excludes class names. Calling `result.replay_url()` or `result.replay_url("zh")` builds a string locally. Replay URLs contain scores, supports and their precision. Anyone with the link can read those numbers. Keep sensitive reports private. A modified link is a different input.
 
+## Three classes
+
+The [three-class experiment](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en) has 11 tables with 30 errors apiece. Which other class got the mistakes?
+
+```python
+from openscilang import reconstruct_three
+
+report = """A 0.9000 0.9000 0.9000 100
+B 0.9000 0.9000 0.9000 100
+C 0.9000 0.9000 0.9000 100"""
+r = reconstruct_three(report)
+assert (r.count, r.min_errors, r.max_errors) == (11, 30, 30)
+print(r.min[0][1], r.max[0][1])  # 0 10
+print(r.witness(0, 1, "max"))  # ((90, 10, 0), (0, 90, 10), (10, 0, 90))
+```
+
+Use zero-based indices in report order. Rows are actual classes and columns are predicted classes. Each entry of `min` or `max` is attainable separately. Use `witness` to get a whole matrix for one cell, or `best` and `worst` for total errors. For incompatible or unresolved reports both grids are `None` and `witness` raises `ValueError`.
+
+```sh
+openscilang reconstruct --classes 3 --demo --cell 0 1
+openscilang reconstruct report.txt --classes 3 --cell 0 1 --check --json
+```
+
+The CLI defaults to two classes. With `--classes 3`, JSON uses `openscilang.three.v1`. For a compatible report `--cell` adds `cell.min_witness` and `cell.max_witness`. Both modes use the same exit codes. The [three-class algorithm](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/three-classes.md) budgets 100,000 coordinate choices across diagonal and column totals. A single interval can cover 100,000,001 matrices. If the budget runs out, the solver returns `unresolved` and discards all partial counts and bounds.
+
 ## Command line and CI
 
-[Use the GitHub Action](https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report) to require a reproducible error count or a unique confusion matrix before publication. It reads the report directly, without a Python installation.
+For binary reports [use the GitHub Action](https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report) to require a reproducible error count or a unique confusion matrix before publication. It reads the report directly, without a Python installation.
 
 ```sh
 openscilang reconstruct --demo
@@ -75,19 +100,19 @@ Read a UTF-8 file or stdin, at most 16 KiB. Add `--link` only for public data. I
 | 2 | Invalid input, command or file. The Python API raises `ValueError` for malformed text or `TypeError` for non-text input. |
 | 3 | Unresolved. Do not count this as a contradiction. |
 
-Use the same commands with `python -m openscilang` or the [standalone archive](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang.pyz). With [uvx](https://docs.astral.sh/uv/guides/tools/), run a single command without installing in your project.
+Use the same commands with `python -m openscilang` or the [standalone archive](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang.pyz). With [uvx](https://docs.astral.sh/uv/guides/tools/), run a single command without installing in your project.
 
 ```sh
-uvx --from https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang-0.3.0-py3-none-any.whl openscilang reconstruct --demo
+uvx --from https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-0.4.0-py3-none-any.whl openscilang reconstruct --demo
 ```
 
 For a known table and two reported metrics use `openscilang audit --demo`. For a paper without a suggested answer use `openscilang source`. The [offline guide](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md) covers the agent skill and the three warm-ups.
 
 ## Scope
 
-Assume a single unweighted binary test, both classes present and undefined precision set to zero. The solver checks the supplied per-class scores and optional accuracy, macro and support-weighted averages. It accepts either nearest midpoint independently for each score. Some compatible tables may rely on different tie choices. A witness cannot establish the original counts, and an inconsistency cannot establish its cause. Check folds, weights, missing classes, intermediate rounding and transcription before drawing conclusions.
+Assume a single unweighted test, all two or three classes present and undefined precision set to zero. The solver checks the supplied per-class scores and optional accuracy, macro and support-weighted averages. It accepts either nearest midpoint independently for each score. Some compatible tables may rely on different tie choices. A witness cannot establish the original counts, and an inconsistency cannot establish its cause. Check folds, weights, missing classes, intermediate rounding and transcription before drawing conclusions.
 
-Class sizes are limited to one billion each and scores to nine decimal places. If the corners cannot settle a case and the sum of the two error-range widths exceeds 100,000, the result is unresolved. See the [proof, format and independent checks](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md).
+Class sizes are limited to one billion each and scores to nine decimal places. In the binary solver, if the corners cannot settle a case and the sum of the two error-range widths exceeds 100,000, the result is unresolved. See the [proof, format and independent checks](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md).
 
 ## 中文
 
@@ -98,10 +123,13 @@ Class sizes are limited to one billion each and scores to nine decimal places. I
 ```sh
 python -m openscilang reconstruct --demo --lang zh
 python -m openscilang reconstruct report.txt --check --lang zh
+python -m openscilang reconstruct --classes 3 --demo --cell 0 1 --lang zh
 ```
 
 `count` 是相容矩阵数量，`min_errors` 和 `max_errors` 是错误总数的两个可达极值。矩阵中行是真实类别，列是预测类别，A、B 按输入顺序排列。示例中每类有 9,999 个样本。两位小数全部显示 1.00 时有 2,500 张相容矩阵，最多错 98 次。如果原文实际显示的是三位小数 1.000，则只剩 25 张，最多错 8 次。
 
-只适用于单次无权重二分类测试，无预测时该类精确率按零处理。各项分数独立允许最近舍入的两个中点。无解只说明在这些假设下数据不相容。加 `--check` 后退出码 1 代表无解，2 为输入错误，3 为超出计算上限、暂未判定。默认不生成分享链接。显式使用 `--link` 或 `result.replay_url("zh")` 会把分数和样本数写入链接，请勿公开敏感数据。
+三分类请使用 `reconstruct_three(text)`。三分类示例有 11 张相容矩阵，错误总数都是 30，但第一类错判成第二类的次数从 0 到 10 都有可能。用 `r.witness(0, 1, "max")` 可取到一张实现上界的矩阵。下标从 0 开始。`r.min` 和 `r.max` 描述各格单独的范围，多个极值未必能同时达到。确定相容后再访问这些值。对角线与列和搜索合计最多尝试十万次坐标选择，超限时不返回部分答案。[三分类推导与控制实验](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/three-classes.md#中文)
+
+只适用于单次无权重二分类或三分类测试，无预测时该类精确率按零处理。各项分数独立允许最近舍入的两个中点。无解只说明在这些假设下数据不相容。加 `--check` 后退出码 1 代表无解，2 为输入错误，3 为超出计算上限、暂未判定。默认不生成分享链接。显式使用 `--link` 或 `result.replay_url("zh")` 会把分数和样本数写入链接，请勿公开敏感数据。
 
 [在浏览器里复核](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [推导与限制](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md#中文)

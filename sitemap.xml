@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/paper.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/paper.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/rounding.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/rounding.html</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/casebook.html</loc></url>

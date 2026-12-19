@@ -21,14 +21,14 @@ test("bilingual design briefs reproduce the published files", () => {
 
 test("source-only handoffs have one edition and no task-specific hints", () => {
   const list = discovery(cases);
-  assert.equal(list.length, 4);
+  assert.equal(list.length, 6);
   assert.equal(list[0].prompt.en,read("audits/layer/discovery.txt"));
-  assert.equal(new Set(list.map(c => c.id)).size,4);
+  assert.equal(new Set(list.map(c => c.id)).size,6);
   for (const lang of ["en","zh"]) {
     const forms = list.map(c => {
       const prompt = c.prompt[lang], source = c.sources[0];
       assert.deepEqual(prompt.match(/https:\S+/g), [source.url]);
-      assert.doesNotMatch(prompt, /#page|OpenSciLang|github\.com|reflection|反射|200π|§4|31\)/i);
+      assert.doesNotMatch(prompt, /#page|OpenSciLang|github\.com|reflection|反射|200π|§4|31\)|#30[59]|74\.07|0\.134|residual|增储|折返/i);
       return prompt.replace(source.label,"").replace(source.url,"");
     });
     assert.equal(new Set(forms).size, 1);

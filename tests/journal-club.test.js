@@ -1,0 +1,98 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const P = require("../paper-source.js");
+const {tasks,sources} = require("../atlas.json");
+const flags = require("../atlas-flags.json");
+const ids = ["10.3390/axioms12040348", "10.5194/acp-19-5005-2019", "10.3390/math10142455"];
+
+test("each Atlas primary DOI survives single and classroom links in both languages", () => {
+  const papers = sources.map(s=>P.source(s.url));
+  assert.equal(papers.length,10000);
+  assert.ok(papers.every(item => item && item.kind === "doi"));
+  assert.equal(new Set(papers.map(item=>item.id.toLowerCase())).size, papers.length);
+  assert.equal(new Set(tasks.map(t=>t.source)).size,papers.length);
+  const references = new Set(sources.map(s=>s.id));
+  assert.ok(tasks.every(t=>references.has(t.source)));
+  const byId = new Map(sources.map((s,i)=>[s.id,papers[i]]));
+  const flagged = new Map(tasks.filter(t=>flags[t.id]).map(t=>[t.source,flags[t.id]]));
+  const pool = P.eligible(tasks.map(task=>({task,paper:byId.get(task.source)})), flagged);
+  assert.equal(pool.length,tasks.length - Object.keys(flags).length);
+  assert.ok(pool.every(r=>!flags[r.task.id]));
+  assert.ok(pool.some(r=>flagged.has(r.task.compare)), "only primary sources are assigned");
+  for (const lang of ["en","zh"]) {
+    for (const item of papers) {
+      assert.deepEqual(P.fromHash(new URL(P.link(item,lang)).hash),item);
+    }
+    for (let i=0;i<papers.length;i+=20) {
+      const items = papers.slice(i,i+20);
+      const hash = new URL(P.listLink(items,lang,20)).hash;
+      assert.deepEqual(P.readList(hash),{items,number:20});
+      assert.deepEqual(P.fromHash(hash),items[19]);
+    }
+  }
+});
+
+test("one set supports stable assignment numbers, independent paper links and a plain handout", () => {
+  const list = P.listOf([...ids, "https://arxiv.org/pdf/astro-ph/0206228v1.pdf", "10.1234/a(b)"]);
+  for (const lang of ["en","zh"]) {
+    const sheet = P.readingSheet(list,lang);
+    for (const [i,item] of list.entries()) {
+      const url = new URL(P.listLink(list,lang,i+1));
+      assert.deepEqual(P.readList(url.hash),{items:list,number:i+1});
+      assert.ok(sheet.includes(P.link(item,lang)));
+      const prompt = P.task(P.fromHash(url.hash),"Title\nurl\n\nInstructions");
+      if (i) assert.equal(prompt,item.url+"\n\nInstructions");
+      assert.doesNotMatch(prompt,/#set|#p\/|task-|github/);
+    }
+    assert.equal(sheet.match(/#set\//g).length,1);
+    assert.equal(sheet.match(/#p\//g).length,list.length);
+    assert.doesNotMatch(sheet,/atlas|task-|0\.980434|1\.051006/i);
+  }
+});
+
+test("reject ambiguous identifiers, partial lists, oversize URLs and invalid selections", () => {
+  assert.equal(P.listOf([ids[0],ids[0].toUpperCase()]),null);
+  assert.equal(P.listOf([ids[0],"https://doi.org/"+ids[0]]),null);
+  assert.equal(P.listOf(ids.slice(0,1)),null);
+  assert.equal(P.listOf(sources.slice(0,21).map(s=>s.url)),null);
+  assert.equal(P.listLink(P.listOf(ids),"en",0),null);
+  assert.equal(P.listLink(P.listOf(ids),"en",4),null);
+  const tooLong = P.listOf(Array.from({length:10},(_,i)=>"10.1234/"+i+"a".repeat(200)));
+  assert.equal(P.listLink(tooLong,"zh"),null);
+  const valid = new URL(P.listLink(P.listOf(ids),"en")).hash;
+  for (const text of [valid+",", valid+",%zz", valid+",javascript:run", valid+",%0ajoin",
+    valid.replace("/1/","/0/"),valid.replace("/1/","/4/"),"#set/1/10.1234%2Fx",
+    "#set/1/10.1234%2Fx,10.1234%2FX", "#set/1/10.1234%2Fx,doi:10.1234%2Fy"]) {
+    assert.equal(P.readList(text),null,text);
+    assert.equal(P.fromHash(text),null,text);
+  }
+});
+
+test("drawing samples without replacement across the whole filtered pool", () => {
+  const pool = Array.from({length:100}, (_,i)=>i);
+  assert.deepEqual(P.draw(pool,3,()=>0),[0,1,2]);
+  assert.deepEqual(P.draw(pool,3,()=>0.999),[99,0,1]);
+  assert.deepEqual(pool, Array.from({length:100}, (_,i)=>i));
+  assert.equal(new Set(P.draw(pool,20)).size,20);
+  for (const n of [0,1,2.5,21,101,NaN]) assert.deepEqual(P.draw(pool,n),[]);
+  assert.deepEqual(P.draw([1],2),[]);
+});
+
+test("printed exercises and launch links address the same ordered papers", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8");
+  const items = P.listOf(ids);
+  for (const lang of ["en","zh"]) {
+    const link = P.listLink(items, lang);
+    const sheet = read("lesson/club-"+lang+".html");
+    assert.ok(sheet.includes('class="scan" href="'+link+'"'));
+    assert.ok(read("lesson/README.md").includes(link));
+    assert.ok(read(lang==="en" ? "README.md" : "README.zh-CN.md").includes(link));
+    assert.deepEqual([...sheet.matchAll(/href="([^"]+#p\/[^"]+)"/g)].map(m=>m[1]),items.map(i=>P.link(i,lang)));
+    const pdf = fs.readFileSync(path.join(__dirname, "../lesson/club-"+lang+".pdf")).toString("latin1");
+    assert.ok(pdf.startsWith("%PDF-") && pdf.includes(link) && !pdf.includes("file://"));
+    assert.equal(pdf.match(/\/Type\s*\/Page\b/g).length,1);
+    for (const src of items) assert.ok(pdf.includes(P.link(src,lang)));
+  }
+});

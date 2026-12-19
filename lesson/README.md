@@ -1,4 +1,18 @@
-# A 20-minute paper audit
+# Paper audits for the classroom
+
+## Journal club · 论文读书会
+
+[Open three papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [Print the A4 handout](club-en.pdf) · [Editable HTML](club-en.html) · [打开三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [中文 A4 讲义](club-zh.pdf) · [可编辑网页版](club-zh.html)
+
+Give each group a number. Share the same link or project the QR code. Ask students to choose a claim and save their first answer before comparing work. Swap with a second reader. For examples after the activity, see [the planet detector](../audits/transit-metrics/) and [the soil and gravity-current notebook](../notebooks/first-readings.ipynb). Students can legitimately choose different claims.
+
+给各组指定编号，共用一个链接或二维码。学生自选命题，先保存首答，再交换复核。课后可对照[行星探测实验](../audits/transit-metrics/zh.md)和[降雨与重力流复算笔记](../notebooks/first-readings.ipynb)。选题不同不代表作答错误。
+
+[Build a list by topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#club) · [按主题组题](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club) · [List selection method](../docs/atlas-data.md)
+
+To reprint the editable sheets, keep `club.css` in the same folder. Print at 100% on A4 with background graphics on and browser headers off. The QR encodes the same URL as the link around it. If the selection changes, update both.
+
+## A 20-minute paper audit
 
 [Open the student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Open the teacher guide](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [中文](#中文)
 

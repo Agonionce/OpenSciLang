@@ -4,8 +4,8 @@ build-backend = "uv_build"
 
 [project]
 name = "openscilang"
-version = "0.3.0"
-description = "Reconstruct binary confusion matrices, check scientific claims and draw source-only paper prompts offline."
+version = "0.4.0"
+description = "Reconstruct two- and three-class confusion matrices, check scientific claims and draw source-only paper prompts offline."
 readme = "docs/python.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"

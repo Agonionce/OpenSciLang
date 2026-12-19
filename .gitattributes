@@ -27,3 +27,5 @@ kernel/runtime/BUILD.bazel text eol=lf
 kernel/boyle/BUILD.bazel text eol=lf
 kernel/boyle/verify_boyle.py text eol=lf
 kernel/boyle/negative_control_boyle.py text eol=lf
+rounding/*.jsonl text eol=lf
+rounding/*.json text eol=lf
