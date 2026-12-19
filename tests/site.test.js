@@ -28,3 +28,16 @@ test("challenge links match across both READMEs, the homepage and the lab", () =
     assert.ok(read("challenges.html").includes('href="#' + id + '"'));
   }
 });
+
+test("the community experiment is discoverable and controls have unique targets", () => {
+  const html = read("rods.html");
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of read("rods.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(ids.includes(id[1]), id[1]);
+  for (const file of ["index.html", "sitemap.xml", "README.md", "README.zh-CN.md", "challenges.js", "explorer.js"]) {
+    assert.ok(read(file).includes("rods.html"), file);
+  }
+  assert.ok(html.includes("OpenSciLang/pull/82"));
+  assert.ok(html.includes("task-elastic-88988747ee18"));
+  assert.ok(read("art/rods.png").length > 0);
+});
