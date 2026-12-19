@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {catalogRows, filterRows, proportion} = require("../conjectures.js");
+const {catalogRows, filterRows, groupedRows, proportion} = require("../conjectures.js");
 const data = require("../conjectures.json");
 const rows = catalogRows(data).filter(r => r.source.id === "claude-gg");
 
@@ -42,6 +42,35 @@ test("match source locators, classification and follow-ups independently", () =>
   assert.deepEqual(result.map(r => [r.id,r.status,r.reviewStatus,r.evidence.length]),
     [["cothinker-ketene","indirect","unreviewed",1]]);
   assert.deepEqual(new Set(all.map(r => r.source.field)),new Set(["biology","physics","chemistry"]));
+});
+
+test("filter before grouping and preserve links to each original variant", () => {
+  const all = catalogRows(data);
+  assert.equal(all.length,340);
+  assert.equal(groupedRows(all).length,334);
+  const cosmo = filterRows(all,{collection:"cosmogen"});
+  assert.equal(groupedRows(cosmo).length,16);
+  assert.equal(groupedRows(filterRows(all,{collection:"rlmrf"})).length,16);
+  const focused = groupedRows(cosmo,"cosmogen-16").filter(r => r.claimId === "cosmogen-8");
+  assert.deepEqual(focused.map(r => r.id),["cosmogen-16"]);
+  assert.deepEqual(focused[0].relatedIds,["cosmogen-8","cosmogen-10"]);
+  assert.equal(groupedRows(filterRows(cosmo,{q:"#20"}))[0].id,"cosmogen-20");
+  assert.equal(filterRows(all,{field:"chemistry",status:"measured",q:"GPT-5.5 F027"})[0].reviewStatus,
+    "unreviewed");
+  assert.equal(filterRows(all,{status:"frequency",kind:"operators"}).length,6);
+});
+
+test("variants cannot point to a missing, unrelated or secondary record", () => {
+  const group = structuredClone(data.collections.find(c => c.id === "cosmogen"));
+  const catalog = {...data,collections:[group,data.collections.find(c => c.id === "smeft")]};
+  const variant = group.entries.find(r => r.key === "20");
+  for (const id of ["cosmogen-20","cosmogen-16","smeft-1","absent"]) {
+    variant.variantOf = id;
+    assert.throws(() => catalogRows(catalog));
+  }
+  variant.variantOf = "cosmogen-2";
+  variant.topic = "halos";
+  assert.throws(() => catalogRows(catalog));
 });
 
 test("shared documents need distinct locators and an independent review needs its own evidence", () => {

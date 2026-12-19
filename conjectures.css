@@ -29,6 +29,7 @@
 #library {border-top:1px solid var(--ink);padding:24px 0 42px}
 .browse-head {justify-content:space-between;margin-bottom:14px}
 .browse-head h2 {font-size:28px}
+#view {margin-left:auto;font:inherit;font-size:14px;padding:7px 10px;border-radius:4px;border:1px solid var(--edge);background:var(--paper);color:var(--ink)}
 #count,#page {font:14px var(--mono);color:var(--muted)}
 .criteria-row {display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1.1fr 1fr;gap:10px;padding-bottom:18px;border-bottom:1px solid var(--edge)}
 .criteria-row #q {grid-column:span 2}
@@ -45,7 +46,7 @@
 .topic-label {display:block;font:400 13px/1.45 system-ui,sans-serif;color:var(--muted);margin-top:3px}
 .kind {color:var(--ink);font-size:13px;font-weight:600;background:var(--faint);padding:4px 8px;border-radius:4px}
 .kind[data-status="unreported"] {color:var(--muted);background:transparent;font-weight:400}
-.kind:is([data-status="indirect"],[data-status="inconclusive"]) {color:#835916;background:#f6ecd3}
+.kind:is([data-status="indirect"],[data-status="inconclusive"],[data-status="preliminary"]) {color:#835916;background:#f6ecd3}
 .kind:is([data-status="excluded"],[data-status="against"]) {color:#903e26;background:#f8e6da}
 .leads {display:grid;gap:4px;font-size:14px;margin-top:14px}
 .leads a {color:var(--accent);justify-self:start}
@@ -73,6 +74,7 @@
   .criteria-row select {flex:1 1 44%;font-size:14px;padding-inline:6px}
   #clear {padding:3px 0}
   .browse-head h2 {font-size:23px}
+  .browse-head #count {width:100%}
   .pagination {gap:8px}
   .pagination .btn {font-size:14px;padding:8px}
   footer {flex-wrap:wrap}

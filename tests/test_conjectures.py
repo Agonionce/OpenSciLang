@@ -1,6 +1,7 @@
 import contextlib
 from collections import Counter
 from copy import deepcopy
+import csv
 import io
 import json
 from pathlib import Path
@@ -86,12 +87,63 @@ class Conjectures(unittest.TestCase):
     def test_source_counts_and_catalog_labels(self):
         collections = self.data["collections"]
         self.assertEqual({c["id"]: len(c["entries"]) for c in collections},
-                         {"claude-gg": 270, "pysr": 4, "cothinker": 1})
+                         {"claude-gg": 270, "pysr": 4, "cothinker": 1, "cosmogen": 20,
+                          "bns-disk": 6, "smeft": 6, "chemnav": 6, "astroagents": 3,
+                          "flex": 6, "rlmrf": 18})
         self.assertEqual(set(self.data["fields"]), {c["field"] for c in collections})
         self.assertEqual(set(self.data["kinds"]), {c["kind"] for c in collections})
         self.assertEqual(set(self.data["topics"]), {e["topic"] for c in collections for e in c["entries"]})
         self.assertEqual(Counter(s["field_id"] for s in self.sources.values() if "collection" in s),
-                         {"biology": 270, "physics": 4, "chemistry": 1})
+                         {"biology": 270, "physics": 36, "chemistry": 34})
+
+    def test_pilot_matches_screening_list_and_keeps_all_locators(self):
+        with (swarm.ROOT / "docs/physics-chemistry-pilot.csv").open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(len(rows), 65)
+        expected = {r["候选编号"] for r in rows}
+        new = {k for k, t in self.tasks.items() if t.get("collection") and
+               t["collection"] not in {"claude-gg", "pysr", "cothinker"}}
+        self.assertEqual(len(new), 65)
+        self.assertEqual(new, expected)
+        self.assertEqual(len({self.sources["src-" + key]["claim_id"] for key in new}), 59)
+        refs = [self.sources["src-" + key] for key in new]
+        self.assertEqual(Counter(r["field_id"] for r in refs), {"physics": 32, "chemistry": 33})
+        self.assertEqual(Counter(r["status"] for r in refs),
+                         {"ranked": 19, "compared": 1, "simulated": 6, "frequency": 6,
+                          "computed": 5, "preliminary": 1, "measured": 6, "rated": 3, "feature": 18})
+        for row in rows:
+            key = row["候选编号"]
+            ref = swarm.brief(self.tasks[key], self.sources, {})["source"]
+            self.assertEqual(row["论文"], ref["collection_url"])
+            self.assertEqual(ref["review"], "unreviewed")
+            self.assertIsNone(ref["review_record"])
+            self.assertTrue(ref["source_report"])
+            if row["数据定位"]:
+                self.assertIn(row["数据定位"].split("#")[0],
+                              [link["url"].split("#")[0] for link in ref["evidence"]])
+        flex = self.sources["src-flex-gpt-vs-c04130"]
+        self.assertEqual((flex["model"], flex["status"]), ("GPT-5.5", "measured"))
+        self.assertIn("F027", flex["locator"])
+        self.assertEqual(self.sources["src-chemnav-amine"]["status"], "preliminary")
+
+    def test_grouping_is_local_and_review_is_per_record(self):
+        data = deepcopy(self.data)
+        group = next(c for c in data["collections"] if c["id"] == "cosmogen")
+        data["collections"] = [group]
+        first, second = (next(e for e in group["entries"] if e["key"] == k) for k in ("2", "20"))
+        first["review"] = dict(status="inconclusive", date="2026-12-19",
+                               url="https://example.org/check", en="Example", zh="示例")
+        group["entries"].reverse()
+        _, refs = self.load(data)
+        self.assertEqual(refs["src-cosmogen-20"]["review"], "unreviewed")
+        self.assertEqual(refs["src-cosmogen-2"]["related_ids"], ["cosmogen-20"])
+        for invalid in ("cosmogen-20", "cosmogen-16", "smeft-1", "missing"):
+            second["variantOf"] = invalid
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                self.load(data)
+        second.update(variantOf="cosmogen-2", topic="halos")
+        with self.assertRaises(ValueError):
+            self.load(data)
 
     def test_conjecture_filters_and_evidence(self):
         def search(*args):
@@ -104,6 +156,10 @@ class Conjectures(unittest.TestCase):
                          "--review", "unreviewed")
         self.assertEqual(results["total"], 2)
         self.assertEqual({t["id"] for t in results["tasks"]}, {"pysr-power", "pysr-fitted"})
+        self.assertEqual(search("--track", "cosmogen")["total"], 20)
+        self.assertEqual(search("--track", "cosmogen", "--unique")["total"], 16)
+        self.assertEqual(search("--track", "rlmrf", "--unique")["total"], 16)
+        self.assertEqual(search("--unique", "-q", "cosmogen-20")["tasks"][0]["id"], "cosmogen-20")
         self.assertEqual(search("--field", "chemistry", "-q", "对照反应网络")["tasks"][0]["id"],
                          "cothinker-ketene")
         ref = swarm.brief(self.tasks["cothinker-ketene"], self.sources, {})["source"]

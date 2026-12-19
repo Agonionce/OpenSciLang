@@ -56,7 +56,7 @@
         <h1>科学猜想库</h1>
         <p id="scope">从提出猜想到独立验证，还有哪些证据需要检查？</p>
         <div id="disciplines" role="group" aria-label="按学科浏览"></div>
-        <p class="fine">选择学科，查找机器提出的命题、模型和实验假说。列表标注原站进展，展开后可查看证据和 OpenSciLang 独立复核状态。</p>
+        <p class="fine">默认合并同一模型的不同参数写法和重复的规则表述。展开可对照同组原始记录、来源证据和 OpenSciLang 独立复核状态。</p>
         <div class="resources">
           <a class="jump" href="../conjectures.json" download>下载目录 ↓ JSON</a>
           <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/conjectures.md">来源与收录方法 ↗</a>
@@ -70,6 +70,10 @@
     <section id="library" aria-labelledby="browse">
       <div class="browse-head">
         <h2 id="browse">浏览猜想</h2>
+        <select id="view" aria-label="记录显示方式">
+          <option value="">按命题归并</option>
+          <option value="records">逐条显示原始记录</option>
+        </select>
         <span id="count" role="status">正在载入…</span>
       </div>
       <noscript><p>请启用 JavaScript 检索，或直接下载上方的 JSON 目录。</p></noscript>
