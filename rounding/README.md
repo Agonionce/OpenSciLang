@@ -6,6 +6,8 @@
 
 ## Get the data
 
+[Download the 1.0.0 snapshot](https://github.com/Ephemeral6/OpenSciLang/releases/download/rounding-1.0.0/OpenSciLang-Rounding-1.0.0.zip) for the original tables, keys and generator. For a live Python example, use the in-memory loader below. It also works in long Windows project paths.
+
 | File | Rows | Use |
 | --- | ---: | --- |
 | [reports.jsonl](https://ephemeral6.github.io/OpenSciLang/rounding/reports.jsonl) | 5,978 | Inputs only. Each row has `id`, `classes`, `digits` and the text `report`. Preserve trailing zeros. |
@@ -14,18 +16,21 @@
 | [summary.json](https://ephemeral6.github.io/OpenSciLang/rounding/summary.json) | 10 designs | Counts by class count and precision, including two unrounded baselines. |
 | [croissant.json](https://ephemeral6.github.io/OpenSciLang/rounding/croissant.json) | 2 record sets | Machine-readable fields, joins and SHA-256 digests for reports and answers. |
 
-Load just the inputs using [Hugging Face Datasets](https://huggingface.co/docs/datasets/loading#json).
+Load the 1.37 MB input file into memory with [Hugging Face Datasets](https://huggingface.co/docs/datasets/package_reference/main_classes#datasets.Dataset.from_list). Install `datasets` in the active environment. Python handles the HTTPS request directly, avoiding optional HTTP dependencies and long cache paths.
 
 ```python
-from datasets import load_dataset
+import json
+from urllib.request import urlopen
+from datasets import Dataset
 
-base = "https://ephemeral6.github.io/OpenSciLang/rounding/"
-reports = load_dataset("json", data_files=base + "reports.jsonl", split="train")
+url = "https://ephemeral6.github.io/OpenSciLang/rounding/reports.jsonl"
+with urlopen(url, timeout=30) as stream:
+    reports = Dataset.from_list([json.loads(line) for line in stream])
 assert len(reports) == 5978
 print(reports[0]["report"])
 ```
 
-The loader calls this one file `train`. No train/test split is defined. The same matrix contributes at four precisions. The keys are public, so avoid using these scores to measure unseen generalization.
+For local files, replace `urlopen(url, timeout=30)` with `open("reports.jsonl", "rb")`. No train/test split is defined. The same matrix contributes at four precisions. The keys are public, so avoid using these scores to measure unseen generalization.
 
 With [MLCommons Croissant](https://docs.mlcommons.org/croissant/), read the reports and answers as separate record sets.
 
@@ -73,6 +78,8 @@ print(len(positive), sum(groups[t["unrounded"]] > 1 for t in positive))  # 1000 
 `ambiguous_tables` counts generating matrices whose half-even display admits multiple candidates under the selected rule. `ambiguous_reports` counts those displays once each. The `fixed_error_ambiguous_*` subsets have multiple compatible matrices with one common number of mistakes.
 
 ## 中文
+
+[下载固定版本](https://github.com/Ephemeral6/OpenSciLang/releases/download/rounding-1.0.0/OpenSciLang-Rounding-1.0.0.zip)。安装 `datasets` 后，可以用上方示例直接读入内存。若本地已有文件，改用 `with open("reports.jsonl", "rb") as stream:`。这样可以避开额外的 HTTP 依赖和 Windows 上的长缓存路径。
 
 每类 4 个样本的三分类实验穷举了 3,375 张有序矩阵。即使保留精确分数，2,057 张仍与其他矩阵得到相同报告。按不同报告计数，1,961 份中有 643 份对应多张矩阵。每张矩阵权重相同，包含准确率很低的情况，不能用这个比例推算真实模型的歧义率。
 
