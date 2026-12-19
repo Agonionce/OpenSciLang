@@ -24,7 +24,8 @@
 
 ## Agent 能证明什么？
 
-**通过 MCP 在编辑器里解题**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
+- [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，安装 OpenSciLang 技能即可开始。
+- **通过 MCP 在编辑器里解题**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
 
 | 等级 | 选题 | 需要提交的证据 |
 | --- | --- | --- |
@@ -39,7 +40,7 @@
 <details>
 <summary>本地运行与 Agent 接入 · Python、Skill、MCP、Claude Desktop</summary>
 
-[下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](docs/lab.md)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
+[下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
 
 ```sh
 python openscilang.pyz source --lang zh
@@ -112,7 +113,7 @@ python openscilang.pyz grade answers.json --lang zh
 也可以在 Codex 项目中安装 [OpenSciLang Skill](skills/openscilang/SKILL.md)，请 Agent 帮你找出自己公式和近似条件中的反例。
 
 ```sh
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
 ```
 
 [查看使用示例、答案格式和复现步骤](docs/lab.md)

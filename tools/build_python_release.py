@@ -8,12 +8,9 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import tomllib
-from zipfile import ZipFile, ZipInfo
 
 from build_app import ROOT, build
-from sync_skill import SKILL, outputs
-
-SKILL_FILES = ("SKILL.md", "agents/openai.yaml", "references/audit.md", "scripts/lab.py", "LICENSE")
+from sync_skill import archive, outputs
 
 
 def release(destination):
@@ -31,12 +28,7 @@ def release(destination):
             shutil.copyfile(Path(tmp) / ("openscilang-" + version + suffix),
                             destination / ("openscilang-" + version + suffix))
     build(destination / "openscilang.pyz")
-    with ZipFile(destination / "openscilang-skill.zip", "x") as archive:
-        for name in SKILL_FILES:
-            info = ZipInfo("openscilang/" + name, (1980, 1, 1, 0, 0, 0))
-            info.create_system = 3
-            info.external_attr = 0o100644 << 16
-            archive.writestr(info, (SKILL / name).read_text(encoding="utf-8").encode("utf-8"))
+    (destination / "openscilang-skill.zip").write_bytes(archive("openscilang/"))
     for name in ("figure9.json", "control.json"):
         text = (ROOT / "audits/transit-metrics" / name).read_text(encoding="utf-8")
         (destination / name).write_text(text, encoding="utf-8", newline="\n")

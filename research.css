@@ -1,8 +1,9 @@
-#mcp {border-block:1px solid var(--edge);margin-bottom:20px}
-#mcp summary {align-items:center;gap:12px;min-height:54px}
-#mcp summary span {font-size:17px}
-#mcp summary small {color:var(--muted);font-weight:400;margin-left:auto;text-align:right}
-#mcp[open]>summary,#mcp-local[open]>summary {color:var(--accent)}
+#mcp {border-block:1px solid var(--edge)}
+#skill {border-bottom:1px solid var(--edge);margin-bottom:20px}
+#mcp summary,#skill summary {align-items:center;gap:12px;min-height:54px}
+#mcp summary span,#skill summary span {font-size:17px}
+#mcp summary small,#skill summary small {color:var(--muted);font-weight:400;margin-left:auto;text-align:right}
+#skill[open]>summary,#mcp[open]>summary,#mcp-local[open]>summary {color:var(--accent)}
 .connect {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;padding:6px 0 24px}
 .connect label {font-weight:600}
 .connect pre {padding:14px 16px;border-radius:5px;background:var(--faint);user-select:all;word-break:break-word}
@@ -20,7 +21,7 @@
 #mcp-command {font-size:13px;line-height:1.4;word-break:break-all}
 @media(max-width:740px) {
   .connect {grid-template-columns:minmax(0,1fr)}
-  #mcp summary small {display:none}
+  #mcp summary small,#skill summary small {display:none}
 }
 #layer-lab,#discovery-lab {padding-top:22px}
 #layer-lab h2,#discovery-lab h2 {margin-top:13px}
