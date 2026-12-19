@@ -1,0 +1,183 @@
+{
+  "all_mutants": [
+    "drop_positivity_guard",
+    "swap_exponents",
+    "relax_tolerance_bound",
+    "narrow_u32_cross",
+    "drop_u64_domain_cap"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "drop_positivity_guard": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kepler.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kepler_exact_match return goal KeplerExactRat (vacuously accepts zero-period/zero-axis inputs (0, 0, t2, a2) where 0 == 0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8bb5b59e7607005f0a4d86a8d25a55a79ae00aaa3a1c03f1976cd909cd8f2437",
+        "proofs/Lib.antt": "adcbb027b55c8d3a972b83795a539158f29f56db6f70684b42f6cf24976a5e0e",
+        "specs/Lib.antt": "f7a9e71efb25c1259f0f1423f753dcbfdfae6d3ddb4b43a6e450ced78542884d",
+        "src/lib.rt": "52c4e074d1b575a2146155f3c8e6ff923206dd5e402c8aa68c797b90ce89b1ea"
+      },
+      "logs_sha256": {
+        "mutant_drop_positivity_guard.stderr": "ef3632b2e65fa7f26ec6e54e064c79322f24bd49dbac244f3b8295a692cc5c68",
+        "mutant_drop_positivity_guard.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        0,
+        0,
+        1461,
+        1000
+      ]
+    },
+    "drop_u64_domain_cap": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kepler.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kepler_checked_cross_u64 call requires obligation on kepler_cross_term (fails to guard T <= 3300, a <= 1900, exposing u64 overflow e.g. Uranus-Neptune (60190, 19189))",
+      "inputs_sha256": {
+        "BUILD.bazel": "8bb5b59e7607005f0a4d86a8d25a55a79ae00aaa3a1c03f1976cd909cd8f2437",
+        "proofs/Lib.antt": "adcbb027b55c8d3a972b83795a539158f29f56db6f70684b42f6cf24976a5e0e",
+        "specs/Lib.antt": "f7a9e71efb25c1259f0f1423f753dcbfdfae6d3ddb4b43a6e450ced78542884d",
+        "src/lib.rt": "b6924a69bb4dc8ee80839055b6ca3a907cbb5547cb79fdbb23394229a4d527f9"
+      },
+      "logs_sha256": {
+        "mutant_drop_u64_domain_cap.stderr": "cb40ec25ee4edaee47979a05b34aa514fcd2618e6d14aabb8b3dd6497929d5c8",
+        "mutant_drop_u64_domain_cap.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        60190,
+        30070,
+        30687,
+        19189
+      ]
+    },
+    "narrow_u32_cross": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kepler.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kepler_cross_term overflow_mul obligations in u32 ((a^3) < 2^32 fails at a=1626 and (t^2 * a^3) < 2^32 fails at e.g. (100, 100) -> 10^10 >= 2^32)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8bb5b59e7607005f0a4d86a8d25a55a79ae00aaa3a1c03f1976cd909cd8f2437",
+        "proofs/Lib.antt": "adcbb027b55c8d3a972b83795a539158f29f56db6f70684b42f6cf24976a5e0e",
+        "specs/Lib.antt": "f7a9e71efb25c1259f0f1423f753dcbfdfae6d3ddb4b43a6e450ced78542884d",
+        "src/lib.rt": "a5ad22329095654523ef8c5700ced505103030c4abf4d5ca7b5316f559e4ef97"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u32_cross.stderr": "53d2eca31116e7712cc9aab301322f5d48304f053321d79ed913f4b752dfbfc9",
+        "mutant_narrow_u32_cross.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        100,
+        100
+      ]
+    },
+    "relax_tolerance_bound": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kepler.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kepler_within_tolerance return goals KeplerWithinTolRat / KeplerWithinTolNat (relaxes upper tolerance from 1/200 = 0.50% to 2/200 = 1.00%)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8bb5b59e7607005f0a4d86a8d25a55a79ae00aaa3a1c03f1976cd909cd8f2437",
+        "proofs/Lib.antt": "adcbb027b55c8d3a972b83795a539158f29f56db6f70684b42f6cf24976a5e0e",
+        "specs/Lib.antt": "f7a9e71efb25c1259f0f1423f753dcbfdfae6d3ddb4b43a6e450ced78542884d",
+        "src/lib.rt": "a4431fbb8f9d6ffeaed4786b589e0ecef8b7f4e4f7e1182f00440397cd52359e"
+      },
+      "logs_sha256": {
+        "mutant_relax_tolerance_bound.stderr": "0ca4f75ed63fef5a02c996828f34a55b839136fb3f510a00b2142c986d747280",
+        "mutant_relax_tolerance_bound.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        2000,
+        1,
+        2007,
+        1
+      ]
+    },
+    "swap_exponents": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kepler.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kepler_cross_term return goal (computes T^3 * a^2 instead of T^2 * a^3, failing Kepler 1619 Item XI (27, 9, 8, 4): 27^3*4^2 = 314,928 != 8^3*9^2 = 41,472)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8bb5b59e7607005f0a4d86a8d25a55a79ae00aaa3a1c03f1976cd909cd8f2437",
+        "proofs/Lib.antt": "adcbb027b55c8d3a972b83795a539158f29f56db6f70684b42f6cf24976a5e0e",
+        "specs/Lib.antt": "f7a9e71efb25c1259f0f1423f753dcbfdfae6d3ddb4b43a6e450ced78542884d",
+        "src/lib.rt": "974c596ed911cecdeac418a5fc19d82e292b06f34fcd9831ca09fe262e01daf2"
+      },
+      "logs_sha256": {
+        "mutant_swap_exponents.stderr": "84d59b35c922e6cdfedff9cf2bf1dc9dc81529c79c3e4458e4c2d75ba3444a4b",
+        "mutant_swap_exponents.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        27,
+        9,
+        8,
+        4
+      ]
+    }
+  },
+  "mutants_requested": [
+    "drop_positivity_guard",
+    "swap_exponents",
+    "relax_tolerance_bound",
+    "narrow_u32_cross",
+    "drop_u64_domain_cap"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_kepler.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "8bb5b59e7607005f0a4d86a8d25a55a79ae00aaa3a1c03f1976cd909cd8f2437",
+      "proofs/Lib.antt": "adcbb027b55c8d3a972b83795a539158f29f56db6f70684b42f6cf24976a5e0e",
+      "specs/Lib.antt": "f7a9e71efb25c1259f0f1423f753dcbfdfae6d3ddb4b43a6e450ced78542884d",
+      "src/lib.rt": "717b9f842291084ec1ff4de326ba841ba6014ec32c2f956a9d58f90f59385a95"
+    },
+    "logs_sha256": {
+      "positive.stderr": "7b6addbcbd83d4ffffffd1b6e86398ebd738becb5a798a0b55644a876f687733",
+      "positive.stdout": "93881451c37d84ed984ad369c40103539ca3553694615c07e16b224fb4c2c955"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "fe686f9ebd737bf40997cf45d43cecd2cbe58886b43d5463d6699b7749291c69",
+  "status": "review_required",
+  "target": "openscilang_kepler",
+  "verifier_sha256": "67480448f3a528c2073cbf86747dcabe793bc7153c4459b63b07331702b82672"
+}

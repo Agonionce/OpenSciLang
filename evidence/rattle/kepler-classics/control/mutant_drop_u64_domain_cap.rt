@@ -1,0 +1,94 @@
+//! Kepler's harmonic third law kernel (Featured Task #26, kepler-model).
+//!
+//! Primary source: J. Kepler, Harmonices Mundi Libri V (Linz, 1619), Lib. V,
+//! Cap. III, Item VIII (pp. 189-190, sesquialtera law T1^2 / a1^3 = T2^2 / a2^3)
+//! and Item XI (exact integer ratio T = 27, 8 and a = 9, 4).
+//!
+//! Inputs:
+//!   - t1, t2 in u32: strictly positive orbital periods in a common time unit
+//!     (bounded by T_MAX = 3,300 for overflow-free u64 tolerance arithmetic).
+//!   - a1, a2 in u16: strictly positive semi-major axes in a common length unit
+//!     (bounded by A_MAX = 1,900 for overflow-free u64 tolerance arithmetic).
+//!
+//! Physical applicability (two bound elliptical orbits around the SAME central
+//! body, negligible orbiting mass m << M, negligible inter-body perturbations,
+//! and caller-matched units for T and a) is a caller assumption outside the
+//! integer contract.
+
+/// Computes one cleared-denominator Kepler cross term T^2 * a^3 in u64 within
+/// the provably overflow-free domain t <= 3,300, a <= 1,900:
+///   T^2 <= 10,890,000, a^3 <= 6,859,000,000,
+///   T^2 * a^3 <= 74,694,510,000,000,000 < 2^57 < 2^64.
+#[total]
+pub fn kepler_cross_term(t: u32, a: u16) -> u64
+    requires { (t ≤ specs.T_MAX) × (a ≤ specs.A_MAX) }
+    ensures { result ≡ (t * t) * (a * a * a) }
+{
+    let t64: u64 = t as u64;
+    let a64: u64 = a as u64;
+    let t_sq: u64 = t64 * t64;
+    let a_cb: u64 = (a64 * a64) * a64;
+    t_sq * a_cb
+}
+
+/// Decides exact Kepler harmonic third-law equality T1^2 / a1^3 = T2^2 / a2^3
+/// in Q on strictly positive bodies inside the safe u64 domain, rejecting zero
+/// inputs (eliminating the vacuous (0, 0, t2, a2) acceptance bug).
+#[total]
+pub fn kepler_exact_match(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    requires {
+        (t1 ≤ specs.T_MAX) × (a1 ≤ specs.A_MAX)
+        × (t2 ≤ specs.T_MAX) × (a2 ≤ specs.A_MAX)
+    }
+    ensures { (result ≡ true) ↔ specs.KeplerExactRat t1 a1 t2 a2 }
+{
+    if t1 == 0 || a1 == 0 || t2 == 0 || a2 == 0 {
+        false
+    } else {
+        kepler_cross_term(t1, a2) == kepler_cross_term(t2, a1)
+    }
+}
+
+/// Decides whether two strictly positive orbits inside the safe u64 domain
+/// satisfy Kepler's harmonic third law within 1/200 (= 0.50%) relative
+/// deviation: |K2 - K1| <= K1 / 200 in Q.
+///
+/// Maximum scaled product is 201 * 74,694,510,000,000,000 =
+/// 15,013,596,510,000,000,000 < 2^64 - 1 (overflow-free in u64).
+#[total]
+pub fn kepler_within_tolerance(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    requires {
+        (t1 ≤ specs.T_MAX) × (a1 ≤ specs.A_MAX)
+        × (t2 ≤ specs.T_MAX) × (a2 ≤ specs.A_MAX)
+    }
+    ensures { (result ≡ true) ↔ specs.KeplerWithinTolRat t1 a1 t2 a2 }
+    ensures cleared { (result ≡ true) ↔ specs.KeplerWithinTolNat t1 a1 t2 a2 }
+{
+    if t1 == 0 || a1 == 0 || t2 == 0 || a2 == 0 {
+        false
+    } else {
+        let lhs: u64 = kepler_cross_term(t1, a2);
+        let rhs: u64 = kepler_cross_term(t2, a1);
+        199u64 * lhs <= 200u64 * rhs && 200u64 * rhs <= 201u64 * lhs
+    }
+}
+
+/// Total runtime-checked entry point (no caller `requires`): enforces strict
+/// positivity and the safe u64 box (0 < t <= 3300, 0 < a <= 1900) at runtime,
+/// returning Some((t1^2 * a2^3, t2^2 * a1^3)) iff SafeKeplerU64 holds, else None.
+#[total]
+pub fn kepler_checked_cross_u64(t1: u32, a1: u16, t2: u32, a2: u16) -> Option<(u64, u64)>
+    ensures {
+        elim result [
+          | Some pair ↦ specs.SafeKeplerCrossPair t1 a1 t2 a2 pair.0 pair.1
+          | None ↦ ¬ specs.SafeKeplerU64 t1 a1 t2 a2
+        ]
+    }
+{
+    if t1 == 0 || a1 == 0 || t2 == 0 || a2 == 0
+    {
+        None
+    } else {
+        Some((kepler_cross_term(t1, a2), kepler_cross_term(t2, a1)))
+    }
+}
