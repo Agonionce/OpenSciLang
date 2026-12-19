@@ -94,7 +94,16 @@
           </select>
           <div id="mcp-cli">
             <div id="native-guide" hidden>
-              <p data-zh="需要 Git、Node.js 20+ 和支持插件的客户端。在终端运行下方命令，确认信任项目仓库后，重新打开客户端。已有 OpenSciLang MCP 时，请只保留一种接入方式。">Use Git, Node.js 20+ and a client with plugin support. Run in a terminal, review the project source and reopen the client. Use only one OpenSciLang connection.</p>
+              <label for="native-source" data-zh="安装来源">Install from</label>
+              <select id="native-source">
+                <option value="github" data-zh="GitHub 仓库 · 需要 Git">GitHub repository · requires Git</option>
+                <option value="zip" data-zh="本地 ZIP · 固定版本 0.1.0">Local ZIP · version 0.1.0</option>
+              </select>
+              <div id="native-zip" hidden>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip" data-zh="下载插件 ZIP ↓">Download plugin ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip.sha256">SHA-256</a>
+                <p><span data-zh="核对 SHA-256 后完整解压，保留">Verify the SHA-256 and extract the ZIP. Keep</span> <code>openscilang-plugin-0.1.0</code> <span data-zh="目录，在其上一级目录打开终端。">in place and open a terminal in its parent directory.</span></p>
+              </div>
+              <p data-zh="需要 Node.js 20+ 和支持插件的客户端。核对来源后运行命令，重新打开客户端。已有 OpenSciLang MCP 时请只保留一种接入方式。">Use Node.js 20+ and a client with plugin support. Review the source, run the commands and reopen your client. Keep only one OpenSciLang connection.</p>
               <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins" data-zh="查看插件内容和卸载方法 ↗">Review the plugin and removal steps ↗</a>
             </div>
             <div id="mcp-editor" hidden>

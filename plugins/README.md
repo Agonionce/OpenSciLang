@@ -6,7 +6,7 @@
 
 ## Install once
 
-Use Git and a client with plugin support. Review the source before trusting it. The commands add a user-level marketplace named `ephemeral6` from this GitHub repository. Choose one per client. Already configured OpenSciLang MCP manually? You can keep that setup instead. Avoid enabling the same server twice.
+Use a client with plugin support. Choose the [versioned ZIP](#install-from-a-zip) or the Git commands below. Review the source before trusting it. Both routes add a user-level marketplace named `ephemeral6`. If you already configured OpenSciLang MCP manually, keep only one connection.
 
 **Claude Code** · [Try a connection test](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp)
 
@@ -24,6 +24,25 @@ codex plugin add openscilang@ephemeral6
 ```
 
 For a local checkout, replace `Ephemeral6/OpenSciLang` with the path to the **repository root**. Reopen your client after installation. Check with `codex plugin list --marketplace ephemeral6` or `claude plugin details openscilang@ephemeral6` and `claude mcp list`.
+
+### Install from a ZIP
+
+[Plugin 0.1.0 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip) · [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip.sha256) · [Release notes](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.1.0)
+
+Check the ZIP against the published SHA-256, then extract it. Keep the directory containing `.agents` and `.claude-plugin` in place. Open a terminal in its parent directory. Choose one client and reopen it after installation.
+
+**[Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&source=zip&example=probe#mcp)**
+
+```sh
+claude plugin install openscilang --marketplace ./openscilang-plugin-0.1.0
+```
+
+**[Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&source=zip&example=probe#mcp)**
+
+```sh
+codex plugin marketplace add ./openscilang-plugin-0.1.0
+codex plugin add openscilang@ephemeral6
+```
 
 ## Test the connection
 
@@ -63,7 +82,11 @@ Maintainers can rerun the command without `--check` to restore these files from 
 
 ## 中文
 
-插件由本项目仓库分发。准备 Git、Node.js 20+ 和支持插件的客户端。安装时请核对仓库，命令会添加用户级插件源 `ephemeral6`。只选所用客户端的命令，已有手动配置的 OpenSciLang MCP 时无须重复添加。插件内含两个技能与五个只读工具，启动时无需另行下载服务包。
+需要 Node.js 20+ 和支持插件的客户端。选择固定版本 ZIP 或下方 Git 命令安装，二者都会添加用户级插件源 `ephemeral6`。请先核对来源。已有手动配置的 OpenSciLang MCP 时只保留一种接入方式。插件内含两个技能与五个只读工具，启动时无需另行下载服务包。
+
+**固定版本**　[下载 0.1.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip)，核对 [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip.sha256) 后完整解压。保留含有 `.agents` 和 `.claude-plugin` 的目录，在其上一级目录打开终端，按 [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&source=zip&example=probe#mcp) 或 [Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&source=zip&example=probe#mcp) 的本地命令安装。
+
+**从 GitHub 安装**　准备 Git，选择下面一组命令。
 
 **Claude Code** · [检查连接](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp)
 

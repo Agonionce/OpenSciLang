@@ -64,3 +64,17 @@ Edit the root HTML pages. Use `data-zh` on leaf text and `data-zh-aria-label` or
 The homepage and the two Atom feeds share a curated reading list in `tools/experiments.json`. For a new interactive experiment, add both translations, link the original contribution or derivation and use the experiment’s actual publication or revision time in UTC. Keep its page and fragment stable as the entry ID. Run the same generator and commit the updated feeds and pages.
 
 首页选读和两份 Atom 订阅共用 `tools/experiments.json`。新增精选实验时，补齐中英文问题与复算思路，附上原始投稿或推导链接。填写实验实际发布或更新的 UTC 时间。页面路径与锚点用作条目标识，更新文案时请保留。运行同一脚本，提交更新的订阅文件及页面。
+
+## Generated files · 自动生成的文件
+
+GitHub collapses these outputs in reviews. Edit the inputs, rebuild from the repository root and commit the results. To check without updating tracked files, append `--check` to the first four commands. For the pilot, omit `--refresh`. Edit the journal club worksheets in `lesson/club-*.html` directly.
+
+GitHub 默认折叠下表中的生成文件。请修改源文件，在仓库根目录运行对应命令，连同产物一起提交。只做核对时，前四条命令加 `--check`，最后一条去掉 `--refresh`。读书会讲义 `lesson/club-*.html` 直接编辑即可。
+
+| Output · 产物 | Edit · 修改位置 | Rebuild · 重新生成 |
+| --- | --- | --- |
+| `zh/*.html` | Root HTML · 根目录 HTML | `python tools/localize_site.py` |
+| `lesson/guide-*.html`, `lesson/transit-*.html` | `tools/transit_lesson.py` | `python tools/transit_lesson.py` |
+| `agent-data.js` | `openscilang/cli.py`, `openscilang/problems.py` | `python tools/agent_data.py` |
+| `openscilang/sources.py`, `skills/openscilang/scripts/lab.py` | `casebook/sources-*.jsonl`, `openscilang/` | `python tools/sync_skill.py` |
+| `casebook/pilot/review.html` | `casebook/review-template.html`, `casebook/run.py`, `casebook/pilot/first-answers.jsonl` | `python tools/package_paper_run.py --refresh` |

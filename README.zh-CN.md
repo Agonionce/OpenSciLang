@@ -46,7 +46,7 @@
 <details>
 <summary>安装插件 · Claude Code 和 Codex CLI</summary>
 
-用 Git 和 Node.js 20+，在终端选择一种安装方式。项目仓库提供插件源。
+需要 Node.js 20+。用 Git 安装时，在下方选一组命令。也可[下载固定版本 0.1.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip)，按[校验与本地安装说明](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.1.0)操作。
 
 **Claude Code**
 

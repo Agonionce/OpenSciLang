@@ -46,7 +46,7 @@ The [review protocol](docs/research.md) separates certificates from written reas
 <details>
 <summary>Install the plugin for Claude Code or Codex CLI</summary>
 
-Choose one terminal setup with Git and Node.js 20+. The project repository hosts the plugin.
+Use Node.js 20+. With Git installed, run the commands for your client below. You can also [download the 0.1.0 plugin ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip) and follow the [checksum and local setup instructions](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.1.0).
 
 **Claude Code**
 

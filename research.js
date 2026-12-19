@@ -74,9 +74,11 @@
   // The query string selects a fixed preset. Never launch an application
   // from routing or from a select change. Opening the link is a separate action.
   const selector = $("mcp-client");
+  const source = $("native-source");
   const task = $("mcp-task");
   const params = new URLSearchParams(location.search);
   if (params.has("client")) selector.value = MCPSetup.preset(params.get("client"));
+  if (params.get("source") === "zip") source.value = "zip";
   const examples = {
     challenge:$("mcp-example").textContent,
     probe:t("Call OpenSciLang's list_challenges with level 3 and lang en. Show only the IDs returned by the tool. If unavailable, report the connection error without guessing.",
@@ -96,10 +98,11 @@
       "可打开本地编辑器核对请求，或把 openscilang 合并到 mcpServers 下。保留已有服务，确认前核对命令。")
   };
   function showSetup() {
-    const target = selector.value, config = MCPSetup.config(target);
+    const target = selector.value, config = MCPSetup.config(target, source.value);
     $("mcp-desktop").hidden = target !== "desktop";
     $("mcp-cli").hidden = target === "desktop";
     $("native-guide").hidden = $("native-skills").hidden = !config.plugin;
+    $("native-zip").hidden = !config.plugin || source.value !== "zip";
     $("mcp-fetch").hidden = !!config.plugin;
     $("mcp-command").textContent = config.text || "";
     $("mcp-editor").hidden = $("save-config").hidden = $("mcp-local").hidden = !config.path;
@@ -120,11 +123,13 @@
     $("probe-result").hidden = task.value !== "probe";
     $("proof-result").hidden = task.value !== "proof";
   }
-  selector.onchange = task.onchange = () => {
+  selector.onchange = source.onchange = task.onchange = () => {
     showSetup();
     if (location.hash === "#mcp") {
       const url = new URL(location.href);
       url.searchParams.set("client",selector.value);
+      if (!$("native-zip").hidden) url.searchParams.set("source","zip");
+      else url.searchParams.delete("source");
       url.searchParams.set("example",task.value);
       history.replaceState(null,"",url);
     }
