@@ -204,6 +204,13 @@
         }
         body.append(prior);
       }
+      const submissions = text("p", "", "context");
+      submissions.append(link(repo + "/tree/main/contributions", tr("Browse submissions ↗", "浏览投稿目录 ↗")));
+      body.append(submissions);
+      row.addEventListener("toggle", () => {
+        if (row.open) import("./record-links.mjs").then(m => m.showRecords(submissions, task.id, tr))
+          .catch(() => { /* The GitHub directory remains available. */ });
+      }, {once: true});
       const hint = text("p", tr("Check the latest claims in the issue first.", "请先查看 Issue 中的最新认领记录。"), "context assignment");
       const actions = text("div", "", "actions");
       const url = repo + "/issues" + (issue ? "/" + issue : "");

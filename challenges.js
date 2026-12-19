@@ -157,6 +157,13 @@
         : t("Reproduce the X024 mapping error →", "复现 X024 积分映射错误 →");
       $("feedback").append(research);
     }
+    if (complete) {
+      const bonus = document.createElement("a");
+      bonus.className = "jump";
+      bonus.href = "./rods.html?lang=" + lang;
+      bonus.textContent = t("Bonus experiment · Two rods, one frequency →", "加试实验 · 两根圆杆，同一频率 →");
+      $("feedback").append(bonus);
+    }
     $("advance").textContent = complete ? t("Explore research tasks →", "探索研究任务 →") : t("Next challenge →", "下一题 →");
     $("share").textContent = complete ? t("Copy score and link", "复制成绩和挑战链接") : t("Copy challenge link", "复制挑战链接");
   }

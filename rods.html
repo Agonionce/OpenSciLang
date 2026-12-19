@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two vibrating rods, make a prediction and test it in a classroom experiment." data-zh-content="两根圆杆的扭振频率相同，能判断哪种材料的动态杨氏模量更大吗？先预测，再动手验证。">
+  <title data-zh="两根圆杆，同一频率 · OpenSciLang">Two rods, one frequency · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/rods.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Two rods, one frequency · OpenSciLang">
+  <meta property="og:description" content="Compare two vibrating rods, make a prediction and test it in a classroom experiment.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/rods.html">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/rods.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Two rods vibrate at 1,000 Hz. Can you tell which material is stiffer?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./rods.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./rods-model.js"></script>
+  <script defer src="./rods-view.js"></script>
+  <script defer src="./rods.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="intro">
+      <p class="eyebrow"><span class="seal"></span><span data-zh="社区实验 · 材料力学">Community experiment · Mechanics</span></p>
+      <h1><span data-zh="两根圆杆，">Two rods, </span><span><span data-zh="同一频率。">one frequency.</span></span></h1>
+      <p data-zh="两根圆杆都长 1 米，直径相同，泊松比均为 0.25。两端自由，第一阶扭转振动的频率都是 1,000 Hz。">Both rods are 1 m long, with the same diameter and Poisson’s ratio of 0.25. Both have free ends and a first torsional frequency of 1,000 Hz.</p>
+    </section>
+    <div class="bench">
+      <figure>
+        <div class="figure-tools">
+          <span data-zh="扭振 · 慢动作示意">Torsion · Slow motion</span>
+          <button id="motion" data-zh="暂停">Pause</button>
+        </div>
+        <canvas id="rods" width="1320" height="662" role="img" data-zh-aria-label="两根圆杆的两端以相同频率反向扭转，中间截面静止。转角已夸大。" aria-label="Both rods twist at the same frequency. Each rod's ends rotate in opposite directions around a stationary midsection. Rotation is exaggerated."></canvas>
+        <figcaption data-zh="两端反向扭转，中点不动。转角已夸大。">The ends twist in opposite directions. The middle stays still. Rotation is exaggerated.</figcaption>
+      </figure>
+      <div class="panel">
+        <input id="choice" type="hidden" value="" autocomplete="off">
+        <noscript>Enable JavaScript for the experiment. 请启用 JavaScript。</noscript>
+        <div id="predict">
+          <h2 id="prompt" data-zh="仅凭这些信息，哪种材料的动态杨氏模量 E 更大？">Which material has the higher dynamic Young’s modulus E?</h2>
+          <div id="choices" role="group" aria-labelledby="prompt">
+            <button value="a" data-zh="圆杆 A">Rod A</button>
+            <button value="b" data-zh="圆杆 B">Rod B</button>
+            <button value="equal" data-zh="两者相同">They’re equal</button>
+            <button value="unknown" data-zh="无法判断">Can’t tell</button>
+          </div>
+          <p class="hint" data-zh="选一个答案，再改变实验条件。选择只在本页生效。">Make a prediction, then change the conditions. Your choice stays on this page.</p>
+        </div>
+        <div id="reveal" hidden>
+          <h2 id="verdict" tabindex="-1"></h2>
+          <p data-zh="在这些条件下，频率只能确定 E 与密度 ρ 的比值。改变 B 的密度，看看 E 怎样变化才能保持同一频率。">Here the frequency fixes the ratio E/ρ. Try a different density for B and see what E would give the same frequency.</p>
+          <table aria-label="A possible pair of materials" data-zh-aria-label="一种可能的材料组合">
+            <thead><tr><th data-zh="圆杆">Rod</th><th>ρ (kg/m³)</th><th>E (GPa)</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>2,500</td><td>25</td></tr>
+              <tr><th scope="row">B</th><td id="rho-b"></td><td id="e-b"></td></tr>
+            </tbody>
+          </table>
+          <label for="density" data-zh="B 的密度 (kg/m³)">Density of B (kg/m³)</label>
+          <input id="density" type="range" min="1000" max="12000" step="100" value="5000">
+          <output id="compare" for="density"></output>
+          <div class="controls">
+            <button id="match" data-zh="设为相同密度">Match A</button>
+            <button id="double" data-zh="设为两倍密度">Double A</button>
+            <button id="reset" data-zh="重新预测">Start over</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="use">
+      <div class="actions">
+        <button id="invite" class="btn primary"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-zh="复制无答案题目链接">Copy question link</span></button>
+        <button id="embed" class="btn" data-zh="嵌入课堂网页">Embed in a lesson</button>
+        <a id="trio" class="side-link" href="./challenges.html" data-zh="试试三道反例挑战 →">Try three counterexample challenges →</a>
+      </div>
+      <span role="status" id="notice"></span>
+      <textarea hidden readonly id="copy-text" rows="3" aria-label="Copy manually" data-zh-aria-label="手动复制"></textarea>
+    </div>
+    <p class="credit"><span data-zh="改编自">Adapted from</span> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/82">@UknownPerson · #82</a> <span data-zh="的社区提案。数据为合成示例，未进行实测或形式化证明。">· A community proposal with synthetic examples. No new measurement or formal proof.</span></p>
+    <section class="evidence" id="evidence" hidden>
+      <div>
+        <p class="eyebrow" data-zh="01 / 重建关系">01 / Derive it</p>
+        <h2 data-zh="为什么频率没有变？">Why doesn’t the frequency change?</h2>
+        <p data-zh="假设圆杆均质、各向同性、截面恒定且振动很小。对两端自由的第一阶扭转模态，波速 v = 2Lf。剪切模量 G = ρv²，杨氏模量 E = 2G(1 + ν)。">Assume uniform, isotropic circular rods of constant cross section with small vibrations. For the first free–free torsional mode, wave speed v = 2Lf. Shear modulus G = ρv² and Young’s modulus E = 2G(1 + ν).</p>
+        <p class="law">E = 8ρL²f²(1 + ν)</p>
+        <p data-zh="若密度和模量都翻倍，波速就不变。这里必须已知泊松比 ν，且 f 是扭转基频。">Double both density and modulus and the wave speed stays the same. This calculation requires a known Poisson’s ratio ν and the fundamental torsional frequency f.</p>
+        <a class="side-link" href="https://www.mdpi.com/2571-631X/2/1/10" target="_blank" rel="noopener" data-zh="核对 Leon 与 Chen（2019）式 (10) 和表 7、8 ↗">Leon &amp; Chen (2019) · Eq. (10) and Tables 7–8 ↗</a>
+      </div>
+      <div>
+        <p class="eyebrow" data-zh="02 / 复算论文">02 / Check the paper</p>
+        <h2 data-zh="你能复算出 75.12 GPa 吗？">Can you recover 75.12 GPa?</h2>
+        <p data-zh="铝杆的表列数据为 2,780.56 kg/m³、736.60 mm、2,083.02 Hz。方法一给出 ν = 0.434。保持其余表列数值，试试也会舍入到 0.434 的其他 ν 值。">The aluminium rod has a density of 2,780.56 kg/m³, length of 736.60 mm and frequency of 2,083.02 Hz. Method 1 gives ν = 0.434. Hold everything else fixed and try values that also round to 0.434.</p>
+        <label for="nu" class="readout"><span id="poisson"></span><span id="gpa"></span></label>
+        <input id="nu" type="range" min="43351" max="43449" value="43400" step="1" aria-label="Poisson’s ratio" data-zh-aria-label="泊松比">
+        <output id="rounded" for="nu"></output>
+        <p class="hint" data-zh="匹配表格只能说明舍入可能解释差异，无法确定误差来源。">A match shows that rounding could explain the gap. It cannot establish the cause.</p>
+        <a class="side-link" href="./explorer.html#task-elastic-88988747ee18" data-zh="查看原任务，提交独立复核 →">See the original task and contribute a check →</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/rods-model.js" data-zh="查看计算代码">Inspect the model</a>
+    <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
+  </footer>
+</body>
+</html>

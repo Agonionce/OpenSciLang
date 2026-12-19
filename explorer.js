@@ -164,11 +164,30 @@
     title.append(meta,el("span",source.title,"task-title"),el("span",task.title,"subtitle"));
     head.append(el("span",roles[task.role],"role " + task.role),title,el("span","","state"));
     const body = el("div","","detail");
+    const submissions = el("p", "", "context");
+    if (id === "elastic-88988747ee18") {
+      body.append(el("p", tr(
+        "This paper uses torsional resonance. The submission below tests whether density is needed to recover the dynamic modulus.",
+        "这篇论文采用扭振共振法。下方投稿检验反演动态模量时是否需要密度。"
+      )));
+      const experiment = el("a",tr("Explore density and torsional frequency →", "探索密度与扭振频率 →"),"source-title");
+      experiment.href = "./rods.html?lang=" + lang;
+      body.append(experiment);
+      submissions.append(link(repo + "/blob/main/contributions/" + id + "/density-identifiability.json",
+        tr("Read the rod proposal ↗", "阅读圆杆提案 ↗")));
+    } else {
+      submissions.append(link(repo + "/tree/main/contributions", tr("Browse submissions ↗", "浏览投稿目录 ↗")));
+    }
     body.append(el("h3",tr("Research question", "研究问题")),el("p",task.question || track.question),el("h3",tr("Task and acceptance criteria", "任务与验收")),
       el("p",task.brief,"brief"),el("h3",tr("Source", "文献定位")),el("p",source.locator,"context"),
       link(source.url,source.url + " ↗","source-title"));
     if(compare) body.append(el("h3",tr("Companion paper · Title match, relevance unconfirmed", "对读论文 · 题名匹配，相关性待核对")),
       link(compare.url,compare.title+" ("+compare.year+") ↗","source-title"));
+    body.append(submissions);
+    row.addEventListener("toggle", () => {
+      if (row.open) import("./record-links.mjs").then(m => m.showRecords(submissions, id, tr))
+        .catch(() => { /* The GitHub directory remains available. */ });
+    }, {once: true});
     body.append(el("h3",tr("How to claim", "如何认领")),el("p","","context assignment"));
     const instruction = "/claim " + id;
     const controls = el("div","","claim-line");

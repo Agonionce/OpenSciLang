@@ -73,6 +73,24 @@ class AtlasTests(unittest.TestCase):
         self.assertEqual(request["coordination"]["claim"], "/claim wave-6")
         self.assertIn("machine-generated", request["instruction"])
 
+    def test_brief_lists_local_records_without_parsing_or_forwarding_them(self):
+        for task_id in ("seed", "wave-6"):
+            folder = self.root / "contributions" / task_id
+            folder.mkdir(parents=True)
+            for name in ("second.json", "first.json", "invalid_name.json", "ignored.txt"):
+                (folder / name).write_text("private draft content", encoding="utf-8")
+            (folder / "folder.json").mkdir()
+            output = self.cli("brief", task_id)
+            self.assertNotIn("private draft content", output)
+            self.assertEqual(json.loads(output)["local_contributions"], [
+                f"contributions/{task_id}/first.json", f"contributions/{task_id}/second.json",
+            ])
+        self.assertEqual(json.loads(self.cli("brief", "heat-1"))["local_contributions"], [])
+        tasks, sources = swarm.load_catalog(self.catalog)
+        self.assertNotIn("local_contributions", swarm.brief(tasks["seed"], sources, {}))
+        with self.assertRaises(ValueError):
+            swarm.local_contributions("../other")
+
     def test_default_is_featured_and_explicit_selection_works(self):
         output = self.cli("run", "--demo")
         self.assertIn("3 workers", output)

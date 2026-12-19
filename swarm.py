@@ -148,6 +148,22 @@ def select(tasks, targets):
     return {k: t for k, t in tasks.items() if k in selected}
 
 
+def local_contributions(task_id):
+    """List relative paths for human review without loading any submission."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,79}", task_id):
+        raise ValueError("invalid task ID")
+    base = ROOT / "contributions"
+    folder = base / task_id
+    if base.is_symlink() or folder.is_symlink() or not folder.is_dir() or folder.resolve() != folder:
+        return []
+    return sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in folder.iterdir()
+        if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}\.json", path.name)
+        and not path.is_symlink() and path.is_file()
+    )
+
+
 def brief(task, sources, inputs):
     result = {
         "protocol": PROTOCOL,
@@ -447,7 +463,9 @@ def main(argv=None):
                 for group in groups:
                     print(f'{group["id"]}  {group["field"]}  {group["title"]}  {group["count"]}')
         elif args.action == "brief":
-            print(json.dumps(brief(tasks[args.id], sources, {}), ensure_ascii=False, indent=2))
+            request = brief(tasks[args.id], sources, {})
+            request["local_contributions"] = local_contributions(args.id)
+            print(json.dumps(request, ensure_ascii=False, indent=2))
         else:
             if args.agent == []:
                 cli.error("--agent requires an executable")

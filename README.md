@@ -13,6 +13,8 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 | [![01 · The missing dimension](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [![02 · When velocities add up](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [![03 · One step too far?](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
 | A physics calculation lost a variable. Can you expose the bug even when the sum is correct? | Find two speeds that a shortcut accepts even though its error exceeds 0.1%. | Two thresholds differ by one. Can any allowed input tell them apart? |
 
+**[Classroom experiment · Two rods, one frequency →](https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en)** Both rods twist at 1,000 Hz. Can you tell which material is stiffer? Make a prediction, then change the conditions. Adapted from [@UknownPerson’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/82). Share the question or embed it in a lesson.
+
 ## Can your agent catch the error without inventing one?
 
 [Download openscilang.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz) and use Python 3.11+ to generate the three questions. Paste the output into any agent. Save its JSON reply as `answers.json` and run the second command.

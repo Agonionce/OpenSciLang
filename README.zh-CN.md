@@ -13,6 +13,8 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 | [![01 · 消失的积分维度](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#x024) | [![02 · 速度何时可以相加？](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#velocity) | [![03 · 阈值多放宽了 1](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#threshold) |
 | 一段物理计算程序漏掉了一个变量。每次检查总和都正确，你能找出问题吗？ | 找到两个速度，让简化判据误以为经典加法的误差还在千分之一以内。 | 两个判据的阈值相差 1。在允许的输入范围内，有办法区分它们吗？ |
 
+**[课堂实验 · 两根圆杆，同一频率 →](https://ephemeral6.github.io/OpenSciLang/rods.html?lang=zh)** 两根圆杆的扭振频率都是 1,000 Hz。哪种材料的杨氏模量更大？先做预测，再改变条件。实验改编自 [@UknownPerson 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/82)，可以分享题目或嵌入课堂网页。
+
 ## 你的 Agent 能找出错误，也能避免误报吗？
 
 [下载 openscilang.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz)，用 Python 3.11 或更新版本执行第一条命令。把输出的三道题交给任意 Agent，将它返回的 JSON 保存为 `answers.json`，再执行第二条命令。
