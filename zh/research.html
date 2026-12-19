@@ -95,7 +95,16 @@
           </select>
           <div id="mcp-cli">
             <div id="native-guide" hidden>
-              <p>需要 Git、Node.js 20+ 和支持插件的客户端。在终端运行下方命令，确认信任项目仓库后，重新打开客户端。已有 OpenSciLang MCP 时，请只保留一种接入方式。</p>
+              <label for="native-source">安装来源</label>
+              <select id="native-source">
+                <option value="github">GitHub 仓库 · 需要 Git</option>
+                <option value="zip">本地 ZIP · 固定版本 0.1.0</option>
+              </select>
+              <div id="native-zip" hidden>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip">下载插件 ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip.sha256">SHA-256</a>
+                <p><span>核对 SHA-256 后完整解压，保留</span> <code>openscilang-plugin-0.1.0</code> <span>目录，在其上一级目录打开终端。</span></p>
+              </div>
+              <p>需要 Node.js 20+ 和支持插件的客户端。核对来源后运行命令，重新打开客户端。已有 OpenSciLang MCP 时请只保留一种接入方式。</p>
               <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins">查看插件内容和卸载方法 ↗</a>
             </div>
             <div id="mcp-editor" hidden>

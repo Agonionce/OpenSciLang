@@ -83,3 +83,33 @@ test("both localized installers show the exact CLI commands and keep editor mode
   assert.equal(config("codex-plugin; echo bad").plugin,undefined);
   assert.equal(config("claude").plugin,undefined);
 });
+
+test("the ZIP installer uses only the published local directory and leaves other clients alone", () => {
+  const version = json(folder+"plugin.json").version;
+  const name = "openscilang-plugin-"+version;
+  const download = "https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-"+version+"/"+name+".zip";
+  const commands = {
+    "codex-plugin":"codex plugin marketplace add ./"+name+"\ncodex plugin add openscilang@ephemeral6",
+    "claude-plugin":"claude plugin install openscilang --marketplace ./"+name
+  };
+  for (const [client,command] of Object.entries(commands)) {
+    const git = config(client);
+    assert.equal(config(client,"zip").text,command);
+    assert.ok(text("plugins/README.md").includes(command));
+    assert.ok(text("plugins/README.md").includes("client="+client+"&source=zip&example=probe"));
+    assert.deepEqual(config(client),git);
+    for (const source of ["zip; echo x","../other","https://example.org",["zip"]])
+      assert.deepEqual(config(client,source),git);
+  }
+  for (const client of ["codex","claude","desktop","copilot","vscode","cursor","json","unknown"])
+    assert.deepEqual(config(client,"zip"),config(client));
+  for (const file of ["research.html","zh/research.html","plugins/README.md","README.md","README.zh-CN.md"]) {
+    const doc = text(file);
+    assert.ok(doc.includes(download),file);
+    if (file.endsWith(".html")) {
+      assert.ok(doc.includes('href="'+download+'.sha256"'));
+      assert.ok(doc.includes('id="native-zip" hidden'));
+      assert.ok(doc.includes('id="native-source"'));
+    }
+  }
+});

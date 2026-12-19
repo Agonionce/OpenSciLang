@@ -29,7 +29,13 @@ const MCPSetup = (() => {
   function preset(client) {
     return typeof client === "string" && Object.hasOwn(modes, client) ? client : "codex";
   }
-  function config(client) { return {...modes[preset(client)]}; }
+  function config(client, source) {
+    const setup = {...modes[preset(client)]};
+    if (setup.plugin && source === "zip") {
+      setup.text = setup.text.replace("Ephemeral6/OpenSciLang", "./openscilang-plugin-0.1.0");
+    }
+    return setup;
+  }
   return {preset,config};
 })();
 if (typeof module !== "undefined") module.exports = MCPSetup;
