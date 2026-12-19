@@ -48,7 +48,7 @@
 
 两位读者可以独立核对同一份回答，再比较推导。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
 
-**只能补测一个点，选哪里？** 一篇光纤论文给了两张表，共覆盖 20 种设置中的 8 种。[只给 Agent 原文与盲审任务](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-zh.txt) · [挑战完整范围证明](https://ephemeral6.github.io/OpenSciLang/prompts/sensor-zh.txt) · [保存首答后操纵实验表](https://ephemeral6.github.io/OpenSciLang/zh/research.html#sensor)
+**只能补测一个点，选哪里？** 一篇光纤论文给了两张表，共覆盖 20 种设置中的 8 种。[只给 Agent 原文与盲审任务](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-zh.txt) · [挑战完整范围证明](https://ephemeral6.github.io/OpenSciLang/prompts/sensor-zh.txt) · [保存首答后，拖动滑块复核预测](https://ephemeral6.github.io/OpenSciLang/zh/research.html#sensor)
 
 ## Agent 技能
 

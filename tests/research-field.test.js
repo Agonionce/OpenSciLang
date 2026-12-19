@@ -82,6 +82,39 @@ test("the best missing measurement separates the two fixed models by 53", () => 
   assert.ok(b[16].contrast < 0);
 });
 
+test("a different construction and a multiplicative sensor model also fit", () => {
+  const a = [439,437,420,395,333], b = [446,439,399,360];
+  // Scale the multiplicative model by 439. Keep the comparison exact.
+  const ratios = a.map(x => b.map(y => x*y));
+  const gaps = ratios.flatMap((row,i) => row.map((v,j) => Math.abs(v-439*(a[i]+b[j]-439))));
+  assert.equal(ratios[4][3],119880);
+  assert.equal(Math.max(...gaps),8374);
+  assert.equal(gaps.indexOf(8374),19);
+  assert.equal(gaps.filter(g=>g===0).length,8);
+  // At e=3 the four-reading intervals overlap for multiplication but not for #410.
+  assert.ok(8374 < 8*3*439 && 8*3 < 53);
+  // Sample fractional corners arbitrarily close to the boundaries of the open interval.
+  for (const x of [0.000001,254,119880/439,307,332.999999]) {
+    const bottom = [340,333,(333+x)/2,x];
+    const rows = a.map(r => b.map((top,j) => ((r-333)*top+(439-r)*bottom[j])/106));
+    assert.deepEqual(rows[0],b);
+    assert.deepEqual(rows.map(row => row[1]),a);
+    assert.ok(Math.abs(rows[4][3]-x)<1e-12);
+    for (const [i,row] of rows.entries()) for (const [j,v] of row.entries()) {
+      assert.ok(v>0 && (!i || v<rows[i-1][j]) && (!j || v<row[j-1]));
+    }
+  }
+});
+
+test("the two printed schedules disagree independently of clamp spacing", () => {
+  const step = Math.PI / (6*90);
+  assert.equal((4*Math.PI/3)/(Math.PI/6),8);
+  assert.equal(57/9.5,6);
+  // Conditional secant from an agent's approximate plot reading, not a regression.
+  assert.equal((41.5/(16*step)).toFixed(1),"445.8");
+  assert.equal((1/(16*step)).toFixed(1),"10.7");
+});
+
 test("only valid sensor replays open the comparison", () => {
   assert.deepEqual(sensorState("#sensor"),[254,2,2]);
   assert.deepEqual(sensorState("#sensor/333/0/1"),[333,0,1]);
