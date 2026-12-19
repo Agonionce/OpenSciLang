@@ -2,6 +2,10 @@
 
 [Check an AI reply in the browser](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en) · [在浏览器里检查 AI 回复](https://ephemeral6.github.io/OpenSciLang/zh/agent.html) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
+For L2–L5, open the [research challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) and the [review protocol](research.md). The Python lab covers L1. Seed changes reuse the velocity formula.
+
+如要练习 L2–L5，请进入[研究挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)，参阅[评审协议](research.md)。Python 版仅覆盖 L1，种子只改变速度题参数。
+
 The browser and Python lab use the same starter problems. Share a link with a seed from 0 to 999 for a repeatable set, such as [seed 42](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en&seed=42). Copying a score includes the set link and the total correct. The page does not upload replies or contact a model.
 
 浏览器和 Python 版共用入门题。可以分享 [种子 42 的题目链接](https://ephemeral6.github.io/OpenSciLang/zh/agent.html?seed=42)，让其他人试同一组题。网页只支持种子 0 到 999。复制成绩只会带上答对题数和题目链接，不含回答。

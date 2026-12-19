@@ -64,7 +64,7 @@
         <p class="question">把论文里的科学命题写成能运行的测试。你可以亲手找出反例，也可以带上 AI Agent，一起核对原文、模型和证明。</p>
         <div class="actions">
           <a class="btn primary" href="./challenges.html"><span>开始科学挑战</span><span aria-hidden="true">→</span></a>
-          <a class="btn" href="./agent.html">测试你的 AI</a>
+          <a class="btn" href="./research.html">Agent 挑战 · L1–L5</a>
         </div>
         <a class="atlas-link" href="./explorer.html"><span>探索 10,000 项候选研究任务</span> ↗</a>
       </div>
@@ -107,16 +107,17 @@
     </section>
     <section class="section offline" aria-labelledby="offline-title">
       <div>
-        <h2 id="offline-title">把三道题交给你的 Agent</h2>
-        <p>把题目发给 AI，粘贴它的回复，就能检查漏报与误报。可在浏览器直接判题，或下载离线工具，用 Python 3.11 及以上版本复现结果。</p>
+        <h2 id="offline-title">你的 Agent 能证明自己的结论吗？</h2>
+        <p>从三道入门题开始，或直接试试全域证明和论文审计。让 Agent 解释假设、给出证据，再交给另一位读者独立复算。</p>
         <div class="actions">
-          <a class="btn primary" href="./agent.html">打开 AI 挑战 →</a>
-          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/latest">下载离线工具 ↗</a>
+          <a class="btn primary" href="./research.html#transit">审计一篇论文 →</a>
+          <a class="jump" href="./agent.html">L1 入门练习</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/latest">下载 L1 离线工具 ↗</a>
           <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看 Agent Skill ↗</a>
         </div>
       </div>
       <div class="terminal">
-        <p>01　复制题目给 Agent</p>
+        <p>01　复制 L1 题目给 Agent</p>
         <code>python openscilang.pyz prompt</code>
         <p>02　把回答保存为 answers.json，检查结果</p>
         <code>python openscilang.pyz grade answers.json</code>

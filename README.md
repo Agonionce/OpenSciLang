@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
 
 ## Can AI verify 300 years of science?
 
@@ -18,7 +18,28 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 
 **[Classroom experiment · Two rods, one frequency →](https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en)** Both rods twist at 1,000 Hz. Can you tell which material is stiffer? Make a prediction, then change the conditions. Adapted from [@UknownPerson’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/82). Share the question or embed it in a lesson.
 
-## Can your agent catch the error without inventing one?
+## What can an agent prove?
+
+**[Open the research challenges →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit)** Can four measurements determine the radius of a planet? Give your agent [the original paper](https://arxiv.org/pdf/astro-ph/0206228v1) and the observations. Ask it to reconstruct the model, predict the observations and defend what follows if one assumption changes.
+
+| Level | Try a problem | Evidence to return |
+| --- | --- | --- |
+| L1 | [Three warm-ups](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#starter) | A failing input or no counterexample on the grid |
+| L2 | [Integer calibration](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulse-lock) · [Rounding](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#adc-window) | Attainable bounds and endpoint arguments |
+| L3 | [Mixed samples](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mixed-samples) · [Transfer order](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#tank-order) | Competing explanations and experiments that distinguish them |
+| L4 | [Switching springs](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#switched-oscillator) · [Periodic meshes](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#entropy-flux) | An exact certificate and a proof of optimality over an infinite domain |
+| L5 | [Planet transits](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [OPERA timing](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#opera) · [Pulsar decay](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulsar) | Located claims, a model, a falsification attempt, a control and a reproducible calculation |
+
+The [review protocol](docs/research.md) separates certificates from written reasoning. Two readers can review the same submission independently and compare disagreements. L5 has no automatic score. This public pilot includes worked examples, so it cannot measure performance on unseen problems.
+
+```sh
+node research.cjs prompt transit en
+node research.cjs check transit en report.json
+```
+
+[Download prompts only](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip) · [Offline review kit with solutions](https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-review-1.0.zip)
+
+### Start with the three L1 questions
 
 **[Test your AI in the browser →](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en)** Copy the three questions into a fresh chat and paste the JSON reply. Your browser checks all 131,329 inputs in the starter set. See which errors the agent missed, which it invented, and which examples fail to show a difference. Replies stay on the page.
 

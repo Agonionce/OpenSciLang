@@ -1,6 +1,6 @@
 .lead {padding:clamp(32px,4vw,54px) 0 32px}
 .lead h1 {margin:12px 0 10px;text-wrap:balance}
-.lead p:last-child {font-size:clamp(17px,1.5vw,20px);color:#334840;text-wrap:pretty}
+.lead p:not(.eyebrow) {font-size:clamp(17px,1.5vw,20px);color:#334840;text-wrap:pretty}
 .sets,#choose {display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .sets {border-top:1px solid var(--ink);padding:16px 0 20px;gap:12px 26px}
 #share {margin-left:auto}
