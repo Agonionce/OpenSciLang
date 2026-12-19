@@ -71,7 +71,7 @@ def require_text(row, *fields):
 def conjecture_host(url):
     parsed = urlsplit(url)
     if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
-            or any(c.isspace() or c == "\\" for c in url)):
+            or parsed.port == 0 or any(ord(c) < 32 or c.isspace() or c == "\\" for c in url)):
         raise ValueError("expected HTTPS conjecture URL")
     return parsed.netloc.lower()
 
@@ -124,22 +124,63 @@ def group_id(task):
     return task.get("collection", task.get("track", "featured"))
 
 
+def conjecture_metadata(data, meta, entry):
+    """Keep the publisher's assessment, external leads and project review separate."""
+    if entry.get("sourceReport") not in (None, "support", "against", "inconclusive"):
+        raise ValueError("unknown publisher report")
+    if "sourceReport" in entry and "status" in entry:
+        raise ValueError("ambiguous source status")
+    status = entry.get("sourceReport", entry.get("status", meta.get("status", "unreported")))
+    kind = meta.get("kind", "hypothesis")
+    links = entry.get("evidence", [])
+    if not isinstance(links, list):
+        raise ValueError("expected a list of evidence links")
+    for link in links:
+        require_text(link, "url", "en", "zh")
+        conjecture_host(link["url"])
+    if "method" in meta:
+        require_text(meta["method"], "en", "zh")
+    review = "unreviewed"
+    if "review" in entry:
+        record = entry["review"]
+        require_text(record, "status", "url", "date", "en", "zh")
+        conjecture_host(record["url"])
+        if date.fromisoformat(record["date"]).isoformat() != record["date"]:
+            raise ValueError("expected a review date in YYYY-MM-DD format")
+        review = record["status"]
+        if review not in ("supported", "refuted", "inconclusive"):
+            raise ValueError("unknown independent review outcome")
+    labels = {}
+    if data["schema"] == 2:
+        for group, value in (("kinds", kind), ("statuses", status), ("reviews", review)):
+            label = data[group][value]
+            require_text(label, "en", "zh")
+            labels[group] = label
+    return dict(field_id=meta["field"], kind=kind, status=status, review=review,
+                source_report=None if status == "unreported" else status, labels=labels,
+                method=meta.get("method"), evidence=links, review_record=entry.get("review"))
+
+
 def merge_conjectures(path, tasks, sources):
     """Expose catalog entries as local reading tasks, outside the DOI atlas."""
     if path.is_symlink():
         raise ValueError("unexpected conjectures symlink")
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
-    if type(data["schema"]) is not int or data["schema"] != 1 or not data["collections"]:
+    if type(data["schema"]) is not int or data["schema"] not in (1, 2) or not data["collections"]:
         raise ValueError("unsupported or empty conjecture catalog")
     groups = {group_id(t) for t in tasks.values()} | {"featured"}
     seen = set()
     for collection, meta in index(data["collections"]).items():
         if collection in groups or not meta["entries"]:
             raise ValueError(f"empty or conflicting collection {collection}")
+        if "review" in meta:
+            raise ValueError("independent review must refer to one entry")
         require_text(meta, "name", "publisher", "model", "url", "published", "accessed", "field")
         field = data["fields"][meta["field"]]
         require_text(field, "en", "zh")
-        published = date.fromisoformat(meta["published"])
+        # A dated results table may only give the month of the edition.
+        edition = meta["published"]
+        published = date.fromisoformat(edition + "-01" if re.fullmatch(r"\d{4}-\d{2}", edition) else edition)
         if date.fromisoformat(meta["accessed"]) < published:
             raise ValueError("snapshot precedes publication")
         origin = conjecture_host(meta["url"])
@@ -148,31 +189,36 @@ def merge_conjectures(path, tasks, sources):
         info = dict(id=collection, title=meta["name"], field=field["zh"])
         for entry in meta["entries"]:
             require_text(entry, "key", "url", "en", "zh", "topic")
-            if set(entry) - {"key", "url", "en", "zh", "topic", "sourceReport", "guide"}:
+            allowed = {"key", "url", "en", "zh", "topic", "sourceReport", "guide"}
+            if data["schema"] == 2:
+                allowed.update({"locator", "status", "evidence", "review"})
+            if set(entry) - allowed:
                 raise ValueError("unsupported conjecture field")
             topic = data["topics"][entry["topic"]]
             require_text(topic, "en", "zh")
             key = f'{collection}-{entry["key"]}'
             ref = "src-" + key
+            if "locator" in entry:
+                require_text(entry, "locator")
+            position = (entry["url"], entry.get("locator", "").strip())
             if (not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", entry["key"]) or len(ref) > 80
-                    or key in tasks or ref in sources or entry["url"] in seen):
+                    or key in tasks or ref in sources or position in seen):
                 raise ValueError(f"invalid or duplicate conjecture {key}")
             if conjecture_host(entry["url"]) != origin:
                 raise ValueError(f"{key}: expected a link on the collection host")
-            seen.add(entry["url"])
+            seen.add(position)
             guide = entry.get("guide", {})
             if "guide" in entry:
                 require_text(guide, "locator", "en", "zh")
                 if "exercise" in guide and guide["exercise"] not in ("share", "baseline", "independence"):
                     raise ValueError(f"{key}: unknown exercise")
-            if entry.get("sourceReport", "") not in ("", "support", "against", "inconclusive"):
-                raise ValueError(f"{key}: unknown publisher report")
+            location = entry.get("locator", guide.get("locator", "Title"))
             sources[ref] = dict(id=ref, title=entry["en"], url=entry["url"], year=published.year,
-                                locator=f'{meta["name"]} #{entry["key"]} · {guide.get("locator", "Title")}',
+                                locator=f'{meta["name"]} #{entry["key"]} · {location}',
                                 publisher=meta["publisher"], model=meta["model"], accessed=meta["accessed"],
                                 published=meta["published"], collection=collection, external_id=entry["key"],
                                 collection_url=meta["url"], topic=topic, field=field,
-                                source_report=entry.get("sourceReport"), review="unreviewed")
+                                **conjecture_metadata(data, meta, entry))
             tasks[key] = dict(id=key, title=entry["zh"], collection=collection, track_info=info,
                               role="reader", source=ref, depends=[],
                               brief=guide.get("zh", "核对原始表述、证据来源与适用范围，记录尚未解决的疑问。"))
@@ -256,7 +302,7 @@ def brief(task, sources, inputs):
     }
     if "collection" in task:
         result["instruction"] += (
-            " This is an unreviewed conjecture. Check the publisher's wording and date. "
+            " Check the exact claim, scope, source date and recorded review status. "
             "Distinguish observations, inferences and publisher reports from independent evidence. "
             "Give a bibliographic review only. Record missing sources and do not post a claim."
         )
@@ -477,6 +523,10 @@ def list_page(tasks, sources, args):
         if (args.track and track != args.track) or (args.role and task["role"] != args.role):
             continue
         source = sources[task["source"]]
+        if any(value and ("collection" not in task or source[key] != value)
+               for key, value in (("field_id", args.field), ("kind", args.kind),
+                                  ("status", args.status), ("review", args.review))):
+            continue
         if words:
             group = task.get("track_info", {})
             fields = [task["id"], track, task["role"], task["title"], task["brief"],
@@ -485,7 +535,10 @@ def list_page(tasks, sources, args):
                       source["url"], unquote(source["url"]), str(source.get("doi") or "")]
             if "collection" in task:
                 fields.extend([source["publisher"], source["model"], *source["topic"].values(),
-                               *source["field"].values()])
+                               *source["field"].values(), source["kind"], source["status"], source["review"],
+                               *(source["method"] or {}).values(),
+                               *(link[lang] for link in source["evidence"] for lang in ("en", "zh")),
+                               *(s for label in source["labels"].values() for s in label.values())])
             haystack = normalized(" ".join(fields))
             if not all(w in haystack for w in words):
                 continue
@@ -502,6 +555,8 @@ def list_page(tasks, sources, args):
     for row in page:
         paper = row["source"]
         label = f'{row["id"]}  {row["track"]}  {row["role"]}  {row["title"]}'
+        if "collection" in paper:
+            label += f'  [{paper["kind"]} · source={paper["status"]} · review={paper["review"]}]'
         if row["depends"]:
             label += '  <- ' + ", ".join(row["depends"])
         if row["track"] != "featured":
@@ -517,6 +572,10 @@ def main(argv=None):
     listing = commands.add_parser("list", help="browse the research catalog without launching workers")
     listing.add_argument("--track", help="atlas track ID, conjecture collection ID or featured")
     listing.add_argument("--role", choices=ROLES)
+    listing.add_argument("--field", help="conjecture field ID, e.g. mathematics")
+    listing.add_argument("--kind", help="claim type ID, e.g. model")
+    listing.add_argument("--status", help="source status ID, e.g. counterexample")
+    listing.add_argument("--review", help="OpenSciLang review status, e.g. unreviewed")
     listing.add_argument("--search", "-q", default="", help="words in the task or source metadata")
     listing.add_argument("--page", type=int, default=1, help="1-based page number")
     listing.add_argument("--limit", "--page-size", type=int, default=20, help="rows per page (1–200)")

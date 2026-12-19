@@ -148,7 +148,7 @@ A proof can check a program against a specification under stated assumptions. Th
 
 [Start with a featured task](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) or [explore 10,000 candidate tasks](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en). The atlas uses Crossref metadata for 50 topics across eight fields. Check the paper before accepting the premise of a [generated question](docs/atlas.md).
 
-**[Explore 270 biology conjectures →](https://ephemeral6.github.io/OpenSciLang/conjectures.html?lang=en)** Search the first Claude Conjectures collection in English or Chinese. Ten reading guides and three exercises examine what the published figures support. [Sources, limits and adding collections](docs/conjectures.md)
+**[Explore scientific conjectures →](https://ephemeral6.github.io/OpenSciLang/conjectures.html?lang=en)** Search bilingual entries in biology, physics and chemistry. Compare source reports, later evidence and independent review. [Sources, limits and adding collections](docs/conjectures.md)
 
 <details>
 <summary>Explore the atlas and check for data leakage</summary>

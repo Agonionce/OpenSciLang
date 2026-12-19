@@ -1,34 +1,67 @@
 "use strict";
 
+function checkedURL(value) {
+  const url = new URL(value);
+  if (url.protocol !== "https:" || url.username || url.password || /[\s\\\x00-\x1f]/.test(value))
+    throw new Error("Invalid catalog URL");
+  return url;
+}
+
 function catalogRows(data) {
-  if (data.schema !== 1) throw new Error("Unknown catalog format");
-  const ids = new Set();
+  if (data.schema !== 2) throw new Error("Unknown catalog format");
+  const ids = new Set(), positions = new Set();
   return data.collections.flatMap(source => {
-    const origin = new URL(source.url);
-    if (origin.protocol !== "https:" || origin.username || origin.password) throw new Error("Invalid catalog URL");
+    const origin = checkedURL(source.url);
+    if ("review" in source) throw new Error("Review must refer to a single entry");
     return source.entries.map(entry => {
       const id = source.id + "-" + entry.key;
-      const url = new URL(entry.url);
-      if (url.origin !== origin.origin || url.protocol !== "https:" || url.username || url.password ||
-          ids.has(id) || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(id)) throw new Error("Invalid reference");
+      const url = checkedURL(entry.url);
+      const position = JSON.stringify([url.href, entry.locator?.trim() ?? ""]);
+      if (url.origin !== origin.origin || positions.has(position) || ids.has(id) ||
+          !/^[a-z0-9][a-z0-9_-]{0,75}$/.test(id) || (entry.locator !== undefined && !entry.locator.trim()))
+        throw new Error("Invalid reference");
       ids.add(id);
+      positions.add(position);
+      for (const item of entry.evidence ?? []) {
+        if (!item.en?.trim() || !item.zh?.trim()) throw new Error("Incomplete evidence");
+        checkedURL(item.url);
+      }
+      const reviewStatus = entry.review?.status ?? "unreviewed";
+      if ("review" in entry) {
+        const record = entry.review;
+        if (!["supported","refuted","inconclusive"].includes(reviewStatus) ||
+            !record.en?.trim() || !record.zh?.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(record.date) ||
+            !Number.isFinite(Date.parse(record.date)) || new Date(record.date).toISOString().slice(0,10) !== record.date)
+          throw new Error("Incomplete review");
+        checkedURL(entry.review.url);
+      }
+      const kind = source.kind ?? "hypothesis";
+      const status = entry.sourceReport ?? entry.status ?? source.status ?? "unreported";
+      if (!Object.hasOwn(data.kinds,kind) || !Object.hasOwn(data.statuses,status) ||
+          !Object.hasOwn(data.reviews,reviewStatus) || ("sourceReport" in entry &&
+            ("status" in entry || !["support","against","inconclusive"].includes(entry.sourceReport))))
+        throw new Error("Invalid classification");
       const topic = data.topics[entry.topic], field = data.fields[source.field];
-      const terms = [id, source.name, source.publisher, source.model, entry.url, entry.en, entry.zh,
-        topic.en, topic.zh, field.en, field.zh, entry.guide?.en, entry.guide?.zh];
-      return {...entry, id, source, subject:topic, search:terms.join(" ").normalize("NFKC").toLowerCase()};
+      const terms = [id, source.name, source.publisher, source.model, entry.url, entry.en, entry.zh, entry.locator,
+        topic.en, topic.zh, field.en, field.zh, entry.guide?.en, entry.guide?.zh, kind, status, reviewStatus,
+        source.method?.en, source.method?.zh, ...(entry.evidence ?? []).flatMap(item => [item.en,item.zh]),
+        ...Object.values(data.kinds[kind]), ...Object.values(data.statuses[status]), ...Object.values(data.reviews[reviewStatus])];
+      return {...entry, id, source, kind, status, reviewStatus, subject:topic,
+        search:terms.join(" ").normalize("NFKC").toLowerCase()};
     });
   });
 }
 
-function filterRows(rows, {q = "", collection, field, topic, mode}) {
+function filterRows(rows, {q = "", collection, field, topic, mode, kind, status, review}) {
   const search = q.normalize("NFKC").toLowerCase().trim();
   const words = search.split(/\s+/);
   return rows.filter(row => {
     if (collection && collection !== row.source.id || field && field !== row.source.field ||
-        topic && topic !== row.topic) return false;
+        topic && topic !== row.topic || kind && kind !== row.kind || status && status !== row.status ||
+        review && review !== row.reviewStatus) return false;
     if (mode === "guide" && !row.guide || mode === "exercise" && !row.guide?.exercise ||
-        mode === "report" && !row.sourceReport) return false;
-    if (/^#?\d+$/.test(search)) return row.key === search.replace("#", "");
+        mode === "report" && row.status === "unreported" || mode === "evidence" && !row.evidence?.length) return false;
+    if (/^(?:#[a-z0-9_-]+|\d+[a-z]?)$/.test(search)) return row.key === search.replace("#", "");
     return words.every(w => row.search.includes(w));
   });
 }
@@ -41,7 +74,7 @@ function startCatalog(data) {
   const {lang, t, locale} = window.OSL;
   const $ = id => document.getElementById(id);
   const rows = catalogRows(data);
-  const fields = ["q", "collection", "field", "topic", "mode"];
+  const fields = ["q", "collection", "field", "topic", "kind", "status", "review", "mode"];
   const perPage = 15;
   let page = 1, shown = [], active = null;
   const format = n => n.toLocaleString(locale);
@@ -65,13 +98,28 @@ function startCatalog(data) {
     return b;
   }
   const n = format(rows.length);
-  $("scope").textContent = t(n + " entries in English and Chinese. ", "中英文收录 " + n + " 条猜想。");
+  $("scope").textContent = t(n + " entries from " + data.collections.length + " sources",
+    data.collections.length + " 个来源，共 " + n + " 条中英文记录");
+  for (const [key, label] of Object.entries(data.fields)) {
+    const count = rows.filter(r => r.source.field === key).length;
+    if (!count) continue;
+    const b = button(label[lang], () => {
+      for (const k of fields) $(k).value = "";
+      $("field").value = key;
+      page = 1;
+      render();
+      $("library").scrollIntoView();
+    });
+    b.append(element("span",format(count)));
+    b.dataset.field = key;
+    $("disciplines").append(b);
+  }
   for (const c of data.collections) {
-    $("scope").append(link(c.name + " · " + data.fields[c.field][lang] + " ↗", c.url), " ");
-    $("collection").add(new Option(c.name, c.id));
+    $("collection").add(new Option(c.model + " · " + format(c.entries.length), c.id));
   }
   $("collection").hidden = data.collections.length === 1;
-  for (const [id, list] of [["field",data.fields],["topic",data.topics]]) {
+  for (const [id, list] of [["field",data.fields],["topic",data.topics],["kind",data.kinds],
+                            ["status",data.statuses],["review",data.reviews]]) {
     for (const [key, labels] of Object.entries(list)) $(id).add(new Option(labels[lang],key));
     $(id).hidden = Object.keys(list).length < 2;
   }
@@ -169,21 +217,34 @@ function startCatalog(data) {
     const summary = element("summary");
     const label = element("span",row[lang],"task-title");
     label.append(element("span",row.source.model + "  /  " + row.subject[lang],"topic-label"));
-    const kind = row.guide?.exercise ? t("Exercise","交互练习") : row.guide ? t("Reading guide","精选导读") : "";
-    summary.append(element("span","#" + row.key,"number"),label,element("span",kind,"kind"));
+    const extra = row.guide?.exercise ? t("Exercise","交互练习") : row.guide ? t("Guide","导读") : "";
+    if (extra) label.lastChild.append("  ·  " + extra);
+    const badge = element("span",data.statuses[row.status][lang],"kind");
+    badge.dataset.status = row.status;
+    summary.append(element("span","#" + row.key,"number"),label,badge);
     const content = element("div","","reading");
     const c = row.source;
-    const report = {support:t("experimental support","有实验支持"), against:t("contrary evidence","有相反证据"),
-      inconclusive:t("inconclusive","结果未定")}[row.sourceReport];
     const subtitle = element("p",row[t("zh","en")],"alternate");
     subtitle.lang = t("zh-CN","en");
     content.append(subtitle,element("p",c.publisher + " · " + c.name + " · " + data.fields[c.field][lang] +
-      t(" · Published "," · 发布于 ") + c.published + t(" · Indexed "," · 收录于 ") + c.accessed,"fine"));
-    content.append(element("p",(report ? t("Publisher reports ","原站标注") + report + " · " : "") +
-      t("OpenSciLang review pending","OpenSciLang 待独立复核"),"status-line"));
-    if (row.guide) content.append(element("p",row.guide.locator + "　" + row.guide[lang],"guide"));
+      " · " + data.kinds[row.kind][lang] + t(" · Edition "," · 来源版本 ") + c.published +
+      t(" · Indexed "," · 收录于 ") + c.accessed,"fine"));
+    if (c.method) content.append(element("p",c.method[lang],"fine"));
+    content.append(element("p",t("Source · ","原站 · ") + data.statuses[row.status][lang] +
+      "　 OpenSciLang · " + data.reviews[row.reviewStatus][lang],"status-line"));
+    if (row.review) content.append(link(row.review.date + " · " + row.review[lang] + " ↗",row.review.url));
+    if (row.guide) content.append(element("p",row.guide[lang],"guide"));
+    if (row.evidence?.length) {
+      const evidence = element("div","","leads");
+      evidence.append(element("strong",t("Evidence and related work · check scope","证据与相关资料 · 需核对适用范围")));
+      for (const item of row.evidence) evidence.append(link(item[lang] + " ↗",item.url));
+      content.append(evidence);
+    }
     const links = element("div","","resources");
     links.append(link(t("Read original ↗","查看原文 ↗"),row.url));
+    const locator = row.locator || row.guide?.locator;
+    if (locator) links.append(element("span",locator,"fine"));
+    if (c.url !== row.url) links.append(link(t("Collection ↗","来源目录 ↗"),c.url));
     if (examples.includes(row)) links.append(button(t("Try exercise ↑","进入交互练习 ↑"),() => {
       exercise(row);
       $("exercises").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
@@ -229,6 +290,12 @@ function startCatalog(data) {
   function render(target = "") {
     active = null;
     shown = filterRows(rows, Object.fromEntries(fields.map(k => [k,$(k).value])));
+    for (const b of $("disciplines").children)
+      b.setAttribute("aria-pressed", String(b.dataset.field === $("field").value));
+    // Surface one result from each collection ahead of the long source runs.
+    const first = new Map();
+    for (const row of shown) if (!first.has(row.source.id)) first.set(row.source.id, row);
+    shown = [...first.values(), ...shown.filter(row => first.get(row.source.id) !== row)];
     const pages = Math.ceil(shown.length / perPage);
     const index = target ? shown.findIndex(r => r.id === target) : -1;
     if (index >= 0) page = Math.floor(index / perPage) + 1;

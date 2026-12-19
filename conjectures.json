@@ -1,9 +1,17 @@
 {
-  "schema": 1,
+  "schema": 2,
   "fields": {
     "biology": {
       "en": "Biology",
       "zh": "生物学"
+    },
+    "physics": {
+      "en": "Physics",
+      "zh": "物理学"
+    },
+    "chemistry": {
+      "en": "Chemistry",
+      "zh": "化学"
     }
   },
   "topics": {
@@ -34,6 +42,76 @@
     "evolution": {
       "en": "Evolution & physiology",
       "zh": "演化与生理"
+    },
+    "halos": {
+      "en": "Dark matter haloes",
+      "zh": "暗物质晕"
+    },
+    "catalysis": {
+      "en": "Electrocatalysis",
+      "zh": "电催化"
+    }
+  },
+  "kinds": {
+    "hypothesis": {
+      "en": "Empirical hypothesis",
+      "zh": "实证假说"
+    },
+    "model": {
+      "en": "Physical model",
+      "zh": "物理模型"
+    },
+    "mechanism": {
+      "en": "Mechanistic hypothesis",
+      "zh": "机理假说"
+    }
+  },
+  "statuses": {
+    "unreported": {
+      "en": "No report recorded",
+      "zh": "未记录进展"
+    },
+    "support": {
+      "en": "Experimental support",
+      "zh": "有实验支持"
+    },
+    "indirect": {
+      "en": "Indirect support",
+      "zh": "有间接支持"
+    },
+    "against": {
+      "en": "Contrary evidence",
+      "zh": "有相反证据"
+    },
+    "inconclusive": {
+      "en": "Inconclusive",
+      "zh": "结果未定"
+    },
+    "retained": {
+      "en": "Passed model selection",
+      "zh": "通过模型筛选"
+    },
+    "excluded": {
+      "en": "Failed model selection",
+      "zh": "未通过模型筛选"
+    }
+  },
+  "reviews": {
+    "unreviewed": {
+      "en": "Pending independent review",
+      "zh": "待独立复核"
+    },
+    "supported": {
+      "en": "Review supports claim",
+      "zh": "复核支持"
+    },
+    "refuted": {
+      "en": "Review refutes claim",
+      "zh": "复核否定"
+    },
+    "inconclusive": {
+      "en": "Review inconclusive",
+      "zh": "复核未定"
     }
   },
   "collections": [
@@ -1994,6 +2072,124 @@
           "topic": "evolution",
           "en": "Possible movement of aphid RNA into foxtail millet roots",
           "zh": "瘿绵蚜来源的 RNA 能否进入谷子根细胞？"
+        }
+      ],
+      "kind": "hypothesis",
+      "method": {
+        "en": "Claude agents proposed hypotheses with human curation.",
+        "zh": "Claude 智能体提出假说，研究者参与筛选。"
+      }
+    },
+    {
+      "id": "pysr",
+      "name": "Dark matter halo models",
+      "publisher": "Maxim Botbol et al.",
+      "model": "PySR",
+      "field": "physics",
+      "kind": "model",
+      "status": "unreported",
+      "url": "https://arxiv.org/abs/2611.35205",
+      "published": "2026-11-25",
+      "accessed": "2026-12-19",
+      "method": {
+        "en": "Symbolic regression on 30 simulated dark matter haloes under spherical symmetry and velocity isotropy.",
+        "zh": "PySR 对 30 个纯暗物质模拟晕做符号回归，假设球对称、速度分布各向同性。"
+      },
+      "entries": [
+        {
+          "key": "power",
+          "topic": "halos",
+          "url": "https://arxiv.org/abs/2611.35205",
+          "locator": "§4.3 · Table 2 · complexity 2",
+          "en": "Halo distribution · Fixed power of normalized energy",
+          "zh": "暗物质晕分布 · 归一化能量的固定幂律",
+          "status": "excluded",
+          "guide": {
+            "locator": "§4.3 · Table 2 · complexity 2",
+            "en": "Shape up to normalization, ε^(ln 10). Mean halo MSLE was 2.658 against a cutoff of 0.170. Test transfer to a different simulation before interpreting the fit as a physical law.",
+            "zh": "略去归一化系数，函数形状为 ε^(ln 10)。各晕平均对数均方误差（MSLE）为 2.658，论文筛选上限为 0.170。换一组模拟数据后还能保持拟合精度吗？"
+          }
+        },
+        {
+          "key": "fitted",
+          "topic": "halos",
+          "url": "https://arxiv.org/abs/2611.35205",
+          "locator": "§4.3 · Table 2 · complexity 4",
+          "en": "Halo distribution · Free exponent in the energy power law",
+          "zh": "暗物质晕分布 · 指数可调的能量幂律",
+          "status": "excluded",
+          "guide": {
+            "locator": "§4.3 · Table 2 · complexity 4",
+            "en": "Shape up to normalization, ε^ν, ν ≈ 5.132. Mean halo MSLE was 0.483 against a cutoff of 0.170. Test transfer to a different simulation before interpreting the fit as a physical law.",
+            "zh": "略去归一化系数，函数形状为 ε^ν, ν ≈ 5.132。各晕平均对数均方误差（MSLE）为 0.483，论文筛选上限为 0.170。换一组模拟数据后还能保持拟合精度吗？"
+          }
+        },
+        {
+          "key": "ratio",
+          "topic": "halos",
+          "url": "https://arxiv.org/abs/2611.35205",
+          "locator": "§4.3 · Table 2 · complexity 9",
+          "en": "Halo distribution · Power law in the energy ratio",
+          "zh": "暗物质晕分布 · 能量比的幂律",
+          "status": "retained",
+          "guide": {
+            "locator": "§4.3 · Table 2 · complexity 9",
+            "en": "Shape up to normalization, [ε/(1−ε)]^(ln 10). Mean halo MSLE was 0.0214 against a cutoff of 0.170. Test transfer to a different simulation before interpreting the fit as a physical law.",
+            "zh": "略去归一化系数，函数形状为 [ε/(1−ε)]^(ln 10)。各晕平均对数均方误差（MSLE）为 0.0214，论文筛选上限为 0.170。换一组模拟数据后还能保持拟合精度吗？"
+          }
+        },
+        {
+          "key": "cutoff",
+          "topic": "halos",
+          "url": "https://arxiv.org/abs/2611.35205",
+          "locator": "§4.3 · Table 2 · complexity 13",
+          "en": "Halo distribution · Energy ratio with exponential suppression",
+          "zh": "暗物质晕分布 · 带指数抑制的能量比模型",
+          "status": "retained",
+          "guide": {
+            "locator": "§4.3 · Table 2 · complexity 13",
+            "en": "Shape up to normalization, [ε/(1−ε)]^(ln 10) × exp(−ε₀/ε). Mean halo MSLE was 0.0170 against a cutoff of 0.170. Test transfer to a different simulation before interpreting the fit as a physical law.",
+            "zh": "略去归一化系数，函数形状为 [ε/(1−ε)]^(ln 10) × exp(−ε₀/ε)。各晕平均对数均方误差（MSLE）为 0.0170，论文筛选上限为 0.170。换一组模拟数据后还能保持拟合精度吗？"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cothinker",
+      "name": "CO₂ reduction and selectivity",
+      "publisher": "Sutanay Choudhury et al.",
+      "model": "CoThinker · GPT-5.4",
+      "field": "chemistry",
+      "kind": "mechanism",
+      "status": "unreported",
+      "url": "https://arxiv.org/abs/2607.08003",
+      "published": "2026-07-09",
+      "accessed": "2026-12-19",
+      "method": {
+        "en": "GPT-5.4 reasoned over a reaction network constrained by researchers. The authors report experimental and computational evidence.",
+        "zh": "研究者限定反应网络，GPT-5.4 在其中推断反应机理。作者报告了实验与计算证据。"
+      },
+      "entries": [
+        {
+          "key": "ketene",
+          "topic": "catalysis",
+          "url": "https://arxiv.org/abs/2607.08003",
+          "locator": "Fig. 2 · Table 1 · CO* + CH₂*",
+          "en": "Can a CO–CH₂ pathway through ketene explain acetate selectivity?",
+          "zh": "经乙烯酮的 CO 与 CH₂ 偶联路径能否解释乙酸盐选择性？",
+          "status": "indirect",
+          "guide": {
+            "locator": "Fig. 2 · Table 1 · CO* + CH₂*",
+            "en": "The preprint links a proposed surface coupling route to ketene release and capture. The authors report higher acetate selectivity. Which observations distinguish this microscopic pathway from alternatives yielding the same product?",
+            "zh": "论文把一种表面偶联路径与乙烯酮的脱附和捕获联系起来。作者报告了乙酸盐选择性提高。哪些观测能区分这条微观路径和其他产生相同产物的路径？"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2607.08003",
+              "en": "Compare network, calculations and measured selectivity",
+              "zh": "对照反应网络、计算与选择性测量"
+            }
+          ]
         }
       ]
     }

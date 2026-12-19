@@ -148,7 +148,7 @@ python tools/check_circuit.py
 
 从[精选任务](https://ephemeral6.github.io/OpenSciLang/zh/#tasks)入手，或[探索 10,000 项候选任务](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)。任务库依据 Crossref 元数据生成，覆盖 8 个方向、50 个主题。请先读论文，确认[候选问题](docs/atlas.md)的前提是否成立。
 
-**[浏览 270 条生物学猜想 →](https://ephemeral6.github.io/OpenSciLang/zh/conjectures.html)**　中英文检索 Claude Conjectures 首批目录。跟着 10 条精选导读和 3 道交互练习，检查原图数据能支持哪些结论。[来源、局限与新目录接入](docs/conjectures.md)
+**[浏览科学猜想库 →](https://ephemeral6.github.io/OpenSciLang/zh/conjectures.html)**　中英文检索生物学、物理学和化学命题。对照原站报告、后续证据与独立复核记录。[来源、局限与新目录接入](docs/conjectures.md)
 
 <details>
 <summary>探索研究任务库，检查数据泄漏</summary>
