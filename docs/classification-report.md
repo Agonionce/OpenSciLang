@@ -15,6 +15,8 @@ Paste the text returned by [scikit-learn's classification_report](https://scikit
 
 This leaves just one matrix, `[[18,2],[3,17]]`. Rows are actual, columns predicted. Class A is the first row and B is the second. Change the reported accuracy to 0.99 and no table fits. The two recalls already force exactly five mistakes.
 
+In Python, run `from openscilang import reconstruct` and pass the printed text to `reconstruct(report)`. [Install the wheel](python.md) · [Compare the same predictions at two, three and four decimals](../notebooks/reconstruct.ipynb)
+
 ## Meaning of the result
 
 - Use a single unweighted test set with one label per example. Both classes must have at least one actual example. A class with no predictions gets precision zero. Check the original [zero-division policy and averaging definitions](https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_recall_fscore_support.html). Macro averages give equal weight to the two classes. Weighted averages use their actual supports. Averages are formed from exact scores before rounding.
@@ -55,7 +57,9 @@ The [dependency-free suite](../tests/report.test.js) compares the solver with ev
 
 ## 中文
 
-[打开复核工具](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)。粘贴二分类报告，每类一行，最后四列依次是精确率、召回率、F1 和真实样本数。类别名可带空格。可附加准确率、宏平均和加权平均，工具会核验所有提供的分数。保留小数末尾的零。
+[打开复核工具](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [Python 版](python.md#中文) · [比较两位、三位和四位小数的实验](../notebooks/reconstruct.ipynb)
+
+粘贴二分类报告，每类一行，最后四列依次是精确率、召回率、F1 和真实样本数。类别名可带空格。可附加准确率、宏平均和加权平均，工具会核验所有提供的分数。保留小数末尾的零。
 
 两个类别的错误数分别记为 x 和 y，真实样本数为 a 和 b。按行是真实类别、列是预测类别的约定，矩阵为 `[[a−x,x],[y,b−y]]`。上面的例子唯一对应 `[[18,2],[3,17]]`，所以改成准确率 0.99 后一定无解。
 

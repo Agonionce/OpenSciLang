@@ -4,7 +4,7 @@
 
 **Can AI verify 300 years of science?** OpenSciLang turns scientific claims into tests you can run. Find a counterexample in your browser, ask an agent for a proof, or trace a claim back to the paper.
 
-**[Every score is 1.00. How many mistakes could be hiding?](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en)** Paste a binary scikit-learn report. Reconstruct possible confusion matrices, copy a challenge for an agent or share the calculation. Runs in your browser.
+**[Every score is 1.00. How many mistakes could be hiding?](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en)** Paste a binary scikit-learn report. Reconstruct possible confusion matrices, copy a challenge for an agent or share the calculation. Runs in your browser. [Python API and CLI](docs/python.md) · [Run the experiment in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
 
 [![Afterglow. A sample reads 512, 192, 80 and 36 at one-second intervals. Do these readings determine the next? Try the experiment.](art/social/afterglow-en.png)](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en)
 

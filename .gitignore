@@ -9,3 +9,6 @@ bazel-*
 *.log
 .DS_Store
 *.pyz
+/dist/
+/build/
+/*.egg-info/

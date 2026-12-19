@@ -88,7 +88,9 @@ INSTRUCTIONS = {
 }
 
 """OpenSciLang offline paper audits and counterexample exercises."""
-__version__ = "0.2.0"
+
+__version__ = "0.3.0"
+__all__ = ["Reconstruction", "reconstruct"]
 
 """Offline counterparts of the three browser exercises in rules.js."""
 
@@ -398,6 +400,215 @@ def render_audit(data, lang):
     lines.append("只检验数值一致性，无法据此判定原因。" if zh else "Arithmetic consistency only. The cause is undetermined.")
     return "\n".join(lines)
 
+"""Invert a rounded binary classification report using integer arithmetic."""
+from dataclasses import dataclass, field
+import re
+from typing import Literal
+
+REPORT_DEMO = """              precision  recall  f1-score  support
+           A       1.00    1.00      1.00     9999
+           B       1.00    1.00      1.00     9999
+    accuracy                         1.00    19998
+   macro avg       1.00    1.00      1.00    19998
+weighted avg       1.00    1.00      1.00    19998"""
+
+_SUMMARIES = ("accuracy", "macro avg", "weighted avg")
+_METRICS = ("precision", "recall", "f1")
+Matrix = tuple[tuple[int, int], tuple[int, int]]
+_Interval = tuple[int, int]
+
+
+@dataclass(frozen=True, slots=True)
+class Reconstruction:
+    """Feasible integer tables, conditional on one unweighted binary test.
+
+    Rows are actual and columns predicted in input order. Extremes are
+    possible allocations, not recovered observations. The count is None
+    when the sweep exceeds the size limit, and zero only for a contradiction.
+    """
+
+    status: Literal["compatible", "incompatible", "unresolved"]
+    count: int | None
+    supports: tuple[int, int]
+    best: Matrix | None
+    worst: Matrix | None
+    reason: str | None
+    _numbers: tuple[str, ...] = field(repr=False)
+
+    @property
+    def min_errors(self) -> int | None:
+        return None if self.best is None else self.best[0][1] + self.best[1][0]
+
+    @property
+    def max_errors(self) -> int | None:
+        return None if self.worst is None else self.worst[0][1] + self.worst[1][0]
+
+    def replay_url(self, lang: str = "en") -> str:
+        """Build a local string containing scores and supports. No request is made."""
+        if lang not in ("en", "zh"):
+            raise ValueError("Choose en or zh")
+        page = "zh/classification-report.html" if lang == "zh" else "classification-report.html?lang=en"
+        return "https://ephemeral6.github.io/OpenSciLang/" + page + "#r1/" + "/".join(self._numbers)
+
+    def as_dict(self) -> dict:
+        """Return JSON-compatible fields without labels or a sharing URL."""
+        return {
+            "schema": "openscilang.reconstruction.v1", "status": self.status,
+            "count": self.count, "supports": self.supports,
+            "min_errors": self.min_errors, "max_errors": self.max_errors,
+            "best": self.best, "worst": self.worst, "reason": self.reason,
+            "assumptions": {
+                "table": "one_unweighted_binary_test", "rows": "actual",
+                "columns": "predicted", "order": "input_order",
+                "undefined_precision": 0, "rounding": "nearest_independent_ties",
+                "matrices": "feasible_examples",
+            },
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class _Band:
+    low: int
+    high: int
+    scale: int
+
+    def accepts(self, num: int, den: int, upper: bool) -> bool:
+        if upper:
+            return num * self.scale <= self.high * den
+        return num * self.scale >= self.low * den
+
+    def errors(self, n: int) -> _Interval:
+        # Recall = 1 - errors/n. Both rounding midpoints are included.
+        return (max(0, n - self.high * n // self.scale),
+                min(n, (self.scale - self.low) * n // self.scale))
+
+
+def _band(value: str) -> _Band:
+    if not re.fullmatch(r"(?:0(?:\.[0-9]{1,9})?|1(?:\.0{1,9})?|\.[0-9]{1,9})", value):
+        raise ValueError("Expected decimal scores in [0,1] with up to 9 places / 分数格式有误")
+    units = int(value.replace(".", ""))
+    return _Band(2 * units - 1, 2 * units + 1, 2 * 10**len(value.partition(".")[2]))
+
+
+def _parse_report(text: str):
+    if not isinstance(text, str):
+        raise TypeError("Pass the text report with its displayed precision / 请输入保留原小数位的文本报告")
+    if len(text) > 16384:
+        raise ValueError("Maximum 16384 characters / 报告过长")
+    rows = [line.split() for line in text.removeprefix("\ufeff").split("\n") if line.strip()]
+    if rows and " ".join(rows[0]).lower() == "precision recall f1-score support":
+        rows.pop(0)
+    if not 2 <= len(rows) <= 5:
+        raise ValueError("Expected two classes and optional summaries / 需要两行类别和可选汇总行")
+    scores, supports, replay = {}, [], {}
+    previous = None
+    for i, row in enumerate(rows):
+        size = row.pop()
+        if not re.fullmatch(r"[1-9][0-9]{0,9}(?:\.0+)?", size):
+            raise ValueError("Expected positive integer supports / 样本数须为正整数")
+        n = int(size.partition(".")[0])
+        width = 1 if i >= 2 and len(row) == 2 else 3
+        label = " ".join(row[:-width])
+        if i < 2:
+            if not label or previous == label or label.lower() in (*_SUMMARIES, "micro avg", "samples avg"):
+                raise ValueError("Expected two distinct class rows / 需要两行不同的类别")
+            if n > 10**9:
+                raise ValueError("At most one billion samples per class / 每类最多十亿个样本")
+            supports.append(n)
+            previous = label
+            key = ("A", "B")[i]
+        else:
+            if label not in _SUMMARIES or label in scores or (label == "accuracy") != (width == 1):
+                raise ValueError("Invalid summary or extra class / 汇总行有误或类别过多")
+            if n != sum(supports):
+                raise ValueError("Inconsistent summary support / 汇总样本数不等于两类之和")
+            key = label
+        tokens = row[-width:]
+        scores[key] = tuple(_band(v) for v in tokens)
+        replay[key] = ",".join([str(n)] + ["0"+v if v.startswith(".") else v for v in tokens])
+    numeric = tuple(replay.get(k, "-") for k in ("A", "B", *_SUMMARIES))
+    return scores, tuple(supports), numeric
+
+
+def _ratios(total, misses, other):
+    hit = total - misses
+    predicted = hit + other
+    return ((hit, predicted or 1), (hit, total), (2*hit, total + predicted))
+
+
+def reconstruct(text: str) -> Reconstruction:
+    """Count tables consistent with the printed binary classification report.
+
+    Accept the text of sklearn.metrics.classification_report with one unweighted
+    test and zero_division=0. Every supplied display admits either nearest tie
+    independently. Exact rational means use the scores before rounding.
+    """
+    scores, supports, numbers = _parse_report(text)
+    a, b = supports
+    x0, x1 = scores["A"][1].errors(a)
+    y0, y1 = scores["B"][1].errors(b)
+
+    def impossible(reason):
+        return Reconstruction("incompatible", 0, supports, None, None, reason, numbers)
+
+    def matrix(x, y):
+        return ((a-x, x), (y, b-y))
+
+    def violation(x, y, upper):
+        if "accuracy" in scores and not scores["accuracy"][0].accepts(a+b-x-y, a+b, upper):
+            return "accuracy"
+        left, right = _ratios(a, x, y), _ratios(b, y, x)
+        for i, metric in enumerate(_METRICS):
+            (u, v), (w, z) = left[i], right[i]
+            if i != 1:  # recall enforced by the rectangle
+                if not scores["A"][i].accepts(u, v, upper):
+                    return "A." + metric
+                if not scores["B"][i].accepts(w, z, upper):
+                    return "B." + metric
+            if "macro avg" in scores and not scores["macro avg"][i].accepts(
+                    u*z + w*v, 2*v*z, upper):
+                return "macro." + metric
+            if "weighted avg" in scores and not scores["weighted avg"][i].accepts(
+                    a*u*z + b*w*v, (a+b)*v*z, upper):
+                return "weighted." + metric
+        return None
+
+    # Every score is nonincreasing in either error count. Check both corners
+    # first, including boxes so large their solution count exceeds 2**53.
+    if x0 > x1 or y0 > y1:
+        return impossible("A.recall" if x0 > x1 else "B.recall")
+    conflict = violation(x0, y0, False) or violation(x1, y1, True)
+    if conflict:
+        return impossible(conflict)
+    if not violation(x0, y0, True) and not violation(x1, y1, False):
+        count = (x1-x0+1) * (y1-y0+1)
+        return Reconstruction("compatible", count, supports, matrix(x0,y0), matrix(x1,y1), None, numbers)
+    if x1 - x0 + y1 - y0 > 100000:
+        return Reconstruction("unresolved", None, supports, None, None, "budget", numbers)
+
+    # For fixed x the feasible y values are consecutive. Both endpoints can
+    # only decrease with x, so scan the sum of widths, never the product.
+    first, last, count = y1 + 1, y1, 0
+    low, high = a + b + 1, -1
+    best = worst = None
+    for x in range(x0, x1+1):
+        while first > y0 and not violation(x, first-1, True):
+            first -= 1
+        while last >= y0 and violation(x, last, False):
+            last -= 1
+        if last < y0:
+            break
+        if first > last:
+            continue
+        count += last - first + 1
+        if x + first < low:
+            best, low = matrix(x, first), x + first
+        if x + last >= high:
+            worst, high = matrix(x, last), x + last
+    if not count:
+        return impossible("joint")
+    return Reconstruction("compatible", count, supports, best, worst, None, numbers)
+
 """Offline exercises. Only parse data supplied by the participant, never run it."""
 import argparse
 import json
@@ -440,7 +651,7 @@ def unique_object(pairs):
     return obj
 
 
-def read_json(filename):
+def read_text(filename):
     if filename == "-":
         raw = sys.stdin.buffer.read(MAX_BYTES + 1)
     else:
@@ -448,7 +659,11 @@ def read_json(filename):
             raw = stream.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("Input exceeds 16 KiB / 输入过长")
-    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
+    return raw.decode("utf-8-sig")
+
+
+def read_json(filename):
+    return json.loads(read_text(filename), object_pairs_hook=unique_object)
 
 
 def source_prompt(key, lang):
@@ -533,23 +748,75 @@ def render(data, lang):
     return "\n".join(lines)
 
 
+def render_reconstruction(result, lang):
+    zh = lang == "zh"
+    lines = [
+        "同一次无权重二分类测试。行是真实类别，列是预测类别，A、B 按输入顺序排列。"
+        if zh else "One unweighted binary test. Actual rows, predicted columns, A/B in input order.",
+        "无预测时精确率按零处理。各分数独立允许两个最近舍入中点。"
+        if zh else "Undefined precision is zero. Both nearest rounding ties are allowed independently.",
+    ]
+    if result.status == "unresolved":
+        lines.append("暂未判定。候选范围过宽，请从原始数据导出更多小数位。" if zh else
+                     "Unresolved. Search limit exceeded. Export more digits from the original data.")
+    elif result.status == "incompatible":
+        lines.append(("没有相容矩阵。请核查 " if zh else "No compatible table. Check ") + result.reason)
+    else:
+        lines.append(("相容矩阵数 " if zh else "Compatible matrices ") + str(result.count))
+        lines.append(("错误总数范围 " if zh else "Total error range ") +
+                     f"{result.min_errors} … {result.max_errors}")
+        for name, table in [(("最少错误" if zh else "Fewest errors"), result.best),
+                            (("最多错误" if zh else "Most errors"), result.worst)]:
+            lines.append(name + "  " + json.dumps(table))
+            if result.count == 1:
+                break
+    lines.append("只检验算术相容性。无法确认原始计数或判断差异成因。" if zh else
+                 "Arithmetic compatibility alone cannot establish the original counts or cause.")
+    return "\n".join(lines)
+
+
 def main(argv=None):
     # Keep redirected output portable on Windows as well as UTF-8 terminals.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="openscilang", description="Draw a paper (source), audit a confusion matrix (audit), or try three exercises. No network or model calls.")
-    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit"])
-    parser.add_argument("answers", nargs="?", metavar="input", help="source ID (random if omitted), or grade/audit JSON path (- for stdin)")
-    parser.add_argument("--demo", action="store_true", help="audit the published Figure 9 example")
+    parser = argparse.ArgumentParser(prog="openscilang", description="Reconstruct a classification report, draw a paper (source), audit a matrix, or try three exercises. No network or model calls.")
+    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit", "reconstruct"])
+    parser.add_argument("answers", nargs="?", metavar="input", help="source ID, grade/audit JSON or reconstruct report file (- for stdin)")
+    parser.add_argument("--demo", action="store_true", help="use the audit or reconstruction example")
+    parser.add_argument("--check", action="store_true", help="reconstruct exits 1 for incompatible scores")
+    parser.add_argument("--link", action="store_true", help="include a replay URL with all scores and supports")
     parser.add_argument("--round", choices=RULES, help="audit rounding (default nearest, includes either tie)")
     parser.add_argument("--lang", choices=["en", "zh"], default="en")
     parser.add_argument("--seed", type=int, help="replace the starter cases with three reproducible velocity exercises")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--version", action="version", version="OpenSciLang " + __version__)
     args = parser.parse_args(argv)
+    if args.command == "reconstruct":
+        if args.round or args.seed is not None:
+            parser.error("reconstruct uses displayed precision and accepts neither --round nor --seed")
+        if args.demo == (args.answers is not None):
+            parser.error("reconstruct needs one text file, - for stdin, or --demo")
+        try:
+            result = reconstruct(REPORT_DEMO if args.demo else read_text(args.answers))
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        output = result.as_dict()
+        if args.link:
+            output["replay_url"] = result.replay_url(args.lang)
+        if args.json:
+            print(json.dumps(output, indent=2))
+        else:
+            print(render_reconstruction(result, args.lang))
+            if args.link:
+                print(output["replay_url"])
+        if result.status == "unresolved":
+            return 3
+        return int(args.check and result.status == "incompatible")
+    if args.link or args.check:
+        parser.error("--link and --check are only available for reconstruct")
     if args.command != "audit" and (args.demo or args.round):
-        parser.error("--demo and --round are only available for audit")
+        parser.error("--demo requires audit or reconstruct. --round requires audit")
     if args.command in ("source", "audit"):
         if args.seed is not None:
             parser.error("use an ID with source, --seed is for practice only")

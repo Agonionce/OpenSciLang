@@ -5,6 +5,21 @@
 3. Reconstruct the smallest model that tests the claim. Show substitutions and a reproducible result. Test a control and change one important assumption. Consider rounding, averaging across runs, a different sample or a different estimand. Distinguish alternatives you can rule out from those requiring new data.
 4. Return the locator, claim, assumptions, evidence, calculation, control, verdict and limits in the user's language. Distinguish internal inconsistency, failure of an extrapolation, agreement within precision and unresolved evidence. Avoid attributing intent, inferring a cause from arithmetic or generalizing a single check to the entire paper.
 
+## Printed reports
+
+When given a scikit-learn binary classification report without the underlying table, save the original plain text as UTF-8. Keep the trailing zeros, class order and summary rows. A dict of floats does not preserve precision. Use a trusted file path, or pipe the report via stdin with `-`. Do not put pasted text into a command.
+
+```sh
+python -I "<skill-dir>/scripts/lab.py" reconstruct report.txt --json --check
+```
+
+Assume a single unweighted test with two observed classes, one label per sample and zero precision for a class with no predictions. For the two class rows read precision, recall, F1 and integer support. Check accuracy, macro avg and weighted avg when present. The solver admits either nearest tie independently for each decimal. Real software can choose ties differently. Verify the rounding and aggregation conventions before interpreting a discrepancy.
+
+- Exit 0 with `--check` means at least one matrix fits. Report the exact count and bounds. `best` and `worst` are possible tables in order A, B, with actual rows and predicted columns. They cannot establish what was observed. Even a unique reconstruction depends on the assumptions.
+- Exit 1 with `--check` means no table fits. Recheck transcription and ask about sample weights, folds and definitions. Without `--check` both conclusive results exit 0, so always inspect `status`.
+- Exit 2 means invalid input. Exit 3 and a null count mean the search limit was exceeded. Keep either failure separate from a contradiction.
+- Use `--lang zh` in place of `--json` for a Chinese explanation. The optional `--link` includes every score and support in plain text. Only use it when the user wants a link and the numbers are suitable for sharing.
+
 ## Binary classification
 
 Use the helper only for ordinary unweighted accuracy and true skill statistic (Youden's J) reported for one binary test set at the same operating point. Aggregates across folds, weighted samples and adjusted accuracy can require different models. A single table cannot determine ROC area or cross-entropy.

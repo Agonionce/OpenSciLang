@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ["LICENSE", "openscilang/__init__.py", "openscilang/__main__.py",
          "openscilang/cli.py", "openscilang/problems.py",
-         "openscilang/audit.py", "openscilang/sources.py"]
+         "openscilang/audit.py", "openscilang/sources.py", "openscilang/reconstruction.py"]
 
 
 def build(target):

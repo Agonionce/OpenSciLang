@@ -74,6 +74,27 @@ class CliTests(unittest.TestCase):
                     " " * 16385, "[]", "null"]:
             run("audit", "-", stdin=raw, expected=2)
 
+    def test_reconstruct(self):
+        text = "private class 1.00 1.00 1.00 9999\nsecond 1.00 1.00 1.00 9999"
+        raw = run("reconstruct","-","--json","--check",stdin=text)
+        self.assertNotIn("private",raw)
+        self.assertNotIn("http",raw)
+        self.assertEqual(json.loads(raw)["count"],2500)
+        self.assertIn("zh/classification-report.html#r1/",
+                      run("reconstruct","--demo","--lang","zh","--link"))
+        conflict = text + "\naccuracy 0.95 19998"
+        for options, status in [((),0),(("--check",),1)]:
+            data = run("reconstruct","-","--json",*options,stdin=conflict,expected=status)
+            self.assertEqual(json.loads(data)["status"],"incompatible")
+        big = text.replace("9999","1000000000") + "\naccuracy 0.999 2000000000"
+        data = run("reconstruct","-","--json","--check",stdin=big,expected=3)
+        self.assertIsNone(json.loads(data)["count"])
+        for args in [("reconstruct",),("reconstruct","--demo","-"),("reconstruct","--round","truncate","-"),
+                     ("reconstruct","--seed","3","-"),("replay","--link"),("source","--check")]:
+            run(*args, expected=2)
+        for message in ["", "x"*16385, "hello", "private 1.01 0 1 5\nnext 1 1 1 5"]:
+            run("reconstruct","-",stdin=message,expected=2)
+
     def test_standalone(self):
         with tempfile.TemporaryDirectory() as tmp:
             app, second = (Path(tmp) / f"{n}.pyz" for n in ["OpenSciLang", "second"])
@@ -86,8 +107,11 @@ class CliTests(unittest.TestCase):
                 self.assertIn("LICENSE", archive.namelist())
                 self.assertTrue(all(p.endswith(".py") or p == "LICENSE" for p in archive.namelist()))
             self.assertEqual(run("--json", app=app), run("--json"))
-            for args in (("audit", "--demo", "--json"), ("source", "boyle", "--lang", "zh")):
+            for args in (("reconstruct","--demo","--json"), ("audit", "--demo", "--json"), ("source", "boyle", "--lang", "zh")):
                 self.assertEqual(run(*args, app=app), run(*args))
+            text = Path(tmp) / "a report.txt"
+            text.write_text("sky 1.00 1.00 1.00 9999\nnight 1.00 1.00 1.00 9999", encoding="utf-8-sig")
+            self.assertIn("2500",run("reconstruct",str(text),app=app))
             answers = Path(tmp) / "answers.json"
             answers.write_text(json.dumps(STARTER), encoding="utf-8-sig")
             self.assertIn("答对 3/3", run("grade", str(answers), "--lang", "zh", app=app))
