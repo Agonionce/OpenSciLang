@@ -77,6 +77,29 @@ def atlas_metadata(html, url, zh):
             f'<script id="atlas-review" type="application/json">{encode(flags)}</script>']
 
 
+def paper_pool(page):
+    """Only bibliographic details go into the page. Keep summaries and paths out."""
+    index = json.loads((ROOT / "paper-readings.json").read_bytes())
+    atlas = json.loads((ROOT / "atlas.json").read_bytes())
+    flags = json.loads((ROOT / "atlas-flags.json").read_bytes())
+    excluded = {t["source"] for t in atlas["tasks"] if t["id"] in flags}
+    titles, eligible = {}, []
+    for ref in atlas["sources"]:
+        doi = ref["url"].removeprefix("https://doi.org/")
+        if doi not in index["papers"]:
+            continue
+        titles[doi] = ref["title"]
+        if ref["id"] not in excluded:
+            eligible.append(doi)
+    if set(titles) != set(index["papers"]):
+        raise ValueError("Unmatched DOI in paper-readings.json")
+    data = {"revision": index["revision"], "eligible": eligible}
+    if page == "paper":
+        data["titles"] = titles
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return f'<script id="paper-pool" type="application/json">{payload}</script>'
+
+
 def metadata(page, html, zh):
     title = re.search(r"<title[^>]*>([^<]+)</title>", html)[1]
     description = re.search(r'<meta name="description" content="([^"]+)"', html)[1]
@@ -99,6 +122,8 @@ def metadata(page, html, zh):
               "image:width": "1280", "image:height": "640", "image:alt": PAGES[page][zh]}
     tags.extend(f'<meta property="og:{k}" content="{escape(v)}">' for k, v in fields.items())
     tags.append('<meta name="twitter:card" content="summary_large_image">')
+    if page in {"paper", "explorer"}:
+        tags.append(paper_pool(page))
     if page == "explorer":
         tags.extend(atlas_metadata(html, url, zh))
     if page == "rounding":

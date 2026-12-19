@@ -34,6 +34,8 @@ dl div:first-child dd {color:var(--accent)}
 #club summary {display:flex;gap:12px;justify-content:space-between;padding:14px 0;font-size:16px;font-weight:600;color:#16463b}
 #club p {font-size:14px;line-height:1.65;max-width:84ch}
 #pool-size {font-weight:600;color:var(--accent);margin:0 0 4px}
+.paired-only {display:flex;align-items:baseline;gap:9px;font-size:15px;font-weight:600;margin:12px 0;cursor:pointer}
+.paired-only input {width:17px;height:17px;accent-color:#165244;flex:none;align-self:center}
 #draw-form,#club .actions,.detail .independent-reading {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0;font-size:14px}
 #draw-form input {background:white;border:1px solid #86988a;padding:7px 10px;border-radius:4px;font-size:16px;width:78px}
 #club .btn {padding:8px 14px;font-size:14px}

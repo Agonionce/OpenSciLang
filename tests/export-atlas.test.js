@@ -9,7 +9,7 @@ const {createHash} = require("node:crypto");
 const {localizeAtlas} = require("../atlas-en.js");
 const {render} = require("../tools/export_atlas.cjs");
 const snapshot = require("../atlas.json");
-const flags = require("../atlas-flags.json");
+const flags = require("../tools/atlas-2026-12-19-flags.json");
 const provenance = require("../atlas.provenance.json");
 const bytes = fs.readFileSync(require.resolve("../atlas.json"));
 const digest = buffer => createHash("sha256").update(buffer).digest("hex");

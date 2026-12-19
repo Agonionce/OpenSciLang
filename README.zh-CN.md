@@ -14,7 +14,7 @@
 
 [![用 OpenSciLang 复核这篇论文](art/audit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Faxioms12040348)
 
-**[把自己的论文变成一道挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)** 粘贴 DOI 或 arXiv 编号，分享题面或把徽章放进 README。想让 Agent 独立复核上面的行星论文，可以只给它[这份纯题面](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)。
+**[给 Agent 盲抽一篇论文 →](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw)** 只发题面。保存首答后打开同篇投稿，看看双方检验的是不是同一个命题。也可以试试[行星论文题面](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)，或[输入自己的 DOI 或 arXiv 编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)，生成可分享的挑战徽章。
 
 ## 接下来可以试什么？
 
@@ -27,6 +27,7 @@
 
 ## Agent 能证明什么？
 
+- **一个点能让曲率变号吗？** 同一篇论文，投稿者审查热量收支，Agent 另选了一步换导。[独立试答](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Ffractalfract6060292)或[复算正负两种结果和对照](notebooks/corner.ipynb)。
 - **只给 Agent 原文。** 试试[土壤降温](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[重力流](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)。保存首答后，用交互实验复核社区投稿中的一项判断。[从命令行获取六份题面](docs/research.md#open-ended-l5-investigations--开放式论文审计)
 - [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
 - **通过 MCP 在编辑器里解题**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)

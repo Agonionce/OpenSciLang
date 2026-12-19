@@ -4,7 +4,7 @@
 
 [下载双语 CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [数据字典和已知错配](atlas-data.md) · [运行 DOI 重叠检查](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb)
 
-**10,000 是任务条目数。** 其中 3 条有专门编写的问题，9,997 条复用 50 个主题问题。抽查发现 7 篇风光发电论文被误列在太阳风主题下，另有 3 篇编者按。[复核备注](../atlas-flags.json)和导出表保留这些编号，便于追踪纠错。空白标记表示没有已记录的问题。
+**10,000 是任务条目数。** 其中 3 条有专门编写的问题，9,997 条复用 50 个主题问题。抽查发现 7 篇风光发电论文被误列在太阳风主题下，另有 6 篇编者按。与[初版 CSV 的标记快照](../tools/atlas-2026-12-19-flags.json)相比，[网站复核备注](../atlas-flags.json)新增了 3 篇编者按。空白标记表示没有已记录的问题。
 
 ## 一篇论文如何成为一个任务
 

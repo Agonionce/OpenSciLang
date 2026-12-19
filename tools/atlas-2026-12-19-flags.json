@@ -1,0 +1,52 @@
+{
+  "solar-25a39156629b": {
+    "flag": "topic_mismatch",
+    "url": "https://www.mdpi.com/2032-6653/15/5/215",
+    "basis": "publisher"
+  },
+  "solar-e66f0844e824": {
+    "flag": "topic_mismatch",
+    "url": "https://www.mdpi.com/2071-1050/14/9/5673",
+    "basis": "publisher"
+  },
+  "solar-52544fd5a846": {
+    "flag": "topic_mismatch",
+    "url": "https://www.mdpi.com/1996-1073/12/3/395",
+    "basis": "publisher"
+  },
+  "solar-11d7775f4499": {
+    "flag": "topic_mismatch",
+    "url": "https://www.mdpi.com/1996-1073/15/15/5379",
+    "basis": "publisher"
+  },
+  "solar-15fd2f6edd4e": {
+    "flag": "topic_mismatch",
+    "url": "https://www.mdpi.com/1996-1073/14/22/7620",
+    "basis": "publisher"
+  },
+  "solar-8222656f5ed0": {
+    "flag": "topic_mismatch",
+    "url": "https://www.mdpi.com/2032-6653/17/4/169",
+    "basis": "publisher"
+  },
+  "solar-2180fcf751ae": {
+    "flag": "topic_mismatch",
+    "url": "https://doi.org/10.1088/1755-1315/1382/1/012003",
+    "basis": "title"
+  },
+  "fracture-2e6ae6140340": {
+    "flag": "editorial",
+    "url": "https://www.mdpi.com/2076-3417/11/16/7371",
+    "basis": "publisher"
+  },
+  "perovskite-72f5f8862cf9": {
+    "flag": "editorial",
+    "url": "https://www.mdpi.com/2073-4352/14/10/862",
+    "basis": "publisher"
+  },
+  "fluid-5eb7f3bb1c27": {
+    "flag": "editorial",
+    "url": "https://www.mdpi.com/2075-1680/12/8/769",
+    "basis": "publisher"
+  }
+}

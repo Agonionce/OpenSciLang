@@ -33,7 +33,17 @@ h1 em {color:var(--accent)}
 :lang(zh) h1 em {font-style:normal}
 h2 {letter-spacing:-.025em;font-size:clamp(27px,2.6vw,36px);margin:16px 0}
 .lead {font-size:clamp(17px,1.45vw,20px);max-width:44ch;line-height:1.55;color:#314742}
-#choose {margin-top:26px}
+#draw-paper {margin-top:16px;padding:8px 15px;font-size:15px}
+#draw-paper::before {content:"↻";margin-right:9px;font-size:19px}
+#choose {margin-top:20px}
+#edition {overflow-wrap:anywhere}
+#notes {border-bottom:1px solid var(--edge)}
+#compare[hidden]+#notes {margin-top:16px;border-top:1px solid var(--edge)}
+#notes p,#notes-list {font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+#notes-list article {background:var(--faint);border-left:3px solid var(--accent);padding:14px 18px;margin:16px 0}
+#notes-list h3 {margin:0 0 8px;font-size:16px}
+#notes-list p {white-space:pre-wrap;max-height:19em;overflow:auto}
+#notes-list .jump {display:inline-block;margin:12px 0 4px;font-size:14px}
 .entry {display:flex;gap:8px;margin:7px 0}
 label {display:block;font-weight:600}
 .entry input {flex:1 1 0}

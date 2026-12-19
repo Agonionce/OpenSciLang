@@ -1,4 +1,19 @@
 {
+  "fluid-2198b0a62795": {
+    "flag": "editorial",
+    "url": "https://www.mdpi.com/2311-5521/9/9/207",
+    "basis": "publisher"
+  },
+  "perovskite-b2b0ce69328d": {
+    "flag": "editorial",
+    "url": "https://www.mdpi.com/2073-4352/11/10/1171",
+    "basis": "publisher"
+  },
+  "shallow-c83f79a2fad4": {
+    "flag": "editorial",
+    "url": "https://www.mdpi.com/2073-4441/13/24/3598",
+    "basis": "publisher"
+  },
   "solar-25a39156629b": {
     "flag": "topic_mismatch",
     "url": "https://www.mdpi.com/2032-6653/15/5/215",

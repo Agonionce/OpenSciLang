@@ -38,7 +38,7 @@ function cell(value, stats) {
   return /[",]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
 }
 
-function render(bytes, provenance, flags = require("../atlas-flags.json")) {
+function render(bytes, provenance, flags = require("./atlas-2026-12-19-flags.json")) {
   assert.equal(sha256(bytes), provenance.sha256, "atlas.json SHA-256 differs from atlas.provenance.json");
   const zh = JSON.parse(bytes.toString("utf8"));
   assert.equal(zh.tasks.length, provenance.candidates, "Unexpected candidate count");
