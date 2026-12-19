@@ -45,3 +45,21 @@
   .topline {font-size:12px}
   .text-block p:not(.eyebrow) {font-size:16px}
 }
+
+.paper-trials {border-top:1px solid var(--edge);padding:44px 0}
+.paper-trials>p {max-width:84ch}
+.paper-trials h2 {margin:16px 0;font-size:clamp(26px,3.15vw,40px);letter-spacing:-.03em}
+.trial-grid {display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0}
+.trial-grid article {min-width:0;padding:clamp(18px,2.5vw,34px);border:1px solid var(--edge);background:#fffef7;border-radius:8px}
+.trial-grid b {color:var(--accent);font:600 14px var(--mono)}
+.trial-grid h3 {font-size:clamp(24px,2.2vw,32px);letter-spacing:-.025em;margin-top:12px}
+.trial-grid p {margin:13px 0}
+.trial-eq {font:16px/1.55 var(--mono);padding-left:12px;border-left:2px solid var(--accent);overflow-wrap:anywhere}
+.trial-knob {background:var(--faint);padding:16px 20px;margin:18px 0;border-radius:5px}
+.trial-knob label {display:flex;gap:10px;justify-content:space-between;align-items:baseline;font-size:15px}
+.trial-knob input {display:block;width:100%;margin:12px 0;height:24px;accent-color:var(--accent)}
+.trial-knob p {margin:6px 0 0;font-size:15px}
+.trial-knob output,.trial-knob strong,#printed-scale {font:600 16px/1.5 var(--mono)}
+.trial-knob strong {color:#a3341f}
+.trial-knob .hit {color:#186044}
+@media(max-width:850px){.trial-grid{grid-template-columns:minmax(0,1fr)}}
