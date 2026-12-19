@@ -1,0 +1,14 @@
+{
+  "servers": {
+    "openscilang": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "--ignore-scripts",
+        "--package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz",
+        "openscilang-mcp"
+      ]
+    }
+  }
+}
