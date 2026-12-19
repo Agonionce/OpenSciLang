@@ -2,23 +2,25 @@
 
 [简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments)
 
-**Can AI verify 300 years of science?** OpenSciLang turns scientific claims into tests you can run. Start with a real paper. Researchers tested a planet detector on 300,000 simulated light curves. Can one set of counts explain both reported scores?
+**OpenSciLang turns claims in research papers into experiments you can run.** Check the math in your browser, or give an AI agent just the paper and review its reasoning.
 
-**[Check Figure 9 yourself →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)** Move the errors between classes and test whether rounding can explain the scores. No install or sign-in. [Read the derivation](audits/transit-metrics/)
+A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a model on 300,000 simulated light curves. **Can 99.02% accuracy and a true skill statistic (TSS) of 0.97 come from the same table?**
 
-**Teach it in 20 minutes.** [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide and rubric](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [Printable copies](lesson/)
+[![Figure 9 gives a TSS of 0.980434. The lowest possible value at the same class sizes is 0.980270. A synthetic example with different class sizes reaches 0.97.](art/transit-en.svg)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#test)
 
-**[Get the independent audit prompt →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked text into a fresh chat. The agent must choose a claim, identify an assumption, build a model and try to overturn its conclusion. The prompt names no figure and assumes no error.
+[Try Figure 9 in your browser →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227) · [Lowest TSS at the same class sizes](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2955/0/150227) · [Synthetic control](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2940/2940/98000)
 
-[![Paper audit. Can 99.02% accuracy and a true skill statistic of 0.97 both be right? Click to test the four counts in Figure 9.](art/social/metrics-en.png)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)
+Assume one threshold, equal weights and rounding only at the end. Even putting all 2,955 allowed errors in the smaller class keeps TSS above 0.975. Change the class balance and both scores can fit. [See the assumptions and proof](audits/transit-metrics/)
 
-**[One paper, three checks →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent)** We gave the paper to two fresh agent sessions. One checked the loss function. The other reconstructed an orbit. Try both calculations, then compare [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
+**[Give an agent the paper →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked prompt into a fresh chat. The agent chooses a claim, identifies an assumption, builds a model and tries to overturn its own conclusion.
 
 ## What can you try next?
 
 - **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 - **Prove a bound.** In [Afterglow](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en), four readings are 512, 192, 80 and 36. What could the fifth be? [Ask an agent to prove the full range](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof).
 - **Review an agent’s first answer.** Can a pendulum start at equilibrium and still give a nonzero numerical error? [Review the three-paper trial](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c) · [Replay the calculations](casebook/pilot/) · [Run your agent on a selection of 79 sources](casebook/RUN.md)
+- **Teach it in 20 minutes.** [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide and rubric](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [Printable copies](lesson/)
 
 ## What can an agent prove?
 
@@ -52,12 +54,12 @@ codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.co
 
 </details>
 
+<details>
+<summary>Run the research challenges and replay the model answers</summary>
+
 **[Which argument holds up?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay-followup)** Review two models’ answers to the original afterglow question before seeing their names. We repeated the run after both models failed a [copy check](evals/paired/#check-the-runtime). They tackled uniqueness with one reading added or removed. The range problem in Afterglow is a separate extension. [Prompts only](evals/paired/prompts.jsonl) · [Run your model](evals/paired/)
 
 **[Research casebook · 108 submissions](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en)** How much history can a wave solver safely forget? [Read the source first](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#source=ref-6fda25e2f20d), then compare your reasoning with [@ExamineeRedBamboo’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/87). [Get 79 source-only prompts](casebook/METHOD.md)
-
-<details>
-<summary>Run the research challenges and replay the model answers</summary>
 
 **[Open the research challenges →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit)** Can four measurements determine the radius of a planet? Give your agent [the original paper](https://arxiv.org/pdf/astro-ph/0206228v1) and the observations. Ask it to reconstruct the model, predict the observations and defend what follows if one assumption changes.
 
@@ -115,7 +117,8 @@ npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 
 </details>
 
-## Reproduce a published error
+<details>
+<summary>Reproduce a published error in the X024 integral</summary>
 
 In [§V of their 2018 paper](https://doi.org/10.1103/PhysRevD.97.036001), Aoyama, Kinoshita and Nio explained how an integral called X024 lost its eleventh integration variable. The original calculation split a quantity equally every time. That variable should have controlled the split.
 
@@ -134,6 +137,8 @@ python tools/x024.py
 python tools/velocity.py
 python tools/check_circuit.py
 ```
+
+</details>
 
 <details>
 <summary>Check sources, circuits and Rattle build receipts</summary>

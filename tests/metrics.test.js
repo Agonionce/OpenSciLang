@@ -62,6 +62,45 @@ test("four exact rounding rules meet their sharp last possible class size", () =
   assert.throws(()=>table(2940,2940,147000,"bogus"), RangeError);
 });
 
+test("the minimum preset minimizes TSS over all accuracy-compatible Figure 9 splits", () => {
+  for (const rule of ["nearest","half-up","half-even","truncate"]) {
+    const {reset, minimum, control} = table.examples(rule);
+    assert.deepEqual(reset, table(2938,2475,150227,rule));
+    assert.deepEqual(control, table(2940,2940,98000,rule));
+    let lowest = reset;
+    for (let e = 2900; e <= 2970; e++) {
+      if (!table(e,0,150227,rule).accOK) continue;
+      for (let fn = 0; fn <= e; fn++) {
+        const row = table(e,fn,150227,rule);
+        if (row.tss < lowest.tss) lowest = row;
+      }
+    }
+    assert.deepEqual(minimum, lowest);
+    assert.ok(minimum.accOK && !minimum.tssOK);
+    assert.ok(control.accOK && control.tssOK);
+  }
+});
+
+test("both README charts and replay links reproduce the three interactive presets", () => {
+  const chart = require("../tools/readme-chart.cjs");
+  for (const zh of [false,true]) {
+    const doc = read(zh ? "README.zh-CN.md" : "README.md");
+    const html = read((zh ? "zh/" : "") + "metrics.html");
+    const file = "art/transit-" + (zh ? "zh" : "en") + ".svg";
+    const svg = read(file).replace(/\r\n/g, "\n");
+    assert.equal(svg, chart(zh), "Regenerate charts with node tools/readme-chart.cjs");
+    assert.ok(doc.includes("](" + file + ")"));
+    assert.match(svg, /prefers-reduced-motion: no-preference/);
+    for (const [id, row] of Object.entries(table.examples())) {
+      const url = table.trialLink(row,zh);
+      assert.ok(html.includes('id="' + id + '"'));
+      assert.ok(svg.includes(">" + row.tss.toFixed(6) + "</text>"));
+      assert.ok(doc.includes("](" + url + ")"));
+      assert.deepEqual(table.parseTrial(new URL(url).hash), row);
+    }
+  }
+});
+
 test("rounded text keeps a near miss distinct from an exact TSS cut", () => {
   for (const [rule,e,fn,p,shown,ok] of [
     ["truncate",2940,1496,130047,"0.9799999999919",true],
