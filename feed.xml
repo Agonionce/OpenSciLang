@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+  <title>OpenSciLang experiments</title>
+  <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
+  <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
+  <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
+  <updated>2026-12-19T16:00:26Z</updated>
+  <author>
+    <name>OpenSciLang contributors</name>
+  </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/metrics.html#one-sample</id>
+    <title>Can a planet detector report both 99.02% and 0.97?</title>
+    <updated>2026-12-19T16:00:26Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#one-sample" type="text/html" />
+    <category term="Astronomy" />
+    <summary>Consider two hypothetical tests of a planet detector, each with 300,000 examples. One has 146,999 positives, the other 147,000. Which can give 99.02% accuracy and a true skill statistic of 0.97 when both scores are truncated to two decimal places?</summary>
+    <content type="html">&lt;p&gt;Consider two hypothetical tests of a planet detector, each with 300,000 examples. One has 146,999 positives, the other 147,000. Which can give 99.02% accuracy and a true skill statistic of 0.97 when both scores are truncated to two decimal places?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#one-sample"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Use one threshold and equal weights. At most 2,940 errors are possible. Putting all of them in the smaller class minimizes the skill score. It falls just below 0.98 in the first test and reaches exactly 0.98 in the second. These are hypothetical class counts. The paper’s Figure 9 has a different split.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/246"&gt;Replication by @Monkeypox966 · #246&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/classification-report.html</id>
+    <title>How many errors can a perfect-looking report hide?</title>
+    <updated>2026-12-19T14:51:44Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en" type="text/html" />
+    <category term="Machine learning" />
+    <summary>Every score in a synthetic binary classification report reads 1.00. Each class has 9,999 examples. How many predictions could be wrong?</summary>
+    <content type="html">&lt;p&gt;Every score in a synthetic binary classification report reads 1.00. Each class has 9,999 examples. How many predictions could be wrong?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;With rounding to the nearest hundredth, 9,950 correct predictions in a class suffice for recall to display as 1.00. One fewer fails. Make 49 errors in each direction and all scores still display as 1.00. That gives 98 mistakes on a single unweighted test set. Averaging across folds changes the problem.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md"&gt;Derivation and tests&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/one-degree.html</id>
+    <title>Where should a one-degree heating test begin?</title>
+    <updated>2026-12-19T14:15:23Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/one-degree.html?lang=en" type="text/html" />
+    <category term="Thermodynamics" />
+    <summary>Two models put the melting interval at 45–47 °C and 46–48 °C. You can heat a 2 kg sample by just 1 °C. How should you choose the starting temperature if the thermometer can be off by 0.2 °C?</summary>
+    <content type="html">&lt;p&gt;Two models put the melting interval at 45–47 °C and 46–48 °C. You can heat a 2 kg sample by just 1 °C. How should you choose the starting temperature if the thermometer can be off by 0.2 °C?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/one-degree.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare the full ranges of possible readings, allowing each model its own explanation of the unknown bias. With latent heat between 210 and 213 kJ/kg, starting at 44.8 °C guarantees a 126.06 kJ gap in this model. Increase the bias bound to 0.5 °C and no starting point guarantees separation.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/193"&gt;Original comparison by @UknownPerson · #193&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/afterglow.html</id>
+    <title>Do four brightness readings fix the fifth?</title>
+    <updated>2026-12-19T12:59:20Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en" type="text/html" />
+    <category term="Inverse problems" />
+    <summary>The detector reads 512, 192, 80 and 36 at one-second intervals. Each component keeps a fixed fraction of its brightness every second. Can the next reading be both 17 and 18 in different mixtures?</summary>
+    <content type="html">&lt;p&gt;The detector reads 512, 192, 80 and 36 at one-second intervals. Each component keeps a fixed fraction of its brightness every second. Can the next reading be both 17 and 18 in different mixtures?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Both fit the exact data. For nonnegative mixtures with retention factors in (0, 1], every value from 17 up to, but excluding, 131/7 is possible. Allow a component to vanish after one second and the upper endpoint becomes attainable. The proof also covers continuous mixtures.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js"&gt;Exact arithmetic model&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/rods.html</id>
+    <title>Two rods vibrate at 1,000 Hz. Which is stiffer?</title>
+    <updated>2026-12-19T09:53:47Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en" type="text/html" />
+    <category term="Mechanics" />
+    <summary>Two uniform, isotropic circular rods are each a metre long and have Poisson’s ratio 0.25. Their first free–free torsional frequencies agree. Must their Young’s moduli agree too?</summary>
+    <content type="html">&lt;p&gt;Two uniform, isotropic circular rods are each a metre long and have Poisson’s ratio 0.25. Their first free–free torsional frequencies agree. Must their Young’s moduli agree too?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;The measurement fixes the ratio of Young’s modulus to density. In this model, doubling the density from 2,500 to 5,000 kg/m³ while doubling the modulus from 25 to 50 GPa leaves the frequency unchanged. Try the synthetic pair before checking the aluminium example in Leon and Chen’s paper.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/82"&gt;Proposal by @UknownPerson · #82&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+</feed>

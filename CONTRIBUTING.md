@@ -60,3 +60,7 @@ Keep secrets and restricted texts out of submissions. Read proposed code before 
 Edit the root HTML pages. Use `data-zh` on leaf text and `data-zh-aria-label` or `data-zh-alt` for accessibility text. Run `python tools/localize_site.py` and commit the resulting pages and sitemap with your edits. The site tests check both languages. The file `indexnow.txt` is the public [IndexNow site ownership file](https://www.indexnow.org/documentation) for this project path.
 
 网页中英文文案都在根目录 HTML 里。改完运行 `python tools/localize_site.py`，一并提交更新的页面和站点地图。`zh/` 是生成目录。只提交研究记录时无需重新生成网站。
+
+The homepage and the two Atom feeds share a curated reading list in `tools/experiments.json`. For a new interactive experiment, add both translations, link the original contribution or derivation and use the experiment’s actual publication or revision time in UTC. Keep its page and fragment stable as the entry ID. Run the same generator and commit the updated feeds and pages.
+
+首页选读和两份 Atom 订阅共用 `tools/experiments.json`。新增精选实验时，补齐中英文问题与复算思路，附上原始投稿或推导链接。填写实验实际发布或更新的 UTC 时间。页面路径与锚点用作条目标识，更新文案时请保留。运行同一脚本，提交更新的订阅文件及页面。

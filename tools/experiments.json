@@ -1,0 +1,97 @@
+[
+  {
+    "path": "metrics.html#one-sample",
+    "updated": "2026-12-19T16:00:26Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/246",
+    "en": {
+      "topic": "Astronomy",
+      "title": "Can a planet detector report both 99.02% and 0.97?",
+      "question": "Consider two hypothetical tests of a planet detector, each with 300,000 examples. One has 146,999 positives, the other 147,000. Which can give 99.02% accuracy and a true skill statistic of 0.97 when both scores are truncated to two decimal places?",
+      "check": "Use one threshold and equal weights. At most 2,940 errors are possible. Putting all of them in the smaller class minimizes the skill score. It falls just below 0.98 in the first test and reaches exactly 0.98 in the second. These are hypothetical class counts. The paper’s Figure 9 has a different split.",
+      "credit": "Replication by @Monkeypox966 · #246"
+    },
+    "zh": {
+      "topic": "天文学",
+      "title": "行星检测能同时报出 99.02% 和 0.97 吗？",
+      "question": "假设行星检测器的两次测试各有 30 万条样本，阳性数分别为 146,999 和 147,000。哪一次的准确率和TSS（命中率减误报率）截断到小数点后两位，能同时得到 99.02% 和 0.97？",
+      "check": "假设样本等权且只用一个阈值，最多可以错 2,940 次。把错误全分给样本较少的类别，TSS 最低。第一组的最低值略小于 0.98，第二组恰好是 0.98。这里的类别数量是假设值，论文图 9 的样本划分另有数据。",
+      "credit": "@Monkeypox966 的独立复核 · #246"
+    }
+  },
+  {
+    "path": "classification-report.html",
+    "updated": "2026-12-19T14:51:44Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md",
+    "en": {
+      "topic": "Machine learning",
+      "title": "How many errors can a perfect-looking report hide?",
+      "question": "Every score in a synthetic binary classification report reads 1.00. Each class has 9,999 examples. How many predictions could be wrong?",
+      "check": "With rounding to the nearest hundredth, 9,950 correct predictions in a class suffice for recall to display as 1.00. One fewer fails. Make 49 errors in each direction and all scores still display as 1.00. That gives 98 mistakes on a single unweighted test set. Averaging across folds changes the problem.",
+      "credit": "Derivation and tests"
+    },
+    "zh": {
+      "topic": "机器学习",
+      "title": "满分分类报告能藏下多少次错误？",
+      "question": "一份合成二分类报告的各项分数都显示为 1.00，两类各有 9,999 个样本。预测最多可能错多少次？",
+      "check": "四舍五入保留两位小数，每类答对 9,950 个，召回率仍会显示为 1.00。再少一个就不行。两类各错 49 个时，其余分数也都能显示为 1.00，合计 98 个错误。这里假设只用一个等权测试集。跨折取平均时需要重新分析。",
+      "credit": "推导与测试"
+    }
+  },
+  {
+    "path": "one-degree.html",
+    "updated": "2026-12-19T14:15:23Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/193",
+    "en": {
+      "topic": "Thermodynamics",
+      "title": "Where should a one-degree heating test begin?",
+      "question": "Two models put the melting interval at 45–47 °C and 46–48 °C. You can heat a 2 kg sample by just 1 °C. How should you choose the starting temperature if the thermometer can be off by 0.2 °C?",
+      "check": "Compare the full ranges of possible readings, allowing each model its own explanation of the unknown bias. With latent heat between 210 and 213 kJ/kg, starting at 44.8 °C guarantees a 126.06 kJ gap in this model. Increase the bias bound to 0.5 °C and no starting point guarantees separation.",
+      "credit": "Original comparison by @UknownPerson · #193"
+    },
+    "zh": {
+      "topic": "热力学",
+      "title": "只升温一度，从几度开始测？",
+      "question": "两种模型给出的熔化区间分别是 45–47 °C 和 46–48 °C。只能把 2 千克样品加热 1 °C，温度计可能偏差 0.2 °C，该从几度开始？",
+      "check": "单次读数没有独立校准，两种模型可以用不同的偏差解释读数。比较各自的完整读数区间。当潜热在 210–213 kJ/kg 之间时，按题设从 44.8 °C 开始，区间至少相隔 126.06 kJ。把偏差上限改为 0.5 °C，任何起点都无法保证区分两种模型。",
+      "credit": "@UknownPerson 的原始算例 · #193"
+    }
+  },
+  {
+    "path": "afterglow.html",
+    "updated": "2026-12-19T12:59:20Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js",
+    "en": {
+      "topic": "Inverse problems",
+      "title": "Do four brightness readings fix the fifth?",
+      "question": "The detector reads 512, 192, 80 and 36 at one-second intervals. Each component keeps a fixed fraction of its brightness every second. Can the next reading be both 17 and 18 in different mixtures?",
+      "check": "Both fit the exact data. For nonnegative mixtures with retention factors in (0, 1], every value from 17 up to, but excluding, 131/7 is possible. Allow a component to vanish after one second and the upper endpoint becomes attainable. The proof also covers continuous mixtures.",
+      "credit": "Exact arithmetic model"
+    },
+    "zh": {
+      "topic": "反问题",
+      "title": "四次亮度读数能确定第五次吗？",
+      "question": "探测器每秒读数依次是 512、192、80、36。每个发光成分每秒都保留自身亮度的固定比例。不同混合物的下一次读数能否分别为 17 和 18？",
+      "check": "两个读数都能与前四次精确吻合。若各成分的权重非负、保留比例在 (0, 1] 内，所有可能值组成区间 [17, 131/7)。允许某个成分在一秒后完全消失，右端点也能取到。证明同样适用于连续混合。",
+      "credit": "精确计算模型"
+    }
+  },
+  {
+    "path": "rods.html",
+    "updated": "2026-12-19T09:53:47Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/82",
+    "en": {
+      "topic": "Mechanics",
+      "title": "Two rods vibrate at 1,000 Hz. Which is stiffer?",
+      "question": "Two uniform, isotropic circular rods are each a metre long and have Poisson’s ratio 0.25. Their first free–free torsional frequencies agree. Must their Young’s moduli agree too?",
+      "check": "The measurement fixes the ratio of Young’s modulus to density. In this model, doubling the density from 2,500 to 5,000 kg/m³ while doubling the modulus from 25 to 50 GPa leaves the frequency unchanged. Try the synthetic pair before checking the aluminium example in Leon and Chen’s paper.",
+      "credit": "Proposal by @UknownPerson · #82"
+    },
+    "zh": {
+      "topic": "力学",
+      "title": "圆杆扭振频率相同，哪根更硬？",
+      "question": "两根均匀、各向同性的圆杆长一米，泊松比均为 0.25。两端自由时，一阶扭振频率相同。它们的杨氏模量一定相同吗？",
+      "check": "测量可以确定杨氏模量与密度的比值。按题设把密度从 2,500 提高到 5,000 kg/m³，同时把杨氏模量从 25 提高到 50 GPa，频率保持不变。可以先试这组合成数据，再核对 Leon 和 Chen 论文中的铝杆算例。",
+      "credit": "@UknownPerson 的提案 · #82"
+    }
+  }
+]

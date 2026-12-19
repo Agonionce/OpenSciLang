@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments)
 
 **Can AI verify 300 years of science?** OpenSciLang turns scientific claims into tests you can run. Start with a real paper. Researchers tested a planet detector on 300,000 simulated light curves. Can one set of counts explain both reported scores?
 

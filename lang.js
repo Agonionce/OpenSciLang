@@ -19,6 +19,11 @@
   }
   window.OSL = {lang, zh, t, root, pageURL, locale: document.documentElement.lang};
   if (zh && !chinesePage) {
+    const atom = document.querySelector('link[type="application/atom+xml"]');
+    if (atom) {
+      atom.href = new URL("zh/feed.xml", atom.href);
+      atom.title = "OpenSciLang 科学实验";
+    }
     for (const node of document.querySelectorAll("[data-zh]")) node.textContent = node.dataset.zh;
     for (const attr of ["aria-label", "placeholder", "title", "alt", "content"]) {
       for (const node of document.querySelectorAll("[data-zh-" + attr + "]")) {

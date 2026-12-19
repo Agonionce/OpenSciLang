@@ -7,9 +7,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import casebook
+    from . import casebook, experiment_feed
 else:
-    import casebook
+    import casebook, experiment_feed
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
@@ -87,6 +87,8 @@ def metadata(page, html, zh):
         f'<link rel="alternate" hreflang="en" href="{address(page, False)}">',
         f'<link rel="alternate" hreflang="zh-CN" href="{address(page, True)}">',
         f'<link rel="alternate" hreflang="x-default" href="{address(page, False)}">',
+        f'<link rel="alternate" type="application/atom+xml" title="{experiment_feed.feed_title(zh)}" '
+        f'href="{address("index", zh)}feed.xml">',
     ]
     fields = {"type": "website", "site_name": "OpenSciLang", "title": unescape(title),
               "description": unescape(description), "url": url, "locale": locale,
@@ -190,6 +192,9 @@ def source_list(html):
 
 
 def outputs():
+    entries = experiment_feed.experiments()
+    for zh in (False, True):
+        yield from experiment_feed.feed_files(address("index", zh), zh, entries)
     urls = []
     for page in PAGES:
         name = page + ".html"
@@ -197,6 +202,7 @@ def outputs():
         if page == "casebook":
             source = source_list(source)
         if page == "index":
+            source = experiment_feed.experiment_list(source, entries)
             # Keep the task identical to the casebook, including on the first
             # click offline or with JavaScript disabled (plain text links).
             prompts = []

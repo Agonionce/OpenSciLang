@@ -9,6 +9,7 @@
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/">
   <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/">
   <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="OpenSciLang · Can AI verify 300 years of science?">
@@ -333,6 +334,53 @@ https://doi.org/10.3390/axioms12040348
       </div>
     </section>
 
+    <section class="section" id="experiments" aria-labelledby="experiment-heading">
+      <div class="section-title">
+        <h2 id="experiment-heading" data-zh="实验选读">Selected experiments</h2>
+        <a class="follow-link" href="#follow" data-zh="订阅新实验 ↓">Follow new experiments ↓</a>
+      </div>
+      <ul class="experiment-list">
+        <!-- experiments:start -->
+        <li>
+          <span data-zh="天文学">Astronomy</span>
+          <a href="./metrics.html#one-sample" data-zh="行星检测能同时报出 99.02% 和 0.97 吗？">Can a planet detector report both 99.02% and 0.97?</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/pull/246" data-zh="@Monkeypox966 的独立复核 · #246">Replication by @Monkeypox966 · #246</a>
+        </li>
+        <li>
+          <span data-zh="机器学习">Machine learning</span>
+          <a href="./classification-report.html" data-zh="满分分类报告能藏下多少次错误？">How many errors can a perfect-looking report hide?</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md" data-zh="推导与测试">Derivation and tests</a>
+        </li>
+        <li>
+          <span data-zh="热力学">Thermodynamics</span>
+          <a href="./one-degree.html" data-zh="只升温一度，从几度开始测？">Where should a one-degree heating test begin?</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/pull/193" data-zh="@UknownPerson 的原始算例 · #193">Original comparison by @UknownPerson · #193</a>
+        </li>
+        <li>
+          <span data-zh="反问题">Inverse problems</span>
+          <a href="./afterglow.html" data-zh="四次亮度读数能确定第五次吗？">Do four brightness readings fix the fifth?</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js" data-zh="精确计算模型">Exact arithmetic model</a>
+        </li>
+        <li>
+          <span data-zh="力学">Mechanics</span>
+          <a href="./rods.html" data-zh="圆杆扭振频率相同，哪根更硬？">Two rods vibrate at 1,000 Hz. Which is stiffer?</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/pull/82" data-zh="@UknownPerson 的提案 · #82">Proposal by @UknownPerson · #82</a>
+        </li>
+        <!-- experiments:end -->
+      </ul>
+      <div id="follow">
+        <div>
+          <h3 data-zh="用 RSS 阅读器订阅">Follow in an RSS reader</h3>
+          <p data-zh="将中文订阅地址粘贴到阅读器，或导入 OPML。每期包含问题、复算思路和原始出处。">Paste the English feed URL into your reader or import the OPML file. Each entry includes a question, a worked check and its source.</p>
+        </div>
+        <div class="follow-actions">
+          <button class="btn" id="copy-feed" type="button" hidden data-zh="复制订阅地址">Copy feed URL</button>
+          <a href="./feed.xml" id="feed-url" data-zh="中文 Atom">English Atom</a>
+          <a href="./experiments.opml" id="feed-opml" download="OpenSciLang.opml" data-zh="下载 OPML ↓">Get OPML ↓</a>
+        </div>
+        <p id="feed-status" role="status"></p>
+      </div>
+    </section>
     <section class="section" id="notes" aria-labelledby="records">
       <div class="section-title">
         <h2 id="records" data-zh="研究手记">Field notes</h2>
@@ -357,6 +405,7 @@ https://doi.org/10.3390/axioms12040348
     </main>
   <footer class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments" data-zh="订阅实验">Follow experiments</a>
     <a href="./#notes" data-zh="研究手记">Field notes</a>
     <a href="./#sources" data-zh="文献索引">Sources</a>
     <a href="https://github.com/Ephemeral6/OpenSciLang/issues" data-zh="议题">Issues</a>

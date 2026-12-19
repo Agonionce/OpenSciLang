@@ -2,6 +2,24 @@
 (() => {
   const { lang, t, root } = window.OSL;
   const get = id => document.getElementById(id);
+  const atom = document.querySelector('link[type="application/atom+xml"]');
+  const feed = get("feed-url");
+  const copyFeed = get("copy-feed");
+  const feedStatus = get("feed-status");
+  // The visible links work on mirrors. Copy the public URL even on a local preview.
+  const directory = new URL(lang === "zh" ? "zh/" : "./", root);
+  feed.href = new URL("feed.xml", directory);
+  get("feed-opml").href = new URL("experiments.opml", directory);
+  copyFeed.hidden = false;
+  copyFeed.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(atom.href);
+      feedStatus.textContent = t("Feed URL copied.", "已复制订阅地址。");
+    } catch {
+      feedStatus.textContent = t("Copy this URL ", "请复制地址 ") + atom.href;
+    }
+  });
+
   const prompt = get("paper-" + lang).textContent;
   const link = get("paper-text");
   link.href = new URL("prompts/paper-" + lang + ".txt", root).href;
