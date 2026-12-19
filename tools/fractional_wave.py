@@ -93,6 +93,19 @@ def _scaled_prefactor_half(h, scale):
     raise ArithmeticError("unable to separate the scaled prefactor from an integer")
 
 
+def _rounded_caputo_field(value, name):
+    """Narrow an exact sum of binary64 factors without silently erasing it."""
+    try:
+        rounded = float(value)
+    except OverflowError as error:
+        raise OverflowError(f"floating-point overflow in Caputo {name}") from error
+    if not math.isfinite(rounded):
+        raise OverflowError(f"floating-point overflow in Caputo {name}")
+    if rounded == 0.0 and value:
+        raise ArithmeticError(f"floating-point underflow to zero in Caputo {name}")
+    return rounded
+
+
 def full_and_truncated(d2_history, nu, h, window):
     """Evaluate full-history and M-step truncated discrete Caputo sums at step n.
 
@@ -100,26 +113,63 @@ def full_and_truncated(d2_history, nu, h, window):
     1 <= window <= n, 1 < nu < 2, finite h > 0.
     d2_history[j - 1] is the piecewise-constant approximation D^2_j on [t_{j-1}, t_j]
     for j = 1..n. Retains the most recent `window` subintervals (lags k = 0..window-1).
+    Raises if a returned numerical diagnostic overflows or a nonzero one
+    would round to zero in binary64. This is not a correctly rounded kernel.
     """
     n = len(d2_history)
     if n < 1:
         raise ValueError("d2_history must be non-empty")
+    low, high = 2.0**-400, 2.0**400
+    ordinary = True
     for idx, val in enumerate(d2_history):
         if not (isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)):
             raise ValueError(f"d2_history[{idx}] must be a finite real number")
+        if ordinary and val != 0 and not low <= abs(val) <= high:
+            ordinary = False
     _require_int(window, "window", 1, n)
     c = prefactor(nu, h)
-    trunc_sum = math.fsum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window))
-    tail_sum = math.fsum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window, n))
-    trunc_val = c * trunc_sum
-    err = c * tail_sum
-    full_val = trunc_val + err
     dropped = d2_history[: n - window]
     max_dropped = max((abs(v) for v in dropped), default=0.0)
-    bound = c * max_dropped * _power_gap(n, window, 2.0 - nu)
-    if not (math.isfinite(trunc_val) and math.isfinite(err) and math.isfinite(full_val) and math.isfinite(bound)):
-        raise OverflowError("floating-point overflow in Caputo summation")
-    bound_holds = (abs(err) == 0.0) if bound == 0.0 else (abs(err) <= bound * (1.0 + 1e-12))
+    gap = _power_gap(n, window, 2.0 - nu)
+    # In the ordinary band, even the weakest nonzero lag (on a Python
+    # sequence) and both multiplicative factors leave ample exponent headroom.
+    # Outside it, combine the existing float weights and prefactor exactly
+    # before rounding; normalizing all terms by one maximum can lose the small
+    # survivor when large terms cancel. This does not improve weight accuracy.
+    if ordinary and low <= c <= high:
+        trunc_sum = math.fsum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window))
+        tail_sum = math.fsum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window, n))
+        trunc_val = c * trunc_sum
+        err = c * tail_sum
+        full_val = trunc_val + err
+        bound = c * max_dropped * gap
+        if not all(map(math.isfinite, (trunc_val, err, full_val, bound))):
+            raise OverflowError("floating-point overflow in Caputo summation")
+        relative = abs(err) / abs(full_val) if full_val != 0.0 else None
+        if relative is not None and not math.isfinite(relative):
+            raise OverflowError("floating-point overflow in Caputo relative error")
+        if relative == 0.0 and err != 0.0:
+            raise ArithmeticError("floating-point underflow to zero in Caputo relative error")
+        bound_holds = (abs(err) == 0.0) if bound == 0.0 else (abs(err) <= bound * (1.0 + 1e-12))
+    else:
+        factor = Fraction(c)
+
+        def weighted(lo, hi):
+            return factor * sum(
+                Fraction(caputo_weight(k, nu)) * Fraction(d2_history[n - 1 - k])
+                for k in range(lo, hi)
+            )
+
+        tail = weighted(window, n)
+        truncated = weighted(0, window)
+        full = truncated + tail
+        budget = factor * Fraction(max_dropped) * Fraction(gap)
+        full_val = _rounded_caputo_field(full, "full value")
+        trunc_val = _rounded_caputo_field(truncated, "truncated value")
+        err = _rounded_caputo_field(tail, "tail")
+        bound = _rounded_caputo_field(budget, "error bound")
+        relative = _rounded_caputo_field(abs(tail / full), "relative error") if full else None
+        bound_holds = abs(tail) <= budget * Fraction(1.0 + 1e-12)
     return {
         "n": n,
         "window": window,
@@ -130,7 +180,7 @@ def full_and_truncated(d2_history, nu, h, window):
         "truncation_error": err,
         "abs_error": abs(err),
         "error_bound": bound,
-        "relative_error": abs(err) / abs(full_val) if full_val != 0.0 else None,
+        "relative_error": relative,
         "bound_holds": bound_holds,
     }
 
