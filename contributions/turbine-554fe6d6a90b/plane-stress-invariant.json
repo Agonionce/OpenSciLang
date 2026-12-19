@@ -1,0 +1,18 @@
+{
+  "task": "turbine-554fe6d6a90b",
+  "source": "ref-554fe6d6a90b",
+  "kind": "proposal",
+  "draft": {
+    "summary": "把民用风机叶片扭转试验的平面应力等效标量与应力来源分开：同一点同一时刻的直角分量和同一张量的主值给同一平方值；最大剪应力不是任意坐标的剪应力分量。",
+    "artifact": "Python 标准库参考：tools/plane_stress_invariant.py 的 equivalent_squared_mpa2(kind, first_mpa, second_mpa, shear_mpa=None)。输入带符号的精确 int/Fraction MPa，不接受浮点或布尔；cartesian=(σx,σy,τxy) 为同一正交坐标系、同一点同一时刻的平面应力，principal=(σ1≥σ2) 为同一张量的两个平面内有序主值且无剪应力槽。两者返回 J=σvm²，单位 MPa²；J=σx²−σxσy+σy²+3τxy²，主轴中 τxy=0。以迹 T=x+y、行列式 D=xy−t² 得 J=T²−3D，说明正交变换下不变。仅当额外项 y(y−x) 为零时，同坐标简式 x²+3t² 数值相等；σy=0 是充分条件。标签是调用者声明，软件不识别伪标单位、位置、时点或平面应力是否成立。\n\nRattle 定宽接口草案（未编译）：StressMPa::Cartesian(i32,i32,i32) | Principal(i32,i32) → Reject | Ok{four_j_mpa2:u64}。校验每项 ∈[−10⁶,10⁶]、主值有序且必须是受支持标签；MPa/tag 在边界检查。将分量先扩位为 i64，算 s=x+y,d=x−y,t （主值分支 t=0），然后返回 s²+3d²+12t²；保守上界 28×10¹²，先做带符号运算再转换。AnTT 签名与命题草案：使用数学整数或符号-自然数模型表示 SignedMPa；requires Valid；ensures returned_four_j=4·(x²−xy+y²+3t²)，且结果在上界内；外层拒绝非法标签/顺序/范围；单独的旋转不变量后置条件要求两表示的迹和行列式分别相等。Python 用无限精度有理数，不受此 ABI 的整数范围限制；没有编译或机证回执。\n\n复现：python -B -m unittest discover -s tests -p test_plane_stress_invariant.py -v；目录格式：python -B contribute.py check。",
+    "evidence": [
+      "主源 Structural Testing by Torsion of Scalable Wind Turbine Blades，Polymers 2022,14(19),3937，https://doi.org/10.3390/polym14193937，§3.4 式(5)、表4。T4 的 59.38 N·m 对应印刷约 80 MPa 正应力和约 60 MPa 剪应力，是由应变换算，并非直接应力读数。只有额外核实它们是同一观测同轴 σx/τxy 且 σy=0，才能按本合约得 J≈17200 MPa²；若反而是同一观测的平面内 σ1≈80 MPa 和最大剪应力≈60 MPa，则假定该定义后有 σ2≈−40 MPa、J≈11200 MPa²。两个数仅为条件算例，不纠正论文或断言作者采用第二解释。禁止把不同观测的极值合成张量。",
+      "合成正控（非论文读数）：80 MPa 单轴应力主值 (80,0)，按 3–4–5 方向余弦旋转得 (256/5,144/5,192/5) MPa，两个表示均为 6400 MPa²。负控 principal,80,0,60 与未支持的 maximum-shear 标签均拒绝；将纸上最大剪应力冒充局部 τxy 是超出合约，即使类型形式可被伪造。",
+      "必需对读 ref-6c0e0a3367e2，https://doi.org/10.3390/en17164057 ，Energies 2024,17(16),4057，表4 是按入流风速和桨距给出的数值模拟标量峰值，表5是拟合的应力时间历程（MPa），并未提供同一点同一时刻的有符号平面应力张量。二者不能充当本输入；若取得且核实同轴、同点同刻和零面外应力的模拟分量，才可复用这个纯代数合约。功率区间、平均风速窗口不是本扭转算式的适用域，因此替换为坐标与分量一致性检查。"
+    ],
+    "limitations": [
+      "只核平面应力不变量；缺应变原始通道、标距/轴向映射和共同时间戳时不重建实验张量，不判定复合材料屈服、损伤、安全或叶片承载能力。",
+      "试验室扭转载荷不等于入流仿真，未经证据不得把全局标量峰值回填为局部分量；实现和测试只为精确算术，Rattle/AnTT 草案没有机证。"
+    ]
+  }
+}
