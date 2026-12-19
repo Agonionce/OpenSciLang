@@ -7,6 +7,7 @@ from pathlib import Path
 
 from . import __version__
 from .reconstruction import REPORT_DEMO, reconstruct
+from .three import THREE_DEMO, reconstruct_three
 from .audit import audit, render_audit, DEMO, PAPER, RULES
 from .sources import CITATIONS, INSTRUCTIONS
 from .problems import PROBLEMS, evaluate, solve, variant
@@ -142,11 +143,16 @@ def render(data, lang):
     return "\n".join(lines)
 
 
-def render_reconstruction(result, lang):
+def render_reconstruction(result, lang, cell=None):
     zh = lang == "zh"
-    lines = [
-        "同一次无权重二分类测试。行是真实类别，列是预测类别，A、B 按输入顺序排列。"
-        if zh else "One unweighted binary test. Actual rows, predicted columns, A/B in input order.",
+    three = len(result.supports) == 3
+    if three:
+        heading = ("同一次无权重三分类测试。行是真实类别，列是预测类别，A、B、C 按输入顺序排列。"
+                   if zh else "One unweighted three-class test. Actual rows, predicted columns, A/B/C in input order.")
+    else:
+        heading = ("同一次无权重二分类测试。行是真实类别，列是预测类别，A、B 按输入顺序排列。"
+                   if zh else "One unweighted binary test. Actual rows, predicted columns, A/B in input order.")
+    lines = [heading,
         "无预测时精确率按零处理。各分数独立允许两个最近舍入中点。"
         if zh else "Undefined precision is zero. Both nearest rounding ties are allowed independently.",
     ]
@@ -159,11 +165,23 @@ def render_reconstruction(result, lang):
         lines.append(("相容矩阵数 " if zh else "Compatible matrices ") + str(result.count))
         lines.append(("错误总数范围 " if zh else "Total error range ") +
                      f"{result.min_errors} … {result.max_errors}")
-        for name, table in [(("最少错误" if zh else "Fewest errors"), result.best),
-                            (("最多错误" if zh else "Most errors"), result.worst)]:
-            lines.append(name + "  " + json.dumps(table))
-            if result.count == 1:
-                break
+        if three:
+            lines.append("各格可达范围，不保证能同时取到所有极值。" if zh else
+                         "Each cell's endpoints are attainable separately. They may require different tables.")
+            for i, name in enumerate("ABC"):
+                lines.append(name + "  " + "  ".join(
+                    f"{result.min[i][j]}…{result.max[i][j]}" for j in range(3)))
+        if cell:
+            i, j = cell
+            lines.append(f"{'ABC'[i]} → {'ABC'[j]}")
+            lines.append(("最小值实例  " if zh else "Minimum example  ") + json.dumps(result.witness(i, j, "min")))
+            lines.append(("最大值实例  " if zh else "Maximum example  ") + json.dumps(result.witness(i, j, "max")))
+        elif not three:
+            for name, table in [(("最少错误" if zh else "Fewest errors"), result.best),
+                                (("最多错误" if zh else "Most errors"), result.worst)]:
+                lines.append(name + "  " + json.dumps(table))
+                if result.count == 1:
+                    break
     lines.append("只检验算术相容性。无法确认原始计数或判断差异成因。" if zh else
                  "Arithmetic compatibility alone cannot establish the original counts or cause.")
     return "\n".join(lines)
@@ -179,29 +197,45 @@ def main(argv=None):
     parser.add_argument("answers", nargs="?", metavar="input", help="source ID, grade/audit JSON or reconstruct report file (- for stdin)")
     parser.add_argument("--demo", action="store_true", help="use the audit or reconstruction example")
     parser.add_argument("--check", action="store_true", help="reconstruct exits 1 for incompatible scores")
+    parser.add_argument("--classes", type=int, choices=(2, 3), help="reconstruct a two- or three-class report (default 2)")
+    parser.add_argument("--cell", nargs=2, type=int, metavar=("ROW", "COLUMN"),
+                        help="show two witnesses for a three-class cell, indexed from 0 in report order")
     parser.add_argument("--link", action="store_true", help="include a replay URL with all scores and supports")
     parser.add_argument("--round", choices=RULES, help="audit rounding (default nearest, includes either tie)")
     parser.add_argument("--lang", choices=["en", "zh"], default="en")
     parser.add_argument("--seed", type=int, help="replace the starter cases with three reproducible velocity exercises")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--version", action="version", version="OpenSciLang " + __version__)
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
+    if args.command != "reconstruct" and (args.classes is not None or args.cell):
+        parser.error("--classes and --cell are only available for reconstruct")
     if args.command == "reconstruct":
+        three = args.classes == 3
+        if args.cell and (not three or any(i not in range(3) for i in args.cell)):
+            parser.error("--cell requires --classes 3 and two indices from 0 to 2")
         if args.round or args.seed is not None:
             parser.error("reconstruct uses displayed precision and accepts neither --round nor --seed")
         if args.demo == (args.answers is not None):
             parser.error("reconstruct needs one text file, - for stdin, or --demo")
         try:
-            result = reconstruct(REPORT_DEMO if args.demo else read_text(args.answers))
+            solve_report = reconstruct_three if three else reconstruct
+            demo = THREE_DEMO if three else REPORT_DEMO
+            result = solve_report(demo if args.demo else read_text(args.answers))
         except (ValueError, OSError) as exc:
             parser.error(str(exc))
         output = result.as_dict()
+        if args.cell and result.status == "compatible":
+            i, j = args.cell
+            output["cell"] = {
+                "row": i, "column": j, "min": result.min[i][j], "max": result.max[i][j],
+                "min_witness": result.witness(i, j, "min"), "max_witness": result.witness(i, j, "max"),
+            }
         if args.link:
             output["replay_url"] = result.replay_url(args.lang)
         if args.json:
             print(json.dumps(output, indent=2))
         else:
-            print(render_reconstruction(result, args.lang))
+            print(render_reconstruction(result, args.lang, args.cell))
             if args.link:
                 print(output["replay_url"])
         if result.status == "unresolved":

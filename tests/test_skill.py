@@ -75,6 +75,8 @@ class SkillTests(unittest.TestCase):
                 self.assertEqual(run("prompt", "--lang", lang, "--seed", "42").stdout.strip(),
                                  ask(questions(42), lang))
             self.assertIn("2500", run("reconstruct","--demo","--lang","zh").stdout)
+            tri = json.loads(run("reconstruct", "--classes", "3", "--demo", "--cell", "0", "1", "--json").stdout)
+            self.assertEqual((tri["count"], tri["cell"]["min"], tri["cell"]["max"]), (11, 0, 10))
             conflict = "night 1.00 1.00 1.00 20\nday 1.00 1.00 1.00 20\naccuracy 0.50 40"
             bad = run("reconstruct","-","--check","--json",answer=conflict,status=1)
             self.assertEqual(json.loads(bad.stdout)["status"],"incompatible")

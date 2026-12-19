@@ -89,8 +89,8 @@ INSTRUCTIONS = {
 
 """OpenSciLang offline paper audits and counterexample exercises."""
 
-__version__ = "0.3.0"
-__all__ = ["Reconstruction", "reconstruct"]
+__version__ = "0.4.0"
+__all__ = ["Reconstruction", "reconstruct", "ThreeReconstruction", "reconstruct_three"]
 
 """Offline counterparts of the three browser exercises in rules.js."""
 
@@ -482,6 +482,13 @@ class _Band:
         return (max(0, n - self.high * n // self.scale),
                 min(n, (self.scale - self.low) * n // self.scale))
 
+    def hits(self, n: int) -> _Interval:
+        low, high = self.errors(n)
+        return n - high, n - low
+
+    def contains(self, num: int, den: int) -> bool:
+        return self.low * den <= num * self.scale <= self.high * den
+
 
 def _band(value: str) -> _Band:
     if not re.fullmatch(r"(?:0(?:\.[0-9]{1,9})?|1(?:\.0{1,9})?|\.[0-9]{1,9})", value):
@@ -490,7 +497,10 @@ def _band(value: str) -> _Band:
     return _Band(2 * units - 1, 2 * units + 1, 2 * 10**len(value.partition(".")[2]))
 
 
-def _parse_report(text: str):
+def _parse_report(text: str, classes: int = 2):
+    """Validate class rows and summaries, retaining only the numeric displays."""
+    if classes not in (2, 3):
+        raise ValueError("Expected two or three classes / 需要两类或三类")
     if not isinstance(text, str):
         raise TypeError("Pass the text report with its displayed precision / 请输入保留原小数位的文本报告")
     if len(text) > 16384:
@@ -498,35 +508,45 @@ def _parse_report(text: str):
     rows = [line.split() for line in text.removeprefix("\ufeff").split("\n") if line.strip()]
     if rows and " ".join(rows[0]).lower() == "precision recall f1-score support":
         rows.pop(0)
-    if not 2 <= len(rows) <= 5:
+    if not classes <= len(rows) <= classes + len(_SUMMARIES):
+        if classes == 3:
+            raise ValueError("Expected three classes and optional summaries / 需要三行类别和可选汇总行")
         raise ValueError("Expected two classes and optional summaries / 需要两行类别和可选汇总行")
     scores, supports, replay = {}, [], {}
-    previous = None
+    labels = set()
+    keys = ("A", "B", "C")[:classes]
+    reserved = {*_SUMMARIES, "micro avg", "samples avg"}
+    if classes == 3:
+        reserved.add("avg / total")
     for i, row in enumerate(rows):
         size = row.pop()
         if not re.fullmatch(r"[1-9][0-9]{0,9}(?:\.0+)?", size):
             raise ValueError("Expected positive integer supports / 样本数须为正整数")
         n = int(size.partition(".")[0])
-        width = 1 if i >= 2 and len(row) == 2 else 3
+        width = 1 if i >= classes and len(row) == 2 else 3
         label = " ".join(row[:-width])
-        if i < 2:
-            if not label or previous == label or label.lower() in (*_SUMMARIES, "micro avg", "samples avg"):
+        if i < classes:
+            if not label or label in labels or label.lower() in reserved:
+                if classes == 3:
+                    raise ValueError("Expected three distinct class rows / 需要三行不同的类别")
                 raise ValueError("Expected two distinct class rows / 需要两行不同的类别")
             if n > 10**9:
                 raise ValueError("At most one billion samples per class / 每类最多十亿个样本")
             supports.append(n)
-            previous = label
-            key = ("A", "B")[i]
+            labels.add(label)
+            key = keys[i]
         else:
             if label not in _SUMMARIES or label in scores or (label == "accuracy") != (width == 1):
                 raise ValueError("Invalid summary or extra class / 汇总行有误或类别过多")
             if n != sum(supports):
+                if classes == 3:
+                    raise ValueError("Inconsistent summary support / 汇总样本数不等于三类之和")
                 raise ValueError("Inconsistent summary support / 汇总样本数不等于两类之和")
             key = label
         tokens = row[-width:]
         scores[key] = tuple(_band(v) for v in tokens)
         replay[key] = ",".join([str(n)] + ["0"+v if v.startswith(".") else v for v in tokens])
-    numeric = tuple(replay.get(k, "-") for k in ("A", "B", *_SUMMARIES))
+    numeric = tuple(replay.get(k, "-") for k in (*keys, *_SUMMARIES))
     return scores, tuple(supports), numeric
 
 
@@ -608,6 +628,219 @@ def reconstruct(text: str) -> Reconstruction:
     if not count:
         return impossible("joint")
     return Reconstruction("compatible", count, supports, best, worst, None, numbers)
+
+"""Invert a rounded three-class classification report with exact integer bounds."""
+from dataclasses import dataclass, field
+from typing import Literal
+
+
+THREE_DEMO = """              precision  recall  f1-score  support
+           A    0.9000  0.9000    0.9000      100
+           B    0.9000  0.9000    0.9000      100
+           C    0.9000  0.9000    0.9000      100
+    accuracy                      0.9000      300
+   macro avg    0.9000  0.9000    0.9000      300
+weighted avg    0.9000  0.9000    0.9000      300"""
+
+_Triple = tuple[int, int, int]
+ThreeMatrix = tuple[_Triple, _Triple, _Triple]
+
+
+@dataclass(frozen=True, slots=True)
+class ThreeReconstruction:
+    """Possible tables with actual rows and predicted columns in input order.
+
+    The entries of min and max can come from different tables. Use witness
+    for a feasible table at one cell's endpoint. Best and worst instead
+    attain the smallest and largest total error counts.
+    """
+
+    status: Literal["compatible", "incompatible", "unresolved"]
+    count: int | None
+    supports: _Triple
+    min: ThreeMatrix | None
+    max: ThreeMatrix | None
+    min_errors: int | None
+    max_errors: int | None
+    best: ThreeMatrix | None
+    worst: ThreeMatrix | None
+    reason: Literal["joint", "budget"] | None
+    _numbers: tuple[str, ...] = field(repr=False)
+    _min_tables: tuple[ThreeMatrix, ...] = field(repr=False, default=())
+    _max_tables: tuple[ThreeMatrix, ...] = field(repr=False, default=())
+
+    def witness(self, i: int, j: int, side: str) -> ThreeMatrix:
+        """Return a table attaining the requested cell's min or max (zero-based)."""
+        if not all(type(k) is int and 0 <= k < 3 for k in (i, j)) or side not in ("min", "max"):
+            raise ValueError("Choose indices 0–2 and min or max / 请选择 0 至 2 的下标和 min 或 max")
+        if self.status != "compatible":
+            raise ValueError("No witness available / 没有可用的示例矩阵")
+        tables = self._min_tables if side == "min" else self._max_tables
+        return tables[3*i + j]
+
+    def replay_url(self, lang: str = "en") -> str:
+        """Build a local link containing scores and supports without class names."""
+        if lang not in ("en", "zh"):
+            raise ValueError("Choose en or zh")
+        page = "zh/three-classes.html" if lang == "zh" else "three-classes.html?lang=en"
+        return "https://ephemeral6.github.io/OpenSciLang/" + page + "#t1/" + "/".join(self._numbers)
+
+    def as_dict(self) -> dict:
+        """Return JSON-compatible fields without labels or a sharing URL."""
+        return {
+            "schema": "openscilang.three.v1", "status": self.status,
+            "count": self.count, "supports": self.supports,
+            "min": self.min, "max": self.max,
+            "min_errors": self.min_errors, "max_errors": self.max_errors,
+            "best": self.best, "worst": self.worst, "reason": self.reason,
+            "assumptions": {
+                "table": "one_unweighted_three_class_test", "rows": "actual",
+                "columns": "predicted", "order": "input_order",
+                "undefined_precision": 0, "rounding": "nearest_independent_ties",
+                "matrices": "feasible_examples", "bounds": "per_cell",
+            },
+        }
+
+
+def _three_columns(row: tuple[_Band, ...], n: int, hits: int, errors: int):
+    """Bound predicted support using precision h/c and F1 2h/(n+c)."""
+    # Only errors from other rows can enter this column.
+    low, high = hits, hits + errors - (n - hits)
+    for band, num, offset in ((row[0], hits, 0), (row[2], 2*hits, n)):
+        if not num:  # Zero precision also covers an empty column.
+            if band.low > 0:
+                return 0, -1
+            continue
+        scaled = num * band.scale
+        low = max(low, (scaled + band.high - 1) // band.high - offset)
+        if band.low > 0:
+            high = min(high, scaled // band.low - offset)
+    return low, high
+
+
+class _ThreeLimit(Exception):
+    """The shared diagonal and column search ran out of coordinate choices."""
+
+
+def _three_intervals(scores, n):
+    """Yield the size and two endpoint tables of each feasible interval."""
+    rows = [scores[key] for key in ("A", "B", "C")]
+    total = sum(n)
+    macro, weighted = scores.get("macro avg"), scores.get("weighted avg")
+    diagonals = [row[1].hits(size) for row, size in zip(rows, n)]
+    low, high = 0, total
+    # Weighted recall equals accuracy. Both constrain the diagonal sum.
+    for name, metric in (("accuracy", 0), ("weighted avg", 1)):
+        if name in scores:
+            lo, hi = scores[name][metric].hits(total)
+            low, high = max(low, lo), min(high, hi)
+
+    def averages(metric, numerators, denominators):
+        if not macro and (metric == 1 or not weighted):
+            return True
+        a, b, c = (d or 1 for d in denominators)
+        den = a*b*c
+        x, y, z = numerators
+        u, v, w = x*b*c, y*a*c, z*a*b
+        if macro and not macro[metric].contains(u + v + w, 3*den):
+            return False
+        return metric == 1 or not weighted or weighted[metric].contains(
+            n[0]*u + n[1]*v + n[2]*w, total*den)
+
+    budget = 100_000
+
+    def choices(lo, hi):
+        nonlocal budget
+        budget -= max(0, hi - lo + 1)
+        if budget < 0:
+            raise _ThreeLimit
+        return range(lo, hi + 1)
+
+    def triples(ranges, lo, hi):
+        # Match the browser's stable narrowest-first order and budget.
+        if lo > hi or any(l > h for l, h in ranges):
+            return
+        i, j, k = sorted(range(3), key=lambda p: ranges[p][1] - ranges[p][0])
+        (a, b), (c, d), (e, f) = ranges[i], ranges[j], ranges[k]
+        t = [0, 0, 0]
+        for x in choices(max(a, lo-d-f), min(b, hi-c-e)):
+            t[i] = x
+            for y in choices(max(c, lo-x-f), min(d, hi-x-e)):
+                t[j] = y
+                for z in choices(max(e, lo-x-y), min(f, hi-x-y)):
+                    t[k] = z
+                    yield tuple(t)
+
+    for h in triples(diagonals, low, high):
+        if not averages(1, h, n):
+            continue
+        errors = total - sum(h)
+        ranges = [_three_columns(rows[i], n[i], h[i], errors) for i in range(3)]
+        u = [n[i] - h[i] for i in range(3)]
+        twice = [2*x for x in h]
+        for c in triples(ranges, total, total):
+            if not averages(0, h, c) or not averages(2, twice, [n[i]+c[i] for i in range(3)]):
+                continue
+
+            # u and v are the remaining row and column sums. Choosing A → B
+            # fixes all other cells. Nonnegativity gives one closed interval.
+            v = [c[i] - h[i] for i in range(3)]
+            first = max(0, v[1]-u[2], u[0]-v[2])
+            last = min(u[0], v[1], u[0]+u[1]-v[2])
+            if first > last:
+                continue
+
+            def matrix(x):
+                return ((h[0], x, u[0]-x),
+                        (u[0]+u[1]-v[2]-x, h[1], v[2]-u[0]+x),
+                        (u[2]-v[1]+x, v[1]-x, h[2]))
+
+            left = matrix(first)
+            yield last-first+1, errors, left, matrix(last) if first < last else left
+
+
+def reconstruct_three(text: str) -> ThreeReconstruction:
+    """Count tables matching one unweighted, single-label three-class report.
+
+    Pass printed scores with trailing zeros intact. Undefined precision is
+    zero. Each score independently allows either nearest midpoint tie.
+    Exceeding the search limit discards every partial count and bound.
+    """
+    scores, supports, numbers = _parse_report(text, classes=3)
+    lower, upper = [sum(supports)+1] * 9, [-1] * 9
+    min_tables, max_tables = [None] * 9, [None] * 9
+    count = 0
+    least, most = sum(supports)+1, -1
+    best = worst = None
+    try:
+        for size, errors, left, right in _three_intervals(scores, supports):
+            count += size
+            if errors < least:
+                least, best = errors, left
+            if errors >= most:
+                most, worst = errors, right
+            # Every cell is affine in A → B, so only the endpoints matter.
+            for table in (left, right) if size > 1 else (left,):
+                for i, row in enumerate(table):
+                    for j, value in enumerate(row):
+                        k = 3*i + j
+                        if value < lower[k]:
+                            lower[k], min_tables[k] = value, table
+                        if value > upper[k]:
+                            upper[k], max_tables[k] = value, table
+    except _ThreeLimit:
+        return ThreeReconstruction("unresolved", None, supports, None, None, None, None,
+                                   None, None, "budget", numbers)
+    if not count:
+        return ThreeReconstruction("incompatible", 0, supports, None, None, None, None,
+                                   None, None, "joint", numbers)
+
+    def grid(values):
+        return tuple(tuple(values[i:i+3]) for i in (0, 3, 6))
+
+    return ThreeReconstruction("compatible", count, supports, grid(lower), grid(upper),
+                               least, most, best, worst, None, numbers,
+                               tuple(min_tables), tuple(max_tables))
 
 """Offline exercises. Only parse data supplied by the participant, never run it."""
 import argparse
@@ -748,11 +981,16 @@ def render(data, lang):
     return "\n".join(lines)
 
 
-def render_reconstruction(result, lang):
+def render_reconstruction(result, lang, cell=None):
     zh = lang == "zh"
-    lines = [
-        "同一次无权重二分类测试。行是真实类别，列是预测类别，A、B 按输入顺序排列。"
-        if zh else "One unweighted binary test. Actual rows, predicted columns, A/B in input order.",
+    three = len(result.supports) == 3
+    if three:
+        heading = ("同一次无权重三分类测试。行是真实类别，列是预测类别，A、B、C 按输入顺序排列。"
+                   if zh else "One unweighted three-class test. Actual rows, predicted columns, A/B/C in input order.")
+    else:
+        heading = ("同一次无权重二分类测试。行是真实类别，列是预测类别，A、B 按输入顺序排列。"
+                   if zh else "One unweighted binary test. Actual rows, predicted columns, A/B in input order.")
+    lines = [heading,
         "无预测时精确率按零处理。各分数独立允许两个最近舍入中点。"
         if zh else "Undefined precision is zero. Both nearest rounding ties are allowed independently.",
     ]
@@ -765,11 +1003,23 @@ def render_reconstruction(result, lang):
         lines.append(("相容矩阵数 " if zh else "Compatible matrices ") + str(result.count))
         lines.append(("错误总数范围 " if zh else "Total error range ") +
                      f"{result.min_errors} … {result.max_errors}")
-        for name, table in [(("最少错误" if zh else "Fewest errors"), result.best),
-                            (("最多错误" if zh else "Most errors"), result.worst)]:
-            lines.append(name + "  " + json.dumps(table))
-            if result.count == 1:
-                break
+        if three:
+            lines.append("各格可达范围，不保证能同时取到所有极值。" if zh else
+                         "Each cell's endpoints are attainable separately. They may require different tables.")
+            for i, name in enumerate("ABC"):
+                lines.append(name + "  " + "  ".join(
+                    f"{result.min[i][j]}…{result.max[i][j]}" for j in range(3)))
+        if cell:
+            i, j = cell
+            lines.append(f"{'ABC'[i]} → {'ABC'[j]}")
+            lines.append(("最小值实例  " if zh else "Minimum example  ") + json.dumps(result.witness(i, j, "min")))
+            lines.append(("最大值实例  " if zh else "Maximum example  ") + json.dumps(result.witness(i, j, "max")))
+        elif not three:
+            for name, table in [(("最少错误" if zh else "Fewest errors"), result.best),
+                                (("最多错误" if zh else "Most errors"), result.worst)]:
+                lines.append(name + "  " + json.dumps(table))
+                if result.count == 1:
+                    break
     lines.append("只检验算术相容性。无法确认原始计数或判断差异成因。" if zh else
                  "Arithmetic compatibility alone cannot establish the original counts or cause.")
     return "\n".join(lines)
@@ -785,29 +1035,45 @@ def main(argv=None):
     parser.add_argument("answers", nargs="?", metavar="input", help="source ID, grade/audit JSON or reconstruct report file (- for stdin)")
     parser.add_argument("--demo", action="store_true", help="use the audit or reconstruction example")
     parser.add_argument("--check", action="store_true", help="reconstruct exits 1 for incompatible scores")
+    parser.add_argument("--classes", type=int, choices=(2, 3), help="reconstruct a two- or three-class report (default 2)")
+    parser.add_argument("--cell", nargs=2, type=int, metavar=("ROW", "COLUMN"),
+                        help="show two witnesses for a three-class cell, indexed from 0 in report order")
     parser.add_argument("--link", action="store_true", help="include a replay URL with all scores and supports")
     parser.add_argument("--round", choices=RULES, help="audit rounding (default nearest, includes either tie)")
     parser.add_argument("--lang", choices=["en", "zh"], default="en")
     parser.add_argument("--seed", type=int, help="replace the starter cases with three reproducible velocity exercises")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--version", action="version", version="OpenSciLang " + __version__)
-    args = parser.parse_args(argv)
+    args = parser.parse_intermixed_args(argv)
+    if args.command != "reconstruct" and (args.classes is not None or args.cell):
+        parser.error("--classes and --cell are only available for reconstruct")
     if args.command == "reconstruct":
+        three = args.classes == 3
+        if args.cell and (not three or any(i not in range(3) for i in args.cell)):
+            parser.error("--cell requires --classes 3 and two indices from 0 to 2")
         if args.round or args.seed is not None:
             parser.error("reconstruct uses displayed precision and accepts neither --round nor --seed")
         if args.demo == (args.answers is not None):
             parser.error("reconstruct needs one text file, - for stdin, or --demo")
         try:
-            result = reconstruct(REPORT_DEMO if args.demo else read_text(args.answers))
+            solve_report = reconstruct_three if three else reconstruct
+            demo = THREE_DEMO if three else REPORT_DEMO
+            result = solve_report(demo if args.demo else read_text(args.answers))
         except (ValueError, OSError) as exc:
             parser.error(str(exc))
         output = result.as_dict()
+        if args.cell and result.status == "compatible":
+            i, j = args.cell
+            output["cell"] = {
+                "row": i, "column": j, "min": result.min[i][j], "max": result.max[i][j],
+                "min_witness": result.witness(i, j, "min"), "max_witness": result.witness(i, j, "max"),
+            }
         if args.link:
             output["replay_url"] = result.replay_url(args.lang)
         if args.json:
             print(json.dumps(output, indent=2))
         else:
-            print(render_reconstruction(result, args.lang))
+            print(render_reconstruction(result, args.lang, args.cell))
             if args.link:
                 print(output["replay_url"])
         if result.status == "unresolved":

@@ -80,6 +80,13 @@ class _Band:
         return (max(0, n - self.high * n // self.scale),
                 min(n, (self.scale - self.low) * n // self.scale))
 
+    def hits(self, n: int) -> _Interval:
+        low, high = self.errors(n)
+        return n - high, n - low
+
+    def contains(self, num: int, den: int) -> bool:
+        return self.low * den <= num * self.scale <= self.high * den
+
 
 def _band(value: str) -> _Band:
     if not re.fullmatch(r"(?:0(?:\.[0-9]{1,9})?|1(?:\.0{1,9})?|\.[0-9]{1,9})", value):
@@ -88,7 +95,10 @@ def _band(value: str) -> _Band:
     return _Band(2 * units - 1, 2 * units + 1, 2 * 10**len(value.partition(".")[2]))
 
 
-def _parse_report(text: str):
+def _parse_report(text: str, classes: int = 2):
+    """Validate class rows and summaries, retaining only the numeric displays."""
+    if classes not in (2, 3):
+        raise ValueError("Expected two or three classes / 需要两类或三类")
     if not isinstance(text, str):
         raise TypeError("Pass the text report with its displayed precision / 请输入保留原小数位的文本报告")
     if len(text) > 16384:
@@ -96,35 +106,45 @@ def _parse_report(text: str):
     rows = [line.split() for line in text.removeprefix("\ufeff").split("\n") if line.strip()]
     if rows and " ".join(rows[0]).lower() == "precision recall f1-score support":
         rows.pop(0)
-    if not 2 <= len(rows) <= 5:
+    if not classes <= len(rows) <= classes + len(_SUMMARIES):
+        if classes == 3:
+            raise ValueError("Expected three classes and optional summaries / 需要三行类别和可选汇总行")
         raise ValueError("Expected two classes and optional summaries / 需要两行类别和可选汇总行")
     scores, supports, replay = {}, [], {}
-    previous = None
+    labels = set()
+    keys = ("A", "B", "C")[:classes]
+    reserved = {*_SUMMARIES, "micro avg", "samples avg"}
+    if classes == 3:
+        reserved.add("avg / total")
     for i, row in enumerate(rows):
         size = row.pop()
         if not re.fullmatch(r"[1-9][0-9]{0,9}(?:\.0+)?", size):
             raise ValueError("Expected positive integer supports / 样本数须为正整数")
         n = int(size.partition(".")[0])
-        width = 1 if i >= 2 and len(row) == 2 else 3
+        width = 1 if i >= classes and len(row) == 2 else 3
         label = " ".join(row[:-width])
-        if i < 2:
-            if not label or previous == label or label.lower() in (*_SUMMARIES, "micro avg", "samples avg"):
+        if i < classes:
+            if not label or label in labels or label.lower() in reserved:
+                if classes == 3:
+                    raise ValueError("Expected three distinct class rows / 需要三行不同的类别")
                 raise ValueError("Expected two distinct class rows / 需要两行不同的类别")
             if n > 10**9:
                 raise ValueError("At most one billion samples per class / 每类最多十亿个样本")
             supports.append(n)
-            previous = label
-            key = ("A", "B")[i]
+            labels.add(label)
+            key = keys[i]
         else:
             if label not in _SUMMARIES or label in scores or (label == "accuracy") != (width == 1):
                 raise ValueError("Invalid summary or extra class / 汇总行有误或类别过多")
             if n != sum(supports):
+                if classes == 3:
+                    raise ValueError("Inconsistent summary support / 汇总样本数不等于三类之和")
                 raise ValueError("Inconsistent summary support / 汇总样本数不等于两类之和")
             key = label
         tokens = row[-width:]
         scores[key] = tuple(_band(v) for v in tokens)
         replay[key] = ",".join([str(n)] + ["0"+v if v.startswith(".") else v for v in tokens])
-    numeric = tuple(replay.get(k, "-") for k in ("A", "B", *_SUMMARIES))
+    numeric = tuple(replay.get(k, "-") for k in (*keys, *_SUMMARIES))
     return scores, tuple(supports), numeric
 
 
