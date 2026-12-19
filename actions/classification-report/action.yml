@@ -1,0 +1,37 @@
+name: OpenSciLang classification report
+description: Check whether a rounded binary classification report is consistent and precise enough to reproduce its error count.
+author: OpenSciLang contributors
+inputs:
+  report:
+    description: Workspace-relative path to a UTF-8 binary classification report (up to 16 KiB).
+    required: true
+  max-error-span:
+    description: Maximum allowed difference between largest and smallest compatible total errors. Leave blank for no limit.
+    required: false
+    default: ''
+  require-unique:
+    description: Require exactly one compatible integer confusion matrix.
+    required: false
+    default: 'false'
+  include-replay:
+    description: Include a public replay link containing numeric scores and supports. Use only with public data.
+    required: false
+    default: 'false'
+outputs:
+  status:
+    description: compatible, incompatible, unresolved or invalid
+  policy:
+    description: passed or failed for compatible reports, otherwise not-evaluated
+  count:
+    description: Number of compatible matrices in decimal, blank if unknown
+  min-errors:
+    description: Smallest possible number of errors, blank without a witness
+  max-errors:
+    description: Largest possible number of errors, blank without a witness
+  error-span:
+    description: Difference between the two endpoints, blank without a witness
+  replay-url:
+    description: Numeric replay URL if explicitly enabled and the report parsed, blank otherwise
+runs:
+  using: node24
+  main: index.cjs
