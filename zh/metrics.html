@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../metrics.css">
   <script defer src="../lang.js"></script>
   <script defer src="../metrics.js"></script>
+  <script defer src="../paper-checks.js"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -118,6 +119,46 @@
       <p>因此在原图类别计数下，两项报告值无法同时成立。直接截断也无法解释。合成对照则把阳性改成 98,000 条，其中漏报 2,940 条且没有误报，恰好得到 99.02% 和 0.97。</p>
       <p>这个检验只涉及两项数值的一致性。图 9 无法说明差异的成因，也无法确定模型在真实天空观测中的表现。</p>
       <a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/transit-metrics">查看原文定位、截断界限与整数算法 ↗</a>
+    </section>
+    <section class="paper-trials" id="independent" aria-labelledby="independent-title">
+      <p class="eyebrow">独立选题　/　同一篇论文</p>
+      <h2 id="independent-title">只给原文，两次首答查了什么？</h2>
+      <p>同一模型的两次独立会话，分别收到中、英文纯题面。两次都选择了图 9 之外的公式。以下为复算实验，不能用来比较语言或评估模型能力。</p>
+      <div class="trial-grid">
+        <article>
+          <b>英文首答 · 式（11）</b>
+          <h3>损失值能是正的 0.03 吗？</h3>
+          <p>令 y 为 0 或 1，p 为介于 0 和 1 之间的凌日概率。印出的两项合在一起必为负。</p>
+          <div class="trial-eq">y ln p + (1 + y) ln(1 − p) &lt; 0</div>
+          <p>换用标准二元交叉熵。合成 30 万次预测，正确率固定为 99.02%。错误时给真实类别 0.4 的概率。调节正确时的概率 q，使损失显示为 0.03。</p>
+          <div class="trial-eq">−0.9902 ln q − 0.0098 ln 0.4</div>
+          <div class="trial-knob" hidden>
+            <label for="probability"><span>正确时的概率 q</span> <output id="probability-display" for="probability">0.950</output></label>
+            <input type="range" id="probability" min="900" max="999" step="1" value="950">
+            <p><span>平均损失</span> <strong id="trial-loss" aria-live="polite"></strong></p>
+          </div>
+          <noscript>q = 0.979 → 0.0299953</noscript>
+          <p>这组对照只能说明数值可行。论文没有在这里提供逐条概率，实际损失函数的配置仍待核实。</p>
+          <a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/transit-metrics/first-answers/en.md">读英文首答和符号检验 ↗</a>
+        </article>
+        <article>
+          <b>中文首答 · 式（8）</b>
+          <h3>哪种读法能复现 27.09？</h3>
+          <p>表 1 采用 9.12 天周期，恒星半径为一个太阳半径。假定圆轨道，忽略行星质量。式（8）写的是比例关系。若把印出的 4π 当作精确系数，会怎样？</p>
+          <div class="trial-eq">a/R★ = ∛(GM★ P² / C) / R★</div>
+          <p>用秒作周期单位，对比印出的系数与圆轨道公式的 4π²。调节合成质量，同时让质量显示为 3.21、轨道半径比显示为 27.09。</p>
+          <div class="trial-knob" hidden>
+            <label for="solar-mass"><span>质量（太阳质量）</span> <output id="solar-display" for="solar-mass">3.210</output></label>
+            <input type="range" id="solar-mass" min="3206" max="3214" step="1" value="3210">
+            <p>C = 4π　<span id="printed-scale"></span></p>
+            <p>C = 4π²　<strong id="orbit-scale" aria-live="polite"></strong></p>
+          </div>
+          <noscript>3.207 M☉ · C = 4π² → 27.08948</noscript>
+          <p>只读成比例关系时，式（8）没有定出系数。仅靠表 1 无法判断模拟器实际用了哪条公式。</p>
+          <a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/transit-metrics/first-answers/zh.md">读中文首答和时长推导 ↗</a>
+        </article>
+      </div>
+      <p><a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/transit-metrics/first-answers/README.md">核对运行条件、原文出处与复算方法 ↗</a></p>
     </section>
     <section class="text-block" id="replay">
       <p class="eyebrow">03　/　自己复核</p>

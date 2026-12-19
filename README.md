@@ -10,7 +10,7 @@
 
 [![Paper audit. Can 99.02% accuracy and a true skill statistic of 0.97 both be right? Click to test the four counts in Figure 9.](art/social/metrics-en.png)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)
 
-Save the first answer before comparing. An agent might investigate [how long the transit in Table 1 should last](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch). Can you reproduce its calculation and identify which assumption matters most?
+**[One paper, three checks →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent)** We gave the paper to two fresh agent sessions. One checked the loss function. The other reconstructed an orbit. Try both calculations, then compare [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 
 ## What can you try next?
 

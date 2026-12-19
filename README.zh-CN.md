@@ -10,7 +10,7 @@
 
 [![论文复核。准确率 99.02% 和真技能统计量 0.97 能同时成立吗？点击检验图 9 中的四个计数。](art/social/metrics-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)
 
-先保存首答，再对照其他人的选题。例如，有人研究了[表 1 中的凌日应该持续多久](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。你能复算 Agent 的结论，并判断哪条假设最关键吗？
+**[同一篇论文，三种查法 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)** 我们让两个独立的 Agent 会话审读这篇论文。一个选了损失函数，另一个重建了轨道。先复算两份首答，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 
 ## 接下来可以试什么？
 
