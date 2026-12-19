@@ -29,7 +29,7 @@ For example, 2 A through 3 Ω and 4 Ω gives 14 V. Equivalently, the two drops o
 
 ## Reproduce on Linux
 
-Use a disposable, isolated x86-64 Linux environment with AVX2, Python 3.11+, Git, GCC, Bash, rustup and Bazelisk installed as `bazel`. Review all inputs first. Upstream estimates about 4–6 hours on 12 cores with 32 GiB RAM for a fresh bootstrap. Network access is needed for dependencies. See the [pinned build guide](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source).
+Use a disposable, isolated x86-64 Linux environment with AVX2, Python 3.11+, Git, GCC, Bash, rustup and Bazel 9.3.1 installed as `bazel` (either the direct `bazel-9.3.1-linux-x86_64` release binary, SHA-256 `7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c`, as in [`.github/workflows/rattle-source.yml`](../.github/workflows/rattle-source.yml), or Bazelisk). Note that newer Bazelisk releases such as `v1.28.1` print a `Bazelisk vX.Y.Z` banner line before `bazel 9.3.1` on `bazel --ignore_all_rc_files version --gnu_format`: `kernel/audit.py` accepts that two-line banner for `verify.py` receipts, while the SHA-256-pinned `verify_machine.py` and `verify_runtime.py` drivers require exact single-line `bazel 9.3.1` from the direct Bazel 9.3.1 binary. Review all inputs first. Upstream estimates about 4–6 hours on 12 cores with 32 GiB RAM for a fresh bootstrap. Network access is needed for dependencies. See the [pinned build guide](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/README.md#building-from-source).
 
 From an OpenSciLang checkout, with a free sibling directory named `rattle`, run the following in Bash.
 

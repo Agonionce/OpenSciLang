@@ -70,3 +70,50 @@ class AuditTests(unittest.TestCase):
         self.data.update(openscilang=control.BASELINE, run=self.run_id)
         with self.assertRaisesRegex(ValueError, "Missing"):
             self.check()
+
+    def test_bazelisk_banner_version_accepted_and_malformed_rejected(self):
+        for ok in ("bazel 9.3.1", "Bazelisk v1.28.1\nbazel 9.3.1",
+                   "Bazelisk v1.28\nbazel 9.3.1", "Bazelisk v1.28.1-rc.1\nbazel 9.3.1",
+                   "Bazelisk v1.28.1-rc-1\nbazel 9.3.1"):
+            with self.subTest(ok=ok):
+                self.assertTrue(audit.valid_bazel(ok))
+                self.data["bazel"] = ok
+                self.assertIn("No bootstrap", self.check())
+
+        paths = self.add_bundle()
+        self.data["bazel"] = "Bazelisk v1.28.1\nbazel 9.3.1"
+        env_lines = paths["environment.txt"].read_text("utf-8").splitlines()
+        env_lines.insert(2, "Bazelisk v1.28.1")
+        paths["environment.txt"].write_text("\n".join(env_lines), encoding="utf-8")
+        self.data["evidence"]["environment.txt"] = control.digest(paths["environment.txt"])
+        self.assertIn("reproduce independently", self.check())
+
+        bad_values = (
+            None,
+            931,
+            ["bazel 9.3.1"],
+            "",
+            "bazel 9.3.2",
+            "bazel 9.3.1\n",
+            " bazel 9.3.1",
+            "Bazelisk v1.28.1\nbazel 9.3.2",
+            "Bazelisk v1.28.1\nbazel 9.3.1\n",
+            "Bazelisk v1.28.1\r\nbazel 9.3.1",
+            "Bazelisk v1.28.1\u2028bazel 9.3.1",
+            "Bazelisk v1.28.1\nextra\nbazel 9.3.1",
+            "bazel 9.3.1\nBazelisk v1.28.1",
+            "fake Bazelisk v1.28.1\nbazel 9.3.1",
+            "Bazelisk v1.28.1 evil\nbazel 9.3.1",
+            "Bazelisk v1.28.1-\nbazel 9.3.1",
+            "Bazelisk v1.28.1-rc.1-\nbazel 9.3.1",
+            "Bazelisk v1.28.1-rc.--\nbazel 9.3.1",
+            "Bazelisk v1.28.1-rc..1\nbazel 9.3.1",
+            "Bazelisk v\nbazel 9.3.1",
+            "Bazelisk v\u0661.28.1\nbazel 9.3.1",
+        )
+        for bad in bad_values:
+            with self.subTest(bad=bad):
+                self.assertFalse(audit.valid_bazel(bad))
+                self.data["bazel"] = bad
+                with self.assertRaisesRegex(ValueError, "Unexpected Bazel version"):
+                    self.check()
