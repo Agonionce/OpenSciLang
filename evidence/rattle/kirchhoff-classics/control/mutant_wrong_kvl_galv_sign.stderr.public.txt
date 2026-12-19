@@ -1,0 +1,34 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_kirchhoff_vz_amtp1:openscilang_kirchhoff (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_kirchhoff_vz_amtp1:openscilang_kirchhoff (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_kirchhoff_vz_amtp1:openscilang_kirchhoff (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_kirchhoff_vz_amtp1/BUILD.bazel:3:15: Checking the theorem of //openscilang_kirchhoff_vz_amtp1:openscilang_kirchhoff failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_kirchhoff_vz_amtp1:openscilang_kirchhoff) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kirchhoff --output bazel-out/k8-fastbuild/bin/openscilang_kirchhoff_vz_amtp1/openscilang_kirchhoff.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `kvl_bridge_loop2_residual` has goals that its tactic doesn't prove
+  --> openscilang_kirchhoff_vz_amtp1/src/lib.rt:56:1
+   |
+56 | pub fn kvl_bridge_loop2_residual(
+   | ^
+      this-call : ThisCall
+      args : { i2 : ℤ; i4 : ℤ; i5 : ℤ; w2 : ℕ; w4 : ℕ; w5 : ℕ; }
+      ranges : { i2 : InRange (int_sort i16) args.i2; i4 : InRange (int_sort i16) args.i4; i5 : InRange (int_sort i16) args.i5; w2 : args.w2 < (2 ^ 16); w4 : args.w4 < (2 ^ 16); w5 : args.w5 < (2 ^ 16); }
+    goal returns, line 61 : ⟦result ≡ specs.kvl_loop2_res i2 i4 i5 w2 w4 w5⟧ where i2 = args.i2, i4 = args.i4, i5 = args.i5, w2 = args.w2, w4 = args.w4, w5 = args.w5, result = ((args.i2 *ℤ (pos args.w2)) -ℤ (args.i5 *ℤ (pos args.w5))) -ℤ (args.i4 *ℤ (pos args.w4))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kirchhoff.crate.needs use kvl_bridge_loop2_residual-returns-goal
+      pub kvl_bridge_loop2_residual-returns {𝓁} : kvl_bridge_loop2_residual-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      kvl_bridge_loop2_residual-returns known = grind_qf
+
+found 1 error
+Target //openscilang_kirchhoff_vz_amtp1:openscilang_kirchhoff failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.764s, Critical Path: 1.65s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

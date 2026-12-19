@@ -1,0 +1,505 @@
+-- Zero-axiom proofs for Kirchhoff's Circuit Laws & Wheatstone Bridge
+-- (G. Kirchhoff, Annalen der Physik und Chemie, Bd. 64, 1845, pp. 513-514 & Taf. V Fig. 4;
+-- Featured Task #21, kirchhoff-source).
+--
+-- Proves with zero axioms:
+--   1. Ring-and-order isomorphism `to_ni : RattleIntegers.Integer.ℤ -> native.Int.ℤ`.
+--   2. Kirchhoff's rank-(n-1) KCL redundancy (`node_b_from_other_three_kcl`):
+--      Nodes C, D, A KCL => Node B KCL automatically (`BridgeKclHolds`).
+--   3. Single-loop KCL current equality & Ohm's law reduction `S * (w1 + w2) = K`.
+--   4. KVL inner-to-outer cancellation (`outer_loop_from_inner_loops`), telescoping
+--      node-potential proof (`potential_gives_kvl_loop1/2/battery`, mirroring Kirchhoff
+--      1845 p. 514 `m_i - n_i l'_i + K_i = m_{i+1}`), and exact `-2*I5*w5` discrepancy
+--      of the erroneous Loop-2 sign (`wrong_loop2_sign_gap`).
+--   5. Anti-cheating `native.Rat` Wheatstone bridge equivalence (`BridgeBalancedRat`
+--      <-> `BridgeBalancedNat` <-> `BridgeTransposeRat`), zero-resistor vacuity
+--      rejection, left-right symmetry, AND direct formal derivation of Kirchhoff's
+--      p. 514 balance law `w1/w2 = w3/w4` from KCL + KVL + null galvanometer (`i5 = 0`,
+--      `i1 != 0`).
+--   6. Primary historical witnesses from `contributions/kirchhoff-source/annalen-p513-two-laws.json`:
+--      balanced `w = (10,20,15,30,5)` (denom 95), unbalanced `w2 = 21` (denom 3203),
+--      erroneous Loop-2 `-30/3203 V` witness, direction-flip `12/95 A` witness,
+--      Ohm single-loop `10/(2+3) = 2` witness, zero-resistor rejection, and
+--      signed `i32` 3-term KVL overflow witness `3,000,000,000 > i32::MAX`.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_kirchhoff.specs use
+    BridgeBalancedNat, BridgeBalancedRat, BridgeKclHolds, BridgeKvlHolds,
+    BridgeTransposeRat, Kcl3Holds, ValidBridgeResistors,
+    bridge_node_a_res, bridge_node_b_res, bridge_node_c_res, bridge_node_d_res,
+    kcl3_residual, kvl_battery_res, kvl_loop1_res, kvl_loop2_res,
+    kvl_loop2_wrong_res, kvl_outer_res, ohm_drop
+from RattleIntegers.Integer use
+    neg_ℤ, negsuc, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌<ℤ◌, ◌≤ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+use native.Int as NI
+from native.Nat use mul-le-mul, suc-pred-eq_of_pos
+from native.Rat use
+    Below-of_≤, ≤_of_Below, field_computes, mk, sound, ℚ, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Frac use frac
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Ring-and-order isomorphism to_ni : RattleIntegers.Integer.ℤ -> native.Int.ℤ
+
+abbrev to_ni : ℤ → NI.ℤ
+to_ni (pos n) = NI.of_nat n
+to_ni (negsuc n) = NI.neg_succ n
+
+to_ni_inj : (a b : ℤ) → to_ni a ≡ to_ni b → a ≡ b
+to_ni_inj (pos m) (pos n) e = ap pos (omega (NI.linear, e))
+to_ni_inj (pos m) (negsuc n) e = absurd (omega (NI.linear, e))
+to_ni_inj (negsuc m) (pos n) e = absurd (omega (NI.linear, e))
+to_ni_inj (negsuc m) (negsuc n) e = ap negsuc (omega (NI.linear, e))
+
+to_ni_neg : (a : ℤ) → to_ni (neg_ℤ a) ≡ NI.neg (to_ni a)
+to_ni_neg (pos zero) = omega NI.linear
+to_ni_neg (pos (suc n)) = omega NI.linear
+to_ni_neg (negsuc n) = omega NI.linear
+
+to_ni_difference : (m n : ℕ) → to_ni (RattleIntegers.Integer.difference m n) ≡ NI.diff m n
+to_ni_difference m n = go (native.Bool.leb n m) refl
+  where
+    go : (b : std.Bool.Bool)
+        → native.Bool.leb n m ≡ b
+        → to_ni (std.Bool.cond b (pos (m - n)) (negsuc (n - suc m))) ≡ NI.diff m n
+    go std.Bool.true h =
+        let le : n ≤ m = grind in
+        omega NI.linear
+    go std.Bool.false h =
+        let lt : m < n = grind in
+        omega NI.linear
+
+to_ni_add : (a b : ℤ) → to_ni (a +ℤ b) ≡ NI.◌+◌ (to_ni a) (to_ni b)
+to_ni_add (pos m) (pos n) = omega NI.linear
+to_ni_add (pos m) (negsuc n) = to_ni_difference m (suc n) ∙ omega NI.linear
+to_ni_add (negsuc m) (pos n) = to_ni_difference n (suc m) ∙ omega NI.linear
+to_ni_add (negsuc m) (negsuc n) = omega NI.linear
+
+to_ni_sub : (a b : ℤ) → to_ni (a -ℤ b) ≡ NI.◌-◌ (to_ni a) (to_ni b)
+to_ni_sub a b = to_ni_add a (neg_ℤ b) ∙ ap (NI.◌+◌ (to_ni a)) (to_ni_neg b)
+
+to_ni_negative : (n : ℕ) → to_ni (RattleIntegers.Integer.negative n) ≡ NI.neg_of_nat n
+to_ni_negative zero = omega NI.linear
+to_ni_negative (suc n) = omega NI.linear
+
+to_ni_mul : (a b : ℤ) → to_ni (a *ℤ b) ≡ NI.◌*◌ (to_ni a) (to_ni b)
+to_ni_mul (pos m) (pos n) = NI.of_nat-mul m n
+to_ni_mul (pos m) (negsuc n) =
+    to_ni_negative (m * suc n)
+      ∙ omega (NI.linear, NI.of_nat-mul m (suc n), NI.mul-neg (NI.of_nat m) (NI.of_nat (suc n)))
+to_ni_mul (negsuc m) (pos n) =
+    to_ni_negative (suc m * n)
+      ∙ omega (NI.linear, NI.of_nat-mul (suc m) n, NI.neg-mul (NI.of_nat (suc m)) (NI.of_nat n))
+to_ni_mul (negsuc m) (negsuc n) =
+    let e1 : NI.neg_succ m ≡ NI.neg (NI.of_nat (suc m)) = omega NI.linear in
+    let e2 : NI.neg_succ n ≡ NI.neg (NI.of_nat (suc n)) = omega NI.linear in
+    NI.of_nat-mul (suc m) (suc n) ∙ rw (e1, e2) (simp NI.ring_laws)
+
+ruleset ni_hom = (to_ni_add, to_ni_sub, to_ni_mul, to_ni_neg)
+
+ni_mul_eq_zero : (x y : NI.ℤ) → NI.◌*◌ x y ≡ NI.𝟘 → x ≢ NI.𝟘 → y ≡ NI.𝟘
+ni_mul_eq_zero x y eq nx =
+    elim (NI.<_trichotomy y NI.𝟘) [
+      | inl ly ↦
+          elim (NI.<_trichotomy x NI.𝟘) [
+            | inl lx ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) (NI.neg y)) =
+                    NI.mul-pos (omega NI.linear) (omega NI.linear) in
+                let s : NI.◌*◌ (NI.neg x) (NI.neg y) ≡ NI.◌*◌ x y = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+            | inr (inl ex) ↦ absurd (nx ex)
+            | inr (inr gx) ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x (NI.neg y)) =
+                    NI.mul-pos gx (omega NI.linear) in
+                let s : NI.◌*◌ x (NI.neg y) ≡ NI.neg (NI.◌*◌ x y) = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+          ]
+      | inr (inl ey) ↦ ey
+      | inr (inr gy) ↦
+          elim (NI.<_trichotomy x NI.𝟘) [
+            | inl lx ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) y) =
+                    NI.mul-pos (omega NI.linear) gy in
+                let s : NI.◌*◌ (NI.neg x) y ≡ NI.neg (NI.◌*◌ x y) = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+            | inr (inl ex) ↦ absurd (nx ex)
+            | inr (inr gx) ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x y) = NI.mul-pos gx gy in
+                absurd (omega (NI.linear, p, eq))
+          ]
+    ]
+
+-- ── 2. First Law (KCL): rank-(n-1) bridge node redundancy & single-loop reduction
+
+-- Sum of all four node residuals vanishes identically:
+--   node_a + node_c + node_d - node_b = 0, so node_b = node_a + node_c + node_d.
+pub bridge_kcl_identity : (ib i1 i2 i3 i4 i5 : ℤ)
+    → bridge_node_b_res ib i2 i4
+      ≡ bridge_node_a_res ib i1 i3
+        +ℤ bridge_node_c_res i1 i2 i5
+        +ℤ bridge_node_d_res i3 i4 i5
+bridge_kcl_identity ib i1 i2 i3 i4 i5 =
+    to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+-- Kirchhoff's rank-(n-1) theorem on the 4-node bridge: Nodes C, D, A imply Node B.
+pub node_b_from_other_three_kcl : (ib i1 i2 i3 i4 i5 : ℤ)
+    → bridge_node_c_res i1 i2 i5 ≡ pos 0
+    → bridge_node_d_res i3 i4 i5 ≡ pos 0
+    → bridge_node_a_res ib i1 i3 ≡ pos 0
+    → bridge_node_b_res ib i2 i4 ≡ pos 0
+node_b_from_other_three_kcl ib i1 i2 i3 i4 i5 hc hd ha =
+    let ec = simp ni_hom at (ap to_ni hc) in
+    let ed = simp ni_hom at (ap to_ni hd) in
+    let ea = simp ni_hom at (ap to_ni ha) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, ec, ed, ea)))
+
+-- Exact equivalence used by `bridge_kcl_balanced` in src/lib.rt.
+pub bridge_kcl_iff_three_nodes : (ib i1 i2 i3 i4 i5 : ℤ)
+    → ((bridge_node_c_res i1 i2 i5 ≡ pos 0)
+       × (bridge_node_d_res i3 i4 i5 ≡ pos 0)
+       × (bridge_node_a_res ib i1 i3 ≡ pos 0))
+      ↔ BridgeKclHolds ib i1 i2 i3 i4 i5
+bridge_kcl_iff_three_nodes ib i1 i2 i3 i4 i5 = (
+    λ (hc, hd, ha). (hc, hd, ha, node_b_from_other_three_kcl ib i1 i2 i3 i4 i5 hc hd ha),
+    λ (hc, hd, ha, _hb). (hc, hd, ha)
+)
+
+-- Single-loop KCL: if branch currents satisfy i_in + (-i_out) = 0, then i_in = i_out,
+-- reducing KVL to Ohm's full-circuit law S * (w1 + w2) = K.
+pub single_loop_ohm_reduction : (s : ℤ) (w1 w2 : ℕ)
+    → ohm_drop s w1 +ℤ ohm_drop s w2 ≡ ohm_drop s (w1 + w2)
+single_loop_ohm_reduction s w1 w2 =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega (NI.linear, NI.of_nat-add w1 w2)))
+
+-- ── 3. Second Law (KVL): loop cancellation, potential telescoping, and Loop-2 sign gap
+
+-- Inner Loop 1 minus Inner Loop 2 equals Outer Loop (galvanometer i5*w5 cancels!).
+pub outer_loop_from_inner_loops : (i1 i2 i3 i4 i5 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → kvl_loop1_res i1 i3 i5 w1 w3 w5 -ℤ kvl_loop2_res i2 i4 i5 w2 w4 w5
+      ≡ kvl_outer_res i1 i2 i3 i4 w1 w2 w3 w4
+outer_loop_from_inner_loops i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 =
+    to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub bridge_kvl_implies_outer : (i1 i2 i3 i4 i5 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → BridgeKvlHolds i1 i2 i3 i4 i5 w1 w2 w3 w4 w5
+    → kvl_outer_res i1 i2 i3 i4 w1 w2 w3 w4 ≡ pos 0
+bridge_kvl_implies_outer i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 (h1, h2) =
+    let e1 = simp ni_hom at (ap to_ni h1) in
+    let e2 = simp ni_hom at (ap to_ni h2) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, e1, e2)))
+
+-- Kirchhoff's 1845 p. 514 telescoping potential proof:
+-- If branch Ohmic drops equal endpoint tension differences (v_start - v_end),
+-- then Loop 1, Loop 2, and the battery loop vanish identically.
+pub potential_gives_kvl_loop1 : (i1 i3 i5 vA vC vD : ℤ) (w1 w3 w5 : ℕ)
+    → ohm_drop i1 w1 ≡ vA -ℤ vC
+    → ohm_drop i3 w3 ≡ vA -ℤ vD
+    → ohm_drop i5 w5 ≡ vC -ℤ vD
+    → kvl_loop1_res i1 i3 i5 w1 w3 w5 ≡ pos 0
+potential_gives_kvl_loop1 i1 i3 i5 vA vC vD w1 w3 w5 e1 e3 e5 =
+    let n1 = simp ni_hom at (ap to_ni e1) in
+    let n3 = simp ni_hom at (ap to_ni e3) in
+    let n5 = simp ni_hom at (ap to_ni e5) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, n1, n3, n5)))
+
+pub potential_gives_kvl_loop2 : (i2 i4 i5 vB vC vD : ℤ) (w2 w4 w5 : ℕ)
+    → ohm_drop i2 w2 ≡ vB -ℤ vC
+    → ohm_drop i4 w4 ≡ vB -ℤ vD
+    → ohm_drop i5 w5 ≡ vC -ℤ vD
+    → kvl_loop2_res i2 i4 i5 w2 w4 w5 ≡ pos 0
+potential_gives_kvl_loop2 i2 i4 i5 vB vC vD w2 w4 w5 e2 e4 e5 =
+    let n2 = simp ni_hom at (ap to_ni e2) in
+    let n4 = simp ni_hom at (ap to_ni e4) in
+    let n5 = simp ni_hom at (ap to_ni e5) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, n2, n4, n5)))
+
+pub potential_gives_battery_loop : (i1 i2 ib vA vB vC emf : ℤ) (w1 w2 rb : ℕ)
+    → ohm_drop i1 w1 ≡ vA -ℤ vC
+    → ohm_drop i2 w2 ≡ vB -ℤ vC
+    → ohm_drop ib rb ≡ emf -ℤ (vA -ℤ vB)
+    → kvl_battery_res i1 i2 ib w1 w2 rb emf ≡ pos 0
+potential_gives_battery_loop i1 i2 ib vA vB vC emf w1 w2 rb e1 e2 eb =
+    let n1 = simp ni_hom at (ap to_ni e1) in
+    let n2 = simp ni_hom at (ap to_ni e2) in
+    let nb = simp ni_hom at (ap to_ni eb) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, n1, n2, nb)))
+
+-- Exact discrepancy of the erroneous Loop-2 sign (-I5*w5 instead of +I5*w5):
+--   kvl_loop2_wrong = kvl_loop2_res - 2 * (I5 * w5).
+-- Explains why the historical bug passes silently when I5 = 0 and fails by
+-- -2 * (3 * 5) = -30 (i.e. -30/3203 V) at w2 = 21.
+ni_two_mul : (z : NI.ℤ) → NI.◌*◌ (NI.of_nat 2) z ≡ NI.◌+◌ z z
+ni_two_mul z =
+    let e2 : NI.of_nat 2 ≡ NI.◌+◌ NI.𝟙 NI.𝟙 = omega NI.linear in
+    ap (λ t. NI.◌*◌ t z) e2 ∙ simp NI.ring_laws
+
+pub wrong_loop2_sign_gap : (i2 i4 i5 : ℤ) (w2 w4 w5 : ℕ)
+    → kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5
+      ≡ kvl_loop2_res i2 i4 i5 w2 w4 w5 -ℤ pos 2 *ℤ ohm_drop i5 w5
+wrong_loop2_sign_gap i2 i4 i5 w2 w4 w5 =
+    let d5 = NI.◌*◌ (to_ni i5) (NI.of_nat w5) in
+    let e2 : NI.◌*◌ (NI.of_nat 2) d5 ≡ NI.◌+◌ d5 d5 = ni_two_mul d5 in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, e2)))
+
+-- ── 4. Anti-cheating native.Rat Wheatstone Bridge Balance & Kirchhoff p. 514 derivation
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+frac_eq_iff : (w1 k2 w3 k4 : ℕ)
+    → ((w1 // suc k2) ≡ (w3 // suc k4)) ↔ (w1 * suc k4 ≡ w3 * suc k2)
+frac_eq_iff w1 k2 w3 k4 = (
+    λ eq.
+      let e' : mk (frac w1 0 k2) ≡ mk (frac w3 0 k4) =
+          sym (div_as_frac w1 k2) ∙ eq ∙ div_as_frac w3 k4 in
+      let h1 : mk (frac w1 0 k2) ≤ℚ mk (frac w3 0 k4) =
+          subst (λ (t : ℚ). mk (frac w1 0 k2) ≤ℚ t) e'
+            (≤_of_Below (frac w1 0 k2) (frac w1 0 k2) omega) in
+      let h2 : mk (frac w3 0 k4) ≤ℚ mk (frac w1 0 k2) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac w1 0 k2)) e'
+            (≤_of_Below (frac w1 0 k2) (frac w1 0 k2) omega) in
+      omega (
+        Below-of_≤ (frac w1 0 k2) (frac w3 0 k4) h1,
+        Below-of_≤ (frac w3 0 k4) (frac w1 0 k2) h2
+      ),
+    λ eq_n.
+      div_as_frac w1 k2 ∙ sound (omega eq_n) ∙ sym (div_as_frac w3 k4)
+)
+
+-- Exact equivalence between anti-cheating BridgeBalancedRat (w1 // w2 = w3 // w4)
+-- and cleared-denominator BridgeBalancedNat (w1 * w4 = w2 * w3).
+pub bridge_balanced_iff_nat : (w1 w2 w3 w4 : ℕ)
+    → BridgeBalancedRat w1 w2 w3 w4 ↔ BridgeBalancedNat w1 w2 w3 w4
+unfolding BridgeBalancedRat
+bridge_balanced_iff_nat w1 w2 w3 w4 = (fwd, bwd)
+  where
+    fwd : BridgeBalancedRat w1 w2 w3 w4 → BridgeBalancedNat w1 w2 w3 w4
+    fwd ((h1, h2, h3, h4), eq_q) =
+        let e2 : suc (pred w2) ≡ w2 = suc-pred-eq_of_pos h2 in
+        let e4 : suc (pred w4) ≡ w4 = suc-pred-eq_of_pos h4 in
+        let eq_q' : (w1 // suc (pred w2)) ≡ (w3 // suc (pred w4)) =
+            subst (λ x. (w1 // x) ≡ (w3 // suc (pred w4))) (sym e2)
+              (subst (λ y. (w1 // w2) ≡ (w3 // y)) (sym e4) eq_q) in
+        let eq_n' : w1 * suc (pred w4) ≡ w3 * suc (pred w2) =
+            (frac_eq_iff w1 (pred w2) w3 (pred w4)).0 eq_q' in
+        let eq_n : w1 * w4 ≡ w3 * w2 =
+            subst (λ x. w1 * w4 ≡ w3 * x) e2
+              (subst (λ y. w1 * y ≡ w3 * suc (pred w2)) e4 eq_n') in
+        ((h1, h2, h3, h4), omega eq_n)
+    bwd : BridgeBalancedNat w1 w2 w3 w4 → BridgeBalancedRat w1 w2 w3 w4
+    bwd ((h1, h2, h3, h4), eq_n) =
+        let e2 : suc (pred w2) ≡ w2 = suc-pred-eq_of_pos h2 in
+        let e4 : suc (pred w4) ≡ w4 = suc-pred-eq_of_pos h4 in
+        let eq_n' : w1 * suc (pred w4) ≡ w3 * suc (pred w2) =
+            subst (λ x. w1 * suc (pred w4) ≡ w3 * x) (sym e2)
+              (subst (λ y. w1 * y ≡ w3 * w2) (sym e4) (omega eq_n)) in
+        let eq_q' : (w1 // suc (pred w2)) ≡ (w3 // suc (pred w4)) =
+            (frac_eq_iff w1 (pred w2) w3 (pred w4)).1 eq_n' in
+        let eq_q : (w1 // w2) ≡ (w3 // w4) =
+            subst (λ x. (w1 // x) ≡ (w3 // w4)) e2
+              (subst (λ y. (w1 // suc (pred w2)) ≡ (w3 // y)) e4 eq_q') in
+        ((h1, h2, h3, h4), eq_q)
+
+-- Equivalence with transposed ratio w1/w3 = w2/w4 ((AC):(AD) = (BC):(BD)).
+pub bridge_transpose_iff_nat : (w1 w2 w3 w4 : ℕ)
+    → BridgeTransposeRat w1 w2 w3 w4 ↔ BridgeBalancedNat w1 w2 w3 w4
+unfolding BridgeBalancedRat BridgeTransposeRat
+bridge_transpose_iff_nat w1 w2 w3 w4 = (
+    λ ((h1, h2, h3, h4), eq_q).
+      let ((_, _, _, _), eq_n) = (bridge_balanced_iff_nat w1 w3 w2 w4).0 ((h1, h3, h2, h4), eq_q) in
+      ((h1, h2, h3, h4), omega eq_n),
+    λ ((h1, h2, h3, h4), eq_n).
+      let ((_, _, _, _), eq_q) = (bridge_balanced_iff_nat w1 w3 w2 w4).1 ((h1, h3, h2, h4), omega eq_n) in
+      ((h1, h2, h3, h4), eq_q)
+)
+
+pub bridge_balanced_iff_transpose : (w1 w2 w3 w4 : ℕ)
+    → BridgeBalancedRat w1 w2 w3 w4 ↔ BridgeTransposeRat w1 w2 w3 w4
+bridge_balanced_iff_transpose w1 w2 w3 w4 = (
+    λ h. (bridge_transpose_iff_nat w1 w2 w3 w4).1 ((bridge_balanced_iff_nat w1 w2 w3 w4).0 h),
+    λ h. (bridge_balanced_iff_nat w1 w2 w3 w4).1 ((bridge_transpose_iff_nat w1 w2 w3 w4).0 h)
+)
+
+-- Left-right bridge symmetry: (w1, w2, w3, w4) balanced => (w3, w4, w1, w2) balanced.
+pub bridge_swap_sides : (w1 w2 w3 w4 : ℕ)
+    → BridgeBalancedRat w1 w2 w3 w4 → BridgeBalancedRat w3 w4 w1 w2
+unfolding BridgeBalancedRat
+bridge_swap_sides w1 w2 w3 w4 ((h1, h2, h3, h4), eq_q) = ((h3, h4, h1, h2), sym eq_q)
+
+-- Zero-resistor vacuity elimination.
+pub zero_w1_excluded : (w2 w3 w4 : ℕ) → ¬ BridgeBalancedRat 0 w2 w3 w4
+unfolding BridgeBalancedRat
+zero_w1_excluded w2 w3 w4 ((h1, _, _, _), _) = absurd (omega h1)
+
+pub zero_w2_excluded : (w1 w3 w4 : ℕ) → ¬ BridgeBalancedRat w1 0 w3 w4
+unfolding BridgeBalancedRat
+zero_w2_excluded w1 w3 w4 ((_, h2, _, _), _) = absurd (omega h2)
+
+pub zero_w3_excluded : (w1 w2 w4 : ℕ) → ¬ BridgeBalancedRat w1 w2 0 w4
+unfolding BridgeBalancedRat
+zero_w3_excluded w1 w2 w4 ((_, _, h3, _), _) = absurd (omega h3)
+
+pub zero_w4_excluded : (w1 w2 w3 : ℕ) → ¬ BridgeBalancedRat w1 w2 w3 0
+unfolding BridgeBalancedRat
+zero_w4_excluded w1 w2 w3 ((_, _, _, h4), _) = absurd (omega h4)
+
+-- CROWN JEWEL: Direct formal proof of Kirchhoff (1845, p. 514)'s Wheatstone bridge
+-- derivation! From:
+--   * strictly positive bridge resistors (0 < w1, w2, w3, w4),
+--   * null galvanometer current (i5 = 0),
+--   * nonzero bridge excitation (i1 != 0),
+--   * KCL at Nodes C and D (i1 + i2 - i5 = 0, i3 + i4 + i5 = 0), and
+--   * KVL around Loops 1 and 2 (i1*w1 + i5*w5 - i3*w3 = 0, i2*w2 + i5*w5 - i4*w4 = 0),
+-- derive the exact rational balance law `BridgeBalancedRat w1 w2 w3 w4` (`w1 // w2 ≡ w3 // w4`)!
+pub kirchhoff_p514_derivation :
+    (i1 i2 i3 i4 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → ValidBridgeResistors w1 w2 w3 w4
+    → i1 ≢ pos 0
+    → bridge_node_c_res i1 i2 (pos 0) ≡ pos 0
+    → bridge_node_d_res i3 i4 (pos 0) ≡ pos 0
+    → kvl_loop1_res i1 i3 (pos 0) w1 w3 w5 ≡ pos 0
+    → kvl_loop2_res i2 i4 (pos 0) w2 w4 w5 ≡ pos 0
+    → BridgeBalancedRat w1 w2 w3 w4
+kirchhoff_p514_derivation i1 i2 i3 i4 w1 w2 w3 w4 w5 valid ni1 hc hd hl1 hl2 =
+    let ec = simp ni_hom at (ap to_ni hc) in
+    let ed = simp ni_hom at (ap to_ni hd) in
+    let el1 = simp (ni_hom, NI.ring_laws) at (ap to_ni hl1) in
+    let el2 = simp (ni_hom, NI.ring_laws) at (ap to_ni hl2) in
+    let x1 = to_ni i1 in
+    let x2 = to_ni i2 in
+    let x3 = to_ni i3 in
+    let x4 = to_ni i4 in
+    let r1 = NI.of_nat w1 in
+    let r2 = NI.of_nat w2 in
+    let r3 = NI.of_nat w3 in
+    let r4 = NI.of_nat w4 in
+    let ex2 : x2 ≡ NI.neg x1 = omega (NI.linear, ec) in
+    let ex4 : x4 ≡ NI.neg x3 = omega (NI.linear, ed) in
+    let eq1 : NI.◌*◌ x1 r1 ≡ NI.◌*◌ x3 r3 = omega (NI.linear, el1) in
+    let eq2_raw : NI.◌*◌ x2 r2 ≡ NI.◌*◌ x4 r4 = omega (NI.linear, el2) in
+    let eq2_l : NI.◌*◌ (NI.neg x1) r2 ≡ NI.◌*◌ x2 r2 = ap (λ z. NI.◌*◌ z r2) (sym ex2) in
+    let eq2_r : NI.◌*◌ x4 r4 ≡ NI.◌*◌ (NI.neg x3) r4 = ap (λ z. NI.◌*◌ z r4) ex4 in
+    let eq2_neg : NI.neg (NI.◌*◌ x1 r2) ≡ NI.neg (NI.◌*◌ x3 r4) =
+        sym (NI.neg-mul x1 r2) ∙ eq2_l ∙ eq2_raw ∙ eq2_r ∙ NI.neg-mul x3 r4 in
+    let eq2 : NI.◌*◌ x1 r2 ≡ NI.◌*◌ x3 r4 = omega (NI.linear, eq2_neg) in
+    -- Multiply eq1 by r4 and eq2 by r3:
+    --   x1 * (r1 * r4) = (x1 * r1) * r4 = (x3 * r3) * r4 = (x3 * r4) * r3 = (x1 * r2) * r3 = x1 * (r2 * r3)
+    let step_a : NI.◌*◌ (NI.◌*◌ x1 r1) r4 ≡ NI.◌*◌ (NI.◌*◌ x3 r3) r4 =
+        ap (λ z. NI.◌*◌ z r4) eq1 in
+    let step_b : NI.◌*◌ (NI.◌*◌ x3 r3) r4 ≡ NI.◌*◌ (NI.◌*◌ x3 r4) r3 =
+        simp NI.ring_laws in
+    let step_c : NI.◌*◌ (NI.◌*◌ x3 r4) r3 ≡ NI.◌*◌ (NI.◌*◌ x1 r2) r3 =
+        ap (λ z. NI.◌*◌ z r3) (sym eq2) in
+    let prod_eq : NI.◌*◌ x1 (NI.◌*◌ r1 r4) ≡ NI.◌*◌ x1 (NI.◌*◌ r2 r3) =
+        sym (NI.mul_assoc x1 r1 r4) ∙ step_a ∙ step_b ∙ step_c ∙ NI.mul_assoc x1 r2 r3 in
+    let factored : NI.◌*◌ x1 (NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3)) ≡ NI.𝟘 =
+        let dist : NI.◌*◌ x1 (NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3))
+                   ≡ NI.◌-◌ (NI.◌*◌ x1 (NI.◌*◌ r1 r4)) (NI.◌*◌ x1 (NI.◌*◌ r2 r3)) =
+            simp NI.ring_laws in
+        omega (NI.linear, dist, prod_eq) in
+    let nx1 : x1 ≢ NI.𝟘 = λ e. ni1 (to_ni_inj i1 (pos 0) e) in
+    let diff0 : NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3) ≡ NI.𝟘 =
+        ni_mul_eq_zero x1 (NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3)) factored nx1 in
+    let nat_eq_ni : NI.of_nat (w1 * w4) ≡ NI.of_nat (w2 * w3) =
+        NI.of_nat-mul w1 w4 ∙ omega (NI.linear, diff0) ∙ sym (NI.of_nat-mul w2 w3) in
+    let nat_eq : w1 * w4 ≡ w2 * w3 = omega (NI.linear, nat_eq_ni) in
+    (bridge_balanced_iff_nat w1 w2 w3 w4).1 (valid, nat_eq)
+
+-- ── 5. Primary Historical Witnesses (Kirchhoff 1845, pp. 513-514 & annalen-p513-two-laws.json)
+
+-- Balanced Wheatstone bridge: w = (10, 20, 15, 30, 5), battery E = 2 V, r = 1 Ohm.
+-- Scaled by exact common denominator 95: (ib, i1, i2, i3, i4, i5) = (10, 6, -6, 4, -4, 0), emf = 190.
+pub witness_balanced_bridge_10_20_15_30 :
+    BridgeBalancedRat 10 20 15 30
+    × BridgeKclHolds (pos 10) (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0)
+    × BridgeKvlHolds (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 10 20 15 30 5
+    × (kvl_battery_res (pos 6) (negsuc 5) (pos 10) 10 20 1 (pos 190) ≡ pos 0)
+witness_balanced_bridge_10_20_15_30 = (
+    (bridge_balanced_iff_nat 10 20 15 30).1 ((omega, omega, omega, omega), refl),
+    (refl, refl, refl, refl),
+    (refl, refl),
+    refl
+)
+
+-- Unbalanced Wheatstone bridge (w2 = 20 -> 21): w = (10, 21, 15, 30, 5), E = 2 V, r = 1 Ohm.
+-- Scaled by exact common denominator 3203:
+--   (ib, i1, i2, i3, i4, i5) = (331, 198, -195, 133, -136, 3), emf = 6406.
+pub witness_unbalanced_bridge_w2_21 :
+    ¬ BridgeBalancedRat 10 21 15 30
+    × BridgeKclHolds (pos 331) (pos 198) (negsuc 194) (pos 133) (negsuc 135) (pos 3)
+    × BridgeKvlHolds (pos 198) (negsuc 194) (pos 133) (negsuc 135) (pos 3) 10 21 15 30 5
+    × (kvl_battery_res (pos 198) (negsuc 194) (pos 331) 10 21 1 (pos 6406) ≡ pos 0)
+witness_unbalanced_bridge_w2_21 = (
+    λ h.
+      let (_, eq_n) = (bridge_balanced_iff_nat 10 21 15 30).0 h in
+      absurd (omega eq_n),
+    (refl, refl, refl, refl),
+    (refl, refl),
+    refl
+)
+
+-- Historical Loop-2 sign-reversal witness (-I5*w5 instead of +I5*w5):
+-- Passes silently at balance (i5 = 0 -> residual 0), fails at w2 = 21 with
+-- exact scaled residual -30 (i.e. -30/3203 V, matching annalen-p513-two-laws.json).
+pub witness_buggy_loop2_sign_minus_30 :
+    (kvl_loop2_wrong_res (negsuc 5) (negsuc 3) (pos 0) 20 30 5 ≡ pos 0)
+    × (kvl_loop2_wrong_res (negsuc 194) (negsuc 135) (pos 3) 21 30 5 ≡ negsuc 29)
+witness_buggy_loop2_sign_minus_30 = (refl, refl)
+
+-- Arrow-transcription trap witness: flipping branch 2 from B->C to C->B without
+-- changing sign turns I1 + I2 = 0 into 6 + 6 = 12 (12/95 A != 0).
+pub witness_direction_flip_trap :
+    (bridge_node_c_res (pos 6) (pos 6) (pos 0) ≡ pos 12)
+witness_direction_flip_trap = refl
+
+-- Single-loop Ohm reduction witness: K = 10 V, w = 2 + 3 = 5 Ohm, I = 2 A.
+pub witness_ohm_single_loop :
+    ohm_drop (pos 2) 2 +ℤ ohm_drop (pos 2) 3 ≡ pos 10
+witness_ohm_single_loop = refl
+
+-- Zero-resistor rejection witness: (0, 20, 0, 30) satisfies 0*30 = 20*0 but fails BridgeBalancedRat.
+pub witness_zero_resistor_rejected : ¬ BridgeBalancedRat 0 20 0 30
+witness_zero_resistor_rejected = zero_w1_excluded 20 0 30
+
+-- 3-term KVL i32 overflow witness: 30000*50000 + 30000*50000 - 0*1 = 3,000,000,000 > i32::MAX (2,147,483,647).
+pub witness_kvl_i32_overflow :
+    pos 2147483647 <ℤ kvl_loop1_res (pos 30000) (pos 0) (pos 30000) 50000 1 50000
+witness_kvl_i32_overflow = record { by_parts = omega }
+
+-- ── 6. Overflow bounds & Rattle MIR goal helpers
+
+-- Signed i16 (-32768..=32767) * unsigned u16 (0..=65535) fits in [-2,147,450,880 ..= 2,147,385,345].
+pub ohm_drop_i16_u16_bound : (i : ℤ) (w : ℕ)
+    → negsuc 32767 ≤ℤ i → i ≤ℤ pos 32767 → w ≤ 65535
+    → (negsuc 2147450879 ≤ℤ i *ℤ pos w) × (i *ℤ pos w ≤ℤ pos 2147450880)
+ohm_drop_i16_u16_bound (pos m) w hi1 hi2 hw =
+    let hm : m ≤ 32768 = omega hi2.by_parts in
+    let p : m * w ≤ 2147450880 = mul-le-mul hm hw in
+    (record { by_parts = omega }, record { by_parts = omega })
+ohm_drop_i16_u16_bound (negsuc m) w hi1 hi2 hw =
+    let hm : suc m ≤ 32768 = omega hi1.by_parts in
+    let p : suc m * w ≤ 2147450880 = mul-le-mul hm hw in
+    (record { by_parts = omega integers }, record { by_parts = omega integers })
+
+-- u16 * u16 fits in u32: 65535 * 65535 = 4,294,836,225 < 2^32.
+pub u16_mul_u32_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a * b ≤ 65535 * 65535
+u16_mul_u32_bound a b ha hb = mul-le-mul ha hb
+
+pub ruleset default_tactic = (
+    auto,
+    integers,
+    ohm_drop_i16_u16_bound,
+    u16_mul_u32_bound,
+    bridge_kcl_iff_three_nodes,
+    bridge_balanced_iff_nat,
+    zero_w1_excluded,
+    zero_w2_excluded,
+    zero_w3_excluded,
+    zero_w4_excluded
+)

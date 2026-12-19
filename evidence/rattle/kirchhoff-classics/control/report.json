@@ -1,0 +1,191 @@
+{
+  "all_mutants": [
+    "drop_kcl_branch",
+    "wrong_kvl_galv_sign",
+    "allow_zero_resistor",
+    "wrong_bridge_cross_product",
+    "narrow_kvl_overflow"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_resistor": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kirchhoff.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "wheatstone_balanced return goals BridgeBalancedRat and BridgeBalancedNat (vacuously accepts zero-resistor tuple (0, 20, 0, 30) where 0*30 == 20*0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "571ba781a41134b11ed06a854bef10a6b61ed72eeb1695041a4570330038e84a",
+        "proofs/Lib.antt": "3cb6c571cfd7c8065f4b7edc82a18c39a3afca092a46d8fc1343c4aa2717c2ed",
+        "specs/Lib.antt": "6d0a492fc3dc99d27e3c77e2628685823e4c522f92d6ecb7c3c31cce6a3efd31",
+        "src/lib.rt": "af975cc8ed27fe611dc0e5ad1fbd61368c4211b6a991b6d48ddeaca7fc02bd9b"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_resistor.stderr": "b375b5bb2410994263726e17807df9f05334e5f75f206df65b09cdf48c174f8b",
+        "mutant_allow_zero_resistor.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        0,
+        20,
+        0,
+        30
+      ]
+    },
+    "drop_kcl_branch": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kirchhoff.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "bridge_kcl_balanced return goal BridgeKclHolds (omits galvanometer branch -i5 at Node C, breaking unbalanced KCL on w2=21 (331,198,-195,133,-136,3) and falsely accepting non-conserving (10,6,-6,4,-4,1))",
+      "inputs_sha256": {
+        "BUILD.bazel": "571ba781a41134b11ed06a854bef10a6b61ed72eeb1695041a4570330038e84a",
+        "proofs/Lib.antt": "3cb6c571cfd7c8065f4b7edc82a18c39a3afca092a46d8fc1343c4aa2717c2ed",
+        "specs/Lib.antt": "6d0a492fc3dc99d27e3c77e2628685823e4c522f92d6ecb7c3c31cce6a3efd31",
+        "src/lib.rt": "cf39bc03ff0ae4927e5327b096d1441def557378ef8146fe9e7177df3d83357b"
+      },
+      "logs_sha256": {
+        "mutant_drop_kcl_branch.stderr": "44874ea72d44c1c71e16eb0717451303d67bc370d645b5da8719ec362d8e10e0",
+        "mutant_drop_kcl_branch.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        331,
+        198,
+        -195,
+        133,
+        -136,
+        3
+      ]
+    },
+    "narrow_kvl_overflow": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kirchhoff.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kvl_bridge_loop1_residual signed i32 overflow goal (individual products fit i32, but 3-term sum reaches 6,442,352,640 > i32::MAX; witness (30000,0,30000,50000,1,50000) -> 3,000,000,000 > 2,147,483,647)",
+      "inputs_sha256": {
+        "BUILD.bazel": "571ba781a41134b11ed06a854bef10a6b61ed72eeb1695041a4570330038e84a",
+        "proofs/Lib.antt": "3cb6c571cfd7c8065f4b7edc82a18c39a3afca092a46d8fc1343c4aa2717c2ed",
+        "specs/Lib.antt": "6d0a492fc3dc99d27e3c77e2628685823e4c522f92d6ecb7c3c31cce6a3efd31",
+        "src/lib.rt": "24b4b89c68b2b507c2dc8ac44b0c710390dbfd48cf094839a522fc502087d07f"
+      },
+      "logs_sha256": {
+        "mutant_narrow_kvl_overflow.stderr": "a38080223e2e66f1f432403c5a3b09e719fd20043f3ac683357bfe10ccad05e3",
+        "mutant_narrow_kvl_overflow.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        30000,
+        0,
+        30000,
+        50000,
+        1,
+        50000
+      ]
+    },
+    "wrong_bridge_cross_product": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kirchhoff.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "wheatstone_balanced return goals BridgeBalancedRat and BridgeBalancedNat (checks adjacent product w1*w3 == w2*w4 instead of cross-product w1*w4 == w2*w3, rejecting Kirchhoff balanced bridge (10,20,15,30) and accepting unbalanced (10,15,30,20))",
+      "inputs_sha256": {
+        "BUILD.bazel": "571ba781a41134b11ed06a854bef10a6b61ed72eeb1695041a4570330038e84a",
+        "proofs/Lib.antt": "3cb6c571cfd7c8065f4b7edc82a18c39a3afca092a46d8fc1343c4aa2717c2ed",
+        "specs/Lib.antt": "6d0a492fc3dc99d27e3c77e2628685823e4c522f92d6ecb7c3c31cce6a3efd31",
+        "src/lib.rt": "7d9a7649e6bbc70d3ee162c74e6812e82330a40541160442d03bc1164fc94d3f"
+      },
+      "logs_sha256": {
+        "mutant_wrong_bridge_cross_product.stderr": "606d59ff5cd68cc5832d5595bacfa387c64e83d33271d91b7923290f39933d90",
+        "mutant_wrong_bridge_cross_product.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        10,
+        20,
+        15,
+        30
+      ]
+    },
+    "wrong_kvl_galv_sign": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_kirchhoff.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "kvl_bridge_loop2_residual return goal kvl_loop2_res (flips +i5*w5 to -i5*w5 in Loop 2 B->C->D->B: passes silently at balance i5=0, fails on w2=21 with false residual -30/3203 V, scaled witness (-195,-136,3,21,30,5) -> -30 != 0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "571ba781a41134b11ed06a854bef10a6b61ed72eeb1695041a4570330038e84a",
+        "proofs/Lib.antt": "3cb6c571cfd7c8065f4b7edc82a18c39a3afca092a46d8fc1343c4aa2717c2ed",
+        "specs/Lib.antt": "6d0a492fc3dc99d27e3c77e2628685823e4c522f92d6ecb7c3c31cce6a3efd31",
+        "src/lib.rt": "0afc8d8756e97270d83558bdf9df8c7b1056740df086edceb8664b16ccabb3ea"
+      },
+      "logs_sha256": {
+        "mutant_wrong_kvl_galv_sign.stderr": "8cca356959cb792c5c704d64d4ce19ea70559abf6f3a1ade1a454b995003808d",
+        "mutant_wrong_kvl_galv_sign.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        -195,
+        -136,
+        3,
+        21,
+        30,
+        5
+      ]
+    }
+  },
+  "mutants_requested": [
+    "drop_kcl_branch",
+    "wrong_kvl_galv_sign",
+    "allow_zero_resistor",
+    "wrong_bridge_cross_product",
+    "narrow_kvl_overflow"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_kirchhoff.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "571ba781a41134b11ed06a854bef10a6b61ed72eeb1695041a4570330038e84a",
+      "proofs/Lib.antt": "3cb6c571cfd7c8065f4b7edc82a18c39a3afca092a46d8fc1343c4aa2717c2ed",
+      "specs/Lib.antt": "6d0a492fc3dc99d27e3c77e2628685823e4c522f92d6ecb7c3c31cce6a3efd31",
+      "src/lib.rt": "a55fa5bbed9c4341e763dfd1322c1af5b7467de464cc590aa82237cfb39bb40d"
+    },
+    "logs_sha256": {
+      "positive.stderr": "68924b507872ca3cef505713b2ec1d56b805c4e8ca891703cb28e9ee3881717f",
+      "positive.stdout": "92b56dbde64ff6d61cd0b4a1f2d2cad701385ce1c1cce8f17ef37e63c08590a0"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "c1cfb1e7d5105b7f011e44cc1eb1a48c247a28dcc647d13d487635cbc99053bf",
+  "status": "review_required",
+  "target": "openscilang_kirchhoff",
+  "verifier_sha256": "e2194598086e5b9af164352fc2c159c9fe54e04a64428119964f1e2faf258b01"
+}

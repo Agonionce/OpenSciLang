@@ -1,0 +1,63 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_kirchhoff_b0uend2k:openscilang_kirchhoff (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_kirchhoff_b0uend2k:openscilang_kirchhoff (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_kirchhoff_b0uend2k:openscilang_kirchhoff (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_kirchhoff_b0uend2k/BUILD.bazel:3:15: Checking the theorem of //openscilang_kirchhoff_b0uend2k:openscilang_kirchhoff failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_kirchhoff_b0uend2k:openscilang_kirchhoff) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kirchhoff --output bazel-out/k8-fastbuild/bin/openscilang_kirchhoff_b0uend2k/openscilang_kirchhoff.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `bridge_kcl_balanced` has goals that its tactic doesn't prove
+  --> openscilang_kirchhoff_b0uend2k/src/lib.rt:30:1
+   |
+30 | pub fn bridge_kcl_balanced(ib: i16, i1: i16, i2: i16, i3: i16, i4: i16, i5: i16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { ib : ℤ; i1 : ℤ; i2 : ℤ; i3 : ℤ; i4 : ℤ; i5 : ℤ; }
+      ranges : { ib : InRange (int_sort i16) args.ib; i1 : InRange (int_sort i16) args.i1; i2 : InRange (int_sort i16) args.i2; i3 : InRange (int_sort i16) args.i3; i4 : InRange (int_sort i16) args.i4; i5 : InRange (int_sort i16) args.i5; }
+      node_c : { result : ℤ; is : node_c.result ≡ args.i1 +ℤ args.i2; range : InRange (int_sort i32) node_c.result; }
+      node_d : { result : ℤ; is : node_d.result ≡ (args.i3 +ℤ args.i4) +ℤ args.i5; range : InRange (int_sort i32) node_d.result; }
+      node_a : { result : ℤ; is : node_a.result ≡ (args.ib -ℤ args.i1) -ℤ args.i3; range : InRange (int_sort i32) node_a.result; }
+      after-if-node_c-eq0 : { value : Bool; branch :
+      | inl way
+        if-node_c-eq0 : { is : node_c.result ≡ pos 0; }
+        if-node_d-eq0 : { is : node_d.result ≡ pos 0; }
+        if-node_a-eq0 : { is : node_a.result ≡ pos 0; }
+        value-is : after-if-node_c-eq0.value ≡ true
+      | inr way
+        not-then-node_c-eq0 : { branch :
+        | inl way
+          if-node_c-eq0 : { is : ¬ (node_c.result ≡ pos 0); }
+        | inr (inl way)
+          if-node_c-eq0 : { is : node_c.result ≡ pos 0; }
+          if-node_d-eq0 : { is : ¬ (node_d.result ≡ pos 0); }
+        | inr (inr way)
+          -- as in the way before, through if-node_c-eq0
+          if-node_d-eq0 : { is : node_d.result ≡ pos 0; }
+          if-node_a-eq0 : { is : ¬ (node_a.result ≡ pos 0); }
+        }
+        value-is : after-if-node_c-eq0.value ≡ false
+      }
+    goal returns, line 36 : ⟦(result ≡ true) ↔ specs.BridgeKclHolds ib i1 i2 i3 i4 i5⟧ where ib = args.ib, i1 = args.i1, i2 = args.i2, i3 = args.i3, i4 = args.i4, i5 = args.i5, result = after-if-node_c-eq0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Rattle.openscilang_kirchhoff.specs.bridge_node_c_res known.args.i1 known.args.i2 known.args.i5) (RattleIntegers.Integer.pos 0)`
+      -- at `Rattle.openscilang_kirchhoff.specs.bridge_node_c_res known.args.i1 known.args.i2 known.args.i5` = `RattleIntegers.Integer.negsuc 0`, `known.args.i1` = `RattleIntegers.Integer.pos 0`
+      -- `known.args.i2` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.◌+ℤ◌ known.args.i1 known.args.i2` = `RattleIntegers.Integer.pos 0`, `known.args.i5` = `RattleIntegers.Integer.pos 1`
+      -- `RattleIntegers.Integer.neg_ℤ known.args.i5` = `RattleIntegers.Integer.negsuc 0`, `known.after-if-node_c-eq0.value` = `std.Bool.true`, `known.node_a.result` = `RattleIntegers.Integer.pos 0`, `known.args.ib` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.neg_ℤ known.args.i1` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.◌-ℤ◌ known.args.ib known.args.i1`
+      -- = `RattleIntegers.Integer.pos 0`, `known.args.i3` = `RattleIntegers.Integer.pos 0`, and 30 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kirchhoff.crate.needs use bridge_kcl_balanced-returns-goal
+      pub bridge_kcl_balanced-returns {𝓁} : bridge_kcl_balanced-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      bridge_kcl_balanced-returns known = grind_qf
+
+found 1 error
+Target //openscilang_kirchhoff_b0uend2k:openscilang_kirchhoff failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.064s, Critical Path: 0.95s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,39 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_kirchhoff_fcggmd0l:openscilang_kirchhoff (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_kirchhoff_fcggmd0l:openscilang_kirchhoff (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_kirchhoff_fcggmd0l:openscilang_kirchhoff (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_kirchhoff_fcggmd0l/BUILD.bazel:3:15: Checking the theorem of //openscilang_kirchhoff_fcggmd0l:openscilang_kirchhoff failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_kirchhoff_fcggmd0l:openscilang_kirchhoff) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kirchhoff --output bazel-out/k8-fastbuild/bin/openscilang_kirchhoff_fcggmd0l/openscilang_kirchhoff.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `wheatstone_balanced` has goals that its tactic doesn't prove
+  --> openscilang_kirchhoff_fcggmd0l/src/lib.rt:92:1
+   |
+92 | pub fn wheatstone_balanced(w1: u16, w2: u16, w3: u16, w4: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { w1 : ℕ; w2 : ℕ; w3 : ℕ; w4 : ℕ; }
+      ranges : { w1 : args.w1 < (2 ^ 16); w2 : args.w2 < (2 ^ 16); w3 : args.w3 < (2 ^ 16); w4 : args.w4 < (2 ^ 16); }
+    goal returns, line 96 : ⟦(result ≡ true) ↔ specs.BridgeBalancedRat w1 w2 w3 w4⟧ where w1 = args.w1, w2 = args.w2, w3 = args.w3, w4 = args.w4, result = eqb (args.w1 * args.w4) (args.w2 * args.w3)
+    goal returns-clause-unnamed-2, line 96 : ⟦(result ≡ true) ↔ specs.BridgeBalancedNat w1 w2 w3 w4⟧ where w1 = args.w1, w2 = args.w2, w3 = args.w3, w4 = args.w4, result = eqb (args.w1 * args.w4) (args.w2 * args.w3)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.w1`, at `known.args.w1` = `0`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌*◌ known.args.w1 known.args.w4) (Prim.Native.Nat.◌*◌ known.args.w2 known.args.w3)`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌*◌ known.args.w1 known.args.w4) (Prim.Native.Nat.◌*◌ known.args.w2 known.args.w3)` = `std.Bool.true`, `known.args.w4` = `0`
+      -- `known.args.w2` = `0`, `known.args.w3` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kirchhoff.crate.needs use wheatstone_balanced-returns-goal
+      pub wheatstone_balanced-returns {𝓁} : wheatstone_balanced-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      wheatstone_balanced-returns known = grind_qf
+
+found 1 error
+Target //openscilang_kirchhoff_fcggmd0l:openscilang_kirchhoff failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.615s, Critical Path: 1.49s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

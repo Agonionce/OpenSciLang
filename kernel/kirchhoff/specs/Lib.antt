@@ -1,0 +1,124 @@
+-- First-principles specifications for Kirchhoff's Circuit Laws & Wheatstone Bridge
+-- (G. Kirchhoff, Annalen der Physik und Chemie, Bd. 64, 1845, pp. 513-514 & Taf. V Fig. 4;
+-- Featured Task #21, kirchhoff-source).
+--
+-- Arrow conventions follow Kirchhoff (1845, Taf. V Fig. 4) as verified in
+-- contributions/kirchhoff-source/annalen-p513-two-laws.json:
+--   branch 1: A -> C (resistance w1, current i1)
+--   branch 2: B -> C (resistance w2, current i2)
+--   branch 3: A -> D (resistance w3, current i3)
+--   branch 4: B -> D (resistance w4, current i4)
+--   branch 5: C -> D (galvanometer, resistance w5, current i5)
+--   battery : B -> A (internal resistance rb, EMF emf, current ib)
+--
+-- Anti-cheating design:
+--   * `BridgeBalancedRat` states Kirchhoff's p. 514 balance ratio `w1/w2 = w3/w4`
+--     directly in `native.Rat` (`(w1 // w2) ≡ (w3 // w4)`) together with strict
+--     positivity `0 < w1, w2, w3, w4`, WITHOUT writing the cleared cross-product
+--     `w1 * w4 ≡ w2 * w3` inside its body.
+--   * `BridgeTransposeRat` states the transposed ratio `w1/w3 = w2/w4` directly in
+--     `native.Rat`.
+--   * Both loop KVL residuals traverse the galvanometer along C -> D (`+ i5 * w5`),
+--     ruling out the historical Loop-2 sign-reversal bug (`- i5 * w5`) that passes
+--     silently at balance (`i5 = 0`) and fails at `w2 = 21` (`-30/3203 V`).
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌<◌
+from RattleIntegers.Integer use pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from native.Rat use ◌//◌
+from std.Path use ◌≡◌
+
+-- ---- First Law: Kirchhoff's Current Law (KCL, Annalen Bd. 64, p. 513) ----
+
+-- Generic 3-branch node residual (all currents positive toward the node).
+abbrev pub kcl3_residual : ℤ → ℤ → ℤ → ℤ
+kcl3_residual i1 i2 i3 = i1 +ℤ i2 +ℤ i3
+
+abbrev pub Kcl3Holds : ℤ → ℤ → ℤ → Type 0
+Kcl3Holds i1 i2 i3 = kcl3_residual i1 i2 i3 ≡ pos 0
+
+-- Four bridge nodes matching Taf. V Fig. 4 arrows:
+--   Node C: i1 + i2 - i5 = 0
+--   Node D: i3 + i4 + i5 = 0
+--   Node A: ib - i1 - i3 = 0
+--   Node B: ib + i2 + i4 = 0
+abbrev pub bridge_node_c_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_c_res i1 i2 i5 = i1 +ℤ i2 -ℤ i5
+
+abbrev pub bridge_node_d_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_d_res i3 i4 i5 = i3 +ℤ i4 +ℤ i5
+
+abbrev pub bridge_node_a_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_a_res ib i1 i3 = ib -ℤ i1 -ℤ i3
+
+abbrev pub bridge_node_b_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_b_res ib i2 i4 = ib +ℤ i2 +ℤ i4
+
+-- Full 4-node bridge KCL predicate (includes Node B, which proofs/Lib.antt
+-- proves redundant from Nodes C, D, A via Kirchhoff's rank-(n-1) identity).
+abbrev pub BridgeKclHolds : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+BridgeKclHolds ib i1 i2 i3 i4 i5 =
+    (bridge_node_c_res i1 i2 i5 ≡ pos 0)
+    × (bridge_node_d_res i3 i4 i5 ≡ pos 0)
+    × (bridge_node_a_res ib i1 i3 ≡ pos 0)
+    × (bridge_node_b_res ib i2 i4 ≡ pos 0)
+
+-- ---- Second Law: Kirchhoff's Voltage / Loop Law (KVL, Annalen Bd. 64, pp. 513-514) ----
+
+-- Signed Ohmic drop I_k * omega_k (signed current in Z, nonnegative resistance in N).
+abbrev pub ohm_drop : ℤ → ℕ → ℤ
+ohm_drop i w = i *ℤ pos w
+
+-- Inner Loop 1 (A -> C -> D -> A): I1*w1 + I5*w5 - I3*w3 = 0.
+abbrev pub kvl_loop1_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ
+kvl_loop1_res i1 i3 i5 w1 w3 w5 =
+    ohm_drop i1 w1 +ℤ ohm_drop i5 w5 -ℤ ohm_drop i3 w3
+
+-- Inner Loop 2 (B -> C -> D -> B): I2*w2 + I5*w5 - I4*w4 = 0.
+-- Note: traverses branch 5 along C -> D (+I5*w5), matching Loop 1.
+abbrev pub kvl_loop2_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ
+kvl_loop2_res i2 i4 i5 w2 w4 w5 =
+    ohm_drop i2 w2 +ℤ ohm_drop i5 w5 -ℤ ohm_drop i4 w4
+
+-- Erroneous Loop 2 with flipped galvanometer sign (-I5*w5), formalized to prove
+-- the exact -2*I5*w5 discrepancy witness (-30/3203 V on w2 = 21).
+abbrev pub kvl_loop2_wrong_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ
+kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5 =
+    ohm_drop i2 w2 -ℤ ohm_drop i5 w5 -ℤ ohm_drop i4 w4
+
+-- Outer bridge loop (A -> C -> B -> D -> A), independent of galvanometer (I5, w5):
+--   (I1*w1 - I2*w2) - (I3*w3 - I4*w4) = 0.
+abbrev pub kvl_outer_res : ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℤ
+kvl_outer_res i1 i2 i3 i4 w1 w2 w3 w4 =
+    (ohm_drop i1 w1 -ℤ ohm_drop i2 w2) -ℤ (ohm_drop i3 w3 -ℤ ohm_drop i4 w4)
+
+-- Battery loop (A -> C -> B -> A through battery EMF and internal resistance rb):
+--   I1*w1 - I2*w2 + Ib*rb - EMF = 0.
+abbrev pub kvl_battery_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ → ℤ
+kvl_battery_res i1 i2 ib w1 w2 rb emf =
+    (ohm_drop i1 w1 -ℤ ohm_drop i2 w2 +ℤ ohm_drop ib rb) -ℤ emf
+
+abbrev pub BridgeKvlHolds : ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeKvlHolds i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 =
+    (kvl_loop1_res i1 i3 i5 w1 w3 w5 ≡ pos 0)
+    × (kvl_loop2_res i2 i4 i5 w2 w4 w5 ≡ pos 0)
+
+-- ---- Anti-cheating Wheatstone Bridge Balance (Kirchhoff 1845, p. 514: w1/w2 = w3/w4) ----
+
+abbrev pub ValidBridgeResistors : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidBridgeResistors w1 w2 w3 w4 = (0 < w1) × (0 < w2) × (0 < w3) × (0 < w4)
+
+-- Anti-cheating rational specification: states w1/w2 = w3/w4 directly in native.Rat
+-- without pre-clearing denominators to w1 * w4 = w2 * w3.
+unfoldable pub BridgeBalancedRat : ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeBalancedRat w1 w2 w3 w4 =
+    ValidBridgeResistors w1 w2 w3 w4 × ((w1 // w2) ≡ (w3 // w4))
+
+-- Cleared-denominator natural-number equivalent (proved <=> BridgeBalancedRat in proofs/Lib.antt).
+abbrev pub BridgeBalancedNat : ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeBalancedNat w1 w2 w3 w4 =
+    ValidBridgeResistors w1 w2 w3 w4 × (w1 * w4 ≡ w2 * w3)
+
+-- Transposed ratio (AC):(AD) = (BC):(BD), i.e., w1/w3 = w2/w4 directly in native.Rat.
+unfoldable pub BridgeTransposeRat : ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeTransposeRat w1 w2 w3 w4 =
+    ValidBridgeResistors w1 w2 w3 w4 × ((w1 // w3) ≡ (w2 // w4))
