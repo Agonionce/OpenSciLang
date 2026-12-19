@@ -4,6 +4,24 @@
 
 ## 收录范围
 
+2026-12-19 的目录共 275 条记录，涵盖生物学、物理学和化学。每条都可查阅原始出处、生成考据任务书。目录保留未通过筛选的候选模型，方便对照论文的选择标准。更多选源依据见[调研笔记](conjecture-sources.md)。
+
+| 学科 | 来源 | 记录 | 收录边界 |
+| --- | --- | ---: | --- |
+| 物理学 | [PySR](https://arxiv.org/abs/2611.35205) | 4 | 第 4.3 节表 2 的四族候选，保留通过和未通过筛选的各两族。常数基线、表 3 的推广及重新拟合不计入。 |
+| 化学 | [CoThinker](https://arxiv.org/abs/2607.08003) | 1 | 图 2、表 1 关联的乙烯酮路径假说。作者报告的选择性变化只为路径提供间接证据。 |
+| 生物学 | [Claude](https://conjectures.claude.com/genome-gazing) | 270 | Genome Gazing 首批目录，保留原始链接、编号、导读和练习。 |
+
+## 如何读验证状态
+
+- **原站状态**按所引版本登记。没有登记进展时用 `unreported`。模型的 `retained` 与 `excluded` 仅描述论文筛选结果。实验支持和间接支持用 `support` 和 `indirect` 区分。
+- **证据与相关资料**可指向原始论文或后续研究。例如，CoThinker 条目链接到论文图 2 与表 1，可对照候选机理、计算和选择性测量。
+- **项目复核**默认为 `unreviewed`。当前 275 条均待独立复核。复核者需要说明核对的是哪个版本、哪些假设以及结论适用的范围。来源报告、投稿和自动测试都不会更新项目的判断。
+
+Each record separates the source assessment, follow-up links and independent review. Numbers count catalog entries, including negative results and historical claims. Read the original statement and check its domain before using a label as evidence.
+
+## Claude 首批目录
+
 2026-12-19 快照收录 Anthropic 于 2026-12-17 发布的 [Claude Conjectures 首批目录 Genome Gazing](https://conjectures.claude.com/genome-gazing)。Anthropic 的科学家与 Claude 智能体共同参与了筛选和整理。[技术报告图 1](https://assets.claude.com/2f8597c2309bb90e3d0ff585508583bc4a045f3b.pdf#page=3)记录了 270 条入选猜想。[公告](https://www.anthropic.com/conjectures)和[目录说明](https://conjectures.claude.com/about)介绍了筛选过程、实验进展和更新方式。
 
 从目录的 270 个条目链接取得原始地址，逐一核对链接目标的标题与目录项，并从 URL 提取编号。编号从 1 到 324，中间有空缺。按编号排序后仍保留原 URL。保存的是链接、来源信息和 OpenSciLang 撰写的双语短标题，不包含原站全文、插图、序列或实验方案。短标题和七个主题由 AI 辅助整理，可能省略限定条件，引用时请查阅原文的准确范围和最新版本。
@@ -14,7 +32,7 @@ The 2026-12-19 snapshot links to all 270 entries in Anthropic's first collection
 
 ## 从原图到练习
 
-在浏览器中打开猜想库，可按原编号、项目 ID 或中英文关键词查找。勾选阅读范围可查看 10 条精选导读和 3 道练习。所有示例都基于公开图注或摘要中的汇总数字，仅检验推理的一步。
+在浏览器中打开猜想库，可按原编号、项目 ID 或中英文关键词查找。选择 Claude 来源，再用阅读选项查看 10 条精选导读和 3 道练习。所有示例都基于公开图注或摘要中的汇总数字，仅检验推理的一步。
 
 | 原始位置 | 页面检查 | 证据边界 |
 | --- | --- | --- |
@@ -26,6 +44,10 @@ The 2026-12-19 snapshot links to all 270 entries in Anthropic's first collection
 
 ```sh
 python swarm.py list --track claude-gg --search "shark GPR139" --json
+python swarm.py list --field chemistry --kind mechanism --status indirect
+python swarm.py list --field physics --status excluded --review unreviewed --json
+python swarm.py brief cothinker-ketene
+python swarm.py brief pysr-ratio
 python swarm.py brief claude-gg-22
 python swarm.py run --demo --task claude-gg-22
 python contribute.py check
@@ -40,11 +62,12 @@ CLI 使用与网页相同的 JSON。每条生成一项 reader 考据任务，草
 
 The catalog uses a collection namespace, a publisher and model, a discipline, and reusable bilingual topics. Add a collection to `collections`, including its publication date and snapshot date. Add labels for new fields and topics to the two dictionaries. Keep existing IDs stable. No change to the DOI atlas generator or its pinned snapshot is needed.
 
-1. 在 [conjectures.json](../conjectures.json) 的 `fields`、`topics` 下登记学科和主题。每项用 `en`、`zh` 给出两种语言的名称。同一模型可以贡献多批目录。跨学科来源可以按主学科拆为多组，每条原始 URL 只收录一次。
-2. 追加目录对象。为每一批选稳定的 `id`，保留 `publisher`、`model`、`name`、`field`、`url`、`published`、`accessed` 和 `entries`。`announcement` 可选。没有公布具体模型版本时只写公开的模型族。来源应能公开引用，核对复用条件后再收录。
-3. 每条提供稳定的 `key`、同一来源主机的 HTTPS 原文 `url`、`topic` 及自主概括的 `en`、`zh`。非数字编号可用小写短名。任务 ID 由目录 ID、连字符和 key 拼成，来源 ID 再加 `src-` 前缀，总长不超过 80 个字符。禁止用展示顺序替代原编号。
-4. 可选 `guide` 包含 `locator`、`en`、`zh`。练习绑定特定原图，新增时要核对数字并补充页面逻辑及测试。可选 `sourceReport` 仅允许 `support`、`against`、`inconclusive` 三种发布者标注。原文更新应记录修订和快照日期，保留旧 ID 及既有贡献。投稿或测试通过不会改写评审结论。
-5. 用下面的离线检查核对 ID、URL、主题、双语页面和默认运行范围。网站会按数据生成来源与学科筛选项，只有一项时自动隐藏。新增来源需要独立核对出处和覆盖率。
+1. 在 [conjectures.json](../conjectures.json) 的 `fields`、`topics` 下登记学科和主题。若增加新的主张类型或来源状态，在 `kinds` 或 `statuses` 中定义。每个标签都有 `en` 和 `zh`。网页从这些词表生成筛选项。
+2. 在 `collections` 下为每个批次分配稳定的 `id`，保留出版者、模型或算法、名称、学科、主张类型、网址和日期。不同主学科或类型分批收录。双语 `method` 说明人和系统的分工。`published` 为所引版本的日期，只有月份时用 YYYY-MM。`accessed` 为采集日，采用 YYYY-MM-DD。来源应能公开引用，核对复用条件后再收录。
+3. 每条提供稳定的 `key`、与来源同一主机的 HTTPS `url`、`topic` 及自主概括的 `en`、`zh`。一篇文献可有多条，使用唯一的 `(url, locator)` 组合。定位符写原始编号、章节、表格和行号。任务 ID 为 `<collection>-<key>`，来源 ID 再加 `src-` 前缀，总长不超过 80 个字符。不要用网页排序位置替代原编号。
+4. 条目 `status` 优先于批次默认状态。首批目录保留旧字段 `sourceReport`，与条目 `status` 互斥。`guide` 含 `locator`、`en`、`zh`。每条 `evidence` 链接含 HTTPS `url` 和双语说明，按批次采集日期解读。新增交互练习另需补充页面逻辑和测试。
+5. 完成独立复核后才能在单条记录添加 `review` 对象，包含 `date`、HTTPS 证据 `url`、双语说明 `en`、`zh` 和 `status`。允许的结论为 `supported`、`refuted`、`inconclusive`。项目复核词表为 `reviews`。来源变动时记录快照日期，保留旧 ID 和既有贡献。
+6. 运行下面的离线检查并核对原始出处和覆盖率。新学科可直接使用学科、主题、类型和状态词表，保持 DOI Atlas 和默认运行范围不变。
 
 以下为虚构的天文学测试目录片段。加入前还需定义 `astronomy` 和 `orbits` 两个双语名称。
 
@@ -55,6 +78,7 @@ The catalog uses a collection namespace, a publisher and model, a discipline, an
   "model": "Model B",
   "name": "Example sky survey",
   "field": "astronomy",
+  "kind": "hypothesis",
   "url": "https://example.org/stars",
   "published": "2026-01-01",
   "accessed": "2026-01-02",

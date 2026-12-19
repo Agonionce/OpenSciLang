@@ -54,7 +54,8 @@
         <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
         <h1 data-zh="科学猜想库">Scientific conjectures</h1>
         <p id="scope" data-zh="从提出猜想到独立验证，还有哪些证据需要检查？">What evidence lies between a conjecture and independent confirmation?</p>
-        <p class="fine" data-zh="中英文导读与分类由 OpenSciLang 整理。所有条目均待独立复核，实验进展以原站为准。">OpenSciLang supplies the reading labels and topics. All entries await independent review here. See the original pages for current evidence.</p>
+        <div id="disciplines" role="group" aria-label="Browse by field" data-zh-aria-label="按学科浏览"></div>
+        <p class="fine" data-zh="选择学科，查找机器提出的命题、模型和实验假说。列表标注原站进展，展开后可查看证据和 OpenSciLang 独立复核状态。">Explore machine-generated conjectures, models and hypotheses. Rows show the source's assessment. Expand an entry for evidence and the independent OpenSciLang review.</p>
         <div class="resources">
           <a class="jump" href="./conjectures.json" download data-zh="下载目录 ↓ JSON">Download JSON ↓</a>
           <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/conjectures.md" data-zh="来源与收录方法 ↗">Sources and method ↗</a>
@@ -74,14 +75,18 @@
       <div id="finder" hidden>
         <div class="criteria-row">
           <input type="search" id="q" autocomplete="off" placeholder="Search by number, name or keyword" data-zh-placeholder="搜索编号、名称或关键词" aria-label="Search" data-zh-aria-label="搜索">
-          <select id="collection" aria-label="Source collection" data-zh-aria-label="来源"><option value="" data-zh="所有来源">All sources</option></select>
           <select id="field" aria-label="Field" data-zh-aria-label="学科"><option value="" data-zh="所有学科">All fields</option></select>
+          <select id="collection" aria-label="Source collection" data-zh-aria-label="来源"><option value="" data-zh="所有来源">All sources</option></select>
           <select id="topic" aria-label="Topic" data-zh-aria-label="主题"><option value="" data-zh="所有主题">All topics</option></select>
+          <select id="kind" aria-label="Claim type" data-zh-aria-label="命题类型"><option value="" data-zh="全部命题类型">All claim types</option></select>
+          <select id="status" aria-label="Source status" data-zh-aria-label="原站状态"><option value="" data-zh="全部原站状态">All source statuses</option></select>
+          <select id="review" aria-label="OpenSciLang review" data-zh-aria-label="项目复核"><option value="" data-zh="全部项目复核状态">All project reviews</option></select>
           <select id="mode" aria-label="Reading options" data-zh-aria-label="阅读选项">
-            <option value="" data-zh="全部条目">All entries</option>
+            <option value="" data-zh="全部阅读选项">All reading options</option>
             <option value="guide" data-zh="精选导读">Reading guides</option>
             <option value="exercise" data-zh="交互练习">Exercises</option>
-            <option value="report" data-zh="原站标注实验进展">Publisher reports</option>
+            <option value="report" data-zh="有原站记录">Source status recorded</option>
+            <option value="evidence" data-zh="有相关资料链接">Related sources</option>
           </select>
           <button type="button" id="clear" data-zh="清除筛选">Clear filters</button>
         </div>

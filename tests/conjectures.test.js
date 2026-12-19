@@ -32,6 +32,37 @@ test("collection and discipline filters separate the same number from another mo
   assert.throws(() => catalogRows(catalog));
 });
 
+test("match source locators, classification and follow-ups independently", () => {
+  const all = catalogRows(data);
+  assert.deepEqual(filterRows(all,{field:"physics",kind:"model",status:"retained",review:"unreviewed"})
+    .map(r => r.id),["pysr-ratio","pysr-cutoff"]);
+  assert.equal(filterRows(all,{kind:"mechanism",status:"indirect"})[0].id,"cothinker-ketene");
+  assert.equal(filterRows(all,{collection:"pysr",q:"#ratio"})[0].status,"retained");
+  const result = filterRows(all,{q:"对照反应网络",mode:"evidence",field:"chemistry"});
+  assert.deepEqual(result.map(r => [r.id,r.status,r.reviewStatus,r.evidence.length]),
+    [["cothinker-ketene","indirect","unreviewed",1]]);
+  assert.deepEqual(new Set(all.map(r => r.source.field)),new Set(["biology","physics","chemistry"]));
+});
+
+test("shared documents need distinct locators and an independent review needs its own evidence", () => {
+  const group = structuredClone(data.collections.find(c => c.id === "pysr"));
+  const catalog = {...data,collections:[group]};
+  const [one, two] = group.entries;
+  const review = {url:"https://example.org/review",en:"Example",zh:"示例",date:"2026-12-19",status:"refuted"};
+  one.review = review;
+  assert.deepEqual(filterRows(catalogRows(catalog),{review:"refuted",status:"excluded"}).map(r => r.id),
+    ["pysr-power"]);
+  for (const change of [{locator:two.locator},{review:{...review,date:"2026-02-30"}},
+    {review:{...review,url:"javascript:void(0)"}},{evidence:[{...review,url:"http://example.org"}]},
+    {sourceReport:"support"},{status:"invented"}]) {
+    const invalid = structuredClone(catalog);
+    Object.assign(invalid.collections[0].entries[0],change);
+    assert.throws(() => catalogRows(invalid));
+  }
+  group.review = review;
+  assert.throws(() => catalogRows(catalog));
+});
+
 test("zebra shark exercise changes majority at the exact denominator boundary", () => {
   assert.equal(proportion(0).toFixed(2), "96.66");
   assert.ok(proportion(3938) > 50);

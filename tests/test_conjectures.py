@@ -1,4 +1,5 @@
 import contextlib
+from collections import Counter
 from copy import deepcopy
 import io
 import json
@@ -81,6 +82,60 @@ class Conjectures(unittest.TestCase):
         req = swarm.brief(tasks["example-stars-22"], sources, {})
         self.assertEqual(req["source"]["model"], "Model B")
         self.assertEqual(req["source"]["field"]["zh"], "天文学")
+
+    def test_source_counts_and_catalog_labels(self):
+        collections = self.data["collections"]
+        self.assertEqual({c["id"]: len(c["entries"]) for c in collections},
+                         {"claude-gg": 270, "pysr": 4, "cothinker": 1})
+        self.assertEqual(set(self.data["fields"]), {c["field"] for c in collections})
+        self.assertEqual(set(self.data["kinds"]), {c["kind"] for c in collections})
+        self.assertEqual(set(self.data["topics"]), {e["topic"] for c in collections for e in c["entries"]})
+        self.assertEqual(Counter(s["field_id"] for s in self.sources.values() if "collection" in s),
+                         {"biology": 270, "physics": 4, "chemistry": 1})
+
+    def test_conjecture_filters_and_evidence(self):
+        def search(*args):
+            stream = io.StringIO()
+            with contextlib.redirect_stdout(stream):
+                swarm.main(["list", "--json", *args])
+            return json.loads(stream.getvalue())
+
+        results = search("--field", "physics", "--kind", "model", "--status", "excluded",
+                         "--review", "unreviewed")
+        self.assertEqual(results["total"], 2)
+        self.assertEqual({t["id"] for t in results["tasks"]}, {"pysr-power", "pysr-fitted"})
+        self.assertEqual(search("--field", "chemistry", "-q", "对照反应网络")["tasks"][0]["id"],
+                         "cothinker-ketene")
+        ref = swarm.brief(self.tasks["cothinker-ketene"], self.sources, {})["source"]
+        self.assertEqual((ref["field_id"], ref["status"], ref["review"]),
+                         ("chemistry", "indirect", "unreviewed"))
+        self.assertEqual(len(ref["evidence"]), 1)
+        self.assertIn("Fig. 2", ref["locator"])
+
+    def test_independent_review_needs_a_per_entry_record(self):
+        data = deepcopy(self.data)
+        collection = next(c for c in data["collections"] if c["id"] == "pysr")
+        data["collections"] = [collection]
+        entry = collection["entries"][0]
+        record = dict(status="inconclusive", url="https://example.org/review",
+                      date="2026-12-19", en="Check the sample", zh="核对样本")
+        entry["review"] = record
+        _, sources = self.load(data)
+        source = sources["src-pysr-power"]
+        self.assertEqual(source["review_record"], record)
+        self.assertEqual((source["status"], source["review"]), ("excluded", "inconclusive"))
+        for change in (dict(review={**record, "date": "2026-02-30"}), dict(review={"status": "supported"}),
+                       dict(review={**record, "url": "http://example.org/review"}),
+                       dict(status="verified"), dict(sourceReport="support"),
+                       dict(evidence=[{**record, "url": "javascript:alert(1)"}]),
+                       dict(locator=collection["entries"][1]["locator"])):
+            with self.subTest(change=change), self.assertRaises((ValueError, KeyError)):
+                invalid = deepcopy(data)
+                invalid["collections"][0]["entries"][0].update(change)
+                self.load(invalid)
+        collection["review"] = record
+        with self.assertRaises(ValueError):
+            self.load(data)
 
     def test_invalid_records_fail_closed(self):
         for change in [dict(key="../22"), dict(key="2"), dict(zh=""), dict(topic="missing"),
