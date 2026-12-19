@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_galileo__kthnjha:openscilang_galileo (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_galileo__kthnjha:openscilang_galileo (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_galileo__kthnjha:openscilang_galileo (1 packages loaded, 5 targets configured).
+[7 / 9] [Prepa] Checking the theorem of //openscilang_galileo__kthnjha:openscilang_galileo
+[8 / 9] [Prepa] Checking the typing of //openscilang_galileo__kthnjha:openscilang_galileo
+INFO: Found 1 target...
+Target //openscilang_galileo__kthnjha:openscilang_galileo up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.rto
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.rti
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.tests.theorem
+  bazel-bin/openscilang_galileo__kthnjha/openscilang_galileo.typing
+INFO: Elapsed time: 3.289s, Critical Path: 3.14s
+INFO: 9 processes: 1 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 9 total actions

@@ -1,0 +1,38 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_galileo_ovm0y01h:openscilang_galileo (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_galileo_ovm0y01h:openscilang_galileo (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_galileo_ovm0y01h:openscilang_galileo (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_galileo_ovm0y01h/BUILD.bazel:3:15: Checking the theorem of //openscilang_galileo_ovm0y01h:openscilang_galileo failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_galileo_ovm0y01h:openscilang_galileo) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_galileo --output bazel-out/k8-fastbuild/bin/openscilang_galileo_ovm0y01h/openscilang_galileo.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `doubled_displacement` has goals that its tactic doesn't prove
+  --> openscilang_galileo_ovm0y01h/src/lib.rt:11:1
+   |
+11 | pub fn doubled_displacement(v0: u8, a: u8, t: u8) -> u32
+   | ^
+      this-call : ThisCall
+      args : { v0 : ℕ; a : ℕ; t : ℕ; }
+      ranges : { v0 : args.v0 < (2 ^ 8); a : args.a < (2 ^ 8); t : args.t < (2 ^ 8); }
+      v : { result : ℕ; is : v.result ≡ args.v0; range : v.result < (2 ^ 32); }
+      acc : { result : ℕ; is : acc.result ≡ args.a; range : acc.result < (2 ^ 32); }
+      time : { result : ℕ; is : time.result ≡ args.t; range : time.result < (2 ^ 32); }
+    goal returns, line 17 : ⟦result ≡ specs.doubled_disp v0 a t⟧ where v0 = args.v0, a = args.a, t = args.t, result = acc.result * (time.result * time.result)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_galileo.crate.needs use doubled_displacement-returns-goal
+      pub doubled_displacement-returns {𝓁} : doubled_displacement-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      doubled_displacement-returns known = grind_qf
+
+found 1 error
+Target //openscilang_galileo_ovm0y01h:openscilang_galileo failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.084s, Critical Path: 0.96s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Galileo kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--define=checked=off', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_galileo_ovm0y01h:openscilang_galileo']' returned non-zero exit status 1.

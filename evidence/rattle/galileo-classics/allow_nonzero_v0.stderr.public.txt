@@ -1,0 +1,62 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_galileo_6a8toppb:openscilang_galileo (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_galileo_6a8toppb:openscilang_galileo (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_galileo_6a8toppb:openscilang_galileo (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_galileo_6a8toppb/BUILD.bazel:3:15: Checking the theorem of //openscilang_galileo_6a8toppb:openscilang_galileo failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_galileo_6a8toppb:openscilang_galileo) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_galileo --output bazel-out/k8-fastbuild/bin/openscilang_galileo_6a8toppb/openscilang_galileo.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `galileo_premises_hold` has goals that its tactic doesn't prove
+  --> openscilang_galileo_6a8toppb/src/lib.rt:79:1
+   |
+79 | pub fn galileo_premises_hold(v0: u8, dt1: u8, dt2: u8, a1: u8, a2: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { v0 : ℕ; dt1 : ℕ; dt2 : ℕ; a1 : ℕ; a2 : ℕ; }
+      ranges : { v0 : args.v0 < (2 ^ 8); dt1 : args.dt1 < (2 ^ 8); dt2 : args.dt2 < (2 ^ 8); a1 : args.a1 < (2 ^ 8); a2 : args.a2 < (2 ^ 8); }
+      after-if-dt1-gt0 : { value : Bool; branch :
+      | inl way
+        if-dt1-gt0 : { is : 0 < args.dt1; }
+        if-dt1-dt2 : { is : args.dt1 ≡ args.dt2; }
+        if-a1-gt0 : { is : 0 < args.a1; }
+        if-a1-a2 : { is : args.a1 ≡ args.a2; }
+        value-is : after-if-dt1-gt0.value ≡ true
+      | inr way
+        not-then-dt1-gt0 : { branch :
+        | inl way
+          if-dt1-gt0 : { is : args.dt1 ≤ 0; }
+        | inr (inl way)
+          if-dt1-gt0 : { is : 0 < args.dt1; }
+          if-dt1-dt2 : { is : ¬ (args.dt1 ≡ args.dt2); }
+        | inr (inr (inl way))
+          -- as in the way before, through if-dt1-gt0
+          if-dt1-dt2 : { is : args.dt1 ≡ args.dt2; }
+          if-a1-gt0 : { is : args.a1 ≤ 0; }
+        | inr (inr (inr way))
+          -- as in the way before, through if-dt1-dt2
+          if-a1-gt0 : { is : 0 < args.a1; }
+          if-a1-a2 : { is : ¬ (args.a1 ≡ args.a2); }
+        }
+        value-is : after-if-dt1-gt0.value ≡ false
+      }
+    goal returns, line 82 : ⟦(result ≡ true) ↔ specs.galileo_premises v0 dt1 dt2 a1 a2⟧ where v0 = args.v0, dt1 = args.dt1, dt2 = args.dt2, a1 = args.a1, a2 = args.a2, result = after-if-dt1-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.v0 0`, at `known.args.v0` = `1`, `known.after-if-dt1-gt0.value` = `std.Bool.true`, `known.args.dt1` = `1`, `known.args.dt2` = `1`, `known.args.a1` = `1`, `known.args.a2` = `1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_galileo.crate.needs use galileo_premises_hold-returns-goal
+      pub galileo_premises_hold-returns {𝓁} : galileo_premises_hold-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      galileo_premises_hold-returns known = grind_qf
+
+found 1 error
+Target //openscilang_galileo_6a8toppb:openscilang_galileo failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.035s, Critical Path: 0.91s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Galileo kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--define=checked=off', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_galileo_6a8toppb:openscilang_galileo']' returned non-zero exit status 1.

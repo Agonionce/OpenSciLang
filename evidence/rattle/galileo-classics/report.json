@@ -1,0 +1,171 @@
+{
+  "all_mutants": [
+    "wrong_odd_factor",
+    "drop_v0_term",
+    "allow_nonzero_v0",
+    "left_euler_drift",
+    "u32_overflow_narrow"
+  ],
+  "command": [
+    "python3",
+    "kernel/galileo/negative_control_galileo.py",
+    "$RATTLE_ROOT",
+    "--output",
+    "$OUT_DIR"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_nonzero_v0": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "galileo_premises_hold postcondition (missing v0 == 0 rest guard)",
+      "inputs_sha256": {
+        "BUILD.bazel": "65a798bac42499ec5132ec95c278bbf4ea0d8aecb6c5b3d016aff98928b244ee",
+        "proofs/Lib.antt": "626ef9582184f209efb5a2ac846f3be549ebcc9c1644edfa1f84635774e8cae2",
+        "specs/Lib.antt": "28780726b433c72fee32d5d93aa734fa83779d64bd0f34fcc5b205c09eebf5fd",
+        "src/lib.rt": "328168388da82043d41f8f909e2c13e1cef282188135f39ca09354c4873e83f4"
+      },
+      "logs_sha256": {
+        "allow_nonzero_v0.stderr": "e8cbeb7fb5515418afc22a1f4eb438c2fcbcc2016a592f1edd3956500087115a",
+        "allow_nonzero_v0.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "drop_v0_term": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "doubled_displacement postcondition (missing 2*v0*t term)",
+      "inputs_sha256": {
+        "BUILD.bazel": "65a798bac42499ec5132ec95c278bbf4ea0d8aecb6c5b3d016aff98928b244ee",
+        "proofs/Lib.antt": "626ef9582184f209efb5a2ac846f3be549ebcc9c1644edfa1f84635774e8cae2",
+        "specs/Lib.antt": "28780726b433c72fee32d5d93aa734fa83779d64bd0f34fcc5b205c09eebf5fd",
+        "src/lib.rt": "4b57df5eebc99814ea60be288d009974051316d15cb0d4b505f4121dc0a91c7e"
+      },
+      "logs_sha256": {
+        "drop_v0_term.stderr": "35e293b9ce605be3a2f6a4d66e3296aa66a59be17c160a8dd6343194d9a01c7c",
+        "drop_v0_term.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "left_euler_drift": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "trapezoid_step_doubled postcondition (left-Euler misses a*dt^2)",
+      "inputs_sha256": {
+        "BUILD.bazel": "65a798bac42499ec5132ec95c278bbf4ea0d8aecb6c5b3d016aff98928b244ee",
+        "proofs/Lib.antt": "626ef9582184f209efb5a2ac846f3be549ebcc9c1644edfa1f84635774e8cae2",
+        "specs/Lib.antt": "28780726b433c72fee32d5d93aa734fa83779d64bd0f34fcc5b205c09eebf5fd",
+        "src/lib.rt": "4882bf4299b1d70fe9219ee81ec8969752931dec5d8943093e9b73312a7f2303"
+      },
+      "logs_sha256": {
+        "left_euler_drift.stderr": "369dd98af74ad0a55728bde17f4051e9c2e5e720bfbc29f127e799e16f09d0c7",
+        "left_euler_drift.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "u32_overflow_narrow": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "odd_step_doubled u32 multiplication overflow (511 * 255^3 = 8,473,082,625 > 4,294,967,295)",
+      "inputs_sha256": {
+        "BUILD.bazel": "65a798bac42499ec5132ec95c278bbf4ea0d8aecb6c5b3d016aff98928b244ee",
+        "proofs/Lib.antt": "626ef9582184f209efb5a2ac846f3be549ebcc9c1644edfa1f84635774e8cae2",
+        "specs/Lib.antt": "28780726b433c72fee32d5d93aa734fa83779d64bd0f34fcc5b205c09eebf5fd",
+        "src/lib.rt": "3ebd5b36304bd41296be9f890319c88280953db897c8a23475f3f164156ee8dc"
+      },
+      "logs_sha256": {
+        "u32_overflow_narrow.stderr": "3f43a5fcee802d265fb4d9a40de44c9dc2eeb061817b8b5a23ff1c8ed245ed19",
+        "u32_overflow_narrow.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    },
+    "wrong_odd_factor": {
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "odd_step_doubled postcondition (even 2*k+2 != odd 2*k+1)",
+      "inputs_sha256": {
+        "BUILD.bazel": "65a798bac42499ec5132ec95c278bbf4ea0d8aecb6c5b3d016aff98928b244ee",
+        "proofs/Lib.antt": "626ef9582184f209efb5a2ac846f3be549ebcc9c1644edfa1f84635774e8cae2",
+        "specs/Lib.antt": "28780726b433c72fee32d5d93aa734fa83779d64bd0f34fcc5b205c09eebf5fd",
+        "src/lib.rt": "e45cd6d37aa898718b19976c950207a120bfa0f9d59a535ba591467ba86d9422"
+      },
+      "logs_sha256": {
+        "wrong_odd_factor.stderr": "e207bf1b3e714666b6587cffce6c5054afb5473ea16ea1617e048a318e795ff1",
+        "wrong_odd_factor.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true
+    }
+  },
+  "mutants_requested": [
+    "wrong_odd_factor",
+    "drop_v0_term",
+    "allow_nonzero_v0",
+    "left_euler_drift",
+    "u32_overflow_narrow"
+  ],
+  "positive": {
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "65a798bac42499ec5132ec95c278bbf4ea0d8aecb6c5b3d016aff98928b244ee",
+      "proofs/Lib.antt": "626ef9582184f209efb5a2ac846f3be549ebcc9c1644edfa1f84635774e8cae2",
+      "specs/Lib.antt": "28780726b433c72fee32d5d93aa734fa83779d64bd0f34fcc5b205c09eebf5fd",
+      "src/lib.rt": "9a88b553289ce23e386095d2daf6944c95bc939d4a2bf4c875b6a58e14ec12e1"
+    },
+    "logs_sha256": {
+      "positive.stderr": "3c34c8507c3a155fc98ec98e79cbdd6e59e0535b023767d990055a2bf18d73fc",
+      "positive.stdout": "b3c47f39f1b70c1f94ef1a308f071bba2805445609f056c992bf36973aadccd2"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "reference_examples": {
+    "nonzero_v0": {
+      "a": 2,
+      "dt": 1,
+      "ratios": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "v0": 1
+    },
+    "piecewise_drag": {
+      "a1": 2,
+      "a2": 1,
+      "dt": 1,
+      "ratio": "5/2",
+      "v0": 0
+    },
+    "positive_from_rest": {
+      "a": 2,
+      "dt": 1,
+      "ratios": [
+        "1",
+        "3",
+        "5",
+        "7"
+      ],
+      "v0": 0
+    },
+    "u32_overflow": {
+      "a": 255,
+      "dt": 255,
+      "exact": 8473082625,
+      "k": 255,
+      "u32_max": 4294967295
+    },
+    "unequal_dt": {
+      "a": 2,
+      "dt1": 1,
+      "dt2": 2,
+      "ratio": "8",
+      "v0": 0
+    }
+  },
+  "runner_sha256": "077a03d55a9d7f8c8132438198158a47931c7eb469b2c166652576f9e83b8aaf",
+  "status": "review_required",
+  "target": "openscilang_galileo",
+  "verifier_sha256": "c6a8bb3eb892e4d5295aa6b08d193e15303956eb7645b37585d42955777c5db5"
+}
