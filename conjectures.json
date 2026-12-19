@@ -78,6 +78,18 @@
     "modifiers": {
       "en": "Catalyst modifiers",
       "zh": "催化剂修饰剂"
+    },
+    "hsc-halo": {
+      "en": "Cluster halo density",
+      "zh": "星系团暗物质晕密度"
+    },
+    "sparc-rar": {
+      "en": "Galactic radial acceleration",
+      "zh": "星系径向加速度"
+    },
+    "esr-expansion": {
+      "en": "Cosmic expansion history",
+      "zh": "宇宙膨胀史"
     }
   },
   "kinds": {
@@ -166,6 +178,26 @@
     "feature": {
       "en": "Model feature selected",
       "zh": "模型特征入选"
+    },
+    "mdl": {
+      "en": "Description length ranking",
+      "zh": "描述长度排序"
+    },
+    "molecule": {
+      "en": "Molecule rated",
+      "zh": "分子盲评"
+    },
+    "input": {
+      "en": "Input peak list",
+      "zh": "输入峰表可查"
+    },
+    "encoded": {
+      "en": "Rule encoded",
+      "zh": "规则已编码"
+    },
+    "shap": {
+      "en": "Listed in SHAP table",
+      "zh": "SHAP 表列出"
     }
   },
   "reviews": {
@@ -2855,8 +2887,8 @@
       "kind": "mechanism",
       "status": "measured",
       "method": {
-        "en": "Five language models proposed additives. Researchers selected the tested subset. Each P4 statement is linked by candidate ID to Figure 4. Electrochemical measurements alone cannot establish the suggested interphase mechanism.",
-        "zh": "五个模型参与提名，研究者挑选实验对象。按候选 ID 将 P4 假说对应到图 4。电化学指标不能单独确认固体电解质界面膜（SEI）的形成机理。"
+        "en": "Five models nominated additives. The P4 proposals have separate records for molecule ratings and Figure 4 measurements. Neither establishes a mechanism for forming the solid electrolyte interphase (SEI).",
+        "zh": "五个模型提名添加剂。P4 提案分别标注分子盲评与图 4 的测量情况，两者均不足以确认固体电解质界面膜（SEI）的形成机理。"
       },
       "entries": [
         {
@@ -3044,6 +3076,339 @@
               "zh": "实验终点评分"
             }
           ]
+        },
+        {
+          "key": "claude-vs-c01838",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · claude · VS_C01838 · innovation_statement · P4 提名模型数 2/5",
+          "en": "VS_C01838 · Can a fluorinated cyclic carbonate reduce the dose needed for film formation?",
+          "zh": "VS_C01838 · 含氟环状碳酸酯能否降低成膜所需用量？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · claude · VS_C01838 · innovation_statement · P4 提名模型数 2/5",
+            "en": "Molecule rank 29 in round 2. Votes for the molecule were 3 accept, 0 uncertain and 2 reject. No match in the Figure 4 identity table. Compare the dose needed for a LiF and carbonate film against a nonfluorinated cyclic carbonate. The GPT proposal for the same compound compares a different endpoint.",
+            "zh": "第二轮分子排名第 29。接受 3 票、不确定 0 票、拒绝 2 票。未匹配图 4 的分子身份表。对照非氟化环状碳酸酯的剂量响应。与 GPT 同分子，比较对象和终点不同。"
+          },
+          "status": "molecule",
+          "model": "Claude Opus 4.8",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L310",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L105",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L62",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "claude-vs-c02881",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · claude · VS_C02881 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C02881 · Could a fluorinated aromatic dinitrile form a composite of polymer and LiF?",
+          "zh": "VS_C02881 · 含氟芳香二腈能否形成有机聚合物和氟化锂的复合膜？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · claude · VS_C02881 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 15 in round 2. Votes for the molecule were 3 accept, 1 uncertain and 1 reject. No match in the Figure 4 identity table. Separate nitrile polymerization from deposition of inorganic salts alone.",
+            "zh": "第二轮分子排名第 15。接受 3 票、不确定 1 票、拒绝 1 票。未匹配图 4 的分子身份表。区分腈基聚合和单纯无机盐沉积。"
+          },
+          "status": "molecule",
+          "model": "Claude Opus 4.8",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L314",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L91",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L33",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c01306",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C01306 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C01306 · Could this nitrile ether coordinate lithium before forming a fluorinated organic film?",
+          "zh": "VS_C01306 · 含腈醚能否先配位锂离子再形成含氟有机膜？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C01306 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 7 in round 2. Votes for the molecule were 3 accept, 1 uncertain and 1 reject. No match in the Figure 4 identity table. Look separately for solution coordination and changes in the film after the first reduction.",
+            "zh": "第二轮分子排名第 7。接受 3 票、不确定 1 票、拒绝 1 票。未匹配图 4 的分子身份表。配位和首次还原后的膜成分需要分别核查。"
+          },
+          "status": "molecule",
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L327",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L83",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L37",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c07258",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C07258 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C07258 · Can an unsaturated ester balance LiF formation and oxygenated film products?",
+          "zh": "VS_C07258 · 小分子不饱和酯能否兼顾氟化锂与含氧成膜？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C07258 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 10 in round 2. Votes for the molecule were 3 accept, 2 uncertain and 0 reject. No match in the Figure 4 identity table. Compare this compact molecule with more heavily fluorinated carbonyl controls.",
+            "zh": "第二轮分子排名第 10。接受 3 票、不确定 2 票、拒绝 0 票。未匹配图 4 的分子身份表。比较更高氟化程度的羰基对照。"
+          },
+          "status": "molecule",
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L335",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L86",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L16",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c01838",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C01838 · innovation_statement · P4 提名模型数 2/5",
+          "en": "VS_C01838 · Could ring structure yield a more balanced interphase composition?",
+          "zh": "VS_C01838 · 环状结构能否让界面膜的组分更均衡？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C01838 · innovation_statement · P4 提名模型数 2/5",
+            "en": "Molecule rank 29 in round 2. Votes for the molecule were 3 accept, 0 uncertain and 2 reject. No match in the Figure 4 identity table. Compare local decomposition and film composition with an acyclic fluorinated ester. The Claude proposal asks about dose.",
+            "zh": "第二轮分子排名第 29。接受 3 票、不确定 0 票、拒绝 2 票。未匹配图 4 的分子身份表。比较非环状含氟酯与该环状碳酸酯的分解位置及界面组成。"
+          },
+          "status": "molecule",
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L336",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L105",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L62",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "gemini-vs-c14142",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · gemini · VS_C14142 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C14142 · Could reductive polymerization of this unsaturated ester increase film cohesion?",
+          "zh": "VS_C14142 · 不饱和含氟酯还原聚合能否增强膜的内聚力？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gemini · VS_C14142 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 23 in round 2. Votes for the molecule were 3 accept, 0 uncertain and 2 reject. No match in the Figure 4 identity table. Separate evidence for polymerization, mechanical properties and cell performance.",
+            "zh": "第二轮分子排名第 23。接受 3 票、不确定 0 票、拒绝 2 票。未匹配图 4 的分子身份表。将聚合证据、膜力学性质与电池性能分开。"
+          },
+          "status": "molecule",
+          "model": "Gemini 3.1 Pro (Preview)",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L348",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L99",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L18",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "gemini-vs-c09311",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · gemini · VS_C09311 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C09311 · Could a flexible film derived from a fluorinated acrylate accommodate lithium plating?",
+          "zh": "VS_C09311 · 含氟丙烯酸酯形成的柔性膜能否适应沉积时的体积变化？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gemini · VS_C09311 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 14 in round 2. Votes for the molecule were 3 accept, 0 uncertain and 2 reject. No match in the Figure 4 identity table. Distinguish this claim from C14142 by compound and by film integrity under volume changes.",
+            "zh": "第二轮分子排名第 14。接受 3 票、不确定 0 票、拒绝 2 票。未匹配图 4 的分子身份表。与 C14142 按分子、体积变化和膜完整性区分。"
+          },
+          "status": "molecule",
+          "model": "Gemini 3.1 Pro (Preview)",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L351",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L90",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L3",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "gemini-vs-c08370",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · gemini · VS_C08370 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C08370 · Could a cyclic sulfone produce two layers rich in LiF and lithium sulfite?",
+          "zh": "VS_C08370 · 环砜能否形成富含氟化锂和亚硫酸锂的双层膜？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gemini · VS_C08370 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 20 in round 2. Votes for the molecule were 3 accept, 1 uncertain and 1 reject. No match in the Figure 4 identity table. Check both composition and depth distribution. Cycling performance alone cannot distinguish layers.",
+            "zh": "第二轮分子排名第 20。接受 3 票、不确定 1 票、拒绝 1 票。未匹配图 4 的分子身份表。须同时识别组分和深度分布，不能仅凭循环性能判断。"
+          },
+          "status": "molecule",
+          "model": "Gemini 3.1 Pro (Preview)",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L353",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L96",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L70",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
+        },
+        {
+          "key": "minimax-vs-c03424",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/abs/2611.40689v2",
+          "locator": "2611.40689v2 · P4 · minimax · VS_C03424 · innovation_statement · P4 提名模型数 1/5",
+          "en": "VS_C03424 · Could a polyimine-like layer grow over a LiF-rich base?",
+          "zh": "VS_C03424 · 聚亚胺类有机层能否覆盖在富氟化锂的底层上？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · minimax · VS_C03424 · innovation_statement · P4 提名模型数 1/5",
+            "en": "Molecule rank 11 in round 2. Votes for the molecule were 3 accept, 1 uncertain and 1 reject. No match in the Figure 4 identity table. Check deposition order separately from a potential change in dendrite formation.",
+            "zh": "第二轮分子排名第 11。接受 3 票、不确定 1 票、拒绝 1 票。未匹配图 4 的分子身份表。分层次序与对枝晶的影响分别检验。"
+          },
+          "status": "molecule",
+          "model": "MiniMax M3",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L395",
+              "en": "P4 proposal and stated risks",
+              "zh": "P4 机理假说与风险"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/comparisons/expert_review/data/scores.csv#L87",
+              "en": "Round 2 · blinded molecule ratings",
+              "zh": "第二轮分子盲评"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/expert_review/p4_pubchem_identity.csv#L34",
+              "en": "Structure identity and PubChem match",
+              "zh": "结构身份及 PubChem 匹配"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Figure 4 · measured compounds",
+              "zh": "图 4 · 实测分子名单"
+            }
+          ]
         }
       ]
     },
@@ -3059,8 +3424,8 @@
       "kind": "hypothesis",
       "status": "rated",
       "method": {
-        "en": "Language models interpreted mass spectra. An expert rated these examples in Table 2. Detection limits and alternative peak assignments could change the interpretation.",
-        "zh": "语言模型解释质谱数据，专家对表 2 示例作出评分。检测限与谱峰归属的其他可能性都会影响结论。"
+        "en": "Models interpreted mass spectra. Expert scores apply only to the cited Table 2 examples. The public input excerpt lists peaks 1–9. Check assignments, detection limits and contamination.",
+        "zh": "语言模型解释质谱数据。仅标明表 2 的示例可引用该表专家评分。公开输入片段列出峰 1–9，需核对峰归属、检测限和污染。"
       },
       "entries": [
         {
@@ -3123,6 +3488,166 @@
               "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_3.txt",
               "en": "Model output and peak IDs",
               "zh": "模型输出与谱峰编号"
+            }
+          ]
+        },
+        {
+          "key": "gemini-0-seven",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/abs/2503.23170v1",
+          "locator": "2503.23170v1 · accumulated_hypothesis_iteration_0.txt · H_final_seven",
+          "en": "Could aqueous or thermal alteration explain unlisted toluene in two meteorites?",
+          "zh": "两块陨石中未列出甲苯，是否与水或热蚀变有关？",
+          "guide": {
+            "locator": "2503.23170v1 · accumulated_hypothesis_iteration_0.txt · H_final_seven",
+            "en": "Peak 7 does not list Aguas Zarcas or Jbilet Winselwan. Compare loss during alteration with different starting compositions. An omission does not prove absence. No individual expert score was matched.",
+            "zh": "峰 7 未列 Aguas Zarcas 和 Jbilet Winselwan。比较水或热蚀变损失与初始组成差异，未列出不代表确认缺失。 未对应到逐项专家评分。"
+          },
+          "status": "input",
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_0.txt#L35",
+              "en": "Gemini output and cited peaks",
+              "zh": "Gemini 原始解释与引用的峰"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L56-L64",
+              "en": "Input excerpt · peaks 1–9",
+              "zh": "输入片段 · 峰 1–9"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L8-L28",
+              "en": "Sample list · check LEW 85331 against LEW 85311 in the peak table",
+              "zh": "样本说明 · 核查 LEW 85331 与峰表的 LEW 85311 编号差异"
+            }
+          ]
+        },
+        {
+          "key": "gemini-3-one",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/abs/2503.23170v1",
+          "locator": "2503.23170v1 · accumulated_hypothesis_iteration_3.txt · H_final_one",
+          "en": "Could two methylnaphthalene isomers trace similar parent-body processes?",
+          "zh": "两种甲基萘异构体共现是否与相似母体过程有关？",
+          "guide": {
+            "locator": "2503.23170v1 · accumulated_hypothesis_iteration_3.txt · H_final_one",
+            "en": "Compare peaks 2 and 8 in Orgueil, ALH 83100 and Murchison. Co-occurrence allows several histories. No individual expert score was matched.",
+            "zh": "对照 Orgueil、ALH 83100 与 Murchison 的峰 2 和 8。异构体共现可以有多种成因。 未对应到逐项专家评分。"
+          },
+          "status": "input",
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_3.txt#L5",
+              "en": "Gemini output and cited peaks",
+              "zh": "Gemini 原始解释与引用的峰"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L56-L64",
+              "en": "Input excerpt · peaks 1–9",
+              "zh": "输入片段 · 峰 1–9"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L8-L28",
+              "en": "Sample list · check LEW 85331 against LEW 85311 in the peak table",
+              "zh": "样本说明 · 核查 LEW 85331 与峰表的 LEW 85311 编号差异"
+            }
+          ]
+        },
+        {
+          "key": "gemini-6-six",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/abs/2503.23170v1",
+          "locator": "2503.23170v1 · accumulated_hypothesis_iteration_6.txt · H_final_six",
+          "en": "Do small aromatics in Orgueil reflect later formation or terrestrial contamination?",
+          "zh": "Orgueil 中的低分子量芳烃来自后期生成还是地球污染？",
+          "guide": {
+            "locator": "2503.23170v1 · accumulated_hypothesis_iteration_6.txt · H_final_six",
+            "en": "Peaks 1, 2 and 8 are listed for Orgueil. Check cleaning controls and the alteration history before distinguishing the two explanations. No individual expert score was matched.",
+            "zh": "峰 1、2、8 均列有 Orgueil。区分两种解释仍需核对清洁对照及蚀变背景。 未对应到逐项专家评分。"
+          },
+          "status": "input",
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_6.txt#L30",
+              "en": "Gemini output and cited peaks",
+              "zh": "Gemini 原始解释与引用的峰"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L56-L64",
+              "en": "Input excerpt · peaks 1–9",
+              "zh": "输入片段 · 峰 1–9"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L8-L28",
+              "en": "Sample list · check LEW 85331 against LEW 85311 in the peak table",
+              "zh": "样本说明 · 核查 LEW 85331 与峰表的 LEW 85311 编号差异"
+            }
+          ]
+        },
+        {
+          "key": "gemini-7-six",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/abs/2503.23170v1",
+          "locator": "2503.23170v1 · accumulated_hypothesis_iteration_7.txt · H_final_six",
+          "en": "Could breakdown of larger organics account for toluene in four meteorites?",
+          "zh": "四块陨石的甲苯信号能否来自复杂有机物的分解？",
+          "guide": {
+            "locator": "2503.23170v1 · accumulated_hypothesis_iteration_7.txt · H_final_six",
+            "en": "Peak 7 lists ALH 83100, LON 94101, Murchison and LEW 85311. Compare precursor abundances against the competing loss hypothesis. No individual expert score was matched.",
+            "zh": "峰 7 列出 ALH 83100、LON 94101、Murchison 和 LEW 85311。需要核对前体变化，与蚀变损失假说比较。 未对应到逐项专家评分。"
+          },
+          "status": "input",
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_7.txt#L30",
+              "en": "Gemini output and cited peaks",
+              "zh": "Gemini 原始解释与引用的峰"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L56-L64",
+              "en": "Input excerpt · peaks 1–9",
+              "zh": "输入片段 · 峰 1–9"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L8-L28",
+              "en": "Sample list · check LEW 85331 against LEW 85311 in the peak table",
+              "zh": "样本说明 · 核查 LEW 85331 与峰表的 LEW 85311 编号差异"
+            }
+          ]
+        },
+        {
+          "key": "gemini-8-one",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/abs/2503.23170v1",
+          "locator": "2503.23170v1 · accumulated_hypothesis_iteration_8.txt · H_final_one",
+          "en": "Do shared naphthalene and 2-methylnaphthalene signals trace similar preservation in meteorites and shale?",
+          "zh": "陨石与地球页岩共有的萘和 2-甲基萘能否反映相似保存机制？",
+          "guide": {
+            "locator": "2503.23170v1 · accumulated_hypothesis_iteration_8.txt · H_final_one",
+            "en": "Compare peaks 1 and 2 in Green River shale and the listed meteorites. Distinguish easy formation from long survival. No individual expert score was matched.",
+            "zh": "对照 Green River 页岩与陨石样本的峰 1、2，区分易于生成和长期保存。 未对应到逐项专家评分。"
+          },
+          "status": "input",
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_8.txt#L5",
+              "en": "Gemini output and cited peaks",
+              "zh": "Gemini 原始解释与引用的峰"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L56-L64",
+              "en": "Input excerpt · peaks 1–9",
+              "zh": "输入片段 · 峰 1–9"
+            },
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/prompt.txt#L8-L28",
+              "en": "Sample list · check LEW 85331 against LEW 85311 in the peak table",
+              "zh": "样本说明 · 核查 LEW 85331 与峰表的 LEW 85311 编号差异"
             }
           ]
         }
@@ -3595,6 +4120,797 @@
               "zh": "特征排名"
             }
           ]
+        },
+        {
+          "key": "8-7",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_8_Rule 7 · best_rules.txt L52",
+          "en": "Do fluorinated alkyl chains predict lower yield?",
+          "zh": "含氟烷基链的修饰剂是否预示低产率？",
+          "guide": {
+            "locator": "LOO_8_Rule 7 · best_rules.txt L52",
+            "en": "Seven related rules flag only samples 15 and 30, both low-yield. Their scope varies with the degree of fluorination. Sample numbers refer to the 36 leave-one-out folds.",
+            "zh": "七个训练折的表述宽窄不同，均仅命中 15、30 两个低产率样本。先收适用范围有具体例子的 8-7。 样本编号按 36 折各自的留出样本排列。"
+          },
+          "status": "encoded",
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/best_rules.txt#L52",
+              "en": "Model rule and examples",
+              "zh": "规则原文与示例"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/mean_shap_values.csv#L35",
+              "en": "Mean SHAP values",
+              "zh": "SHAP 均值表"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/best_train_matrix.csv",
+              "en": "Training matrix · 35 rows",
+              "zh": "训练矩阵 · 35 行"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/best_test_matrix.csv",
+              "en": "Held-out row",
+              "zh": "留出样本编码"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/train_set.csv",
+              "en": "Training structures and yield labels",
+              "zh": "训练样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/test_set.csv",
+              "en": "Held-out structure and label",
+              "zh": "留出样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/best_selected_train_mtx.csv",
+              "en": "Selected columns for this fold",
+              "zh": "该折选列矩阵"
+            }
+          ]
+        },
+        {
+          "key": "10-7",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_10_Rule 7 · best_rules.txt L31",
+          "en": "Do multiple ether links in an aliphatic carboxylic acid predict lower yield?",
+          "zh": "含多个醚键的脂肪族羧酸是否预示低产率？",
+          "guide": {
+            "locator": "LOO_10_Rule 7 · best_rules.txt L31",
+            "en": "Only samples 12 and 34 are flagged, both low-yield. Broader rules also flag the anhydride in sample 18. Sample numbers refer to the 36 leave-one-out folds. The SHAP table lists the rule but the selected training matrix lacks this column. Check the selection stage.",
+            "zh": "只命中 12、34 两个低产率样本。更宽泛的单醚键规则还命中 18，需核对酸酐与醚的区别。 样本编号按 36 折各自的留出样本排列。 SHAP 表有记录，选列训练矩阵未见同名列，需核查筛选阶段。"
+          },
+          "status": "shap",
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/best_rules.txt#L31",
+              "en": "Model rule and examples",
+              "zh": "规则原文与示例"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/mean_shap_values.csv#L55",
+              "en": "Mean SHAP values",
+              "zh": "SHAP 均值表"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/best_train_matrix.csv",
+              "en": "Training matrix · 35 rows",
+              "zh": "训练矩阵 · 35 行"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/best_test_matrix.csv",
+              "en": "Held-out row",
+              "zh": "留出样本编码"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/train_set.csv",
+              "en": "Training structures and yield labels",
+              "zh": "训练样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/test_set.csv",
+              "en": "Held-out structure and label",
+              "zh": "留出样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/best_selected_train_mtx.csv",
+              "en": "Selected columns for this fold",
+              "zh": "该折选列矩阵"
+            }
+          ]
+        },
+        {
+          "key": "12-1",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_12_Rule 1 · best_rules.txt L3",
+          "en": "Do α-amino dicarboxylic acids predict higher yield?",
+          "zh": "α-氨基二羧酸是否对应高产率？",
+          "guide": {
+            "locator": "LOO_12_Rule 1 · best_rules.txt L3",
+            "en": "Only samples 1 and 3 are flagged, both high-yield. Rule 10-1 also limits molecular size. Sample numbers refer to the 36 leave-one-out folds. The SHAP table lists the rule but the selected training matrix lacks this column. Check the selection stage.",
+            "zh": "只命中 1、3 两个高产率样本。10-1 另有分子大小限制，保留为近邻。 样本编号按 36 折各自的留出样本排列。 SHAP 表有记录，选列训练矩阵未见同名列，需核查筛选阶段。"
+          },
+          "status": "shap",
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/best_rules.txt#L3",
+              "en": "Model rule and examples",
+              "zh": "规则原文与示例"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/mean_shap_values.csv#L66",
+              "en": "Mean SHAP values",
+              "zh": "SHAP 均值表"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/best_train_matrix.csv",
+              "en": "Training matrix · 35 rows",
+              "zh": "训练矩阵 · 35 行"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/best_test_matrix.csv",
+              "en": "Held-out row",
+              "zh": "留出样本编码"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/train_set.csv",
+              "en": "Training structures and yield labels",
+              "zh": "训练样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/test_set.csv",
+              "en": "Held-out structure and label",
+              "zh": "留出样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/best_selected_train_mtx.csv",
+              "en": "Selected columns for this fold",
+              "zh": "该折选列矩阵"
+            }
+          ]
+        },
+        {
+          "key": "19-4",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_19_Rule 4 · best_rules.txt L9",
+          "en": "Does a nitrogen heterocycle together with a carboxyl group predict higher yield?",
+          "zh": "含氮杂环与羧基共存是否预示高产率？",
+          "guide": {
+            "locator": "LOO_19_Rule 4 · best_rules.txt L9",
+            "en": "Five of six flagged samples are high-yield. Sample 13, 4-(pyridin-4-yl)benzoic acid, is a low-yield counterexample. Rule 7-5 covers a different set. Sample numbers refer to the 36 leave-one-out folds.",
+            "zh": "六个正向标记中有一个低产率反例 13，即 4-(吡啶-4-基)苯甲酸。7-5 的覆盖范围不同。 样本编号按 36 折各自的留出样本排列。"
+          },
+          "status": "encoded",
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/best_rules.txt#L9",
+              "en": "Model rule and examples",
+              "zh": "规则原文与示例"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/mean_shap_values.csv#L104",
+              "en": "Mean SHAP values",
+              "zh": "SHAP 均值表"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/best_train_matrix.csv",
+              "en": "Training matrix · 35 rows",
+              "zh": "训练矩阵 · 35 行"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/best_test_matrix.csv",
+              "en": "Held-out row",
+              "zh": "留出样本编码"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/train_set.csv",
+              "en": "Training structures and yield labels",
+              "zh": "训练样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/test_set.csv",
+              "en": "Held-out structure and label",
+              "zh": "留出样本结构及产率标签"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/best_selected_train_mtx.csv",
+              "en": "Selected columns for this fold",
+              "zh": "该折选列矩阵"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/train_set.csv#L14",
+              "en": "Counterexample · sample 13",
+              "zh": "反例 · 样本 13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hsc-halo",
+      "name": "Weak lensing of galaxy clusters",
+      "model": "ESR · HSC",
+      "publisher": "A. Martín et al.",
+      "published": "2026-01-08",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2601.05203",
+      "field": "physics",
+      "kind": "model",
+      "status": "mdl",
+      "method": {
+        "en": "Exhaustive symbolic regression (ESR) compared density profiles for 149 HSC clusters using minimum description length. Projected radii span about 0.3–3 h⁻¹ Mpc. Use the paper’s numerical radius r and density in 10¹² M☉ Mpc⁻³. Check units before extrapolating.",
+        "zh": "穷举符号回归（ESR）按最小描述长度比较 149 个 HSC 星系团的密度剖面。观测投影半径约为 0.3–3 h⁻¹ Mpc。公式沿用论文的半径数值 r，密度单位为 10¹² M☉ Mpc⁻³，外推前需检查量纲。"
+      },
+      "entries": [
+        {
+          "key": "rank-1",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 1",
+          "en": "Halo density · 1 / [θ₀·(r·|θ₁|)^(r²)]",
+          "zh": "暗物质晕密度 · 1 / [θ₀·(r·|θ₁|)^(r²)]",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 1",
+            "en": "The top-ranked fit does not tightly constrain the inner slope.",
+            "zh": "排名第一仍不足以精确限定内区斜率。"
+          }
+        },
+        {
+          "key": "rank-2",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 2",
+          "en": "Halo density · 1 / [θ₀·(|θ₁|^(r^r) − r)]",
+          "zh": "暗物质晕密度 · 1 / [θ₀·(|θ₁|^(r^r) − r)]",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 2",
+            "en": "Locate any poles and identify where the density becomes negative.",
+            "zh": "排查分母过零和密度为负的区间。"
+          }
+        },
+        {
+          "key": "rank-3",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 3",
+          "en": "Halo density · (|θ₀·r|^r · |θ₁|)^(−r)",
+          "zh": "暗物质晕密度 · (|θ₀·r|^r · |θ₁|)^(−r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 3",
+            "en": "Compare the central limit and outer decay on logarithmic scales.",
+            "zh": "在对数尺度上比较中心极限和外区衰减。"
+          }
+        },
+        {
+          "key": "rank-4",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 4",
+          "en": "Halo density · 1 / [θ₀·(r^r · |θ₁|)^r]",
+          "zh": "暗物质晕密度 · 1 / [θ₀·(r^r · |θ₁|)^r]",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 4",
+            "en": "Compare where the normalization enters relative to rank 3.",
+            "zh": "与第 3 名对照，注意归一化参数位于幂内还是幂外。"
+          }
+        },
+        {
+          "key": "rank-5",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 5",
+          "en": "Halo density · [1 / (r²·|θ₀|)]^r / θ₁",
+          "zh": "暗物质晕密度 · [1 / (r²·|θ₀|)]^r / θ₁",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 5",
+            "en": "Test how changing the order of powers affects the peak relative to rank 1.",
+            "zh": "与第 1 名相比，幂次顺序改变会怎样移动密度峰？"
+          }
+        },
+        {
+          "key": "rank-6",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 6 / p. 11 · Table 3 · rank 6",
+          "en": "Halo density · r² / (θ₀·|θ₁|^r)",
+          "zh": "暗物质晕密度 · r² / (θ₀·|θ₁|^r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 6 / p. 11 · Table 3 · rank 6",
+            "en": "For |θ₁| > 1 the outer exponential decays. Equations (24)–(25) also imply zero central density, a limitation noted by the authors.",
+            "zh": "当 |θ₁| > 1 时外区指数衰减。式 (24)–(25) 给出的中心密度趋零，作者指出了中心空洞问题。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+              "en": "Table 3 · analytic profiles and cross-references",
+              "zh": "表 3 · 可积分剖面与交叉编号"
+            },
+            {
+              "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+              "en": "Central behavior and mass integrals",
+              "zh": "中心极限与质量积分"
+            }
+          ]
+        },
+        {
+          "key": "rank-7",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 7",
+          "en": "Halo density · (r^(1/r) · |1/θ₀|)^r / θ₁",
+          "zh": "暗物质晕密度 · (r^(1/r) · |1/θ₀|)^r / θ₁",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 7",
+            "en": "For positive radii and parameters this reduces to r / (θ₁·θ₀^r). Swap the parameters to obtain rank 10. Keep both fitted scores.",
+            "zh": "当 r 和参数均为正时，化为 r / (θ₁·θ₀^r)。交换两参数即为第 10 名的形式。保留各自的拟合得分。"
+          }
+        },
+        {
+          "key": "rank-8",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 8",
+          "en": "Halo density · r / (|θ₀|^r · |θ₁|)^r",
+          "zh": "暗物质晕密度 · r / (|θ₀|^r · |θ₁|)^r",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 8",
+            "en": "The numerator r stays outside the final power. Compare with rank 9.",
+            "zh": "分子 r 位于最外层幂之外，注意和第 9 名区分。"
+          }
+        },
+        {
+          "key": "rank-9",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 9",
+          "en": "Halo density · (|θ₀|^r · |θ₁| / r)^(−r)",
+          "zh": "暗物质晕密度 · (|θ₀|^r · |θ₁| / r)^(−r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 9",
+            "en": "Table 1 gives complexity 10. Row 2 of Table 3 is printed as rank 9 but its formula and complexity 7 match rank 10. Both totals round to 853.2 in Table 1.",
+            "zh": "表 1 本行复杂度为 10。表 3 第二行虽印为第 9 名，但公式及复杂度 7 对应表 1 第 10 名。两行总描述长度在表 1 均舍入为 853.2。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+              "en": "Table 3 · analytic profiles and cross-references",
+              "zh": "表 3 · 可积分剖面与交叉编号"
+            }
+          ]
+        },
+        {
+          "key": "rank-10",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+          "locator": "2601.05203v1 · p. 10 · Table 1 · rank 10 / p. 11 · Table 3 · row 2 (printed 9, by formula)",
+          "en": "Halo density · r / (θ₀·|θ₁|^r)",
+          "zh": "暗物质晕密度 · r / (θ₀·|θ₁|^r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 10 · Table 1 · rank 10 / p. 11 · Table 3 · row 2 (printed 9, by formula)",
+            "en": "Compare rank 7 for the parameter swap. Table 3 row 2 is labelled 9, but the formula, complexity 7 and residual 623.76 agree with rank 10 in Table 1.",
+            "zh": "与第 7 名交换参数后比较。表 3 第二行印为 9，但公式、复杂度 7 及残差 623.76 与表 1 第 10 名一致。"
+          },
+          "variantOf": "hsc-halo-rank-7",
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+              "en": "Table 3 · analytic profiles and cross-references",
+              "zh": "表 3 · 可积分剖面与交叉编号"
+            }
+          ]
+        },
+        {
+          "key": "rank-38",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 2 · rank 38",
+          "en": "Halo density · |θ₀|^(−|θ₁|^r)",
+          "zh": "暗物质晕密度 · |θ₀|^(−|θ₁|^r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 2 · rank 38",
+            "en": "θ₁ is shared across clusters. Check whether pooling masks differences in radial shape.",
+            "zh": "θ₁ 为所有星系团共用。核查共享参数会不会掩盖径向形状差异。"
+          }
+        },
+        {
+          "key": "rank-49",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 2 · rank 49",
+          "en": "Halo density · (r·|θ₀|)^(−1/|θ₁|^r)",
+          "zh": "暗物质晕密度 · (r·|θ₀|)^(−1/|θ₁|^r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 2 · rank 49",
+            "en": "The exponent is negative. Taking the reciprocal of the shared base alone cannot make this rank 50.",
+            "zh": "指数为负，仅将共用的底数取倒数不能化为第 50 名。"
+          }
+        },
+        {
+          "key": "rank-50",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 2 · rank 50",
+          "en": "Halo density · (r·|1/θ₀|)^(|θ₁|^(−r))",
+          "zh": "暗物质晕密度 · (r·|1/θ₀|)^(|θ₁|^(−r))",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 2 · rank 50",
+            "en": "With nonzero parameters, invert the common base |θ₁| to obtain rank 53. Compare priors and scores separately.",
+            "zh": "两参数非零时，将共用底数 |θ₁| 取倒数即可得到第 53 名。先验与得分仍需分别比较。"
+          }
+        },
+        {
+          "key": "rank-53",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 2 · rank 53",
+          "en": "Halo density · (r·|1/θ₀|)^(|θ₁|^r)",
+          "zh": "暗物质晕密度 · (r·|1/θ₀|)^(|θ₁|^r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 2 · rank 53",
+            "en": "This uses the reciprocal of the shared base at rank 50. The allowed parameter intervals need not match.",
+            "zh": "与第 50 名共用底数互为倒数。两种写法对应的允许参数范围可能不同。"
+          },
+          "variantOf": "hsc-halo-rank-50"
+        },
+        {
+          "key": "rank-21",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 3 · rank 21",
+          "en": "Halo density · 1/r + r / (θ₀·|θ₁|^r)",
+          "zh": "暗物质晕密度 · 1/r + r / (θ₀·|θ₁|^r)",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 3 · rank 21",
+            "en": "Equation (26) requires a units check. Even if the second term decays, the 1/r tail precludes finite total mass without a cutoff.",
+            "zh": "式 (26) 需核对两项的量纲。即使第二项衰减，若无外截断，1/r 尾项仍会使总质量发散。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2601.05203v1#page=10",
+              "en": "Central behavior and mass integrals",
+              "zh": "中心极限与质量积分"
+            }
+          ]
+        },
+        {
+          "key": "rank-22",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 3 · rank 22",
+          "en": "Halo density · 1 / [θ₀·(r + (θ₁ − r)/r)]",
+          "zh": "暗物质晕密度 · 1 / [θ₀·(r + (θ₁ − r)/r)]",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 3 · rank 22",
+            "en": "Check for poles and determine where an outer cutoff is needed for the mass integral.",
+            "zh": "核查极点和质量积分所需的外截断。"
+          }
+        },
+        {
+          "key": "rank-32",
+          "topic": "hsc-halo",
+          "url": "https://arxiv.org/pdf/2601.05203v1#page=11",
+          "locator": "2601.05203v1 · p. 11 · Table 3 · rank 32",
+          "en": "Halo density · (r^(−2) + r/θ₀) / θ₁",
+          "zh": "暗物质晕密度 · (r^(−2) + r/θ₀) / θ₁",
+          "guide": {
+            "locator": "2601.05203v1 · p. 11 · Table 3 · rank 32",
+            "en": "The linear term may make the outer density rise or turn negative. Test the observed interval first.",
+            "zh": "线性项可能使外区密度反增或变负，先检查观测半径内的表现。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sparc-rar",
+      "name": "Radial acceleration in disk galaxies",
+      "model": "ESR · SPARC",
+      "publisher": "H. Desmond et al.",
+      "published": "2023-03-01",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2301.04368",
+      "field": "physics",
+      "kind": "model",
+      "status": "mdl",
+      "method": {
+        "en": "ESR ranked models by description length on 2,696 observations of 147 SPARC galaxies. Divide both baryonic acceleration x and observed acceleration y by 10⁻¹⁰ m s⁻² to obtain the numerical variables used here. Check limiting logarithmic slopes in Table B1.",
+        "zh": "ESR 对 SPARC 的 147 个星系、2,696 个观测点按描述长度排序。重子加速度和观测加速度分别除以 10⁻¹⁰ m s⁻² 后记作 x 和 y。表 B1 给出低、高加速度的对数斜率极限。"
+      },
+      "entries": [
+        {
+          "key": "1",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 1 / p. 15 · Table B1 · rank 1",
+          "en": "Radial acceleration · y = θ₀·(|θ₁ + x|^θ₂ + x)",
+          "zh": "径向加速度 · y = θ₀·(|θ₁ + x|^θ₂ + x)",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 1 / p. 15 · Table B1 · rank 1",
+            "en": "Test the low-end slope of zero and the high-end normalization.",
+            "zh": "低端斜率趋零，检查平移造成的尖点及高端归一化。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 1",
+              "zh": "表 B1 · 第 1 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "2",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 2 / p. 15 · Table B1 · rank 2",
+          "en": "Radial acceleration · y = |(|θ₁|^x + θ₀)|^θ₂ + x",
+          "zh": "径向加速度 · y = |(|θ₁|^x + θ₀)|^θ₂ + x",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 2 / p. 15 · Table B1 · rank 2",
+            "en": "Check whether growth at high acceleration depends on the exponential base.",
+            "zh": "核对指数底数大小对应的高端行为。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 2",
+              "zh": "表 B1 · 第 2 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "3",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 3 / p. 15 · Table B1 · rank 3",
+          "en": "Radial acceleration · y = |θ₀|^(|θ₁ − x|^θ₂ − θ₃)",
+          "zh": "径向加速度 · y = |θ₀|^(|θ₁ − x|^θ₂ − θ₃)",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 3 / p. 15 · Table B1 · rank 3",
+            "en": "Check the high-end slope for different bases and powers.",
+            "zh": "大加速度斜率随底数、幂次改变，避免远端外推。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 3",
+              "zh": "表 B1 · 第 3 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "4",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 4 / p. 15 · Table B1 · rank 4",
+          "en": "Radial acceleration · y = |θ₀·(θ₁ + x)|^θ₂ + x",
+          "zh": "径向加速度 · y = |θ₀·(θ₁ + x)|^θ₂ + x",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 4 / p. 15 · Table B1 · rank 4",
+            "en": "Rank 1 has a different coefficient on the linear term. Keep the forms distinct.",
+            "zh": "与排名 1 比较线性项系数，不能直接合为同式。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 4",
+              "zh": "表 B1 · 第 4 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "5",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 5 / p. 15 · Table B1 · rank 5",
+          "en": "Radial acceleration · y = |(θ₀ − |θ₁ − x|^θ₂)|^θ₃",
+          "zh": "径向加速度 · y = |(θ₀ − |θ₁ − x|^θ₂)|^θ₃",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 5 / p. 15 · Table B1 · rank 5",
+            "en": "Distinguish interior zero crossings from the two limiting slopes.",
+            "zh": "区分内部过零位置与两端的渐近行为。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 5",
+              "zh": "表 B1 · 第 5 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "6",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 6 / p. 15 · Table B1 · rank 6",
+          "en": "Radial acceleration · y = √x · exp(|θ₀ + x|^θ₁ / 2)",
+          "zh": "径向加速度 · y = √x · exp(|θ₀ + x|^θ₁ / 2)",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 6 / p. 15 · Table B1 · rank 6",
+            "en": "Check the low-end slope of one half and possible high-end deviations.",
+            "zh": "检查低端二分之一斜率及高端偏离。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 6",
+              "zh": "表 B1 · 第 6 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "7",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 7 / p. 15 · Table B1 · rank 7",
+          "en": "Radial acceleration · y = (|θ₀|^x / x)^θ₁ + x",
+          "zh": "径向加速度 · y = (|θ₀|^x / x)^θ₁ + x",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 7 / p. 15 · Table B1 · rank 7",
+            "en": "Compare the conditional limits for different powers and bases.",
+            "zh": "按表 B1 的底数与幂次条件复核极限。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 7",
+              "zh": "表 B1 · 第 7 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "8",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 8 / p. 15 · Table B1 · rank 8",
+          "en": "Radial acceleration · y = √|θ₀ + x| + θ₁·x",
+          "zh": "径向加速度 · y = √|θ₀ + x| + θ₁·x",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 8 / p. 15 · Table B1 · rank 8",
+            "en": "Check the shift at low acceleration and the zero inside the square root.",
+            "zh": "检查根号内过零及低端常量项的影响。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 8",
+              "zh": "表 B1 · 第 8 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "9",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 9 / p. 15 · Table B1 · rank 9",
+          "en": "Radial acceleration · y = |θ₀ + 1/(⁴√x)|^θ₁",
+          "zh": "径向加速度 · y = |θ₀ + 1/(⁴√x)|^θ₁",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 9 / p. 15 · Table B1 · rank 9",
+            "en": "The high-end slope tends to zero. Limit interpretation to the fitted range.",
+            "zh": "高端斜率趋零，限制在观测区间。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 9",
+              "zh": "表 B1 · 第 9 名的极限斜率"
+            }
+          ]
+        },
+        {
+          "key": "10",
+          "topic": "sparc-rar",
+          "url": "https://arxiv.org/pdf/2301.04368v2#page=8",
+          "locator": "2301.04368v2 · p. 8 · Table 1 · rank 10 / p. 15 · Table B1 · rank 10",
+          "en": "Radial acceleration · y = (√x + 1/x)^θ₀ + x",
+          "zh": "径向加速度 · y = (√x + 1/x)^θ₀ + x",
+          "guide": {
+            "locator": "2301.04368v2 · p. 8 · Table 1 · rank 10 / p. 15 · Table B1 · rank 10",
+            "en": "The low-end logarithmic slope depends on the exponent.",
+            "zh": "低端斜率取决于幂次，需单独检验。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2301.04368v2#page=15",
+              "en": "Table B1 · limiting slopes, rank 10",
+              "zh": "表 B1 · 第 10 名的极限斜率"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esr-expansion",
+      "name": "Expansion history from clocks and supernovae",
+      "model": "ESR · H(z)",
+      "publisher": "D. J. Bartlett et al.",
+      "published": "2023-05-29",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2211.11461",
+      "field": "physics",
+      "kind": "model",
+      "status": "mdl",
+      "method": {
+        "en": "ESR ranked forms of y = H(z)² by description length, with x = 1 + z and y in km² s⁻² Mpc⁻². Table I uses 32 cosmic chronometer measurements and Table II uses 1,590 Pantheon+ supernovae. Fit the parameters separately.",
+        "zh": "ESR 按描述长度比较 y = H(z)² 的模型。x = 1 + z，y 的单位为 km² s⁻² Mpc⁻²。表 I 使用 32 个宇宙计时器观测点，表 II 使用 1,590 颗 Pantheon+ 超新星，参数分别拟合。"
+      },
+      "entries": [
+        {
+          "key": "i-2",
+          "topic": "esr-expansion",
+          "url": "https://arxiv.org/pdf/2211.11461v2#page=9",
+          "locator": "2211.11461v2 · p. 9 · Table I · rank 2 / p. 9 · Table II · rank 2",
+          "en": "Expansion history · H(z)² = |θ₀|^(x^θ₁)",
+          "zh": "膨胀史 · H(z)² = |θ₀|^(x^θ₁)",
+          "guide": {
+            "locator": "2211.11461v2 · p. 9 · Table I · rank 2 / p. 9 · Table II · rank 2",
+            "en": "Both tables rank this second. The two fits have different parameters.",
+            "zh": "表 I、II 各列第 2。保留两套参数及样本差异。"
+          }
+        },
+        {
+          "key": "i-3",
+          "topic": "esr-expansion",
+          "url": "https://arxiv.org/pdf/2211.11461v2#page=9",
+          "locator": "2211.11461v2 · p. 9 · Table I · rank 3 / p. 9 · Table II · rank 3",
+          "en": "Expansion history · H(z)² = θ₀·|θ₁|^(−x)",
+          "zh": "膨胀史 · H(z)² = θ₀·|θ₁|^(−x)",
+          "guide": {
+            "locator": "2211.11461v2 · p. 9 · Table I · rank 3 / p. 9 · Table II · rank 3",
+            "en": "Both tables rank this third. Compare the fitted decay or growth rates.",
+            "zh": "表 I、II 各列第 3。与其他底数参数化分开。"
+          }
+        },
+        {
+          "key": "i-5",
+          "topic": "esr-expansion",
+          "url": "https://arxiv.org/pdf/2211.11461v2#page=9",
+          "locator": "2211.11461v2 · p. 9 · Table I · rank 5",
+          "en": "Expansion history · H(z)² = x²·(θ₀ + x)",
+          "zh": "膨胀史 · H(z)² = x²·(θ₀ + x)",
+          "guide": {
+            "locator": "2211.11461v2 · p. 9 · Table I · rank 5",
+            "en": "Changing units affects the implicit coefficient of x³.",
+            "zh": "注意三次项系数由数值单位隐含固定。"
+          }
+        },
+        {
+          "key": "ii-1",
+          "topic": "esr-expansion",
+          "url": "https://arxiv.org/pdf/2211.11461v2#page=9",
+          "locator": "2211.11461v2 · p. 9 · Table II · rank 1",
+          "en": "Expansion history · H(z)² = θ₀·x^x",
+          "zh": "膨胀史 · H(z)² = θ₀·x^x",
+          "guide": {
+            "locator": "2211.11461v2 · p. 9 · Table II · rank 1",
+            "en": "Equation (17) gives a low-redshift expansion. Check high-redshift behavior separately.",
+            "zh": "对照式 (17) 的低红移展开，局部一致不能保证高红移外推。"
+          },
+          "evidence": [
+            {
+              "url": "https://arxiv.org/pdf/2211.11461v2#page=8",
+              "en": "Eq. (17) · low-redshift expansion",
+              "zh": "式 (17) · 低红移展开"
+            }
+          ]
+        },
+        {
+          "key": "ii-5",
+          "topic": "esr-expansion",
+          "url": "https://arxiv.org/pdf/2211.11461v2#page=9",
+          "locator": "2211.11461v2 · p. 9 · Table II · rank 5",
+          "en": "Expansion history · H(z)² = |θ₀|^(|θ₁|^x)",
+          "zh": "膨胀史 · H(z)² = |θ₀|^(|θ₁|^x)",
+          "guide": {
+            "locator": "2211.11461v2 · p. 9 · Table II · rank 5",
+            "en": "The inner power has a fixed base. Compare the variable base in rank 2 of Table I.",
+            "zh": "内层为常底数的 x 次幂，对照表 I 第 2 名的 x 的常数次幂。"
+          }
         }
       ]
     }
