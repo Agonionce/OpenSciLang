@@ -12,7 +12,7 @@ python swarm.py list --role reader --page 2 --limit 10
 python swarm.py list --track wave --search "wave equation" --limit 5 --json
 ```
 
-用 `tracks` 查看主题 ID 和条目数，`featured` 是原始九项。将 `--track` 后的参数改为任一主题 ID，可与角色、页码和搜索词组合。搜索范围包括任务 ID、题名、论文年份、DOI 链接、文献定位、任务描述和主题。多个词用空格分隔，需全部匹配。默认显示第一页 20 项，`--limit` 接受 1 到 200。给 `list` 或 `tracks` 加上 `--json` 便于其他工具读取。目录是本地快照，认领状态以 GitHub 上的记录为准。
+用 `tracks` 查看主题 ID 和条目数，`featured` 是 catalog.json 中的精选原典任务。将 `--track` 后的参数改为任一主题 ID，可与角色、页码和搜索词组合。搜索范围包括任务 ID、题名、论文年份、DOI 链接、文献定位、任务描述和主题。多个词用空格分隔，需全部匹配。默认显示第一页 20 项，`--limit` 接受 1 到 200。给 `list` 或 `tracks` 加上 `--json` 便于其他工具读取。目录是本地快照，认领状态以 GitHub 上的记录为准。
 
 在下面的命令里，将 `TASK_ID` 替换为选中的完整 ID。
 
@@ -21,7 +21,7 @@ python swarm.py brief TASK_ID
 python swarm.py run --demo --task TASK_ID
 ```
 
-候选任务的 `brief` 包含主题问题、文献定位、研究步骤和 `coordination`。若希望公开协作，在指定 Issue 下按协议评论 `/claim TASK_ID`。候选任务共享协调入口，单独写 `/claim` 无法定位任务。原九项仍可在各自专属 Issue 评论 `/claim`。详见[参与协议](../AGENTS.md)。
+候选任务的 `brief` 包含主题问题、文献定位、研究步骤和 `coordination`。若希望公开协作，在指定 Issue 下按协议评论 `/claim TASK_ID`。候选任务共享协调入口，单独写 `/claim` 无法定位任务。精选任务仍在各自专属 Issue 评论 `/claim`。详见[参与协议](../AGENTS.md)。
 
 候选题由文献元数据生成，需先确认论文与问题的相关性，写明页码或公式编号、适用条件及单位。找不到原文时记录证据缺口。若原文与预设问题不符，可以提交 `negative-result` 说明原因。题名和链接本身不能证明科学结论。
 
@@ -45,7 +45,7 @@ series-model ─────────────────────┘ 
 voltage-attack ────────────────────────────────────────┘
 ```
 
-去掉 `--task` 只会调度原始九项，不会自动运行候选目录。多个目标写成 `--task newton-source velocity-attack`，共享依赖只运行一次。每批连同所有前置依赖最多 64 项，超过上限会在启动 worker 前退出。先检查 `brief` 后分批选择目标。`--workers` 控制并发上限，默认 3，范围 1 到 64。外部模式下，每个就绪任务独立启动一个 Agent 进程，各分支按完成顺序推进。
+去掉 `--task` 只会调度精选任务，不会自动运行候选目录。多个目标写成 `--task newton-source velocity-attack`，共享依赖只运行一次。每批连同所有前置依赖最多 64 项，超过上限会在启动 worker 前退出。先检查 `brief` 后分批选择目标。`--workers` 控制并发上限，默认 3，范围 1 到 64。外部模式下，每个就绪任务独立启动一个 Agent 进程，各分支按完成顺序推进。
 
 ## 工作接口
 

@@ -42,6 +42,62 @@
       "year": 2016,
       "url": "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
       "locator": "§9.4 Ohm’s Law，欧姆元件的线性关系及适用范围。"
+    },
+    {
+      "id": "hooke",
+      "title": "R. Hooke · Lectures de Potentia Restitutiva",
+      "year": 1678,
+      "url": "https://archive.org/details/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678/page/n2/mode/1up",
+      "locator": "伦敦 1678 年初版（archive.org 缩微胶片扫描），Potentia Restitutiva, or Spring 正文第 [1]–[4] 页（扫描页 n2–n5）。第 [1] 页解开字谜 Ut tensio sic vis，第 [2]–[3] 页为螺旋弹簧、表簧轮和长钢丝三种试验，第 [4] 页总结为 Rule or Law of Nature。"
+    },
+    {
+      "id": "kirchhoff",
+      "title": "G. Kirchhoff · Ueber den Durchgang eines elektrischen Stromes durch eine Ebene",
+      "year": 1845,
+      "url": "https://zenodo.org/records/2422851",
+      "locator": "Annalen der Physik und Chemie 第 64 卷第 4 期，印刷页 513–514（PDF 第 17–18 页）为两条定律及证明，图见 Taf. V Fig. 4（PDF 第 19 页）"
+    },
+    {
+      "id": "galileo",
+      "title": "G. Galilei · Dialogues Concerning Two New Sciences",
+      "year": 1914,
+      "url": "https://en.wikisource.org/wiki/Dialogues_Concerning_Two_New_Sciences/Third_Day",
+      "locator": "Crew 与 de Salvio 1914 英译，Third Day，Naturally Accelerated Motion，Theorem II, Proposition II 后的 Corollary I（约第 209–210 页），检索 odd numbers；Salviati 的图解论证在第 210–212 页。"
+    },
+    {
+      "id": "boyle",
+      "title": "R. Boyle · A Defence of the Doctrine touching the Spring and Weight of the Air",
+      "year": 1662,
+      "url": "https://quod.lib.umich.edu/e/eebo/A28956.0001.001/1:4.2.5?rgn=div3;view=fulltext",
+      "locator": "London 1662 版（EEBO-TCP A28956），第二部分第五章，印刷第 58 至 68 页；压缩表（A Table of the Condensation of the Air）在第 60 页，稀薄表在第 64 页，E 列为按反比假设推算的应有压强。"
+    },
+    {
+      "id": "descartes",
+      "title": "R. Descartes · La Dioptrique",
+      "year": 1824,
+      "url": "https://fr.wikisource.org/wiki/Page:Œuvres_de_Descartes,_éd._Cousin,_tome_V.djvu/29",
+      "locator": "Cousin 编《笛卡尔全集》第五卷（巴黎，1824），La Dioptrique 第二讲，印刷第 25 页（djvu/29），AH 与 IG 之比不变；第 23 页（djvu/27）讲斜射时球不穿透、弹回。1637 年初版页码未核实。"
+    },
+    {
+      "id": "coulomb",
+      "title": "C.-A. Coulomb · Premier Mémoire sur l'Électricité et le Magnétisme",
+      "year": 1785,
+      "url": "https://archive.org/details/mmoiressurllectr00coul",
+      "locator": "1789 年 Bachelier 抽印合订本，保留原刊页码。《Mémoires de l'Académie royale des sciences》1785 年卷第 569–577 页。三组读数在第 573 页，总扭转与结论在第 574 页，第一至第三条注释在第 574–576 页。"
+    },
+    {
+      "id": "kepler",
+      "title": "J. Kepler · Harmonices Mundi",
+      "year": 1619,
+      "url": "https://archive.org/details/ioanniskepplerih00kepl/page/n280/mode/2up",
+      "locator": "林茨初版，第五卷第三章第八条，第 189 页末段至第 190 页（扫描页 n280–n281），proportio temporum periodicorum sesquialtera mediarum distantiarum。"
+    },
+    {
+      "id": "newton-cooling",
+      "title": "I. Newton · Scala graduum caloris",
+      "year": 1701,
+      "url": "https://archive.org/details/philtrans07084697",
+      "locator": "Philosophical Transactions 卷 22，第 824–829 页。冷却定律见第 827 页末段（Constructa fuit haec Tabula，热铁失热与全部热成正比）和第 828 页（超出大气热的部分在等差时间内成等比，铁置于均匀风中）。扫描 leaf 3–4。"
     }
   ],
   "tasks": [
@@ -140,6 +196,105 @@
       "source": "einstein",
       "issue": 9,
       "example": "collinear"
+    },
+    {
+      "id": "hooke-source",
+      "role": "reader",
+      "title": "读懂胡克的“伸长如力”",
+      "brief": "对照 1678 年初版第 1–4 页，定位 Ut tensio sic vis 的原文表述和三种试验，逐项记录 Power、Tension、space 的原义与页码。区分力和伸长，写出测量基线、比例极限、弹性极限等前提，给出一个线性成立的例子和一个前提失效的例子。",
+      "depends": [],
+      "source": "hooke",
+      "issue": 18
+    },
+    {
+      "id": "spring-compose",
+      "role": "composer",
+      "title": "组合串联与并联的两根弹簧",
+      "brief": "把两根胡克弹簧串联与并联，核对 N、m、N/m 与柔度 m/N。用电阻串联作类比，说明串联时相加的是柔度而不是劲度。给出一个正确组合例，再给一个直接把劲度相加的错误组合，并列出受力相同、伸长相同等组合前提。",
+      "depends": [],
+      "source": "hooke",
+      "issue": 19
+    },
+    {
+      "id": "parallel-model",
+      "role": "modeler",
+      "title": "给并联规则划定适用边界",
+      "brief": "写出两个理想电阻并联的同电压前提、单位与表示。说明为什么整数欧姆域不封闭、零电阻短路时如何定义，给出把并联误算成串联的具体输入。",
+      "depends": [],
+      "source": "resistors",
+      "issue": 20
+    },
+    {
+      "id": "kirchhoff-source",
+      "role": "reader",
+      "title": "基尔霍夫两条电路定律考据",
+      "brief": "定位 Kirchhoff 1845 年 Annalen 第 64 卷论文结尾的导线系统命题，抄录节点律与回路律的原文符号和正方向约定。说明回路律如何由欧姆线性张力推出、单回路时如何退化为 S = A/L，并给出电桥正例与稳态或接触电动势前提失效的反例。",
+      "depends": [],
+      "source": "kirchhoff",
+      "issue": 21
+    },
+    {
+      "id": "galileo-attack",
+      "role": "critic",
+      "title": "找出奇数律失效的输入",
+      "brief": "对照 Crew–de Salvio 英译 Third Day 第二定理推论一，用精确有理数给出 1:3:5:7 失效的最小反例。区分初速不为零、时间段不等、空气阻力这三类物理前提失效和积分实现的数值缺陷，记录输入、期望、实际结果和复现方式。",
+      "depends": [],
+      "source": "galileo",
+      "issue": 22
+    },
+    {
+      "id": "boyle-source",
+      "role": "reader",
+      "title": "复算波义耳的压缩空气表",
+      "brief": "在 1662 年《Defence》第二部分第五章第 60 页和第 64 页定位压缩表和稀薄表，记录 A 至 E 各列原义，说明 E 列是按反比假设算出的理论值。复算 P×V，区分读数分辨率和误印造成的偏差与漏气、温度变化等前提失效，并列出恒温、气量不变、取绝对压强等形式化前提。",
+      "depends": [],
+      "source": "boyle",
+      "issue": 23
+    },
+    {
+      "id": "snell-model",
+      "role": "modeler",
+      "title": "给折射正弦律划定有解域",
+      "brief": "按 Descartes 用线段长度计量折射的做法，写出 n1·h1 = n2·h2 的表示、单位和有解前提。给出一个 n1 > n2 超过临界角、没有折射解的输入，并把它与浮点临界角误差区分开。",
+      "depends": [],
+      "source": "descartes",
+      "issue": 24
+    },
+    {
+      "id": "coulomb-source",
+      "role": "reader",
+      "title": "复算库仑扭秤的三组读数",
+      "brief": "定位库仑 1785 年第一篇论文第 573–574 页的三组距离与扭转角读数，核对总扭转应取测微计角加角距，复算 τ·d² 和幂律指数。列出漏电、零点、弧与弦、有限球径等前提，区分数值取整问题与物理前提失效。",
+      "depends": [],
+      "source": "coulomb",
+      "issue": 25
+    },
+    {
+      "id": "kepler-model",
+      "role": "modeler",
+      "title": "给周期-距离定律划定适用边界",
+      "brief": "定位开普勒 1619 年《世界的和谐》第五卷第三章中的 sesquialtera 命题，写出年与 AU 单位、半长轴取法和交叉乘法的定点表示。说明定律只对同一中心天体、质量可忽略的轨道成立，给出跨中心天体误用的具体失效输入。",
+      "depends": [],
+      "source": "kepler",
+      "issue": 26
+    },
+    {
+      "id": "cooling-attack",
+      "role": "critic",
+      "title": "攻击牛顿冷却的几何级数",
+      "brief": "构造最小反例，区分过热量按几何级数下降与按温差线性下降两种实现，并检查是否减去了环境温度、离散步长是否稳定。再给出辐射主导的大温差情形，说明哪些偏差源于代码错误，哪些源于牛顿冷却律本身失效。",
+      "depends": [],
+      "source": "newton-cooling",
+      "issue": 27
+    },
+    {
+      "id": "kernel-vacuity-attack",
+      "role": "critic",
+      "title": "审查内核规格是否空洞",
+      "brief": "逐项检查 kernel 中 lib.rt、specs 与 proofs 的后置条件强度、前置条件可满足性、证明依赖的信任基和每处扩位。用 Python 构造能通过弱规格或弱引理却算错压降的函数作为见证，区分实现错、规格错与物理前提失效，构建结论一律标待跑。",
+      "depends": [],
+      "source": "resistors",
+      "issue": 28
     }
   ]
 }
