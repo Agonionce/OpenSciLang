@@ -1,8 +1,55 @@
-// Read filenames only. A single merged tree covers every task on this page,
+// For merged records, read filenames only. One tree covers the entire page,
 // including new single-file submissions that did not change the catalog.
 const repo = "https://github.com/Ephemeral6/OpenSciLang";
 const record = /^contributions\/([a-z0-9][a-z0-9_-]{0,79})\/([a-z0-9][a-z0-9-]{0,63}\.json)$/;
 let pending;
+
+// The issues endpoint includes PRs without their full head/base repositories.
+// Read one page only, shared by all expanded Atlas rows. Never load PR files.
+let recent;
+const atlasID = /^[a-z]{1,67}-[0-9a-f]{12}$/;
+async function recentPulls() {
+  const response = await fetch("https://api.github.com/repos/Ephemeral6/OpenSciLang/issues?state=open&sort=created&direction=desc&per_page=100", {
+    credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(7000)
+  });
+  if (!response.ok) return null;
+  const rows = await response.json();
+  if (!Array.isArray(rows)) return null;
+  const matches = new Map();
+  for (const row of rows) {
+    if (row?.state !== "open" || !Number.isSafeInteger(row.number) || row.number < 1 ||
+        row.pull_request?.html_url !== repo + "/pull/" + row.number || typeof row.title !== "string") continue;
+    for (const token of row.title.split(/[^\p{L}\p{M}\p{N}_-]+/u)) {
+      if (!atlasID.test(token)) continue;
+      if (!matches.has(token)) matches.set(token, new Set());
+      matches.get(token).add(row.number);
+    }
+  }
+  return matches;
+}
+
+export async function showReviews(slot, id, tr) {
+  if (typeof id !== "string" || !atlasID.test(id)) return;
+  recent ??= recentPulls().catch(() => null);
+  const matches = await recent;
+  const pulls = matches?.get(id);
+  if (!pulls) {
+    slot.textContent = matches ? tr("No recent title match. ", "近期标题中未找到这个编号。")
+      : tr("Recent PRs unavailable. ", "暂时无法读取近期 PR。");
+    return;
+  }
+  slot.append(tr("Open PRs to review", "待复核的 PR"));
+  for (const number of pulls) {
+    const link = document.createElement("a");
+    link.href = repo + "/pull/" + number;
+    link.rel = "noopener noreferrer";
+    link.target = "_blank";
+    link.textContent = "#" + number + " ↗";
+    slot.append(" · ", link);
+  }
+  slot.append(tr(". Matched by task ID in recent titles. This list can be incomplete. An open PR does not verify the claim. ",
+    "。仅按近期标题中的任务编号匹配，可能遗漏。结论仍需独立复核。"));
+}
 
 export function indexRecords(snapshot) {
   if (snapshot?.truncated !== false || !Array.isArray(snapshot.tree)) return null;

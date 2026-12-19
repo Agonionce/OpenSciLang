@@ -265,11 +265,19 @@
     }
     if(compare) body.append(el("h3",tr("Companion paper · Title match, relevance unconfirmed", "对读论文 · 题名匹配，相关性待核对")),
       link(compare.url,compare.title+" ("+compare.year+") ↗","source-title"));
-    body.append(submissions);
-    row.addEventListener("toggle", () => {
-      if (row.open) import("./record-links.mjs").then(m => m.showRecords(submissions, id, tr))
-        .catch(() => { /* The GitHub directory remains available. */ });
-    }, {once: true});
+    const reviews = el("p", "", "context");
+    const recent = el("span", "");
+    recent.setAttribute("role", "status");
+    reviews.append(recent, link(repo + "/pulls?q=" + encodeURIComponent('is:pr is:open "' + id + '"'),
+      tr("Search open PRs for this task ↗", "在 GitHub 查找本题的开放 PR ↗"), "jump"));
+    body.append(submissions, reviews);
+    row.addEventListener("toggle", function loadLinks() {
+      if (!row.open) return;
+      row.removeEventListener("toggle", loadLinks);
+      import("./record-links.mjs").then(m => Promise.all([
+        m.showRecords(submissions, id, tr), m.showReviews(recent, id, tr)
+      ])).catch(() => { /* Both GitHub fallback links remain available. */ });
+    });
     body.append(el("h3",tr("How to claim", "如何认领")),el("p","","context assignment"));
     const instruction = "/claim " + id;
     const controls = el("div","","claim-line");

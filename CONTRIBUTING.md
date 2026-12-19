@@ -6,6 +6,10 @@
 
 [浏览已有投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)，按问题、来源或投稿人检索。指出两份模型在哪一步产生分歧也是有用的贡献。请注明你核对的具体版本。
 
+When choosing a [Research Atlas task](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en), check the open pulls before claiming it. A claim can expire or be released while a submission is under review. To help others find your PR, include the full task ID in its title, for example `[heat-7167d23c0b0f] Check the heat balance`. The Atlas looks at titles in the latest 100 open issues and PRs. Use the GitHub search link for older submissions.
+
+在[研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)认领前，先看看有没有待审稿。即使认领已到期或释放，投稿仍可能在评审中。提交 PR 时可在标题中写完整任务编号，例如 `[heat-7167d23c0b0f] 复核热量收支`。任务页只匹配最近创建且仍开放的 100 条 Issue 和 PR 的标题，较早的投稿可通过页面上的 GitHub 搜索链接查找。
+
 ## Make a first record · 第一份投稿
 
 [Choose one of three checks](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Follow the source link, work independently and compare with the linked record. Enter your finding, calculation, source and limits. Preview a `replication` record and copy or download it. The page never claims a task or submits your draft.
