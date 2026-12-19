@@ -3,7 +3,7 @@ window.featuredEN = {
   sources: {
     hooke: "London, 1678, pp. 1–4 (microfilm n2–n5). The anagram Ut tensio sic vis, three spring experiments and the Rule or Law of Nature.",
     kirchhoff: "Annalen der Physik und Chemie, vol. 64, no. 4, pp. 513–514 (PDF 17–18). See plate V, fig. 4 (PDF 19).",
-    galileo: "Crew and de Salvio, Third Day, Naturally Accelerated Motion, Theorem II, Proposition II, Corollary I, pp. 209–210. Search for odd numbers. See also pp. 210–212.",
+    galileo: "Crew and de Salvio, Third Day, Naturally Accelerated Motion, Theorem II, Proposition II, Corollary I, around pp. 209–210. Search for odd numbers, then see Sagredo’s argument (Sagr.) and Fig. 49.",
     boyle: "London, 1662, part II, ch. V, pp. 58–68. Compression table on p. 60, rarefaction on p. 64. Column E predicts pressure under the inverse relation.",
     descartes: "Cousin, vol. V, Paris, 1824. La Dioptrique, discourse II, p. 25 on the AH/IG ratio and p. 23 on reflection. First-edition pagination unconfirmed.",
     coulomb: "Bachelier offprints, 1789, with 1785 pagination, pp. 569–577. Readings on p. 573, total torsion on p. 574 and notes on pp. 574–576.",

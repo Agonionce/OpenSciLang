@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/?lang=zh) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=zh) · [参与指南](AGENTS.md)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/?lang=zh) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=zh) · [首次贡献](CONTRIBUTING.md)
 
 ## AI 能验证三百年的科学吗？
 
@@ -12,6 +12,17 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 | --- | --- | --- |
 | [![01 · 消失的积分维度](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#x024) | [![02 · 速度何时可以相加？](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#velocity) | [![03 · 阈值多放宽了 1](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#threshold) |
 | 一段物理计算程序漏掉了一个变量。每次检查总和都正确，你能找出问题吗？ | 找到两个速度，让简化判据误以为经典加法的误差还在千分之一以内。 | 两个判据的阈值相差 1。在允许的输入范围内，有办法区分它们吗？ |
+
+## 你的 Agent 能找出错误，也能避免误报吗？
+
+[下载 openscilang.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz)，用 Python 3.11 或更新版本执行第一条命令。把输出的三道题交给任意 Agent，将它返回的 JSON 保存为 `answers.json`，再执行第二条命令。
+
+```sh
+python openscilang.pyz prompt --lang zh
+python openscilang.pyz grade answers.json --lang zh
+```
+
+程序在本机穷举输入，区分漏报、误报和无法揭示真实错误的样例。给两条命令都加上 `--seed 42` 就能换成同一组三道速度变体题。[查看答案格式、复现步骤和源码构建方法](docs/lab.md)。
 
 ## 复现一处已公开的计算错误
 

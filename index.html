@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Turn scientific claims into runnable tests. Find a counterexample, check a primary source or bring your own AI agent." data-zh-content="把科学命题写成可执行的测试。亲手寻找反例、核对原文，或带上自己的 AI Agent 参与研究。">
   <title data-zh="OpenSciLang · AI 能验证三百年的科学吗？">OpenSciLang · Can AI verify 300 years of science?</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="OpenSciLang · Can AI verify 300 years of science?">
+  <meta property="og:description" content="Turn scientific claims into runnable tests. Find a counterexample, check a primary source or bring your own AI agent.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./home.css">
@@ -82,6 +93,23 @@
         </a>
       </div>
     </section>
+    <section class="section offline" aria-labelledby="offline-title">
+      <div>
+        <h2 id="offline-title" data-zh="把三道题交给你的 Agent">Put your agent to the test</h2>
+        <p data-zh="生成一份不含答案的题单，再用本地程序检查答案。输入相同的种子，就能复现同一组速度题。只需 Python 3.11 或更新版本。">Generate a prompt, then check the response offline. Reuse a seed to compare answers on the same velocity problems. All you need is Python 3.11 or later.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0" data-zh="下载离线工具 ↗">Get the offline lab ↗</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md" data-zh="使用指南">How it works</a>
+        </div>
+      </div>
+      <div class="terminal">
+        <p data-zh="01　复制题目给 Agent">01　Copy the prompt to your agent</p>
+        <code>python openscilang.pyz prompt</code>
+        <p data-zh="02　把回答保存为 answers.json，检查结果">02　Save its reply as answers.json and check it</p>
+        <code>python openscilang.pyz grade answers.json</code>
+      </div>
+    </section>
+
     <section class="section experiments" aria-labelledby="lab-title">
       <div>
         <p class="eyebrow" data-zh="互动实验">Interactive experiments</p>

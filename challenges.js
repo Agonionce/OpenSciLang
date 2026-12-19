@@ -91,8 +91,36 @@
     return run.filter(s => s.solved && s.attempts === 1).length;
   }
 
+  function practiceCard(complete) {
+    const preview = $("card-preview"), download = $("download-card");
+    if (!complete) {
+      preview.removeAttribute("src");
+      download.removeAttribute("href");
+    } else if (!preview.hasAttribute("src")) {
+      const result = score() + "/" + cases.length;
+      const done = run.filter(s => s.solved).length;
+      try {
+        const png = window.renderPracticeCard(document.createElement("canvas"), lang, score(), done, cases.length);
+        if (png.startsWith("data:image/png;base64,")) {
+          preview.alt = t("OpenSciLang practice results. " + done + " completed. " + result + " correct on first try.",
+            "OpenSciLang 练习成绩。完成 " + done + " 题，首次答对 " + result + "。");
+          preview.src = download.href = png;
+          download.download = "OpenSciLang-practice-" + lang + ".png";
+        }
+      } catch { /* Text sharing still works if the browser blocks canvas export. */ }
+    }
+    const available = preview.hasAttribute("src");
+    download.hidden = preview.hidden = !available;
+    $("progress").classList.toggle("with-card", available);
+    $("advance").className = available ? "jump" : "btn primary";
+    // Keep tab order aligned with the actions as they change from play to sharing.
+    if (available) $("share").after($("advance"));
+    else $("share").before($("advance"));
+  }
+
   function feedback() {
     const complete = run.every(s => s.solved);
+    practiceCard(complete);
     $("answers").hidden = state.solved;
     $("progress").hidden = !state.solved;
     $("feedback").hidden = !state.attempts;
@@ -114,8 +142,21 @@
         "两种规则只可能在乘积为 257 时不同。257 是质数，其中一个因子必须为 257，超出了 0 到 255 的范围。")
     ][index];
     const title = document.createElement("strong");
-    title.textContent = summary + (complete ? t(" Correct on the first try · ", " 首次答对 ") + score() + "/3" : "");
+    title.textContent = summary;
+    if (complete) {
+      const result = document.createElement("span");
+      result.textContent = t("First try · ", "首次答对 ") + score() + "/" + cases.length;
+      title.append(result);
+    }
     $("feedback").replaceChildren(title, document.createTextNode(reason));
+    if (state.solved) {
+      const research = document.createElement("a");
+      research.className = "jump";
+      research.href = index ? "./?lang=" + lang + "#task-velocity-attack" : $("experiment").href;
+      research.textContent = index ? t("Investigate velocity addition in task #9 →", "参与速度合成研究任务 #9 →")
+        : t("Reproduce the X024 mapping error →", "复现 X024 积分映射错误 →");
+      $("feedback").append(research);
+    }
     $("advance").textContent = complete ? t("Explore research tasks →", "探索研究任务 →") : t("Next challenge →", "下一题 →");
     $("share").textContent = complete ? t("Copy score and link", "复制成绩和挑战链接") : t("Copy challenge link", "复制挑战链接");
   }
@@ -173,9 +214,10 @@
     save();
     if (state.solved) {
       show();
-      $("advance").focus({preventScroll:true});
+      ($("download-card").hidden ? $("advance") : $("download-card")).focus({preventScroll:true});
     } else feedback();
-    $("feedback").scrollIntoView({block:"nearest"});
+    if (state.solved) $("feedback").scrollIntoView({block:"start"});
+    else $("feedback").scrollIntoView({block:"nearest"});
   }
   $("submit").onclick = () => check(false);
   $("none").onclick = () => check(true);
@@ -217,7 +259,7 @@
     const link = new URL(location.pathname, location.origin);
     link.searchParams.set("lang",lang);
     link.hash = item.id;
-    const result = run.every(s => s.solved) ? t("I scored " + score() + "/3 on OpenSciLang. ", "我在 OpenSciLang 反例挑战中首次答对了 " + score() + "/3。") : "";
+    const result = run.every(s => s.solved) ? t("I got " + score() + "/3 right on the first try in the OpenSciLang practice challenges. ", "我在 OpenSciLang 反例练习中首次答对了 " + score() + "/3。") : "";
     copy(result + t("Can you find a counterexample? ", "你能找出反例吗？ ") + link.href);
   };
   window.addEventListener("hashchange", () => {
