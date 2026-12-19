@@ -1,3 +1,17 @@
+#mcp {border-block:1px solid var(--edge);margin-bottom:20px}
+#mcp summary {align-items:center;gap:12px;min-height:54px}
+#mcp summary span {font-size:17px}
+#mcp summary small {color:var(--muted);font-weight:400;margin-left:auto;text-align:right}
+#mcp[open] summary {color:var(--accent)}
+.connect {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;padding:6px 0 24px}
+.connect label {font-weight:600}
+.connect pre {padding:14px 16px;border-radius:5px;background:var(--faint);user-select:all;word-break:break-word}
+.connect p {font-size:14px;color:var(--muted);margin:12px 0 5px}
+.connect .btn {width:fit-content}
+@media(max-width:740px) {
+  .connect {grid-template-columns:minmax(0,1fr)}
+  #mcp summary small {display:none}
+}
 #layer-lab,#discovery-lab {padding-top:22px}
 #layer-lab h2,#discovery-lab h2 {margin-top:13px}
 #discovery-lab label {display:block;margin-top:18px;font-weight:600}

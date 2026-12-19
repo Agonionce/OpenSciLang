@@ -10,6 +10,14 @@
 
 ## Agent 能证明什么？
 
+**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](mcp/#中文)
+
+使用 Codex CLI 和 Node.js 20+ 时，运行以下命令注册本地工具。新开对话，试试「用 OpenSciLang 做 mixed-samples。先保留首答再核验。证明中还有哪些步骤需要独立复核？」
+
+```sh
+codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
+```
+
 **[只给 Agent 一篇论文 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中任选一篇，让 Agent 独立挑选关键命题、识别假设、建立模型，再设计一项可能推翻自己结论的检验。
 
 **[复核案例库 · 108 份投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)**　波动求解器能安全忘掉多少历史？[先独立审读原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-6fda25e2f20d)，再与 [@ExamineeRedBamboo 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/87)对照。[获取 79 份纯题面](casebook/METHOD.md#中文)

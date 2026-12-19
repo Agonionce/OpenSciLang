@@ -1,0 +1,63 @@
+{
+  "manifest_version": "0.3",
+  "name": "openscilang",
+  "display_name": "OpenSciLang",
+  "version": "0.1.0",
+  "description": "Find counterexamples, check exact certificates and audit scientific sources in English or Chinese.",
+  "long_description": "Try ten public science challenges, or give an agent one of 79 citations and ask it to choose a claim independently. The local tools read only the bundled prompt files. No sign-in or API key. Reading the original papers requires separate access. Proofs and source interpretations need independent review.",
+  "author": {
+    "name": "OpenSciLang contributors",
+    "url": "https://github.com/Ephemeral6/OpenSciLang"
+  },
+  "homepage": "https://ephemeral6.github.io/OpenSciLang/",
+  "documentation": "https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ephemeral6/OpenSciLang.git"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "science",
+    "research",
+    "counterexamples",
+    "physics",
+    "reproducibility"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.cjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server/index.cjs"
+      ]
+    }
+  },
+  "tools": [
+    {
+      "name": "list_challenges",
+      "description": "List the structured challenges by difficulty."
+    },
+    {
+      "name": "get_challenge",
+      "description": "Read one challenge in English or Chinese."
+    },
+    {
+      "name": "check_submission",
+      "description": "Check an answer locally and identify what still needs review."
+    },
+    {
+      "name": "list_sources",
+      "description": "Find sources by citation or DOI."
+    },
+    {
+      "name": "audit_source",
+      "description": "Choose a source for an independent audit."
+    }
+  ],
+  "compatibility": {
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
