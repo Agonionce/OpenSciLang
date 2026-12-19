@@ -1,0 +1,44 @@
+{
+  "scan": {
+    "A": [
+      ["missing", "The extrema 4 and 144 are never linked to amplitude constraints or any compatible triple."],
+      ["missing", "After rewriting the claim correctly, the argument substitutes the coherent minimum for b² and gives no opposing examples."],
+      ["missing", "The proposed ε = 4 supplies neither a phase setting nor a rule for classifying noisy reports."],
+      ["missing", "There is no all-angle gap bound or endpoint argument, and φ = π reverses the first harmonic's sign."]
+    ],
+    "B": [
+      ["partial", "The expansion gives b(a+c) = 35 and ac = 6, but the constant is copied as 2 instead of 62 and no triples are recovered."],
+      ["missing", "Testing b² > 1 uses the wrong solo total and supplies no opposite verdicts under the given scan."],
+      ["missing", "The proposed reading shifts the third phase too and treats ε as a signal threshold rather than an error bound."],
+      ["missing", "Maximizing a reading separately for each configuration gives no separation bound, endpoint test or π restriction result."]
+    ]
+  },
+  "switch": {
+    "A": [
+      ["missing", "No argument about the inherited distribution at B is supplied."],
+      ["missing", "No compatible free energy values or zero case are given."],
+      ["missing", "No label counts or consistent energy assignments are given."],
+      ["missing", "No reset calculation or implication for the original run is supplied."]
+    ],
+    "B": [
+      ["missing", "The response assumes a cycle from the unchanged label and applies the equality separately without checking equilibration at B."],
+      ["missing", "It treats free energies as mean works and derives no discrete family or zero condition."],
+      ["missing", "The assumed symmetric work laws replace the original one-third marginals, with no label construction or count argument."],
+      ["missing", "It rejects the reset by requiring a unit average, although the reset average is 5/4 and permits overlap 2m."]
+    ]
+  },
+  "decay": {
+    "A": [
+      ["missing", "Cumulative sums of weights omit the factors qⁿ and produce negative weights with no valid prediction."],
+      ["missing", "The possibility of continuous spectra is asserted to imply ambiguity without testing the five moment constraints."],
+      ["missing", "The mistaken inconsistency claim yields no forced rates, weights or future law."],
+      ["missing", "Both proposed samples repeat the same negative weight of −320 and give no distinct fifth-second readings."]
+    ],
+    "B": [
+      ["missing", "The response uses 32 instead of 36 at n = 3 and supplies no exact fit or prediction at n = 5."],
+      ["missing", "Counting finite parameters and testing selected pairs cannot establish uniqueness for all nonnegative measures."],
+      ["missing", "Ruling out one exponential identifies neither forced rate, the weights nor the future law."],
+      ["missing", "No two samples match the first four readings, and even the trial with rates 0.3 and 0.6 gives 80.64 at n = 2."]
+    ]
+  }
+}

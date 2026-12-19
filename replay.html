@@ -34,6 +34,7 @@
   <script defer src="./research-core.js"></script>
   <script defer src="./attempts.js"></script>
   <script defer src="./replay.js"></script>
+  <script defer src="./paired.js"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -103,6 +104,7 @@
     </section>
     <div class="share-links">
       <button type="button" class="jump" id="share" data-zh="复制挑战链接（不含作答）">Copy challenge link without answers</button>
+      <a class="jump" href="#pair" data-zh="对比两份真实首答 ↓">Compare real model replies ↓</a>
       <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 上标星，收藏后续挑战 ↗">Star OpenSciLang on GitHub ↗</a>
     </div>
     <details class="algebra">
@@ -113,6 +115,77 @@
       <pre id="cert"></pre>
       <p data-zh="证书中的初态是 (9, 19)。依次取刻度 41 和 55，两步后的状态为初态的 −81/100 倍，回到同一直线上，达到能量上界。本页另选 (30, 30) 检验插值步骤。">The certificate starts at (9, 19). Settings 41 and 55 take it to −81/100 times that state in two steps, returning to the same line and attaining the energy bound. The interpolation test starts at (30, 30).</p>
     </details>
+    <section id="pair" aria-labelledby="pair-title">
+      <p class="eyebrow"><span class="seal"></span><span data-zh="双模型盲评　/　首答试验 01">BLIND COMPARISON　/　TRIAL 01</span></p>
+      <h2 id="pair-title" data-zh="你会相信哪份推导？">Which argument holds up?</h2>
+      <p class="pair-intro" data-zh="两款模型收到相同的英文题面，各有一次作答机会，不能调用工具。先读原始作答，选出有证据支持的结论，再揭晓模型并亲手检验。">Two models received identical English prompts, one try each, with no tools. Read the original replies, judge the evidence, then reveal the models and test the result.</p>
+      <div class="actions" id="pair-menu" aria-label="Paired tasks" data-zh-aria-label="对比题目">
+        <button type="button" class="btn" data-case="scan" data-zh="01　扬声器">01　Loudspeakers</button>
+        <button type="button" class="btn" data-case="switch" data-zh="02　热力学开关">02　Work and heat</button>
+        <button type="button" class="btn" data-case="decay" data-zh="03　余辉预测">03　Afterglow</button>
+      </div>
+      <div class="pair-environment">
+        <label><span data-zh="运行条件">Run</span>
+          <select name="paired-run">
+            <option value="original" data-zh="初次试验">Original trial</option>
+            <option value="followup" data-zh="更改运行设置后复测">Follow-up with changed settings</option>
+          </select>
+        </label>
+        <span class="small" id="pair-warning" data-zh="原配置未通过事后抄写检查。复测使用相同题目和模型文件，改动了多项运行设置。">The original setup failed a copy test. The follow-up changed several runtime settings while keeping the same tasks and weights.</span>
+      </div>
+      <details id="pair-import">
+        <summary data-zh="用自己的首答做对照">Compare your own first responses</summary>
+        <p class="small" data-zh="选择本地 collect.py 生成的 JSONL 文件。只在本页读取，不上传、不保存在浏览器中。载入或移除会清空本页勾选。">Choose the JSONL output of collect.py. The page reads it locally without uploads or browser storage. Loading or removing a file clears your checkmarks.</p>
+        <div class="actions">
+          <label><span data-zh="对照模型">Compare with</span>
+            <select name="reference"><option value="phi">Phi-4-mini-instruct</option><option value="qwen">Qwen3-4B-Instruct-2507</option></select>
+          </label>
+          <label><span data-zh="本地作答">Local answers</span> <input name="paired-file" type="file" accept=".jsonl,.txt"></label>
+          <button type="button" class="jump" id="pair-reset" hidden data-zh="移除本地作答">Remove local answers</button>
+        </div>
+        <p id="import-note" role="status"></p>
+      </details>
+      <p id="pair-status" role="status"></p>
+      <div id="comparison" hidden>
+        <div class="pair-stem">
+          <h3 id="pair-question"></h3>
+          <p id="pair-focus"></p>
+          <details><summary data-zh="查看发给模型的英文原题">Read the exact prompt</summary><div lang="en" id="pair-prompt"></div></details>
+        </div>
+        <div id="pair-answers"></div>
+        <p class="small" data-zh="四项复核各自独立。只勾选作答已充分证明的项目。所有选择仅留在本页。">Check only the items the response fully establishes. Your choices stay on this page.</p>
+        <div class="actions">
+          <button type="button" id="pair-reveal" class="btn primary" data-zh="揭晓模型，检验结论 →">Reveal models and test the result →</button>
+          <button type="button" class="jump" id="pair-swap" data-zh="交换左右">Swap A and B</button>
+          <button type="button" class="jump" id="pair-export" hidden data-zh="下载我的复核 ↓">Save my review ↓</button>
+          <button type="button" class="jump" id="pair-link" data-zh="复制本题链接">Copy task link</button>
+        </div>
+        <p id="pair-names" hidden></p>
+        <div id="pair-result" hidden>
+          <div>
+            <p class="eyebrow" data-zh="参考推导">REFERENCE</p>
+            <h3 id="pair-answer"></h3>
+            <p id="pair-reason"></p>
+            <p id="pair-observed"></p>
+            <p class="small" data-zh="原试验的运行环境未通过事后抄写检查。这里复核的是具体答卷，无法据此区分模型和运行环境的影响。">The original setup failed a follow-up transcription check. These answers cannot separate model behavior from runtime effects.</p>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/evals/paired/solutions.md" data-zh="查看完整证明 ↗">Read the proofs ↗</a>
+          </div>
+          <div class="pair-test">
+            <label for="pair-dial" id="pair-label"></label>
+            <input type="range" id="pair-dial" min="0" step="1" max="90" value="0">
+            <output id="pair-reading" for="pair-dial"></output>
+            <p id="pair-change"></p>
+          </div>
+        </div>
+      </div>
+      <div class="links">
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/paired-01/OpenSciLang-paired-01.zip" data-zh="离线对照包 ↓">Offline comparison kit ↓</a>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evals/paired" data-zh="试验记录与本地复现 ↗">Protocol and local replication ↗</a>
+        <a class="jump" href="https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/main/evals/paired/prompts.jsonl" download="openscilang-paired-prompts.jsonl" id="pair-download" data-zh="仅三道原题 · JSONL ↓">Three prompts only · JSONL ↓</a>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏后续试验 ↗">Star on GitHub for future trials ↗</a>
+      </div>
+      <p class="small" data-zh="使用两款特定量化模型。首轮六次尝试中，三次被截断，一次缺答。样本不足以给模型排名。">Of six initial attempts, three reached the token limit and one returned no visible answer. The sample is too small to rank models.</p>
+    </section>
     <section id="run">
       <div>
         <p class="eyebrow" data-zh="六题首答试验　/　L2–L4">FIRST ATTEMPTS　/　L2–L4</p>

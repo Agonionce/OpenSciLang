@@ -1,0 +1,1 @@
+{"id":"copy","input":"Copy the three numbered lines below exactly. Return only those three lines as plain text with no extra words. Preserve every digit, space and symbol.\n\n1. Q(θ) = 62 + 70 cos θ + 12 cos(2θ).\n2. Work is −1 with probability 1/3 and +1 otherwise.\n3. At n = 0, 1, 2, 3, 4 the readings are 512, 192, 80, 36, 17."}

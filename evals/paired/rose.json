@@ -1,0 +1,44 @@
+{
+  "decay": {
+    "B": [
+      ["missing", "The trials use 32 instead of 36 at n = 3 and yield neither an exact fit nor the prediction 33/4."],
+      ["missing", "Testing a few pairs of rates cannot establish uniqueness for arbitrary nonnegative measures."],
+      ["missing", "Ruling out one exponential leaves the forced rates 1/4 and 1/2, their weights and the future law undetermined."],
+      ["missing", "No two trials match all four control readings and give distinct fifth-second predictions."]
+    ],
+    "A": [
+      ["missing", "Cumulative sums of weights omit the factors q^n and produce inadmissible negative weights."],
+      ["missing", "Allowing continuous spectra alone does not prove ambiguity for these exact moments."],
+      ["missing", "The false inconsistency claim yields no support, weights or law for the future readings."],
+      ["missing", "Both proposed samples repeat the same negative weight of −320 and neither verifies the control."]
+    ]
+  },
+  "switch": {
+    "B": [
+      ["missing", "The response mistakes a fixed microstate for a return to A and overlooks the inherited uniform distribution at B."],
+      ["missing", "Treating free energies as average work gives no discrete logarithmic family or criterion for zero."],
+      ["missing", "The assumed reverse switch supplies neither the overlap counts nor energy assignments realizing both signs."],
+      ["missing", "Imposing a unit reset average wrongly rules out the feasible overlap 2m and endpoint difference −log₂(5/4)."]
+    ],
+    "A": [
+      ["missing", "No response was supplied to assess the preparation at B or factorization."],
+      ["missing", "No response was supplied for the discrete free energy values."],
+      ["missing", "No response was supplied for necessity or the assignment construction."],
+      ["missing", "No response was supplied for reset compatibility or its implications."]
+    ]
+  },
+  "scan": {
+    "B": [
+      ["partial", "The harmonic expansion gives b(a+c) = 35 and ac = 6, but replacing 62 by 2 prevents recovery of the triples."],
+      ["missing", "The erroneous threshold b² > 1 provides no compatible examples with opposite verdicts."],
+      ["missing", "Shifting the third phase as well and treating ε as a reading threshold yields no robust decision rule."],
+      ["missing", "Maximizing a reading does not bound separation between verdicts or address ε = 18 and φ = π."]
+    ],
+    "A": [
+      ["missing", "The scan extrema 4 and 144 are never translated into amplitude constraints or admissible triples."],
+      ["missing", "The minimum coherent reading cannot test b² > a² + c² and no opposite examples are given."],
+      ["missing", "The proposed ε = 4 follows from an impossible lower bound at θ = π and supplies no setting or rule."],
+      ["missing", "The response omits the separation bound and endpoint, and φ = π reverses the first harmonic's sign."]
+    ]
+  }
+}

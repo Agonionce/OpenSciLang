@@ -35,6 +35,7 @@
   <script defer src="../research-core.js"></script>
   <script defer src="../attempts.js"></script>
   <script defer src="../replay.js"></script>
+  <script defer src="../paired.js"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -104,6 +105,7 @@
     </section>
     <div class="share-links">
       <button type="button" class="jump" id="share">复制挑战链接（不含作答）</button>
+      <a class="jump" href="#pair">对比两份真实首答 ↓</a>
       <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang">在 GitHub 上标星，收藏后续挑战 ↗</a>
     </div>
     <details class="algebra">
@@ -114,6 +116,77 @@
       <pre id="cert"></pre>
       <p>证书中的初态是 (9, 19)。依次取刻度 41 和 55，两步后的状态为初态的 −81/100 倍，回到同一直线上，达到能量上界。本页另选 (30, 30) 检验插值步骤。</p>
     </details>
+    <section id="pair" aria-labelledby="pair-title">
+      <p class="eyebrow"><span class="seal"></span><span>双模型盲评　/　首答试验 01</span></p>
+      <h2 id="pair-title">你会相信哪份推导？</h2>
+      <p class="pair-intro">两款模型收到相同的英文题面，各有一次作答机会，不能调用工具。先读原始作答，选出有证据支持的结论，再揭晓模型并亲手检验。</p>
+      <div class="actions" id="pair-menu" aria-label="对比题目">
+        <button type="button" class="btn" data-case="scan">01　扬声器</button>
+        <button type="button" class="btn" data-case="switch">02　热力学开关</button>
+        <button type="button" class="btn" data-case="decay">03　余辉预测</button>
+      </div>
+      <div class="pair-environment">
+        <label><span>运行条件</span>
+          <select name="paired-run">
+            <option value="original">初次试验</option>
+            <option value="followup">更改运行设置后复测</option>
+          </select>
+        </label>
+        <span class="small" id="pair-warning">原配置未通过事后抄写检查。复测使用相同题目和模型文件，改动了多项运行设置。</span>
+      </div>
+      <details id="pair-import">
+        <summary>用自己的首答做对照</summary>
+        <p class="small">选择本地 collect.py 生成的 JSONL 文件。只在本页读取，不上传、不保存在浏览器中。载入或移除会清空本页勾选。</p>
+        <div class="actions">
+          <label><span>对照模型</span>
+            <select name="reference"><option value="phi">Phi-4-mini-instruct</option><option value="qwen">Qwen3-4B-Instruct-2507</option></select>
+          </label>
+          <label><span>本地作答</span> <input name="paired-file" type="file" accept=".jsonl,.txt"></label>
+          <button type="button" class="jump" id="pair-reset" hidden>移除本地作答</button>
+        </div>
+        <p id="import-note" role="status"></p>
+      </details>
+      <p id="pair-status" role="status"></p>
+      <div id="comparison" hidden>
+        <div class="pair-stem">
+          <h3 id="pair-question"></h3>
+          <p id="pair-focus"></p>
+          <details><summary>查看发给模型的英文原题</summary><div lang="en" id="pair-prompt"></div></details>
+        </div>
+        <div id="pair-answers"></div>
+        <p class="small">四项复核各自独立。只勾选作答已充分证明的项目。所有选择仅留在本页。</p>
+        <div class="actions">
+          <button type="button" id="pair-reveal" class="btn primary">揭晓模型，检验结论 →</button>
+          <button type="button" class="jump" id="pair-swap">交换左右</button>
+          <button type="button" class="jump" id="pair-export" hidden>下载我的复核 ↓</button>
+          <button type="button" class="jump" id="pair-link">复制本题链接</button>
+        </div>
+        <p id="pair-names" hidden></p>
+        <div id="pair-result" hidden>
+          <div>
+            <p class="eyebrow">参考推导</p>
+            <h3 id="pair-answer"></h3>
+            <p id="pair-reason"></p>
+            <p id="pair-observed"></p>
+            <p class="small">原试验的运行环境未通过事后抄写检查。这里复核的是具体答卷，无法据此区分模型和运行环境的影响。</p>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/evals/paired/solutions.md">查看完整证明 ↗</a>
+          </div>
+          <div class="pair-test">
+            <label for="pair-dial" id="pair-label"></label>
+            <input type="range" id="pair-dial" min="0" step="1" max="90" value="0">
+            <output id="pair-reading" for="pair-dial"></output>
+            <p id="pair-change"></p>
+          </div>
+        </div>
+      </div>
+      <div class="links">
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/paired-01/OpenSciLang-paired-01.zip">离线对照包 ↓</a>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evals/paired">试验记录与本地复现 ↗</a>
+        <a class="jump" href="https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/main/evals/paired/prompts.jsonl" download="openscilang-paired-prompts.jsonl" id="pair-download">仅三道原题 · JSONL ↓</a>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang">在 GitHub 收藏后续试验 ↗</a>
+      </div>
+      <p class="small">使用两款特定量化模型。首轮六次尝试中，三次被截断，一次缺答。样本不足以给模型排名。</p>
+    </section>
     <section id="run">
       <div>
         <p class="eyebrow">六题首答试验　/　L2–L4</p>
