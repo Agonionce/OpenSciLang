@@ -1,0 +1,55 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_cooling_8atz0h4y:openscilang_cooling (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_cooling_8atz0h4y:openscilang_cooling (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_cooling_8atz0h4y:openscilang_cooling (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_cooling_8atz0h4y/BUILD.bazel:3:15: Checking the theorem of //openscilang_cooling_8atz0h4y:openscilang_cooling failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_cooling_8atz0h4y:openscilang_cooling) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_cooling --output bazel-out/k8-fastbuild/bin/openscilang_cooling_8atz0h4y/openscilang_cooling.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_geometric_above_ambient` has goals that its tactic doesn't prove
+  --> openscilang_cooling_8atz0h4y/src/lib.rt:84:1
+   |
+84 | pub fn is_geometric_above_ambient(t0: u16, t1: u16, t2: u16, ta: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { t0 : ℕ; t1 : ℕ; t2 : ℕ; ta : ℕ; }
+      ranges : { t0 : args.t0 < (2 ^ 16); t1 : args.t1 < (2 ^ 16); t2 : args.t2 < (2 ^ 16); ta : args.ta < (2 ^ 16); }
+      after-if-ta-t2 : { value : Bool; branch :
+      | inl way
+        if-ta-t2 : { is : args.ta < args.t2; }
+        if-t2-t1 : { is : args.t2 < args.t1; }
+        if-t1-t0 : { is : args.t1 < args.t0; }
+        is_geometric_cooling : { result : Bool; ensures : ⟦value : (result ≡ true) ↔ specs.GeometricDecayRat d0 d1 d2; (result ≡ true) ↔ specs.GeometricDecayNat d0 d1 d2⟧ where d0 = args.t0, d1 = args.t1, d2 = args.t2, result = is_geometric_cooling.result; }
+        value-is : after-if-ta-t2.value ≡ is_geometric_cooling.result
+      | inr way
+        not-then-ta-t2 : { branch :
+        | inl way
+          if-ta-t2 : { is : args.t2 ≤ args.ta; }
+        | inr (inl way)
+          if-ta-t2 : { is : args.ta < args.t2; }
+          if-t2-t1 : { is : args.t1 ≤ args.t2; }
+        | inr (inr way)
+          -- as in the way before, through if-ta-t2
+          if-t2-t1 : { is : args.t2 < args.t1; }
+          if-t1-t0 : { is : args.t0 ≤ args.t1; }
+        }
+        value-is : after-if-ta-t2.value ≡ false
+      }
+    goal returns, line 91 : ⟦(result ≡ true) ↔ specs.GeometricAboveAmbientRat t0 t1 t2 ta⟧ where t0 = args.t0, t1 = args.t1, t2 = args.t2, ta = args.ta, result = after-if-ta-t2.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_cooling.crate.needs use is_geometric_above_ambient-returns-goal
+      pub is_geometric_above_ambient-returns {𝓁} : is_geometric_above_ambient-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_geometric_above_ambient-returns known = grind_qf
+
+found 1 error
+Target //openscilang_cooling_8atz0h4y:openscilang_cooling failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.099s, Critical Path: 0.97s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

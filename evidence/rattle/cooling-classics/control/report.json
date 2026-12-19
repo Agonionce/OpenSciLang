@@ -1,0 +1,209 @@
+{
+  "all_mutants": [
+    "conflate_linear_with_geometric",
+    "allow_zero_temp",
+    "flip_radiative_ineq",
+    "drop_strict_decreasing",
+    "narrow_u16_mul",
+    "forget_ambient_subtraction"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_temp": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_cooling.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "is_sub_geometric_cooling return goals SubGeometricRat and SubGeometricNat (drops d2 > 0 guard, vacuously accepting Newton's zero-excess linear counterexample (4, 2, 0) where 4*0 < 2^2 even though d2 = 0 violates StrictDecreasingPos)",
+      "inputs_sha256": {
+        "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+        "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+        "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+        "src/lib.rt": "b11f3a6aa981f9d9ec6f156f7d42cb169a7e341afbf01a4c38ca314de5c17e31"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_temp.stderr": "19345dab5722fd4b43776e37caa673f8d4604b0dd991a7a4360dbd1ef6d49165",
+        "mutant_allow_zero_temp.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        4,
+        2,
+        0
+      ]
+    },
+    "conflate_linear_with_geometric": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_cooling.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "is_geometric_cooling return goals GeometricDecayRat and GeometricDecayNat (conflates linear decay d0+d2==2*d1 with geometric decay d1/d0==d2/d1, rejecting Newton's (4,2,1) and falsely accepting linear (5,3,1))",
+      "inputs_sha256": {
+        "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+        "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+        "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+        "src/lib.rt": "5b7a14a5a1306cad5551833b1e5dc68a949b6e94fe39a6bcbee7d82dfc6b9fb7"
+      },
+      "logs_sha256": {
+        "mutant_conflate_linear_with_geometric.stderr": "a95082187d0efd0f9670c74b5d0e8dd1791c0b008fa361c0819e30bf46fbdc9c",
+        "mutant_conflate_linear_with_geometric.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        4,
+        2,
+        1
+      ]
+    },
+    "drop_strict_decreasing": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_cooling.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "is_geometric_cooling return goals GeometricDecayRat and GeometricDecayNat (drops strict decreasing guard d2 < d1 < d0, falsely accepting constant equilibrium (2, 2, 2) and heating (1, 2, 4) where 2^2 == 1*4)",
+      "inputs_sha256": {
+        "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+        "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+        "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+        "src/lib.rt": "8be0d3171b14ee8dfa60c90197e44a7e8f79a1bb9d69e72d9868c10bb85ca41f"
+      },
+      "logs_sha256": {
+        "mutant_drop_strict_decreasing.stderr": "fb4491214fa238934dc9d09fecb62f648f2a8f305685abc163c2a4ee35375970",
+        "mutant_drop_strict_decreasing.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        2,
+        4
+      ]
+    },
+    "flip_radiative_ineq": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_cooling.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "is_radiative_superlinear_cooling return goals RadiativeSuperLinearRat and RadiativeSuperLinearNat (flips d1/d0 < d2/d1 to d1/d0 > d2/d1, rejecting 1000 C iron-slab radiative sample (990, 472, 324) and accepting linear (5, 3, 1))",
+      "inputs_sha256": {
+        "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+        "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+        "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+        "src/lib.rt": "45a2992a7e28f549e0eb0a0099285a6dc9c111c62653dc5d0626304c64d7360f"
+      },
+      "logs_sha256": {
+        "mutant_flip_radiative_ineq.stderr": "7fbd67d5fc375e6b56d71655e3b4f527ac32839e00d94a53dbb3faf9d5f2436a",
+        "mutant_flip_radiative_ineq.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        990,
+        472,
+        324
+      ]
+    },
+    "forget_ambient_subtraction": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_cooling.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "is_geometric_above_ambient return goal GeometricAboveAmbientRat (formalizes Error B: omitting ambient subtraction ta fails on (100, 60, 40) at Ta=20 where excesses (80, 40, 20) are geometric but raw readings satisfy 60^2=3600 != 4000)",
+      "inputs_sha256": {
+        "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+        "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+        "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+        "src/lib.rt": "495d10440754ca8702114079deabeb144a841d1ac330d66fde1574fe75826bfe"
+      },
+      "logs_sha256": {
+        "mutant_forget_ambient_subtraction.stderr": "d1a32ef2205ae049f1da05789d83c12ebef382473f52cd2587805b1eb1e96f8e",
+        "mutant_forget_ambient_subtraction.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        100,
+        60,
+        40,
+        20
+      ]
+    },
+    "narrow_u16_mul": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_cooling.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "cooling_product_u32 overflow_mul goal in u16 (overwrites widening u16 -> u32, overflowing u16 on witness (300, 300) -> 90,000 > 65,535 while returns passes)",
+      "inputs_sha256": {
+        "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+        "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+        "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+        "src/lib.rt": "2bf15cb69ab6d8723ae3627e30b9409223df76bbd23deee342ebe812650b5123"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u16_mul.stderr": "1e2517332a76fa336a74a229be59e8a8da5f12c1f965142f93112c8b8a0b06de",
+        "mutant_narrow_u16_mul.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        300,
+        300
+      ]
+    }
+  },
+  "mutants_requested": [
+    "conflate_linear_with_geometric",
+    "allow_zero_temp",
+    "flip_radiative_ineq",
+    "drop_strict_decreasing",
+    "narrow_u16_mul",
+    "forget_ambient_subtraction"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_cooling.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "3bd1992dbab46f71fda04c9f78406c06ebe6c0602e94315d47e9a1147f99b159",
+      "proofs/Lib.antt": "7a6d8ea390c9de7042a97d25d391944b648f1b1080c4dd4e70d565ff0212db6c",
+      "specs/Lib.antt": "b41037bccae862754a9a97a82859c7f841f9488626704c6453205eba9e3e2a7c",
+      "src/lib.rt": "8d3189e75c47c78f397cfad37798bca9583d27353cdafb7b8d544a9754262d28"
+    },
+    "logs_sha256": {
+      "positive.stderr": "a52018cc45899d1f43c45385252a92ea334fe3414504799e73311d96ca421b51",
+      "positive.stdout": "fa656df5da423762323fa42c5c45e1e902d91857f1f47907a0a84ca0350c9c1a"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "c438008b31af0d7a84bb1fa68d56083c2b1d69b0997ccfb7d204cfe6d4d60d8b",
+  "status": "review_required",
+  "target": "openscilang_cooling",
+  "verifier_sha256": "03509c68a6ebce0e26c79f02d3fddc3b51de6fceabf5252b79429ba9680bfdae"
+}

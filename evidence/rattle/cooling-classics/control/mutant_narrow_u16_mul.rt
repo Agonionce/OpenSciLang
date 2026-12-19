@@ -1,0 +1,103 @@
+//! Verified Newton's Law of Cooling & Radiative Deviation kernel
+//! (I. Newton [anonymous], *Scala graduum caloris*, *Phil. Trans.* 22, 1701, pp. 824-829;
+//! Featured Task `#27`, `cooling-attack`).
+//!
+//! Equal-interval temperature excesses `d0, d1, d2 : u16` (representing `Delta T = T - Ta`
+//! in positive integer-scaled units) satisfy a strict three-way trichotomy:
+//!   - Geometric cooling (`d1 / d0 == d2 / d1`): constant effective cooling coefficient.
+//!   - Radiative super-linear cooling (`d1 / d0 < d2 / d1`): hotter first step loses a
+//!     larger fraction than the cooler second step (`h_rad(T)` decreases with `T`).
+//!   - Sub-geometric cooling (`d2 / d1 < d1 / d0`): includes all strictly positive linear
+//!     cooling triples (`d0 + d2 == 2 * d1`) by strict AM-GM separation.
+
+/// Exact `u16 x u16 -> u32` product (`65535^2 = 4,294,836,225 < 2^32 - 1`).
+#[total]
+pub fn cooling_product_u32(a: u16, b: u16) -> u32
+    ensures { result ≡ a * b }
+{
+    (a * b) as u32
+}
+
+/// Exact Newton (1701) geometric-progression cooling discriminator anchored to
+/// the anti-cheating rational specification `GeometricDecayRat` (`d1 / d0 == d2 / d1`)
+/// and its cleared-denominator equivalent `GeometricDecayNat` (`d1^2 == d0 * d2`).
+#[total]
+pub fn is_geometric_cooling(d0: u16, d1: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.GeometricDecayRat d0 d1 d2 }
+    ensures { (result ≡ true) ↔ specs.GeometricDecayNat d0 d1 d2 }
+{
+    if d2 > 0 && d2 < d1 && d1 < d0 {
+        cooling_product_u32(d1, d1) == cooling_product_u32(d0, d2)
+    } else {
+        false
+    }
+}
+
+/// Linear (arithmetic-progression) cooling discriminator (`d0 - d1 == d1 - d2`).
+/// Allows `d2 == 0` so the minimal counterexample `(4, 2, 0)` is explicitly captured.
+#[total]
+pub fn is_linear_cooling(d0: u16, d1: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.LinearDecayNat d0 d1 d2 }
+{
+    if d2 < d1 && d1 < d0 {
+        (d0 as u32) + (d2 as u32) == 2u32 * (d1 as u32)
+    } else {
+        false
+    }
+}
+
+/// Radiative / high-temperature super-linear cooling discriminator anchored to
+/// `RadiativeSuperLinearRat` (`d1 / d0 < d2 / d1`, equivalently `d1^2 < d0 * d2`).
+/// Captures Stefan-Boltzmann `T^4 - Ta^4` cooling where the hotter interval cools
+/// proportionally faster and backward geometric extrapolation underestimates `d0`.
+#[total]
+pub fn is_radiative_superlinear_cooling(d0: u16, d1: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.RadiativeSuperLinearRat d0 d1 d2 }
+    ensures { (result ≡ true) ↔ specs.RadiativeSuperLinearNat d0 d1 d2 }
+{
+    if d2 > 0 && d2 < d1 && d1 < d0 {
+        cooling_product_u32(d1, d1) < cooling_product_u32(d0, d2)
+    } else {
+        false
+    }
+}
+
+/// Sub-geometric cooling discriminator anchored to `SubGeometricRat` (`d2 / d1 < d1 / d0`).
+/// Proved in `proofs/Lib.antt` to contain every strictly decreasing positive linear triple
+/// while rejecting zero-excess triples such as `(4, 2, 0)`.
+#[total]
+pub fn is_sub_geometric_cooling(d0: u16, d1: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SubGeometricRat d0 d1 d2 }
+    ensures { (result ≡ true) ↔ specs.SubGeometricNat d0 d1 d2 }
+{
+    if d2 > 0 && d2 < d1 && d1 < d0 {
+        cooling_product_u32(d0, d2) < cooling_product_u32(d1, d1)
+    } else {
+        false
+    }
+}
+
+/// Ambient-subtracted geometric cooling check (`ta < t2 < t1 < t0`).
+/// Subtracts ambient temperature `ta` before forming excess ratios, eliminating
+/// the scale-shift bug (Error B: `(100, 60, 40)` at `Ta = 20` vs raw readings).
+#[total]
+pub fn is_geometric_above_ambient(t0: u16, t1: u16, t2: u16, ta: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.GeometricAboveAmbientRat t0 t1 t2 ta }
+{
+    if ta < t2 && t2 < t1 && t1 < t0 {
+        is_geometric_cooling(t0 - ta, t1 - ta, t2 - ta)
+    } else {
+        false
+    }
+}
+
+/// Exact Stefan-Boltzmann radiative coefficient factor `(T^2 + Ta^2) * (T + Ta)`
+/// in `u64` (max over `u16`: `4 * 65535^3 = 1,125,848,368,021,500 < 2^64`).
+#[total]
+pub fn radiative_coeff_factor(t_k: u16, ta_k: u16) -> u64
+    ensures { result ≡ specs.rad_factor t_k ta_k }
+{
+    let t = t_k as u64;
+    let ta = ta_k as u64;
+    (t * t + ta * ta) * (t + ta)
+}

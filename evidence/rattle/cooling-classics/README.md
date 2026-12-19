@@ -1,0 +1,29 @@
+# Newton's Law of Cooling & Radiative Deviation Rattle library build record
+
+**19 December 2026 · Local library build (`openscilang_cooling`, `proved = True`, zero axioms) passed twice on an x86-64 Linux host using a clean source bootstrap of `anthropics/rattle@3237c1496bb7566637d2bacf51c67d8c984d4e56` (Stage 4 == Stage 5 == `build/rattle`, SHA-256 `f33002fb...`, Bazel `9.3.1`). All 6 paired semantic negative-control mutants exited 1 inside `RattleTheorem` on their exact expected proof obligations (`status = review_required`, exit code `2`).**
+
+[Original receipt](receipt.json) · [Build log](verify.log.txt) · [Control report](control/report.json) · [Repeat receipt](control/positive.stdout.txt) · [Cooling kernel README](../../../kernel/cooling/README.md)
+
+## Observed build results
+
+Every run used the exact same pinned `BUILD.bazel`, `specs/Lib.antt`, `proofs/Lib.antt`, `verify_cooling.py`, Bazel `9.3.1`, and bootstrapped `rattle` compiler (`f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`, matching upstream's `20261219T083506Z` clean source bootstrap). Only 1 line of `src/lib.rt` changed per mutant:
+
+| Run | Mutation in `src/lib.rt` | Witness | Observed `RattleTheorem` result |
+| --- | --- | --- | --- |
+| Positive baseline | Unchanged ([`src/lib.rt`](../../../kernel/cooling/src/lib.rt)) | Newton 1701 `(4, 2, 1)` geometric vs `(4, 2, 0)` / `(5, 3, 1)` linear vs `(990, 472, 324)` radiative, `(100, 60, 40)` at `Ta=20`, AM-GM separation | [First build](verify.log.txt) (`3.461s`, 9 Bazel actions) and [repeat](control/positive.stderr.txt) (`1.342s`, 9 actions) exited `0` |
+| `conflate_linear_with_geometric` | Replace `d1^2 == d0*d2` with `d0 + d2 == 2*d1` in `is_geometric_cooling` ([mutant](control/mutant_conflate_linear_with_geometric.rt)) | `(4, 2, 1)` (rejected) / `(5, 3, 1)` (falsely accepted) | Exit `1` in `RattleTheorem` (`1.184s`): `is_geometric_cooling` line 33 `goal returns` (`GeometricDecayRat`) & `goal returns-clause-unnamed-2` (`GeometricDecayNat`) ([log](control/mutant_conflate_linear_with_geometric.stderr.public.txt)) |
+| `allow_zero_temp` | Drop `d2 > 0 &&` guard in `is_sub_geometric_cooling` ([mutant](control/mutant_allow_zero_temp.rt)) | `(4, 2, 0)` (solver witness `(2, 1, 0)`) | Exit `1` in `RattleTheorem` (`1.097s`): `is_sub_geometric_cooling` line 77 `goal returns` (`SubGeometricRat`) & `goal returns-clause-unnamed-2` (`SubGeometricNat`, `d2 = 0` counterexample) ([log](control/mutant_allow_zero_temp.stderr.public.txt)) |
+| `flip_radiative_ineq` | Flip `<` → `>` in `is_radiative_superlinear_cooling` ([mutant](control/mutant_flip_radiative_ineq.rt)) | `(990, 472, 324)` (radiative 1000 °C iron slab) | Exit `1` in `RattleTheorem` (`1.111s`): `is_radiative_superlinear_cooling` line 62 `goal returns` (`RadiativeSuperLinearRat`) & `goal returns-clause-unnamed-2` (`RadiativeSuperLinearNat`) ([log](control/mutant_flip_radiative_ineq.stderr.public.txt)) |
+| `drop_strict_decreasing` | Replace `d2 < d1 && d1 < d0` with `d1 > 0 && d0 > 0` in `is_geometric_cooling` ([mutant](control/mutant_drop_strict_decreasing.rt)) | `(1, 2, 4)` (solver witness `(1, 1, 1)`) | Exit `1` in `RattleTheorem` (`1.185s`): `is_geometric_cooling` line 33 `goal returns` (`GeometricDecayRat`) & `goal returns-clause-unnamed-2` (`GeometricDecayNat`, `d2=d1=d0=1` counterexample) ([log](control/mutant_drop_strict_decreasing.stderr.public.txt)) |
+| `narrow_u16_mul` | Narrow `(a as u32) * (b as u32)` → `(a * b) as u32` in `cooling_product_u32` ([mutant](control/mutant_narrow_u16_mul.rt)) | `(300, 300)` (`90,000 > 65,535`) | Exit `1` in `RattleTheorem` (`1.037s`): `cooling_product_u32` line 18 `goal overflow_mul-result` `< (2 ^ 16)` (`returns` passed) ([log](control/mutant_narrow_u16_mul.stderr.public.txt)) |
+| `forget_ambient_subtraction` | Omit `- ta` in `is_geometric_above_ambient` ([mutant](control/mutant_forget_ambient_subtraction.rt)) | `(100, 60, 40, 20)` (Error B) | Exit `1` in `RattleTheorem` (`1.099s`): `is_geometric_above_ambient` line 91 `goal returns` (`GeometricAboveAmbientRat`) ([log](control/mutant_forget_ambient_subtraction.stderr.public.txt)) |
+
+## Scope, honesty & trust caveats
+
+- Both positive builds and all 6 mutant runs shared a single x86-64 Linux host, compiler binary, and Bazel cache. `control/report.json` retains `status: "review_required"` (exit code `2`) so an independent human reviewer inspects each mutant diagnostic and can reproduce the build on a clean host.
+- This is a library-level proof build (`proved = True`, zero axioms, zero `--define=checked=take`) for equal-interval integer-scaled temperature excesses and Stefan–Boltzmann radiative factor algebra; it does not emit a whole-program executable verdict or model physical instrumentation noise, emissivity drift, natural convection exponent `Delta T^(5/4)`, or explicit-Euler step-size stability (audited in `contributions/cooling-attack/three-sample-radiation.json`).
+- Per upstream [`rattle/docs/THREAT_MODEL.md`](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md), the trusted computing base is non-exhaustively wider than the AnTT kernel (including AnTT's elaborator, cache, and native `nat` evaluator contract; Rattle's unverified front end; MIR/logic/stdlib contract definitions; the driver, bootstrapped compiler binary, and linked AnTT/musl libraries; and Bazel build rules, caches, and SHA-256).
+
+## Check the record
+
+Run `sha256sum -c SHA256SUMS` in this directory. `receipt.json`, `verify.log.txt`, `control/report.json`, `control/positive.stdout.txt`, `control/positive.stderr.txt`, `control/mutant_*.rt`, and `control/mutant_*.stdout.txt` retain their exact original bytes. The six `control/mutant_*.stderr.public.txt` logs replace the local build checkout path prefix with `$BUILD_ROOT`; their public SHA-256 digests therefore differ from the unredacted `logs_sha256` entries inside `control/report.json`.

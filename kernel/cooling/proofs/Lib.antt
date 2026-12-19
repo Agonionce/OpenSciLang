@@ -1,0 +1,440 @@
+-- Zero-axiom proofs for Newton's Law of Cooling & Radiative Deviation
+-- (I. Newton [anonymous], Scala graduum caloris, Phil. Trans. 22, 1701, pp. 824-829;
+-- Featured Task #27, cooling-attack).
+--
+-- Proves with zero axioms:
+--   1. Anti-cheating native.Rat <-> cleared-denominator equivalences for all three
+--      regimes: GeometricDecayRat, RadiativeSuperLinearRat, and SubGeometricRat.
+--   2. Strict three-way trichotomy & pairwise disjointness over StrictDecreasingPos.
+--   3. Strict AM-GM Separation Theorem: NO strictly decreasing positive triple can
+--      satisfy both linear decay and geometric decay (or radiative cooling), because
+--      `d0 > d1 > d2 > 0` and `d0 + d2 = 2*d1` forces `4*d1^2 = 4*d0*d2 + (d0 - d2)^2 > 4*d0*d2`.
+--   4. Ambient-shift invariance: shifting (t0, t1, t2, ta) by any offset s preserves
+--      `GeometricAboveAmbientRat`, eliminating temperature-scale dependence (Error B).
+--   5. Stefan-Boltzmann radiative factor monotonicity: `rad_factor t_k ta_k` is strictly
+--      increasing in `t_k` and strictly exceeds the small-excess limit `4 * ta_k^3` for
+--      all `ta_k < t_k` (with concrete 1000 C / 10 C > 29x witness).
+--   6. Exact u32 & u64 overflow bounds plus primary historical & ODE witnesses:
+--      (4, 2, 1) geometric, (4, 2, 0) linear counterexample, (5, 3, 1) positive linear,
+--      (100, 60, 40) at Ta = 20 ambient shift, (990, 472, 324) radiative 1000 C iron
+--      slab ODE sample, and u16 multiplication overflow witness (300, 300).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_cooling.specs use
+    GeometricAboveAmbientRat, GeometricDecayNat, GeometricDecayRat,
+    LinearDecayNat, LinearDecayPosNat, RadiativeSuperLinearNat,
+    RadiativeSuperLinearRat, StrictDecreasingPos, SubGeometricNat, SubGeometricRat,
+    rad_factor, rad_small_excess_factor
+from native.Nat use mul-le-mul, suc-pred-eq_of_pos
+from native.Rat use
+    Below-of_≤, ≤_of_Below, field_computes, mk, sound, ℚ,
+    ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Frac use frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- 1. Exact u32 and u64 overflow bounds & Nat helpers ----
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+mul_lt_mul_nat : (a b c d : ℕ) → a < b → c < d → a * c < b * d
+mul_lt_mul_nat a b c d hab hcd =
+    let h1 : suc a ≤ b = omega hab in
+    let h2 : suc c ≤ d = omega hcd in
+    let hp : suc a * suc c ≤ b * d = mul-le-mul h1 h2 in
+    omega hp
+
+pub u16_mul_u32_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a * b ≤ 65535 * 65535
+u16_mul_u32_bound a b ha hb = mul-le-mul ha hb
+
+-- Stefan-Boltzmann factor (T^2 + Ta^2) * (T + Ta) <= 4 * 65535^3 = 1,125,848,368,021,500 < 2^64.
+pub rad_factor_u64_bound : (t ta : ℕ) → t ≤ 65535 → ta ≤ 65535
+    → rad_factor t ta ≤ (65535 * 65535 + 65535 * 65535) * (65535 + 65535)
+rad_factor_u64_bound t ta ht hta =
+    let ht2 : t * t ≤ 65535 * 65535 = mul-le-mul ht ht in
+    let hta2 : ta * ta ≤ 65535 * 65535 = mul-le-mul hta hta in
+    let hs1 : t * t + ta * ta ≤ 65535 * 65535 + 65535 * 65535 = omega (ht2, hta2) in
+    let hs2 : t + ta ≤ 65535 + 65535 = omega (ht, hta) in
+    mul-le-mul hs1 hs2
+
+-- Explicit u16 multiplication overflow witness: 300 * 300 = 90,000 > 65,535.
+pub witness_u16_mul_overflow : 65535 < 300 * 300
+witness_u16_mul_overflow = omega
+
+-- ---- 2. Anti-cheating native.Rat <-> cleared-denominator equivalences ----
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+frac_eq_iff : (a k1 b k2 : ℕ)
+    → ((a // suc k1) ≡ (b // suc k2)) ↔ (a * suc k2 ≡ b * suc k1)
+frac_eq_iff a k1 b k2 = (
+    λ eq.
+      let e' : mk (frac a 0 k1) ≡ mk (frac b 0 k2) =
+          sym (div_as_frac a k1) ∙ eq ∙ div_as_frac b k2 in
+      let h1 : mk (frac a 0 k1) ≤ℚ mk (frac b 0 k2) =
+          subst (λ (t : ℚ). mk (frac a 0 k1) ≤ℚ t) e'
+            (≤_of_Below (frac a 0 k1) (frac a 0 k1) omega) in
+      let h2 : mk (frac b 0 k2) ≤ℚ mk (frac a 0 k1) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac a 0 k1)) e'
+            (≤_of_Below (frac a 0 k1) (frac a 0 k1) omega) in
+      omega (
+        Below-of_≤ (frac a 0 k1) (frac b 0 k2) h1,
+        Below-of_≤ (frac b 0 k2) (frac a 0 k1) h2
+      ),
+    λ eq_n.
+      div_as_frac a k1 ∙ sound (omega eq_n) ∙ sym (div_as_frac b k2)
+)
+
+frac_lt_iff : (a k1 b k2 : ℕ)
+    → ((a // suc k1) <ℚ (b // suc k2)) ↔ (a * suc k2 < b * suc k1)
+frac_lt_iff a k1 b k2 = (
+    λ hlt.
+      let hlt' : mk (frac a 0 k1) <ℚ mk (frac b 0 k2) =
+          subst (λ (t : ℚ). t <ℚ mk (frac b 0 k2)) (div_as_frac a k1)
+            (subst (λ (u : ℚ). (a // suc k1) <ℚ u) (div_as_frac b k2) hlt) in
+      elim (nat_le_dec (b * suc k1) (a * suc k2)) [
+        | inl hle ↦ absurd (hlt' (≤_of_Below (frac b 0 k2) (frac a 0 k1) (omega hle)))
+        | inr hstrict ↦ hstrict
+      ],
+    λ hlt_n.
+      let hlt' : mk (frac a 0 k1) <ℚ mk (frac b 0 k2) =
+          λ hle. absurd (omega (hlt_n, Below-of_≤ (frac b 0 k2) (frac a 0 k1) hle)) in
+      subst (λ (t : ℚ). t <ℚ (b // suc k2)) (sym (div_as_frac a k1))
+        (subst (λ (u : ℚ). mk (frac a 0 k1) <ℚ u) (sym (div_as_frac b k2)) hlt')
+)
+
+pub geometric_decay_iff_nat : (d0 d1 d2 : ℕ)
+    → GeometricDecayRat d0 d1 d2 ↔ GeometricDecayNat d0 d1 d2
+unfolding GeometricDecayRat
+geometric_decay_iff_nat d0 d1 d2 = (fwd, bwd)
+  where
+    fwd : GeometricDecayRat d0 d1 d2 → GeometricDecayNat d0 d1 d2
+    fwd ((h2, h21, h10), eq_q) =
+        let h0 : 0 < d0 = omega (h2, h21, h10) in
+        let h1 : 0 < d1 = omega (h2, h21) in
+        let e0 : suc (pred d0) ≡ d0 = suc-pred-eq_of_pos h0 in
+        let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos h1 in
+        let eq_q' : (d1 // suc (pred d0)) ≡ (d2 // suc (pred d1)) =
+            subst (λ x. (d1 // x) ≡ (d2 // suc (pred d1))) (sym e0)
+              (subst (λ y. (d1 // d0) ≡ (d2 // y)) (sym e1) eq_q) in
+        let eq_n' : d1 * suc (pred d1) ≡ d2 * suc (pred d0) =
+            (frac_eq_iff d1 (pred d0) d2 (pred d1)).0 eq_q' in
+        let eq_n : d1 * d1 ≡ d2 * d0 =
+            subst (λ x. d1 * d1 ≡ d2 * x) e0
+              (subst (λ y. d1 * y ≡ d2 * suc (pred d0)) e1 eq_n') in
+        ((h2, h21, h10), omega eq_n)
+    bwd : GeometricDecayNat d0 d1 d2 → GeometricDecayRat d0 d1 d2
+    bwd ((h2, h21, h10), eq_n) =
+        let h0 : 0 < d0 = omega (h2, h21, h10) in
+        let h1 : 0 < d1 = omega (h2, h21) in
+        let e0 : suc (pred d0) ≡ d0 = suc-pred-eq_of_pos h0 in
+        let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos h1 in
+        let eq_n' : d1 * suc (pred d1) ≡ d2 * suc (pred d0) =
+            subst (λ x. d1 * suc (pred d1) ≡ d2 * x) (sym e0)
+              (subst (λ y. d1 * y ≡ d2 * d0) (sym e1) (omega eq_n)) in
+        let eq_q' : (d1 // suc (pred d0)) ≡ (d2 // suc (pred d1)) =
+            (frac_eq_iff d1 (pred d0) d2 (pred d1)).1 eq_n' in
+        let eq_q : (d1 // d0) ≡ (d2 // d1) =
+            subst (λ x. (d1 // x) ≡ (d2 // d1)) e0
+              (subst (λ y. (d1 // suc (pred d0)) ≡ (d2 // y)) e1 eq_q') in
+        ((h2, h21, h10), eq_q)
+
+pub radiative_superlinear_iff_nat : (d0 d1 d2 : ℕ)
+    → RadiativeSuperLinearRat d0 d1 d2 ↔ RadiativeSuperLinearNat d0 d1 d2
+unfolding RadiativeSuperLinearRat
+radiative_superlinear_iff_nat d0 d1 d2 = (fwd, bwd)
+  where
+    fwd : RadiativeSuperLinearRat d0 d1 d2 → RadiativeSuperLinearNat d0 d1 d2
+    fwd ((h2, h21, h10), lt_q) =
+        let h0 : 0 < d0 = omega (h2, h21, h10) in
+        let h1 : 0 < d1 = omega (h2, h21) in
+        let e0 : suc (pred d0) ≡ d0 = suc-pred-eq_of_pos h0 in
+        let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos h1 in
+        let lt_q' : (d1 // suc (pred d0)) <ℚ (d2 // suc (pred d1)) =
+            subst (λ x. (d1 // x) <ℚ (d2 // suc (pred d1))) (sym e0)
+              (subst (λ y. (d1 // d0) <ℚ (d2 // y)) (sym e1) lt_q) in
+        let lt_n' : d1 * suc (pred d1) < d2 * suc (pred d0) =
+            (frac_lt_iff d1 (pred d0) d2 (pred d1)).0 lt_q' in
+        let lt_n : d1 * d1 < d2 * d0 =
+            subst (λ x. d1 * d1 < d2 * x) e0
+              (subst (λ y. d1 * y < d2 * suc (pred d0)) e1 lt_n') in
+        ((h2, h21, h10), omega lt_n)
+    bwd : RadiativeSuperLinearNat d0 d1 d2 → RadiativeSuperLinearRat d0 d1 d2
+    bwd ((h2, h21, h10), lt_n) =
+        let h0 : 0 < d0 = omega (h2, h21, h10) in
+        let h1 : 0 < d1 = omega (h2, h21) in
+        let e0 : suc (pred d0) ≡ d0 = suc-pred-eq_of_pos h0 in
+        let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos h1 in
+        let lt_n' : d1 * suc (pred d1) < d2 * suc (pred d0) =
+            subst (λ x. d1 * suc (pred d1) < d2 * x) (sym e0)
+              (subst (λ y. d1 * y < d2 * d0) (sym e1) (omega lt_n)) in
+        let lt_q' : (d1 // suc (pred d0)) <ℚ (d2 // suc (pred d1)) =
+            (frac_lt_iff d1 (pred d0) d2 (pred d1)).1 lt_n' in
+        let lt_q : (d1 // d0) <ℚ (d2 // d1) =
+            subst (λ x. (d1 // x) <ℚ (d2 // d1)) e0
+              (subst (λ y. (d1 // suc (pred d0)) <ℚ (d2 // y)) e1 lt_q') in
+        ((h2, h21, h10), lt_q)
+
+pub sub_geometric_iff_nat : (d0 d1 d2 : ℕ)
+    → SubGeometricRat d0 d1 d2 ↔ SubGeometricNat d0 d1 d2
+unfolding SubGeometricRat
+sub_geometric_iff_nat d0 d1 d2 = (fwd, bwd)
+  where
+    fwd : SubGeometricRat d0 d1 d2 → SubGeometricNat d0 d1 d2
+    fwd ((h2, h21, h10), lt_q) =
+        let h0 : 0 < d0 = omega (h2, h21, h10) in
+        let h1 : 0 < d1 = omega (h2, h21) in
+        let e0 : suc (pred d0) ≡ d0 = suc-pred-eq_of_pos h0 in
+        let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos h1 in
+        let lt_q' : (d2 // suc (pred d1)) <ℚ (d1 // suc (pred d0)) =
+            subst (λ x. (d2 // suc (pred d1)) <ℚ (d1 // x)) (sym e0)
+              (subst (λ y. (d2 // y) <ℚ (d1 // d0)) (sym e1) lt_q) in
+        let lt_n' : d2 * suc (pred d0) < d1 * suc (pred d1) =
+            (frac_lt_iff d2 (pred d1) d1 (pred d0)).0 lt_q' in
+        let lt_n : d2 * d0 < d1 * d1 =
+            subst (λ x. d2 * x < d1 * d1) e0
+              (subst (λ y. d2 * suc (pred d0) < d1 * y) e1 lt_n') in
+        ((h2, h21, h10), omega lt_n)
+    bwd : SubGeometricNat d0 d1 d2 → SubGeometricRat d0 d1 d2
+    bwd ((h2, h21, h10), lt_n) =
+        let h0 : 0 < d0 = omega (h2, h21, h10) in
+        let h1 : 0 < d1 = omega (h2, h21) in
+        let e0 : suc (pred d0) ≡ d0 = suc-pred-eq_of_pos h0 in
+        let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos h1 in
+        let lt_n' : d2 * suc (pred d0) < d1 * suc (pred d1) =
+            subst (λ x. d2 * x < d1 * suc (pred d1)) (sym e0)
+              (subst (λ y. d2 * d0 < d1 * y) (sym e1) (omega lt_n)) in
+        let lt_q' : (d2 // suc (pred d1)) <ℚ (d1 // suc (pred d0)) =
+            (frac_lt_iff d2 (pred d1) d1 (pred d0)).1 lt_n' in
+        let lt_q : (d2 // d1) <ℚ (d1 // d0) =
+            subst (λ x. (d2 // d1) <ℚ (d1 // x)) e0
+              (subst (λ y. (d2 // y) <ℚ (d1 // suc (pred d0))) e1 lt_q') in
+        ((h2, h21, h10), lt_q)
+
+-- ---- 3. Three-regime trichotomy & strict AM-GM linear-vs-geometric separation ----
+
+nat_trichotomy : (a b : ℕ) → (a < b) ⊎ ((a ≡ b) ⊎ (b < a))
+nat_trichotomy zero zero = inr (inl refl)
+nat_trichotomy zero (suc b) = inl omega
+nat_trichotomy (suc a) zero = inr (inr omega)
+nat_trichotomy (suc a) (suc b) =
+    elim (nat_trichotomy a b) [
+      | inl h ↦ inl omega
+      | inr (inl eq) ↦ inr (inl (ap suc eq))
+      | inr (inr h) ↦ inr (inr omega)
+    ]
+
+-- Every strictly decreasing positive triple is radiative, geometric, or sub-geometric.
+pub cooling_trichotomy : (d0 d1 d2 : ℕ)
+    → StrictDecreasingPos d0 d1 d2
+    → RadiativeSuperLinearRat d0 d1 d2
+      ⊎ (GeometricDecayRat d0 d1 d2 ⊎ SubGeometricRat d0 d1 d2)
+cooling_trichotomy d0 d1 d2 hpos =
+    elim (nat_trichotomy (d1 * d1) (d0 * d2)) [
+      | inl hlt ↦ inl ((radiative_superlinear_iff_nat d0 d1 d2).1 (hpos, hlt))
+      | inr (inl heq) ↦ inr (inl ((geometric_decay_iff_nat d0 d1 d2).1 (hpos, heq)))
+      | inr (inr hgt) ↦ inr (inr ((sub_geometric_iff_nat d0 d1 d2).1 (hpos, hgt)))
+    ]
+
+-- Pairwise disjointness of the three regimes.
+pub radiative_disjoint_geometric : (d0 d1 d2 : ℕ)
+    → RadiativeSuperLinearRat d0 d1 d2 → ¬ GeometricDecayRat d0 d1 d2
+radiative_disjoint_geometric d0 d1 d2 hrad hgeo =
+    let (_, hlt) = (radiative_superlinear_iff_nat d0 d1 d2).0 hrad in
+    let (_, heq) = (geometric_decay_iff_nat d0 d1 d2).0 hgeo in
+    absurd (omega (hlt, heq))
+
+pub geometric_disjoint_sub : (d0 d1 d2 : ℕ)
+    → GeometricDecayRat d0 d1 d2 → ¬ SubGeometricRat d0 d1 d2
+geometric_disjoint_sub d0 d1 d2 hgeo hsub =
+    let (_, heq) = (geometric_decay_iff_nat d0 d1 d2).0 hgeo in
+    let (_, hlt) = (sub_geometric_iff_nat d0 d1 d2).0 hsub in
+    absurd (omega (heq, hlt))
+
+pub radiative_disjoint_sub : (d0 d1 d2 : ℕ)
+    → RadiativeSuperLinearRat d0 d1 d2 → ¬ SubGeometricRat d0 d1 d2
+radiative_disjoint_sub d0 d1 d2 hrad hsub =
+    let (_, hlt1) = (radiative_superlinear_iff_nat d0 d1 d2).0 hrad in
+    let (_, hlt2) = (sub_geometric_iff_nat d0 d1 d2).0 hsub in
+    absurd (omega (hlt1, hlt2))
+
+-- Key AM-GM strict algebraic gap: for a > b, 4*a*b < (a + b)^2 via (a - b)^2 > 0.
+strict_am_gm_nat : (a b : ℕ) → b < a → 4 * (a * b) < (a + b) * (a + b)
+strict_am_gm_nat a b hlt =
+    let k = a - b in
+    let hk : 0 < k = omega hlt in
+    let ea : a ≡ b + k = omega hlt in
+    let hk2 : 0 < k * k = mul_lt_mul_nat 0 k 0 k hk hk in
+    let exp_rhs : (b + k + b) * (b + k + b) ≡ 4 * ((b + k) * b) + k * k =
+        omega in
+    subst (λ x. 4 * (x * b) < (x + b) * (x + b)) (sym ea) (omega (exp_rhs, hk2))
+
+-- STRICT SEPARATION THEOREM: every strictly decreasing positive linear triple
+-- is strictly sub-geometric (`d0 * d2 < d1^2`).
+pub linear_implies_sub_geometric : (d0 d1 d2 : ℕ)
+    → LinearDecayPosNat d0 d1 d2 → SubGeometricRat d0 d1 d2
+linear_implies_sub_geometric d0 d1 d2 ((h2, h21, h10), hlin) =
+    let hlt : d2 < d0 = omega (h21, h10) in
+    let ham : 4 * (d0 * d2) < (d0 + d2) * (d0 + d2) = strict_am_gm_nat d0 d2 hlt in
+    let esq : (d0 + d2) * (d0 + d2) ≡ 4 * (d1 * d1) =
+        ap (λ x. x * x) hlin ∙ omega in
+    let h4 : 4 * (d0 * d2) < 4 * (d1 * d1) = subst (λ x. 4 * (d0 * d2) < x) esq ham in
+    (sub_geometric_iff_nat d0 d1 d2).1 ((h2, h21, h10), omega h4)
+
+-- NO strictly decreasing positive triple can satisfy both linear and geometric decay!
+pub linear_and_geometric_disjoint : (d0 d1 d2 : ℕ)
+    → LinearDecayPosNat d0 d1 d2 → ¬ GeometricDecayRat d0 d1 d2
+linear_and_geometric_disjoint d0 d1 d2 hlin hgeo =
+    geometric_disjoint_sub d0 d1 d2 hgeo (linear_implies_sub_geometric d0 d1 d2 hlin)
+
+-- NO strictly decreasing positive triple can satisfy both linear and radiative cooling!
+pub linear_and_radiative_disjoint : (d0 d1 d2 : ℕ)
+    → LinearDecayPosNat d0 d1 d2 → ¬ RadiativeSuperLinearRat d0 d1 d2
+linear_and_radiative_disjoint d0 d1 d2 hlin hrad =
+    radiative_disjoint_sub d0 d1 d2 hrad (linear_implies_sub_geometric d0 d1 d2 hlin)
+
+-- Zero-excess vacuity elimination.
+pub zero_d2_not_geometric : (d0 d1 : ℕ) → ¬ GeometricDecayRat d0 d1 0
+unfolding GeometricDecayRat
+zero_d2_not_geometric d0 d1 ((h0, _, _), _) = absurd (omega h0)
+
+pub zero_d2_not_sub_geometric : (d0 d1 : ℕ) → ¬ SubGeometricRat d0 d1 0
+unfolding SubGeometricRat
+zero_d2_not_sub_geometric d0 d1 ((h0, _, _), _) = absurd (omega h0)
+
+pub zero_d2_not_radiative : (d0 d1 : ℕ) → ¬ RadiativeSuperLinearRat d0 d1 0
+unfolding RadiativeSuperLinearRat
+zero_d2_not_radiative d0 d1 ((h0, _, _), _) = absurd (omega h0)
+
+-- ---- 4. Ambient-shift invariance (formalizing Error B: Celsius <-> Kelvin shift) ----
+
+pub ambient_shift_invariant : (t0 t1 t2 ta s : ℕ)
+    → GeometricAboveAmbientRat t0 t1 t2 ta
+      ↔ GeometricAboveAmbientRat (t0 + s) (t1 + s) (t2 + s) (ta + s)
+unfolding GeometricAboveAmbientRat
+ambient_shift_invariant t0 t1 t2 ta s = (fwd, bwd)
+  where
+    fwd : GeometricAboveAmbientRat t0 t1 t2 ta
+        → GeometricAboveAmbientRat (t0 + s) (t1 + s) (t2 + s) (ta + s)
+    fwd (ha2, h21, h10, hgeo) =
+        let e0 : (t0 + s) - (ta + s) ≡ t0 - ta = omega in
+        let e1 : (t1 + s) - (ta + s) ≡ t1 - ta = omega in
+        let e2 : (t2 + s) - (ta + s) ≡ t2 - ta = omega in
+        let hgeo' : GeometricDecayRat ((t0 + s) - (ta + s)) ((t1 + s) - (ta + s)) ((t2 + s) - (ta + s)) =
+            subst (λ x. GeometricDecayRat x ((t1 + s) - (ta + s)) ((t2 + s) - (ta + s))) (sym e0)
+              (subst (λ y. GeometricDecayRat (t0 - ta) y ((t2 + s) - (ta + s))) (sym e1)
+                (subst (λ z. GeometricDecayRat (t0 - ta) (t1 - ta) z) (sym e2) hgeo)) in
+        (omega ha2, omega h21, omega h10, hgeo')
+    bwd : GeometricAboveAmbientRat (t0 + s) (t1 + s) (t2 + s) (ta + s)
+        → GeometricAboveAmbientRat t0 t1 t2 ta
+    bwd (ha2, h21, h10, hgeo) =
+        let e0 : (t0 + s) - (ta + s) ≡ t0 - ta = omega in
+        let e1 : (t1 + s) - (ta + s) ≡ t1 - ta = omega in
+        let e2 : (t2 + s) - (ta + s) ≡ t2 - ta = omega in
+        let hgeo' : GeometricDecayRat (t0 - ta) (t1 - ta) (t2 - ta) =
+            subst (λ x. GeometricDecayRat x (t1 - ta) (t2 - ta)) e0
+              (subst (λ y. GeometricDecayRat ((t0 + s) - (ta + s)) y (t2 - ta)) e1
+                (subst (λ z. GeometricDecayRat ((t0 + s) - (ta + s)) ((t1 + s) - (ta + s)) z) e2 hgeo)) in
+        (omega ha2, omega h21, omega h10, hgeo')
+
+-- ---- 5. Stefan-Boltzmann radiative coefficient monotonicity ----
+
+-- Strict monotonicity of rad_factor(T, Ta) = (T^2 + Ta^2)*(T + Ta) in T.
+pub rad_factor_strict_mono : (t1 t2 ta : ℕ) → t1 < t2 → rad_factor t1 ta < rad_factor t2 ta
+rad_factor_strict_mono t1 t2 ta hlt =
+    let hsq : t1 * t1 < t2 * t2 = mul_lt_mul_nat t1 t2 t1 t2 hlt hlt in
+    let hsum1 : t1 * t1 + ta * ta < t2 * t2 + ta * ta = omega hsq in
+    let hsum2 : t1 + ta < t2 + ta = omega hlt in
+    mul_lt_mul_nat (t1 * t1 + ta * ta) (t2 * t2 + ta * ta) (t1 + ta) (t2 + ta) hsum1 hsum2
+
+-- For any T > Ta, rad_factor(T, Ta) strictly exceeds the small-excess limit 4 * Ta^3.
+pub rad_factor_exceeds_small_excess : (t ta : ℕ) → ta < t
+    → rad_small_excess_factor ta < rad_factor t ta
+rad_factor_exceeds_small_excess t ta hlt =
+    let eq_lim : rad_small_excess_factor ta ≡ rad_factor ta ta = omega in
+    subst (λ x. x < rad_factor t ta) (sym eq_lim) (rad_factor_strict_mono ta t ta hlt)
+
+-- ---- 6. Primary historical & ODE witnesses (Newton 1701 & three-sample-radiation.json) ----
+
+-- Minimal geometric witness (4, 2, 1): satisfies GeometricDecayRat, fails LinearDecayNat.
+pub witness_newton_4_2_1_geometric :
+    GeometricDecayRat 4 2 1 × ¬ LinearDecayNat 4 2 1
+witness_newton_4_2_1_geometric = (
+    (geometric_decay_iff_nat 4 2 1).1 ((omega, omega, omega), refl),
+    λ (_, _, heq). absurd (omega heq)
+)
+
+-- Minimal linear counterexample (4, 2, 0): satisfies LinearDecayNat, fails GeometricDecayRat & SubGeometricRat.
+pub witness_linear_4_2_0_not_geometric :
+    LinearDecayNat 4 2 0 × ¬ GeometricDecayRat 4 2 0 × ¬ SubGeometricRat 4 2 0
+witness_linear_4_2_0_not_geometric = (
+    (omega, omega, refl),
+    zero_d2_not_geometric 4 2,
+    zero_d2_not_sub_geometric 4 2
+)
+
+-- Positive linear triple (5, 3, 1): satisfies LinearDecayPosNat & SubGeometricRat, refutes Geometric & Radiative.
+pub witness_linear_5_3_1_sub_geometric :
+    LinearDecayPosNat 5 3 1 × SubGeometricRat 5 3 1 × ¬ GeometricDecayRat 5 3 1
+witness_linear_5_3_1_sub_geometric =
+    let hlin : LinearDecayPosNat 5 3 1 = ((omega, omega, omega), refl) in
+    (hlin, linear_implies_sub_geometric 5 3 1 hlin, linear_and_geometric_disjoint 5 3 1 hlin)
+
+-- Ambient-shift witness (Error B): (100, 60, 40) at Ta = 20 has geometric excesses (80, 40, 20),
+-- whereas forgetting to subtract Ta gives (100, 60, 40) which fails GeometricDecayRat (3600 != 4000).
+pub witness_ambient_error_b :
+    GeometricAboveAmbientRat 100 60 40 20 × ¬ GeometricDecayRat 100 60 40
+unfolding GeometricAboveAmbientRat
+witness_ambient_error_b = (
+    (omega, omega, omega, (geometric_decay_iff_nat 80 40 20).1 ((omega, omega, omega), refl)),
+    λ h.
+      let (_, heq) = (geometric_decay_iff_nat 100 60 40).0 h in
+      absurd (omega heq)
+)
+
+-- High-temperature radiative iron-slab ODE witness (h=10, eps=0.8, Ta=10 C, T0=1000 C, t=0,200,400 s):
+-- excesses (990, 472, 324) K satisfy 472^2 = 222,784 < 320,760 = 990 * 324 (RadiativeSuperLinearRat).
+pub witness_radiative_iron_1000c :
+    RadiativeSuperLinearRat 990 472 324 × ¬ GeometricDecayRat 990 472 324
+witness_radiative_iron_1000c =
+    let hrad : RadiativeSuperLinearRat 990 472 324 =
+        (radiative_superlinear_iff_nat 990 472 324).1 ((omega, omega, omega), omega) in
+    (hrad, radiative_disjoint_geometric 990 472 324 hrad)
+
+-- 1000 C (1273 K) vs 10 C (283 K) radiative magnification > 29x small-excess limit 4 * 283^3.
+pub witness_rad_factor_29x_at_1000c :
+    29 * rad_small_excess_factor 283 < rad_factor 1273 283
+witness_rad_factor_29x_at_1000c = omega
+
+-- Helper bridging Rattle MIR `is_geometric_above_ambient` to `GeometricAboveAmbientRat`.
+pub geometric_above_ambient_iff : (t0 t1 t2 ta : ℕ)
+    → ((ta < t2) × (t2 < t1) × (t1 < t0) × GeometricDecayRat (t0 - ta) (t1 - ta) (t2 - ta))
+      ↔ GeometricAboveAmbientRat t0 t1 t2 ta
+unfolding GeometricAboveAmbientRat
+geometric_above_ambient_iff t0 t1 t2 ta = (λ h. h, λ h. h)
+
+pub ruleset default_tactic = (
+    auto,
+    u16_mul_u32_bound,
+    rad_factor_u64_bound,
+    geometric_decay_iff_nat,
+    radiative_superlinear_iff_nat,
+    sub_geometric_iff_nat,
+    geometric_above_ambient_iff,
+    zero_d2_not_geometric,
+    zero_d2_not_sub_geometric,
+    zero_d2_not_radiative
+)
