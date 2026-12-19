@@ -1,6 +1,6 @@
 ---
 name: openscilang
-description: Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, reconstruct a scikit-learn classification report, check a binary confusion matrix, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.
+description: Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, reconstruct a scikit-learn classification report, bound individual cells in binary or three-class confusion matrices, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.
 ---
 
 # OpenSciLang
@@ -13,7 +13,7 @@ description: Audit a scientific paper, reported metric, equation, numerical shor
 
 ## Reconstruct a printed classification report
 
-For two observed classes use the [binary report procedure](references/audit.md#printed-reports). Preserve every displayed digit. Distinguish arithmetic compatibility, inconsistent scores, invalid inputs and unresolved checks. Never invent extra precision or expose private scores in a link.
+Use the [printed report procedure](references/audit.md#printed-reports) for two or three observed classes. For three classes add `--classes 3`. Use `--cell 0 1` to show how few or how many examples from the first class could go to the second. Preserve every displayed digit. Distinguish arithmetic compatibility, inconsistent scores, invalid inputs and unresolved checks. Never invent extra precision or expose private scores in a link.
 
 ## Check a claim
 

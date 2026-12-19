@@ -23,6 +23,23 @@
   .connect {grid-template-columns:minmax(0,1fr)}
   #mcp summary small,#skill summary small {display:none}
 }
+.field {margin-top:24px;border-block:1px solid var(--edge)}
+.field summary {color:var(--accent);padding:16px 0}
+.field h3 {font-size:23px;line-height:1.25;margin:12px 0}
+.field p {margin:12px 0;line-height:1.6}
+.field .layer-plot {padding:18px clamp(10px,2vw,22px)}
+.field .layer-plot input[type=range] {margin:14px 0;cursor:pointer}
+.field-stops {display:flex;gap:6px;flex-wrap:wrap}
+.field-stops button {color:inherit;border:1px solid #83a099;border-radius:4px;background:transparent;padding:7px 10px;font:13px var(--mono)}
+.field-stops button:hover,.field-stops button:focus-visible {background:#285349;outline-color:#ffc183}
+.field-result {color:#ffdda4;font-weight:600}
+#rain-rows {width:100%;border-collapse:collapse;font:clamp(12px,1.25vw,15px) var(--mono);font-variant-numeric:tabular-nums}
+#rain-rows caption {text-align:left;padding:6px 0;font:14px/1.5 system-ui,sans-serif}
+#rain-rows th,#rain-rows td {padding:5px 1px;text-align:right;white-space:nowrap;border-bottom:1px solid #42645b}
+#rain-rows th:first-child {text-align:left}
+#rain-rows .excess {background:#34534a;color:#ffdda4;font-weight:700}
+#flow-review svg {max-width:480px;margin:12px auto}
+#flow-review input[type=checkbox] {width:auto}
 #layer-lab,#discovery-lab {padding-top:22px}
 #layer-lab h2,#discovery-lab h2 {margin-top:13px}
 #discovery-lab label {display:block;margin-top:18px;font-weight:600}
