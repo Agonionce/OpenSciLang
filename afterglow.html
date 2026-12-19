@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A sample fades from 512 to 192, 80 and 36. Predict what comes next, build a competing model or prove the exact range of possible readings." data-zh-content="样品的亮度从 512 降到 192、80、36。预测下一次读数，构造不同模型，或证明所有可能读数的精确范围。">
+  <title data-zh="四次读数能确定第五次吗？余辉实验 · OpenSciLang">Do four readings fix the fifth? Afterglow · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/afterglow.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/afterglow.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/afterglow.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Do four readings fix the fifth? Afterglow · OpenSciLang">
+  <meta property="og:description" content="A sample fades from 512 to 192, 80 and 36. Predict what comes next, build a competing model or prove the exact range of possible readings.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/afterglow.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/afterglow-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Brightness readings 512, 192, 80, 36. Do they fix the fifth?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./afterglow.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./afterglow-model.js"></script>
+  <script defer src="./afterglow.js"></script>
+</head>
+<body id="top" class="glow-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/afterglow.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="glow-top">
+      <!-- afterglow:start -->
+      <section id="afterglow" class="glow-card" aria-labelledby="glow-question">
+        <div class="glow-kicker"><span data-zh="余辉实验">Afterglow</span><span data-zh="每秒一次 · 精确读数">1 s apart · exact readings</span></div>
+        <div class="exposures">
+          <div><i aria-hidden="true"></i><b>512</b><small>0 s</small></div>
+          <div><i aria-hidden="true"></i><b>192</b><small>1 s</small></div>
+          <div><i aria-hidden="true"></i><b>80</b><small>2 s</small></div>
+          <div><i aria-hidden="true"></i><b>36</b><small>3 s</small></div>
+          <div><i aria-hidden="true" class="unknown"></i><b>?</b><small>4 s</small></div>
+        </div>
+        <h2 id="glow-question" data-zh="四次读数能确定第五次吗？">Do four readings fix the fifth?</h2>
+        <p class="glow-model" data-zh="总亮度来自多种发光成分。每秒，每种成分都保留自身亮度的固定比例，大于 0，最多为 100%。">The light comes from a mixture of sources. Each keeps a fixed fraction of its own brightness every second, above 0% and up to 100%.</p>
+        <div id="glow-choices" hidden>
+          <button type="button" value="yes" data-zh="能，只有一个值">Yes, only one value</button>
+          <button type="button" value="no" data-zh="不能，有多个值">No, several fit</button>
+        </div>
+        <div id="glow-outcome" tabindex="-1" hidden>
+          <p id="glow-feedback"></p>
+          <a id="glow-next" href="./afterglow.html#bench" data-zh="动手调出更多读数 →">Build more samples →</a>
+          <button id="glow-again" type="button" data-zh="重试">Reset</button>
+        </div>
+        <noscript><a href="./afterglow.html#proof" data-zh="阅读完整实验和证明 →">Read the experiment and proof →</a></noscript>
+      </section>
+      <!-- afterglow:end -->
+      <div class="glow-guide">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="模拟实验 · 逆问题">Simulation · Inverse problems</span></p>
+        <h1 data-zh="余辉还能有多亮？">How bright can the afterglow be?</h1>
+        <p data-zh="关灯后，仪器每秒测一次样品亮度。先预测，再尝试用不同的发光成分解释同一组数据。还可以把完整问题交给 Agent，让它证明哪些预测有可能成立。">A lamp switches off. A detector measures the sample once a second. Make a prediction, then try to explain the same data with different mixtures of light. Give an agent the harder job of proving which predictions are possible.</p>
+        <a class="btn primary" href="#agent-proof" data-zh="进入 L4 证明题 ↓">Try the L4 proof ↓</a>
+        <div id="glow-share" hidden>
+          <button type="button" data-copy="url" data-zh="复制题目链接">Copy link</button>
+          <button type="button" data-copy="md" data-zh="复制 Markdown 题图">Markdown image</button>
+          <button type="button" data-copy="embed" data-zh="嵌入课堂">Embed</button>
+        </div>
+      </div>
+    </div>
+    <a hidden id="glow-full" href="./afterglow.html" target="_blank" rel="noopener" data-zh="打开完整实验 · OpenSciLang ↗">Full experiment · OpenSciLang ↗</a>
+    <section class="glow-row" id="agent-proof">
+      <div>
+        <p class="eyebrow" data-zh="L4 加试 · 公开题">L4 extension · Public problem</p>
+        <h2 data-zh="证明所有可能的读数">Prove the full range</h2>
+        <p data-zh="这道加试拓展了双模型试验里的余辉题。模型们当时只回答了唯一性问题。">This extends our two-model experiment. The models were asked about uniqueness. Here you must also find sharp bounds.</p>
+        <button id="glow-copy" type="button" class="btn primary" data-copy="prompt" hidden data-zh="复制纯题面给 Agent">Copy agent prompt</button>
+      </div>
+      <div>
+        <div id="glow-prompt">
+          <p data-zh="一个样品在第 n 秒的亮度为 Mₙ = ∫ qⁿ dμ(q)。μ 是 (0, 1] 上任意有限非负测度，允许连续谱和恒定背景。第 0、1、2、3 秒的精确读数依次为 512、192、80、36。">The brightness of a sample at second n is Mₙ = ∫ qⁿ dμ(q). Allow any finite nonnegative measure μ on (0, 1], including continuous spectra and a constant background. Exact readings at seconds 0, 1, 2, 3 are 512, 192, 80, 36.</p>
+          <p data-zh="A. 求 M₄ 的精确可达集合。证明上下界，构造可达端点的样本，说明其余端点为何不可达，并证明中间每个值都可达。若读数达到下确界，未来亮度能否唯一确定？">A. Find the exact attainable set of M₄. Prove both bounds, construct samples at attainable endpoints, exclude any missing endpoints and prove that every intermediate value occurs. Does a reading at the infimum determine all future readings?</p>
+          <p data-zh="B. 允许某些分量一秒后完全消失，即改用 [0, 1] 且约定 0⁰ = 1。重新求可达集合，并证明发生了哪些变化。分别给出两个精确区间和推导，说明哪些结论依赖观测无误差。">B. Allow components that disappear after one second by using [0, 1] with 0⁰ = 1. Find the set again and prove what changes. Give two exact intervals, your derivation and the role of measurement precision.</p>
+        </div>
+        <form id="glow-check" hidden>
+          <p data-zh="只核对两个区间，推导需另行复核。请用整数或分数，例如 (1/3, 2]。">Check the intervals only. Review the derivation separately. Use integers or fractions, e.g. (1/3, 2].</p>
+          <div>
+            <label>A · 0 &lt; q ≤ 1<input type="text" id="set-a" maxlength="120" autocomplete="off" required></label>
+            <label>B · 0 ≤ q ≤ 1<input type="text" id="set-b" maxlength="120" autocomplete="off" required></label>
+            <button class="btn" data-zh="核对区间">Check intervals</button>
+          </div>
+          <output id="glow-score"></output>
+        </form>
+      </div>
+    </section>
+    <details class="glow-notes" id="bench" hidden>
+      <summary data-zh="打开实验台，构造两组样本">Open the lab and build two samples</summary>
+      <div class="glow-row">
+        <div>
+          <h2 data-zh="保留前四次读数">Hold the first four fixed</h2>
+          <p data-zh="拖动滑块改变第一种分量的留存比例 s。另两种分量会自动调整，保持前四次读数完全相同。滑块只展示有限个例子。">Drag to change the first retention factor s. The other components adjust so that the first four readings still match exactly. The slider shows only a few examples.</p>
+          <label for="retention"><span data-zh="第一种留存比例">First retention factor</span>　s = <output id="factor"></output></label>
+          <input type="range" id="retention" min="0" max="64" value="32">
+          <label><input type="checkbox" id="vanish"><span data-zh="切换到 B，测试 s = 0">Switch to B and try s = 0</span></label>
+          <button type="button" id="match-a" data-zh="与固定样本重合">Match the fixed sample</button>
+        </div>
+        <div>
+          <table>
+            <caption data-zh="每秒亮度 · 分数精确，十进制为近似值">Brightness · exact fractions, rounded decimals</caption>
+            <thead><tr><th scope="col" data-zh="秒">Sec</th><th scope="col" data-zh="固定样本">Fixed</th><th scope="col" data-zh="当前样本">Adjustable</th></tr></thead>
+            <tbody id="glow-rows"></tbody>
+          </table>
+          <p id="glow-diff" role="status"></p>
+          <details><summary data-zh="核对每个分量的精确权重">Inspect exact component weights</summary>
+            <p data-zh="固定样本的留存比例为 1/4 和 1/2，初始权重各 256。当前样本如下。第 n 秒各分量贡献 w qⁿ。">The fixed sample uses q = 1/4 and 1/2 with weight 256 each. For the adjustable sample below, each component contributes w qⁿ at second n.</p>
+            <table><thead><tr><th scope="col">q</th><th scope="col">w</th></tr></thead><tbody id="glow-weights"></tbody></table>
+          </details>
+        </div>
+      </div>
+    </details>
+    <details class="glow-notes" id="proof">
+      <summary data-zh="查看完整证明和假设限制">Read the proof and its assumptions</summary>
+      <article>
+        <h2 data-zh="同一组数据，两种未来">Same history, different futures</h2>
+        <p data-zh="令每种分量的初始亮度为 w，每秒留存比例为 q。将下面两组样本代入 Mₙ = Σ w qⁿ，前四项都是 512、192、80、36，第五项分别是 17、18。">Write each component as (q, w), with retention q and initial brightness w. In Mₙ = Σ w qⁿ both samples give 512, 192, 80, 36. Their fifth readings are 17 and 18.</p>
+        <p class="math">(1/4, 256), (1/2, 256)<br>(1/8, 4096/49), (5/12, 20736/49), (1, 256/49)</p>
+        <h3 data-zh="下界和唯一性">Lower bound and uniqueness</h3>
+        <p class="math">0 ≤ ∫ (8q² − 6q + 1)² dμ = 64 M₄ − 96 M₃ + 52 M₂ − 12 M₁ + M₀ = 64 (M₄ − 17).</p>
+        <p data-zh="等号要求全部亮度都集中在多项式的零点 1/4 与 1/2。由前两个读数解得权重各为 256，恰是第一个样本。这时所有未来整数时刻的亮度都是 256(4⁻ⁿ + 2⁻ⁿ)，第 5 秒为 33/4。">Equality places all the brightness at the roots 1/4 and 1/2. The first two readings then force both weights to be 256, giving the first sample above. Every future integer reading is 256(4⁻ⁿ + 2⁻ⁿ), including 33/4 at second 5.</p>
+        <h3 data-zh="上界和消失的分量">Upper bound and the vanishing component</h3>
+        <p class="math">0 ≤ ∫ q(1 − q)(q − u)² dμ = 36 − M₄ − 88u + 112u².</p>
+        <p data-zh="取二次式的极小点 u = 11/28，得到 M₄ ≤ 131/7。等号要求亮度只集中在 0、u、1。若禁止 0，只剩 u 和 1，就必须有 (M₁ − M₂)/(M₀ − M₁) = u，但实际比值是 112/320。若允许 0，依次取权重 384/11、87808/187、128/17 即可达到等号。">Minimizing at u = 11/28 gives M₄ ≤ 131/7. Equality allows only 0, u and 1. Without 0, the two remaining rates require (M₁ − M₂)/(M₀ − M₁) = u, contradicting 112/320. With 0, use weights 384/11, 87808/187 and 128/17 respectively to attain equality.</p>
+        <h3 data-zh="构造每个中间值">Construct every intermediate value</h3>
+        <p data-zh="取 0 ≤ s ≤ 1/4，考虑留存比例 s、r、1。对相邻读数做差以消去恒定背景。前两个差值 320 和 112 确定前两个权重，第三个差值 44 要求 112(s + r) − 320sr = 44。">For 0 ≤ s ≤ 1/4 use rates s, r and 1. Take first differences to eliminate the constant term. The first two differences 320 and 112 determine the first two weights. The third difference 44 requires 112(s + r) − 320sr = 44.</p>
+        <p class="math">r = (44 − 112s) / (112 − 320s)<br>
+        wₛ = (320r − 112) / ((r − s)(1 − s))<br>
+        wᵣ = (112 − 320s) / ((r − s)(1 − r))<br>
+        w₁ = 512 − wₛ − wᵣ = 512(1 − 2s)(1 − 4s) / ((112 − 320s)(1 − s)(1 − r))</p>
+        <p data-zh="在这段区间上，r 从 11/28 单调增加到 1/2，故 s &lt; 112/320 &lt; r &lt; 1。三个权重均非负且连续。s = 1/4 给出下界样本。s 趋向 0 时，连续地逼近上界样本。由介值定理，中间每个值都能达到。">Here r increases from 11/28 to 1/2, so s &lt; 112/320 &lt; r &lt; 1. All three weights are continuous and nonnegative. At s = 1/4 we have the minimizing sample. As s approaches zero we approach the maximizing sample. Continuity gives every intermediate reading.</p>
+        <p class="math">A　[17, 131/7)　　 B　[17, 131/7]</p>
+        <p data-zh="证明确实覆盖连续谱，因为用到的两个不等式对任意非负测度都成立。若允许负权重、留存比例随时间改变或观测存在噪声，就不能直接套用这两个区间和唯一性结论。">Both inequalities hold for arbitrary nonnegative measures, including continuous spectra. Signed weights, changing retention factors or noisy measurements would require a new analysis of the bounds and uniqueness.</p>
+      </article>
+    </details>
+    <div class="glow-more">
+      <a href="./replay.html#pair-decay-followup" data-zh="复核更换运行设置后的两份匿名答卷 →">Review two anonymous answers from the follow-up run →</a>
+      <a href="./research.html#discovery" data-zh="L5 · 只给 Agent 一篇论文 →">L5 · Give your agent just a paper →</a>
+    </div>
+    <div id="glow-message" role="status" hidden></div>
+    <dialog id="glow-manual">
+      <label for="glow-text" data-zh="请手动复制">Copy this text</label>
+      <textarea id="glow-text" readonly rows="8"></textarea>
+      <form method="dialog"><button class="btn" data-zh="关闭">Close</button></form>
+    </dialog>
+  </main>
+  <footer class="wrap"><a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./research.html" data-zh="Agent 挑战">Agent challenges</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js" data-zh="查看模型源码 ↗">Model source ↗</a>
+  </footer>
+</body>
+</html>

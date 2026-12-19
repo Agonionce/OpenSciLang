@@ -25,7 +25,9 @@
   <link rel="icon" href="../art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="../home.css">
+  <link rel="stylesheet" href="../afterglow.css">
   <script defer src="../lang.js"></script>
+  <script defer src="../afterglow.js"></script>
   <script defer src="../live.js"></script>
   <script defer src="../catalog-en.js"></script>
   <script defer src="../site.js"></script>
@@ -53,26 +55,50 @@
     </nav>
     <div class="utilities">
       <a href="../" id="language" lang="en">English</a>
-      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label">在 GitHub 加星</span><span class="star-short">GitHub</span></a>
     </div>
   </header>
   <main id="main" class="wrap">
     <section class="hero" aria-labelledby="mission">
       <div class="intro">
-        <p class="eyebrow"><span class="seal"></span><span>开放科学协作计划</span></p>
-        <h1 id="mission"><span>AI 能验证</span><br><em>三百年</em><span>的科学吗？</span></h1>
-        <p class="question">把论文里的科学命题写成能运行的测试。你可以亲手找出反例，也可以带上 AI Agent，一起核对原文、模型和证明。</p>
-        <div class="actions">
-          <a class="btn primary" href="./challenges.html"><span>开始科学挑战</span><span aria-hidden="true">→</span></a>
-          <a class="btn" href="./research.html">Agent 挑战 · L1–L5</a>
+        <div>
+          <p class="eyebrow"><span class="seal"></span><span>开放科学协作计划</span></p>
+          <h1 id="mission"><span>AI 能验证</span><br><em>三百年</em><span>的科学吗？</span></h1>
+          <p class="question">把论文里的主张写成可以运行的测试。亲手找一个反例，或只给 Agent 一篇论文，让它找出隐藏的假设。</p>
+          <div class="actions">
+            <a class="btn primary" href="./research.html"><span>Agent 挑战 · L1–L5</span><span aria-hidden="true">→</span></a>
+            <a class="btn" href="./challenges.html">三道入门题</a>
+          </div>
         </div>
-        <a class="atlas-link" href="./explorer.html"><span>探索 10,000 项候选研究任务</span> ↗</a>
-        <br><a class="atlas-link" href="./conjectures.html"><span>科学猜想库 · Claude 的 270 条生物学猜想</span> ↗</a>
+        <div class="hero-links">
+          <a class="atlas-link" href="./explorer.html"><span>探索 10,000 项候选研究任务</span> ↗</a>
+          <br><a class="atlas-link" href="./conjectures.html"><span>科学猜想库 · Claude 的 270 条生物学猜想</span> ↗</a>
+        </div>
       </div>
-      <figure class="wave">
-        <img src="../art/wave.svg" width="655" height="436" alt="衰减余弦曲面，橙色线标出中央截面">
-        <figcaption><span>FIG. 01</span> ψ(x, y) = e<sup>−0.94(x²+y²)</sup> cos(5x) cos(4y)</figcaption>
-      </figure>
+      <!-- afterglow:start -->
+      <section id="afterglow" class="glow-card" aria-labelledby="glow-question">
+        <div class="glow-kicker"><span>余辉实验</span><span>每秒一次 · 精确读数</span></div>
+        <div class="exposures">
+          <div><i aria-hidden="true"></i><b>512</b><small>0 s</small></div>
+          <div><i aria-hidden="true"></i><b>192</b><small>1 s</small></div>
+          <div><i aria-hidden="true"></i><b>80</b><small>2 s</small></div>
+          <div><i aria-hidden="true"></i><b>36</b><small>3 s</small></div>
+          <div><i aria-hidden="true" class="unknown"></i><b>?</b><small>4 s</small></div>
+        </div>
+        <h2 id="glow-question">四次读数能确定第五次吗？</h2>
+        <p class="glow-model">总亮度来自多种发光成分。每秒，每种成分都保留自身亮度的固定比例，大于 0，最多为 100%。</p>
+        <div id="glow-choices" hidden>
+          <button type="button" value="yes">能，只有一个值</button>
+          <button type="button" value="no">不能，有多个值</button>
+        </div>
+        <div id="glow-outcome" tabindex="-1" hidden>
+          <p id="glow-feedback"></p>
+          <a id="glow-next" href="./afterglow.html#bench">动手调出更多读数 →</a>
+          <button id="glow-again" type="button">重试</button>
+        </div>
+        <noscript><a href="./afterglow.html#proof">阅读完整实验和证明 →</a></noscript>
+      </section>
+      <!-- afterglow:end -->
     </section>
     <a class="milestone" href="#rattle">
       <time datetime="2026-12-19">2026.12.19</time>
@@ -113,6 +139,7 @@
         <div class="actions">
           <a class="btn primary" href="./research.html#discovery">只给论文，让 Agent 选题 →</a>
           <a class="jump" href="./research.html#layer">匹配层能消除反射吗？</a>
+          <a class="jump" href="./afterglow.html">余辉实验 · 证明精确范围</a>
           <a class="jump" href="./replay.html#pair-decay">双模型盲评 · 五个读数够吗？</a>
           <a class="jump" href="./replay.html">证书通过，推导有错？</a>
           <a class="jump" href="./agent.html">L1 入门练习</a>
