@@ -53,6 +53,19 @@
     </div>
   </header>
   <main class="wrap" id="main">
+    <section class="reading" id="reading" hidden aria-labelledby="club-heading">
+      <div>
+        <h2 id="club-heading">论文读书会</h2>
+        <p>选择分配给你的编号。每篇论文新开一个对话，只发对应题面。</p>
+      </div>
+      <label for="pick"><span>当前论文</span>
+        <select id="pick"></select>
+      </label>
+      <div class="actions">
+        <button type="button" class="btn" id="copy-list">复制整组链接</button>
+        <button type="button" class="jump" id="save-list">下载分发单 ↓</button>
+      </div>
+    </section>
     <section class="paper-intro">
       <div>
         <p class="eyebrow"><span class="seal"></span><span>L5　/　独立审读</span></p>
@@ -72,6 +85,20 @@
             <button type="button" data-id="astro-ph/0206228v1">凌星几何</button>
           </div>
         </form>
+        <details id="organize" hidden>
+          <summary>给读书会组题 · 2 到 20 篇</summary>
+          <p class="quiet">每行粘贴一个公开 DOI 或 arXiv 编号。链接只包含文献编号和顺序，不要输入姓名。</p>
+          <form id="list-form">
+            <textarea id="list-input" rows="4" maxlength="12000" autocomplete="off" spellcheck="false" aria-label="文献编号" placeholder="10.5194/acp-19-5005-2019&#10;10.3390/math10142455"></textarea>
+            <div class="actions">
+              <button type="submit" class="btn primary">生成读书会清单</button>
+              <a class="jump" href="./explorer.html#club">从研究任务库抽取 →</a>
+            </div>
+            <p class="quiet" id="list-error" role="status"></p>
+          </form>
+          <a class="jump" href="#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455">试用三篇论文的示例清单 →</a>
+          <a class="jump" data-lesson href="https://ephemeral6.github.io/OpenSciLang/lesson/club-zh.pdf">打印示例讲义 · A4 ↓</a>
+        </details>
         <noscript>
           <p>输入论文编号与保存草稿需要启用 JavaScript。可直接查看示例题面。</p>
           <a class="jump" href="../prompts/paper-zh.txt">打开示例题面 ↗</a>

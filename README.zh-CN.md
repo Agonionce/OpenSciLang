@@ -22,6 +22,7 @@
 - **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 - **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
 - **复核 Agent 首答。** 摆从平衡点静止出发，数值误差还能大于零吗？[评审三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c) · [复算三组结果](casebook/pilot/#中文) · [从 79 份来源中抽题，批量测试自己的 Agent](casebook/RUN.md#中文)
+- **开一次论文读书会。** [一个链接分发三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455)，也可以[下载单页讲义](lesson/club-zh.pdf)或[按主题抽取 2 到 20 篇](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club)。各组选一个命题，再交换证据复核。
 - **20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
 
 ## Agent 能证明什么？

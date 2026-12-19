@@ -52,6 +52,19 @@
     </div>
   </header>
   <main class="wrap" id="main">
+    <section class="reading" id="reading" hidden aria-labelledby="club-heading">
+      <div>
+        <h2 id="club-heading" data-zh="论文读书会">Journal club</h2>
+        <p data-zh="选择分配给你的编号。每篇论文新开一个对话，只发对应题面。">Choose your assigned number. Use a fresh chat for each paper and send only its prompt.</p>
+      </div>
+      <label for="pick"><span data-zh="当前论文">Selected paper</span>
+        <select id="pick"></select>
+      </label>
+      <div class="actions">
+        <button type="button" class="btn" id="copy-list" data-zh="复制整组链接">Copy list link</button>
+        <button type="button" class="jump" id="save-list" data-zh="下载分发单 ↓">Save handout ↓</button>
+      </div>
+    </section>
     <section class="paper-intro">
       <div>
         <p class="eyebrow"><span class="seal"></span><span data-zh="L5　/　独立审读">L5　/　INDEPENDENT REVIEW</span></p>
@@ -71,6 +84,20 @@
             <button type="button" data-id="astro-ph/0206228v1" data-zh="凌星几何">Transit geometry</button>
           </div>
         </form>
+        <details id="organize" hidden>
+          <summary data-zh="给读书会组题 · 2 到 20 篇">Build a journal club list · 2–20 papers</summary>
+          <p class="quiet" data-zh="每行粘贴一个公开 DOI 或 arXiv 编号。链接只包含文献编号和顺序，不要输入姓名。">Paste one public DOI or arXiv ID per line. The link carries the ordered identifiers. Leave names out.</p>
+          <form id="list-form">
+            <textarea id="list-input" rows="4" maxlength="12000" autocomplete="off" spellcheck="false" aria-label="Paper identifiers" data-zh-aria-label="文献编号" placeholder="10.5194/acp-19-5005-2019&#10;10.3390/math10142455"></textarea>
+            <div class="actions">
+              <button type="submit" class="btn primary" data-zh="生成读书会清单">Create reading list</button>
+              <a class="jump" href="./explorer.html#club" data-zh="从研究任务库抽取 →">Draw from the atlas →</a>
+            </div>
+            <p class="quiet" id="list-error" role="status"></p>
+          </form>
+          <a class="jump" href="#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455" data-zh="试用三篇论文的示例清单 →">Try a three-paper reading list →</a>
+          <a class="jump" data-lesson href="https://ephemeral6.github.io/OpenSciLang/lesson/club-en.pdf" data-zh-href="https://ephemeral6.github.io/OpenSciLang/lesson/club-zh.pdf" data-zh="打印示例讲义 · A4 ↓">Print example handout · A4 ↓</a>
+        </details>
         <noscript>
           <p data-zh="输入论文编号与保存草稿需要启用 JavaScript。可直接查看示例题面。">Enable JavaScript to change the paper or save a draft. The example task is also available as text.</p>
           <a class="jump" href="./prompts/paper-en.txt" data-zh-href="../prompts/paper-zh.txt" data-zh="打开示例题面 ↗">Open example prompt ↗</a>
