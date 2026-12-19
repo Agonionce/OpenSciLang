@@ -20,6 +20,19 @@
     }
   });
 
+  const cite = get("copy-citation");
+  cite.hidden = false;
+  cite.addEventListener("click", async () => {
+    const line = get("software-release");
+    try {
+      await navigator.clipboard.writeText(line.textContent);
+      get("citation-status").textContent = t("Citation copied.", "已复制软件引用。");
+    } catch {
+      window.getSelection().selectAllChildren(line);
+      get("citation-status").textContent = t("Copy the selected citation above.", "请手动复制上方选中的引用。");
+    }
+  });
+
   const prompt = get("paper-" + lang).textContent;
   const link = get("paper-text");
   link.href = new URL("prompts/paper-" + lang + ".txt", root).href;
