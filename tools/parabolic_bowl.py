@@ -31,6 +31,16 @@ class BowlSnapshot:
     volume_over_pi_m3: Fraction
     omega_squared_rad2_s2: Fraction
 
+    def __post_init__(self):
+        for field in ("center_depth_m", "wet_radius_squared_m2",
+                      "volume_over_pi_m3", "omega_squared_rad2_s2"):
+            value = _fraction(getattr(self, field))
+            if value <= 0:
+                raise ValueError(f"{field} must be positive")
+            object.__setattr__(self, field, value)
+        if self.center_depth_m * self.wet_radius_squared_m2 != 2 * self.volume_over_pi_m3:
+            raise ValueError("inconsistent depth, wet radius and volume")
+
 
 def snapshot(state: BowlState, *, phase_cos, domain_radius_squared_m2=None) -> BowlSnapshot:
     """Optional radius² covers this phase, not automatically the full cycle."""
@@ -57,8 +67,8 @@ def depth_at_radius_squared(frame: BowlSnapshot, radius_squared_m2):
     if type(frame) is not BowlSnapshot:
         raise ValueError("expected an analytic BowlSnapshot")
     r2 = _fraction(radius_squared_m2)
-    if r2 < 0 or frame.wet_radius_squared_m2 <= 0 or frame.center_depth_m <= 0:
-        raise ValueError("invalid radius or snapshot")
+    if r2 < 0:
+        raise ValueError("squared radius must be nonnegative")
     return max(Fraction(0),frame.center_depth_m*(1-r2/frame.wet_radius_squared_m2))
 
 

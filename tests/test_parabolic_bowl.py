@@ -47,8 +47,8 @@ class IndependentBowlTests(unittest.TestCase):
         self.assertEqual(whole.omega_squared_rad2_s2,8*F("9.81")/2500**2)
         t_nominal=2*pi/sqrt(whole.omega_squared_rad2_s2)
         t_from_printed_omega=2*pi/.0035
-        self.assertTrue(isclose(t_nominal,1773.129191803609,abs_tol=1e-8))
-        self.assertTrue(isclose(t_from_printed_omega,1795.19580205131,abs_tol=1e-8))
+        self.assertTrue(isclose(t_nominal,1773.129191803609,rel_tol=0,abs_tol=1e-8))
+        self.assertTrue(isclose(t_from_printed_omega,1795.19580205131,rel_tol=0,abs_tol=1e-8))
         self.assertEqual(round(t_from_printed_omega,1),1795.2)
         self.assertNotEqual(round(t_nominal,1),1795.2)
 
@@ -64,16 +64,32 @@ class IndependentBowlTests(unittest.TestCase):
                 self.assertGreater(depth_at_radius_squared(s,r-F(1,10)),0)
                 self.assertEqual(depth_at_radius_squared(s,r),0)
                 self.assertEqual(depth_at_radius_squared(s,r+F(1,10)),0)
-            flat=replace(BASE,r0_m=2500)
-            self.assertEqual(snapshot(flat,phase_cos=1),snapshot(flat,phase_cos=-1))
+            still=replace(BASE,r0_m=2500)
+            self.assertEqual(snapshot(still,phase_cos=1),snapshot(still,phase_cos=-1))
+
+    def test_initial_radius_exceeds_equilibrium(self):
+        state = BowlState(2, F(3, 2), 4, 10)
+        # c=1 now has the largest footprint. A cover valid at c=-1 can fail later.
+        for c, area in ((1, 16), (0, F(17, 2)), (-1, 1)):
+            frame = snapshot(state, phase_cos=c, domain_radius_squared_m2=area)
+            self.assertEqual(frame.wet_radius_squared_m2, area)
+            self.assertEqual(frame.center_depth_m, F(6) / area)
+            self.assertEqual(frame.volume_over_pi_m3, 3)
+            self.assertEqual(frame.omega_squared_rad2_s2, 30)
+            self.assertEqual(depth_at_radius_squared(frame, F(area) / 2), F(3) / area)
+        with self.assertRaises(ValueError):
+            snapshot(state, phase_cos=1, domain_radius_squared_m2=1)
 
     def test_numeric_volume_and_frozen_radius_negative_control(self):
         with localcontext() as ctx:
             ctx.prec=55
             v=Decimal(3125000)
             for c,r in ((1,2000),(-1,3125)):
-                n=volume_over_pi_numeric(r,c)
-                self.assertLess(abs(n-v),Decimal(".1"))
+                count = 4096
+                n=volume_over_pi_numeric(r,c,count)
+                # Exact midpoint-rule bias for 2rh(r) integrated to the shore.
+                bias = v / (2 * count**2)
+                self.assertLess(abs(n-v-bias),Decimal("1e-40"))
                 self.assertEqual(snapshot(BASE,phase_cos=c).volume_over_pi_m3,F(v))
             initial_clip=volume_over_pi_numeric(2000,1)/v
             half_clip=volume_over_pi_numeric(2000,-1)/v
@@ -102,3 +118,18 @@ class IndependentBowlTests(unittest.TestCase):
             depth_at_radius_squared(frame,-1)
         with self.assertRaises(FrozenInstanceError):
             frame.center_depth_m=F(0)
+
+    def test_reject_inconsistent_or_inexact_snapshot(self):
+        frame = snapshot(BASE, phase_cos=1)
+        for field, bad in (("center_depth_m", 1.5625),
+                           ("wet_radius_squared_m2", 0),
+                           ("volume_over_pi_m3", 3125001),
+                           ("omega_squared_rad2_s2", True),
+                           ("omega_squared_rad2_s2", -1)):
+            with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                replace(frame, **{field: bad})
+        for bad in (False, 4000000.0):
+            with self.subTest(radius=bad), self.assertRaises(ValueError):
+                depth_at_radius_squared(frame, bad)
+            with self.subTest(cover=bad), self.assertRaises(ValueError):
+                snapshot(BASE, phase_cos=1, domain_radius_squared_m2=bad)
