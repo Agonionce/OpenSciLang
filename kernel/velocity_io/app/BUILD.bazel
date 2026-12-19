@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "velocity_io",
+    deps = ["//openscilang_velocity_core:openscilang_velocity_core", "//library/std"],
+    proved = True,
+    fallback = False,
+)

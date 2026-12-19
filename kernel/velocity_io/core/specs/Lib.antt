@@ -1,0 +1,88 @@
+-- Specifications for Stage 1: Classical vs. Relativistic Collinear Velocity Addition.
+--
+-- Primary source: A. Einstein, "On the Electrodynamics of Moving Bodies"
+-- (1920 English edition of the 1905 paper), §5 Addition-Theorem of Velocities
+-- (collinear case: U = (v + w) / (1 + v * w / c^2)).
+--
+-- Finite grid and tolerance choices (docs/flagship.md, Issue #9):
+--   a = p / 256, b = q / 256  (p, q in 0..255, units of c, same axis and direction)
+--   G(a, b) = a + b
+--   E(a, b) = (a + b) / (1 + a * b)
+--   Budget: |G - E| <= E / 1000, stated without dividing by E so the origin
+--   (a = b = 0, where G = E = 0) has no 0/0 singularity.
+--
+-- Anti-cheating invariant: the derived integer cutoff never appears in this file.
+-- All specifications state the exact Einstein §5 formulas directly in native.Rat (Q)
+-- and in cleared-denominator natural numbers (N).
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Rat use
+    abs, nat, ℚ, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌,
+    ◌≤◌ as ◌≤ℚ◌
+
+-- Grid denominator (a = p / 256, b = q / 256 in units of c).
+abbrev pub GRID : ℕ
+GRID = 256
+
+abbrev pub GRID_SQ : ℕ
+GRID_SQ = GRID * GRID
+
+-- Reciprocal of the relative-error budget (1 / 1000).
+abbrev pub BUDGET_DEN : ℕ
+BUDGET_DEN = 1000
+
+-- ---- Exact rational Einstein §5 model (native.Rat) ----
+
+abbrev pub grid_speed : ℕ → ℚ
+grid_speed n = n // GRID
+
+abbrev pub galilean_rat : ℚ → ℚ → ℚ
+galilean_rat a b = a +ℚ b
+
+abbrev pub einstein_rat : ℚ → ℚ → ℚ
+einstein_rat a b = (a +ℚ b) /ℚ (𝟙 +ℚ a *ℚ b)
+
+-- Exact relative-error budget |G - E| <= E / 1000 without dividing by E.
+abbrev pub RatWithinBudget : ℚ → ℚ → Type 0
+RatWithinBudget a b =
+    abs (galilean_rat a b -ℚ einstein_rat a b) ≤ℚ einstein_rat a b /ℚ nat BUDGET_DEN
+
+-- Grid specialization of the exact rational Einstein §5 budget.
+-- Kept unfoldable (not abbrev) so Rattle's default_tactic matches derivation
+-- lemmas on its head symbol without expanding Q internals.
+unfoldable pub EinsteinRatWithinBudget : ℕ → ℕ → Type 0
+EinsteinRatWithinBudget p q = RatWithinBudget (grid_speed p) (grid_speed q)
+
+-- Exact Einstein §5 subluminality property: E(p/256, q/256) < c (= 1).
+abbrev pub SubluminalRat : ℕ → ℕ → Type 0
+SubluminalRat p q = einstein_rat (grid_speed p) (grid_speed q) <ℚ 𝟙
+
+-- ---- Exact cleared-denominator natural-number model (Prim.Native.Nat) ----
+
+-- Strictly positive common denominator 256 * (256^2 + p * q) for G and E.
+abbrev pub common_den : ℕ → ℕ → ℕ
+common_den p q = GRID * (GRID_SQ + p * q)
+
+-- Numerator of G = (p + q) / 256 over common_den p q.
+abbrev pub galilean_num : ℕ → ℕ → ℕ
+galilean_num p q = (p + q) * (GRID_SQ + p * q)
+
+-- Numerator of E = (a + b) / (1 + a * b) over common_den p q.
+abbrev pub einstein_num : ℕ → ℕ → ℕ
+einstein_num p q = (p + q) * GRID_SQ
+
+-- Two-sided cleared-denominator budget |G - E| <= E / 1000:
+--   999 * E_num <= 1000 * G_num  and  1000 * G_num <= 1001 * E_num.
+-- Contains neither division by E nor truncated N subtraction.
+unfoldable pub WithinBudget : ℕ → ℕ → Type 0
+WithinBudget p q =
+    ((BUDGET_DEN - 1) * einstein_num p q ≤ BUDGET_DEN * galilean_num p q)
+    × (BUDGET_DEN * galilean_num p q ≤ (BUDGET_DEN + 1) * einstein_num p q)
+
+-- Direct difference form 1000 * (G_num - E_num) <= E_num (valid since G >= E).
+abbrev pub WithinBudgetDiff : ℕ → ℕ → Type 0
+WithinBudgetDiff p q = BUDGET_DEN * (galilean_num p q - einstein_num p q) ≤ einstein_num p q
+
+-- Cleared-denominator subluminality E < c.
+abbrev pub Subluminal : ℕ → ℕ → Type 0
+Subluminal p q = einstein_num p q < common_den p q

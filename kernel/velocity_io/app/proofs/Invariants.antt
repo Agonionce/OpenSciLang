@@ -1,0 +1,41 @@
+-- Loop invariants and termination measure for `velocity_io`.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.velocity_io.crate.given use encode_chunk-given, stream_velocity-given, write_all-given
+from Rattle.velocity_io.specs use Behind, bytes_in, odd_tail, pair_flag, pair_sum
+from native.List use get_or, length, take
+from std.List use []
+from std.Path use ◌≡◌
+
+abbrev pub encode_chunk {𝓁} : encode_chunk-given {𝓁, _}
+encode_chunk = record {
+  loop-index = λ now.
+      (now.index ≤ now.args.pairs)
+      × ((k : ℕ)
+          → k < now.index
+          → (get_or now.dst.old (2 * k) 0
+              ≡ pair_flag (get_or now.args.src.now (2 * k) 0)
+                          (get_or now.args.src.now (2 * k + 1) 0))
+            × (get_or now.dst.old (2 * k + 1) 0
+              ≡ pair_sum (get_or now.args.src.now (2 * k) 0)
+                         (get_or now.args.src.now (2 * k + 1) 0)));
+  loop-index-measure = λ now. now.args.pairs - now.index;
+}
+
+abbrev pub write_all {𝓁} : write_all-given {𝓁, _}
+write_all = record {
+  loop-bytes = λ now.
+      Behind now.io.now now.bytes.now
+      × (length now.bytes.now ≤ 4096)
+      × (bytes_in 0 now.io.now ≡ bytes_in 0 now.io.old);
+}
+
+abbrev pub stream_velocity {𝓁} : stream_velocity-given {𝓁, _}
+stream_velocity = record {
+  loop-in_buf = λ now.
+      Behind now.io.now []
+      × (now.carry ≤ 1)
+      × (take now.carry now.in_buf ≡ odd_tail (bytes_in 0 now.io.now));
+}

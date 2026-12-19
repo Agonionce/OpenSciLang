@@ -1,0 +1,47 @@
+{
+  "c_o2_f64_stream": {
+    "max_ms": 6.018,
+    "median_million_pairs_per_sec": 563.49,
+    "median_ms": 5.815,
+    "median_ns_per_pair": 1.77,
+    "min_ms": 5.635,
+    "pairs_per_trial": 3276800,
+    "trials": 5
+  },
+  "c_o2_integer_stream": {
+    "max_ms": 13.388,
+    "median_million_pairs_per_sec": 252.39,
+    "median_ms": 12.983,
+    "median_ns_per_pair": 3.96,
+    "min_ms": 11.868,
+    "pairs_per_trial": 3276800,
+    "trials": 5
+  },
+  "elf_sha256": "c87549c52fff7773fc163a2ded3330a6f605434a6269ada7998524909c379c38",
+  "machine": "x86_64",
+  "methodology": "Streaming binary measurements (verified Rattle ELF and optional C -O2 references) include process startup and full stdin/stdout pipe I/O over identical 4096-byte chunk framing (repeats * 65,536 pairs per trial, 1 warmup + N timed trials, env={}). Python float and exact Fraction timings run in-process over 65,536 pairs with no IPC.",
+  "platform_release": "6.18.58.1-microsoft-standard-WSL2",
+  "python_f64_in_process": {
+    "median_million_pairs_per_sec": 18.6962,
+    "median_ms": 3.505,
+    "median_ns_per_pair": 53.49,
+    "pairs_per_trial": 65536,
+    "trials": 5
+  },
+  "python_fraction_in_process": {
+    "median_million_pairs_per_sec": 0.36274,
+    "median_ms": 180.67,
+    "median_ns_per_pair": 2756.81,
+    "pairs_per_trial": 65536,
+    "trials": 3
+  },
+  "verified_rattle_elf": {
+    "max_ms": 9.972,
+    "median_million_pairs_per_sec": 421.5,
+    "median_ms": 7.774,
+    "median_ns_per_pair": 2.37,
+    "min_ms": 4.961,
+    "pairs_per_trial": 3276800,
+    "trials": 5
+  }
+}

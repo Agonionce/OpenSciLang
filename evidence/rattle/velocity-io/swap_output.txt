@@ -1,0 +1,41 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_vel_io_f93519o6/app:velocity_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_vel_io_f93519o6/app:velocity_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_vel_io_f93519o6/app:velocity_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_vel_io_f93519o6/app:velocity_io; 0s linux-sandbox ... (2 actions, 1 running)
+ERROR: $BUILD_ROOT/rattle/rattle/osc_vel_io_f93519o6/app/BUILD.bazel:3:14: Checking the theorem of //osc_vel_io_f93519o6/app:velocity_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_vel_io_f93519o6/app:velocity_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name velocity_io --output bazel-out/k8-fastbuild/bin/osc_vel_io_f93519o6/app/velocity_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> osc_vel_io_f93519o6/app/proofs/Lib.antt:68:13
+   |
+68 |            (grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, hp, hq, h_flag),
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `leb`, `max`, `native.Rat.◌+◌`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or known.match-classical_add_checked.dst (2 * k) 0 ≡ pair_flag (get_or known.args.src.now (2 * k) 0) (get_or known.args.src.now (2 * k + 1) 0)`
+      at `pair_flag (get_or known.args.src.now (2 * k) 0) (get_or known.args.src.now (2 * k + 1) 0)` = `1`, `get_or known.match-classical_add_checked.dst (2 * k) 0` = `2`
+      `get_or known.args.src.now (2 * k + 1) 0` = `2`, `k` = `0`, `get_or known.args.src.now (2 * k) 0` = `0`, `length known.loop-index.dst` = `2`, `known.args.pairs` = `1`, `known.element-src-2.value` = `2`, `pair_flag known.element-src.value known.element-src-2.value` = `1`, `pair_sum known.element-src.value known.element-src-2.value` = `2`, `way.in-Some.field-0` = `2`, `known.index.result` = `1`,
+        and 20 more terms
+      the first search took no instance of `known.ranges-match-classical_add_checked.dst-items`, `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from native.Rat use leb, max)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> osc_vel_io_f93519o6/app/proofs/Lib.antt:69:13
+   |
+69 |             grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, hp, hq, h_sum))
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `leb`, `max`, `native.Rat.◌+◌`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or known.match-classical_add_checked.dst (2 * k + 1) 0 ≡ pair_sum (get_or known.args.src.now (2 * k) 0) (get_or known.args.src.now (2 * k + 1) 0)`
+      at `pair_sum (get_or known.args.src.now (2 * k) 0) (get_or known.args.src.now (2 * k + 1) 0)` = `0`, `get_or known.match-classical_add_checked.dst (2 * k + 1) 0` = `1`, `k` = `0`
+      `get_or known.args.src.now (2 * k) 0` = `0`, `get_or known.args.src.now (2 * k + 1) 0` = `0`, `length known.loop-index.dst` = `2`, `known.args.pairs` = `1`, `pair_flag known.element-src.value known.element-src-2.value` = `1`, `known.index.result` = `1`, `known.classical_add_checked.result` = `some way.in-Some.field-0`, `get_elem? known.loop-index.dst known.pos.result` =
+        `some way.element-dst.value`, `known.target.pointer_size` = `bits32`, and 20 more terms
+      the first search took no instance of `known.ranges-match-classical_add_checked.dst-items`, `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from RattleLanguage.Target use bits32; from native.Rat use leb, max)
+
+found 2 errors
+Target //osc_vel_io_f93519o6/app:velocity_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.232s, Critical Path: 2.09s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

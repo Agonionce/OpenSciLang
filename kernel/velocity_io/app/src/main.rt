@@ -1,0 +1,123 @@
+//! Streaming verified Einstein (1905/1920 §5) collinear velocity-addition executable.
+//!
+//! Reads a binary stream of (p, q) u8 pairs on stdin (fd 0), representing speeds
+//! a = p/256 and b = q/256 in units of c. For each pair, writes [1, p + q] on stdout
+//! (fd 1) iff |G - E| <= E / 1000 in Q, or [0, 0] otherwise.
+//!
+//! Exit codes:
+//!   0: EOF reached with even total byte count; all outputs flushed.
+//!   1: stdin read error or truncated odd-length stream at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Encodes `pairs` consecutive (p, q) byte pairs from `src` into `dst`.
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], pairs: usize)
+    requires { (length src.now ≡ 2 * pairs) × (length dst.old ≡ 2 * pairs) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_pairs src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < pairs {
+        let pos = 2 * index;
+        let p = src[pos];
+        let q = src[pos + 1];
+        match openscilang_velocity_core::classical_add_checked(p, q) {
+            Some(sum) => {
+                dst[pos] = 1;
+                dst[pos + 1] = sum;
+            }
+            None => {
+                dst[pos] = 0;
+                dst[pos + 1] = 0;
+            }
+        }
+        index += 1;
+    }
+}
+
+/// Flushes an entire output chunk to stdout, handling short writes.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4096) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4096-byte chunks, carrying any single odd byte across reads.
+fn stream_velocity() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.odd_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4096];
+    let mut out_buf = [0u8; 4096];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let pairs = total / 2;
+        let even = 2 * pairs;
+        if pairs > 0 {
+            encode_chunk(in_buf.split_at(even).0, out_buf.split_at_mut(even).0, pairs);
+            match write_all(out_buf.split_at(even).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+        }
+        if even < total {
+            in_buf[0] = in_buf[even];
+            carry = 1;
+        } else {
+            carry = 0;
+        }
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_velocity() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

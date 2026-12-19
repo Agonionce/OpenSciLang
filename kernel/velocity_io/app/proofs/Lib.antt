@@ -1,0 +1,349 @@
+-- Proofs for Stage 3 streaming verified velocity-addition executable (`velocity_io`).
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+mod Events
+mod Guarantee
+
+from Prim.Native.Nat use min, suc, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.std.specs.Lemmas.Claims use only_own
+from Rattle.velocity_io.crate.needs use
+    encode_chunk-loop-index-init-goal, encode_chunk-loop-index-preserved-goal,
+    encode_chunk-returns-goal, main-returns-goal, stream_velocity-loop-in_buf-preserved-goal,
+    stream_velocity-read-always-goal, stream_velocity-returns-else-carry-eq0-goal,
+    stream_velocity-returns-then-carry-eq0-goal, stream_velocity-write_all-requires-goal,
+    write_all-needs
+from Rattle.velocity_io.crate.proofs.Events use
+    drop_one_of_len, drop_shortens, empty_if_no_length, encode_pairs_short,
+    encode_pairs_split_even, odd_tail_split_even, pair_flag_of_false, pair_flag_of_true,
+    pair_sum_of_false, pair_sum_of_true, pairs_eq_encode_pairs, read_streams, take_one_eq,
+    take_window_concat, was_read, was_written, write_streams
+from Rattle.velocity_io.specs use
+    Behind, bytes_in, encode_pairs, odd_tail, pair_flag, pair_sum
+from RattleStatements.Proofs.OwnCalls use own_steps
+from native.List use
+    drop, drop_of_length-le, get_elem?, get_elem?-eq-get_or, get_or, get_or-set-ne,
+    get_or-set_same, get_or-take, length, length-drop, length-set, length-take_of_le, set, take,
+    take-take, take_left
+from native.Nat use div-mul-le_self, lt-div-mul-add, min-eq_left, zero-lt-suc
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev un_some : Option ℕ → ℕ
+un_some (some v) = v
+un_some none = 0
+
+elem_eq_get_or : (l : List ℕ) (i v : ℕ) → i < length l → get_elem? l i ≡ some v → v ≡ get_or l i 0
+elem_eq_get_or l i v hi h = ap un_some (sym h ∙ get_elem?-eq-get_or {A = ℕ} l 0 hi)
+
+-- ---- encode_chunk ----
+
+pub encode_chunk-loop-index-init {𝓁} : encode_chunk-loop-index-init-goal {𝓁}
+encode_chunk-loop-index-init known = (omega, λ k hk. absurd omega)
+
+pub encode_chunk-loop-index-preserved {𝓁} : encode_chunk-loop-index-preserved-goal {𝓁}
+encode_chunk-loop-index-preserved known =
+    let (h_le, h_done) = known.loop-index.invariant in
+    let h_len_dst : length known.loop-index.dst ≡ 2 * known.args.pairs =
+      known.loop-index.dst-keeps_length ∙ known.requires.1 in
+    let hp : known.element-src.value ≡ get_or known.args.src.now (2 * known.loop-index.index) 0 =
+      elem_eq_get_or known.args.src.now known.pos.result known.element-src.value
+        (omega (known.pos.is, known.requires.0, known.loop-index-test.is)) known.element-src.is
+      ∙ ap (λ i. get_or known.args.src.now i 0) known.pos.is in
+    let hq : known.element-src-2.value ≡ get_or known.args.src.now (2 * known.loop-index.index + 1) 0 =
+      elem_eq_get_or known.args.src.now (known.pos.result + 1) known.element-src-2.value
+        (omega (known.pos.is, known.requires.0, known.loop-index-test.is)) known.element-src-2.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 1) 0) known.pos.is in
+    (omega,
+     λ k hk. elim known.match-classical_add_checked.branch [
+       | inl way ↦
+           let h_spec = rw way.in-Some.is at known.classical_add_checked.ensures.value in
+           let h_flag : pair_flag known.element-src.value known.element-src-2.value ≡ 1 =
+             pair_flag_of_true known.element-src.value known.element-src-2.value h_spec.1 in
+           let h_sum : pair_sum known.element-src.value known.element-src-2.value ≡ way.in-Some.field-0 =
+             pair_sum_of_true known.element-src.value known.element-src-2.value h_spec.1 ∙ sym h_spec.0 in
+           (grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, hp, hq, h_flag),
+            grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, hp, hq, h_sum))
+       | inr way ↦
+           let h_spec = rw way.in-None.is at known.classical_add_checked.ensures.value in
+           let h_flag : pair_flag known.element-src.value known.element-src-2.value ≡ 0 =
+             pair_flag_of_false known.element-src.value known.element-src-2.value h_spec in
+           let h_sum : pair_sum known.element-src.value known.element-src-2.value ≡ 0 =
+             pair_sum_of_false known.element-src.value known.element-src-2.value h_spec in
+           (grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, hp, hq, h_flag),
+            grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, hp, hq, h_sum))
+     ])
+
+pub encode_chunk-returns {𝓁} : encode_chunk-returns-goal {𝓁}
+encode_chunk-returns known =
+    let (h_le, h_done) = known.loop-index.invariant in
+    let h_eq : known.loop-index.index ≡ known.args.pairs = omega in
+    let h_len : length known.args.dst.new ≡ length known.args.dst.old =
+      ap length known.end-dst ∙ known.loop-index.dst-keeps_length in
+    let h_dst : known.loop-index.dst ≡ encode_pairs known.args.src.now =
+      pairs_eq_encode_pairs known.args.pairs known.args.src.now known.loop-index.dst
+        known.requires.0 (known.loop-index.dst-keeps_length ∙ known.requires.1)
+        (λ k hk. h_done k (omega (hk, h_eq))) in
+    (h_len, known.end-dst ∙ h_dst)
+
+-- ---- write_all ----
+
+pub write_all {𝓁} : write_all-needs {𝓁}
+write_all = record {
+  loop-bytes-init = λ known. (known.requires.io.0, known.requires.io.1, refl);
+  write-written-requires = λ known. record { plain = tt; io = omega };
+  write-written-always = λ known. own_steps λ _. write_streams _ _ _ (known.loop-bytes.invariant.0, known.loop-bytes.invariant.1);
+  returns-in_err-written = λ known. elim (was_written _ _ known.write-written.result known.loop-bytes.bytes.now known.loop-bytes.invariant.0 known.write-written.ensures.io) [
+    | inl (_, is, _) ↦ absurd cc
+    | inr (_, _, has_failed) ↦ record { plain = tt; io = has_failed }
+  ];
+  split_at-bytes-requires = λ known. grind;
+  loop-bytes-preserved = λ known. elim (was_written _ _ known.write-written.result known.loop-bytes.bytes.now known.loop-bytes.invariant.0 known.write-written.ensures.io) [
+    | inl (count, is, (it, same_in)) ↦
+        let waiting = known.loop-bytes.bytes.now in
+        let same : drop count waiting ≡ known.split_at-bytes.result.1.now = cc in
+        (subst (Behind known.write-written.io) same it,
+          omega only (drop_shortens count waiting, ap length same, known.loop-bytes.invariant.1),
+          same_in ∙ known.loop-bytes.invariant.2)
+    | inr (_, is, _) ↦ absurd cc
+  ];
+  returns = λ known. record {
+    plain = tt;
+    io = (subst (Behind known.loop-bytes.io) (empty_if_no_length known.loop-bytes.bytes.now omega) known.loop-bytes.invariant.0,
+          known.loop-bytes.invariant.2);
+  };
+}
+
+-- ---- stream_velocity helpers & goals ----
+
+pub stream_velocity-read-always {𝓁} : stream_velocity-read-always-goal {𝓁}
+stream_velocity-read-always known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    let h_in_len : length known.loop-in_buf.in_buf ≡ 4096 = known.ranges-loop-in_buf.in_buf-length in
+    let h_tail_len : length (odd_tail (bytes_in 0 known.loop-in_buf.io)) ≡ known.loop-in_buf.carry =
+      ap length (sym htail) ∙ length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+    let h_slice_len : length known.split_at_mut-tail.result.1.old ≡ 4096 - known.loop-in_buf.carry =
+      ap length known.split_at_mut-tail.ensures.rest
+      ∙ length-drop known.loop-in_buf.carry known.loop-in_buf.in_buf
+      ∙ ap (λ n. n - known.loop-in_buf.carry) h_in_len in
+    own_steps λ _. read_streams _ _ _ (behind, omega (h_tail_len, h_slice_len, hcarry))
+
+pub stream_velocity-returns-then-carry-eq0 {𝓁} : stream_velocity-returns-then-carry-eq0-goal {𝓁}
+stream_velocity-returns-then-carry-eq0 known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (_, h_odd, _, h_eof)) ↦
+          let hc0 : count ≡ 0 = cc in
+          let h_prev0 : odd_tail (bytes_in 0 known.loop-in_buf.io) ≡ [] =
+            sym htail ∙ ap (λ n. take n known.loop-in_buf.in_buf) known.if-carry-eq0.is in
+          let h_odd0 : odd_tail (bytes_in 0 known.read.io) ≡ [] =
+            h_odd
+            ∙ ap₂ (λ a b. odd_tail (a ++ b)) h_prev0 (ap (λ n. take n known.borrow-read.new) hc0) in
+          record { plain = tt; io = (h_eof hc0, h_odd0) }
+    ]
+
+pub stream_velocity-returns-else-carry-eq0 {𝓁} : stream_velocity-returns-else-carry-eq0-goal {𝓁}
+stream_velocity-returns-else-carry-eq0 known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (_, h_odd, _, h_eof)) ↦
+          let hc0 : count ≡ 0 = cc in
+          let h_c1 : known.loop-in_buf.carry ≡ 1 = omega in
+          let h_in_len : length known.loop-in_buf.in_buf ≡ 4096 = known.ranges-loop-in_buf.in_buf-length in
+          let b = get_or known.loop-in_buf.in_buf 0 0 in
+          let h_prev1 : odd_tail (bytes_in 0 known.loop-in_buf.io) ≡ [ b ] =
+            sym htail
+            ∙ ap (λ n. take n known.loop-in_buf.in_buf) h_c1
+            ∙ take_one_eq known.loop-in_buf.in_buf omega in
+          let h_odd1 : odd_tail (bytes_in 0 known.read.io) ≡ [ b ] =
+            h_odd
+            ∙ ap₂ (λ a t. odd_tail (a ++ t)) h_prev1 (ap (λ n. take n known.borrow-read.new) hc0) in
+          record { plain = tt; io = inl (refl, inr (h_eof hc0, (b, h_odd1))) }
+    ]
+
+pub stream_velocity-write_all-requires {𝓁} : stream_velocity-write_all-requires-goal {𝓁}
+stream_velocity-write_all-requires known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (after_behind, _, h_le, _)) ↦
+          let h_cnt : count ≡ known.in-Ok.field-0 = cc in
+          let h_in_len : length known.loop-in_buf.in_buf ≡ 4096 = known.ranges-loop-in_buf.in_buf-length in
+          let h_new_eq : known.borrow-split_at_mut.new ≡ take known.loop-in_buf.carry known.loop-in_buf.in_buf ++ known.borrow-read.new =
+            known.split_at_mut-tail.ensures.writes_back
+            ∙ ap₂ ◌++◌ (known.end-value-field-0 ∙ known.split_at_mut-tail.ensures.front) known.end-tail in
+          let h_front_len : length (take known.loop-in_buf.carry known.loop-in_buf.in_buf) ≡ known.loop-in_buf.carry =
+            length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+          let h_tail_len : length known.borrow-read.new ≡ length known.split_at_mut-tail.result.1.old =
+            known.borrow-read.length in
+          let h_win : take known.total.result known.borrow-split_at_mut.new
+                      ≡ odd_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new =
+            ap₂ take (known.total.is ∙ ap (λ c. known.loop-in_buf.carry + c) (sym h_cnt)) h_new_eq
+            ∙ take_window_concat known.loop-in_buf.carry count
+                (take known.loop-in_buf.carry known.loop-in_buf.in_buf) known.borrow-read.new
+                h_front_len (omega (h_le, h_tail_len))
+            ∙ ap (λ a. a ++ take count known.borrow-read.new) htail in
+          let h_buf_len : length known.borrow-split_at_mut.new ≡ 4096 = known.ranges-returned-in_buf.in_buf-length in
+          let h_drop_len : length known.split_at_mut-tail.result.1.old ≡ 4096 - known.loop-in_buf.carry =
+            ap length known.split_at_mut-tail.ensures.rest
+            ∙ length-drop known.loop-in_buf.carry known.loop-in_buf.in_buf
+            ∙ ap (λ n. n - known.loop-in_buf.carry) h_in_len in
+          let h_tot_le : known.total.result ≤ 4096 =
+            omega (known.total.is, h_cnt, h_le, h_drop_len, hcarry) in
+          let h_win_len : length (take known.total.result known.borrow-split_at_mut.new) ≡ known.total.result =
+            length-take_of_le known.total.result known.borrow-split_at_mut.new (omega (h_tot_le, h_buf_len)) in
+          let h_div_le : known.total.result / 2 * 2 ≤ known.total.result =
+            div-mul-le_self known.total.result 2 in
+          let h_div_lt : known.total.result < known.total.result / 2 * 2 + 2 =
+            lt-div-mul-add {a = known.total.result} (zero-lt-suc 1) in
+          let h_even_le_tot : known.even.result ≤ known.total.result =
+            omega (known.even.is, known.pairs.is, h_div_le) in
+          let h_enc_win : encode_pairs (odd_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new)
+                          ≡ encode_pairs (take known.even.result known.borrow-split_at_mut.new) =
+            ap encode_pairs (sym h_win)
+            ∙ encode_pairs_split_even (take known.total.result known.borrow-split_at_mut.new)
+                known.pairs.result
+                (omega (h_win_len, known.pairs.is, h_div_le))
+                (omega (h_win_len, known.pairs.is, h_div_lt))
+            ∙ ap encode_pairs
+                (take-take (2 * known.pairs.result) known.total.result known.borrow-split_at_mut.new
+                 ∙ ap (λ n. take n known.borrow-split_at_mut.new)
+                     (min-eq_left (omega (known.pairs.is, h_div_le)) ∙ sym known.even.is)) in
+          let h_out_len : length known.loop-in_buf.out_buf ≡ 4096 = known.ranges-loop-in_buf.out_buf-length in
+          let h_enc_len : length known.borrow-encode_chunk.new ≡ known.even.result =
+            known.borrow-encode_chunk.length
+            ∙ ap length known.split_at_mut.ensures.front
+            ∙ length-take_of_le known.even.result known.loop-in_buf.out_buf
+                (omega (h_even_le_tot, h_tot_le, h_out_len)) in
+          let h_out_slice : known.split_at-then-pairs-gt0.result.0.now
+                            ≡ encode_pairs (take known.even.result known.borrow-split_at_mut.new) =
+            known.split_at-then-pairs-gt0.ensures.front
+            ∙ ap (take known.even.result)
+                (known.split_at_mut.ensures.writes_back
+                 ∙ ap₂ ◌++◌ known.end-value.0 known.end-value.1.0)
+            ∙ ap (λ n. take n (known.borrow-encode_chunk.new ++ known.split_at_mut.result.1.old)) (sym h_enc_len)
+            ∙ take_left known.borrow-encode_chunk.new known.split_at_mut.result.1.old
+            ∙ known.encode_chunk.ensures.value.1
+            ∙ ap encode_pairs known.split_at.ensures.front in
+          let h_wait_eq : encode_pairs (odd_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new)
+                          ≡ known.split_at-then-pairs-gt0.result.0.now =
+            h_enc_win ∙ sym h_out_slice in
+          let h_slice_len : length known.split_at-then-pairs-gt0.result.0.now ≤ 4096 =
+            omega (ap length known.split_at-then-pairs-gt0.ensures.front,
+                   length-take_of_le known.even.result known.borrow-split_at_mut-then-pairs-gt0.new
+                     (omega (h_even_le_tot, h_tot_le, known.ranges-returned-out_buf.out_buf-length))) in
+          record { plain = tt; io = (subst (Behind known.read.io) h_wait_eq after_behind, h_slice_len) }
+    ]
+
+pub stream_velocity-loop-in_buf-preserved {𝓁} : stream_velocity-loop-in_buf-preserved-goal {𝓁}
+stream_velocity-loop-in_buf-preserved known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (after_behind, h_odd_read, h_le, _)) ↦
+          let h_cnt : count ≡ known.in-Ok.field-0 = cc in
+          let h_in_len : length known.loop-in_buf.in_buf ≡ 4096 = known.ranges-loop-in_buf.in_buf-length in
+          let h_new_eq : known.borrow-split_at_mut.new ≡ take known.loop-in_buf.carry known.loop-in_buf.in_buf ++ known.borrow-read.new =
+            known.split_at_mut-tail.ensures.writes_back
+            ∙ ap₂ ◌++◌ (known.end-value-field-0 ∙ known.split_at_mut-tail.ensures.front) known.end-tail in
+          let h_front_len : length (take known.loop-in_buf.carry known.loop-in_buf.in_buf) ≡ known.loop-in_buf.carry =
+            length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+          let h_win : take known.total.result known.borrow-split_at_mut.new
+                      ≡ odd_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new =
+            ap₂ take (known.total.is ∙ ap (λ c. known.loop-in_buf.carry + c) (sym h_cnt)) h_new_eq
+            ∙ take_window_concat known.loop-in_buf.carry count
+                (take known.loop-in_buf.carry known.loop-in_buf.in_buf) known.borrow-read.new
+                h_front_len (omega (h_le, known.borrow-read.length))
+            ∙ ap (λ a. a ++ take count known.borrow-read.new) htail in
+          let h_buf_len : length known.borrow-split_at_mut.new ≡ 4096 = known.ranges-returned-in_buf.in_buf-length in
+          let h_drop_len : length known.split_at_mut-tail.result.1.old ≡ 4096 - known.loop-in_buf.carry =
+            ap length known.split_at_mut-tail.ensures.rest
+            ∙ length-drop known.loop-in_buf.carry known.loop-in_buf.in_buf
+            ∙ ap (λ n. n - known.loop-in_buf.carry) h_in_len in
+          let h_tot_le : known.total.result ≤ 4096 =
+            omega (known.total.is, h_cnt, h_le, h_drop_len, hcarry) in
+          let h_win_len : length (take known.total.result known.borrow-split_at_mut.new) ≡ known.total.result =
+            length-take_of_le known.total.result known.borrow-split_at_mut.new (omega (h_tot_le, h_buf_len)) in
+          let h_div_le : known.total.result / 2 * 2 ≤ known.total.result =
+            div-mul-le_self known.total.result 2 in
+          let h_div_lt : known.total.result < known.total.result / 2 * 2 + 2 =
+            lt-div-mul-add {a = known.total.result} (zero-lt-suc 1) in
+          let (h_io_behind, h_io_in) : Behind known.if-pairs-gt0.io [] × (bytes_in 0 known.if-pairs-gt0.io ≡ bytes_in 0 known.read.io) =
+            elim known.if-pairs-gt0.branch [
+              | inl way ↦
+                  let hw = rw way.in-Ok-write_all.is at way.write_all.ensures.io in
+                  (subst (λ e. Behind e []) (sym way.io-is) hw.0,
+                   ap (bytes_in 0) way.io-is ∙ hw.1)
+              | inr way ↦
+                  let h_short : length (odd_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new) ≤ 1 =
+                    omega (ap length (sym h_win), h_win_len, known.pairs.is, way.if-pairs-gt0.is, h_div_lt) in
+                  let h_nil : encode_pairs (odd_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new) ≡ [] =
+                    encode_pairs_short _ h_short in
+                  (subst (λ e. Behind e []) (sym way.io-is) (subst (Behind known.read.io) h_nil after_behind),
+                   ap (bytes_in 0) way.io-is)
+            ] in
+          let h_odd_drop : odd_tail (bytes_in 0 known.if-pairs-gt0.io)
+                           ≡ drop known.even.result (take known.total.result known.borrow-split_at_mut.new) =
+            ap odd_tail h_io_in
+            ∙ h_odd_read
+            ∙ ap odd_tail (sym h_win)
+            ∙ odd_tail_split_even (take known.total.result known.borrow-split_at_mut.new)
+                known.pairs.result
+                (omega (h_win_len, known.pairs.is, h_div_le))
+                (omega (h_win_len, known.pairs.is, h_div_lt))
+            ∙ ap (λ n. drop n (take known.total.result known.borrow-split_at_mut.new)) (sym known.even.is) in
+          elim known.if-even-total.branch [
+            | inl way ↦
+                let h_tot_suc : known.total.result ≡ suc known.even.result =
+                  omega (known.even.is, known.pairs.is, h_div_le, h_div_lt, way.if-even-total.is) in
+                let h_elem : way.element-in_buf.value ≡ get_or known.borrow-split_at_mut.new known.even.result 0 =
+                  elem_eq_get_or known.borrow-split_at_mut.new known.even.result way.element-in_buf.value
+                    (omega (way.if-even-total.is, h_tot_le, h_buf_len)) way.element-in_buf.is in
+                let h_drop_1 : drop known.even.result (take known.total.result known.borrow-split_at_mut.new)
+                               ≡ [ way.element-in_buf.value ] =
+                  drop_one_of_len (take known.total.result known.borrow-split_at_mut.new)
+                    known.even.result (h_win_len ∙ h_tot_suc)
+                  ∙ ap (λ v. [ v ])
+                      (get_or-take known.total.result known.borrow-split_at_mut.new known.even.result 0
+                        way.if-even-total.is ∙ sym h_elem) in
+                let h_take_1 : take known.if-even-total.carry known.if-even-total.in_buf
+                               ≡ [ way.element-in_buf.value ] =
+                  ap₂ take way.carry-is way.in_buf-is
+                  ∙ take_one_eq (set known.borrow-split_at_mut.new 0 way.element-in_buf.value)
+                      (omega (length-set known.borrow-split_at_mut.new 0 way.element-in_buf.value, h_buf_len))
+                  ∙ ap (λ v. [ v ])
+                      (get_or-set_same known.borrow-split_at_mut.new 0 way.element-in_buf.value 0 omega) in
+                (h_io_behind, omega way.carry-is, h_take_1 ∙ sym (h_odd_drop ∙ h_drop_1))
+            | inr way ↦
+                let h_drop_0 : drop known.even.result (take known.total.result known.borrow-split_at_mut.new) ≡ [] =
+                  drop_of_length-le (take known.total.result known.borrow-split_at_mut.new)
+                    (omega (h_win_len, way.if-even-total.is)) in
+                let h_take_0 : take known.if-even-total.carry known.if-even-total.in_buf ≡ [] =
+                  ap (λ n. take n known.if-even-total.in_buf) way.carry-is in
+                (h_io_behind, omega way.carry-is, h_take_0 ∙ sym (h_odd_drop ∙ h_drop_0))
+          ]
+    ]
+
+-- ---- main ----
+
+pub main-returns {𝓁} : main-returns-goal {𝓁}
+main-returns known _ ends = rw (only_own ends) (elim known.match-stream_velocity.branch [
+  | inl way ↦
+      record { plain = tt; io = inl (way.value-is, rw way.in-Ok.is at known.stream_velocity.ensures.io) }
+  | inr way ↦
+      let err_io = rw way.in-Err.is at known.stream_velocity.ensures.io in
+      record {
+        plain = tt;
+        io = inr (elim err_io [
+          | inl h1 ↦ inl (way.value-is ∙ h1.0, h1.1)
+          | inr h2 ↦ inr (way.value-is ∙ h2.0, h2.1)
+        ]);
+      }
+])
+
+pub ruleset default_tactic = (auto)

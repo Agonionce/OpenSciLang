@@ -1,0 +1,4 @@
+core/BUILD.bazel text eol=lf
+app/BUILD.bazel text eol=lf
+verify_velocity_io.py text eol=lf
+replay_velocity_io.py text eol=lf
