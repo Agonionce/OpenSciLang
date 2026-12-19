@@ -1,0 +1,406 @@
+-- Zero-axiom proofs for Hooke's Law of Elasticity & Elastic Yield Limit
+-- (R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London, 1678, pp. [1]-[4],
+-- "Ut tensio, sic vis"; OpenStax University Physics Vol. 1 §12.4;
+-- Featured Task #18, hooke-source).
+--
+-- Proves with zero axioms:
+--   1. Anti-cheating native.Rat <-> cleared-denominator equivalences:
+--      `HookeProportionalRat` <-> `HookeProportionalNat` and
+--      `ElasticEnergyRat` <-> `ElasticEnergyNat`.
+--   2. Explicit rejection past the elastic yield boundary (`x > x_yield`) and
+--      zero-extension / zero-force vacuity elimination.
+--   3. Superposition (`F(x1 + x2) = F(x1) + F(x2)` and elastic proportionality of
+--      combined displacement when `x1 + x2 <= x_yield`), symmetry, 3-load transitivity,
+--      strict monotonicity (`x1 < x2 <-> f1 < f2`), uniqueness (`x1 = x2 <-> f1 = f2`),
+--      and quadratic elastic energy scaling (`U(2x) = 4 * U(x)`).
+--   4. Baseline-shift invariance (`HookeAboveZeroBaselineRat` invariant under `+ s`),
+--      formalizing Hooke p. [1]/[3] zero-baseline & tare convention (Failure Mode A).
+--   5. Exact u32 & u64 overflow bounds plus primary historical witnesses:
+--      Hooke 1678 helical spring spaces (1..8), watch-spring wheel (10..50 deg),
+--      20-ft steel wire elastic vs past-yield rejection (x_yield = 762, 608 OK vs 1143 rejected),
+--      baseline Failure Mode A (L0 = 100, raw 110/120 & pan-offset 15/25 rejected),
+--      exact elastic energy U = 80 vs dropped-half U = 160 rejected, and u16 overflow (10, 100).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_hooke.specs use
+    ElasticEnergyNat, ElasticEnergyRat, HookeAboveZeroBaselineRat,
+    HookeProportionalNat, HookeProportionalRat, ValidElasticPair,
+    hooke_force, hooke_two_energy
+from native.Nat use le_of_mul-le-mul_left, le_of_mul-le-mul_right, mul-le-mul, suc-pred-eq_of_pos
+from native.Rat use
+    Below-of_≤, ≤_of_Below, field_computes, mk, nat, sound, ℚ,
+    ◌*◌ as ◌*ℚ◌, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Frac use frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- 1. Exact u32 & u64 overflow bounds ----
+
+pub u16_mul_u32_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a * b ≤ 65535 * 65535
+u16_mul_u32_bound a b ha hb = mul-le-mul ha hb
+
+pub hooke_two_energy_u64_bound : (k x : ℕ) → k ≤ 65535 → x ≤ 65535
+    → hooke_two_energy k x ≤ 65535 * (65535 * 65535)
+hooke_two_energy_u64_bound k x hk hx = mul-le-mul hk (mul-le-mul hx hx)
+
+-- If k, x <= 65535 and 2 * u = k * x^2, then u <= 140,731,046,002,688 (half of 65535^3 rounded up).
+pub energy_u_upper_bound : (k x u : ℕ) → k ≤ 65535 → x ≤ 65535 → 2 * u ≡ k * (x * x)
+    → u ≤ 140731046002688
+energy_u_upper_bound k x u hk hx eq =
+    let hb : k * (x * x) ≤ 65535 * (65535 * 65535) = hooke_two_energy_u64_bound k x hk hx in
+    omega (eq, hb)
+
+-- Superposition sum k*x1 + k*x2 = k*(x1 + x2) fits u32 whenever x1 + x2 <= 65535.
+pub hooke_superposition_u32_bound : (k x1 x2 : ℕ)
+    → k ≤ 65535 → x1 + x2 ≤ 65535
+    → k * x1 + k * x2 ≤ 65535 * 65535
+hooke_superposition_u32_bound k x1 x2 hk hx =
+    let eq : k * x1 + k * x2 ≡ k * (x1 + x2) = omega in
+    subst (λ z. z ≤ 65535 * 65535) (sym eq) (mul-le-mul hk hx)
+
+-- Explicit u16 energy overflow witness: k=10, x=100 => 2*U = 100,000 > 65,535.
+pub witness_u16_energy_overflow : 65535 < hooke_two_energy 10 100
+witness_u16_energy_overflow = omega
+
+-- ---- 2. Anti-cheating native.Rat <-> cleared-denominator equivalences ----
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+half_nat_as_frac : (m : ℕ) → (1 // 2) *ℚ nat m ≡ mk (frac m 0 1)
+unfolding field_computes
+half_nat_as_frac m = sound omega
+
+nat_as_frac : (n : ℕ) → nat n ≡ mk (frac n 0 0)
+unfolding field_computes
+nat_as_frac n = sound omega
+
+frac_eq_iff : (a k1 b k2 : ℕ)
+    → ((a // suc k1) ≡ (b // suc k2)) ↔ (a * suc k2 ≡ b * suc k1)
+frac_eq_iff a k1 b k2 = (
+    λ eq.
+      let e' : mk (frac a 0 k1) ≡ mk (frac b 0 k2) =
+          sym (div_as_frac a k1) ∙ eq ∙ div_as_frac b k2 in
+      let h1 : mk (frac a 0 k1) ≤ℚ mk (frac b 0 k2) =
+          subst (λ (t : ℚ). mk (frac a 0 k1) ≤ℚ t) e'
+            (≤_of_Below (frac a 0 k1) (frac a 0 k1) omega) in
+      let h2 : mk (frac b 0 k2) ≤ℚ mk (frac a 0 k1) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac a 0 k1)) e'
+            (≤_of_Below (frac a 0 k1) (frac a 0 k1) omega) in
+      omega (
+        Below-of_≤ (frac a 0 k1) (frac b 0 k2) h1,
+        Below-of_≤ (frac b 0 k2) (frac a 0 k1) h2
+      ),
+    λ eq_n.
+      div_as_frac a k1 ∙ sound (omega eq_n) ∙ sym (div_as_frac b k2)
+)
+
+nat_eq_half_iff : (u m : ℕ) → (nat u ≡ (1 // 2) *ℚ nat m) ↔ (2 * u ≡ m)
+nat_eq_half_iff u m = (
+    λ eq.
+      let e' : mk (frac u 0 0) ≡ mk (frac m 0 1) =
+          sym (nat_as_frac u) ∙ eq ∙ half_nat_as_frac m in
+      let h1 : mk (frac u 0 0) ≤ℚ mk (frac m 0 1) =
+          subst (λ (t : ℚ). mk (frac u 0 0) ≤ℚ t) e'
+            (≤_of_Below (frac u 0 0) (frac u 0 0) omega) in
+      let h2 : mk (frac m 0 1) ≤ℚ mk (frac u 0 0) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac u 0 0)) e'
+            (≤_of_Below (frac u 0 0) (frac u 0 0) omega) in
+      omega (
+        Below-of_≤ (frac u 0 0) (frac m 0 1) h1,
+        Below-of_≤ (frac m 0 1) (frac u 0 0) h2
+      ),
+    λ eq_n.
+      nat_as_frac u ∙ sound (omega eq_n) ∙ sym (half_nat_as_frac m)
+)
+
+pub hooke_proportional_iff_nat : (f1 x1 f2 x2 x_yield : ℕ)
+    → HookeProportionalRat f1 x1 f2 x2 x_yield ↔ HookeProportionalNat f1 x1 f2 x2 x_yield
+unfolding HookeProportionalRat
+hooke_proportional_iff_nat f1 x1 f2 x2 x_yield = (fwd, bwd)
+  where
+    fwd : HookeProportionalRat f1 x1 f2 x2 x_yield → HookeProportionalNat f1 x1 f2 x2 x_yield
+    fwd (((hx1, hy1, hx2, hy2), hf1, hf2, eq_q)) =
+        let e1 : suc (pred x1) ≡ x1 = suc-pred-eq_of_pos hx1 in
+        let e2 : suc (pred x2) ≡ x2 = suc-pred-eq_of_pos hx2 in
+        let eq_q' : (f1 // suc (pred x1)) ≡ (f2 // suc (pred x2)) =
+            subst (λ a. (f1 // a) ≡ (f2 // suc (pred x2))) (sym e1)
+              (subst (λ b. (f1 // x1) ≡ (f2 // b)) (sym e2) eq_q) in
+        let eq_n' : f1 * suc (pred x2) ≡ f2 * suc (pred x1) =
+            (frac_eq_iff f1 (pred x1) f2 (pred x2)).0 eq_q' in
+        let eq_n : f1 * x2 ≡ f2 * x1 =
+            subst (λ a. f1 * x2 ≡ f2 * a) e1
+              (subst (λ b. f1 * b ≡ f2 * suc (pred x1)) e2 eq_n') in
+        ((hx1, hy1, hx2, hy2), hf1, hf2, eq_n)
+    bwd : HookeProportionalNat f1 x1 f2 x2 x_yield → HookeProportionalRat f1 x1 f2 x2 x_yield
+    bwd (((hx1, hy1, hx2, hy2), hf1, hf2, eq_n)) =
+        let e1 : suc (pred x1) ≡ x1 = suc-pred-eq_of_pos hx1 in
+        let e2 : suc (pred x2) ≡ x2 = suc-pred-eq_of_pos hx2 in
+        let eq_n' : f1 * suc (pred x2) ≡ f2 * suc (pred x1) =
+            subst (λ a. f1 * suc (pred x2) ≡ f2 * a) (sym e1)
+              (subst (λ b. f1 * b ≡ f2 * x1) (sym e2) eq_n) in
+        let eq_q' : (f1 // suc (pred x1)) ≡ (f2 // suc (pred x2)) =
+            (frac_eq_iff f1 (pred x1) f2 (pred x2)).1 eq_n' in
+        let eq_q : (f1 // x1) ≡ (f2 // x2) =
+            subst (λ a. (f1 // a) ≡ (f2 // x2)) e1
+              (subst (λ b. (f1 // suc (pred x1)) ≡ (f2 // b)) e2 eq_q') in
+        ((hx1, hy1, hx2, hy2), hf1, hf2, eq_q)
+
+pub elastic_energy_iff_nat : (k x x_yield u : ℕ)
+    → ElasticEnergyRat k x x_yield u ↔ ElasticEnergyNat k x x_yield u
+unfolding ElasticEnergyRat
+elastic_energy_iff_nat k x x_yield u = (
+    λ (hk, hx, hy, eq_q). (hk, hx, hy, (nat_eq_half_iff u (k * (x * x))).0 eq_q),
+    λ (hk, hx, hy, eq_n). (hk, hx, hy, (nat_eq_half_iff u (k * (x * x))).1 eq_n)
+)
+
+-- ---- 3. Yield-boundary rejection & zero-extension vacuity elimination ----
+
+pub past_yield_x1_rejected : (f1 x1 f2 x2 x_yield : ℕ)
+    → x_yield < x1 → ¬ HookeProportionalRat f1 x1 f2 x2 x_yield
+unfolding HookeProportionalRat
+past_yield_x1_rejected f1 x1 f2 x2 x_yield hgt ((_, hy1, _, _), _, _, _) =
+    absurd (omega (hgt, hy1))
+
+pub past_yield_x2_rejected : (f1 x1 f2 x2 x_yield : ℕ)
+    → x_yield < x2 → ¬ HookeProportionalRat f1 x1 f2 x2 x_yield
+unfolding HookeProportionalRat
+past_yield_x2_rejected f1 x1 f2 x2 x_yield hgt ((_, _, _, hy2), _, _, _) =
+    absurd (omega (hgt, hy2))
+
+pub past_yield_energy_rejected : (k x x_yield u : ℕ)
+    → x_yield < x → ¬ ElasticEnergyRat k x x_yield u
+unfolding ElasticEnergyRat
+past_yield_energy_rejected k x x_yield u hgt (_, _, hy, _) =
+    absurd (omega (hgt, hy))
+
+pub zero_x1_rejected : (f1 f2 x2 x_yield : ℕ) → ¬ HookeProportionalRat f1 0 f2 x2 x_yield
+unfolding HookeProportionalRat
+zero_x1_rejected f1 f2 x2 x_yield ((hx1, _, _, _), _, _, _) = absurd (omega hx1)
+
+pub zero_x2_rejected : (f1 x1 f2 x_yield : ℕ) → ¬ HookeProportionalRat f1 x1 f2 0 x_yield
+unfolding HookeProportionalRat
+zero_x2_rejected f1 x1 f2 x_yield ((_, _, hx2, _), _, _, _) = absurd (omega hx2)
+
+pub zero_f1_rejected : (x1 f2 x2 x_yield : ℕ) → ¬ HookeProportionalRat 0 x1 f2 x2 x_yield
+unfolding HookeProportionalRat
+zero_f1_rejected x1 f2 x2 x_yield (_, hf1, _, _) = absurd (omega hf1)
+
+pub zero_f2_rejected : (f1 x1 x2 x_yield : ℕ) → ¬ HookeProportionalRat f1 x1 0 x2 x_yield
+unfolding HookeProportionalRat
+zero_f2_rejected f1 x1 x2 x_yield (_, _, hf2, _) = absurd (omega hf2)
+
+-- ---- 4. Superposition, symmetry, transitivity, strict monotonicity & quadratic energy ----
+
+mul_pos_nat : (a b : ℕ) → 0 < a → 0 < b → 0 < a * b
+mul_pos_nat zero b ha hb = absurd omega
+mul_pos_nat (suc a) zero ha hb = absurd omega
+mul_pos_nat (suc a) (suc b) ha hb = omega
+
+-- Algebraic superposition: F(x1 + x2) = F(x1) + F(x2).
+pub hooke_superposition_eq : (k x1 x2 : ℕ)
+    → hooke_force k (x1 + x2) ≡ hooke_force k x1 + hooke_force k x2
+hooke_superposition_eq k x1 x2 = omega
+
+-- Superposition stays inside HookeProportionalRat whenever x1 + x2 <= x_yield.
+pub hooke_superposition_proportional : (k x1 x2 x_yield : ℕ)
+    → 0 < k → 0 < x1 → 0 < x2 → x1 + x2 ≤ x_yield
+    → HookeProportionalRat (hooke_force k x1) x1 (hooke_force k (x1 + x2)) (x1 + x2) x_yield
+hooke_superposition_proportional k x1 x2 x_yield hk hx1 hx2 hsum =
+    let hf1 : 0 < k * x1 = mul_pos_nat k x1 hk hx1 in
+    let hf12 : 0 < k * (x1 + x2) = mul_pos_nat k (x1 + x2) hk (omega (hx1, hx2)) in
+    (hooke_proportional_iff_nat (k * x1) x1 (k * (x1 + x2)) (x1 + x2) x_yield).1
+      (((hx1, omega (hx2, hsum), omega (hx1, hx2), hsum), hf1, hf12, omega))
+
+pub hooke_symmetry : (f1 x1 f2 x2 x_yield : ℕ)
+    → HookeProportionalRat f1 x1 f2 x2 x_yield → HookeProportionalRat f2 x2 f1 x1 x_yield
+unfolding HookeProportionalRat
+hooke_symmetry f1 x1 f2 x2 x_yield ((hx1, hy1, hx2, hy2), hf1, hf2, eq_q) =
+    ((hx2, hy2, hx1, hy1), hf2, hf1, sym eq_q)
+
+pub hooke_transitivity : (f1 x1 f2 x2 f3 x3 x_yield : ℕ)
+    → HookeProportionalRat f1 x1 f2 x2 x_yield
+    → HookeProportionalRat f2 x2 f3 x3 x_yield
+    → HookeProportionalRat f1 x1 f3 x3 x_yield
+unfolding HookeProportionalRat
+hooke_transitivity f1 x1 f2 x2 f3 x3 x_yield
+    ((hx1, hy1, _, _), hf1, _, eq12) ((_, _, hx3, hy3), _, hf3, eq23) =
+    ((hx1, hy1, hx3, hy3), hf1, hf3, eq12 ∙ eq23)
+
+-- Helper: cancel positive factor in strict inequality and equality on Nat.
+mul_lt_cancel_right : (a b c : ℕ) → 0 < c → a * c < b * c → a < b
+mul_lt_cancel_right a b c hc hlt =
+    elim (nat_le_dec b a) [
+      | inl hba ↦
+          let hcc : c ≤ c = omega in
+          let hbc : b * c ≤ a * c = mul-le-mul hba hcc in
+          absurd (omega (hlt, hbc))
+      | inr hab ↦ hab
+    ]
+  where
+    nat_le_dec : (m n : ℕ) → (m ≤ n) ⊎ (n < m)
+    nat_le_dec zero n = inl omega
+    nat_le_dec (suc m) zero = inr omega
+    nat_le_dec (suc m) (suc n) =
+        elim (nat_le_dec m n) [
+          | inl h ↦ inl omega
+          | inr h ↦ inr omega
+        ]
+
+mul_eq_cancel_right : (a b c : ℕ) → 0 < c → a * c ≡ b * c → a ≡ b
+mul_eq_cancel_right a b c hc eq =
+    let h1 : a ≤ b = le_of_mul-le-mul_right (omega eq) hc in
+    let h2 : b ≤ a = le_of_mul-le-mul_right (omega eq) hc in
+    omega (h1, h2)
+
+-- Strict monotonicity & uniqueness: greater tension <=> greater restoring force.
+pub hooke_strict_mono : (f1 x1 f2 x2 x_yield : ℕ)
+    → HookeProportionalRat f1 x1 f2 x2 x_yield
+    → (x1 < x2) ↔ (f1 < f2)
+hooke_strict_mono f1 x1 f2 x2 x_yield hprop =
+    let ((hx1, _, hx2, _), hf1, hf2, eq) = (hooke_proportional_iff_nat f1 x1 f2 x2 x_yield).0 hprop in
+    (
+      λ hlt_x.
+        let h1 : f1 * x1 < f1 * x2 =
+            let hle : suc x1 ≤ x2 = omega hlt_x in
+            let hf1_refl : f1 ≤ f1 = omega in
+            let hm : f1 * suc x1 ≤ f1 * x2 = mul-le-mul hf1_refl hle in
+            omega (hf1, hm) in
+        let h2 : f1 * x1 < f2 * x1 = subst (λ z. f1 * x1 < z) eq h1 in
+        mul_lt_cancel_right f1 f2 x1 hx1 h2,
+      λ hlt_f.
+        let h1 : f1 * x1 < f2 * x1 =
+            let hle : suc f1 ≤ f2 = omega hlt_f in
+            let hx1_refl : x1 ≤ x1 = omega in
+            let hm : suc f1 * x1 ≤ f2 * x1 = mul-le-mul hle hx1_refl in
+            omega (hx1, hm) in
+        let h2 : f1 * x1 < f1 * x2 = subst (λ z. f1 * x1 < z) (sym eq) h1 in
+        mul_lt_cancel_right x1 x2 f1 hf1 (omega h2)
+    )
+
+pub hooke_unique_force : (f1 x1 f2 x2 x_yield : ℕ)
+    → HookeProportionalRat f1 x1 f2 x2 x_yield
+    → (x1 ≡ x2) ↔ (f1 ≡ f2)
+hooke_unique_force f1 x1 f2 x2 x_yield hprop =
+    let ((hx1, _, _, _), hf1, _, eq) = (hooke_proportional_iff_nat f1 x1 f2 x2 x_yield).0 hprop in
+    (
+      λ ex. mul_eq_cancel_right f1 f2 x1 hx1 (subst (λ z. f1 * z ≡ f2 * x1) (sym ex) eq),
+      λ ef. mul_eq_cancel_right x1 x2 f1 hf1 (omega (subst (λ z. f1 * x2 ≡ z * x1) (sym ef) eq))
+    )
+
+-- Quadratic elastic energy scaling: doubling extension quadruples stored energy.
+pub energy_quadruples_on_double_ext : (k x x_yield u : ℕ)
+    → ElasticEnergyRat k x x_yield u → 2 * x ≤ x_yield
+    → ElasticEnergyRat k (2 * x) x_yield (4 * u)
+energy_quadruples_on_double_ext k x x_yield u he h2y =
+    let (hk, hx, _, eq) = (elastic_energy_iff_nat k x x_yield u).0 he in
+    (elastic_energy_iff_nat k (2 * x) x_yield (4 * u)).1
+      (hk, omega hx, h2y, omega eq)
+
+-- ---- 5. Baseline-shift invariance (Failure Mode A: unloaded + pan zero length l0) ----
+
+pub hooke_baseline_shift_invariant : (f1 l1 f2 l2 l0 x_yield s : ℕ)
+    → HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield
+      ↔ HookeAboveZeroBaselineRat f1 (l1 + s) f2 (l2 + s) (l0 + s) x_yield
+unfolding HookeAboveZeroBaselineRat
+hooke_baseline_shift_invariant f1 l1 f2 l2 l0 x_yield s = (fwd, bwd)
+  where
+    fwd : HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield
+        → HookeAboveZeroBaselineRat f1 (l1 + s) f2 (l2 + s) (l0 + s) x_yield
+    fwd (h1, h2, hprop) =
+        let e1 : (l1 + s) - (l0 + s) ≡ l1 - l0 = omega in
+        let e2 : (l2 + s) - (l0 + s) ≡ l2 - l0 = omega in
+        let hp' : HookeProportionalRat f1 ((l1 + s) - (l0 + s)) f2 ((l2 + s) - (l0 + s)) x_yield =
+            subst (λ a. HookeProportionalRat f1 a f2 ((l2 + s) - (l0 + s)) x_yield) (sym e1)
+              (subst (λ b. HookeProportionalRat f1 (l1 - l0) f2 b x_yield) (sym e2) hprop) in
+        (omega h1, omega h2, hp')
+    bwd : HookeAboveZeroBaselineRat f1 (l1 + s) f2 (l2 + s) (l0 + s) x_yield
+        → HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield
+    bwd (h1, h2, hprop) =
+        let e1 : (l1 + s) - (l0 + s) ≡ l1 - l0 = omega in
+        let e2 : (l2 + s) - (l0 + s) ≡ l2 - l0 = omega in
+        let hp' : HookeProportionalRat f1 (l1 - l0) f2 (l2 - l0) x_yield =
+            subst (λ a. HookeProportionalRat f1 a f2 (l2 - l0) x_yield) e1
+              (subst (λ b. HookeProportionalRat f1 ((l1 + s) - (l0 + s)) f2 b x_yield) e2 hprop) in
+        (omega h1, omega h2, hp')
+
+-- ---- 6. Primary Historical Witnesses (Hooke 1678 pp. [1]-[4] & ut-tensio-sic-vis.json) ----
+
+-- Hooke 1678 pp. [1], [3]-[4]: helical spring 1..8 weights -> 1..8 spaces; watch wheel 1..5 drachms -> 10..50 deg.
+pub witness_hooke_1678_primary :
+    HookeProportionalRat 1 1 2 2 8
+    × HookeProportionalRat 2 2 8 8 8
+    × HookeProportionalRat 1 10 5 50 50
+witness_hooke_1678_primary = (
+    (hooke_proportional_iff_nat 1 1 2 2 8).1 ((omega, omega, omega, omega), omega, omega, refl),
+    (hooke_proportional_iff_nat 2 2 8 8 8).1 ((omega, omega, omega, omega), omega, omega, refl),
+    (hooke_proportional_iff_nat 1 10 5 50 50).1 ((omega, omega, omega, omega), omega, omega, refl)
+)
+
+-- Failure Mode B (20-ft steel wire proportional limit x_yield = 7.62 mm -> scaled 762):
+-- 4 kg elastic load (x = 608 <= 762) accepted; 1.5x yield load (x = 1143 > 762) formally rejected.
+pub witness_steel_wire_yield_boundary :
+    HookeProportionalRat 1 152 4 608 762
+    × ¬ HookeProportionalRat 1 152 15 1143 762
+witness_steel_wire_yield_boundary = (
+    (hooke_proportional_iff_nat 1 152 4 608 762).1 ((omega, omega, omega, omega), omega, omega, refl),
+    past_yield_x2_rejected 1 152 15 1143 762 omega
+)
+
+-- Failure Mode A (zero-baseline & scale-pan tare): L0 = 100 mm, total lengths 110 & 120 mm.
+-- Subtracted extensions (10, 20) satisfy Hooke; raw total lengths (110, 120) and pan-offset (15, 25) fail.
+pub witness_baseline_failure_a :
+    HookeAboveZeroBaselineRat 1 110 2 120 100 50
+    × ¬ HookeProportionalRat 1 110 2 120 200
+    × ¬ HookeProportionalRat 1 15 2 25 50
+unfolding HookeAboveZeroBaselineRat
+witness_baseline_failure_a = (
+    (omega, omega, (hooke_proportional_iff_nat 1 10 2 20 50).1 ((omega, omega, omega, omega), omega, omega, refl)),
+    λ h.
+      let (_, _, _, eq) = (hooke_proportional_iff_nat 1 110 2 120 200).0 h in
+      absurd (omega eq),
+    λ h.
+      let (_, _, _, eq) = (hooke_proportional_iff_nat 1 15 2 25 50).0 h in
+      absurd (omega eq)
+)
+
+-- Exact elastic energy U = (1/2) * k * x^2: k=10, x=4 => U=80 holds; dropped-half U=160 rejected.
+pub witness_elastic_energy_half_factor :
+    ElasticEnergyRat 10 4 10 80 × ¬ ElasticEnergyRat 10 4 10 160
+witness_elastic_energy_half_factor = (
+    (elastic_energy_iff_nat 10 4 10 80).1 (omega, omega, omega, refl),
+    λ h.
+      let (_, _, _, eq) = (elastic_energy_iff_nat 10 4 10 160).0 h in
+      absurd (omega eq)
+)
+
+-- Helper bridging Rattle MIR `hooke_above_baseline` to `HookeAboveZeroBaselineRat`.
+pub hooke_above_baseline_iff : (f1 l1 f2 l2 l0 x_yield : ℕ)
+    → ((l0 < l1) × (l0 < l2) × HookeProportionalRat f1 (l1 - l0) f2 (l2 - l0) x_yield)
+      ↔ HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield
+unfolding HookeAboveZeroBaselineRat
+hooke_above_baseline_iff f1 l1 f2 l2 l0 x_yield = (λ h. h, λ h. h)
+
+pub ruleset default_tactic = (
+    auto,
+    u16_mul_u32_bound,
+    hooke_two_energy_u64_bound,
+    energy_u_upper_bound,
+    hooke_superposition_u32_bound,
+    hooke_superposition_eq,
+    hooke_proportional_iff_nat,
+    elastic_energy_iff_nat,
+    hooke_above_baseline_iff,
+    zero_x1_rejected,
+    zero_x2_rejected,
+    zero_f1_rejected,
+    zero_f2_rejected,
+    past_yield_x1_rejected,
+    past_yield_x2_rejected,
+    past_yield_energy_rejected
+)

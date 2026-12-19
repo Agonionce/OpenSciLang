@@ -1,0 +1,58 @@
+-- First-principles specifications for Hooke's Law of Elasticity & Elastic Yield Limit
+-- (R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London, 1678, pp. [1]-[4],
+-- "Ut tensio, sic vis"; OpenStax University Physics Vol. 1 §12.4 proportional/elastic limit;
+-- Featured Task #18, hooke-source).
+--
+-- Anti-cheating design:
+--   * `HookeProportionalRat` states Hooke's p. [1] proportionality ratio `F1 / x1 = F2 / x2`
+--     directly in `native.Rat` (`(f1 // x1) ≡ (f2 // x2)`) inside the elastic proportional
+--     limit `0 < x1, x2 <= x_yield`, WITHOUT writing the cleared cross-product `f1 * x2 ≡ f2 * x1`.
+--   * `ElasticEnergyRat` states exact elastic potential energy `U = (1/2) * k * x^2` directly
+--     in `native.Rat` (`nat u ≡ (1 // 2) *ℚ nat (k * (x * x))`), WITHOUT pre-clearing to
+--     `2 * u ≡ k * (x * x)`.
+--   * `HookeAboveZeroBaselineRat` formalizes Hooke p. [1]/[3] zero-baseline subtraction
+--     `x = L - L0` (tare / unloaded equilibrium length), ruling out raw-length ratio distortion
+--     (Failure Mode A in contributions/hooke-source/ut-tensio-sic-vis.json).
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Rat use nat, ◌*◌ as ◌*ℚ◌, ◌//◌
+from std.Path use ◌≡◌
+
+-- Strictly positive extensions within the proportional / elastic yield limit x_yield.
+abbrev pub ValidElasticPair : ℕ → ℕ → ℕ → Type 0
+ValidElasticPair x1 x2 x_yield =
+    (0 < x1) × (x1 ≤ x_yield) × (0 < x2) × (x2 ≤ x_yield)
+
+-- Anti-cheating Hooke proportionality directly in native.Rat: F1/x1 = F2/x2 inside [1..x_yield].
+unfoldable pub HookeProportionalRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+HookeProportionalRat f1 x1 f2 x2 x_yield =
+    ValidElasticPair x1 x2 x_yield × (0 < f1) × (0 < f2) × ((f1 // x1) ≡ (f2 // x2))
+
+-- Cleared-denominator natural-number equivalent (proved <=> HookeProportionalRat).
+abbrev pub HookeProportionalNat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+HookeProportionalNat f1 x1 f2 x2 x_yield =
+    ValidElasticPair x1 x2 x_yield × (0 < f1) × (0 < f2) × (f1 * x2 ≡ f2 * x1)
+
+-- Exact linear restoring force F = k * x and doubled elastic potential energy 2*U = k * x^2.
+abbrev pub hooke_force : ℕ → ℕ → ℕ
+hooke_force k x = k * x
+
+abbrev pub hooke_two_energy : ℕ → ℕ → ℕ
+hooke_two_energy k x = k * (x * x)
+
+-- Anti-cheating elastic potential energy U = (1/2) * k * x^2 directly in native.Rat.
+unfoldable pub ElasticEnergyRat : ℕ → ℕ → ℕ → ℕ → Type 0
+ElasticEnergyRat k x x_yield u =
+    (0 < k) × (0 < x) × (x ≤ x_yield)
+    × (nat u ≡ (1 // 2) *ℚ nat (k * (x * x)))
+
+-- Cleared-denominator natural-number equivalent (proved <=> ElasticEnergyRat).
+abbrev pub ElasticEnergyNat : ℕ → ℕ → ℕ → ℕ → Type 0
+ElasticEnergyNat k x x_yield u =
+    (0 < k) × (0 < x) × (x ≤ x_yield) × (2 * u ≡ k * (x * x))
+
+-- Zero-baseline-subtracted Hooke proportionality (Failure Mode A: unloaded + pan length l0).
+unfoldable pub HookeAboveZeroBaselineRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield =
+    (l0 < l1) × (l0 < l2)
+    × HookeProportionalRat f1 (l1 - l0) f2 (l2 - l0) x_yield

@@ -1,0 +1,218 @@
+{
+  "all_mutants": [
+    "ignore_yield_limit",
+    "drop_half_in_energy",
+    "allow_zero_extension",
+    "wrong_cross_ratio",
+    "narrow_u16_energy",
+    "forget_baseline_subtraction"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_extension": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_hooke.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "hooke_proportional return goals HookeProportionalRat and HookeProportionalNat (drops x1 > 0 && x2 > 0 guard, vacuously accepting zero-extension tuple (10, 0, 20, 0, 100) where 10*0 == 20*0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+        "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+        "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+        "src/lib.rt": "1c920800f02f38ed52388b3f75900cfc65395cb20616aa1cd4b843acc0b24e9c"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_extension.stderr": "759e8d3456891262b10beba2e104a596f2df09cbdc0f2fe7499973db98232062",
+        "mutant_allow_zero_extension.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        10,
+        0,
+        20,
+        0,
+        100
+      ]
+    },
+    "drop_half_in_energy": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_hooke.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "hooke_elastic_energy_matches return goals ElasticEnergyRat and ElasticEnergyNat (omits the 1/2 factor in U = (1/2)kx^2, rejecting exact U=80 and accepting U=160 on witness (k=10, x=4, x_yield=10))",
+      "inputs_sha256": {
+        "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+        "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+        "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+        "src/lib.rt": "72e52ffd7199bf941b056e2d1dd689f0ab42f58c8538f143102d7b5398aa990a"
+      },
+      "logs_sha256": {
+        "mutant_drop_half_in_energy.stderr": "fc7d0dae00eccd63ca827d7d506b67aad638f9ea81c3e42bbc9e916b07ad3679",
+        "mutant_drop_half_in_energy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        10,
+        4,
+        10,
+        80
+      ]
+    },
+    "forget_baseline_subtraction": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_hooke.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "hooke_above_baseline return goal HookeAboveZeroBaselineRat (formalizes Failure Mode A: omitting unloaded/pan baseline l0=100 fails on total lengths (1, 110, 2, 120, 100, 50) where extensions (10, 20) satisfy Hooke but raw lengths give 120/110 != 2)",
+      "inputs_sha256": {
+        "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+        "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+        "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+        "src/lib.rt": "f8e71f372ce64d8dac7198a7fbbad33b4c081f2f3cc31625903cfec2cb74c85f"
+      },
+      "logs_sha256": {
+        "mutant_forget_baseline_subtraction.stderr": "b2712f8c2908a89041e78a35eb511737926388f838b54cf022d6fa0cbf6c693a",
+        "mutant_forget_baseline_subtraction.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        110,
+        2,
+        120,
+        100,
+        50
+      ]
+    },
+    "ignore_yield_limit": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_hooke.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "hooke_proportional return goals HookeProportionalRat and HookeProportionalNat (ignores elastic proportional limit x_yield, accepting past-yield steel-wire extrapolation (1, 152, 15, 1143, 762) where x2 = 1143 > 762)",
+      "inputs_sha256": {
+        "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+        "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+        "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+        "src/lib.rt": "6ad2d4ea32000502ed8e2bf00deb38626d9db4acc1680eebd01cb9bce211bb22"
+      },
+      "logs_sha256": {
+        "mutant_ignore_yield_limit.stderr": "e2e6d378032173aa59c74b7a148942f6852b86afac808925607a60957e020a90",
+        "mutant_ignore_yield_limit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        152,
+        15,
+        1143,
+        762
+      ]
+    },
+    "narrow_u16_energy": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_hooke.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "hooke_two_energy_u64 overflow_mul goals in u16 (computes k * x^2 in u16 before widening, overflowing u16 on witness (k=10, x=100) -> 100,000 > 65,535 while returns passes)",
+      "inputs_sha256": {
+        "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+        "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+        "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+        "src/lib.rt": "9d48fb6e35557ca1b562b3045e531c37673069b9cbb4e0998ba1cbfadcb96fcd"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u16_energy.stderr": "b5b5eab2b76ab1c03b8538a3632fa317d075d2736b51be5186310104fbc7518f",
+        "mutant_narrow_u16_energy.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        10,
+        100
+      ]
+    },
+    "wrong_cross_ratio": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_hooke.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "hooke_proportional return goals HookeProportionalRat and HookeProportionalNat (checks inverse product f1*x1 == f2*x2 instead of Hooke proportionality f1*x2 == f2*x1, rejecting Hooke 1678 watch-wheel witness (1, 10, 5, 50, 50))",
+      "inputs_sha256": {
+        "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+        "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+        "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+        "src/lib.rt": "063ab83f5dc35230a892b353dd6cb7a4275f471a71eb6c8f74f0d8e2c55d1894"
+      },
+      "logs_sha256": {
+        "mutant_wrong_cross_ratio.stderr": "41be14aad0e1e079f85657a6a60c93c35d916dddffa02c9333118bbb69d5ae63",
+        "mutant_wrong_cross_ratio.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        10,
+        5,
+        50,
+        50
+      ]
+    }
+  },
+  "mutants_requested": [
+    "ignore_yield_limit",
+    "drop_half_in_energy",
+    "allow_zero_extension",
+    "wrong_cross_ratio",
+    "narrow_u16_energy",
+    "forget_baseline_subtraction"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_hooke.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "220f87df4133bca67902e83b7e66a5e0dda5719620141b40f727a8de21f6ae40",
+      "proofs/Lib.antt": "03c324a6c610dd88940dc940afa65a589554e7578f8506065741892f89b2ec9b",
+      "specs/Lib.antt": "26520e3d5f5d73287482cf2a54af6a85aca883156b63f6986e6e120d6c861a02",
+      "src/lib.rt": "501e314390a8ccd9079302c352b72aa3138104daad9bc45c33912dd3827beb04"
+    },
+    "logs_sha256": {
+      "positive.stderr": "fbcb007f58069253b32ce29b72791f48211a73aafba87f45d3416526830fc20a",
+      "positive.stdout": "43395cee4463333c1e34985b061d787a58682eaa96d1801eae8cbc84641b76f9"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "bd055e1980ea664f170346d60b5256aa856adf861a228360f3abb2852c1c5ce7",
+  "status": "review_required",
+  "target": "openscilang_hooke",
+  "verifier_sha256": "43fa0c7a02fdf7152666f803f3c14356be0f8a26fa7feb2a8ace290f2d630d8f"
+}

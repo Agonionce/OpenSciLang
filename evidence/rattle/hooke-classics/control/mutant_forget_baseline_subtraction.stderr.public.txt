@@ -1,0 +1,50 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_hooke_iaifay36:openscilang_hooke (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_hooke_iaifay36:openscilang_hooke (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_hooke_iaifay36:openscilang_hooke (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_hooke_iaifay36/BUILD.bazel:3:15: Checking the theorem of //openscilang_hooke_iaifay36:openscilang_hooke failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_hooke_iaifay36:openscilang_hooke) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_hooke --output bazel-out/k8-fastbuild/bin/openscilang_hooke_iaifay36/openscilang_hooke.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `hooke_above_baseline` has goals that its tactic doesn't prove
+   --> openscilang_hooke_iaifay36/src/lib.rt:103:1
+    |
+103 | pub fn hooke_above_baseline(
+    | ^
+      this-call : ThisCall
+      args : { f1 : ℕ; l1 : ℕ; f2 : ℕ; l2 : ℕ; l0 : ℕ; x_yield : ℕ; }
+      ranges : { f1 : args.f1 < (2 ^ 16); l1 : args.l1 < (2 ^ 16); f2 : args.f2 < (2 ^ 16); l2 : args.l2 < (2 ^ 16); l0 : args.l0 < (2 ^ 16); x_yield : args.x_yield < (2 ^ 16); }
+      after-if-l0-l1 : { value : Bool; branch :
+      | inl way
+        if-l0-l1 : { is : args.l0 < args.l1; }
+        if-l0-l2 : { is : args.l0 < args.l2; }
+        hooke_proportional : { result : Bool; ensures : ⟦value : (result ≡ true) ↔ specs.HookeProportionalRat f1 x1 f2 x2 x_yield; (result ≡ true) ↔ specs.HookeProportionalNat f1 x1 f2 x2 x_yield⟧ where f1 = args.f1, x1 = args.l1, f2 = args.f2, x2 = args.l2, x_yield = args.x_yield, result = hooke_proportional.result; }
+        value-is : after-if-l0-l1.value ≡ hooke_proportional.result
+      | inr way
+        not-then-l0-l1 : { branch :
+        | inl way
+          if-l0-l1 : { is : args.l1 ≤ args.l0; }
+        | inr way
+          if-l0-l1 : { is : args.l0 < args.l1; }
+          if-l0-l2 : { is : args.l2 ≤ args.l0; }
+        }
+        value-is : after-if-l0-l1.value ≡ false
+      }
+    goal returns, line 112 : ⟦(result ≡ true) ↔ specs.HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield⟧ where f1 = args.f1, l1 = args.l1, f2 = args.f2, l2 = args.l2, l0 = args.l0, x_yield = args.x_yield, result = after-if-l0-l1.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_hooke.crate.needs use hooke_above_baseline-returns-goal
+      pub hooke_above_baseline-returns {𝓁} : hooke_above_baseline-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hooke_above_baseline-returns known = grind_qf
+
+found 1 error
+Target //openscilang_hooke_iaifay36:openscilang_hooke failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.170s, Critical Path: 1.05s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
