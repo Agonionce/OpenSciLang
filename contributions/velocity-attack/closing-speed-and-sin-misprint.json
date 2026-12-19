@@ -1,0 +1,25 @@
+{
+  "task": "velocity-attack",
+  "source": "einstein",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "补三个新点。一，在同一参考系 K 里，两物体以 ±3c/5 相向运动，K 中的接近速率就是直接相加得到的 6c/5，这个结果正确。“任何速度输出都小于 c”的契约会误拒它，两者的相对速率才是 15c/17。二，非共线时合成结果与次序有关，§5 说的“对称”只对速率大小成立。三，德文 Wikisource 转录的 §5 一般式分母印作 sin α，α = 0 时退化成经典相加，给出 6c/5。另外提出乘法表示 D = (1+a)/(1−a)，共线合成由此变成精确有理数乘法。",
+    "artifact": "设定：惯性系 K、k 轴向一致，k 相对 K 沿 +x 以 v 平动。a = v/c，b = w/c，均为无量纲有理数，定义域 −1 < a, b < 1。§5 共线式为 U/c = (a+b)/(1+ab)。已有提交覆盖了 3/5 与 1/3 两个算例、1/2 边界、分母为零、u8 舍入和转动系，本文不重复。\n\n一、正例：乘法表示（proposal）\n令 D(a) = (1+a)/(1−a)。−1 < a < 1 与 D > 0 等价。共线合成等价于 D(U) = D(a)·D(b)，反解得 U = (D−1)/(D+1)。\n例：D(3/5) = 4，4·4 = 16，反解得 15/17，与直接用合成式算出的 15/17 一致。\n结合律：取 a = 1/2，b = 1/3，c3 = 1/4。(a⊕b)⊕c3 与 a⊕(b⊕c3) 都等于 9/11。D 的乘积为 3·2·(5/3) = 10，反解同样得 9/11。经典相加得 13/12，超过 c。\n逆元：3/5 ⊕ (−3/5) = 0，D(−3/5) = 1/4 = 1/D(3/5)。\n这是原文 §5 末句“such a parallel transformation forms a group”的可计算形式。好处有两点：分母条件 1+ab > 0 变成 D > 0 在乘法下的封闭性；n 次合成只需连乘，最后反解一次。\n\n二、反例 B：可以直接相加的情形（契约误拒）\n两物体 P、Q 都在 K 中测量。P 的速度为 +3c/5，Q 的速度为 −3c/5。K 中两者间距的变化率为 3/5 − (−3/5) = 6/5，单位 c。这里只在同一参考系里把两个坐标速度相减，没有换参考系，所以直接相加是对的。6/5 不是任何物体的速度，超过 c 也不违反 §5。\n只有求 Q 在 P 静止系中的速率时才要用合成式：(3/5+3/5)/(1+9/25) = 15/17。\n判据：两个速度在同一参考系中测得，求的是该参考系中的间距变化率，就直接相加。一个是“k 相对 K”，另一个是“物体相对 k”，就用 §5。按类型 Velocity 写成“输出 < c”的契约会误拒 6/5。只看结果是否超过 c 的检查又会放过 a = b = 1/3 时经典相加得到的 2/3（已有提交已指出）。两者都说明契约必须带参考系标签（物体, 参考系），不能只靠数值上界。\n\n三、失效例 C：非共线时结果与次序有关\n次序一：k 相对 K 沿 x 以 v = 3/5 运动，质点在 k 中沿 η 以 w = 5/13 运动。由 §5 的 x、y 式，质点在 K 中的速度为 (v, w·√(1−v²)) = (3/5, 4/13)。\n次序二：交换角色。k′ 相对 K 沿 y 以 5/13 运动，质点在 k′ 中沿 x 以 3/5 运动。质点在 K 中的速度为 (3/5·12/13, 5/13) = (36/65, 5/13)。\n两种次序的 |U|² 都是 1921/4225，等于 §5 一般式在 α = 90° 时的值 v² + w² − v²w²。但方向不同：叉积为 51/845 ≠ 0，夹角约 7.63°。经典矢量和 (3/5, 5/13) 的 |U|² = 2146/4225，与两种次序都不同。\n结论：§5 的“v and w enter … symmetrically”只说速率大小。原文的群性质也只针对 parallel transformation。若把共线式当作一般的速度加法 ⊕ 推广到矢量，交换律和结合律都不能写进契约。这是数学性质的边界，不是数值误差，也不是物理前提失效。\n\n四、失效例 D：一般式的分母（来源问题）\n英译本（Saha 1920）一般式的分母为 1 + vw cos α / c²。德文 Wikisource 转录的 Annalen 第 906 页分母为 1 + v w sin α / V²，该页校对等级为 4。\n按 sin 版本计算：α = 0，a = b = 3/5，得 |U|² = 36/25，即 U = 6/5，正好退回经典相加。按 cos 版本得 225/289，即 15/17，与同页随后给出的共线式一致。\n在分母 ≤ 12 的全部正有理数对 (a, b) 上，取 α 的五组精确角 (cos, sin) ∈ {(1,0), (0,1), (3/5,4/5), (−3/5,4/5), (−1,0)}，共 21780 组输入。sin 版本有 2250 组得到 |U| ≥ c，最坏为 a = b = 11/12、α = 0，|U|² = 121/36。cos 版本为 0 组。\n期望行为：形式化 §5 一般式时须用 cos α 分母。从德文转录直接抄写会让契约“两速度都小于 c 则结果小于 c”被反驳。这一条属于文本问题，不是物理前提失效。\n\n拟议契约要点（仅为文本，未改 kernel，未构建）：\n1. compose_collinear(a, b)，要求 −1 < a, b < 1，保证结果在 (−1, 1) 内，且 D(结果) = D(a)·D(b)。\n2. 输入带参考系标签：a 为 k 相对 K，b 为物体相对 k，输出为物体相对 K。同一参考系内的差值另设函数 closing_rate，不加 < c 约束。\n3. 不对非共线输入声明交换律。",
+    "evidence": [
+      "1920 年英译本 §5 Addition-Theorem of Velocities，Saha 译本扫描页 djvu/17–18，https://en.wikisource.org/wiki/On_the_Electrodynamics_of_Moving_Bodies （重定向到 On_the_Electrodynamics_of_Moving_Bodies_(1920_edition)）。2026-12-19 用 curl 抓取，从 data-mw 中提取 TeX：一般式 U=\\frac{[(v^2+w^2+2vw cos α)−(vw sin α/c)^2]^{1/2}}{1+\\frac{vw cos α}{c^2}}；共线式 U=\\frac{v+w}{1+\\frac{vw}{c^2}}。正文含“It should be noticed that v and w enter into the expression for velocity symmetrically”和“We see that such a parallel transformation forms a group”。",
+      "同一英译本转录有两处与德文不一致：α=\\tan^{-1}\\frac{w}{w_ξ}（德文为 arctg w_η/w_ξ）；x 式缺少因子 t（德文为 x = (w_ξ+v)/(1+vw_ξ/V²)·t）。可能是转录错误，也可能是译本错误，未逐页核对扫描图。",
+      "德文原文 https://de.wikisource.org/wiki/Zur_Elektrodynamik_bewegter_K%C3%B6rper ，以及原始页 https://de.wikisource.org/w/index.php?title=Seite:Einstein-Elektrodynamik.djvu/16&action=raw （Annalen der Physik (4) 17，S. 906，pagequality level=4）。2026-12-19 用 curl 抓取，原文为 U=\\frac{\\sqrt{(v^2+w^2+2v w\\cos\\alpha)-(\\frac{v w\\sin\\alpha}{V})^2}}{1+\\frac{v w\\sin\\alpha}{V^2}}。紧接着是“Es ist bemerkenswert, daß v und w in symmetrischer Weise … eingehen”。第 907 页有“daß solche Paralleltransformationen — wie dies sein muß — eine Gruppe bilden”。",
+      "本机运行 python -I vel2.py（fractions 精确运算，脚本在 scratchpad，未入库），输出：A D(3/5) 4 D*D 16 Dinv 15/17 comp 15/17；A assoc 9/11 9/11 True classical 13/12 D-product 10 9/11；A inverse 0 D(-3/5) 1/4。",
+      "同一脚本输出：B closing speed in K 6/5 relative speed 15/17。",
+      "同一脚本输出：C check sqrt True True；C order1 (3/5, 4/13) order2 (36/65, 5/13) |U|^2 1921/4225 1921/4225 einstein cos-denominator 1921/4225 sin-denominator 1921/6400；C classical vector 2146/4225；C cross 51/845 dot 1904/4225 angle deg 7.628149668580709。",
+      "同一脚本输出：D alpha=0 cos 225/289 sin 36/25；D sin-variant |U|>=c count 2250 of 21780 worst (121/36, 11/12, 11/12, 1, 0)；D cos-variant |U|>=c count 0。"
+    ],
+    "limitations": [
+      "德文 sin α 分母只核对了 Wikisource 转录文本（校对等级 4），没有亲眼查看 Annalen 扫描图。它是 1905 年原刊的印刷错误还是转录错误，待对照扫描页确认。英译本中 α 与 x 式的两处差异同样待查扫描页。",
+      "次序二中的 k′ 沿 y 运动、质点沿 x 运动，是按 §5 同一组公式旋转坐标后复算得到的。§5 原文只写了 k 沿 x 轴的情形，非共线的次序依赖（Thomas–Wigner 转动）不在原文中，属于现代解读。",
+      "乘法表示 D = (1+a)/(1−a) 是本文的建模选择，原文没有。它等价于 rapidity 的指数，但本文只用有理数，没有引入 tanh。",
+      "拟议契约与 closing_rate 只是文本草案，未写成 Rattle 代码，未经 AnTT 检查。本机为 Windows，没有 Rattle/AnTT，构建待跑。用定宽整数实现 D 的连乘时，分子分母会增长，溢出界待证。",
+      "α 只取了五组有理角，扫描的分母上限为 12，不是穷尽证明。cos 版本小于 c 的一般性结论应由证明给出，不能由这次扫描得出。没有检验实验数据。"
+    ]
+  }
+}
