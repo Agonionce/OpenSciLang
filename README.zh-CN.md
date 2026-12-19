@@ -70,6 +70,8 @@ node attempts.cjs check en evals/first-answers.jsonl
 | [![01 · 消失的积分维度](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [![02 · 速度何时可以相加？](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [![03 · 阈值多放宽了 1](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
 | 一段物理计算程序漏掉了一个变量。每次检查总和都正确，你能找出问题吗？ | 找到两个速度，让简化判据误以为经典加法的误差还在千分之一以内。 | 两个判据的阈值相差 1。在允许的输入范围内，有办法区分它们吗？ |
 
+**[只升温一度，在哪测？→](https://ephemeral6.github.io/OpenSciLang/zh/one-degree.html)** 两种熔化模型在六度升温中只差 0.2 kJ。根据 [@UknownPerson 的算例](https://github.com/Ephemeral6/OpenSciLang/pull/193)，自己挑一度来区分它们，再证明温度计有偏差时的最优选择。
+
 **[课堂实验 · 两根圆杆，同一频率 →](https://ephemeral6.github.io/OpenSciLang/zh/rods.html)** 两根圆杆的扭振频率都是 1,000 Hz。哪种材料的杨氏模量更大？先做预测，再改变条件。实验改编自 [@UknownPerson 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/82)，可以分享题目或嵌入课堂网页。
 
 **[在浏览器里测试你的 AI →](https://ephemeral6.github.io/OpenSciLang/zh/agent.html)**　复制三道题，发给 AI，再粘贴它的 JSON 回复。浏览器会穷举入门题的 131,329 组输入，逐题解释漏报、误报或无效反例。页面不会上传答案。

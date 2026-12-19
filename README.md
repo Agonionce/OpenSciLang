@@ -70,6 +70,8 @@ node attempts.cjs check en evals/first-answers.jsonl
 | [![01 · The missing dimension](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [![02 · When velocities add up](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [![03 · One step too far?](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
 | A physics calculation lost a variable. Can you expose the bug even when the sum is correct? | Find two speeds that a shortcut accepts even though its error exceeds 0.1%. | Two thresholds differ by one. Can any allowed input tell them apart? |
 
+**[Which degree tells two models apart? →](https://ephemeral6.github.io/OpenSciLang/one-degree.html?lang=en)** Two melting models differ by 0.2 kJ over a six-degree rise. Choose one degree, then prove the best choice with an uncertain thermometer. Based on [@UknownPerson’s comparison](https://github.com/Ephemeral6/OpenSciLang/pull/193).
+
 **[Classroom experiment · Two rods, one frequency →](https://ephemeral6.github.io/OpenSciLang/rods.html?lang=en)** Both rods twist at 1,000 Hz. Can you tell which material is stiffer? Make a prediction, then change the conditions. Adapted from [@UknownPerson’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/82). Share the question or embed it in a lesson.
 
 **[Test your AI in the browser →](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en)** Copy the three questions into a fresh chat and paste the JSON reply. Your browser checks all 131,329 inputs in the starter set. See which errors the agent missed, which it invented, and which examples fail to show a difference. Replies stay on the page.
