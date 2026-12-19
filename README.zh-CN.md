@@ -14,7 +14,7 @@
 
 ## 接下来可以试什么？
 
-- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[Python 与 CLI](docs/python.md#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
 - **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
 - **换一篇论文。** [从 79 份来源中抽题](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)，或[按评审步骤练习](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)。
 

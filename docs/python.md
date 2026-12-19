@@ -58,6 +58,8 @@ Use `result.as_dict()` for a JSON-compatible record. It excludes class names. Ca
 
 ## Command line and CI
 
+[Use the GitHub Action](https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report) to require a reproducible error count or a unique confusion matrix before publication. It reads the report directly, without a Python installation.
+
 ```sh
 openscilang reconstruct --demo
 openscilang reconstruct report.txt --json --check
@@ -88,6 +90,8 @@ Assume a single unweighted binary test, both classes present and undefined preci
 Class sizes are limited to one billion each and scores to nine decimal places. If the corners cannot settle a case and the sum of the two error-range widths exceeds 100,000, the result is unresolved. See the [proof, format and independent checks](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md).
 
 ## 中文
+
+[GitHub Action](https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report#中文) 可直接在发布前检查报告精度，要求错误总数或整张混淆矩阵能被唯一确定。
 
 在虚拟环境中使用上方安装命令，需要 Python 3.11 或更高版本。包发布在 GitHub Releases，运行时不依赖第三方库。已有 scikit-learn 的用户可把 `classification_report(..., digits=2, zero_division=0)` 返回的文本直接交给 `reconstruct`。请保留原文小数位，避免使用浮点数字典。
 

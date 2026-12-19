@@ -1,0 +1,22 @@
+name: Check classification report
+on:
+  pull_request:
+    paths:
+      - 'evaluation/report.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Ephemeral6/OpenSciLang/actions/classification-report@f3b43812122bd5b481d383762fc40144b683d128
+        id: audit
+        with:
+          report: evaluation/report.txt
+          max-error-span: '0'

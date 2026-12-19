@@ -40,6 +40,29 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Test task coordination, translations and challenges
         run: node --test
+      - name: Check the precision of a two-digit report
+        uses: ./actions/classification-report
+        id: report
+        with:
+          report: actions/classification-report/examples/digits-2.txt
+          max-error-span: '98'
+          include-replay: 'true'
+      - name: Confirm a four-digit report is unambiguous
+        uses: Ephemeral6/OpenSciLang/actions/classification-report@f3b43812122bd5b481d383762fc40144b683d128
+        id: precise
+        with:
+          report: actions/classification-report/examples/digits-4.txt
+          require-unique: 'true'
+      - name: Verify report outputs
+        if: >-
+          steps.report.outputs.status != 'compatible' ||
+          steps.report.outputs.count != '2500' ||
+          steps.report.outputs.error-span != '98' ||
+          !startsWith(steps.report.outputs.replay-url, 'https://ephemeral6.github.io/OpenSciLang/') ||
+          steps.precise.outputs.count != '1' ||
+          steps.precise.outputs.error-span != '0' ||
+          steps.precise.outputs.replay-url != ''
+        run: exit 1
       - name: Check JavaScript syntax
         shell: bash
         run: |
