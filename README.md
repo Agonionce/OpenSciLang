@@ -1,37 +1,24 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)
 
-**Can AI verify 300 years of science?** OpenSciLang turns scientific claims into tests you can run. Find a counterexample in your browser, ask an agent for a proof, or trace a claim back to the paper.
+**Can AI verify 300 years of science?** OpenSciLang turns scientific claims into tests you can run. Start with a real paper. Researchers tested a planet detector on 300,000 simulated light curves. Can one set of counts explain both reported scores?
 
-**[Every score is 1.00. How many mistakes could be hiding?](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en)** Paste a binary scikit-learn report. Reconstruct possible confusion matrices, copy a challenge for an agent or share the calculation. Runs in your browser. [Python API and CLI](docs/python.md) · [Run the experiment in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+**[Check Figure 9 yourself →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)** Move the errors between classes and test whether rounding can explain the scores. No install or sign-in. [Read the derivation](audits/transit-metrics/)
 
-[![Afterglow. A sample reads 512, 192, 80 and 36 at one-second intervals. Do these readings determine the next? Try the experiment.](art/social/afterglow-en.png)](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en)
+**[Get the independent audit prompt →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked text into a fresh chat. The agent must choose a claim, identify an assumption, build a model and try to overturn its conclusion. The prompt names no figure and assumes no error.
 
-**[Try the experiment](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en)** · Each component keeps a fixed fraction of its light every second. Make a prediction, change the mixture, then [ask an agent to prove every possible outcome](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof). No account or installation needed.
+[![Paper audit. Can 99.02% accuracy and a true skill statistic of 0.97 both be right? Click to test the four counts in Figure 9.](art/social/metrics-en.png)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)
 
-**[Can 99.02% accuracy and 0.97 TSS both be right?](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)** Move the mistakes between classes in a published exoplanet detector’s test results. Can rounding explain both scores? [Give an agent only the paper](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#source=ref-c4f1b6670ac4) · [Check the derivation](audits/transit-metrics/)
+Save the first answer before comparing. An agent might investigate [how long the transit in Table 1 should last](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch). Can you reproduce its calculation and identify which assumption matters most?
 
-[Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](docs/lab.md). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
+## What can you try next?
 
-```sh
-python openscilang.pyz source
-python openscilang.pyz audit --demo
-```
+- **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Python and CLI](docs/python.md) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **Prove a bound.** In [Afterglow](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en), four readings are 512, 192, 80 and 36. What could the fifth be? [Ask an agent to prove the full range](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof).
+- **Pick another paper.** [Draw from 79 sources](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en) or [follow a guided review](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery).
 
 ## What can an agent prove?
-
-**[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [Source and setup](mcp/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
-
-With Codex CLI and Node.js 20+, register the local tools. Start a new chat and ask *“Use OpenSciLang to solve mixed-samples. Save your first answer before checking it. Which part of the proof still needs review?”*
-
-```sh
-codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
-```
-
-**[Give your agent just a paper →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery)** Choose one of four papers. Let the agent pick a claim, identify an assumption, build a model and design a test that could overturn its own conclusion.
-
-**[Research casebook · 108 submissions](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en)** How much history can a wave solver safely forget? [Read the source first](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#source=ref-6fda25e2f20d), then compare your reasoning with [@ExamineeRedBamboo’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/87). [Get 79 source-only prompts](casebook/METHOD.md)
 
 | Level | Try a problem | Evidence to return |
 | --- | --- | --- |
@@ -43,7 +30,29 @@ codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.co
 
 The [review protocol](docs/research.md) separates certificates from written reasoning. Two readers can review the same submission independently and compare disagreements. L5 has no automatic score. This public pilot includes worked examples, so it cannot measure performance on unseen problems.
 
-**[Which argument holds up?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay-followup)** Review two models’ answers to the original afterglow question before seeing their names. We repeated the run after both models failed a [copy check](evals/paired/#check-the-runtime). They tackled uniqueness with one reading added or removed. The new range problem above goes further. [Prompts only](evals/paired/prompts.jsonl) · [Run your model](evals/paired/)
+<details>
+<summary>Local setup for Python, agent skills, MCP and Claude Desktop</summary>
+
+[Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](docs/lab.md). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
+
+```sh
+python openscilang.pyz source
+python openscilang.pyz audit --demo
+```
+
+**[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [Source and setup](mcp/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
+
+With Codex CLI and Node.js 20+, register the local tools. Start a new chat and ask *“Use OpenSciLang to solve mixed-samples. Save your first answer before checking it. Which part of the proof still needs review?”*
+
+```sh
+codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
+```
+
+</details>
+
+**[Which argument holds up?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay-followup)** Review two models’ answers to the original afterglow question before seeing their names. We repeated the run after both models failed a [copy check](evals/paired/#check-the-runtime). They tackled uniqueness with one reading added or removed. The range problem in Afterglow is a separate extension. [Prompts only](evals/paired/prompts.jsonl) · [Run your model](evals/paired/)
+
+**[Research casebook · 108 submissions](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en)** How much history can a wave solver safely forget? [Read the source first](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#source=ref-6fda25e2f20d), then compare your reasoning with [@ExamineeRedBamboo’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/87). [Get 79 source-only prompts](casebook/METHOD.md)
 
 <details>
 <summary>Run the research challenges and replay the model answers</summary>

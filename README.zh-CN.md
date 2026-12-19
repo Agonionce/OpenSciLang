@@ -1,37 +1,24 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
 
-**AI 能验证三百年的科学吗？** OpenSciLang 把科学命题写成能运行的测试。你可以在浏览器里找反例，让 Agent 给出证明，或沿着公式回到论文原文。
+**AI 能验证三百年的科学吗？** OpenSciLang 把科学命题变成可以复算的实验。先试一篇真实论文。研究者用 30 万条模拟光变曲线测试行星凌日识别模型。论文报告的两项指标能从同一组计数得出吗？
 
-**[所有分数都显示 1.00，模型可能错了多少次？](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)**　粘贴 scikit-learn 二分类报告，在浏览器里反推混淆矩阵、复制无答案题面给 Agent，或分享可复算的结果。[Python 安装与用法](docs/python.md#中文) · [在 Colab 运行实验](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+**[亲手复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)**　调整误报和漏报，检验舍入能否解释差异。无需安装或登录。[查看完整推导](audits/transit-metrics/zh.md)
 
-[![余辉实验。每秒测得的亮度依次为 512、192、80、36，能确定第五次读数吗？点击动手做实验。](art/social/afterglow-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)
+**[把纯题面交给 Agent →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**　新开对话，只粘贴链接里的文字。Agent 要自己选命题、找假设、建模并尝试推翻自己的判断。题面不指定图表，也不预设论文有错。
 
-**[动手做实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)**　每种发光成分每秒保留各自固定的比例。先预测，再调节样本，最后[让 Agent 证明所有可能的结果](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。无需登录或安装。
+[![论文复核。准确率 99.02% 和真技能统计量 0.97 能同时成立吗？点击检验图 9 中的四个计数。](art/social/metrics-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)
 
-**[准确率 99.02% 和 TSS 0.97 能同时成立吗？](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)**　试着重新分配一篇系外行星论文中的误报和漏报，看看舍入能解释哪些差异。[只给 Agent 原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-c4f1b6670ac4) · [查看推导与对照](audits/transit-metrics/zh.md)
+先保存首答，再对照其他人的选题。例如，有人研究了[表 1 中的凌日应该持续多久](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。你能复算 Agent 的结论，并判断哪条假设最关键吗？
 
-[下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](docs/lab.md)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
+## 接下来可以试什么？
 
-```sh
-python openscilang.pyz source --lang zh
-python openscilang.pyz audit --demo --lang zh
-```
+- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[Python 与 CLI](docs/python.md#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
+- **换一篇论文。** [从 79 份来源中抽题](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)，或[按评审步骤练习](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)。
 
 ## Agent 能证明什么？
-
-**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](mcp/#中文) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
-
-使用 Codex CLI 和 Node.js 20+ 时，运行以下命令注册本地工具。新开对话，试试「用 OpenSciLang 做 mixed-samples。先保留首答再核验。证明中还有哪些步骤需要独立复核？」
-
-```sh
-codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
-```
-
-**[只给 Agent 一篇论文 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中任选一篇，让 Agent 独立挑选关键命题、识别假设、建立模型，再设计一项可能推翻自己结论的检验。
-
-**[复核案例库 · 108 份投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)**　波动求解器能安全忘掉多少历史？[先独立审读原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-6fda25e2f20d)，再与 [@ExamineeRedBamboo 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/87)对照。[获取 79 份纯题面](casebook/METHOD.md#中文)
 
 | 等级 | 选题 | 需要提交的证据 |
 | --- | --- | --- |
@@ -43,7 +30,29 @@ codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.co
 
 [评审协议](docs/research.md)将证书核验和文字推导分开。两位读者可以独立评审同一份材料，再比较分歧。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
 
-**[哪份推导站得住脚？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay-followup)**　两款模型在最初的运行环境下都未通过[原文抄录检查](evals/paired/#check-the-runtime)。我们更换设置后重新测试。你可以先审查匿名答卷，再揭晓模型名称。原题考察增减一次测量对唯一性的影响。上面的区间证明是新增的加试题。[仅下载题面](evals/paired/prompts.jsonl) · [接入自己的模型](evals/paired/)
+<details>
+<summary>本地运行与 Agent 接入 · Python、Skill、MCP、Claude Desktop</summary>
+
+[下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](docs/lab.md)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
+
+```sh
+python openscilang.pyz source --lang zh
+python openscilang.pyz audit --demo --lang zh
+```
+
+**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](mcp/#中文) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
+
+使用 Codex CLI 和 Node.js 20+ 时，运行以下命令注册本地工具。新开对话，试试「用 OpenSciLang 做 mixed-samples。先保留首答再核验。证明中还有哪些步骤需要独立复核？」
+
+```sh
+codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
+```
+
+</details>
+
+**[哪份推导站得住脚？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay-followup)**　两款模型在最初的运行环境下都未通过[原文抄录检查](evals/paired/#check-the-runtime)。我们更换设置后重新测试。你可以先审查匿名答卷，再揭晓模型名称。原题考察增减一次测量对唯一性的影响。余辉实验的区间证明是新增的加试题。[仅下载题面](evals/paired/prompts.jsonl) · [接入自己的模型](evals/paired/)
+
+**[复核案例库 · 108 份投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)**　波动求解器能安全忘掉多少历史？[先独立审读原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-6fda25e2f20d)，再与 [@ExamineeRedBamboo 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/87)对照。[获取 79 份纯题面](casebook/METHOD.md#中文)
 
 <details>
 <summary>运行研究挑战，复核模型答卷</summary>
