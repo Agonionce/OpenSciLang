@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_hooke_yeap6670:openscilang_hooke (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_hooke_yeap6670:openscilang_hooke (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_hooke_yeap6670:openscilang_hooke (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_hooke_yeap6670/BUILD.bazel:3:15: Checking the theorem of //openscilang_hooke_yeap6670:openscilang_hooke failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_hooke_yeap6670:openscilang_hooke) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_hooke --output bazel-out/k8-fastbuild/bin/openscilang_hooke_yeap6670/openscilang_hooke.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `hooke_two_energy_u64` has goals that its tactic doesn't prove
+  --> openscilang_hooke_yeap6670/src/lib.rt:23:1
+   |
+23 | pub fn hooke_two_energy_u64(k: u16, x: u16) -> u64
+   | ^
+      this-call : ThisCall
+      args : { k : ℕ; x : ℕ; }
+      ranges : { k : args.k < (2 ^ 16); x : args.x < (2 ^ 16); }
+    goal overflow_mul-result, line 26 : (args.x * args.x) < (2 ^ 16)
+    goal overflow_mul-result-2, line 26 : (args.k * (args.x * args.x)) < (2 ^ 16)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_hooke.crate.needs use hooke_two_energy_u64-overflow_mul-result-goal
+      pub hooke_two_energy_u64-overflow_mul-result {𝓁} : hooke_two_energy_u64-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hooke_two_energy_u64-overflow_mul-result known = grind_qf
+
+found 1 error
+Target //openscilang_hooke_yeap6670:openscilang_hooke failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.303s, Critical Path: 1.19s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

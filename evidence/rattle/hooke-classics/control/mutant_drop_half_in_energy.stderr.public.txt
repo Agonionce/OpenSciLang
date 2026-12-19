@@ -1,0 +1,65 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_hooke_03jbsmml:openscilang_hooke (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_hooke_03jbsmml:openscilang_hooke (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_hooke_03jbsmml:openscilang_hooke (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_hooke_03jbsmml/BUILD.bazel:3:15: Checking the theorem of //openscilang_hooke_03jbsmml:openscilang_hooke failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_hooke_03jbsmml:openscilang_hooke) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_hooke --output bazel-out/k8-fastbuild/bin/openscilang_hooke_03jbsmml/openscilang_hooke.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `hooke_elastic_energy_matches` has goals that its tactic doesn't prove
+  --> openscilang_hooke_03jbsmml/src/lib.rt:51:1
+   |
+51 | pub fn hooke_elastic_energy_matches(k: u16, x: u16, x_yield: u16, u: u64) -> bool
+   | ^
+      this-call : ThisCall
+      args : { k : ℕ; x : ℕ; x_yield : ℕ; u : ℕ; }
+      ranges : { k : args.k < (2 ^ 16); x : args.x < (2 ^ 16); x_yield : args.x_yield < (2 ^ 16); u : args.u < (2 ^ 64); }
+      after-if-k-gt0 : { value : Bool; branch :
+      | inl way
+        if-k-gt0 : { is : 0 < args.k; }
+        if-x-gt0 : { is : 0 < args.x; }
+        if-x-x_yield : { is : args.x ≤ args.x_yield; }
+        if-u-le140731046002688 : { is : args.u ≤ 140731046002688; }
+        hooke_two_energy_u64 : { result : ℕ; ensures : { value : ⟦result ≡ specs.hooke_two_energy k x⟧ where k = args.k, x = args.x, result = hooke_two_energy_u64.result; }; range : hooke_two_energy_u64.result < (2 ^ 64); }
+        value-is : after-if-k-gt0.value ≡ eqb args.u hooke_two_energy_u64.result
+      | inr way
+        not-then-k-gt0 : { branch :
+        | inl way
+          if-k-gt0 : { is : args.k ≤ 0; }
+        | inr (inl way)
+          if-k-gt0 : { is : 0 < args.k; }
+          if-x-gt0 : { is : args.x ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-k-gt0
+          if-x-gt0 : { is : 0 < args.x; }
+          if-x-x_yield : { is : args.x_yield < args.x; }
+        | inr (inr (inr way))
+          -- as in the way before, through if-x-gt0
+          if-x-x_yield : { is : args.x ≤ args.x_yield; }
+          if-u-le140731046002688 : { is : 140731046002688 < args.u; }
+        }
+        value-is : after-if-k-gt0.value ≡ false
+      }
+    goal returns, line 59 : ⟦(result ≡ true) ↔ specs.ElasticEnergyRat k x x_yield u⟧ where k = args.k, x = args.x, x_yield = args.x_yield, u = args.u, result = after-if-k-gt0.value
+    goal returns-clause-unnamed-2, line 59 : ⟦(result ≡ true) ↔ specs.ElasticEnergyNat k x x_yield u⟧ where k = args.k, x = args.x, x_yield = args.x_yield, u = args.u, result = after-if-k-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌*◌ 2 known.args.u) (Prim.Native.Nat.◌*◌ known.args.k (Prim.Native.Nat.◌*◌ known.args.x known.args.x))`
+      -- at `Prim.Native.Nat.◌*◌ known.args.k (Prim.Native.Nat.◌*◌ known.args.x known.args.x)` = `1`, `known.args.k` = `1`, `known.args.x` = `1`, `known.args.u` = `1`, `known.after-if-k-gt0.value`
+      -- = `std.Bool.true`, `known.args.x_yield` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.x) known.args.x` = `1`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_hooke.crate.needs use hooke_elastic_energy_matches-returns-goal
+      pub hooke_elastic_energy_matches-returns {𝓁} : hooke_elastic_energy_matches-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hooke_elastic_energy_matches-returns known = grind_qf
+
+found 1 error
+Target //openscilang_hooke_03jbsmml:openscilang_hooke failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.323s, Critical Path: 1.21s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

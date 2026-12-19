@@ -1,0 +1,113 @@
+//! Verified Hooke's Law of Elasticity & Elastic Yield Limit kernel
+//! (R. Hooke, *Lectures de Potentia Restitutiva, or of Spring*, London, 1678, pp. [1]-[4],
+//! *"Ut tensio, sic vis"*; OpenStax Vol. 1 §12.4 proportional limit;
+//! Featured Task `#18`, `hooke-source`).
+//!
+//! All forces `f`, stiffnesses `k`, lengths `l`, extensions `x`, and yield limits
+//! `x_yield` are integer-scaled `u16` quantities (`0 ..= 65535`). Linear products
+//! `k * x` fit in `u32` (`65535^2 = 4,294,836,225 < 2^32`), and doubled elastic
+//! potential energy `2 * U = k * x^2` fits in `u64` (`65535^3 = 281,462,092,005,375 < 2^64`).
+
+/// Exact linear Hooke force `F = k * x` in `u32`.
+#[total]
+pub fn hooke_force_u32(k: u16, x: u16) -> u32
+    ensures { result ≡ specs.hooke_force k x }
+{
+    (k as u32) * (x as u32)
+}
+
+/// Exact doubled elastic potential energy `2 * U = k * x^2` in `u64`.
+/// Requires wider arithmetic than `u16` (`10 * 100^2 = 100,000 > 65,535`) and
+/// `u32` (`65535^3 = 281,462,092,005,375 > 2^32 - 1`).
+#[total]
+pub fn hooke_two_energy_u64(k: u16, x: u16) -> u64
+    ensures { result ≡ specs.hooke_two_energy k x }
+{
+    let k64 = k as u64;
+    let x64 = x as u64;
+    k64 * (x64 * x64)
+}
+
+/// Exact Hooke proportionality decision anchored simultaneously to the anti-cheating
+/// rational specification `HookeProportionalRat` (`f1 / x1 == f2 / x2` inside `x_yield`)
+/// and its cleared-denominator equivalent `HookeProportionalNat` (`f1 * x2 == f2 * x1`).
+/// Rejects zero extensions, zero forces, and any extension exceeding `x_yield`.
+#[total]
+pub fn hooke_proportional(f1: u16, x1: u16, f2: u16, x2: u16, x_yield: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.HookeProportionalRat f1 x1 f2 x2 x_yield }
+    ensures { (result ≡ true) ↔ specs.HookeProportionalNat f1 x1 f2 x2 x_yield }
+{
+    if f1 > 0 && f2 > 0 && x1 > 0 && x2 > 0 && x1 <= x_yield && x2 <= x_yield {
+        (f1 as u32) * (x2 as u32) == (f2 as u32) * (x1 as u32)
+    } else {
+        false
+    }
+}
+
+/// Exact elastic potential energy check anchored simultaneously to anti-cheating
+/// `ElasticEnergyRat` (`U == (1/2) * k * x^2` in `native.Rat` inside `x_yield`)
+/// and `ElasticEnergyNat` (`2 * U == k * x^2`).
+#[total]
+pub fn hooke_elastic_energy_matches(k: u16, x: u16, x_yield: u16, u: u64) -> bool
+    ensures { (result ≡ true) ↔ specs.ElasticEnergyRat k x x_yield u }
+    ensures { (result ≡ true) ↔ specs.ElasticEnergyNat k x x_yield u }
+{
+    if k > 0 && x > 0 && x <= x_yield && u <= 140_731_046_002_688u64 {
+        2u64 * u == hooke_two_energy_u64(k, x)
+    } else {
+        false
+    }
+}
+
+/// Runtime yield-gated Hooke force evaluation: refuses to extrapolate when
+/// `x == 0`, `k == 0`, or `x > x_yield`.
+#[total]
+pub fn hooke_checked_force(k: u16, x: u16, x_yield: u16) -> Option<u32>
+    ensures {
+        elim result [
+          | Some f ↦ (0 < k) × (0 < x) × (x ≤ x_yield) × (f ≡ specs.hooke_force k x)
+          | None ↦ ¬ ((0 < k) × (0 < x) × (x ≤ x_yield))
+        ]
+    }
+{
+    if k > 0 && x > 0 && x <= x_yield {
+        Some(hooke_force_u32(k, x))
+    } else {
+        None
+    }
+}
+
+/// Superposition force `F(x1) + F(x2) = F(x1 + x2)` gated by combined yield limit
+/// `x1 + x2 <= x_yield`.
+#[total]
+pub fn hooke_superposition_force(k: u16, x1: u16, x2: u16, x_yield: u16) -> Option<u32>
+    ensures {
+        elim result [
+          | Some f ↦ (0 < k) × (0 < x1) × (0 < x2) × (x1 + x2 ≤ x_yield)
+                     × (f ≡ specs.hooke_force k (x1 + x2))
+          | None ↦ ¬ ((0 < k) × (0 < x1) × (0 < x2) × (x1 + x2 ≤ x_yield))
+        ]
+    }
+{
+    if k > 0 && x1 > 0 && x2 > 0 && (x1 as u32) + (x2 as u32) <= (x_yield as u32) {
+        Some(hooke_force_u32(k, x1) + hooke_force_u32(k, x2))
+    } else {
+        None
+    }
+}
+
+/// Zero-baseline-subtracted Hooke proportionality check (`l0 < l1`, `l0 < l2`),
+/// subtracting unloaded/tare equilibrium length `l0` before comparing ratios
+/// (eliminating Failure Mode A: raw total length distortion).
+#[total]
+pub fn hooke_above_baseline(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.HookeAboveZeroBaselineRat f1 l1 f2 l2 l0 x_yield }
+{
+    if l0 < l1 && l0 < l2 {
+        hooke_proportional(f1, l1, f2, l2, x_yield)
+    } else {
+        false
+    }
+}

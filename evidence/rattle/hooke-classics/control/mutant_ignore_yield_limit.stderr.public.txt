@@ -1,0 +1,69 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_hooke_98e6fmz_:openscilang_hooke (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_hooke_98e6fmz_:openscilang_hooke (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_hooke_98e6fmz_:openscilang_hooke (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_hooke_98e6fmz_/BUILD.bazel:3:15: Checking the theorem of //openscilang_hooke_98e6fmz_:openscilang_hooke failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_hooke_98e6fmz_:openscilang_hooke) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_hooke --output bazel-out/k8-fastbuild/bin/openscilang_hooke_98e6fmz_/openscilang_hooke.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `hooke_proportional` has goals that its tactic doesn't prove
+  --> openscilang_hooke_98e6fmz_/src/lib.rt:36:1
+   |
+36 | pub fn hooke_proportional(f1: u16, x1: u16, f2: u16, x2: u16, x_yield: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { f1 : ℕ; x1 : ℕ; f2 : ℕ; x2 : ℕ; x_yield : ℕ; }
+      ranges : { f1 : args.f1 < (2 ^ 16); x1 : args.x1 < (2 ^ 16); f2 : args.f2 < (2 ^ 16); x2 : args.x2 < (2 ^ 16); x_yield : args.x_yield < (2 ^ 16); }
+      if-f1-gt0 : { is : 0 < args.f1; }
+      if-f2-gt0 : { is : 0 < args.f2; }
+      if-x1-gt0 : { is : 0 < args.x1; }
+      if-x2-gt0 : { is : 0 < args.x2; }
+      -- no longer known: if-f1-gt0, if-f2-gt0, if-x1-gt0, if-x2-gt0
+      after-if-f1-gt0 : { value : Bool; branch :
+      | inl way
+        if-f1-gt0 : { is : 0 < args.f1; }
+        if-f2-gt0 : { is : 0 < args.f2; }
+        if-x1-gt0 : { is : 0 < args.x1; }
+        if-x2-gt0 : { is : 0 < args.x2; }
+        value-is : after-if-f1-gt0.value ≡ eqb (args.f1 * args.x2) (args.f2 * args.x1)
+      | inr way
+        not-then-f1-gt0 : { branch :
+        | inl way
+          if-f1-gt0 : { is : args.f1 ≤ 0; }
+        | inr (inl way)
+          if-f1-gt0 : { is : 0 < args.f1; }
+          if-f2-gt0 : { is : args.f2 ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-f1-gt0
+          if-f2-gt0 : { is : 0 < args.f2; }
+          if-x1-gt0 : { is : args.x1 ≤ 0; }
+        | inr (inr (inr way))
+          -- as in the way before, through if-f2-gt0
+          if-x1-gt0 : { is : 0 < args.x1; }
+          if-x2-gt0 : { is : args.x2 ≤ 0; }
+        }
+        value-is : after-if-f1-gt0.value ≡ false
+      }
+    goal returns, line 44 : ⟦(result ≡ true) ↔ specs.HookeProportionalRat f1 x1 f2 x2 x_yield⟧ where f1 = args.f1, x1 = args.x1, f2 = args.f2, x2 = args.x2, x_yield = args.x_yield, result = after-if-f1-gt0.value
+    goal returns-clause-unnamed-2, line 44 : ⟦(result ≡ true) ↔ specs.HookeProportionalNat f1 x1 f2 x2 x_yield⟧ where f1 = args.f1, x1 = args.x1, f2 = args.f2, x2 = args.x2, x_yield = args.x_yield, result = after-if-f1-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.x1 known.args.x_yield`, at `known.args.x1` = `1`, `known.args.x_yield` = `0`, `known.after-if-f1-gt0.value` = `std.Bool.true`, `known.args.f1` = `1`, `known.args.f2` = `1`, `known.args.x2` = `1`,
+      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌*◌ known.args.f1 known.args.x2) (Prim.Native.Nat.◌*◌ known.args.f2 known.args.x1)`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌*◌ known.args.f1 known.args.x2) (Prim.Native.Nat.◌*◌ known.args.f2 known.args.x1)` = `std.Bool.true`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_hooke.crate.needs use hooke_proportional-returns-goal
+      pub hooke_proportional-returns {𝓁} : hooke_proportional-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      hooke_proportional-returns known = grind_qf
+
+found 1 error
+Target //openscilang_hooke_98e6fmz_:openscilang_hooke failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.263s, Critical Path: 1.13s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
