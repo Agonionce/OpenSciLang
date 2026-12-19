@@ -1,0 +1,16 @@
+{
+  "task": "turbine-854c86140401",
+  "source": "ref-854c86140401",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "用表 7 的 Ayanz 阵风配置构造等时三角风、恒功率系数基准。背景风从 4.84 增至 6.06 m/s 时，固定峰值 6.63 m/s，扣背景能量下降；固定增量 1.79 m/s 则上升。后一终点为合成输入，方向反转只针对模型，未复算风洞实测能量。",
+    "artifact": "检验外推“背景风越大，同一峰值阵风带来的额外能量越多”。主文 §4.2–4.4 对瞬时机械功率积分，图 21 区分单位扫掠面积的总能量和扣背景结果。表 7 的 Offset 是背景 b，Amplitude 是增量 A，Maximum Amplitude Points 是峰值 p=b+A，均以 m/s 计。下文另定积分窗为完整三角阵风 T=20 s，不追计阵风外的惯性尾段。\n\n取两段线性风速 b→p→b，无平台，b≥0、A>0。假设准稳态、空气密度 ρ 和正功率系数 Cₚ 不变，无启动延迟和限功率。令 K=ρCₚ/2，单位面积功率 K v³（W/m²）。相对同窗恒风 b，新增能量\nD=K∫₀ᵀ(v³−b³)dt=KT(3b²A/2+bA²+A³/4)（J/m²）。\n因两段各自匀速扫过 [b,p]，平均 v³=(p³+p²b+pb²+b³)/4，与峰顶时刻无关。直接用平均风速的立方会少算 KT(p+b)(p−b)²/8；b=0 时少一半。扣掉背景功率仍留有交叉项，不能只对增量风速取立方。\n\n固定 p 时，以同峰零背景模型值 D₀=KTp³/4 归一化，u=b/p，D/D₀=1+u+u²−3u³。导数 1+2u−9u² 在 u=(1+√10)/9 换号，故 p=6.63 时转折在 b=3.06 与 3.07 m/s 之间。表 7 同峰五档 b=0、1.61、3.23、4.84、6.06，依次算得 1、1.259、1.378、1.096、0.459。总能量却随 b 严格增加，因为还含 KTb³。\n\n对照只用最后两档。基线 (b,A)=(4.84,1.79)，固定峰值改为 (6.06,0.57)，均见表 7。另固定 A 改为 (6.06,1.79)，此时 p=7.85，表中没有这组。固定 A 时 ∂D/∂b=KT(3bA+A²)>0。三组共用最初 6.63 的 D₀ 作单位，合成点为 1.640。自设各结果容差 ±0.05D₀；若高背景上界仍低于基线下界，就否定上述外推。固定峰值满足此判据，固定增量则反向相隔。容差用于模型判别，未引用附录 A 的仪器不确定度作为能量误差。\n\n§2.2 以约 4 m/s 为切入下限，故零背景参考及解析转折都不宜解释为实机最佳运行点。§4.1–4.4 的固定电压伪 MPPT、初始转速及启动转矩都会改变输出。若触及额定功率，须按实际功率曲线重算；例如整窗都封顶且背景也封顶时 D=0。只知风速均值、峰值或额定值不足以还原图 21。\n\n```python\nfrom fractions import Fraction as F\n\nT = 20\nP = F(663,100)\nunit = T*P**3/4  # D0/K\ndef check(b,a):\n    if b < 0 or a <= 0:\n        raise ValueError(\"triangular gust required\")\n    p = b+a\n    d = T*(3*b*b*a/2+b*a*a+a**3/4)\n    # Simpson on each linear ramp is exact for v cubed.\n    def ramp(x,y,t):\n        return t*(x**3+4*((x+y)/2)**3+y**3)/6\n    for rise in (7,10):\n        total = ramp(b,p,rise)+ramp(p,b,T-rise)\n        assert total-T*b**3 == d\n        assert total-T*((p+b)/2)**3 == T*(p+b)*a*a/8\n    return d/unit\n\nrows = [(0,663),(161,502),(323,340),(484,179),(606,57)]\nvalues = []\nfor x,y in rows:\n    b,a = F(x,100),F(y,100)\n    assert b+a == P\n    u = b/P\n    values.append(check(b,a))\n    assert values[-1] == 1+u+u*u-3*u**3\n    print(x,y,round(float(values[-1]),3))\ndef slope(x):\n    return 663**2+2*x*663-9*x*x\nassert slope(306) > 0 > slope(307)\nassert values[0] < values[1] < values[2] > values[3] > values[4]\nbase, fixed_peak = values[-2:]\nfixed_increment = check(F(606,100),F(179,100))\ntol = F(1,20)\nassert fixed_peak+tol < base-tol and fixed_increment-tol > base+tol\nprint(\"synthetic\",round(float(fixed_increment),3))\n```",
+    "evidence": [
+      "Ainara Angulo 等，Smart Cities 9(1), 11（2026-01-09 出版版），https://doi.org/10.3390/smartcities9010011 。§2.2 风速范围，§4.1–4.3 图 18–20 控制、风形与积分口径，§4.4 表 7、图 21 为 Ayanz 配置与响应，§5.3 讨论启动差异。",
+      "对读 ref-229a4ee7a6d9，Stefania Zanforlin 与 Micol Pucci，Wind 6(3), 50（2026-09-10 出版版），https://doi.org/10.3390/wind6030050 。式(3)、图 4 的极端运行阵风含峰前和峰后的风速下探，图 7 考察叶片方位与过载峰值。5 MW 垂直轴机的二维模拟不能用三角风的均匀扫速积分，也不能把峰值载荷直接换成单位面积能量。"
+    ],
+    "limitations": [
+      "表列风速作名义输入，未取得同步风速、转速、机械功率序列及逐次背景扣除细节。只检验指定基准中的方向和阈值，不判定论文曲线有误或哪种转子实测更优。"
+    ]
+  }
+}
