@@ -1,0 +1,22 @@
+{
+  "task": "fracture-2e6ae6140340",
+  "source": "ref-2e6ae6140340",
+  "kind": "negative-result",
+  "draft": {
+    "summary": "《Fracture Mechanics—Theory, Modeling and Applications》（Appl. Sci. 2021, 11, 7371）是4页特刊社论，没有公式、表格、裂纹长度或试件宽度，无法还原计算步骤；建议改用其所引原始论文 [9] 或 [11] 做固定几何比例检验。",
+    "artifact": "【草稿】结论：本文是特刊社论（Editorial，4页），只按理论、数值、实验三类概述11篇入选论文；全文没有公式、表格、图，也没有裂纹长度 a、试件宽度 W、a/W 或任何带单位的数值。brief 要求的“更新式或数据处理规则”在原文中不存在，无法据此写出有来源支撑的 Rattle 函数，也无法用可手算输入核对输出。\n\n冲突的原文条件：p.1 第1节只说 fracture processes 'spanning different temporal and length scales'，是泛述而非尺度换算规则；p.2 §2.3 唯一的数学符号是 σ1−σ3 应力空间与 σ2（转述 Hagengruber et al. [9] 及 Mogi–Coulomb 准则），没有给出准则表达式或参数；p.3 §2.3 对 Li et al. [11] 只说断裂行为 'dependent upon both the loading conditions used and the properties of the material being tested'，没有几何或数值。\n\n替代检验（待跑，未做）：改派到社论所引原始论文——[9] Hagengruber et al., Appl. Sci. 2021, 11, 2285（受围压巴西试验、Mogi–Coulomb）或 [11] Li et al., Appl. Sci. 2020, 10, 5513（三种加载构型的巴西圆盘 + DIC）。在其全文中找到含试件直径/厚度（或 a 与 W）的强度或断裂指标公式，固定几何比例后用整数输入手算一次。本记录未读这两篇全文，不对其内容作任何断言。\n\n【测试】复现：下载 https://www.mdpi.com/2076-3417/11/16/7371/pdf 为 paper.pdf，运行 python -I -X utf8 audit.py paper.pdf（需 pypdf；本机 pypdf 7.2.0）。脚本逐页抽取文本，统计断裂力学关键词、带单位数值和等号个数：\n\nimport re,sys\nfrom pypdf import PdfReader\nr=PdfReader(sys.argv[1])\npages=[p.extract_text() or \"\" for p in r.pages]\nprint(\"pages\",len(pages))\nterms=[\"crack length\",\"specimen width\",\"a/W\",\"stress intensity\",\"fracture toughness\",\"K_I\",\"KIC\",\"J-integral\",\"energy release\",\"Equation\",\"Eq.\",\"Table\",\"Figure\",\"width\",\"length\"]\nfor i,t in enumerate(pages,1):\n    flat=re.sub(r\"\\s+\",\" \",t)\n    hits={k:flat.count(k) for k in terms if flat.count(k)}\n    print(\"p%d chars=%d hits=%s\"%(i,len(flat),hits))\n    print(\"  head:\",flat[:160])\nnums=re.findall(r\"\\b\\d+(?:\\.\\d+)?\\s*(?:mm|MPa|m\\b|kN|N\\b)\",re.sub(r\"\\s+\",\" \",\" \".join(pages)))\nprint(\"dimensioned numbers:\",nums)\nprint(\"formula-like '=' count:\",sum(t.count(\"=\") for t in pages))\n\n实际输出（2026-12-19 运行）：\npages 4\np1 chars=4238 hits={'length': 1}\np2 chars=4312 hits={'length': 1}\np3 chars=4151 hits={}\np4 chars=470 hits={}\ndimensioned numbers: []\nformula-like '=' count: 0\n（每页 head 行从略。）两处 'length' 经上下文核对分别是 p.1 'temporal and length scales' 和 p.2 'large length scale codes'，都不是裂纹长度。HTML 版（/htm）去标签后的正文同样只有 1–3 节、作者贡献、资助、参考文献，无 formula/table/figure 正文块。\n\n【已检查的证明】无。没有 Rattle 函数与 AnTT 契约可构建；Rattle/AnTT 草案未构建、未证明（待跑）。",
+    "evidence": [
+      "Rougier E., Hunter A., 'Fracture Mechanics—Theory, Modeling and Applications', Appl. Sci. 2021, 11(16), 7371, https://doi.org/10.3390/app11167371 ，CC BY 4.0。HTML 页面标注 'Editorial 11 August 2021 4 Pages'；章节仅为 1. Introduction、2. Review of Issue Contents（2.1 Theoretical / 2.2 Numerical / 2.3 Experimental Research）、3. Conclusions。",
+      "p.1 第2节开头：'This is covered in 11 original papers that reported novel advancements in the study of damage evolution and fracture behavior'——本文性质是综述介绍，不含自身模型或数据。",
+      "p.2 §2.3：Hagengruber et al. [9] 'concentrated on the material behavior on the confined tension region defined in the maximum and minimum principal stress space, i.e., σ1 − σ3'，强度 'also dependent on the intermediate stress, σ2, which is well represented by the Mogi–Coulomb strength criterion'——只有符号，没有准则公式或数值。",
+      "p.3 §2.3：Li et al. [11] 'reported results from Brazilian disc tests completed on five different types of rock and employing three different loading configurations'，结论为断裂行为依赖加载条件和材料——无几何尺寸。",
+      "【测试】audit.py 对 PDF 4页的实测输出：带单位数值列表为空，等号个数为0，'crack length'/'a/W'/'stress intensity'/'fracture toughness'/'Equation'/'Table'/'Figure' 均0次。"
+    ],
+    "limitations": [
+      "只读了这篇社论（PDF 与 HTML 两版）；未读其引用的11篇原始论文，替代检验的可行性待跑。",
+      "关键词审计依赖 pypdf 文本抽取，可能漏掉以图像形式嵌入的公式；但 HTML 正文人工通读也未见公式、表、图。",
+      "没有可构建的 Rattle 函数或 AnTT 契约；Rattle/AnTT 草案未构建、未证明（待跑）。",
+      "负结果只针对本来源；不说明断裂指标跨试样尺度是否可比这一赛道问题本身。"
+    ]
+  }
+}
