@@ -36,3 +36,45 @@ class ContributionTests(unittest.TestCase):
                         c.export(p, "test", "proposal", self.tasks)
                     with self.assertRaises(ValueError):
                         c.export(p, "../test", "proposal", self.tasks)
+
+
+class EvidenceIntegrityTests(unittest.TestCase):
+    def setUp(self):
+        root = TemporaryDirectory(dir=c.ROOT)
+        self.addCleanup(root.cleanup)
+        note = c.ROOT / "contributions/voltage-attack/narrow-sum.json"
+        self.text = note.read_text(encoding="utf-8")
+        self.tasks = {"voltage-attack": dict(source="ohmic", issue=6, example="narrow-sum")}
+        self.refs = {"ohmic": dict(title="Textbook", url="https://example.org", locator="§9.4")}
+        self.root = Path(root.name)
+        self.base = self.root / "contributions/voltage-attack"
+        self.base.mkdir(parents=True)
+        self.target = self.base / note.name
+        self.patch_root = patch.object(c, "ROOT", self.root)
+        self.patch_root.start()
+        self.addCleanup(self.patch_root.stop)
+
+    def test_catalog_requires_the_specific_note_even_when_another_exists(self):
+        other = self.base / "another.json"
+        other.write_text(self.text, encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "voltage-attack/narrow-sum.json"):
+            c.audit(self.tasks, self.refs)
+        other.rename(self.target)
+        c.audit(self.tasks, self.refs)
+
+    def test_nested_evidence_cannot_be_overwritten_by_another_field(self):
+        original = json.dumps(json.loads(self.text))
+        for key in ("source", "evidence", "limitations"):
+            with self.subTest(key=key):
+                duplicate = original.replace(f'"{key}":', f'"{key}": "lost", "{key}":', 1)
+                self.target.write_text(duplicate, encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, f"duplicate JSON field '{key}'"):
+                    c.audit(self.tasks, self.refs)
+
+    def test_pack_rejects_conflicting_draft_before_writing(self):
+        path = self.root / "draft.json"
+        draft = dict(json.loads(self.text), mode="external", status="draft")
+        path.write_text('{"mode": "demo", ' + json.dumps(draft)[1:], encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "duplicate JSON field 'mode'"):
+            c.export(path, "narrow-sum", "proposal", self.tasks)
+        self.assertFalse(self.target.exists())

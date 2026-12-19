@@ -1,17 +1,20 @@
 """A local, dependency-aware draft queue. Never merges or executes agent output."""
 import argparse
+import errno
 import hashlib
 import json
 import math
 import re
 import subprocess
 import sys
+import time
 import unicodedata
 import uuid
-from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from graphlib import TopologicalSorter
 from pathlib import Path
+from threading import Thread
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
@@ -24,6 +27,24 @@ ROLES = {
 }
 PROTOCOL = "openscilang.draft.v1"
 MAX_BATCH = 100
+MAX_RESPONSE = 1_048_576
+
+
+def unique_fields(pairs):
+    """Reject conflicting evidence before JSON decoding can discard a value."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON field {key!r}")
+        result[key] = value
+    return result
+
+
+def publish_local(path, payload):
+    """The run directory is unique and each output has a single writer."""
+    pending = path.with_suffix(".json.part")
+    pending.write_bytes(payload)
+    pending.replace(path)
 
 
 def index(rows):
@@ -50,7 +71,7 @@ def merge_atlas(path, tasks, sources):
     """Load candidate tasks from a local snapshot. Never fetch metadata URLs."""
     if path.is_symlink():
         raise ValueError("unexpected atlas symlink")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     tracks = index(data["tracks"])
     additions = index(data["tasks"])
     references = index(data["sources"])
@@ -91,7 +112,7 @@ def merge_atlas(path, tasks, sources):
 
 
 def load_catalog(path):
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     sources, tasks = index(data["sources"]), index(data["tasks"])
     if not tasks:
         raise ValueError("catalog has no tasks")
@@ -187,22 +208,66 @@ def demo(req):
     }
 
 
+def _transfer(stream, data=None):
+    """Transfer one pipe independently so a blocked write cannot stall the deadline."""
+    done = Future()
+
+    def transfer():
+        try:
+            with stream:
+                result = stream.read(MAX_RESPONSE + 1) if data is None else stream.write(data)
+        except OSError as exc:
+            done.set_exception(exc)
+        else:
+            done.set_result(result)
+
+    # A descendant may keep its parent's pipe open after the worker exits.
+    Thread(target=transfer, daemon=True).start()
+    return done
+
+
 def invoke(agent, req, timeout):
     if agent is None:
         return demo(req)
     # Only the operator supplies argv. Literature and drafts travel on stdin.
+    payload = encode(req)
     try:
-        proc = subprocess.run(agent, input=encode(req), capture_output=True, timeout=timeout, shell=False)
-    except subprocess.TimeoutExpired:
-        raise ValueError(f"worker timed out after {timeout:g}s") from None
+        proc = subprocess.Popen(agent, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, shell=False)
     except OSError:
         raise ValueError("cannot launch worker") from None
-    if proc.returncode:
-        raise ValueError(f"worker exited with code {proc.returncode}")
-    if len(proc.stdout) > 1_048_576:
-        raise ValueError("worker output exceeds 1 MiB")
+    deadline = time.monotonic() + timeout
     try:
-        return json.loads(proc.stdout.decode("utf-8"))
+        sent = None
+        try:
+            sent = _transfer(proc.stdin, payload)
+            received = _transfer(proc.stdout)
+        except RuntimeError:
+            # Keep a thread allocation failure local to the affected worker.
+            if sent is None:
+                proc.stdin.close()
+            proc.stdout.close()
+            raise ValueError("cannot start worker I/O thread") from None
+        response = received.result(timeout=deadline - time.monotonic())
+        if len(response) > MAX_RESPONSE:
+            raise ValueError("worker output exceeds 1 MiB")
+        proc.wait(timeout=deadline - time.monotonic())
+        if proc.returncode:
+            raise ValueError(f"worker exited with code {proc.returncode}")
+        try:
+            sent.result(timeout=deadline - time.monotonic())
+        except OSError as exc:
+            # Match subprocess.communicate when a worker closes its input early.
+            if exc.errno not in (errno.EPIPE, errno.EINVAL):
+                raise
+    except (TimeoutError, subprocess.TimeoutExpired):
+        raise ValueError(f"worker timed out after {timeout:g}s") from None
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+    try:
+        return json.loads(response.decode("utf-8"), object_pairs_hook=unique_fields)
     except (ValueError, RecursionError):
         raise ValueError("worker did not return a UTF-8 JSON object") from None
 
@@ -214,7 +279,7 @@ def execute(req, run_dir, agent, timeout, reuse, tag):
     previous = run_dir.parent.glob(f"*/draft-{key}.json") if reuse else ()
     for cache in sorted(previous, key=lambda p: p.stat().st_mtime_ns, reverse=True):
         try:
-            entry = json.loads(cache.read_text(encoding="utf-8"))
+            entry = json.loads(cache.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
             draft = validate(entry["draft"])
             reused = entry["fingerprint"] == stamp and entry["digest"] == hashlib.sha256(encode(draft)).hexdigest()
             if reused:
@@ -231,7 +296,7 @@ def execute(req, run_dir, agent, timeout, reuse, tag):
         "draft": draft,
     }
     payload = encode(record) + b"\n"
-    (run_dir / f"draft-{key}.json").write_bytes(payload)
+    publish_local(run_dir / f"draft-{key}.json", payload)
     return record
 
 
@@ -250,11 +315,18 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
     graph.prepare()
     states, drafts, active = {}, {}, {}
 
+    def checkpoint():
+        manifest = {"protocol": PROTOCOL, "mode": mode, "tasks": states,
+                    "unfinished": [k for k in tasks if k not in states]}
+        publish_local(folder / "manifest.json", encode(manifest) + b"\n")
+
     def finish(key, status, detail=""):
         states[key] = {"status": status, "detail": detail}
+        checkpoint()
         print(f"{key}: {status} {detail}".rstrip(), flush=True)
         graph.done(key)
 
+    checkpoint()
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while graph.is_active():
             for key in graph.get_ready():
@@ -276,8 +348,6 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
                     else:
                         drafts[key] = record["draft"]
                         finish(key, "draft", "(reused)" if record["reused"] else "")
-    manifest = {"protocol": PROTOCOL, "mode": mode, "tasks": states}
-    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     return 0 if len(drafts) == len(tasks) else 1
 
 

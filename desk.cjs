@@ -1,7 +1,7 @@
 // Authenticated read-only alternative to the public desk. gh handles credentials.
 'use strict';
 const {execFileSync} = require('node:child_process');
-const {replay} = require('./live.js');
+const {replay,commentPages,completeHistory} = require('./live.js');
 const catalog = require('./catalog.json');
 function get(path) {
   const args=['api','--hostname','github.com','--method','GET',
@@ -15,7 +15,7 @@ function select(id) {
   return task ? [task] : [];
 }
 function lookup(tasks, request=get) {
-  const states=Object.fromEntries(tasks.map(t=>[t.id,{state:'unknown'}]));
+  const states=Object.fromEntries(tasks.map(t=>[t.id,{state:'unknown',user:null,until:null}]));
   const groups=new Map();
   for (const task of tasks) {
     if (!Number.isSafeInteger(task.issue) || task.issue<1) continue;
@@ -24,18 +24,26 @@ function lookup(tasks, request=get) {
   }
   const first=groups.size>1 ? request('?state=all&sort=created&direction=asc&per_page=100') : [];
   for (const [number, group] of groups) {
-    const issue = first.find(row=>row.number===number) || request('/'+number);
+    let issue;
+    try {
+      issue = first.find(row=>row.number===number) || request('/'+number);
+    } catch { continue; }
+    if (!issue) continue;
     if (issue.number!==number || issue.pull_request) continue;
     if (issue.state==='closed') {
-      for (const t of group) states[t.id]={state:'closed'};
+      for (const t of group) states[t.id].state='closed';
     } else if (issue.state==='open' && Number.isSafeInteger(issue.comments) && issue.comments>=0) {
       const events=[];
-      for (let page=1;events.length<issue.comments;page++) {
-        const part=request('/'+number+'/comments?per_page=100&page='+page);
-        events.push(...part);
-        if (part.length<100) break;
-      }
-      if(events.length<issue.comments || new Set(events.map(e=>e.id)).size!==events.length) continue;
+      // An unavailable page affects this issue only. The CLI still exits nonzero.
+      try {
+        for (let page=1;page<=commentPages(issue.comments);page++) {
+          const part=request('/'+number+'/comments?per_page=100&page='+page);
+          if (!Array.isArray(part)) throw Error('Invalid comment page');
+          events.push(...part);
+          if (part.length<100) break;
+        }
+      } catch { continue; }
+      if (!completeHistory(events,issue.comments)) continue;
       const results=replay(group,events);
       for (const t of group) states[t.id]=results[t.id];
     }
