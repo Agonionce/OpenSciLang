@@ -1,0 +1,83 @@
+//! Verified classical kinematics kernel for Galileo's odd-number law
+//! (Dialogues Concerning Two New Sciences, Third Day, Theorem II, Corollary I).
+//!
+//! All displacements are represented in exact denominator-cleared doubled units
+//! `2 * s(t) = 2 * v0 * t + a * t^2`, linked in `proofs/Lib.antt` to exact
+//! `native.Rat` kinematics `s(t) = v0 * t + (1/2) * a * t^2`.
+
+/// Exact doubled displacement `2 * s(t) = 2 * v0 * t + a * t^2` from `t = 0`.
+/// Max over u8 inputs: `2*255*255 + 255^3 = 16,711,425 <= u32::MAX`.
+#[total]
+pub fn doubled_displacement(v0: u8, a: u8, t: u8) -> u32
+    ensures { result ≡ specs.doubled_disp v0 a t }
+{
+    let v = v0 as u32;
+    let acc = a as u32;
+    let time = t as u32;
+    2 * v * time + acc * (time * time)
+}
+
+/// Exact doubled displacement over `[t0, t0 + dt]`, computed directly by
+/// subtracting `2 * s(t0)` from `2 * s(t0 + dt)`.
+/// Max `2 * s(t0 + dt)` over u8 inputs (`t0 + dt <= 510`): `66,585,600 <= u32::MAX`.
+#[total]
+pub fn interval_doubled_displacement(v0: u8, a: u8, t0: u8, dt: u8) -> u32
+    ensures { result ≡ specs.interval_doubled_disp v0 a t0 dt }
+{
+    let v = v0 as u32;
+    let acc = a as u32;
+    let t1 = (t0 as u32) + (dt as u32);
+    let s1 = 2 * v * t1 + acc * (t1 * t1);
+    let s0 = doubled_displacement(v0, a, t0);
+    s1 - s0
+}
+
+/// Exact doubled displacement on the `(k + 1)`-th equal step `[k*dt, (k+1)*dt]`
+/// starting from rest (`v0 = 0`), evaluated via Galileo's odd-number factor
+/// `(2*k + 1) * (a * dt^2)` and proved equal to `s(t_{k+1}) - s(t_k)`.
+/// Max over u8 inputs: `511 * 255^3 = 8,473,082,625 > u32::MAX`, requiring `u64`.
+#[total]
+pub fn odd_step_doubled(a: u8, dt: u8, k: u8) -> u64
+    ensures { result ≡ specs.step_doubled_disp 0 a dt k }
+{
+    let first_step = (a as u64) * ((dt as u64) * (dt as u64));
+    let odd_factor = 2 * (k as u64) + 1;
+    odd_factor * first_step
+}
+
+/// Exact doubled displacement on the second equal interval `[dt, 2*dt]`
+/// from rest when acceleration changes from `a1` on `[0, dt]` to `a2` on `[dt, 2*dt]`.
+/// Max over u8 inputs: `3 * 255^3 = 49,744,125 <= u32::MAX`.
+#[total]
+pub fn piecewise_second_step_doubled(a1: u8, a2: u8, dt: u8) -> u32
+    ensures { result ≡ specs.piecewise_second_doubled a1 a2 dt }
+{
+    let dt_u = dt as u32;
+    let dt_sq = dt_u * dt_u;
+    2 * (a1 as u32) * dt_sq + (a2 as u32) * dt_sq
+}
+
+/// Single-step trapezoidal integration over `[k*dt, (k+1)*dt]` in doubled units,
+/// proved exact against the analytical interval displacement for arbitrary `v0`.
+/// Max over u8 inputs: `8,473,212,675 <= u64::MAX`.
+#[total]
+pub fn trapezoid_step_doubled(v0: u8, a: u8, dt: u8, k: u8) -> u64
+    ensures { result ≡ specs.step_doubled_disp v0 a dt k }
+{
+    let acc = a as u64;
+    let step = dt as u64;
+    let k_u = k as u64;
+    let v_start = (v0 as u64) + acc * (k_u * step);
+    let v_end = v_start + acc * step;
+    (v_start + v_end) * step
+}
+
+/// Exact decision guard for the non-degenerate physical premises of Galileo's
+/// odd-number law across two consecutive intervals `[0, dt1]` (accel `a1`) and
+/// `[dt1, dt1 + dt2]` (accel `a2`).
+#[total]
+pub fn galileo_premises_hold(v0: u8, dt1: u8, dt2: u8, a1: u8, a2: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.galileo_premises v0 dt1 dt2 a1 a2 }
+{
+    v0 == 0 && dt1 > 0 && dt1 == dt2 && a1 > 0 && a1 == a2
+}

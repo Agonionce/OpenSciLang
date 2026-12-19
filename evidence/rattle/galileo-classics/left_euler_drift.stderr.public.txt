@@ -1,0 +1,50 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_galileo_qqpy3kay:openscilang_galileo (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_galileo_qqpy3kay:openscilang_galileo (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_galileo_qqpy3kay:openscilang_galileo (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_galileo_qqpy3kay/BUILD.bazel:3:15: Checking the theorem of //openscilang_galileo_qqpy3kay:openscilang_galileo failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_galileo_qqpy3kay:openscilang_galileo) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_galileo --output bazel-out/k8-fastbuild/bin/openscilang_galileo_qqpy3kay/openscilang_galileo.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `trapezoid_step_doubled` has goals that its tactic doesn't prove
+  --> openscilang_galileo_qqpy3kay/src/lib.rt:64:1
+   |
+64 | pub fn trapezoid_step_doubled(v0: u8, a: u8, dt: u8, k: u8) -> u64
+   | ^
+      this-call : ThisCall
+      args : { v0 : ℕ; a : ℕ; dt : ℕ; k : ℕ; }
+      ranges : { v0 : args.v0 < (2 ^ 8); a : args.a < (2 ^ 8); dt : args.dt < (2 ^ 8); k : args.k < (2 ^ 8); }
+      acc : { result : ℕ; is : acc.result ≡ args.a; range : acc.result < (2 ^ 64); }
+      step : { result : ℕ; is : step.result ≡ args.dt; range : step.result < (2 ^ 64); }
+      k_u : { result : ℕ; is : k_u.result ≡ args.k; range : k_u.result < (2 ^ 64); }
+      v_start : { result : ℕ; is : v_start.result ≡ args.v0 + (acc.result * (k_u.result * step.result)); range : v_start.result < (2 ^ 64); }
+      v_end : { result : ℕ; is : v_end.result ≡ v_start.result + (acc.result * step.result); range : v_end.result < (2 ^ 64); }
+    goal returns, line 72 : ⟦result ≡ specs.step_doubled_disp v0 a dt k⟧ where v0 = args.v0, a = args.a, dt = args.dt, k = args.k, result = (2 * v_start.result) * step.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.openscilang_galileo.contracts.trapezoid_step_doubled-ensures-as-written {𝓁} record {} known.this-call known.args.v0 known.args.a known.args.dt known.args.k (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ 2 known.v_start.result) known.step.result)`
+      -- at `Prim.Native.Nat.◌-◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ 2 known.args.v0) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) known.args.dt)) (Prim.Native.Nat.◌*◌ known.args.a (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (P…`
+      -- = `3`, `Prim.Native.Nat.◌*◌ known.args.a (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) known.args.dt) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) known.args.dt))`
+      -- = `4`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) known.args.dt) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) known.args.dt)`
+      -- = `4`, `Prim.Native.Nat.◌*◌ known.args.a (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) (Prim.Native.Nat.◌*◌ known.args.k known.args.dt))` = `1`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ 2 known.args.v0) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) known.args.dt)` = `0`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.args.k known.args.dt) (Prim.Native.Nat.◌*◌ known.args.k known.args.dt)` = `1`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ 2 known.args.v0) (Prim.Native.Nat.◌*◌ known.args.k known.args.dt)` = `0`, `Prim.Native.Nat.◌*◌ known.args.k known.args.dt` = `1`
+      -- `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ 2 known.v_start.result) known.step.result` = `2`, `known.args.k` = `1`, `known.args.dt` = `1`, `known.args.a` = `1`, and 31 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_galileo.crate.needs use trapezoid_step_doubled-returns-goal
+      pub trapezoid_step_doubled-returns {𝓁} : trapezoid_step_doubled-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      trapezoid_step_doubled-returns known = grind_qf
+
+found 1 error
+Target //openscilang_galileo_qqpy3kay:openscilang_galileo failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.099s, Critical Path: 0.97s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Galileo kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--define=checked=off', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_galileo_qqpy3kay:openscilang_galileo']' returned non-zero exit status 1.
