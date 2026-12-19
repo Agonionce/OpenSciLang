@@ -1,0 +1,119 @@
+//! Stage 2: 1D homogeneous rod heat diffusion (explicit FTCS) kernel.
+//!
+//! Continuous PDE: du/dt = alpha * d^2 u / dx^2 on x in [0, L], t in [0, T],
+//! homogeneous Dirichlet boundaries u(0, t) = u(L, t) = 0, sine-mode initial
+//! condition checked independently against u_exact(x, t) = U_0 * exp(-alpha * (pi/L)^2 * t) * sin(pi*x/L).
+//!
+//! Inputs:
+//!   - alpha, dt in u8 (non-negative) and dx in u8 (required dx > 0) encode integer
+//!     diffusivity/mesh parameters defining the exact rational Fourier number
+//!     r = (alpha * dt) / (dx * dx). Degenerate alpha == 0 or dt == 0 yields r = 0
+//!     (exact identity step u_next = u_center); strictly positive physical alpha > 0
+//!     and dt > 0 are caller assumptions.
+//!   - u_left, u_center, u_right in u16 encode non-negative fixed-point nodal
+//!     temperatures (scaled by caller choice S, e.g. S = 10,000).
+//!
+//! Out-of-domain or unstable parameters (dx == 0 or 2 * alpha * dt > dx^2) are
+//! rejected with `false` / `None`. Physical applicability (1D homogeneity,
+//! strictly positive constant diffusivity and time step, Dirichlet boundary
+//! validity, and continuum limit) is a caller assumption.
+
+/// Decides whether explicit FTCS parameters lie in the CFL stability domain
+/// dx > 0 and r = (alpha * dt) / (dx^2) <= 1/2.
+///
+/// Both postconditions use biconditional (<->) directly against the rational
+/// Fourier-number specification (`specs.CflStableRat`) and its cleared-denominator
+/// form (`specs.CflStableNat`), preventing one-sided vacuity.
+#[total]
+pub fn cfl_stable(alpha: u8, dt: u8, dx: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.CflStableRat alpha dt dx }
+    ensures cleared { (result ≡ true) ↔ specs.CflStableNat alpha dt dx }
+{
+    if dx == 0 {
+        false
+    } else {
+        let r_num: u32 = (alpha as u32) * (dt as u32);
+        let r_den: u32 = (dx as u32) * (dx as u32);
+        r_num <= r_den
+    }
+}
+
+/// Computes one rounded fixed-point FTCS interior stencil update if and only if
+/// the CFL stability condition holds.
+///
+/// Within the stability domain on u8^3 x u16^3:
+///   - `r_den - 2 * r_num` cannot underflow (by CFL),
+///   - the weighted numerator + rounding bias <= 4,261,445,887 < 2^32 (fits u32),
+///   - `r_den = dx^2 >= 1` cannot divide by zero,
+///   - the rounded output obeys the discrete min/max principle and fits u16,
+///   - rounding error against the exact rational FTCS stencil is <= 1/2 ULP.
+#[total]
+pub fn ftcs_interior_step(
+    alpha: u8,
+    dt: u8,
+    dx: u8,
+    u_left: u16,
+    u_center: u16,
+    u_right: u16,
+) -> Option<u16>
+    ensures {
+        elim result [
+          | Some next ↦
+              specs.CflStableRat alpha dt dx
+              × specs.HalfUlpClose (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) next
+              × (next ≡ specs.ftcs_round_step alpha dt dx u_left u_center u_right)
+              × (min u_left (min u_center u_right) ≤ next)
+              × (next ≤ max u_left (max u_center u_right))
+          | None ↦ ¬ specs.CflStableRat alpha dt dx
+        ]
+    }
+{
+    if cfl_stable(alpha, dt, dx) {
+        let r_num: u32 = (alpha as u32) * (dt as u32);
+        let r_den: u32 = (dx as u32) * (dx as u32);
+        let w_center: u32 = r_den - 2u32 * r_num;
+        let num: u32 =
+            r_num * (u_left as u32) + w_center * (u_center as u32) + r_num * (u_right as u32);
+        let rounded: u32 = (num + r_den / 2u32) / r_den;
+        Some(rounded as u16)
+    } else {
+        None
+    }
+}
+
+/// Advances one node of a 1D homogeneous rod with homogeneous Dirichlet BCs
+/// u(0, t) = u(L, t) = 0. Unstable parameters are always rejected globally
+/// (even at boundary nodes); under valid CFL parameters, boundary nodes return
+/// Some(0) and interior nodes delegate to `ftcs_interior_step`.
+#[total]
+pub fn step_dirichlet_node(
+    is_boundary: bool,
+    alpha: u8,
+    dt: u8,
+    dx: u8,
+    u_left: u16,
+    u_center: u16,
+    u_right: u16,
+) -> Option<u16>
+    ensures {
+        elim result [
+          | Some next ↦
+              specs.CflStableRat alpha dt dx
+              × cond is_boundary
+                  (next ≡ 0)
+                  (specs.HalfUlpClose (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) next
+                   × (next ≡ specs.ftcs_round_step alpha dt dx u_left u_center u_right)
+                   × (min u_left (min u_center u_right) ≤ next)
+                   × (next ≤ max u_left (max u_center u_right)))
+          | None ↦ ¬ specs.CflStableRat alpha dt dx
+        ]
+    }
+{
+    if !cfl_stable(alpha, dt, dx) {
+        None
+    } else if is_boundary {
+        Some(0)
+    } else {
+        ftcs_interior_step(alpha, dt, dx, u_left, u_center, u_right)
+    }
+}

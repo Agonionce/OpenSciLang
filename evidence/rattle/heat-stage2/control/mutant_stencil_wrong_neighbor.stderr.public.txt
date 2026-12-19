@@ -1,0 +1,57 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_heat_c421e3bm:openscilang_heat (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_heat_c421e3bm:openscilang_heat (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_heat_c421e3bm:openscilang_heat (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_heat_c421e3bm/BUILD.bazel:3:15: Checking the theorem of //openscilang_heat_c421e3bm:openscilang_heat failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_heat_c421e3bm:openscilang_heat) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_heat --output bazel-out/k8-fastbuild/bin/openscilang_heat_c421e3bm/openscilang_heat.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `ftcs_interior_step` has goals that its tactic doesn't prove
+  --> openscilang_heat_c421e3bm/src/lib.rt:51:1
+   |
+51 | pub fn ftcs_interior_step(
+   | ^
+      this-call : ThisCall
+      args : { alpha : ℕ; dt : ℕ; dx : ℕ; u_left : ℕ; u_center : ℕ; u_right : ℕ; }
+      ranges : { alpha : args.alpha < (2 ^ 8); dt : args.dt < (2 ^ 8); dx : args.dx < (2 ^ 8); u_left : args.u_left < (2 ^ 16); u_center : args.u_center < (2 ^ 16); u_right : args.u_right < (2 ^ 16); }
+      cfl_stable : { result : Bool; ensures : ⟦value : (result ≡ true) ↔ specs.CflStableRat alpha dt dx; cleared : (result ≡ true) ↔ specs.CflStableNat alpha dt dx⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, result = cfl_stable.result; }
+      if-cfl_stable : { is : cfl_stable.result ≡ true; }
+      r_num : { result : ℕ; is : r_num.result ≡ args.alpha * args.dt; range : r_num.result < (2 ^ 32); }
+      r_den : { result : ℕ; is : r_den.result ≡ args.dx * args.dx; range : r_den.result < (2 ^ 32); }
+      w_center : { result : ℕ; is : w_center.result ≡ r_den.result - (2 * r_num.result); range : w_center.result < (2 ^ 32); }
+      num : { result : ℕ; is : num.result ≡ ((r_num.result * args.u_left) + (w_center.result * args.u_center)) + (r_num.result * args.u_left); range : num.result < (2 ^ 32); }
+      rounded : { result : ℕ; is : rounded.result ≡ (num.result + (r_den.result / 2)) / r_den.result; range : rounded.result < (2 ^ 32); }
+      -- no longer known: if-cfl_stable, r_num, r_den, w_center, num, rounded
+      if-cfl_stable : { value : option-Option-Value ℕ; branch :
+      | inl way
+        if-cfl_stable : { is : cfl_stable.result ≡ true; }
+        r_num : { result : ℕ; is : r_num.result ≡ args.alpha * args.dt; range : r_num.result < (2 ^ 32); }
+        r_den : { result : ℕ; is : r_den.result ≡ args.dx * args.dx; range : r_den.result < (2 ^ 32); }
+        w_center : { result : ℕ; is : w_center.result ≡ r_den.result - (2 * r_num.result); range : w_center.result < (2 ^ 32); }
+        num : { result : ℕ; is : num.result ≡ ((r_num.result * args.u_left) + (w_center.result * args.u_center)) + (r_num.result * args.u_left); range : num.result < (2 ^ 32); }
+        rounded : { result : ℕ; is : rounded.result ≡ (num.result + (r_den.result / 2)) / r_den.result; range : rounded.result < (2 ^ 32); }
+        value-is : if-cfl_stable.value ≡ option-Option-make-Some ℕ rounded.result
+      | inr way
+        if-cfl_stable : { is : cfl_stable.result ≡ false; }
+        value-is : if-cfl_stable.value ≡ option-Option-make-None ℕ
+      }
+      ranges-if-cfl_stable : { value-variants : { Some : (this-field-0 : ℕ) → (if-cfl_stable.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 16); }; }
+    goal returns, line 81 : ⟦elim result [ | Some next ↦ specs.CflStableRat alpha dt dx × specs.HalfUlpClose (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) next × (next ≡ specs.ftcs_round_step alpha dt dx u_left u_center u_right) × (min u_left (min u_center u_right) ≤ next) × (next ≤ max u_left (max u_center u_right)) | None ↦ ¬ specs.CflStableRat alpha dt dx ]⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, u_left = args.u_left, u_center = args.u_center, u_right = args.u_right, result = if-cfl_stable.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_heat.crate.needs use ftcs_interior_step-returns-goal
+      pub ftcs_interior_step-returns {𝓁} : ftcs_interior_step-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      ftcs_interior_step-returns known = grind_qf
+
+found 1 error
+Target //openscilang_heat_c421e3bm:openscilang_heat failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.493s, Critical Path: 1.38s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Heat kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_heat_c421e3bm:openscilang_heat']' returned non-zero exit status 1.
