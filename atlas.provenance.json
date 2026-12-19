@@ -1,0 +1,259 @@
+{
+  "provider": "Crossref REST API",
+  "license_filter": "https://creativecommons.org/licenses/by/4.0/",
+  "sha256": "c41ca6ae70d0bf0714f6cf7dd6721846ba874faa876e67aa488c76e8e5ebb610",
+  "candidates": 10000,
+  "issue": 10,
+  "queries": {
+    "wave": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=wave+equation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "heat": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=heat+equation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "ns": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=Navier+Stokes+equations&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "schrodinger": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=Schrodinger+equation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "maxwell": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=Maxwell+equations&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "diffusion": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=diffusion+equation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "boltzmann": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=lattice+Boltzmann&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "oscillator": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=oscillator&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "fracture": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=fracture+mechanics&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "turbulence": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=turbulence&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "convection": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=natural+convection&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "porous": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=porous+media&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "elastic": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=elastic+modulus&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "conductivity": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=thermal+conductivity&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "superconductivity": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=superconductivity&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 656
+    },
+    "graphene": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=graphene&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "perovskite": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=perovskite+solar+cells&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "ferro": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=ferroelectric&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "thermoelectric": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=thermoelectric&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "phonon": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=phonon&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "blackhole": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=black+hole&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "gravity": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=gravitational+waves&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "dark": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=dark+matter&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "galaxy": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=galaxy+formation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "exoplanet": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=exoplanets&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 238
+    },
+    "pulsar": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=pulsar&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 570
+    },
+    "lensing": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=gravitational+lensing&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "solar": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=solar+wind&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "sea": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=sea+level+rise&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "glacier": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=glacier&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "moisture": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=soil+moisture&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "rain": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=precipitation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "evap": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=evapotranspiration&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "aerosol": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=aerosol+optical+depth&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "quake": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=ground+motion&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "ocean": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=sea+surface+temperature&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "turbine": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=wind+turbine&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "photovoltaic": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=photovoltaic&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "battery": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=lithium+ion+battery&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "storage": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=thermal+energy+storage&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "entropy": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=entanglement+entropy&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "chaos": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=chaotic+systems&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "bifurcation": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=bifurcation&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "fluid": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=fluid+dynamics&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "shallow": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=shallow+water+equations&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "acoustic": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=acoustic+waves&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "crystal": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=photonic+crystal&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "magnetic": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=magnetic+anisotropy&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "cloud": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=cloud+radiative&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    },
+    "stellar": {
+      "date": "2026-12-19",
+      "url": "https://api.crossref.org/works?query.title=stellar+evolution&rows=850&filter=type%3Ajournal-article%2Clicense.url%3Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F4.0%2F&select=DOI%2Ctitle%2Cissued%2Ccontainer-title%2Clicense%2Cupdate-to",
+      "raw": 850
+    }
+  }
+}

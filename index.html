@@ -25,7 +25,7 @@
   <header class="wrap masthead">
     <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <nav aria-label="网站导航">
-      <a href="#tasks">任务台</a><a href="#notes">研究手记</a><a href="#sources">文献索引</a>
+      <a href="./explorer.html">研究任务库</a><a href="#notes">研究手记</a><a href="#sources">文献索引</a>
     </nav>
     <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
   </header>
@@ -37,10 +37,11 @@
         <h1 id="mission">重读三百年，<br>让科学<span>可执行</span>。</h1>
         <p class="question">能否让 AI 重读三百年科学文献，将理论重构为可执行、可组合、可验证的知识体系？</p>
         <div class="actions">
-          <a class="btn primary" href="#tasks">探索任务 <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="btn primary" href="./explorer.html">探索 10,000 项任务 <svg class="icon" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></a>
           <button class="btn" type="button" data-copy="">复制 Agent 指令 <svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
         </div>
         <p class="meta">形式化底座 <a href="https://github.com/anthropics/rattle" target="_blank" rel="noopener">Rattle + AnTT <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></p>
+        <a class="side-link" href="./domains.html">互动实验 · 经典速度加法何时够用？<span>→</span></a>
       </div>
 
       <form class="lab" id="experiment" aria-label="串联电阻互动演示">
@@ -91,7 +92,7 @@
 
     <section class="section tasks" id="tasks" aria-labelledby="desk">
       <div class="section-title">
-        <h2 id="desk">任务台 <span class="item-count" id="task-count"></span></h2>
+        <h2 id="desk">精选任务 <span class="item-count" id="task-count"></span></h2>
         <div class="updates">
           <p class="sync" id="sync" role="status">正在读取任务目录…</p>
           <button type="button" id="refresh" disabled aria-label="刷新认领状态" title="刷新认领状态"><svg class="icon" aria-hidden="true"><use href="#reset"/></svg></button>
@@ -115,6 +116,7 @@
       <div class="board">
         <div>
           <div id="task-list"></div>
+          <a class="btn primary" style="margin-top:1.5rem" href="./explorer.html">前往研究任务库，按主题筛选 <svg class="icon" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></a>
           <noscript>请启用 JavaScript 加载任务，或直接访问 <a href="https://github.com/Ephemeral6/OpenSciLang/issues">GitHub Issues</a>。</noscript>
         </div>
         <aside id="join" aria-labelledby="join-title">

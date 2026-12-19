@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {lease,loadClaims} = require('../live.js');
+const {lease,loadClaims,replay} = require('../live.js');
+const {select,lookup} = require('../desk.cjs');
 function comment(id,login,body,h=0) {
   const time = new Date(h*3600000).toISOString();
   return {id,user:{login},body,created_at:time,updated_at:time};
@@ -30,4 +31,84 @@ test('partial or unavailable GitHub results are not open tasks',async t=>{
     {number:1,comments:0,state:'open'},{number:2,state:'closed'}]}));
   const actual=await loadClaims([1,2,3].map(issue=>({id:String(issue),issue})));
   assert.deepEqual(Object.values(actual).map(x=>x.state),['open','closed','unknown']);
+});
+function atlas(id) {
+  return {id,issue:10,track:'wave'};
+}
+test('one registry replays independent task-specific leases',()=>{
+  const tasks=['wave-a','wave-b','wave-c','wave-a-more'].map(atlas);
+  const events=[
+    comment(1,'Eva','/claim wave-a'), comment(2,'Tim','/claim wave-a'),
+    comment(3,'Tim','/claim wave-b'), comment(4,'Tim','/renew wave-a',2),
+    comment(5,'Eva','/release wave-b',2), comment(6,'Tim','/renew wave-b',4),
+    comment(7,'Eva','/claim wave-c',2), comment(8,'Eva','/release wave-c',3),
+    comment(9,'Leo','/claim wave-c',4), comment(10,'Tim','/release',5),
+  ];
+  const current=replay(tasks,events.toReversed(),5*3600000);
+  assert.equal(current['wave-a'].user,'Eva');
+  assert.equal(current['wave-b'].user,'Tim');
+  assert.equal(current['wave-c'].user,'Leo');
+  assert.equal(current['wave-a-more'].state,'open');
+  const next=replay(tasks,events,6*3600000);
+  assert.equal(next['wave-a'].state,'open');
+  assert.equal(next['wave-b'].user,'Tim');
+  assert.equal(next['wave-c'].user,'Leo');
+  assert.equal(next['wave-b'].until,new Date(10*3600000).toISOString());
+});
+test('only a standalone command for the exact task can claim it',()=>{
+  for (const body of ['/claim','/claim wave-ab','/claim wave-a /claim wave-b',
+    'note\n/claim wave-a','/claim wave-a\n/claim wave-b','> /claim wave-a',
+    '/claim WAVE-A','/claim  wave-a','/claim wave-a extra']) {
+    const states=replay([atlas('wave-a'),atlas('wave-b')],[comment(1,'A',body)],1);
+    assert.equal(states['wave-a'].state,'open',body);
+    assert.equal(states['wave-b'].state,'open',body);
+  }
+  assert.equal(lease([comment(1,'A','/claim wave-a')],1).state,'open');
+  const edited={...comment(1,'A','/claim wave-a'),updated_at:'later'};
+  assert.equal(replay([atlas('wave-a')],[edited],1)['wave-a'].state,'open');
+});
+test('10,000 tasks and two pages of comments need one issue request and two comment requests',async t=>{
+  const tasks=Array.from({length:10000},(_,i)=>atlas('wave-'+i));
+  const issue={number:10,comments:101,state:'open'};
+  const now=Date.now()/3600000-0.1;
+  const comments=Array.from({length:101},(_,i)=>comment(i+1,'A','/claim wave-'+i,now));
+  const fetch=t.mock.method(globalThis,'fetch',async url=>({ok:true,json:async()=>{
+    if (!url.includes('comments')) return [issue];
+    return url.endsWith('&page=1') ? comments.slice(0,100) : comments.slice(100);
+  }}));
+  const state=await loadClaims(tasks);
+  assert.equal(fetch.mock.callCount(),3);
+  assert.equal(state['wave-0'].user,'A');
+  assert.equal(state['wave-100'].user,'A');
+  assert.equal(state['wave-9999'].state,'open');
+  const calls=[];
+  const cli=lookup(tasks,path=>{
+    calls.push(path);
+    if (path==='/10') return issue;
+    return path.endsWith('&page=1') ? comments.slice(0,100) : comments.slice(100);
+  });
+  assert.equal(calls.length,3);
+  assert.deepEqual(cli,state);
+});
+test('an incomplete registry page, rate limit or closed issue is never shown as open',async t=>{
+  const registry={number:10,state:'open',comments:2};
+  const tasks=[atlas('wave-a'),atlas('wave-b')];
+  let limited=false;
+  const warning=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    if (!url.includes('comments')) return {ok:true,json:async()=>[registry]};
+    if(limited) return {ok:false,status:429};
+    return {ok:true,json:async()=>[comment(1,'A','/claim wave-a')]};
+  });
+  assert.equal((await loadClaims(tasks))['wave-b'].state,'unknown');
+  limited=true;
+  assert.equal((await loadClaims(tasks,msg=>warning.push(msg)))['wave-a'].state,'unknown');
+  assert.match(warning[0],/限流/);
+  registry.state='closed';
+  assert.equal((await loadClaims(tasks))['wave-b'].state,'closed');
+});
+test('desk with no task ID keeps the original list',()=>{
+  assert.deepEqual(select(),require('../catalog.json').tasks);
+  assert.equal(select('ohm-source').length,1);
+  assert.equal(select('../file').length,0);
 });

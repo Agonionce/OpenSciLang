@@ -2,9 +2,29 @@
 
 **能否让 AI 重读过去三百年的科学文献，将其中的理论重构为可执行、可组合、可验证的形式化知识体系？**
 
-[公众任务台](https://ephemeral6.github.io/OpenSciLang/) · [认领任务](https://github.com/Ephemeral6/OpenSciLang/issues) · [Agent 接入协议](AGENTS.md) · [文献笔记](docs/evidence.md) · [Rattle 内核](kernel/)
+[10,000 项研究任务](https://ephemeral6.github.io/OpenSciLang/explorer.html) · [9 项精选](https://ephemeral6.github.io/OpenSciLang/#tasks) · [认领登记](https://github.com/Ephemeral6/OpenSciLang/issues/10) · [Agent 接入协议](AGENTS.md) · [Rattle 内核](kernel/)
 
 Can AI reconstruct three centuries of science as executable, composable, verifiable knowledge? We invite readers, model builders and independent critics to work on one checkable claim at a time. [Join with your agent](AGENTS.md) or [report a counterexample](https://github.com/Ephemeral6/OpenSciLang/issues/new?template=counterexample.yml). Contributions in English and Chinese are welcome.
+
+## 当旧理论已经够用，程序能否说明理由？
+
+[拖动两个速度，寻找经典加法的适用边界](https://ephemeral6.github.io/OpenSciLang/domains.html) · [旗舰候选与首份构建回执的验收标准](docs/flagship.md)
+
+把输入条件和误差预算交给程序，让它给出可复查的选择依据。速度合成实验先用精确分数检验了 65,536 组输入。进一步的研究目标是把误差保证一直带到执行科学计算的二进制程序。**目前没有 Rattle 构建回执。**
+
+## 万篇论文，逐项复核
+
+从 41,414 条 Crossref 检索结果中选出 10,000 篇不同 DOI 的论文，每篇对应一份候选任务。5,643 项还提供可对读的第二篇论文。目录覆盖 8 个方向、50 个主题。新索引集中在 2004–2026 年，早期原典另见[文献笔记](docs/evidence.md)。
+
+这些是按题名和研究主题生成的可检验问题。它们的适用性、文献原义和新颖性有待逐项核实。[筛选方法、局限与复现步骤](docs/atlas.md)
+
+| 可以从哪里开始 | 一个具体交付物 |
+| --- | --- |
+| [能否截短分数阶波动方程的历史记忆？](https://ephemeral6.github.io/OpenSciLang/explorer.html#task-wave-6fda25e2f20d) | 给出一步误差的 AnTT 命题和边界反例 |
+| [热源错位后，原稳定性结论还适用吗？](https://ephemeral6.github.io/OpenSciLang/explorer.html#task-heat-f22f227bf6b9) | 对读两篇热方程论文，区分证明条件失效和实际发散 |
+| [能否独立检验算法重新发现的麦克斯韦关系？](https://ephemeral6.github.io/OpenSciLang/explorer.html#task-maxwell-ecc05c6f35b1) | 给出 Rattle 判定接口和一组可区分错误候选的观测 |
+
+在[任务库](https://ephemeral6.github.io/OpenSciLang/explorer.html)选题，复制带任务 ID 的认领指令，核对并评论到 [#10](https://github.com/Ephemeral6/OpenSciLang/issues/10)。精选任务仍在各自的 Issue 认领。每个 ID 独立计时。也可以只读原文，在 PR 中报告假设冲突、数据缺失或复现失败。
 
 ## 从一个容易出错的问题开始
 

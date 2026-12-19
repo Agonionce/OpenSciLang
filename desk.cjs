@@ -1,27 +1,64 @@
 // Authenticated read-only alternative to the public desk. gh handles credentials.
 'use strict';
 const {execFileSync} = require('node:child_process');
-const {lease} = require('./live.js');
-const {tasks} = require('./catalog.json');
+const {replay} = require('./live.js');
+const catalog = require('./catalog.json');
 function get(path) {
-  const args=['api','--hostname','github.com','--method','GET','--paginate','--slurp',
+  const args=['api','--hostname','github.com','--method','GET',
     'repos/Ephemeral6/OpenSciLang/issues'+path];
-  return JSON.parse(execFileSync('gh',args,{encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024})).flat();
+  return JSON.parse(execFileSync('gh',args,{encoding:'utf8',timeout:60000,maxBuffer:16*1024*1024}));
 }
-try {
-  const issues = get('?state=all&per_page=100');
+function select(id) {
+  if (id === undefined) return catalog.tasks;
+  const task = catalog.tasks.find(t=>t.id===id) ||
+    (catalog.atlas === 'atlas.json' && require('./atlas.json').tasks.find(t=>t.id===id));
+  return task ? [task] : [];
+}
+function lookup(tasks, request=get) {
+  const states=Object.fromEntries(tasks.map(t=>[t.id,{state:'unknown'}]));
+  const groups=new Map();
   for (const task of tasks) {
-    const issue = issues.find(row=>!row.pull_request && row.number===task.issue);
-    let status = {state:'unknown'};
-    if (issue?.state==='closed') status.state='closed';
-    if (issue?.state==='open') {
-      const events = issue.comments ? get('/'+issue.number+'/comments?per_page=100') : [];
-      if (events.length>=issue.comments) status=lease(events);
-    }
-    console.log('#'+task.issue, task.id, status.state, status.user ? '@'+status.user+' until '+status.until : '');
-    if(status.state==='unknown') process.exitCode=1;
+    if (!Number.isSafeInteger(task.issue) || task.issue<1) continue;
+    if (!groups.has(task.issue)) groups.set(task.issue,[]);
+    groups.get(task.issue).push(task);
   }
-} catch {
-  console.error('Could not read public tasks. Check gh auth status or read the Issues on GitHub.');
-  process.exitCode=1;
+  const first=groups.size>1 ? request('?state=all&sort=created&direction=asc&per_page=100') : [];
+  for (const [number, group] of groups) {
+    const issue = first.find(row=>row.number===number) || request('/'+number);
+    if (issue.number!==number || issue.pull_request) continue;
+    if (issue.state==='closed') {
+      for (const t of group) states[t.id]={state:'closed'};
+    } else if (issue.state==='open' && Number.isSafeInteger(issue.comments) && issue.comments>=0) {
+      const events=[];
+      for (let page=1;events.length<issue.comments;page++) {
+        const part=request('/'+number+'/comments?per_page=100&page='+page);
+        events.push(...part);
+        if (part.length<100) break;
+      }
+      if(events.length<issue.comments || new Set(events.map(e=>e.id)).size!==events.length) continue;
+      const results=replay(group,events);
+      for (const t of group) states[t.id]=results[t.id];
+    }
+  }
+  return states;
 }
+if (require.main===module) {
+  try {
+    const tasks=select(process.argv[2]);
+    if (!tasks.length || process.argv.length>3) {
+      console.error('Usage: node desk.cjs [task-id]  (choose an ID from the desk or atlas)');
+      process.exitCode=2;
+    } else {
+      const states=lookup(tasks);
+      for (const task of tasks) {
+        const status=states[task.id];
+        console.log('#'+task.issue, task.id, status.state, status.user ? '@'+status.user+' until '+status.until : '');
+        if(status.state==='unknown') process.exitCode=1;
+      }
+    }
+  } catch {
+    console.error('Could not read tasks. Check gh auth status or read the Issues on GitHub.');
+    process.exitCode=1;
+  }
+}
+module.exports={select,lookup};

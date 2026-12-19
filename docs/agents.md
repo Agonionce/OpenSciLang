@@ -1,6 +1,29 @@
 # 让多个 Agent 协作
 
-在仓库根目录用 Python 3.11 或更新版本运行。调度器仅读取本地 [catalog.json](../catalog.json)，无需安装第三方包。它不会认领 GitHub 任务、上传结果或运行生成的代码。
+在仓库根目录用 Python 3.11 或更新版本运行。调度器读取本地[精选目录](../catalog.json)和[候选目录](../atlas.json)，无需安装第三方包。它不会自动认领 GitHub 任务、上传结果或运行生成的代码。
+
+## 在研究目录中找一项工作
+
+```sh
+python swarm.py tracks
+python swarm.py list
+python swarm.py list --track featured
+python swarm.py list --role reader --page 2 --limit 10
+python swarm.py list --track wave --search "wave equation" --limit 5 --json
+```
+
+用 `tracks` 查看主题 ID 和条目数，`featured` 是原始九项。将 `--track` 后的参数改为任一主题 ID，可与角色、页码和搜索词组合。搜索范围包括任务 ID、题名、论文年份、DOI 链接、文献定位、任务描述和主题。多个词用空格分隔，需全部匹配。默认显示第一页 20 项，`--limit` 接受 1 到 200。给 `list` 或 `tracks` 加上 `--json` 便于其他工具读取。目录是本地快照，认领状态以 GitHub 上的记录为准。
+
+在下面的命令里，将 `TASK_ID` 替换为选中的完整 ID。
+
+```sh
+python swarm.py brief TASK_ID
+python swarm.py run --demo --task TASK_ID
+```
+
+候选任务的 `brief` 包含主题问题、文献定位、研究步骤和 `coordination`。若希望公开协作，在指定 Issue 下按协议评论 `/claim TASK_ID`。候选任务共享协调入口，单独写 `/claim` 无法定位任务。原九项仍可在各自专属 Issue 评论 `/claim`。详见[参与协议](../AGENTS.md)。
+
+候选题由文献元数据生成，需先确认论文与问题的相关性，写明页码或公式编号、适用条件及单位。找不到原文时记录证据缺口。若原文与预设问题不符，可以提交 `negative-result` 说明原因。题名和链接本身不能证明科学结论。
 
 ## 先在本地走一遍
 
@@ -22,7 +45,7 @@ series-model ─────────────────────┘ 
 voltage-attack ────────────────────────────────────────┘
 ```
 
-去掉 `--task` 会调度整份目录。多个目标写成 `--task newton-source velocity-attack`，共享的依赖只运行一次。`--workers` 控制并发上限，默认 3，范围 1 到 64。每个已就绪的任务独立启动一个 Agent 进程，各分支按完成顺序推进。
+去掉 `--task` 只会调度原始九项，不会自动运行候选目录。多个目标写成 `--task newton-source velocity-attack`，共享依赖只运行一次。每批连同所有前置依赖最多 64 项，超过上限会在启动 worker 前退出。先检查 `brief` 后分批选择目标。`--workers` 控制并发上限，默认 3，范围 1 到 64。外部模式下，每个就绪任务独立启动一个 Agent 进程，各分支按完成顺序推进。
 
 ## 工作接口
 
@@ -77,9 +100,17 @@ python swarm.py run --task circuit-proof --workers 2 --timeout 300 --agent pytho
 - 默认重新生成。增加 `--reuse`，可读取本机已有的匹配草稿。匹配依据包括任务书、上游内容、启动参数和 `--tag`。模型权重、适配器文件或文献内容更新时，主动更换 `--tag`。只复用自己信任的目录。
 - 从草稿中选出可复现的贡献，核对文献、假设和反例后再人工提交。Rattle 和 AnTT 的验证状态需要独立的构建记录。模型的自评、缓存命中或调度器的零退出码都无法证明定理。
 
+候选任务和精选任务共用贡献格式。将 `RUN` 和 `TASK_ID` 换成本轮目录及对应任务 ID，使用下列命令打包已人工复核的外部草稿。提交文件会放到 `contributions/TASK_ID/domain-review.json`。检查会核对任务和文献 ID、证据字段与局限性，拒绝演示草稿和覆盖已有文件。协调入口可以共享，提交时仍须使用具体任务 ID。
+
+```sh
+python contribute.py pack .runs/RUN/draft-TASK_ID.json domain-review
+python contribute.py check
+```
+
 调度器的离线测试包含并行交接、外部进程、错误传播、超时、缓存失效和依赖图检查。
 
 ```sh
 python -m unittest discover -s tests -p test_swarm.py -v
 python -m unittest discover -s tests -p test_ollama.py -v
+python -m unittest discover -s tests -p test_atlas.py -v
 ```

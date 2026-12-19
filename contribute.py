@@ -54,9 +54,12 @@ def export(path, name, kind, tasks):
 
 
 def audit(tasks, sources):
-    issues = [t["issue"] for t in tasks.values()]
-    if any(type(n) is not int or n < 1 for n in issues) or len(set(issues)) != len(issues):
-        raise ValueError("need distinct GitHub issue numbers")
+    if any(type(t.get("issue")) is not int or t["issue"] < 1 for t in tasks.values()):
+        raise ValueError("need positive GitHub issue numbers")
+    featured = [t["issue"] for t in tasks.values() if "track" not in t]
+    shared = {t["issue"] for t in tasks.values() if "track" in t}
+    if len(set(featured)) != len(featured) or shared.intersection(featured):
+        raise ValueError("featured issues must be unique and separate from atlas issues")
     for s in sources.values():
         if not (s["url"].startswith("https://") and s["locator"].strip() and s["title"].strip()):
             raise ValueError("need a source and a locator")
@@ -73,7 +76,8 @@ def audit(tasks, sources):
             raise ValueError(f"unexpected contribution path: {file}")
         check(read(file), file.parent.name, tasks)
         count += 1
-    print(f"Format only: {len(tasks)} tasks, {len(sources)} sources, {count} submissions.")
+    print(f"Format only: {len(tasks)} tasks ({len(featured)} featured, {len(tasks)-len(featured)} atlas), "
+          f"{len(sources)} sources, {count} submissions.")
 
 
 if __name__ == "__main__":

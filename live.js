@@ -4,37 +4,48 @@
   const base = 'https://api.github.com/repos/Ephemeral6/OpenSciLang/issues';
   const hours = 6 * 3600 * 1000;
 
-  function lease(events, now = Date.now()) {
-    let user = null, until = 0;
+  // Process the whole issue exactly once. A shared issue can host thousands of
+  // unrelated task IDs. Never reuse a bare /claim as a claim on all of them.
+  function replay(tasks, events, now = Date.now()) {
+    const active = new Map();
     const ordered = [...events].sort((a,b) =>
       Date.parse(a.created_at) - Date.parse(b.created_at) || a.id - b.id);
     for (const ev of ordered) {
       const time = Date.parse(ev.created_at);
       if (!Number.isFinite(time) || time > now || !ev.user?.login || ev.updated_at !== ev.created_at) continue;
-      const command = (ev.body || '').trim();
-      if (time >= until) user = null;
-      if ((!user && command === '/claim') ||
-          (user === ev.user.login && command === '/renew')) {
-        user = ev.user.login;
-        until = time + hours;
-      } else if (user === ev.user.login && command === '/release') {
-        user = null;
+      const parsed = /^\/(claim|renew|release)(?: ([a-z0-9][a-z0-9_-]{0,79}))?$/.exec((ev.body || '').trim());
+      if (!parsed) continue;
+      const [, command, id = ''] = parsed;
+      const previous = active.get(id);
+      const owner = previous && time < previous.until ? previous.user : null;
+      if ((!owner && command === 'claim') ||
+          (owner === ev.user.login && command === 'renew')) {
+        active.set(id, {user:ev.user.login, until:time+hours});
+      } else if (owner === ev.user.login && command === 'release') {
+        active.delete(id);
       }
     }
-    return user && now < until
-      ? {state:'claimed', user, until:new Date(until).toISOString()}
-      : {state:'open', user:null, until:null};
+    return Object.fromEntries(tasks.map(t=>{
+      const item = active.get(Object.hasOwn(t, 'track') ? t.id : '');
+      return [t.id, item && now < item.until
+        ? {state:'claimed', user:item.user, until:new Date(item.until).toISOString()}
+        : {state:'open', user:null, until:null}];
+    }));
   }
 
-  async function pages(endpoint, params, complete) {
+  function lease(events, now = Date.now()) {
+    return replay([{id:'single'}], events, now).single;
+  }
+
+  async function pages(endpoint, params, complete, limit = 10) {
     const entries = [];
-    for (let i = 1; i <= 10; ++i) {
+    for (let i = 1; i <= limit; ++i) {
       const res = await fetch(endpoint + '?' + params + 'per_page=100&page=' + i, {
         credentials:'omit', referrerPolicy:'no-referrer', signal:AbortSignal.timeout(7000)
       });
       if (!res.ok) {
         if (res.status === 429 || (res.status === 403 && res.headers?.get('x-ratelimit-remaining') === '0')) {
-          const epoch = Number(res.headers.get('x-ratelimit-reset'));
+          const epoch = Number(res.headers?.get('x-ratelimit-reset'));
           const resume = epoch > 0 ? new Date(epoch*1000).toLocaleTimeString('zh-CN') : '';
           const message = 'GitHub 匿名请求已限流' + (resume ? '，可在本地时间 ' + resume + ' 后重试' : '');
           throw Object.assign(Error(message), {rateLimit:message});
@@ -51,24 +62,39 @@
 
   async function loadClaims(tasks, warn = () => {}) {
     const result = Object.fromEntries(tasks.map(t=>[t.id, {state:'unknown',user:null,until:null}]));
+    if (!tasks.length) return result;
+    const groups = new Map();
+    for (const task of tasks) {
+      if (!groups.has(task.issue)) groups.set(task.issue, []);
+      groups.get(task.issue).push(task);
+    }
+    const numbers = [...groups.keys()];
     let all;
     try {
       all = await pages(base, 'state=all&sort=created&direction=asc&',
-        rows=>tasks.every(t=>rows.some(issue=>issue.number===t.issue)));
+        rows=>numbers.every(n=>rows.some(issue=>issue.number===n)));
     } catch (e) { if (e.rateLimit) warn(e.rateLimit); return result; }
-    await Promise.all(tasks.map(async task=>{
-      const entry = all.find(x=>x.number===task.issue && !x.pull_request);
+    await Promise.all(numbers.map(async number=>{
+      const entry = all.find(x=>x.number===number && !x.pull_request);
+      const group = groups.get(number);
       if (!entry) return;
-      if (entry.state === 'closed') { result[task.id].state = 'closed'; return; }
-      if (entry.state !== 'open' || !Number.isSafeInteger(entry.comments)) return;
+      if (entry.state === 'closed') {
+        for (const task of group) result[task.id].state = 'closed';
+        return;
+      }
+      if (entry.state !== 'open' || !Number.isSafeInteger(entry.comments) || entry.comments < 0) return;
       try {
-        const events = entry.comments ? await pages(base + '/' + entry.number + '/comments', '') : [];
-        if (events.length >= entry.comments) result[task.id] = lease(events);
+        const events = entry.comments ? await pages(base + '/' + number + '/comments', '',
+          rows=>rows.length >= entry.comments, Math.ceil(entry.comments / 100)) : [];
+        // Incomplete or overlapping pages must never turn a lease into a vacancy.
+        if (events.length < entry.comments || new Set(events.map(e=>e.id)).size !== events.length) return;
+        const states = replay(group, events);
+        for (const task of group) result[task.id] = states[task.id];
       } catch (e) { if (e.rateLimit) warn(e.rateLimit); }
     }));
     return result;
   }
 
-  if (typeof module !== 'undefined') module.exports = {lease,loadClaims};
+  if (typeof module !== 'undefined') module.exports = {lease,loadClaims,replay};
   else root.loadClaims = loadClaims;
 })(globalThis);

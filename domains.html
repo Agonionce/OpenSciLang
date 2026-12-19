@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="调整两个共线速度，检验经典速度加法相对狭义相对论的误差何时不超过千分之一。">
+  <title>速度何时可以直接相加？ · OpenSciLang</title>
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./domains.css">
+  <script src="./domains.js" defer></script>
+</head>
+<body id="top">
+  <header class="wrap masthead">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+        <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+        <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+      </svg>OpenSciLang
+    </a>
+    <nav aria-label="网站导航">
+      <a href="./explorer.html">研究任务库</a><a href="./#notes">研究手记</a><a href="./#join">参与指南</a>
+    </nav>
+    <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang/issues/9">Issue #9 ↗</a>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow"><span class="seal"></span> 可执行研究问题 · 相对论</p>
+      <h1>速度何时可以<span>直接相加</span>？</h1>
+      <p>飞船相对地面以 <i>a</i> 倍光速前进，又沿同一直线向前发射探测器。探测器相对飞船的速度为 <i>b</i> 倍光速。从地面看，直接用 <i>a + b</i> 估计探测器的速度，误差能控制在千分之一以内吗？</p>
+    </section>
+    <noscript>请启用 JavaScript 运行交互实验，或查阅下方推导和 Python 对照程序。</noscript>
+    <section id="experiment" aria-label="速度合成实验">
+      <div class="controls">
+        <div class="presets" role="group" aria-label="试验预设">
+          <button data-pair="8,8">界内 · 8, 8</button>
+          <button data-pair="6,11">越界 · 6, 11</button>
+          <button data-pair="192,192">高速 · 192, 192</button>
+        </div>
+        <label for="p">飞船相对地面 <span>a = <output id="pv" for="p">8</output>/256</span></label>
+        <input id="p" type="range" min="0" max="255" step="1" value="8">
+        <label for="q">探测器相对飞船 <span>b = <output id="qv" for="q">8</output>/256</span></label>
+        <input id="q" type="range" min="0" max="255" step="1" value="8">
+        <dl>
+          <div><dt>经典加法 <i>G</i></dt><dd id="classical">—</dd></div>
+          <div><dt>相对论合成 <i>E</i></dt><dd id="einstein">—</dd></div>
+          <div><dt>相对误差</dt><dd id="error">—</dd></div>
+        </dl>
+        <div class="verdict" role="status">
+          <strong id="decision">正在计算…</strong><span id="comparison"></span>
+        </div>
+        <p class="caption" id="why"></p>
+      </div>
+      <div class="lab">
+        <div class="lab-title"><h2><span>FIG. 01</span> 经典加法的适用范围</h2></div>
+        <div class="charts">
+          <figure>
+            <svg id="full" role="img" viewBox="0 0 248 246"></svg>
+            <figcaption>全域 · 0–255</figcaption>
+          </figure>
+          <figure>
+            <svg id="zoom" role="img" viewBox="0 0 248 246"></svg>
+            <figcaption id="zoom-label">原点放大 · 0–16</figcaption>
+          </figure>
+        </div>
+        <div class="key"><span>满足条件</span><span>误差边界</span><span>当前输入</span></div>
+        <p>横轴 <i>p</i> = 256<i>a</i>，纵轴 <i>q</i> = 256<i>b</i>。点击图中任意位置，选择最近的整数点。虚框标出放大区域。</p>
+      </div>
+    </section>
+    <section class="derivation">
+      <div>
+        <h2>为什么是 65？</h2>
+        <p>取真空光速 <i>c</i> 为单位。地面和飞船都视作惯性系，两次运动同向、共线，且分别低于光速。按爱因斯坦第 5 节的共线特例，合成速度与经典近似满足</p>
+        <p class="formula">E = (a + b) / (1 + ab)　 G = a + b</p>
+        <p>本实验把误差限设为 <strong>|G − E| ≤ E / 1000</strong>。当 <i>a + b</i> 为正，相对误差为 <i>ab</i>。代入分母为 256 的整数网格，可得</p>
+        <p class="formula">1000 pq ≤ 65,536　 ⇔　 pq ≤ 65</p>
+        <p>连续曲线位于 <i>pq</i> = 65.536，整数乘积 66 刚好越界。原点两式都得零，直接检验绝对误差即可。反向或非共线运动需要另外研究。</p>
+      </div>
+      <aside>
+        <h3>独立复核</h3>
+        <p>浏览器按整数乘积判定，小数仅用于展示。Rattle 与 AnTT 证明待验证。欢迎报告反例或提交推导。</p>
+        <a class="side-link" href="https://en.wikisource.org/wiki/On_the_Electrodynamics_of_Moving_Bodies">爱因斯坦 1920 年英译本 §5 <span>↗</span></a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/tools/velocity.py">Python 对照程序 <span>↗</span></a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/issues/9">参与任务 #9 <span>↗</span></a>
+      </aside>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="./" class="brand">OpenSciLang</a>
+    <a href="./explorer.html">研究任务库</a>
+    <a href="#top">回到顶部 ↑</a>
+  </footer>
+</body>
+</html>
