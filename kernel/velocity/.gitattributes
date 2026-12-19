@@ -1,0 +1,3 @@
+BUILD.bazel text eol=lf
+verify_velocity.py text eol=lf
+negative_control_velocity.py text eol=lf
