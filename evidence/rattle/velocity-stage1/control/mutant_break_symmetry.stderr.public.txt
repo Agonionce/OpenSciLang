@@ -1,0 +1,52 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_velocity_88sa23rp:openscilang_velocity (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_velocity_88sa23rp:openscilang_velocity (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_velocity_88sa23rp:openscilang_velocity (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_velocity_88sa23rp/BUILD.bazel:3:15: Checking the theorem of //openscilang_velocity_88sa23rp:openscilang_velocity failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_velocity_88sa23rp:openscilang_velocity) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_velocity --output bazel-out/k8-fastbuild/bin/openscilang_velocity_88sa23rp/openscilang_velocity.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `classical_within_budget` has goals that its tactic doesn't prove
+  --> openscilang_velocity_88sa23rp/src/lib.rt:28:1
+   |
+28 | pub fn classical_within_budget(p: u8, q: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { p : ℕ; q : ℕ; }
+      ranges : { p : args.p < (2 ^ 8); q : args.q < (2 ^ 8); }
+      after-if-p-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-p-eq0-2 : { branch :
+        | inl way
+          if-p-eq0 : { is : args.p ≡ 0; }
+        | inr way
+          if-p-eq0 : { is : ¬ (args.p ≡ 0); }
+          if-q-eq0 : { is : args.q ≡ 0; }
+        }
+        value-is : after-if-p-eq0.value ≡ true
+      | inr way
+        if-p-eq0 : { is : ¬ (args.p ≡ 0); }
+        if-q-eq0 : { is : ¬ (args.q ≡ 0); }
+        speed_product : { result : ℕ; ensures : { value : ⟦result ≡ p * q⟧ where p = args.p, q = args.p, result = speed_product.result; }; range : speed_product.result < (2 ^ 16); }
+        value-is : after-if-p-eq0.value ≡ leb speed_product.result 65
+      }
+    goal returns, line 36 : ⟦(result ≡ true) ↔ specs.EinsteinRatWithinBudget p q⟧ where p = args.p, q = args.q, result = after-if-p-eq0.value
+    goal returns-clause-cleared, line 36 : ⟦(result ≡ true) ↔ specs.WithinBudget p q⟧ where p = args.p, q = args.q, result = after-if-p-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_velocity.crate.needs use classical_within_budget-returns-goal
+      pub classical_within_budget-returns {𝓁} : classical_within_budget-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      classical_within_budget-returns known = grind_qf
+
+found 1 error
+Target //openscilang_velocity_88sa23rp:openscilang_velocity failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.253s, Critical Path: 1.12s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Velocity kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_velocity_88sa23rp:openscilang_velocity']' returned non-zero exit status 1.

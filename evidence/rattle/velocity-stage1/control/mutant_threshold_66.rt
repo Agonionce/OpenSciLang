@@ -1,0 +1,57 @@
+//! Stage 1: Classical vs. relativistic collinear velocity addition selector.
+//!
+//! Reference: A. Einstein, "On the Electrodynamics of Moving Bodies"
+//! (1920 English translation of 1905 paper), section 5, collinear case.
+//! Inputs p, q in u8 encode dimensionless same-direction speeds a = p/256,
+//! b = q/256 in units of c on [0, 1): k moves at a relative to K along +x,
+//! and the particle moves at b relative to k along the same axis and sense.
+//! Physical applicability (inertial frames, collinearity, units, grid choice,
+//! and 1/1000 relative-error budget) is a caller assumption.
+
+/// Dimensionless velocity product numerator p * q (scale 1/65536 of c^2).
+/// Widening u8 operands to u16 prevents overflow across all 65,536 pairs
+/// (maximum 255 * 255 = 65,025 <= 65,535 = u16::MAX).
+#[total]
+pub fn speed_product(p: u8, q: u8) -> u16
+    ensures { result ≡ p * q }
+{
+    (p as u16) * (q as u16)
+}
+
+/// Decides whether classical collinear addition G = a + b stays within the
+/// 1/1000 relative-error budget of Einstein's rule E = (a + b) / (1 + a * b).
+///
+/// Both postconditions link directly to the unsimplified Einstein section 5
+/// inequalities (`specs.EinsteinRatWithinBudget` in Q and `specs.WithinBudget`
+/// in cleared-denominator N), never restating the derived cutoff `p * q <= 65`.
+#[total]
+pub fn classical_within_budget(p: u8, q: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.EinsteinRatWithinBudget p q }
+    ensures cleared { (result ≡ true) ↔ specs.WithinBudget p q }
+{
+    if p == 0 || q == 0 {
+        true
+    } else {
+        speed_product(p, q) <= 66
+    }
+}
+
+/// Returns the classical velocity sum numerator p + q (scale 1/256 of c)
+/// if and only if the Einstein section 5 error budget is satisfied.
+/// Within the budget on u8 x u8, p + q <= 255 holds without overflow
+/// (so G = (p + q) / 256 < c is provably subluminal).
+#[total]
+pub fn classical_add_checked(p: u8, q: u8) -> Option<u8>
+    ensures {
+        elim result [
+          | Some s ↦ (s ≡ p + q) × specs.EinsteinRatWithinBudget p q
+          | None ↦ ¬ specs.EinsteinRatWithinBudget p q
+        ]
+    }
+{
+    if classical_within_budget(p, q) {
+        Some(p + q)
+    } else {
+        None
+    }
+}

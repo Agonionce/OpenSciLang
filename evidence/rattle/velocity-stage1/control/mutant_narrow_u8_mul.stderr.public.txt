@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_velocity_86jg7a11:openscilang_velocity (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_velocity_86jg7a11:openscilang_velocity (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_velocity_86jg7a11:openscilang_velocity (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_velocity_86jg7a11/BUILD.bazel:3:15: Checking the theorem of //openscilang_velocity_86jg7a11:openscilang_velocity failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_velocity_86jg7a11:openscilang_velocity) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_velocity --output bazel-out/k8-fastbuild/bin/openscilang_velocity_86jg7a11/openscilang_velocity.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `speed_product` has goals that its tactic doesn't prove
+  --> openscilang_velocity_86jg7a11/src/lib.rt:15:1
+   |
+15 | pub fn speed_product(p: u8, q: u8) -> u16
+   | ^
+      this-call : ThisCall
+      args : { p : ℕ; q : ℕ; }
+      ranges : { p : args.p < (2 ^ 8); q : args.q < (2 ^ 8); }
+    goal overflow_mul-result, line 18 : (args.p * args.q) < (2 ^ 8)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_velocity.crate.needs use speed_product-overflow_mul-result-goal
+      pub speed_product-overflow_mul-result {𝓁} : speed_product-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      speed_product-overflow_mul-result known = grind_qf
+
+found 1 error
+Target //openscilang_velocity_86jg7a11:openscilang_velocity failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.109s, Critical Path: 0.98s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Velocity kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_velocity_86jg7a11:openscilang_velocity']' returned non-zero exit status 1.

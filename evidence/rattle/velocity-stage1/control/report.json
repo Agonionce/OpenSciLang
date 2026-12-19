@@ -1,0 +1,147 @@
+{
+  "all_mutants": [
+    "threshold_66",
+    "reject_origin",
+    "break_symmetry",
+    "narrow_u8_mul"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "break_symmetry": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_velocity.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "classical_within_budget return goal on asymmetric pairs (e.g. (1, 66), (9, 1))",
+      "inputs_sha256": {
+        "BUILD.bazel": "c0ee0541dfedaad76728091b2580674d8ae7da4f3ef572e4f22e253994a0466b",
+        "proofs/Lib.antt": "525b8d5221b9e06c713c32963a6d524b92b35cfe3969ff36b522138d1c2ab80e",
+        "specs/Lib.antt": "26e7df8fe9f010d0e12710b05c77aa98760c09513920fd950ad764e4a5b7d3f9",
+        "src/lib.rt": "b64790d7ee859673dc50749e5001666c0335999ab4abb1e6566d60b736f4f3fc"
+      },
+      "logs_sha256": {
+        "mutant_break_symmetry.stderr": "da9c413d1b0283d9b070ea6901c06274e816f4c1ebb943b16bf57f204c858fca",
+        "mutant_break_symmetry.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        66
+      ]
+    },
+    "narrow_u8_mul": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_velocity.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "speed_product overflow_mul obligation (p * q >= 256, e.g. (16, 16))",
+      "inputs_sha256": {
+        "BUILD.bazel": "c0ee0541dfedaad76728091b2580674d8ae7da4f3ef572e4f22e253994a0466b",
+        "proofs/Lib.antt": "525b8d5221b9e06c713c32963a6d524b92b35cfe3969ff36b522138d1c2ab80e",
+        "specs/Lib.antt": "26e7df8fe9f010d0e12710b05c77aa98760c09513920fd950ad764e4a5b7d3f9",
+        "src/lib.rt": "f1bf460956adf4f0e9846cc077d4a28c742935c674b73b17b3c2b88b7647d6ac"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u8_mul.stderr": "42dc1b59aaf2011998c953aa3130cb03a4898f9aa3efa446a0eac606b7b2ac17",
+        "mutant_narrow_u8_mul.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        16,
+        16
+      ]
+    },
+    "reject_origin": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_velocity.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "classical_within_budget return goal at origin (0, 0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "c0ee0541dfedaad76728091b2580674d8ae7da4f3ef572e4f22e253994a0466b",
+        "proofs/Lib.antt": "525b8d5221b9e06c713c32963a6d524b92b35cfe3969ff36b522138d1c2ab80e",
+        "specs/Lib.antt": "26e7df8fe9f010d0e12710b05c77aa98760c09513920fd950ad764e4a5b7d3f9",
+        "src/lib.rt": "402ee4c4ddca228750c6fdc4595a9cfd4667e45731e804ca88299e9dea193dcf"
+      },
+      "logs_sha256": {
+        "mutant_reject_origin.stderr": "ecd7f3eec7e93ad0241c22ce3415e030733f56f8f3d51e139692da5a3720fa33",
+        "mutant_reject_origin.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        0,
+        0
+      ]
+    },
+    "threshold_66": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_velocity.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "classical_within_budget return goal (8 pairs with p*q = 66, e.g. (6, 11))",
+      "inputs_sha256": {
+        "BUILD.bazel": "c0ee0541dfedaad76728091b2580674d8ae7da4f3ef572e4f22e253994a0466b",
+        "proofs/Lib.antt": "525b8d5221b9e06c713c32963a6d524b92b35cfe3969ff36b522138d1c2ab80e",
+        "specs/Lib.antt": "26e7df8fe9f010d0e12710b05c77aa98760c09513920fd950ad764e4a5b7d3f9",
+        "src/lib.rt": "4071049ebb79da982efd165a93a0069537a6b663a41597538feb2c3a84a6b881"
+      },
+      "logs_sha256": {
+        "mutant_threshold_66.stderr": "19023ebe6b92f163d109900dd3162b88d54af471efd9d8216019488a276808d7",
+        "mutant_threshold_66.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        6,
+        11
+      ]
+    }
+  },
+  "mutants_requested": [
+    "threshold_66",
+    "reject_origin",
+    "break_symmetry",
+    "narrow_u8_mul"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_velocity.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "c0ee0541dfedaad76728091b2580674d8ae7da4f3ef572e4f22e253994a0466b",
+      "proofs/Lib.antt": "525b8d5221b9e06c713c32963a6d524b92b35cfe3969ff36b522138d1c2ab80e",
+      "specs/Lib.antt": "26e7df8fe9f010d0e12710b05c77aa98760c09513920fd950ad764e4a5b7d3f9",
+      "src/lib.rt": "551e826bae092c717f279dcd5f43c478f3968eff0097449993c1cce0bd7786f6"
+    },
+    "logs_sha256": {
+      "positive.stderr": "6866a5c015c60dd3bcbb714dea2afd94647d140ea0a62def5fa812a60d5b35a9",
+      "positive.stdout": "2bc53aa43ecf397088e6c85ba9d73109655185d9f434a5b652fc20be80cc7c81"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "7821d61f9942e7fc75300ffda680b8a2fede87d89d70720b5c05d03b21d76b5c",
+  "status": "review_required",
+  "target": "openscilang_velocity",
+  "verifier_sha256": "89fc6e4a5271f2597e6c460fc886971a404a06b6252d99a6c0095941347ebd18"
+}
