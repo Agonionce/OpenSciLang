@@ -1,0 +1,26 @@
+{
+  "task": "kepler-model",
+  "source": "kepler",
+  "kind": "proposal",
+  "draft": {
+    "summary": "开普勒第三定律 T²/a³ = 常数，只对绕同一中心天体、自身质量可忽略的天体成立。用年和 AU 时，太阳系常数约为 1。用 JPL 平均根数精确复算，八颗行星的 T²/a³ 都在 1 的 ±0.13% 以内。月球套用太阳的常数，周期会算成 1.14 小时，实际是 27.32 天，相差约 574 倍。",
+    "artifact": "一、原文说了什么（读者层，供建模引用）\nKepler, Harmonices Mundi (1619) 第五卷第三章（Summa doctrinae astronomicae），第八条，第 189–190 页：任意两颗行星周期之比，恰为平均距离之比的 sesquialtera（1.5 次方）。所谓平均距离，就是轨道本身的大小。原文附带一句限定：椭圆两条直径的算术平均略小于长径。开普勒自举的例子是地球 1 年、土星 30 年：30 的立方根大于 3，平方大于 9，所以土星的平均距离比地球的 9 倍略多。第十一条又举了周期 27 和 8：立方根是 3 和 2，平方后半径比为 9:4。原文说的是绕太阳的行星，没有讨论卫星，也没有讨论质量。\n\n二、适用前提（建模约定）\n1. 中心相同：比较的两个天体绕同一个中心天体运动。常数 K = T²/a³ 是这个中心天体的属性。\n2. 质量可忽略：按牛顿形式 T² = 4π²a³/(G(M+m))，K 与 1/(M+m) 成正比。m/M 越大，偏离越大。木星的 m/M ≈ 1/1048，可带来约 −950 ppm 的偏差。\n3. 二体、束缚轨道：a 取椭圆半长轴，不取近日距、远日距，也不取它们的算术平均以外的量。双曲和抛物轨道没有周期，不在定义域内。\n4. 单位：T 以年计，a 以 AU 计，太阳系的 K ≈ 1 yr²/AU³。换成天和千米，K 的数值会变，比例式不变。接口应携带 K 和单位，不能把 K = 1 当作公理写死。\n5. 表示：比较两天体时用交叉乘法 T1²·a2³ 与 T2²·a1³，不开方，也不做除法。观测数据经过舍入，相等检验必须带相对容差，不能要求整数严格相等。\n\n三、正例\n(a) 开普勒原例，精确整数：27² = 729 = 9³，8² = 64 = 4³，交叉乘积 27²·4³ = 8²·9³ = 46656，严格相等。\n(b) 现代数据，精确有理数：取 JPL 近似根数（1800–2050 适用），a 以 AU 计，T = 36000/L̇（儒略年）。用 Fraction 计算 T²/a³：水星 1.0000330，金星 1.0000211，地月质心 1.0000270，火星 1.0000004，木星 0.9991417，土星 0.9998175，天王星 0.9990140，海王星 0.9987720。对地月质心归一后，木星偏差 −885 ppm，质量修正预测 −951 ppm；土星偏差 −210 ppm，预测 −283 ppm。剩余偏差（天王星、海王星约 −1000 ppm）超出质量修正，来自拟合根数本身，属于数据问题，不是定律失效。\n(c) 同一中心的另一系统：木星的伽利略卫星 T²/a³ 分别为 1046.6、1047.1、1047.4、1047.4 yr²/AU³，彼此差 0.07% 以内。定律在木星系内部同样成立，只是常数换成了约 1047，接近 M☉/M♃ = 1047.6。\n\n四、失效例（物理前提失效，不是数值问题）\n跨中心天体误用：把太阳的 K = 1 套在月球上。a = 384400 km = 0.00256956 AU，得 T = a^1.5 年 = 0.0476 天 ≈ 1.14 小时。实际恒星月为 27.3217 天，两者之比为 574.3，与 √(M☉/(M⊕+M☾)) = 573.5 一致。木卫四同样如此：套用太阳常数得 0.516 天，实际为 16.689 天。算术完全正确，错在输入了另一个中心天体的轨道。\n质量不可忽略的情形：双星质量相当时，K 取决于 M1+M2，用单一中心质量会系统性出错。木星的 −950 ppm 是这一效应在行星尺度上的弱版本。\n\n五、数值问题（与上面分开）\n定点表示取 a 为毫 AU、T 为天。地球和海王星交叉乘积为 62 位，u64 能放下。天王星与海王星交叉乘积为 75 位：TN²·aU³ = 25597981167156455710900，TU²·aN³ = 25604078554299674367000，真实相对差 −2.38e-4。按 u64 回绕后两值变为 12347136921307619508 与 18444524064526275608，相对差约 −33%，0.1% 容差检验会误判为违反定律。a ≤ 65535 毫 AU、T < 2^17 天时，最坏乘积需要 82 位，应扩到 u128，或先约分再比较。\n\n六、拟议接口（未改 kernel，只作提案，构建待跑）\n#[total]\npub fn kepler_cross(t1: u32, a1: u16, t2: u32, a2: u16) -> (u128, u128)\n    requires { t1 < 131072 ∧ t2 < 131072 }\n    ensures { result.0 ≡ t1*t1*a2*a2*a2 ∧ result.1 ≡ t2*t2*a1*a1*a1 }\n调用者负责保证两组数据属于同一中心天体，并选定容差。同一中心和质量可忽略都无法由整数契约检测，应作为文档中的排除条件列出。",
+    "evidence": [
+      "原文：J. Kepler, Harmonices mundi libri V, Linz 1619，Smithsonian Libraries 藏本扫描，archive.org 条目 ioanniskepplerih00kepl。第 189 页（扫描页 n280，页眉 Harmonicis Lib. V，页脚签名 Aa 3）末段：'Sed res est certissima exactissimaque, quod proportio quae est inter binorum quorumcunque Planetarum tempora periodica, sit praecise sesquialtera proportionis mediarum distantiarum, id est Orbium ipsorum'。第 190 页（页眉 De Motibus Planetarum，边注 CAP. III）接续椭圆直径限定和地球 1 年、土星 30 年的例子；同页第 XI 条举周期 27 与 8、半径比 9:4。第三章标题 'Summa doctrinae Astronomicae necessaria ad contemplationem Harmoniarum Coelestium' 出现于第 179 页之后。已用 curl 下载 _djvu.txt 全文和 page/n280.jpg 页面图像，亲自核对了拉丁原文。",
+      "https://archive.org/details/ioanniskepplerih00kepl/page/n280/mode/2up",
+      "现代行星根数：JPL SSD, Approximate Positions of the Planets, Table 1（1800 AD–2050 AD）的 a（au）和 L 的变化率（deg/Cy）。https://ssd.jpl.nasa.gov/planets/approx_pos.html（已 curl 抓取）",
+      "质量与卫星数据：NSSDC Planetary Fact Sheet https://nssdc.gsfc.nasa.gov/planetary/factsheet/ ；Moon Fact Sheet（半长轴 0.3844×10^6 km，周期 27.3217 d）https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html ；Sun Fact Sheet（质量 1,988,400×10^24 kg）https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html ；Jovian Satellite Fact Sheet（Io 421.8×10^3 km 1.769138 d，Callisto 1882.7×10^3 km 16.689017 d）https://nssdc.gsfc.nasa.gov/planetary/factsheet/joviansatfact.html （均已 curl 抓取）",
+      "复算命令：python -I kepler3.py（fractions.Fraction 精确有理数，Decimal 精度 30）。输出摘录：'cross check 27^2*4^3 == 8^2*9^3 : 46656 46656 True'；'Jupiter a=5.20288700 T=11.8626068 yr T^2/a^3=0.999141708 ratio_to_Earth=0.999114698 dev=-885.3 ppm mass_pred_dev=-950.6 ppm'；'Neptune a=30.06992276 T=164.790305 yr T^2/a^3=0.998772047 dev=-1255 ppm mass_pred_dev=-48.25 ppm'；'a_Moon = 0.00256956 AU; predicted T = 0.0475748 d = 1.142 h; true 27.3217 d'；'true/pred = 574.289 ; sqrt(Msun/(ME+Mmoon)) = 573.486'；'Io K / Earth K = 1046.62 ; Msun/MJup = 1047.63'；'Callisto via Sun constant: T = 0.515672 d, true 16.689017 d'；'max bits for a<=65535 mAU, T<=2^17 d: 82'。",
+      "溢出复算：python -I -c（TN=60190 d, aU=19189 mAU, TU=30687 d, aN=30070 mAU）输出 'l 25597981167156455710900 75 r 25604078554299674367000 75'，'wrapped 12347136921307619508 18444524064526275608'，'rel -0.00023814124496953344'。"
+    ],
+    "limitations": [
+      "Aiton、Duncan、Field 英译本（American Philosophical Society, 1997）受版权限制，未抓取，未核对其页码；Wikipedia 指向的第 411 页未经本人确认。",
+      "archive.org 的 page_numbers.json 把第 189 页标为 leaf 279，但查看器 n278 实际显示第 187 页；本文以图像核实的 n280 为准，其他人引用时应先目视确认。",
+      "第 190 页内容和第 XI 条的 27:8 例来自 OCR 文本，只做了文字核对，没有逐页目视核对图像。第三章起始页码由 OCR 推定在第 179 页之后，未精确到页。",
+      "AU 取 IAU 2012 定义 149597870.700 km，本次未抓取该决议原文。",
+      "JPL 近似根数是拟合的平均根数。天王星、海王星约 −1000 ppm 的偏差未加解释，不应据此称定律失效；质量修正只解释了木星、土星的大部分偏差。",
+      "T 取儒略年（365.25 d），与恒星年略有差异；地月质心的 T²/a³ = 1.000027，不是严格的 1。",
+      "拟议的 Rattle 接口和 AnTT 契约没有编译，也没有证明，构建待跑。同一中心和质量可忽略两个前提无法由整数类型检测。"
+    ]
+  }
+}
