@@ -7,9 +7,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import casebook, casebook_metadata, experiment_feed, rounding_plot
+    from . import casebook, casebook_metadata, experiment_feed, rounding_plot, software_citation
 else:
-    import casebook, casebook_metadata, experiment_feed, rounding_plot
+    import casebook, casebook_metadata, experiment_feed, rounding_plot, software_citation
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
@@ -125,6 +125,8 @@ def metadata(page, html, zh):
               "image:width": "1280", "image:height": "640", "image:alt": PAGES[page][zh]}
     tags.extend(f'<meta property="og:{k}" content="{escape(v)}">' for k, v in fields.items())
     tags.append('<meta name="twitter:card" content="summary_large_image">')
+    if page == "index":
+        tags.append(f'<link rel="describedby" href="{ORIGIN}codemeta.json" type="application/ld+json">')
     if page in {"paper", "explorer"}:
         tags.append(paper_pool(page))
     if page == "explorer":
@@ -188,7 +190,10 @@ class ChinesePage(HTMLParser):
                 raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
         raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
         # All HTML documents are paired. Both locales share assets and data.
-        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith(("./evidence/", "./casebook/", "./rounding/", "./audits/")):
+        href = attrs.get("href", "")
+        if (tag in ("img", "script", "link") or
+                href in ("./atlas.json", "./conjectures.json", "./codemeta.json", "./CITATION.cff") or
+                href.startswith(("./evidence/", "./casebook/", "./rounding/", "./audits/", "./citation/"))):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))
@@ -222,6 +227,7 @@ def source_list(html):
 
 
 def outputs():
+    yield from software_citation.outputs()
     yield from casebook_metadata.outputs()
     entries = experiment_feed.experiments()
     for zh in (False, True):
@@ -234,6 +240,8 @@ def outputs():
             source = source_list(source)
         if page == "index":
             source = experiment_feed.experiment_list(source, entries)
+            start = source.index('<p id="software-release">') + len('<p id="software-release">')
+            source = source[:start] + software_citation.citation_line() + source[source.index("</p>", start):]
         if page in {"index", "paper"}:
             # Keep the task identical to the casebook, including on the first
             # click offline or with JavaScript disabled (plain text links).

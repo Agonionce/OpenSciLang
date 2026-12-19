@@ -289,6 +289,6 @@ node --test
 
 </details>
 
-[Maintenance](docs/maintenance.md) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
+[Cite the software](https://ephemeral6.github.io/OpenSciLang/?lang=en#cite) · [Maintenance](docs/maintenance.md) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
 Original project code is licensed under [Apache 2.0](LICENSE). Third-party papers, quotations, data and metadata retain their own terms.

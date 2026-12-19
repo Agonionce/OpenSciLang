@@ -14,6 +14,8 @@ python dist/openscilang.pyz reconstruct --demo --json
 
 构建结果包含 wheel、源码分发包、Python 单文件、独立 Skill、两份图表数据和 SHA-256 清单。在全新虚拟环境中用 `python -m pip install --no-index --no-deps` 安装具体的 wheel 路径，离开仓库再运行 `openscilang reconstruct --demo --json`，避免当前目录的源码遮蔽安装结果。核对应有 2,500 张相容矩阵，错误数范围为 0 到 98。在装有 scikit-learn 的开发环境另跑 `python tools/check_reports.py` 比对 Python、网页和独立穷举结果。发布后从公开地址下载，逐项核对摘要，并复测安装命令。
 
+正式版发布后，对照 GitHub Release 的标签、UTC 发布日期和标签对应的完整提交号，更新 [tools/software_citation.py](../tools/software_citation.py) 中的 `VERSION`、`PUBLISHED` 与 `COMMIT`。运行 `python tools/localize_site.py` 同步 CFF、CodeMeta、BibTeX、RIS 与两个首页，再用 `--check` 核对。检查仓库的「Cite this repository」和[中文引用下载](https://ephemeral6.github.io/OpenSciLang/zh/#cite)。MCP、插件、数据快照与后续网页实验各自记录实际使用的版本或提交。
+
 ## Agent Skill 发布
 
 `python tools/sync_skill.py` 同步题库、Python 脚本、许可证和官网的技能分发文件。`python tools/sync_skill.py --check` 只检查差异。官网按 [Agent Skills Discovery RFC 0.2](https://github.com/cloudflare/agent-skills-discovery-rfc) 在项目路径的 `.well-known/agent-skills/` 下提供索引与归档，Skills CLI 支持从带子路径的网址发现技能。索引使用相对地址和归档的 SHA-256。归档根目录直接包含 `SKILL.md`，手动下载的发布版则带 `openscilang/` 外层目录。两者使用相同的五个文件，不要手工改 ZIP。

@@ -289,6 +289,6 @@ node --test
 
 </details>
 
-[维护手册](docs/maintenance.md) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
+[引用软件](https://ephemeral6.github.io/OpenSciLang/zh/#cite) · [维护手册](docs/maintenance.md) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
 项目自有源代码采用 [Apache License 2.0](LICENSE)。第三方论文、引文、数据和元数据各自遵循原始来源的许可条款。
