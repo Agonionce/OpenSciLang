@@ -20,6 +20,36 @@ from tools.fractional_wave import (
 
 
 class FractionalWaveTests(unittest.TestCase):
+    def test_nonzero_tail_near_second_order(self):
+        # At this order the two powers both round to 1 + 2**-52 in binary64.
+        nu = math.nextafter(2.0, 1.0)
+        result = full_and_truncated([2**52, 0, 0], nu, 1.0, window=2)
+        for key in ("abs_error", "error_bound"):
+            self.assertAlmostEqual(result[key], math.log(1.5), places=14)
+        self.assertEqual(result["relative_error"], 1.0)
+        self.assertEqual(caputo_weight(0, nu), 1.0)
+        self.assertGreater(caputo_weight(2**53, 1.5), 0)
+
+    def test_prefactor_straddles_integer_beyond_50_digits(self):
+        # h=2**-332 makes the squared prefactor scale**2 / (2**330 * pi).
+        # An independent decimal enclosure puts adjacent integer scales
+        # on opposite sides of 1 even when the floating-point values coincide.
+        above = 82894214566140024251904084027232219738384250349791
+        pi_lo = Fraction("3.14159265358979323846264338327950288419716939937510582097494459")
+        self.assertLess(Fraction((above-1)**2, 2**330), pi_lo)
+        self.assertGreater(Fraction(above**2, 2**330), pi_lo + Fraction(1, 10**62))
+        for scale, ceiling in [(above-1, 1), (above, 2)]:
+            for rounding in ("ceil", "floor"):
+                result = fixed_point_check_half([1, 1, 1, 0], 2.0**-332, 1, scale, 1,
+                                                c_round=rounding)
+                self.assertEqual(result["c_hi"], ceiling)
+                self.assertEqual(result["c_hat"], ceiling - (rounding == "floor"))
+                self.assertEqual(result["bound_scaled"], ceiling)
+
+    def test_cubic_reference_rejects_underflow(self):
+        with self.assertRaisesRegex(ArithmeticError, "underflow"):
+            cubic_quadrature_gap(1, 1e-220)
+
     def test_telescoping_weights(self):
         for nu in (1.25, 1.5, 1.75):
             total = sum(caputo_weight(k, nu) for k in range(20))

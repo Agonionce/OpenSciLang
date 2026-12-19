@@ -12,16 +12,19 @@ reference for the piecewise-constant second-derivative discretization of Eq. (3)
 its one-step truncation error bound, an exact-integer outward rounding check
 and fixed-point evaluator check for nu = 3/2, an alternating-history contrast,
 and four counterexamples (C1-C4). No Rattle or AnTT execution.
+
+The original submission records results from a 50-digit Decimal implementation.
+The maintained reference brackets the scaled prefactor before rounding. The
+floating-point history and quadrature comparisons remain numerical checks.
 """
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction
+from functools import lru_cache
 import json
 import math
 
 SOURCE = "https://doi.org/10.3390/math8060874"
 U16_MAX = 65535
 U64_MAX = (1 << 64) - 1
-_PI_50 = Decimal("3.14159265358979323846264338327950288419716939937510")
 
 
 def _require_int(value, name, minimum=0, maximum=None):
@@ -44,8 +47,16 @@ def caputo_weight(k, nu):
     """IEEE-754 float evaluation of b_k(nu) = (k+1)^(2-nu) - k^(2-nu) for 1 < nu < 2."""
     _require_int(k, "k", 0)
     _validate_nu(nu)
-    alpha = 2.0 - nu
-    return (k + 1) ** alpha - k ** alpha
+    return _power_gap(k + 1, k, 2.0 - nu)
+
+
+def _power_gap(hi, lo, alpha):
+    """Compute hi**alpha - lo**alpha without subtracting nearly equal powers."""
+    if hi == lo:
+        return 0.0
+    if lo == 0:
+        return hi ** alpha
+    return lo ** alpha * math.expm1(alpha * math.log1p((hi - lo) / lo))
 
 
 def prefactor(nu, h):
@@ -55,12 +66,31 @@ def prefactor(nu, h):
     return (h ** (2.0 - nu)) / math.gamma(3.0 - nu)
 
 
-def _prefactor_half_decimal(h):
-    """50-digit Decimal evaluation of 2 * sqrt(h / pi) from exact int/float h."""
-    h_dec = Decimal(h) if type(h) is int else Decimal.from_float(h)
-    with localcontext() as ctx:
-        ctx.prec = 50
-        return (Decimal(2) * h_dec.sqrt()) / _PI_50.sqrt()
+@lru_cache(maxsize=4)
+def _pi_interval(terms):
+    """Bracket pi using Machin's identity and even alternating partial sums."""
+    def atan_bounds(q):
+        # For even terms, the first omitted term bounds the positive remainder.
+        low = sum(Fraction((-1)**j, (2*j + 1) * q**(2*j + 1)) for j in range(terms))
+        return low, low + Fraction(1, (2*terms + 1) * q**(2*terms + 1))
+
+    a, b = atan_bounds(5)
+    c, d = atan_bounds(239)
+    return 16*a - 4*d, 16*b - 4*c
+
+
+def _scaled_prefactor_half(h, scale):
+    """Return floor and ceiling of 2 * scale * sqrt(h / pi), or fail closed."""
+    # Fraction(h) preserves the exact input, including binary64 subnormals.
+    squared_numerator = 4 * Fraction(h) * scale**2
+    for terms in (12, 48, 128, 256):
+        pi_lo, pi_hi = _pi_interval(terms)
+        low = math.isqrt(squared_numerator // pi_hi)
+        high = math.isqrt(squared_numerator // pi_lo)
+        if high == low:
+            # Strict bounds place the true value strictly inside [low, low+1].
+            return low, low + 1
+    raise ArithmeticError("unable to separate the scaled prefactor from an integer")
 
 
 def full_and_truncated(d2_history, nu, h, window):
@@ -79,14 +109,14 @@ def full_and_truncated(d2_history, nu, h, window):
             raise ValueError(f"d2_history[{idx}] must be a finite real number")
     _require_int(window, "window", 1, n)
     c = prefactor(nu, h)
-    trunc_sum = sum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window))
-    tail_sum = sum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window, n))
+    trunc_sum = math.fsum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window))
+    tail_sum = math.fsum(caputo_weight(k, nu) * d2_history[n - 1 - k] for k in range(window, n))
     trunc_val = c * trunc_sum
     err = c * tail_sum
     full_val = trunc_val + err
     dropped = d2_history[: n - window]
     max_dropped = max((abs(v) for v in dropped), default=0.0)
-    bound = c * max_dropped * (n ** (2.0 - nu) - window ** (2.0 - nu))
+    bound = c * max_dropped * _power_gap(n, window, 2.0 - nu)
     if not (math.isfinite(trunc_val) and math.isfinite(err) and math.isfinite(full_val) and math.isfinite(bound)):
         raise OverflowError("floating-point overflow in Caputo summation")
     bound_holds = (abs(err) == 0.0) if bound == 0.0 else (abs(err) <= bound * (1.0 + 1e-12))
@@ -198,10 +228,9 @@ def fixed_point_check_half(d2_scaled, h, window, scale_c, scale_w, scale_d=1, c_
     d2_scaled holds exact integer-grid values d_hat_j = scale_d * D^2_j for j = 1..n.
     Derived u16 bound inputs (c_hi, tail_hi, max_dropped, window, w_hi, max_window)
     must fit in [0, U16_MAX] (and window >= 1).
-    Uses 50-digit Decimal for c_hi/c_hat (from exact int/float h) to avoid float64
-    boundary underestimation, pure integer arithmetic for weights/tail_hi, and
-    IEEE-754 float summation for the reference full_scaled comparison (scale_d cancels
-    identically in scaled units).
+    Uses rational enclosures for c_hi/c_hat and integers for weights/tail_hi.
+    The returned "sound" flag is a floating-point diagnostic with relative
+    tolerance, not a proof. scale_d cancels identically in scaled units.
     """
     n = len(d2_scaled)
     if n < 1:
@@ -209,20 +238,16 @@ def fixed_point_check_half(d2_scaled, h, window, scale_c, scale_w, scale_d=1, c_
     for idx, val in enumerate(d2_scaled):
         if type(val) is not int:
             raise ValueError(f"d2_scaled[{idx}] must be an int")
-    _require_int(window, "window", 1, n)
+    _require_int(window, "window", 1, min(n, U16_MAX))
     _require_int(scale_c, "scale_c", 1)
-    _require_int(scale_w, "scale_w", 1)
+    _require_int(scale_w, "scale_w", 1, U16_MAX)  # The lag-zero weight alone is scale_w.
     _require_int(scale_d, "scale_d", 1)
     _validate_h(h)
     if c_round not in ("ceil", "floor"):
         raise ValueError("c_round must be 'ceil' or 'floor'")
 
-    c_dec = _prefactor_half_decimal(h)
-    with localcontext() as ctx:
-        ctx.prec = 50
-        sc_c = Decimal(scale_c) * c_dec
-        c_hi = int(sc_c.to_integral_value(rounding=ROUND_CEILING))
-        c_hat = c_hi if c_round == "ceil" else int(sc_c.to_integral_value(rounding=ROUND_FLOOR))
+    c_lo, c_hi = _scaled_prefactor_half(h, scale_c)
+    c_hat = c_hi if c_round == "ceil" else c_lo
 
     weights = [floor_scaled_weight_half(k, scale_w) for k in range(window)]
     w_hi = sum(weights)
@@ -257,6 +282,10 @@ def cubic_quadrature_gap(n=4, h=1.0):
     _validate_h(h)
     t_n = n * h
     continuous_exact = (4.0 / (3.0 * math.sqrt(math.pi))) * (t_n ** 1.5)
+    if continuous_exact == 0.0:
+        raise ArithmeticError("continuous cubic reference underflowed in binary64")
+    if not math.isfinite(continuous_exact):
+        raise OverflowError("continuous cubic reference overflowed in binary64")
     d2_right = [j * h for j in range(1, n + 1)]
     discrete_full = full_and_truncated(d2_right, nu=1.5, h=h, window=n)["full"]
     gap = discrete_full - continuous_exact
