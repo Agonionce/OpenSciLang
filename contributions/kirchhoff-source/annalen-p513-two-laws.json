@@ -1,0 +1,26 @@
+{
+  "task": "kirchhoff-source",
+  "source": "kirchhoff",
+  "kind": "proposal",
+  "draft": {
+    "summary": "两条定律在 Annalen 第 64 卷第 513 至 514 页，作为解释电桥平衡的引理插在实验部分。节点律按“指向接点为正”记号，回路律按“沿一个方向为正”记号，回路律由欧姆的线性张力分布推出。单回路时它退化为 S = A/L。",
+    "artifact": "一、原文定位\nKirchhoff 时为柯尼斯堡物理研讨班的学生（Studiosus），论文载于 Poggendorff 主编的 Annalen der Physik und Chemie，1845 年第 64 卷第 4 期，第 497–514 页。两条定律不是论文主体。主体用欧姆原理求圆形金属板内的等张力曲线。定律出现在结尾的实验段：为了测量圆板的微小电阻变化，作者把板接入桥式装置（Taf. V, Fig. 4），需要证明平衡条件 (AC):(BC) = (AD):(BD)。于是在第 513 页先证明一个关于“任意连接的导线系统”的命题（Satz）。\n\n二、原文符号与两条定律\n第一部分（第 513 页）：导线 1, 2, …, μ 在一点相遇时，I₁ + I₂ + … + I_μ = 0。I 是电流强度（Intensitäten der Ströme），全部“朝接触点方向记为正”。依据只有一句：接触点得到多少电，就失去多少电。这是稳态下的电荷守恒，不是由欧姆定律推出的。\n第二部分（第 513–514 页）：导线 1, 2, …, ν 组成闭合图形时，I₁ω₁ + I₂ω₂ + … + I_νω_ν 等于该路径上全部电动势之和。ω 是导线的电阻（Widerstände），I 全部“沿同一方向记为正”。证明用欧姆的线性张力分布：导线 i 上离起点 l 处的张力为 m_i − n_i l，K_i 是导线 i 与下一根导线接触处的电动势。首尾相接得 m_i − n_i l'_i + K_i = m_{i+1}，绕一圈相加得 Σ n_i l'_i = Σ K_i。再代入 I_i = n_i k_i q_i 和 ω_i = l'_i/(k_i q_i)，k 为导电能力，q 为截面，即得 Σ I_i ω_i = Σ K_i。\n现代读法：第一条是节点电流定律（KCL），第二条是回路定律（KVL）。但原文第二条两边是“电流×电阻”与“接触处电动势”，没有现代的“电压降”概念。原文的“Spannung”是欧姆意义上的验电张力，读成电位属于现代解释。\n\n三、与欧姆 S = A/L 的关系\n回路中没有分支时，节点律保证各段电流相同，I_i = S。回路律变为 S(ω₁ + … + ω_ν) = K₁ + … + K_ν，正是欧姆的 S = A/L：L 对应 Σω（全回路折合长度），A 对应 ΣK（张力之和）。所以回路律是欧姆全回路公式向多回路的推广，节点律是欧姆体系里没有的新前提。作者自己说，反复使用这一命题，总能得到求出全部 I 所需的方程个数。这个说法原文没有证明。\n复算：K = 10、ω = 2 + 3 的单回路，S = 10/5 = 2，与 ohm-source 已有贡献的数值一致。\n\n四、正例：原文的电桥应用\n第 514 页取 Fig. 4 的编号：1 = AC，2 = CB，3 = AD，4 = DB，5 = CD（检流计）。要求 I₅ = 0，于是 I₁ + I₂ = 0，I₃ + I₄ = 0，I₁ω₁ − I₃ω₃ = 0，I₂ω₂ − I₄ω₄ = 0，得 ω₁/ω₂ = ω₃/ω₄。\n数值复算：取 ω = 10、20、15、30、5，电池电动势 2、内阻 1，用分数精确解节点方程。得 I₁ = I₂ = 6/95，I₃ = I₄ = 4/95，I₅ = 0，电池电流 2/19。三个节点的流入和都为 0。回路 A-C-D-A 的 ΣIω 为 0。经电池的回路 ΣIω = 2，等于电动势。AC 与 AD 的压降都是 12/19，所以检流计两端等电位。把 ω₂ 改成 21，I₅ = 3/3203 ≈ 9.37×10⁻⁴，平衡被破坏。\n\n五、失效例一：记号问题（数值/翻译层面）\n原文两条定律的正方向约定不同。节点律中 I 指向接点为正，回路律中 I 沿绕行方向为正，同一个 I₂ 在两组方程里方向相反。按原文记号，在 C 点 I₁ + I₂ = 0，表示 I₂ = −I₁。若形式化时给每根导线固定一个方向（A→B），再照抄 I₁ + I₂ = 0，实际 I₁ + I₂ = 12/95 ≠ 0。平衡条件 ω₁/ω₂ = ω₃/ω₄ 恰好对这个符号错误不敏感，所以只检查原文结论发现不了这个错误。形式化必须给每条边固定参考方向，并在节点处用关联矩阵的 ±1 记号。\n另一个排印问题：第 514 页中间一行印成 “= K₁ K₂ + .. + K_ν”，K₁ 与 K₂ 之间缺加号；同页末行写成 K₁ + K₂ + .. + K_ν。照字面读会把 K₁K₂ 当成乘积。\n\n六、失效例二：物理前提失效\n(a) 节点律依赖“接触点得失电量相等”，即稳态。RC 充电回路中取电容一块极板为节点：R = 1000 Ω，C = 1 μF，电源 10 V，t = 1 ms 时导线流入极板的传导电流为 3.679 mA，没有传导电流流出，节点和不为 0。这不是算错，而是电荷在节点积累。补上位移电流 C·dV/dt = 3.679 mA 后才平衡，但这已是 Maxwell 的扩展，不在原文内。\n(b) 回路律的证明假设电动势全部位于导线接触处（K_i 在 Berührungsstelle），导线内张力线性分布。若回路内磁通变化，dΦ/dt = 0.5 V，电阻 2 Ω，回路上没有接触电动势。原文给 ΣK = 0，预测 I = 0，实际 I = 0.25 A。分布在导线内的感应电动势不在原文 K 的定义之内。\n这两例都反驳物理前提，与方程求解的数值精度无关。",
+    "evidence": [
+      "原始文献：Kirchhoff, Ueber den Durchgang eines elektrischen Stromes durch eine Ebene, insbesondere durch eine kreisförmige, Annalen der Physik und Chemie, Bd. 64 (1845), No. 4, S. 497–514, DOI 10.1002/andp.18451400402。开放扫描本：https://zenodo.org/records/2422851（CC0，article.pdf，983943 字节，19 页）。本人已用 curl 下载 https://zenodo.org/records/2422851/files/article.pdf?download=1 并用 pymupdf 渲染页面目视核对。",
+      "PDF 第 1 页（印刷页 497）：刊头 1845, Annalen der Physik und Chemie, Band LXIV, No. 4；标题后署 vom Studiosus Kirchhoff, Mitglied des physikalischen Seminars zu Königsberg；首段说明依据 Ohm 的原理计算圆板中电的分布。",
+      "PDF 第 17 页（印刷页 513）：电桥装置 Taf. V Fig. 4，平衡比例 (AC):(BC)=(AD):(BD)；命题‘Wird ein System von Drähten, die auf eine ganz beliebige Weise mit einander verbunden sind …’；第 1 条 I₁+I₂+..+I_μ=o，‘alle nach dem Berührungspunkte zu als positiv gerechnet’；第 2 条 I₁ω₁+I₂ω₂+..+I_νω_ν = der Summe aller elektromotorischen Kräfte。",
+      "PDF 第 18 页（印刷页 514）：ω 为电阻，I ‘alle nach einer Richtung als positiv gerechnet’；第一部分由‘dem Berührungspunkte … eben so viel Elektricität zugeführt, als entzogen wird’直接得出；第二部分证明用张力 m_i − n_i l_i、K_i、I_i = n_i k_i q_i、ω_i = l'_i/(k_i q_i)；中间行印作‘=K₁ K₂+..+K_ν’缺加号；电桥方程 I₁+I₂=o, I₁ω₁−I₃ω₃=o, I₃+I₄=o, I₂ω₂−I₄ω₄=o，结论 ω₁/ω₂=ω₃/ω₄。",
+      "PDF 第 19 页：Taf. V（标注 Ann. d. Phys. u. Chem. Bd. 64 St. 4），右侧 Fig. 4 为 A、C、B、D 与导线 1–5 的桥形图。",
+      "复算命令：python -I kirch.py（临时目录中的脚本，Fraction 精确节点分析）。输出：balanced I = {1: '6/95', 2: '6/95', 3: '4/95', 4: '4/95', 5: '0'} battery 2/19；node sums toward C, D, A: 0 0 0；loop ACDA I1w1+I5w5-I3w3 = 0；loop battery-A-C-B: I1w1+I2w2+Ib*r = 2 EMF 2；print-convention: I1(toC)+I2(toC) = 0；unbalanced w2=21: I5 = 3/3203 0.0009366219169528567；single loop K=10, w=2+3: S=A/L = 2；RC plate conduction-current sum at t=1ms (A): 0.003679；displacement current C dV/dt (A): 0.003679；induction loop: Kirchhoff sum K=0 -> I=0; Faraday I = 0.25",
+      "复算命令：python -I -c \"from fractions import Fraction as F;print(F(6,95)+F(6,95), F(6,95)*10, F(4,95)*15, F(6,95)*20, F(4,95)*30, F(2)-F(2,19)*1)\"。输出：12/95 12/19 12/19 24/19 24/19 36/19（固定 A→B 方向时 I₁+I₂=12/95；AC 与 AD 压降相等，CB 与 DB 压降相等；A 点电位 36/19）。"
+    ],
+    "limitations": [
+      "只核对了 Zenodo 上的 Wiley 扫描本（CC0）。未与其他馆藏本（如 Gallica、archive.org 的 Annalen 卷）逐页比对，也未抓取 Wiley 出版社页面。",
+      "PDF 自带 OCR 质量差（如页码 504 识别为 5114），定位依据页面图像目视，未做独立转录；德文引文由本人从图像抄录，需另一读者复核。",
+      "‘反复应用总能得到足够方程’一句原文无证明；独立方程个数（节点 n−1 个、回路 b−n+1 个）是后来的图论结果（Kirchhoff 1847），本文没有核对该篇。",
+      "Spannung 读作电位、K 读作现代电动势、ω 读作欧姆单位下的电阻都属于现代解释；1845 年的电流与电阻单位到 SI 的定标未核对。",
+      "两个失效例（位移电流、感应电动势）用的是现代物理，属于原文适用范围之外的反例，不是原文自身的矛盾。",
+      "未涉及 Rattle/AnTT；任何把两条定律写成内核契约或证明的结论均为构建待跑。"
+    ]
+  }
+}
