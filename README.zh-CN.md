@@ -50,7 +50,7 @@
 
 ## 动手实验
 
-[反推 scikit-learn 分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [Python](docs/python.md#中文) · [接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)
+[反推 scikit-learn 分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [Python](docs/python.md#中文) · [Agent 技能](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill) · [连接 MCP](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=paper#mcp) · [79 份独立审读题面与引用](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#dataset)
 
 <details>
 <summary>舍入后的分数能隐藏多少错误？</summary>

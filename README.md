@@ -50,7 +50,7 @@ Two readers can check the same answer independently and compare their reasoning.
 
 ## Run an experiment
 
-[Reconstruct a scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) · [Python](docs/python.md) · [Agent setup](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill)
+[Reconstruct a scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) · [Python](docs/python.md) · [Agent skill](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) · [Connect MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=paper#mcp) · [79 audit prompts and citation](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#dataset)
 
 <details>
 <summary>How many mistakes can rounded scores hide?</summary>
