@@ -37,6 +37,17 @@ function boundary(rule) {
   return {errors, positives: errors * cutoff - (rule === "nearest" ? 0 : 1)};
 }
 
+// The README and the interactive presets use exactly the same three tables.
+// At the published split the negatives are the smaller class, so each
+// false positive reduces TSS more than a miss.
+function examples(rule = "nearest") {
+  return {
+    reset: transitTable(2938, 2475, 150227, rule),
+    minimum: transitTable(boundary(rule).errors, 0, 150227, rule),
+    control: transitTable(2940, 2940, 98000, rule)
+  };
+}
+
 function parseTrial(hash) {
   const match = /^#m1\/(nearest|half-up|half-even|truncate)\/([1-9]\d{3})\/(0|[1-9]\d{0,3})\/([1-9]\d{4,5})$/.exec(hash);
   if (!match || hash !== match[0]) return null;
@@ -88,7 +99,7 @@ function evidence(row, zh) {
   ].join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, parseTrial, trialLink, evidence});
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, evidence});
 if (typeof window !== "undefined") {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
@@ -113,6 +124,10 @@ if (typeof window !== "undefined") {
     const {tn, fp, fn, tp} = row.counts;
     get("kind").textContent = get("status").textContent = row.published ?
       t("FIG. 9 · PUBLISHED", "图 9 · 原始计数") : t("SYNTHETIC TABLE", "合成对照 · 假设计数");
+    for (const [id, example] of Object.entries(examples(row.rule))) {
+      const c = example.counts;
+      get(id).setAttribute("aria-pressed", String(c.fn === fn && c.fp === fp && c.tp === tp));
+    }
     for (const [id, value] of Object.entries({tn, fp, fn, tp, errors:e})) get(id).textContent = fmt(value);
     for (const el of [total, miss, positives]) get("num-" + el.id).textContent = fmt(+el.value);
     get("accuracy").textContent = row.accuracy.toFixed(6) + "%";
@@ -171,8 +186,9 @@ if (typeof window !== "undefined") {
     syncLink();
   }
 
-  function preset(e, fn, p) {
-    load(e, fn, p, rule.value);
+  function preset(id) {
+    const {fp, fn, tp} = examples(rule.value)[id].counts;
+    load(fp + fn, fn, tp + fn, rule.value);
     syncLink();
   }
 
@@ -204,9 +220,10 @@ if (typeof window !== "undefined") {
       changed();
     });
   }
-  get("reset").addEventListener("click", () => preset(2938, 2475, 150227));
-  get("control").addEventListener("click", () => preset(2940, 2940, 98000));
-  for (const id of ["rule-wrap", "bound", "copy-question", "sample-vote"]) get(id).hidden = false;
+  for (const id of Object.keys(examples())) {
+    get(id).addEventListener("click", () => preset(id));
+  }
+  for (const id of ["rule-wrap", "trial-cases", "bound", "copy-question", "sample-vote"]) get(id).hidden = false;
   share("share-trial", trialLink);
   share("trial-evidence", evidence);
   if (window.OSL.root) {

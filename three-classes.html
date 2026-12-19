@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Reconstruct three-class confusion matrices from a scikit-learn classification report. Count possible tables and test where errors can go, in your browser." data-zh-content="从 scikit-learn 三分类报告反推混淆矩阵。计算可行矩阵总数、每个格子的精确上下界，并查看能达到边界的实例。">
+  <title data-zh="从三分类报告反推混淆矩阵 · OpenSciLang">Three-class confusion matrix from a classification report · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/three-classes.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/three-classes.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/three-classes.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Three-class confusion matrix from a classification report · OpenSciLang">
+  <meta property="og:description" content="Reconstruct three-class confusion matrices from a scikit-learn classification report. Count possible tables and test where errors can go, in your browser.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/three-classes.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/three-classes-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Three classes and 30 mistakes. Can all the arrows reverse?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./three-classes.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./three-core.js"></script>
+  <script defer src="./three-classes.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./classification-report.html" data-zh="二分类报告">Binary reports</a>
+      <a href="./research.html" data-zh="Agent 挑战">Agent challenges</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/three-classes.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="turn" aria-labelledby="title">
+      <div class="question-box">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="三分类实验　/　合成数据">THREE CLASSES　/　SYNTHETIC DATA</span></p>
+        <h1 id="title" data-zh="30 次误判，究竟错在哪？">Where did the 30 mistakes go?</h1>
+        <p data-zh="A、B、C 各有 100 个样本，每类都判对 90 个。拖动滑块，试着把所有误判的方向反过来，同时保持下列分数不变。">Each class has 100 examples and 90 correct predictions. Move the slider to reverse every mistake while keeping all three scores fixed for every class.</p>
+        <dl>
+          <div><dt data-zh="精确率">Precision</dt><dd>0.9000</dd></div>
+          <div><dt data-zh="召回率">Recall</dt><dd>0.9000</dd></div>
+          <div><dt>F1</dt><dd>0.9000</dd></div>
+        </dl>
+        <div class="turn-actions">
+          <a class="btn primary" href="#audit" data-zh="检验自己的报告 ↓">Try your report ↓</a>
+          <button type="button" class="btn" id="challenge" hidden data-zh="复制 Agent 题面">Copy agent challenge</button>
+        </div>
+        <div id="puzzle-copy" role="status"></div>
+        <a class="ref" id="card" hidden download data-zh="下载三分类题卡 · PNG ↓">Download the puzzle card · PNG ↓</a>
+      </div>
+      <div class="display">
+        <div class="legend"><span data-zh="错误流向">MISCLASSIFICATIONS</span><span data-zh="实际 → 预测">ACTUAL → PREDICTED</span></div>
+        <svg id="cycle" viewBox="0 0 480 316" role="img" aria-labelledby="cycle-title">
+          <title id="cycle-title" data-zh="A 错分到 B、B 错分到 C、C 错分到 A，各 10 次。">10 errors each from A to B, B to C and C to A.</title>
+          <g class="flows">
+            <g transform="translate(240 46) rotate(51.938)" class="forward">
+              <path d="M42 -14H211"/><polygon points="208,-23 228,-14 208,-5"/>
+              <text transform="translate(134.5 -35) rotate(-51.938)" y="7">10</text>
+            </g>
+            <g transform="translate(406 258) rotate(231.938)" class="back">
+              <path d="M42 -14H211"/><polygon points="208,-23 228,-14 208,-5"/>
+              <text transform="translate(134.5 -35) rotate(-231.938)" y="7">0</text>
+            </g>
+            <g transform="translate(406 258) rotate(180)" class="forward">
+              <path d="M42 -14H274"/><polygon points="271,-23 291,-14 271,-5"/>
+              <text transform="translate(166 -35) rotate(-180)" y="7">10</text>
+            </g>
+            <g transform="translate(74 258) rotate(360)" class="back">
+              <path d="M42 -14H274"/><polygon points="271,-23 291,-14 271,-5"/>
+              <text transform="translate(166 -35) rotate(-360)" y="7">0</text>
+            </g>
+            <g transform="translate(74 258) rotate(-51.938)" class="forward">
+              <path d="M42 -14H211"/><polygon points="208,-23 228,-14 208,-5"/>
+              <text transform="translate(134.5 -35) rotate(51.938)" y="7">10</text>
+            </g>
+            <g transform="translate(240 46) rotate(128.062)" class="back">
+              <path d="M42 -14H211"/><polygon points="208,-23 228,-14 208,-5"/>
+              <text transform="translate(134.5 -35) rotate(-128.062)" y="7">0</text>
+            </g>
+          </g>
+          <g class="nodes">
+            <g transform="translate(240 46)"><circle r="34"/><text y="9">A</text></g>
+            <g transform="translate(406 258)"><circle r="34"/><text y="9">B</text></g>
+            <g transform="translate(74 258)"><circle r="34"/><text y="9">C</text></g>
+          </g>
+          <text x="240" y="174" class="rate">90%</text>
+          <text x="240" y="195" class="rate-label" data-zh="准确率">ACCURACY</text>
+        </svg>
+        <div id="slider" hidden>
+          <label for="split"><span data-zh="把 A 错分到 B">A misclassified as B</span><output for="split" id="amount">10 / 10</output></label>
+          <input id="split" type="range" min="0" max="10" value="10" step="1">
+          <div class="stops"><button type="button" data-x="0">A → C</button><button type="button" data-x="5" data-zh="平分">Split evenly</button><button type="button" data-x="10">A → B</button></div>
+        </div>
+        <noscript><p data-zh="反转三条箭头，每类仍然判错 10 个。启用 JavaScript 可拖动滑块并检验报告。">Reverse all three arrows. Each class still has 10 mistakes. Enable JavaScript for the slider and report checker.</p></noscript>
+      </div>
+    </section>
+    <section id="audit" aria-labelledby="audit-title">
+      <p class="eyebrow" data-zh="复算　/　scikit-learn">RECONSTRUCTION　/　scikit-learn</p>
+      <h2 id="audit-title" data-zh="一份报告，几张混淆矩阵？">How many confusion matrices fit?</h2>
+      <p class="hint" data-zh="粘贴三分类报告。每类的名称按输入顺序替换为 A、B、C。仅在浏览器中计算。">Paste a three-class classification report. Labels become A, B and C in order. The calculation runs in your browser.</p>
+      <div class="lab-grid">
+        <div class="report-entry">
+          <label for="report" data-zh="分类报告">Classification report</label>
+          <div class="presets" hidden>
+            <button id="sample" type="button" data-zh="上面的实验">Example above</button>
+            <button id="giant" type="button" data-zh="30 亿样本">3 billion examples</button>
+            <button id="clash" type="button" data-zh="冲突示例">Conflicting scores</button>
+          </div>
+          <textarea id="report" rows="8" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" translate="no" aria-describedby="privacy">              precision  recall  f1-score  support
+           A    0.9000  0.9000    0.9000      100
+           B    0.9000  0.9000    0.9000      100
+           C    0.9000  0.9000    0.9000      100
+    accuracy                      0.9000      300
+   macro avg    0.9000  0.9000    0.9000      300
+weighted avg    0.9000  0.9000    0.9000      300</textarea>
+          <div class="turn-actions" id="commands" hidden>
+            <button class="btn primary" type="button" id="solve" data-zh="反推矩阵 →">Reconstruct →</button>
+            <button type="button" id="clear" data-zh="清空">Clear</button>
+            <a class="ref" href="./classification-report.html" data-zh="只有两类？">Only two classes?</a>
+          </div>
+          <p id="privacy" data-zh="只需汇总数据。请保留分数末尾的零，不要粘贴样本明细。">Use summary rows only. Keep trailing zeros and leave out individual records.</p>
+        </div>
+        <div class="report-result">
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <h3 id="verdict" data-zh="11 张可行矩阵">11 possible matrices</h3>
+            <p id="summary" data-zh="A 判成 B 的次数可以是 0 到 10 之间的任意整数。">Any integer from 0 to 10 works for A predicted as B.</p>
+          </div>
+          <div id="ranges" hidden>
+            <table>
+              <caption data-zh="行是实际类别，列是预测类别。点选一个格子，查看能达到上下界的完整矩阵。">Rows are actual classes, columns are predictions. Select a cell to see complete tables at its limits.</caption>
+              <thead><tr><td></td><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead>
+              <tbody id="grid"></tbody>
+            </table>
+            <p class="selected" id="selected" aria-live="polite"></p>
+            <div id="tables"></div>
+          </div>
+          <noscript><p data-zh="启用 JavaScript 可查看各格上下界。">Enable JavaScript to inspect cell bounds.</p></noscript>
+        </div>
+      </div>
+      <div id="share" hidden>
+        <div class="turn-actions">
+          <button class="btn" type="button" id="link" data-zh="复制数值复算链接">Copy numeric replay link</button>
+          <button class="btn" type="button" id="evidence" data-zh="复制所选格的证据">Copy evidence for this cell</button>
+          <a class="ref" href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏 OpenSciLang ↗">Star OpenSciLang on GitHub ↗</a>
+        </div>
+        <p data-zh="链接和证据中含分数与样本数，省略原始类别名。分享前请核对是否可公开。">Both exports include scores and sample sizes, with original labels removed. Check that you can share the numbers.</p>
+        <div id="share-note" role="status"></div>
+      </div>
+    </section>
+    <section class="notes">
+      <div>
+        <h2 data-zh="多留几位小数就够了吗？">Would more digits help?</h2>
+        <p data-zh="在上面的合成实验里，设 A 判成 B 的次数为 x。每个类别都判错 10 次，也正好收到 10 个误报。于是 B 判成 C、C 判成 A 的次数也都是 x。反向三条边各有 10 − x 次。">In the synthetic example, let x count A predicted as B. Each class loses ten examples and gains ten false positives. That forces B → C and C → A to carry x mistakes too. Each reverse arrow carries 10 − x.</p>
+        <p data-zh="从 0 到 10 的 11 个整数全部可行。即使报告给出精确分数，也无法确定哪一类会被错分到哪一类。">All 11 integers from 0 to 10 work. Even the exact scores leave the direction of every mistake open.</p>
+        <a class="ref" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/three-classes.md" data-zh="查看推导与 Python 复现 ↗">Read the proof and reproduce it in Python ↗</a>
+      </div>
+      <div>
+        <h2 data-zh="复算的前提">What the checker assumes</h2>
+        <p data-zh="一个等权、单标签的测试集，恰好三类。每类样本数为 1 到十亿之间的整数。没有预测到某类时，其精确率取零。每个分数最多九位小数，按最近值舍入，允许两个中点。">Use one unweighted, single-label test with exactly three classes. Each support must be an integer from 1 to a billion. Undefined precision is zero. Scores use up to nine decimal places, rounding to nearest with either tie allowed.</p>
+        <p data-zh="如有 accuracy、macro avg 或 weighted avg，也会逐项核验。每格的上下界分别可达，不能任意拼在一起。超过计算上限时不报告部分结果。">The check includes accuracy, macro avg and weighted avg when supplied. Each cell’s limits are attainable separately. Combining them may give an impossible table. If the search exceeds its budget, the result stays unresolved.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html" data-zh="五级 Agent 挑战 →">Agent challenges · L1–L5 →</a><a href="./#experiments" data-zh="选读与订阅">Follow experiments</a></footer>
+</body>
+</html>

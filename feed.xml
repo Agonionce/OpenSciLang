@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-19T16:00:26Z</updated>
+  <updated>2026-12-19T17:08:14Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/three-classes.html</id>
+    <title>Where did the 30 mistakes go?</title>
+    <updated>2026-12-19T17:08:14Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en" type="text/html" />
+    <category term="Machine learning" />
+    <summary>Three classes have 100 examples each. Every precision, recall and F1 score is exactly 0.9. How many A examples could the model have called B? Can you reverse every mistake without changing the report?</summary>
+    <content type="html">&lt;p&gt;Three classes have 100 examples each. Every precision, recall and F1 score is exactly 0.9. How many A examples could the model have called B? Can you reverse every mistake without changing the report?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Each class sends and receives ten mistakes. If A sends x to B, then B sends x to C and C sends x to A. Each reverse direction has 10 − x mistakes. Every integer from 0 through 10 works, giving 11 matrices with identical scores.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/three-classes.md"&gt;Proof and Python example&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/metrics.html#one-sample</id>
     <title>Can a planet detector report both 99.02% and 0.97?</title>

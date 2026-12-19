@@ -107,9 +107,10 @@
             <button type="button" id="one-more" hidden aria-label="阳性数增加 1">+1</button>
           </div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn" id="reset">恢复图 9</button>
-          <button type="button" class="btn" id="control">试试合成对照</button>
+        <div class="trial-cases" id="trial-cases" hidden role="group" aria-label="对比三张计数表">
+          <button type="button" id="reset">图 9 原表</button>
+          <button type="button" id="minimum">固定原样本比例，取最低 TSS</button>
+          <button type="button" id="control">合成对照</button>
         </div>
         <a class="matrix-source" href="#one-sample">阳性数只差 1，结论会变吗？ ↓</a>
       </div>

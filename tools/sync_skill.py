@@ -1,10 +1,14 @@
 """Bundle the offline lab as a readable single-file skill script."""
 import argparse
+from hashlib import sha256
+from io import BytesIO
 import json
 from pathlib import Path
+from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills" / "openscilang"
+SKILL_FILES = ("SKILL.md", "agents/openai.yaml", "references/audit.md", "scripts/lab.py", "LICENSE")
 
 
 def catalog():
@@ -42,6 +46,43 @@ def outputs():
     yield SKILL / "LICENSE", read("LICENSE")
 
 
+def archive(prefix=""):
+    """Same five normalized files for direct discovery and folder-based installs."""
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as skill_zip:
+        for name in SKILL_FILES:
+            info = ZipInfo(prefix + name, (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            skill_zip.writestr(info, (SKILL / name).read_text(encoding="utf-8").encode("utf-8"))
+    return buffer.getvalue()
+
+
+def hosted_files():
+    # The Skills CLI probes this path relative to the GitHub Pages project.
+    # The discovery archive must put SKILL.md at its root. The release ZIP
+    # has an extra openscilang/ directory for manual extraction.
+    folder = ROOT / ".well-known" / "agent-skills"
+    metadata = (SKILL / "SKILL.md").read_text(encoding="utf-8").split("---\n", 2)[1]
+    fields = dict(line.split(": ", 1) for line in metadata.strip().splitlines())
+    if fields["name"] != SKILL.name or not 1 <= len(fields["description"]) <= 1024:
+        raise ValueError("Check the skill name and single-line description")
+    payload = archive()
+    name = SKILL.name + ".zip"
+    index = {
+        "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+        "skills": [{
+            "name": SKILL.name,
+            "description": fields["description"],
+            "type": "archive",
+            "url": name,
+            "digest": "sha256:" + sha256(payload).hexdigest(),
+        }],
+    }
+    yield folder / name, payload
+    yield folder / "index.json", (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -53,6 +94,14 @@ def main():
             raise SystemExit(f"Refresh {path.name} with python tools/sync_skill.py")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(source, encoding="utf-8", newline="\n")
+        print(path.relative_to(ROOT))
+    for path, data in hosted_files():
+        if path.exists() and path.read_bytes() == data:
+            continue
+        if args.check:
+            raise SystemExit(f"Refresh {path.name} with python tools/sync_skill.py")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
         print(path.relative_to(ROOT))
 
 
