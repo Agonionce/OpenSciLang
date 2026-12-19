@@ -1,0 +1,24 @@
+{
+  "name": "ephemeral6",
+  "owner": {
+    "name": "OpenSciLang contributors"
+  },
+  "metadata": {
+    "description": "OpenSciLang tools for independent paper audits and science challenges."
+  },
+  "plugins": [
+    {
+      "name": "openscilang",
+      "source": "./plugins/openscilang",
+      "description": "Audit a paper from its source, find a counterexample or check a science challenge with five local MCP tools.",
+      "category": "education",
+      "keywords": [
+        "science",
+        "paper-audit",
+        "reproducibility",
+        "counterexamples",
+        "mcp"
+      ]
+    }
+  ]
+}

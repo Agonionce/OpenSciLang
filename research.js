@@ -99,6 +99,8 @@
     const target = selector.value, config = MCPSetup.config(target);
     $("mcp-desktop").hidden = target !== "desktop";
     $("mcp-cli").hidden = target === "desktop";
+    $("native-guide").hidden = $("native-skills").hidden = !config.plugin;
+    $("mcp-fetch").hidden = !!config.plugin;
     $("mcp-command").textContent = config.text || "";
     $("mcp-editor").hidden = $("save-config").hidden = $("mcp-local").hidden = !config.path;
     $("local-command").textContent = config.path ? "node setup.cjs " + MCPSetup.preset(target) : "";

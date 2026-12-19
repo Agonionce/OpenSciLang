@@ -1,0 +1,25 @@
+{
+  "name": "openscilang",
+  "version": "0.1.0",
+  "description": "Audit a paper from its source, find a counterexample or check a science challenge with five local MCP tools.",
+  "author": {
+    "name": "OpenSciLang contributors",
+    "url": "https://github.com/Ephemeral6/OpenSciLang"
+  },
+  "homepage": "https://ephemeral6.github.io/OpenSciLang/",
+  "repository": "https://github.com/Ephemeral6/OpenSciLang",
+  "license": "Apache-2.0",
+  "keywords": [
+    "science",
+    "paper-audit",
+    "reproducibility",
+    "counterexamples",
+    "mcp"
+  ],
+  "mcpServers": {
+    "openscilang": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/index.cjs"]
+    }
+  }
+}

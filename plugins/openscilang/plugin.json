@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "openscilang",
+  "version": "0.1.0",
+  "description": "Audit a paper from its source, find a counterexample or check a science challenge with five local MCP tools.",
+  "author": {
+    "name": "OpenSciLang contributors",
+    "url": "https://github.com/Ephemeral6/OpenSciLang"
+  },
+  "homepage": "https://ephemeral6.github.io/OpenSciLang/",
+  "repository": "https://github.com/Ephemeral6/OpenSciLang",
+  "license": "Apache-2.0",
+  "keywords": [
+    "science",
+    "paper-audit",
+    "reproducibility",
+    "counterexamples",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "OpenSciLang",
+        "shortDescription": "Audit papers and check science challenges",
+        "longDescription": "Give an agent a paper without hints or try a challenge from L1 to L5. Check a quantitative claim, change an assumption and preserve the first answer before reviewing the evidence.",
+        "developerName": "OpenSciLang contributors",
+        "category": "Education",
+        "capabilities": [
+          "Read"
+        ],
+        "websiteURL": "https://ephemeral6.github.io/OpenSciLang/",
+        "defaultPrompt": [
+          "Draw a source and give me the paper audit prompt without hints.",
+          "Give me the level 4 mesh challenge. Save the solution until I ask.",
+          "请复核这篇论文，给出可复算的证据和对照。"
+        ],
+        "brandColor": "#BF4B26",
+        "composerIcon": "./assets/icon.svg",
+        "logo": "./assets/icon.svg"
+      }
+    }
+  }
+}

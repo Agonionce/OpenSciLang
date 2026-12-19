@@ -13,6 +13,8 @@ const MCPSetup = (() => {
   const stdio = {type:"stdio", ...local};
   const json = (key, server) => JSON.stringify({[key]:{[name]:server}}, null, 2);
   const modes = {
+    "codex-plugin": {plugin:true, text:"codex plugin marketplace add Ephemeral6/OpenSciLang\ncodex plugin add openscilang@ephemeral6"},
+    "claude-plugin": {plugin:true, text:"claude plugin install openscilang --marketplace Ephemeral6/OpenSciLang"},
     codex: {text:"codex mcp add openscilang -- " + cli},
     claude: {text:"claude mcp add --scope local --transport stdio openscilang -- " + cli},
     desktop: {},

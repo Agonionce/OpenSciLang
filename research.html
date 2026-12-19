@@ -77,13 +77,15 @@
         <a class="jump" href="./replay.html#run" data-zh="复核六份 Agent 首答 →">Replay six agent responses →</a></p>
     </section>
     <details id="mcp">
-      <summary><span data-zh="通过 MCP 接入 Agent">Connect your agent via MCP</span><small>Codex · Claude · VS Code · Cursor</small></summary>
+      <summary><span data-zh="安装 Agent 插件或接入 MCP">Install a plugin or connect via MCP</span><small>Codex · Claude · VS Code · Cursor</small></summary>
       <div class="connect">
         <div>
           <label for="mcp-client" data-zh="1　选择客户端">1　Choose a client</label>
           <select id="mcp-client">
-            <option value="codex">Codex CLI</option>
-            <option value="claude">Claude Code</option>
+            <option value="codex-plugin" data-zh="Codex CLI · 插件">Codex CLI · Plugin</option>
+            <option value="claude-plugin" data-zh="Claude Code · 插件">Claude Code · Plugin</option>
+            <option value="codex" selected data-zh="Codex CLI · 仅 MCP">Codex CLI · MCP only</option>
+            <option value="claude" data-zh="Claude Code · 仅 MCP">Claude Code · MCP only</option>
             <option value="desktop">Claude Desktop</option>
             <option value="copilot">VS Code · Copilot</option>
             <option value="vscode" data-zh="VS Code · 编辑器管理">VS Code · Editor-managed</option>
@@ -91,6 +93,10 @@
             <option value="json" data-zh="其他客户端 · JSON">Other clients · JSON</option>
           </select>
           <div id="mcp-cli">
+            <div id="native-guide" hidden>
+              <p data-zh="需要 Git、Node.js 20+ 和支持插件的客户端。在终端运行下方命令，确认信任项目仓库后，重新打开客户端。已有 OpenSciLang MCP 时，请只保留一种接入方式。">Use Git, Node.js 20+ and a client with plugin support. Run in a terminal, review the project source and reopen the client. Use only one OpenSciLang connection.</p>
+              <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins" data-zh="查看插件内容和卸载方法 ↗">Review the plugin and removal steps ↗</a>
+            </div>
             <div id="mcp-editor" hidden>
               <p><span data-zh="在项目根目录使用">Project file</span> <code id="mcp-path"></code></p>
               <p id="mcp-guidance"></p>
@@ -101,7 +107,8 @@
               <button class="btn" type="button" id="copy-command" data-zh="复制配置">Copy setup</button>
               <button class="btn" type="button" id="save-config" hidden data-zh="下载 JSON ↓">Save JSON ↓</button>
             </div>
-            <p><span data-zh="需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。">Requires Node.js 20+. First launch downloads the package from GitHub.</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup" data-zh="下载超时？试试离线启动 ↗">Timed out? Try offline setup ↗</a></p>
+            <p id="mcp-fetch"><span data-zh="需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。">Requires Node.js 20+. First launch downloads the package from GitHub.</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup" data-zh="下载超时？试试离线启动 ↗">Timed out? Try offline setup ↗</a></p>
+            <p id="native-skills" hidden><span data-zh="插件已包含五个本机工具和两个技能">The plugin includes five local tools and two skills</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
           </div>
           <details id="mcp-local" hidden>
             <summary data-zh="在本地启动，跳过 npx">Run locally without npx</summary>

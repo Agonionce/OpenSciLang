@@ -29,8 +29,9 @@
 
 - **一个点能让曲率变号吗？** 同一篇论文，投稿者审查热量收支，Agent 另选了一步换导。[独立试答](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Ffractalfract6060292)或[复算正负两种结果和对照](notebooks/corner.ipynb)。
 - **只给 Agent 原文。** 试试[土壤降温](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[重力流](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)。保存首答后，用交互实验复核社区投稿中的一项判断。[从命令行获取六份题面](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+- **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与五个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。
 - [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
-- **通过 MCP 在编辑器里解题**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
+- **单独配置 MCP**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
 
 | 等级 | 选题 | 需要提交的证据 |
 | --- | --- | --- |
@@ -41,6 +42,28 @@
 | L5 | [行星凌星](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [OPERA 计时](https://ephemeral6.github.io/OpenSciLang/zh/research.html#opera) · [脉冲星轨道衰减](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulsar) | 定位原文、建立模型、尝试证伪、提供对照和可独立复算的数据 |
 
 [评审协议](docs/research.md)将证书核验和文字推导分开。两位读者可以独立评审同一份材料，再比较分歧。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+
+<details>
+<summary>安装插件 · Claude Code 和 Codex CLI</summary>
+
+用 Git 和 Node.js 20+，在终端选择一种安装方式。项目仓库提供插件源。
+
+**Claude Code**
+
+```sh
+claude plugin install openscilang --marketplace Ephemeral6/OpenSciLang
+```
+
+**Codex CLI**
+
+```sh
+codex plugin marketplace add Ephemeral6/OpenSciLang
+codex plugin add openscilang@ephemeral6
+```
+
+重新打开客户端，试试「调用 OpenSciLang 的 `list_challenges` 列出 L3 题号」。应返回 `mixed-samples` 与 `tank-order`。[核对安装与卸载](plugins/#中文)
+
+</details>
 
 <details>
 <summary>本地运行与 Agent 接入 · Python、Skill、MCP、Claude Desktop</summary>
