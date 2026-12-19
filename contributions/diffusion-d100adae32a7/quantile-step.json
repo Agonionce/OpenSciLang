@@ -1,0 +1,15 @@
+{
+  "task": "diffusion-d100adae32a7",
+  "source": "ref-d100adae32a7",
+  "kind": "proposal",
+  "draft": {
+    "summary": "固定累计概率并不固定节点加权和。按 §3 印出的显式格式取 γ=0，一步后加权和增加 ηΔt(P_N−P_0)。同一脉冲在 ηΔt=3/5 个长度单位时首次发生节点相撞。",
+    "artifact": "令 γ=0，故 X=Y。位置以 L 计，时间以 T 计，η 取 1 L/T，h=ηΔt 以 L 计。P 为无量纲累计概率。旧节点严格递增，X₀=0。记 mᵢ=Pᵢ−Pᵢ₋₁>0，qᵢ=mᵢ/(Xᵢ−Xᵢ₋₁)，i=1,…,N。内点权重 wₖ=ΔPₖ=(mₖ+mₖ₊₁)/2，末点按 Remark 3 取 w_N=(P_N−P_{N−2})/2，令 q_{N+1}=0。左端固定，不用虚节点。\n\n按旧值同时更新 X′ₖ=Xₖ+hXₖ(qₖ−qₖ₊₁)/wₖ，k=1,…,N。左端对 S=ΣwₖXₖ 贡献为零。相邻项合并得 S′−S=hΣ(Xᵢ−Xᵢ₋₁)qᵢ=hΣmᵢ=h(P_N−P₀)。因此只要 h>0 且概率跨度为正，Remark 3 末行的等式就不随上述更新成立。固定的是各段概率 mᵢ。\n\n取 X=(0,1,2,3)，P=(0,1,6,7)/7，初始分段密度为 (1,5,1)/7 L⁻¹。三个非零节点的权重均为 3/7，位移依次为 h 乘 (−4/3,8/3,1)。新间距为 1−4h/3、1+4h、1−5h/3，故严格保序恰需 0<h<3/5（仅此初态的正步长）。h=1/2 时新位置为 (0,10,100,105)/30，分段密度最小值为 5/21 L⁻¹，积分为 1，S 从 18/7 增至 43/14。h=3/5 时末段宽度为零，h=7/10 时末段反向且所有位置仍非负。两者都拒绝重建密度，不能只检查最小节点。\n\n固定上述初态，输入 j=10h 的整数值 1 至 7，返回三个候选位置的 1/30 L 刻度。调用方只接受严格递增且首项为正的结果。域外拒绝，不舍入、不截断、不裁负。乘积最大 56，所有位置和中间量在 0 至 116 内，远小于 i64 上界 2⁶³−1。AnTT 词汇用左节点加回位移的等式避免自然数减法。\n\n```rattle\n#[total]\npub fn step(j: u8) -> (i64, i64, i64)\n    requires { j > 0 ∧ j ≤ 7 }\n    ensures { result.0 + specs.back j ≡ 30 ∧ result.1 ≡ specs.mid j ∧ result.2 ≡ specs.tip j }\n{\n    let n = j as i64;\n    (30 - 4 * n, 60 + 8 * n, 90 + 3 * n)\n}\n```\n\n```antt\nfrom Prim.Native.Nat use ℕ, ◌+◌, ◌*◌\nabbrev pub back : ℕ → ℕ\nback j = 4 * j\nabbrev pub mid : ℕ → ℕ\nmid j = 60 + 8 * j\nabbrev pub tip : ℕ → ℕ\ntip j = 90 + 3 * j\n```\n\n```python\nfrom fractions import Fraction as F\nP = [F(i,7) for i in (0,1,6,7)]\nX = [0,1,2,3]\ndef gaps(x):\n    return [b-a for a,b in zip(x,x[1:])]\nm = gaps(P)\nw = [(m[i]+m[i+1])/2 for i in range(2)] + [(P[3]-P[1])/2]\nq = [a/b for a,b in zip(m,gaps(X))] + [0]\ndef S(x):\n    return sum(a*b for a,b in zip(w,x[1:]))\nassert S(X) == F(18,7) and sum(m) == 1\nfor j in range(1,8):\n    h = F(j,10)\n    y = [0]+[X[i+1]*(1+h*(q[i]-q[i+1])/w[i]) for i in range(3)]\n    assert [30*a for a in y] == [0,30-4*j,60+8*j,90+3*j]\n    assert S(y)-S(X) == h*(P[-1]-P[0])\n    d = gaps(y)\n    assert min(y) == 0 and min(d[:2]) > 0\n    assert d[-1] == F(6-j,6)\n    if min(d) > 0:\n        rho = [a/b for a,b in zip(m,d)]\n        assert min(rho) > 0 and sum(a*b for a,b in zip(rho,d)) == 1\n        if j == 5:\n            assert min(rho) == F(5,21) and S(y) == F(43,14)\n        print(j, S(y), min(rho))\n    else:\n        print(j, S(y), \"collision\" if d[-1] == 0 else \"crossing\")\n```",
+    "evidence": [
+      "Denys Dutykh, Numerical Simulation of Feller’s Diffusion Equation, Mathematics 7(11), 1067（2019 出版版），https://doi.org/10.3390/math7111067 。§3 式(9)前定义固定累计概率，式后给出算术均值和显式更新；Remark 3 给出两端处理、ΔP_N 和加权和等式，紧随其后的算法摘要给出 X=e^(−γt)Y 及前向差分恢复密度。"
+    ],
+    "limitations": [
+      "只核对印刷的一阶单步式和合成脉冲。§4 开头说明实际模拟采用高阶自适应步进，未检查作者 Matlab 代码或推断其结果。Rattle 与 AnTT 为草案，未编译或机证。"
+    ]
+  }
+}
