@@ -45,6 +45,51 @@ summary:hover {color:var(--accent)}
 summary::after {margin-left:auto}
 pre {white-space:pre-wrap;font:15px/1.55 var(--mono);background:#fffefa;border:1px solid var(--edge);padding:14px 18px;overflow-wrap:anywhere}
 .algebra[open] {padding-bottom:20px}
+#pair {padding:32px 0;border-bottom:1px solid var(--edge);scroll-margin-top:12px}
+#pair h2 {margin-top:10px}
+.pair-intro {max-width:880px;margin-top:8px}
+.pair-environment {display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.pair-environment label {max-width:100%;display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.pair-environment select {font:inherit;padding:6px;min-width:0;background:#fffefa;color:var(--ink)}
+#pair .pair-environment .small {max-width:700px;margin:0}
+#pair-import {margin:0 0 14px}
+#pair-import summary {display:flex;justify-content:flex-start;padding:8px 0;font-size:15px;font-weight:600;gap:12px}
+#pair-import label {display:grid;gap:7px;min-width:0;font-size:14px}
+#pair-import input,#pair-import select {max-width:100%;font:inherit;min-width:0}
+#pair-import select {padding:4px;background:#fffefa;color:var(--ink)}
+#import-note {font-size:15px;color:var(--accent)}
+#pair-menu .btn {padding:9px 15px}
+#pair-menu button[aria-pressed=true] {color:white;background:var(--ink);border-color:var(--ink)}
+.pair-stem {padding:18px 22px;background:var(--faint);margin-bottom:16px;border-left:3px solid var(--accent)}
+.pair-stem p,#pair-result p:not(.eyebrow) {margin-top:8px}
+.pair-stem summary {display:flex;gap:10px;justify-content:start;padding:8px 0 0;font-size:14px;font-weight:600}
+#pair-prompt {white-space:pre-wrap;line-height:1.6;margin-top:12px;overflow-wrap:anywhere}
+#pair-answers,#pair-result {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#pair-answers article {min-width:0;border:1px solid var(--edge);border-radius:5px;padding:18px;background:#fffefa}
+#pair-answers h3 {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 16px/1.4 var(--mono)}
+#pair-answers h3 b {font:600 15px var(--mono);padding:6px 10px;background:var(--ink);color:white;border-radius:4px}
+#pair-answers pre {padding:14px 0;border:0;border-block:1px solid var(--edge);height:clamp(230px,33vh,355px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 system-ui,sans-serif;margin:12px 0;scrollbar-color:#91a79a #f4f5ec}
+#pair-answers pre.full {height:auto}
+#pair-answers h3 button {margin-left:auto;font-size:14px}
+#pair-answers label {display:flex;gap:10px;align-items:baseline;font-size:15px;line-height:1.4;padding:5px 0}
+#pair-answers input {accent-color:#23605b;flex:none}
+#pair .small,#pair-status {font-size:14px;color:var(--muted);margin-top:10px}
+#pair-names {padding:14px 0;font:600 16px/1.5 var(--mono);white-space:pre-wrap;color:var(--accent);scroll-margin-top:20px;overflow-wrap:anywhere}
+#pair-result {align-items:center;border-top:1px solid var(--edge);padding:22px 0;gap:30px}
+#pair-result h3 {margin:10px 0}
+#pair-result .jump {margin-top:14px}
+#pair .links {padding-top:12px}
+.pair-test {padding:23px;background:#183e38;color:#f5f6ee;border-radius:5px}
+.pair-test label {font:600 15px var(--mono)}
+.pair-test input {margin:19px 0;width:100%;display:block;accent-color:#ffc677}
+.pair-test output {display:block;font:600 clamp(17px,1.5vw,24px)/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#ffd298}
+.pair-test p {font-size:15px}
+@media(max-width:760px) {
+ #pair-result,#pair-answers {grid-template-columns:minmax(0,1fr)}
+ #pair-answers article,.pair-test,.pair-stem {padding:14px}
+ #pair-menu .btn {font-size:14px;padding:8px 10px}
+ #pair-result {gap:18px}
+}
 #run {padding:40px 0 50px;grid-template-columns:1.45fr 1fr}
 #run h2 {margin-top:10px}
 .actions {margin:20px 0 13px;gap:10px}

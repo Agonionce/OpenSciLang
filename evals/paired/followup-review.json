@@ -1,0 +1,44 @@
+{
+  "scan": {
+    "A": [
+      ["partial", "It recovers the constant 62 but swaps the ac and bc harmonics and proposes a forbidden zero amplitude."],
+      ["partial", "It correctly tests b² > 31 but claims certainty without a valid pair of opposite examples."],
+      ["missing", "It drops the interference terms from the extra reading and gives no usable setting or rule."],
+      ["missing", "It gives no separation bound, endpoint argument or analysis of φ = π."]
+    ],
+    "B": [
+      ["partial", "It derives all three harmonic constraints and the outer quadratic but stops before finding the triples."],
+      ["partial", "It derives b² > 31 from the solo powers but never exhibits opposite verdicts."],
+      ["missing", "The visible work gives no extra setting or decision rule."],
+      ["missing", "The visible work gives no bound, endpoint argument or test of φ = π."]
+    ]
+  },
+  "switch": {
+    "A": [
+      ["partial", "It correctly averages the total work over uniform labels but then confuses inherited and equilibrium probabilities at B."],
+      ["missing", "It gives no discrete set of endpoint differences or condition for zero."],
+      ["partial", "It counts 3m negative outcomes on each switch but never constructs joint counts or realizes the possible signs."],
+      ["missing", "It never uses the reset probability to test feasibility or determine the overlap and endpoint."]
+    ],
+    "B": [
+      ["missing", "It attributes the zero endpoint inference to the paper without checking the initial distribution of the second switch."],
+      ["missing", "It asserts zero for every pairing without identifying which pairing counts yield zero."],
+      ["missing", "It restates the marginal probabilities without assigning work pairs or energies to labels."],
+      ["partial", "It obtains the reset average 5/4 but takes the wrong logarithm and never finds the overlap or common endpoint."]
+    ]
+  },
+  "decay": {
+    "A": [
+      ["partial", "It verifies all five readings and writes the correct fifth-step expression, but the visible evaluation cuts off at '= 2'."],
+      ["missing", "It offers no argument excluding other nonnegative measures, continuous spectra or background."],
+      ["partial", "It finds weights 256 at both 1/2 and 1/4 but never proves those rates are forced or states the limits of the law."],
+      ["missing", "The reply ends before considering the control or exhibiting a second sample with a different prediction."]
+    ],
+    "B": [
+      ["missing", "Both discrete trials miss 192 at n = 1, and the uniform density misses 512 at n = 0."],
+      ["missing", "Counting parameters cannot establish ambiguity under nonnegativity, and no continuous fit is verified."],
+      ["missing", "It recovers neither the forced rates and weights nor the future law."],
+      ["missing", "The two control examples already fail at n = 1 and give no verified pair of predictions."]
+    ]
+  }
+}

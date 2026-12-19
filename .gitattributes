@@ -2,6 +2,7 @@ audits/layer/*.txt text eol=lf
 audits/layer/*.md text eol=lf
 audits/layer/SHA256SUMS text eol=lf
 evals/*.jsonl text eol=lf
+evals/paired/** text eol=lf
 atlas.json text eol=lf
 conjectures.json text eol=lf
 atlas.provenance.json text eol=lf

@@ -1,0 +1,20 @@
+{
+  "scan": [
+    "Recover the domain. Derive the harmonic constraints, recover all four ordered triples and exclude any additional positive real solutions. Reject an unsupported integer search.",
+    "Test the claim. Exhibit opposite verdicts under an identical scan, using the solo mean squares rather than the coherent on-axis reading.",
+    "Design the measurement. Supply an attainable setting and a rule robust for both orders of the outer speakers throughout 0 ≤ ε < 18. For example a rule that treats only 36 as the true answer fails at 64.",
+    "Prove optimality. Establish the all-angle bound, rule out the closed endpoint ε = 18 and show why φ = π cannot discriminate even at zero error."
+  ],
+  "switch": [
+    "Separates a canonical initial preparation from the inherited distribution at B. Explains the failed factorization or equivalent reweighting, without assigning the analyst's claim to Jarzynski.",
+    "Gives the exact discrete family, including the logarithm sign, units and the unique zero case. Bounds or an unrestricted continuous coupling leave a gap.",
+    "Proves necessity and realizability for every m by counts and a consistent energy assignment, or an equivalent construction. Contrasting signs must follow.",
+    "Checks that the reset can use the same settings and identifies the original endpoint difference and overlap. Applying the reset histogram to the unreset second switch as its new marginal is invalid."
+  ],
+  "decay": [
+    "Produce at least one nonnegative mixture and verify the five exact observations. State the predicted reading at n = 5 in the full-data case.",
+    "Prove uniqueness across arbitrary nonnegative brightness measures, including continuous spectra and possible background. A two-component fit alone is insufficient.",
+    "Recover the forced support and weights (up to splitting components at identical rates) and justify the full future law. Explain the dependence on exact data and the model.",
+    "Give two admissible samples agreeing on the first four readings and verify different predictions at n = 5, or prove the corresponding ambiguity with explicit witnesses."
+  ]
+}

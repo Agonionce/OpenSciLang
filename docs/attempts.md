@@ -25,6 +25,14 @@ The [spring control](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=e
 
 [弹簧对照](https://ephemeral6.github.io/OpenSciLang/zh/replay.html)使用另外编写的两种推导，两者共用一份有效的上界证书。中点能量的预测相差 245，只有先插值状态的算法正确。此对照没有改动六份首答。
 
+## Two local models · 双模型盲评
+
+[Review anonymized first attempts](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay) · [中文盲评](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay) · [Protocol and reproducible checks / 试验协议与复算](../evals/paired/)
+
+The paired trial uses three new tasks, raw text, per-input digests and four evidence checks per task. Use its own collector and the **Compare your own first responses** panel. Keep these files separate from the six certificate tasks below.
+
+对照试验有三道新题，保留文本首答和每题的输入摘要，每题有四项证据检查。请使用试验自带的采集器和“用自己的首答做对照”入口，与下方六道证书题分开复核。
+
 ## Replay · 离线复算
 
 Use Node 20+ in the repository or the extracted kit. No model account is needed for replay. The last command emits a packet compatible with **Review a packet** on the [research desk](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en). Redirect to a UTF-8 file or download individual packets on the replay page.

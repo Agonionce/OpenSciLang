@@ -23,6 +23,8 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 
 ## Agent 能证明什么？
 
+**[双模型盲评 · 你相信哪份推导？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#pair-decay)**　余辉从 512 降到 192、80、36、17。五个读数足以确定下一个吗？先审查两款本地模型的首答，再删去一次观测，看看结论如何改变。[仅下载题面](evals/paired/prompts.jsonl) · [接入自己的模型](evals/paired/)
+
 **[只给论文，让 Agent 自己选题 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中选一篇。Agent 能找出关键主张、识别隐含假设，再设计一项可能推翻自己判断的检验吗？
 
 另一项[声波实验](https://ephemeral6.github.io/OpenSciLang/zh/research.html#layer)中，四个 Codex 会话算出了相同的反射功率占比，其中两份答卷跳过了原文中相同的推导步骤。[查看四份首答与隐去分组的评审](audits/layer/) · [在 Colab 复算](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb)

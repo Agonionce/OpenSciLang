@@ -23,6 +23,8 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 
 ## What can an agent prove?
 
+**[Blind review · Which argument holds up?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#pair-decay)** A light fades from 512 to 192, 80, 36 and 17. Do those five readings determine the next one? Review two local models’ first attempts, then remove one measurement and see what changes. [Prompts only](evals/paired/prompts.jsonl) · [Run your model](evals/paired/)
+
 **[Give it just a paper →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery)** Choose one of four papers. Can the agent identify a consequential claim, expose a hidden assumption and design a test that could change its own verdict?
 
 In a separate [wave experiment](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#layer), four Codex sessions got the same reflected power. Two skipped the same steps in the paper. [Read the submissions and masked reviews](audits/layer/) or [rerun the calculation in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb).
