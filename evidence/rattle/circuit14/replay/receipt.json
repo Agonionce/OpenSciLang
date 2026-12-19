@@ -1,0 +1,117 @@
+{
+  "bazel": "bazel 9.3.1",
+  "call": {
+    "bazel_exit": 1,
+    "log_sha256": "a0e4181755993d334fff29cf7997d80c1a4cb137a60a5f607a723b1132a98d6f",
+    "matched": [
+      "error: `main` has goals",
+      "goal returns, line 7",
+      "result ≡ 14",
+      "i = 2, r1 = 3, r2 = 3"
+    ],
+    "package": "osc_dhvebd8v",
+    "staged_sha256": {
+      "machine/BUILD.bazel": "b3d98df609625e7e8c2d9247b23bc7898b5ff29f0414ccbe7c8dde48b31cb475",
+      "machine/proofs/Guarantee.antt": "39bd73b691753624dc60d686e34bbda6a2b1825debaf7d9d94719c3ba2a8c715",
+      "machine/proofs/Lib.antt": "0ef31ea4829acb7035e2bb943404ab76da1a66b84647cd95f09038aaac286183",
+      "machine/src/main.rt": "a6fb8691cc84a4e4d8f00ef1bc25273d93cbc36f597db7f1ebf75cb9b32027d6"
+    }
+  },
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "7d6a752d2c5dce1b88c5f248a4265e54487994e2d2b52583014b226879877318",
+    "matched": [
+      "machine/proofs/Guarantee.antt:22:9",
+      "claim = refl",
+      "`15` (expected)",
+      "`14` (found)"
+    ],
+    "package": "osc_xf_03t3d",
+    "staged_sha256": {
+      "machine/BUILD.bazel": "908f9985d028acfb5ea05bcc9058ed6a242eb02711256facd499546fa88ea10b",
+      "machine/proofs/Guarantee.antt": "26ab3daa2929959648d1498fcf22d9e8f9eca176c25290a96ab97fd8b4b67b15",
+      "machine/proofs/Lib.antt": "0ef31ea4829acb7035e2bb943404ab76da1a66b84647cd95f09038aaac286183",
+      "machine/src/main.rt": "91d8a22a87616d36a29c04586de0ff034a9bcbdf8e14cd3f38d929a095f22823"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "driver_sha256": "1dde58c84cc8cd4c98065ecaad6999d3a2532c2f817a461368cb1b53e9647926",
+  "event": "local_circuit14_program_check",
+  "finished_utc": "2026-12-19T11:46:46.942662+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=6"
+  ],
+  "inputs_sha256": {
+    "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+    "machine/BUILD.bazel": "00bc40c808374beedba0cc96e9f8014ed184e97f361c36d470cc30151ca21aa7",
+    "machine/proofs/Guarantee.antt": "39bd73b691753624dc60d686e34bbda6a2b1825debaf7d9d94719c3ba2a8c715",
+    "machine/proofs/Lib.antt": "0ef31ea4829acb7035e2bb943404ab76da1a66b84647cd95f09038aaac286183",
+    "machine/src/main.rt": "91d8a22a87616d36a29c04586de0ff034a9bcbdf8e14cd3f38d929a095f22823",
+    "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+    "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+    "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+  },
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "actions": [
+      {
+        "action": "RattleTheorem",
+        "cache_hit": false,
+        "exit": 0,
+        "runner": "processwrapper-sandbox",
+        "target": "//osc_qfa1cdjr:openscilang"
+      },
+      {
+        "action": "RattleTyping",
+        "cache_hit": false,
+        "exit": 0,
+        "runner": "processwrapper-sandbox",
+        "target": "//osc_qfa1cdjr:openscilang"
+      },
+      {
+        "action": "RattleTheorem",
+        "cache_hit": false,
+        "exit": 0,
+        "runner": "processwrapper-sandbox",
+        "target": "//osc_qfa1cdjr/machine:circuit14"
+      },
+      {
+        "action": "RattleVerdict",
+        "cache_hit": false,
+        "exit": 0,
+        "runner": "processwrapper-sandbox",
+        "target": "//osc_qfa1cdjr/machine:circuit14"
+      },
+      {
+        "action": "RattlePublish",
+        "cache_hit": false,
+        "exit": 0,
+        "runner": "processwrapper-sandbox",
+        "target": "//osc_qfa1cdjr/machine:circuit14"
+      }
+    ],
+    "bazel_exit": 0,
+    "elf_bytes": 78976,
+    "elf_sha256": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+    "entry": "0x3010",
+    "execution_log_sha256": "6bea7f66abf93a2fe999bc1d440b853986739fd4eeb329f9aafea45675ccfebc",
+    "exit_status": 14,
+    "log_sha256": "ab8c053b4bf477cd797790fae656b4b98f76973ab346e654471f01c5f26e03ae",
+    "package": "osc_qfa1cdjr",
+    "staged_sha256": {
+      "machine/BUILD.bazel": "5a0fde64da837cd8c3922301c641f17d653f6ce21ca48c61d245dad3645d7c8d",
+      "machine/proofs/Guarantee.antt": "39bd73b691753624dc60d686e34bbda6a2b1825debaf7d9d94719c3ba2a8c715",
+      "machine/proofs/Lib.antt": "0ef31ea4829acb7035e2bb943404ab76da1a66b84647cd95f09038aaac286183",
+      "machine/src/main.rt": "91d8a22a87616d36a29c04586de0ff034a9bcbdf8e14cd3f38d929a095f22823"
+    },
+    "stderr_bytes": 0,
+    "stdout_bytes": 0,
+    "theorem_sha256": "47ee1c9702ccd5cddac56f2d1e18964304049d3dd5d750b2089d378b85c20a08"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+}

@@ -8,6 +8,7 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 
 > **[First Rattle circuit library receipt](evidence/rattle/20261219T083506Z/receipt.json) · 19 December 2026**
 > The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
+> **[A verified x86-64 example](evidence/rattle/circuit14/)** · For 2 A through 3 Ω and 4 Ω, the program exits with 14. A second environment on the same host produced identical bytes using the same compiler.
 
 **[Try the three challenges →](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024)**  All three run in your browser without an account, API key or installation.
 
@@ -95,7 +96,7 @@ This [local reconstruction](docs/x024.md) covers one step the authors corrected.
 | Source | [Trace a claim to a specific edition and section](https://ephemeral6.github.io/OpenSciLang/?lang=en#sources). In Ohm’s `S = A/L`, `L` covers the whole circuit. Applying the relation to one component takes [additional assumptions](docs/evidence.md). |
 | Numerical check | [Compare velocity laws](https://ephemeral6.github.io/OpenSciLang/domains.html?lang=en) over 65,536 ordered pairs. A [separate experiment](docs/parallel.md) checks 50 error budgets. |
 | Composition | [Try two resistors in series](https://ephemeral6.github.io/OpenSciLang/?lang=en#lab-title). At 2 A, 12 Ω and 18 Ω give 60 V. Adding the individual drops gives 24 V + 36 V. Run `python tools/check_circuit.py --exhaustive` to check all 256³ input triples and catch a deliberately faulty sum. |
-| Formal proof | The [Rattle library](kernel/README.md) passed its [integer contracts](kernel/specs/Lib.antt) twice on one host. The [negative control](docs/negative-control.md) failed the return obligation on line 25. [Review evidence](evidence/rattle/20261219T083506Z/) |
+| Formal proof | The [integer library](kernel/README.md) passed its [contracts](kernel/specs/Lib.antt). A [fixed executable example](evidence/rattle/circuit14/) returned 14. Rattle rejected both a changed input and a changed guarantee. Replication on another host is open. |
 
 A proof can check a program against a specification under stated assumptions. The circuit still needs independent source review and physical measurements. See the [research roadmap](docs/flagship.md).
 

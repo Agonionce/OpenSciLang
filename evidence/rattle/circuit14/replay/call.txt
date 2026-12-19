@@ -1,0 +1,38 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_dhvebd8v/machine:circuit14 (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_dhvebd8v/machine:circuit14 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_dhvebd8v/machine:circuit14 (2 packages loaded, 10 targets configured).
+[10 / 16] Checking the theorem of //osc_dhvebd8v/machine:circuit14; 0s processwrapper-sandbox ... (2 actions running)
+ERROR: $BUILD_ROOT/upstream/rattle/osc_dhvebd8v/machine/BUILD.bazel:3:14: Checking the theorem of //osc_dhvebd8v/machine:circuit14 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_dhvebd8v/machine:circuit14) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name circuit14 --output bazel-out/k8-fastbuild/bin/osc_dhvebd8v/machine/circuit14.theorem --threads 12 --logic-hashes ... (remaining 99 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `main` has goals that its tactic doesn't prove
+ --> osc_dhvebd8v/machine/src/main.rt:4:1
+  |
+4 | fn main() -> u8
+  | ^
+      this-call : ThisCall
+      lock_limit : main-lock_limit ≤ this-call.lock_limit
+      circuit : { result : ℕ; ensures : { value : ⟦result ≡ specs.circuit i r1 r2⟧ where i = 2, r1 = 3, r2 = 3, result = circuit.result; }; range : circuit.result < (2 ^ 32); }
+    goal returns, line 7 : ⟦result ≡ 14⟧ where result = circuit.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.circuit14.contracts.main-ensures-as-written {𝓁} record {} known.this-call known.circuit.result`, at `known.circuit.result`
+      -- = `12`, `known.this-call.lock_limit` = `4294967296`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.circuit14.crate.needs use main-returns-goal
+      pub main-returns {𝓁} : main-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      main-returns known = grind_qf
+
+found 1 error
+Target //osc_dhvebd8v/machine:circuit14 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.458s, Critical Path: 2.96s
+INFO: 12 processes: 6 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully

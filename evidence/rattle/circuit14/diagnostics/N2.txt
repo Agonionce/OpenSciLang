@@ -1,0 +1,25 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_tee_d5nb:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_tee_d5nb:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_tee_d5nb:openscilang (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/upstream/rattle/openscilang_tee_d5nb/BUILD.bazel:3:15: Checking the theorem of //openscilang_tee_d5nb:openscilang failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_tee_d5nb:openscilang) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang --output bazel-out/k8-fastbuild/bin/openscilang_tee_d5nb/openscilang.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: expected type `circuit i r1 r2 ≡ voltage i r1 + voltage i r1`, but this has type `i * (r1 + r2) ≡ i * r1 + i * r2`
+  --> openscilang_tee_d5nb/proofs/Lib.antt:16:25
+   |
+16 | split_voltage i r1 r2 = mul-add i r1 r2
+   |                         ^^^^^^^^^^^^^^^
+      computed as far as they go, the two types are `Path ℕ (i * (r1 + r2)) (i * r1 + i * r1)` (expected) and `Path ℕ (i * (r1 + r2)) (i * r1 + i * r2)` (found)
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+
+found 1 error
+Target //openscilang_tee_d5nb:openscilang failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.474s, Critical Path: 1.30s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_tee_d5nb:openscilang']' returned non-zero exit status 1.
