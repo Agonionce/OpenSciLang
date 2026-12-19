@@ -1,0 +1,19 @@
+{
+  "task": "velocity-attack",
+  "source": "einstein",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "两个在不同惯性系中测得的同向速度各为 3c/5。直接相加得到 6c/5，按爱因斯坦 §5 合成得到 15c/17。即使把超光速结果截到 c，也无法修复这个错误。",
+    "artifact": "取轴向一致的惯性系 K 和 k。k 相对 K 沿正 x 轴以 v 匀速运动，质点相对 k 沿同向的正 ξ 轴以 w 匀速运动。求 K 中质点的速度 U。v、w、U 与真空光速 c 均以 m/s 计。令 a = v/c、b = w/c，选取有理数 0 ≤ a,b < 1。目标为 U/c = (a+b)/(1+ab)。以分数 a = p/q、b = r/s 输入，其中 0 ≤ p < q、0 ≤ r < s，精确输出为 (ps+rq)/(qs+pr)。分母严格为正，且分母减分子为 (q−p)(s−r) > 0，因此合成值仍小于 1。",
+    "evidence": [
+      "A. Einstein，Zur Elektrodynamik bewegter Körper（1905），§5，夹角一般式后的共线特例。德文用 V 表示光速。https://de.wikisource.org/wiki/Zur_Elektrodynamik_bewegter_K%C3%B6rper",
+      "1920 年英译本 §5 Addition-Theorem of Velocities，w 沿 ξ 轴时的 U 公式。译本用 c 表示光速。https://en.wikisource.org/wiki/On_the_Electrodynamics_of_Moving_Bodies",
+      "精确复算：a = b = 3/5 时，分子为 30，分母为 34，约分得到 15/17。直接相加为 6/5，截到 1 后仍比正确值大 2/17。",
+      "对照输入：a = b = 1/3 时，直接相加为 2/3，合成为 6/10 = 3/5。两者均小于 1，故仅检测光速上界也会漏报。若 a 或 b 为零，两个算法恰好一致。"
+    ],
+    "limitations": [
+      "这里只检验同向共线、低于光速的惯性系变换。两次测量必须分别来自指定的参考系。输入等于 1、反向和非共线情形均在本模型之外。",
+      "算例采用精确有理数。若用定宽整数实现，须另证交叉乘积及其和不溢出。这份数学推导尚未通过 Rattle 或 AnTT 检查，也没有检验实验数据。"
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "task": "voltage-attack",
+  "source": "ohmic",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "先对串联电阻求八位回绕和，再扩位，会丢失电压降。",
+    "artifact": "取 i=1 A，r1=1 Ω，r2=255 Ω。理想串联电路压降为 256 V。故意让和按 256 取模的错误实现会输出 0 V。先把两个电阻都扩大到 u16 可排除这种错误。",
+    "evidence": [
+      "OpenStax University Physics II §9.4 与 §10.2，参见 docs/evidence.md。",
+      "python tools/check_circuit.py 对三元组按字典序搜索，首个不一致为 [1,1,255]。"
+    ],
+    "limitations": [
+      "反例针对故意引入的回绕实现。它不说明 Rattle 有缺陷，也不能代替 AnTT 对内核的证明。"
+    ]
+  }
+}

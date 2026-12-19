@@ -1,0 +1,22 @@
+name: 新文献提案 / Source proposal
+description: 从科学文献提出一条可以复核的命题
+title: "[Source] "
+body:
+  - type: textarea
+    id: provenance
+    attributes:
+      label: 作者、版本、年份、页码与公开链接 / Citation
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: 用自己的话概述命题、变量、单位与适用范围 / Claim and scope
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 预期算例或反例 / Worked example
+    validations:
+      required: true

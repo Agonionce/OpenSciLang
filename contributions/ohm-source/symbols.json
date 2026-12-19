@@ -1,0 +1,18 @@
+{
+  "task": "ohm-source",
+  "source": "ohm",
+  "kind": "proposal",
+  "draft": {
+    "summary": "欧姆第 24 节讨论整个稳态回路。1841 年英译第 478 页的 S = A/L 给出回路电流，单个元件的压降还需局部假设。",
+    "artifact": "S 是电流大小（Gröſse des Stromes），可与现代电流 I 对读。A 是全回路各 Spannungen 的代数和，英译为 tensions，沿选定方向记正负，可类比回路总电动势。这里的 A 是量的符号，不能读成安培单位。L 是全回路的折合长度（reduzirte Länge），由各段折合长度相加，在现代电阻模型中对应总电阻。L 非零时可重排为 A = S × L。举例：若现代等效回路有 2 Ω 和 3 Ω 两个串联电阻，总驱动电动势 10 V，则稳态电流为 2 A。另加局部欧姆关系才得到各段压降 4 V 和 6 V。把 10 V 直接赋给任一电阻都不对。",
+    "evidence": [
+      "G. S. Ohm，Die galvanische Kette, mathematisch bearbeitet，Berlin，1827。TextGrid 页标 [25–26] 说明符号方向，[177–179] 的 C 部分第 24 节定义 S、L、A 并列出适用条件。可检索 ganze reduzirte Länge。https://textgridrep.de/browse/4bpj1.0",
+      "Scientific Memoirs，卷 II，1841，印刷页 478（扫描页 490）。页首列出 S = A/L，紧接着解释全回路的折合长度、各项张力之和与电流大小。https://en.wikisource.org/wiki/Page:Scientific_Memoirs,_Vol._2_(1841).djvu/490"
+    ],
+    "limitations": [
+      "原文限定棱柱形导体各段组成的稳态回路，忽略周围空气影响，每个横截面内的验电作用量一致。分支、瞬变和非欧姆元件需另立模型。",
+      "TextGrid 纯文本中的公式图未显示，公式据英译本核对。德文页标与印本图像、历史量到 SI 单位的定标尚待独立复核。Spannung 和 elektroskopische Kraft 的现代对应属于解释，不能直接视为今日的端电压和力。",
+      "总折合长度为零时原式无定义。给定电流时用 0 Ω 表示理想导线，是正向计算的额外建模约定。"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "task": "newton-source",
+  "source": "newton",
+  "kind": "proposal",
+  "draft": {
+    "summary": "牛顿在推论一中用同一时段内的两条有向位移构造平行四边形。M、N 表示施加的力，AB、AC 表示各自引起的位移，AD 表示合成位移。",
+    "artifact": "在同一惯性系中，让同一物体从 A 静止出发，在起点分别或同时受两个瞬时冲量，随后自由匀速运动。取共同观察时长 1 s。若两次单独作用各产生向东 3 m 和向北 4 m 的位移，则 B=(3,0) m，C=(0,4) m。过 B 作 AC 的平行线，过 C 作 AB 的平行线，交点 D=(3,4) m。合成位移的长度是 5 m。形式化时可用带符号的二维分量相加，并检查长度平方为 25 m²，无须近似开方。\n\n反例：若记录中的 4 m 是向北匀速运动 2 s 的结果，直接套用上述 5 m 的答案就错了。统一到 1 s 后，向北分量只有 2 m，合成位移的长度平方为 13 m²。接口应检查两个时段相同，或先按匀速假设折算。",
+    "evidence": [
+      "I. Newton, The Mathematical Principles of Natural Philosophy, Andrew Motte 英译本（1729），卷一，Axioms, or Laws of Motion，Law III 后的 Corollary I，Pl. I, Fig. I。首段规定相同时长，次段以 M、N 分别作用确定 B、C，随后以平行线确定 D。",
+      "https://en.wikisource.org/wiki/The_Mathematical_Principles_of_Natural_Philosophy_%281729%29/Axioms%2C_or_Laws_of_Motion"
+    ],
+    "limitations": [
+      "初始静止、瞬时冲量、直角坐标和具体数值是为计算选取的现代特例。原文允许斜交，只有两分量垂直时才能直接相加长度平方。",
+      "此文献笔记尚未在 Rattle 和 AnTT 中验证。位移以米计，不能把力的牛顿数直接填入位移接口。"
+    ]
+  }
+}

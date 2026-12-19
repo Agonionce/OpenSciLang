@@ -1,0 +1,10 @@
+.runs/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+.venv/
+node_modules/
+bazel-*
+*.log
+.DS_Store

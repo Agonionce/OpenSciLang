@@ -1,0 +1,24 @@
+name: 反例与负结果 / Counterexample
+description: 指出假设、规范或实现在哪里失效
+title: "[Counterexample] "
+body:
+  - type: textarea
+    id: target
+    attributes:
+      label: 原命题与出处 / Claim and locator
+      description: 请给出任务编号、文献页码或代码版本。
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: 最小输入与结果 / Reproduction
+      description: 写明单位、前提、预期与实际结果，代码可以用文字描述。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 失效的是哪条假设，还是实现？ / Scope and limits
+    validations:
+      required: true

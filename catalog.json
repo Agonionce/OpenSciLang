@@ -1,0 +1,144 @@
+{
+  "sources": [
+    {
+      "id": "newton",
+      "title": "I. Newton · Principia",
+      "year": 1729,
+      "url": "https://en.wikisource.org/wiki/The_Mathematical_Principles_of_Natural_Philosophy_(1729)/Axioms,_or_Laws_of_Motion",
+      "locator": "Motte 英译本，Axioms, or Laws of Motion，Corollary I，力的平行四边形。"
+    },
+    {
+      "id": "ohm",
+      "title": "G. S. Ohm · Die galvanische Kette",
+      "year": 1827,
+      "url": "https://textgridrep.de/browse/4bpj1.0",
+      "locator": "柏林初版，§24，TextGrid 页标 177–179，检索 ganze reduzirte Länge，对照 1841 英译本第 478 页。"
+    },
+    {
+      "id": "memoir",
+      "title": "G. S. Ohm · The Galvanic Circuit",
+      "year": 1841,
+      "url": "https://en.wikisource.org/wiki/Page:Scientific_Memoirs,_Vol._2_(1841).djvu/490",
+      "locator": "Scientific Memoirs, vol. II, p. 478，S = A/L 及其对 A、L 的定义。"
+    },
+    {
+      "id": "einstein",
+      "title": "A. Einstein · On the Electrodynamics of Moving Bodies",
+      "year": 1920,
+      "url": "https://en.wikisource.org/wiki/On_the_Electrodynamics_of_Moving_Bodies",
+      "locator": "1905 年论文的 1920 年英译版，§5 Addition-Theorem of Velocities，共线特例。"
+    },
+    {
+      "id": "resistors",
+      "title": "OpenStax · University Physics II",
+      "year": 2016,
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "locator": "§10.2 Resistors in Series，同电流假设和等效电阻。"
+    },
+    {
+      "id": "ohmic",
+      "title": "OpenStax · University Physics II",
+      "year": 2016,
+      "url": "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
+      "locator": "§9.4 Ohm’s Law，欧姆元件的线性关系及适用范围。"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ohm-source",
+      "role": "reader",
+      "title": "找回欧姆原式中的三个符号",
+      "brief": "对照 1827 年德文与 1841 年英译第 478 页，逐项记录 S、A、L 的原义、页码与现代量的对应关系。标出仍不确定的译法，避免将整回路直接等同于单个元件。",
+      "depends": [],
+      "source": "ohm",
+      "issue": 1,
+      "example": "symbols"
+    },
+    {
+      "id": "series-model",
+      "role": "modeler",
+      "title": "给串联规则划定适用边界",
+      "brief": "写出两个理想电阻的串联前提、欧姆单位与整数表示。说明为什么给定电流时允许零电阻，给出一个分流时失效的具体输入。",
+      "depends": [],
+      "source": "resistors",
+      "issue": 2
+    },
+    {
+      "id": "voltage-model",
+      "role": "modeler",
+      "title": "从整回路过渡到单个元件",
+      "brief": "说明从 S = A/L 到 V = IR 需要什么解释。区分符号重排和物理建模，给出非欧姆元件的限制与整数化误差。",
+      "depends": [
+        "ohm-source"
+      ],
+      "source": "memoir",
+      "issue": 3
+    },
+    {
+      "id": "series-proof",
+      "role": "prover",
+      "title": "检查串联求和有没有溢出",
+      "brief": "在隔离的受信环境复核 kernel 中 series 的 AnTT 契约。用两个 255 Ω 电阻检验上界，记录固定版本、完整构建日志、所有未解目标和公理。",
+      "depends": [
+        "series-model"
+      ],
+      "source": "resistors",
+      "issue": 4
+    },
+    {
+      "id": "circuit-compose",
+      "role": "composer",
+      "title": "组合串联与电压降两条规则",
+      "brief": "将 series 的 Ω 输出接到 voltage 的电阻输入，核对 A、Ω、V。比较先求和与先分配再求和两种算法，列出输入域、导出上界和等价性证明义务。",
+      "depends": [
+        "series-model",
+        "voltage-model"
+      ],
+      "source": "resistors",
+      "issue": 5
+    },
+    {
+      "id": "voltage-attack",
+      "role": "critic",
+      "title": "寻找看似合理却失效的输入",
+      "brief": "给出至少一组能识别错误实现的最小反例，区分数值溢出和物理前提失效。记录输入、期望、实际结果和复现方式。",
+      "depends": [],
+      "source": "ohmic",
+      "issue": 6,
+      "example": "narrow-sum"
+    },
+    {
+      "id": "circuit-proof",
+      "role": "prover",
+      "title": "独立复核组合后的 AnTT 契约",
+      "brief": "审计 circuit 的输出是否确实对应自然数乘法和加法，检查中间类型、外部假设与构建开关。提交可复现记录，失败时保留原始目标。",
+      "depends": [
+        "series-proof",
+        "circuit-compose",
+        "voltage-attack"
+      ],
+      "source": "resistors",
+      "issue": 7
+    },
+    {
+      "id": "newton-source",
+      "role": "reader",
+      "title": "重读牛顿的力平行四边形",
+      "brief": "定位推论一的几何构造。用自己的话区分力与同一时间内的位移，给出互相垂直的例子，列出形式化需要保留的前提。",
+      "depends": [],
+      "source": "newton",
+      "issue": 8,
+      "example": "motte-corollary-i"
+    },
+    {
+      "id": "velocity-attack",
+      "role": "critic",
+      "title": "何时不能直接相加两个速度？",
+      "brief": "从 §5 提取同向共线速度的合成式。用无量纲有理数构造一个能区分经典相加和相对论合成的例子，说明参考系、定义域与分母条件。",
+      "depends": [],
+      "source": "einstein",
+      "issue": 9,
+      "example": "collinear"
+    }
+  ]
+}

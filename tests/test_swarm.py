@@ -1,0 +1,127 @@
+"""Offline tests. External-worker cases launch only a local Python fixture."""
+import contextlib
+import io
+import json
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+import uuid
+from pathlib import Path
+from unittest.mock import patch
+
+import swarm
+
+
+def task(key, role, *deps):
+    return dict(id=key, role=role, title=key, brief="inspect model", source="src", depends=list(deps))
+
+
+WORKER = """
+import json, sys
+request = json.load(sys.stdin.buffer)
+print(json.dumps(dict(
+    summary=request['task']['role'],
+    artifact=','.join(sorted(d['summary'] for d in request['upstream'].values())) or 'source note',
+    evidence=[], limitations=['fixture']
+)))
+"""
+
+
+class SwarmTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.gettempdir()) / ("swarm-" + uuid.uuid4().hex[:12])
+        self.root.mkdir()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.out = self.root / ".runs"
+        self.source = dict(id="src", title="文献", locator="p.1", url="https://example.org")
+        self.tasks = [task("a", "reader"), task("b", "critic"), task("c", "modeler", "a", "b"),
+                      task("d", "prover", "c"), task("e", "composer", "d")]
+        self.catalog = self.root / "catalog.json"
+        self.save()
+
+    def save(self):
+        self.catalog.write_text(json.dumps(dict(tasks=self.tasks, sources=[self.source])), encoding="utf-8")
+
+    def cli(self, *args, expected=0):
+        with patch.object(swarm, "ROOT", self.root), contextlib.redirect_stdout(io.StringIO()) as console:
+            self.assertEqual(swarm.main(args), expected, console.getvalue())
+        return console.getvalue()
+
+    def launch(self, *args, expected=0):
+        before = set(self.out.glob("*/manifest.json"))
+        self.cli("run", *args, expected=expected)
+        manifest, = set(self.out.glob("*/manifest.json")) - before
+        return json.loads(manifest.read_bytes())["tasks"], manifest.parent
+
+    def test_list_brief_and_task_closure(self):
+        self.assertIn("composer", self.cli("list"))
+        self.assertEqual(json.loads(self.cli("brief", "c"))["task"]["depends"], ["a", "b"])
+        states, folder = self.launch("--demo", "--task", "c")
+        self.assertEqual(set(states), {"a", "b", "c"})
+        record = json.loads((folder / "draft-c.json").read_bytes())
+        self.assertEqual(record["mode"], "demo")
+        self.assertEqual(record["status"], "draft")
+        self.assertIn("no LLM", record["draft"]["summary"])
+
+    def test_parallel_then_join(self):
+        barrier = threading.Barrier(2, timeout=5)
+
+        def worker(_, request, timeout):
+            if request["task"]["id"] in ("a", "b"):
+                barrier.wait()
+            if request["task"]["id"] == "c":
+                self.assertEqual(set(request["upstream"]), {"a", "b"})
+            return swarm.demo(request)
+
+        with patch.object(swarm, "invoke", worker):
+            states, _ = self.launch("--demo", "--workers", "2")
+        self.assertEqual(states["e"]["status"], "draft")
+
+    def test_external_subprocess(self):
+        _, folder = self.launch("--task", "c", "--agent", sys.executable, "-c", WORKER)
+        result = json.loads((folder / "draft-c.json").read_bytes())
+        self.assertEqual(result["mode"], "external")
+        self.assertEqual(result["draft"]["artifact"], "critic,reader")
+
+    def test_failed_branch_does_not_stop_independent_work(self):
+        worker = WORKER.replace("print(json", "if request['task']['id'] == 'a': sys.exit(2)\nprint(json")
+        states, folder = self.launch("--agent", sys.executable, "-c", worker, expected=1)
+        self.assertEqual(states["a"]["status"], "failed")
+        self.assertEqual(states["b"]["status"], "draft")
+        for key in "cde":
+            self.assertEqual(states[key]["status"], "blocked")
+            self.assertFalse((folder / f"draft-{key}.json").exists())
+
+    def test_invalid_result_and_timeout(self):
+        for script, delay in [("print('not JSON')", "5"), ("print('{\"status\":\"verified\"}')", "5"),
+                              ("import time; time.sleep(5)", "0.1")]:
+            with self.subTest(script=script):
+                states, _ = self.launch("--task", "a", "--timeout", delay,
+                                        "--agent", sys.executable, "-c", script, expected=1)
+                self.assertEqual(states["a"]["status"], "failed")
+
+    def test_reuse_checks_requests_and_upstream_content(self):
+        self.launch("--demo")
+        with patch.object(swarm, "invoke", side_effect=AssertionError("cache miss")):
+            self.launch("--demo", "--reuse")
+        self.tasks[0]["brief"] = "different question"
+        self.save()
+        with patch.object(swarm, "invoke", wraps=swarm.invoke) as call:
+            self.launch("--demo", "--reuse", "--task", "c")
+            self.assertEqual([c.args[1]["task"]["id"] for c in call.call_args_list], ["a", "c"])
+
+    def test_catalog_rejects_cycles_unknown_dependencies_and_unsafe_ids(self):
+        for bad in [task("z", "reader", "z"), task("z", "reader", "missing"),
+                    task("../z", "reader"), task("a", "reader")]:
+            with self.subTest(task=bad):
+                self.tasks.append(bad)
+                self.save()
+                with self.assertRaises(ValueError):
+                    swarm.load_catalog(self.catalog)
+                self.tasks.pop()
+
+
+if __name__ == "__main__":
+    unittest.main()
