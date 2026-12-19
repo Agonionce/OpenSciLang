@@ -94,3 +94,11 @@ node --test tests/claims.test.js
 ```
 
 合并草稿、通过测试、机器证明成立和物理模型符合现实是四个不同的判断。请保留未解问题与证伪记录，勿用签名或点赞代替证据。
+
+## 维护与许可
+
+[维护手册](docs/maintenance.md) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [复核 Rattle 构建记录](kernel/README.md)
+
+项目自有源代码采用 [Apache License 2.0](LICENSE)。第三方论文、引文、数据及其元数据不在这次授权范围内，请分别查阅原始来源的条款。
+
+Original OpenSciLang source code is licensed under the [Apache License, Version 2.0](LICENSE). This grant excludes third-party papers, quotations, data and metadata. Refer to their respective sources for terms.
