@@ -1,0 +1,19 @@
+{
+  "task": "convection-e948904b0d56",
+  "source": "ref-e948904b0d56",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "控制瑞利数和边界，仅改变水平圆柱到左壁的距离；用全周和半周镜像分解区分真实平均换热变化与采样伪差。",
+    "artifact": "主效应 H1：圆柱轴心到壁面的距离改变全周平均对流 Nu。竞争解释 H2：在预先设定的等效界内全周变化可视为等效，观测到的变化只由半周镜像或稀疏角取样估计产生。拟议配对：Ra_D=3.5×10⁴、N=1（S/D 不适用）、同一等温水平圆柱、D、长度和端部处理、Ts、T∞、空气及物性取值、重力大小及方向、圆柱与左壁的方位和周向角定义、同一左侧垂直壁的材料/热边界和远场边界，网格按同一收敛标准，唯一改变 W=X/r（X 是轴心到壁面距离，净空为 X−r）：近 1.4、远 2.5。这是建议条件，不是本文已发表的配对或新实测。Ra_D=gβ(Ts−T∞)D³/(να)，Nu(θ)=q_conv''(θ)D/[k(Ts−T∞)]，两者无量纲；若做实验，须区分对流与辐射、端部损失。\n\n以同一数据分别求左、右两个等弧长半周的平均 L、R。全周 T=(L+R)/2；单侧镜像估计 T̂=L；偏差 T̂−T=(L−R)/2。因此近减远的 ΔT̂=ΔT+Δ(L−R)/2。预先登记全周物理等效半宽 δT>0 和镜像偏差最小实效 δB>0。对 ΔT 及 ΔT̂−ΔT 分别计算含适用网格、角求积及校准/重复测量不确定度的合并区间；两者共享数据，须处理相关误差。若 ΔT 整个区间高于 δT 或低于 −δT，支持 H1，反驳只有伪差的 H2；只有当 ΔT 整个区间落在 [−δT,δT] 内，同时 ΔT̂−ΔT 整个区间高于 δB 或低于 −δB，才支持在预定分辨率范围内的 H2。若全周和镜像偏差各自整个区间均超出相应界限，两种效应可并存。仅“不显著”不等于等效；区间交叠、有数据缺项或无法建立预算时不裁决。两个合成 oracle 分别展示镜像假阳性与镜像漏掉真实变化，均不是实测。\n\n次级取样反例：每 30° 格以 u∈[0,1]、d=y_i−y_(i+1) 定义 F=y_i−d(3u²−2u³)，G=F+16εu²(1−u)²。节点值完全相同，端导数零，拼接和无壁镜像后均 C¹；当 6d>32ε 时，G'=u(1−u)[−6d+32ε(1−2u)] 在开格内部为负，端值正，故两曲线均正且半周单调。全周平均差 16ε/30。Ra=10³ 时还可用 ε=.0045 和 .005 构造两条同节点的曲线，均值都按三位小数显示为 3.027，却相差 1/3750。此构造不推断作者的求积过程，也不是 CFD 解；有壁时连镜像前提都不能默认。\n\n复现：保存下列代码为 audit.py，运行 python -I audit.py：\nfrom fractions import Fraction as F\nrows=[(1000,'3.808 3.753 3.625 3.392 2.878 1.988 1.216','3.027'),\n      (10000,'5.976 5.922 5.746 5.429 4.767 3.319 1.527','4.826')]\neps=F(1,100)\nfor ra,s,pub in rows:\n    y=list(map(F,s.split()))\n    d=min(a-b for a,b in zip(y,y[1:]))\n    assert y[-1]>0 and 6*d>32*eps\n    base=(sum(y[1:-1])+(y[0]+y[-1])/2)/6\n    bumped=base+16*eps/30\n    assert base < F(pub) < bumped and bumped-base==F(2,375)\n    print(ra,base,bumped,bumped-base)\n    if ra==1000:\n        g1=base+16*F(45,10000)/30\n        g2=base+16*F(5,1000)/30\n        assert g2-g1==F(1,3750)\n        assert all(abs(g-F(pub))<F(1,2000) for g in (g1,g2))\n        print('both display 3.027:',g1,g2,'gap',g2-g1)\ndef audit(near,far,*,near_arcs=(180,180),far_arcs=(180,180)):\n    if near_arcs!=(180,180) or far_arcs!=(180,180):\n        raise ValueError(\"only two equal semicircular means per case\")\n    L,R=near\n    l,r=far\n    true=((L+R)-(l+r))/2\n    mirror=L-l\n    bias=((L-R)-(l-r))/2\n    assert mirror==true+bias\n    return true,mirror,bias\nB,delta=F(3),F(1,10)\nassert audit((B+delta,B-delta),(B,B))==(0,delta,delta)\nassert audit((B,B+delta),(B,B))==(delta/2,0,-delta/2)\nfor kw in ({'near_arcs':(90,270)}, {'far_arcs':(90,270)}):\n    try:\n        audit((B,B),(B,B),**kw)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError('unequal arcs must be rejected')\nprint('synthetic mirror-only and missed-physical-effect controls pass')\n",
+    "evidence": [
+      "主源 Energies 2020, 13(17), 4334，https://doi.org/10.3390/en13174334 。§3 Fig. 5 的筒/墙热电偶数据用于提供热边界；Table 3 Present study 的无壁 0°–180° 节点及均值是 FLUENT 有限体积计算结果，不是逐角实测。Fig. 6 的 20/40°C 为无壁示例，不移用到有壁条件。",
+      "§4 Fig. 7 给出不同位置单圆柱的局部 Nu，含无壁对照；Fig. 8 明确给出单圆柱左侧有壁且 Ra=3.5×10⁴ 的模拟。正文描述 W<1.6 时羽流向侧面偏移或不形成，只作定性锚点，不是通用阈值或上述拟议配对的 Nu 差。Fig. 10–11 讨论五圆柱，不与单圆柱混合配对。",
+      "两对合成的 ε=.01 均值为 4537/1500 和 303/100（Ra=10³），57869/12000 和 19311/4000（Ra=10⁴），在各工况夹住印刷均值 3.027、4.826。额外同舍入显示值的精确断言见复现代码，不主张作者均值错误。",
+      "对读 ref-01290fe28bc9 https://doi.org/10.26552/com.c.2015.3.4-11 ，p.4 引言及 §2 式(1)：竖直叠置的水平筒分别以恒定焦耳功率加热，由热输出获得周向平均 Nu_d=ᾱd/λ；不能用这个平均量替代单筒有壁的局部 Nu(θ)。复用契约前须匹配几何、热边界、Ra 基准及平均定义。"
+    ],
+    "limitations": [
+      "只复算刊出的 CFD 节点并给出合成反例；没有求解新流场、实测近远输入或读取 Fig. 7–8 的精确数值。未知壁面详细数值边界、完整全周原始输出、重复试验和误差预算。",
+      "正性、单调性和平均差是给定印刷节点下的数学结论，不是对未知数据不确定度的保证。真实换热效应需另行获得全周数据与误差预算。"
+    ]
+  }
+}
