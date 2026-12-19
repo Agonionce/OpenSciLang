@@ -1,0 +1,3 @@
+BUILD.bazel text eol=lf
+verify_boyle.py text eol=lf
+negative_control_boyle.py text eol=lf
