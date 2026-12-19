@@ -54,6 +54,17 @@ test("resolvePython falls back across ENOENT, Windows Store stubs and Python 2",
   assert.deepEqual(linuxFallback, {command: "python", args: []});
 });
 
+test("a Python below the project minimum does not mask a supported candidate", () => {
+  const chosen = resolvePython({
+    platform: "linux", env: {},
+    spawn(command, args) {
+      assert.ok(args.at(-1).includes("sys.version_info >= (3, 11)"));
+      return {status: 0, stdout: command === "python3" ? "0" : "3"};
+    },
+  });
+  assert.deepEqual(chosen, {command: "python", args: []});
+});
+
 test("resolvePython rejects non-numeric output and reports every attempted command", () => {
   assert.throws(() => resolvePython({
     platform: "win32",
@@ -70,7 +81,7 @@ test("resolvePython and runPython execute Python 3 on the current host", () => {
   const chosen = resolvePython();
   assert.ok(typeof chosen.command === "string" && chosen.command.length > 0);
   assert.ok(Array.isArray(chosen.args));
-  const result = runPython(["-B", "-c", "import sys; print(sys.version_info[0])"], {encoding: "utf8"});
+  const result = runPython(["-B", "-c", "import sys; print(sys.version_info >= (3, 11))"], {encoding: "utf8"});
   assert.equal(result.status, 0, String(result.error || result.stderr));
-  assert.match(result.stdout.trim(), /^[3-9]\d*$/);
+  assert.equal(result.stdout.trim(), "True");
 });

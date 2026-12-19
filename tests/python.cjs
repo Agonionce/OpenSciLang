@@ -1,7 +1,7 @@
 "use strict";
 const {spawnSync} = require("node:child_process");
 
-const PROBE = ["-B", "-c", "import sys; print(sys.version_info[0])"];
+const PROBE = ["-B", "-c", "import sys; print(sys.version_info[0] if sys.version_info >= (3, 11) else 0)"];
 let cached;
 
 function candidates(platform = process.platform, env = process.env) {
@@ -25,7 +25,7 @@ function resolvePython({platform = process.platform, env = process.env, spawn = 
       return {command, args: prefix};
     }
   }
-  throw new Error("No working Python 3 executable found (tried: " +
+  throw new Error("No working Python 3.11+ executable found (tried: " +
     tried.map(item => item.join(" ")).join(", ") + ")");
 }
 
