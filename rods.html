@@ -6,15 +6,20 @@
   <meta name="description" content="Compare two vibrating rods, make a prediction and test it in a classroom experiment." data-zh-content="两根圆杆的扭振频率相同，能判断哪种材料的动态杨氏模量更大吗？先预测，再动手验证。">
   <title data-zh="两根圆杆，同一频率 · OpenSciLang">Two rods, one frequency · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/rods.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/rods.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/rods.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/rods.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="Two rods, one frequency · OpenSciLang">
   <meta property="og:description" content="Compare two vibrating rods, make a prediction and test it in a classroom experiment.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/rods.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/rods.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="Two rods vibrate at 1,000 Hz. Can you tell which material is stiffer?">
+  <meta property="og:image:alt" content="Two rods vibrate at 1,000 Hz. Which material is stiffer?">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -42,7 +47,7 @@
       <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
     <div class="utilities">
-      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a href="./zh/rods.html" id="language" lang="zh-CN">中文</a>
       <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
@@ -63,9 +68,19 @@
       </figure>
       <div class="panel">
         <input id="choice" type="hidden" value="" autocomplete="off">
-        <noscript>Enable JavaScript for the experiment. 请启用 JavaScript。</noscript>
+        <noscript>
+          <style>.bench figure,.use,#choices,.hint {display:none} .bench {display:block}</style>
+          <p data-zh="请先预测，再展开答案。启用 JavaScript 可以调节密度和播放动画。">Make a prediction, then open the explanation. Enable JavaScript to adjust the density and play the animation.</p>
+        </noscript>
         <div id="predict">
           <h2 id="prompt" data-zh="仅凭这些信息，哪种材料的动态杨氏模量 E 更大？">Which material has the higher dynamic Young’s modulus E?</h2>
+          <noscript>
+            <details>
+              <summary data-zh="查看解释">Show explanation</summary>
+              <p data-zh="还需要密度。对于均质、各向同性、等截面的圆杆，E = 8ρL²f²(1 + ν)。当密度为 2,500 和 5,000 kg/m³ 时，模量可分别为 25 和 50 GPa，二者扭振频率相同。">We need the density. For a uniform, isotropic circular rod of constant cross section, E = 8ρL²f²(1 + ν). Densities of 2,500 and 5,000 kg/m³ give moduli of 25 and 50 GPa respectively, at the same torsional frequency.</p>
+              <a href="https://www.mdpi.com/2571-631X/2/1/10" data-zh="Leon 与 Chen（2019），式 (10) ↗">Leon &amp; Chen (2019), Eq. (10) ↗</a>
+            </details>
+          </noscript>
           <div id="choices" role="group" aria-labelledby="prompt">
             <button value="a" data-zh="圆杆 A">Rod A</button>
             <button value="b" data-zh="圆杆 B">Rod B</button>

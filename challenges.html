@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Three science challenges. Submit a failing input or decide whether a counterexample exists." data-zh-content="挑战三道科学问题，提交让程序出错的输入，或判断反例是否存在。">
-  <title data-zh="反例挑战 · OpenSciLang">Counterexample lab · OpenSciLang</title>
+  <meta name="description" content="Try three science puzzles about a lost integration variable, relativistic velocities and integer thresholds. Find a counterexample or explain why none exists." data-zh-content="挑战三道科学问题，检验积分变量、相对论速度合成与整数阈值。找出一组反例，或说明反例为何不存在。">
+  <title data-zh="三道科学反例挑战 · OpenSciLang">Three scientific counterexample challenges · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/challenges.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/challenges.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/challenges.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/challenges.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="Counterexample lab · OpenSciLang">
-  <meta property="og:description" content="Three science challenges. Submit a failing input or decide whether a counterexample exists.">
+  <meta property="og:title" content="Three scientific counterexample challenges · OpenSciLang">
+  <meta property="og:description" content="Try three science puzzles about a lost integration variable, relativistic velocities and integer thresholds. Find a counterexample or explain why none exists.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/challenges.html">
-  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/challenges-en.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta property="og:image:alt" content="Three browser challenges about scientific counterexamples">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -46,7 +51,7 @@
       <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
     <div class="utilities">
-      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a href="./zh/challenges.html" id="language" lang="zh-CN">中文</a>
       <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
@@ -57,15 +62,26 @@
       <a href="#threshold"><b>03</b><span data-zh="整数边界">Integer limits</span></a>
     </nav>
     <noscript>
-      <style>.bench, #answers, .explain {display:none}</style>
-      Enable JavaScript to submit answers. 请启用 JavaScript 作答。
-      <a class="jump" href="./x024.html">Read the worked example</a>
+      <style>.challenge {display:none}</style>
+      <section class="study">
+        <h1 data-zh="三道反例挑战">Three counterexample challenges</h1>
+        <p data-zh="找出让两种算法给出不同结果的输入，或说明这样的输入不存在。启用 JavaScript 即可提交答案。">Find an input where two rules disagree, or explain why none exists. Enable JavaScript to check your answers.</p>
+        <h2 id="x024" data-zh="01 · 总和对了，分法就对吗？">01 · The sum is right. Is the split?</h2>
+        <p data-zh="把 1/2 按 q 和 1 − q 的比例拆分，q = k/256，k 是 0 到 256 之间的整数。旧程序始终返回两个 1/4。哪个输入能暴露错误？">Split 1/2 in the proportions q and 1 − q with q = k/256 for an integer k from 0 to 256. The old program returns two quarters. Which input exposes the error?</p>
+        <a class="jump" href="./x024.html" data-zh="查看 X024 拆分示例 →">Read the X024 example →</a>
+        <h2 id="velocity" data-zh="02 · 速度相加">02 · Adding velocities</h2>
+        <p data-zh="两速度分别为 p/256 和 q/256 倍光速，p 和 q 均为 0 到 255 的整数。检验条件是 1,000 × p × q ≤ 65,536。能否换成 p × q ≤ 66？">Take speeds p/256 and q/256 in units of light speed, with integer p and q from 0 to 255. Can you replace 1,000 × p × q ≤ 65,536 with p × q ≤ 66?</p>
+        <a class="jump" href="./domains.html" data-zh="查看速度合成公式 →">See the velocity laws →</a>
+        <h2 id="threshold" data-zh="03 · 阈值多放宽了 1">03 · One extra unit</h2>
+        <p data-zh="在同一个整数范围内，把 p × q ≤ 256 改为 p × q ≤ 257。是否有一组输入会改变判定结果？">On the same integer grid, replace p × q ≤ 256 with p × q ≤ 257. Is there any input that changes the decision?</p>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md" data-zh="用 Python 离线检查 →">Check offline in Python →</a>
+      </section>
     </noscript>
     <section class="challenge" aria-labelledby="question">
       <div class="heading">
         <p class="eyebrow"><span class="seal"></span><span id="case-label"></span></p>
-        <h1 id="question" tabindex="-1">The sum is right. Is the split?</h1>
-        <p id="description">Find a counterexample to a faulty parameter split in X024, then test two shortcuts for adding velocities.</p>
+        <h1 id="question" tabindex="-1" data-zh="总和对了，分法就对吗？">The sum is right. Is the split?</h1>
+        <p id="description" data-zh="在 X024 参数分配中找出反例，再检验两种速度合成的简化规则。">Find a counterexample to a faulty parameter split in X024, then test two shortcuts for adding velocities.</p>
       </div>
       <div class="bench">
         <section class="inputs">
@@ -122,7 +138,7 @@
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <a href="./#notes" data-zh="研究手记">Field notes</a>
     <a href="./#sources" data-zh="文献索引">Sources</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues" data-zh="议题">Issues</a>
     <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>

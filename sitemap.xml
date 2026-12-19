@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://ephemeral6.github.io/OpenSciLang/</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/challenges.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/challenges.html</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/explorer.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/explorer.html</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/x024.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/x024.html</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/domains.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/domains.html</loc></url>
   <url><loc>https://ephemeral6.github.io/OpenSciLang/rods.html</loc></url>
+  <url><loc>https://ephemeral6.github.io/OpenSciLang/zh/rods.html</loc></url>
 </urlset>

@@ -1,11 +1,10 @@
 (() => {
   "use strict";
-  const {lang, t, locale} = window.OSL;
+  const {t, locale, pageURL} = window.OSL;
   const {model, aluminium} = window.RodModel;
   const $ = id => document.getElementById(id);
   const fmt = new Intl.NumberFormat(locale);
-  const question = new URL("rods.html", location.href);
-  question.searchParams.set("lang",lang);
+  const question = pageURL("rods.html");
   const embedded = new URL(location.href).searchParams.get("embed") === "1";
   if (embedded) {
     document.body.classList.add("embedded");

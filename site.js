@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const {t: tr, zh, locale} = window.OSL;
+  const {t: tr, zh, locale, root} = window.OSL;
   const byId = id => document.getElementById(id);
   const repo = "https://github.com/Ephemeral6/OpenSciLang";
   const protocol = "https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/main/AGENTS.md";
@@ -151,7 +151,7 @@
       copy.append(heading, summary);
       row.append(text("span", "#" + t.issue, "year"),copy,button(tr("Review task", "复核任务"),()=>jumpTo(t.id),"jump"));
       byId("notes-list").append(row);
-      fetch("./" + path).then(r=>r.json()).then(note=>{
+      fetch(new URL(path, root)).then(r=>r.json()).then(note=>{
         if (note.task !== t.id) return;
         const draft = (!zh && window.featuredEN.notes[t.id]) || note.draft;
         summary.textContent = draft.summary;
@@ -265,7 +265,7 @@
   }
   async function load() {
     try {
-      const response = await fetch("./catalog.json");
+      const response = await fetch(new URL("catalog.json", root));
       if (!response.ok) throw new Error("Catalog " + response.status);
       ({tasks, sources} = await response.json());
       if (!zh) {

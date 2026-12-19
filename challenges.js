@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const {t, lang} = window.OSL;
+  const {t, lang, pageURL} = window.OSL;
   const {cases, evaluate, grade} = window.challengeRules;
   const $ = id => document.getElementById(id);
   const links = [...document.querySelectorAll(".cases a")];
@@ -50,7 +50,7 @@
           "Aoyama、Kinoshita 和 Nio 在 2018 年论文中披露了 X024 的映射错误。这里只用 q = k/256 重建拆分步骤，没有重算积分或电子 g−2。")
       : t("Let a = p/256 and b = q/256 be velocities in successive inertial frames along the same axis and direction. Classical G = a + b and relativistic E = G/(1 + ab) satisfy G − E = Eab. The test " + d + " × |G − E| ≤ E reduces to the integer inequality above. At the origin both vanish.",
           "在相继的惯性系中，取同向共线速度 a = p/256 和 b = q/256。经典结果 G = a + b，相对论参考值 E = G/(1 + ab)。由 G − E = Eab 可知，要求 " + d + " × |G − E| ≤ E 等价于上面的整数判据。原点两者都为零。");
-    $("experiment").href = (index ? "./domains.html" : "./x024.html") + "?lang=" + lang;
+    $("experiment").href = pageURL(index ? "domains.html" : "x024.html");
     $("experiment").textContent = index ? t("Explore the 0.1% boundary →", "探索千分之一误差边界 →") : t("Explore X024 →", "探索 X024 →");
     $("paper").href = index ? "https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/parallel.md"
       : "https://link.aps.org/pdf/10.1103/PhysRevD.97.036001#page=13";
@@ -152,7 +152,7 @@
     if (state.solved) {
       const research = document.createElement("a");
       research.className = "jump";
-      research.href = index ? "./?lang=" + lang + "#task-velocity-attack" : $("experiment").href;
+      research.href = index ? pageURL("./#task-velocity-attack") : $("experiment").href;
       research.textContent = index ? t("Investigate velocity addition in task #9 →", "参与速度合成研究任务 #9 →")
         : t("Reproduce the X024 mapping error →", "复现 X024 积分映射错误 →");
       $("feedback").append(research);
@@ -160,7 +160,7 @@
     if (complete) {
       const bonus = document.createElement("a");
       bonus.className = "jump";
-      bonus.href = "./rods.html?lang=" + lang;
+      bonus.href = pageURL("rods.html");
       bonus.textContent = t("Bonus experiment · Two rods, one frequency →", "加试实验 · 两根圆杆，同一频率 →");
       $("feedback").append(bonus);
     }
@@ -230,7 +230,7 @@
   $("none").onclick = () => check(true);
   $("advance").onclick = () => {
     const next = run.findIndex(s => !s.solved);
-    if (next < 0) location.href = "./?lang=" + lang + "#tasks";
+    if (next < 0) location.href = pageURL("./#tasks");
     else location.hash = cases[next].id;
   };
   $("restart").onclick = () => {
@@ -263,8 +263,7 @@
     copy(question + t(" Give a legal input where the candidate disagrees with the specification and show both results, or prove that none exists.", " 给出让候选程序违反要求的合法输入并写出两边的结果。如果不存在，请证明原因。"));
   };
   $("share").onclick = () => {
-    const link = new URL(location.pathname, location.origin);
-    link.searchParams.set("lang",lang);
+    const link = pageURL("challenges.html");
     link.hash = item.id;
     const result = run.every(s => s.solved) ? t("I got " + score() + "/3 right on the first try in the OpenSciLang practice challenges. ", "我在 OpenSciLang 反例练习中首次答对了 " + score() + "/3。") : "";
     copy(result + t("Can you find a counterexample? ", "你能找出反例吗？ ") + link.href);

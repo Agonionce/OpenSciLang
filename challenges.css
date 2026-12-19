@@ -77,3 +77,6 @@
   .pair output,.values {font-size:15px}
   .cases a {font-size:12px}
 }
+.study {margin:28px 0 48px;max-width:760px}
+.study h2 {margin:28px 0 10px}
+.study p {margin-bottom:10px}

@@ -22,7 +22,8 @@ test("challenge links match across both READMEs, the homepage and the lab", () =
   const {cases} = require("../rules.js");
   for (const {id} of cases) {
     for (const [name,lang] of [["README.md","en"],["README.zh-CN.md","zh"]]) {
-      assert.ok(read(name).includes("challenges.html?lang=" + lang + "#" + id));
+      const address = lang === "zh" ? "/zh/challenges.html" : "/challenges.html?lang=en";
+      assert.ok(read(name).includes(address + "#" + id));
     }
     assert.ok(read("index.html").includes('href="./challenges.html#' + id + '"'));
     assert.ok(read("challenges.html").includes('href="#' + id + '"'));

@@ -1,16 +1,24 @@
-// EN is the static fallback. Explicit links override a saved preference or browser locale.
+// Static Chinese pages live in zh/. The original ?lang= links remain usable.
 (() => {
   const url = new URL(location.href);
+  const chinesePage = document.documentElement.lang === "zh-CN";
+  const root = new URL(chinesePage ? "../" : "./", url);
   let preferred;
   try { preferred = localStorage.getItem("osl-language"); } catch { /* Optional. */ }
   const requested = url.searchParams.get("lang");
-  const lang = ["zh","en"].includes(requested) ? requested :
-    preferred || (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
+  const valid = s => s === "en" || s === "zh";
+  const lang = chinesePage ? "zh" : valid(requested) ? requested :
+    valid(preferred) ? preferred : (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
   const zh = lang === "zh";
   const t = (en, cn) => zh ? cn : en;
   document.documentElement.lang = t("en","zh-CN");
-  window.OSL = {lang, zh, t, locale: document.documentElement.lang};
-  if (zh) {
+  function pageURL(file, language = lang) {
+    const destination = new URL(file, language === "zh" ? new URL("zh/", root) : root);
+    if (language === "en") destination.searchParams.set("lang", "en");
+    return destination;
+  }
+  window.OSL = {lang, zh, t, root, pageURL, locale: document.documentElement.lang};
+  if (zh && !chinesePage) {
     for (const node of document.querySelectorAll("[data-zh]")) node.textContent = node.dataset.zh;
     for (const attr of ["aria-label", "placeholder", "title", "alt", "content"]) {
       for (const node of document.querySelectorAll("[data-zh-" + attr + "]")) {
@@ -19,18 +27,26 @@
     }
   }
   for (const link of document.querySelectorAll('a[href^="./"]')) {
+    if (link.id === "language") continue;
     const target = new URL(link.href);
     if (!target.pathname.endsWith("/") && !target.pathname.endsWith(".html")) continue;
-    target.searchParams.set("lang",lang);
-    link.href = target;
+    link.href = pageURL(link.getAttribute("href"));
   }
   const toggle = document.getElementById("language");
   toggle.textContent = t("中文", "English");
   toggle.lang = t("zh-CN","en");
-  toggle.addEventListener("click", () => {
-    const next = t("zh","en");
-    const destination = new URL(location.href);
-    destination.searchParams.set("lang",next);
+  const next = t("zh","en");
+  function switchedURL() {
+    const current = new URL(location.href);
+    current.searchParams.delete("lang");
+    const name = current.pathname.split("/").pop();
+    return pageURL((name || "./") + current.search + current.hash, next);
+  }
+  toggle.href = switchedURL();
+  toggle.addEventListener("click", event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const destination = switchedURL();
     try { localStorage.setItem("osl-language",next); } catch { /* The URL works without storage. */ }
     // Restore form values and the reading position only on a language switch.
     const inputs = [...document.querySelectorAll("input[id],select[id]")].map(el => [el.id, el.value]);

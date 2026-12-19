@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Search candidate research tasks by topic, role, publication year and DOI." data-zh-content="按主题、研究角色、年份和 DOI 检索候选任务。">
-  <title data-zh="研究任务库 · OpenSciLang">Research atlas · OpenSciLang</title>
+  <meta name="description" content="Search 10,000 candidate research tasks by topic, role, year or DOI. Trace each question to its paper and check the assumptions." data-zh-content="按主题、研究角色、年份或 DOI 检索 10,000 项候选任务。找到原始论文，核对研究问题和假设。">
+  <title data-zh="研究任务库 · 50 个科学主题 · OpenSciLang">Research atlas across 50 science topics · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/explorer.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/explorer.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/explorer.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/explorer.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="Research atlas · OpenSciLang">
-  <meta property="og:description" content="Search candidate research tasks by topic, role, publication year and DOI.">
+  <meta property="og:title" content="Research atlas across 50 science topics · OpenSciLang">
+  <meta property="og:description" content="Search 10,000 candidate research tasks by topic, role, year or DOI. Trace each question to its paper and check the assumptions.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/explorer.html">
-  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/explorer-en.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta property="og:image:alt" content="Explore 10,000 candidate research tasks">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -46,7 +51,7 @@
       <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
     <div class="utilities">
-      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a href="./zh/explorer.html" id="language" lang="zh-CN">中文</a>
       <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
@@ -64,7 +69,12 @@
       </dl>
     </section>
     <div id="loading" role="status" data-zh="正在载入研究任务库…">Loading research atlas…</div>
-    <noscript><span data-zh="此页面需要 JavaScript。也可以查阅">Enable JavaScript or open the</span> <a class="jump" href="./atlas.json" data-zh="原始任务目录">raw catalog</a>.</noscript>
+    <noscript>
+      <style>#loading {display:none}</style>
+      <p data-zh="任务库收录 8 个学科、50 个主题的 10,000 项候选任务。启用 JavaScript 可检索论文，或直接下载目录。">Explore 10,000 candidate tasks across 50 topics in eight fields. Enable JavaScript to search or download the catalog.</p>
+      <a class="jump" href="./atlas.json" data-zh="下载任务目录（JSON）">Download the catalog (JSON)</a>
+      <a class="side-link" href="./rods.html" data-zh="从一份材料力学投稿开始 →">Try a community experiment in mechanics →</a>
+    </noscript>
 
     <section id="library" aria-label="Find research tasks" data-zh-aria-label="检索研究任务" hidden>
       <div class="find">
@@ -117,7 +127,7 @@
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <a href="./#notes" data-zh="研究手记">Field notes</a>
     <a href="./#sources" data-zh="文献索引">Sources</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues" data-zh="议题">Issues</a>
     <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>
