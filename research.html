@@ -150,11 +150,13 @@
           <label for="skill-task" data-zh="2　新开对话，选择复核任务">2　Try one check in a fresh chat</label>
           <select id="skill-task" disabled>
             <option value="report" data-zh="复算一份满分报告 · 合成示例">Audit a perfect-looking report · Synthetic</option>
+            <option value="diffusion" data-zh="独立审读 · 一篇扩散方程论文">Review a paper on diffusion</option>
             <option value="paper" data-zh="复核自己提供的论文">Check a paper you supply</option>
             <option value="draw" data-zh="从 79 份来源中抽一道独立审读题">Draw a source-only task from 79 sources</option>
           </select>
           <pre id="skill-example" data-zh="使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。">Use the openscilang skill and run its built-in reconstruct --demo --json. Every score reads 1.00. Count the compatible confusion matrices and bound the number of mistakes. Construct the worst case and independently prove why one more mistake is impossible.</pre>
           <button class="btn" type="button" id="copy-skill-example" hidden data-zh="复制题面">Copy prompt</button>
+          <p id="skill-review" hidden><a class="jump" href="https://www.mdpi.com/2227-7390/14/2/285" data-zh="打开论文 ↗">Open paper ↗</a> · <a class="jump" id="skill-comparison" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/README.md" data-zh="保存首答后，对照两份独立审读与复算 ↗">Save your answer, then compare two readings and a replay ↗</a></p>
           <p id="skill-check"><a class="jump" href="./classification-report.html" data-zh="保留首答后，在浏览器中复核 →">Save the first answer, then check it in the browser →</a></p>
           <p data-zh="脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。">The script works offline. Your agent controls how it handles attachments. Share only material you have permission to use.</p>
         </div>

@@ -40,18 +40,25 @@
   }
   const skillCommand = $("skill-command").textContent;
   const firstCheck = $("skill-example").textContent;
+  const paperCheck = t(
+    "Use the openscilang skill to audit one claim in the paper I supply. Locate the passage, state the assumptions, reconstruct the smallest model that tests the claim and try to refute your conclusion. Give a control, the calculation and what remains unknown.",
+    "使用 openscilang 技能，复核我提供的论文。自行选择一个可检验的主张，定位原文、列出假设、建立最小模型，尝试推翻自己的结论。给出对照、计算过程与仍然缺失的证据。");
+  const diffusionCheck = paperCheck + "\n\nhttps://www.mdpi.com/2227-7390/14/2/285\n\n" + t(
+    "Read only the original paper. Focus on its numerical scheme. Do not consult OpenSciLang submissions, other answers or outside discussions. If you cannot access the source, say what evidence is missing and stop.",
+    "只读原文，聚焦数值方法。不要查阅 OpenSciLang 投稿、其他答案或外部讨论。若无法查看原文，请说明缺失的证据并停止。");
+  const drawCheck = t(
+    "Use the openscilang skill to draw one paper with source --lang en. Return only the resulting prompt, with no hints or answers. I will give it to a fresh agent.",
+    "使用 openscilang 技能，运行 source --lang zh 抽取一份文献。只返回生成的题面，不要提供提示或答案。我会把它交给另一个新会话。");
+  const skillTasks = new Map([["report", firstCheck], ["paper", paperCheck], ["diffusion", diffusionCheck], ["draw", drawCheck]]);
+  if (lang === "zh") $("skill-comparison").href = "https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/zh.md";
+  if (new URLSearchParams(location.search).get("task") === "diffusion") $("skill-task").value = "diffusion";
   function showSkill() {
     const client = $("skill-client").value === "claude-code" ? "claude-code" : "codex";
     $("skill-command").textContent = skillCommand.replace(/--agent codex$/, "--agent " + client);
     const task = $("skill-task").value;
     $("skill-check").hidden = task !== "report";
-    $("skill-example").textContent = task === "paper" ?
-      t("Use the openscilang skill to audit one claim in the paper I supply. Locate the passage, state the assumptions, reconstruct the smallest model that tests the claim and try to refute your conclusion. Give a control, the calculation and what remains unknown.",
-        "使用 openscilang 技能，复核我提供的论文。自行选择一个可检验的主张，定位原文、列出假设、建立最小模型，尝试推翻自己的结论。给出对照、计算过程与仍然缺失的证据。") :
-      task === "draw" ?
-      t("Use the openscilang skill to draw one paper with source --lang en. Return only the resulting prompt, with no hints or answers. I will give it to a fresh agent.",
-        "使用 openscilang 技能，运行 source --lang zh 抽取一份文献。只返回生成的题面，不要提供提示或答案。我会把它交给另一个新会话。") :
-      firstCheck;
+    $("skill-review").hidden = task !== "diffusion";
+    $("skill-example").textContent = skillTasks.get(task) || firstCheck;
   }
   $("skill-client").onchange = $("skill-task").onchange = showSkill;
   $("skill-client").disabled = $("skill-task").disabled = false;
