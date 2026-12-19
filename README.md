@@ -16,7 +16,7 @@
 
 - **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
 - **Prove a bound.** In [Afterglow](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en), four readings are 512, 192, 80 and 36. What could the fifth be? [Ask an agent to prove the full range](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof).
-- **Pick another paper.** [Draw from 79 sources](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en) or [follow a guided review](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery).
+- **Review an agent’s first answer.** Can a pendulum start at equilibrium and still give a nonzero numerical error? [Review the three-paper trial](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c) · [Replay the calculations](casebook/pilot/) · [Run your agent on a selection of 79 sources](casebook/RUN.md)
 
 ## What can an agent prove?
 

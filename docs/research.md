@@ -24,6 +24,12 @@ Pick one of four editions. Give the solver just the downloaded text and the sour
 
 从四个版本中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
 
+**[Batch review](../casebook/RUN.md) · [批量复核](../casebook/RUN.md#中文)**
+
+For a repeatable selection from 79 sources, use the local paper runner. It keeps missing responses and source failures visible and compares the reasons of two independent reviewers. [Try the three-paper review](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c).
+
+从 79 份来源中按固定编号或种子抽取一批题。工具会保留缺答与原文访问失败的数量，支持两位评审分别填写依据、对照分歧。[试评三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c)。
+
 **[The matching layer](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#layer) · [匹配层](https://ephemeral6.github.io/OpenSciLang/zh/research.html#layer)**
 
 This separate design question has [four first attempts and a reference solution](../audits/layer/). Try a prediction before revealing the graph. Neither of these new modes uses the ten research-1.0 packets or CLI scores.
