@@ -16,6 +16,7 @@ PAGES = {
     "research": ("Five levels of scientific challenges for agents", "从有限反例到原始论文审计，五级 Agent 科学挑战"),
     "agent": ("Give your AI three science challenges and check its answers locally", "给 AI 三道科学题，在浏览器中检查漏报与误报"),
     "explorer": ("Explore 10,000 candidate research tasks", "探索 10,000 项候选研究任务"),
+    "conjectures": ("Scientific conjectures and three ways to check their evidence", "科学猜想库与三道证据复核题"),
     "x024": ("A variable lost in a parameter split in X024", "X024 参数分配中消失的积分变量"),
     "domains": ("Compare classical and relativistic velocity addition", "对比经典与相对论速度合成公式"),
     "rods": ("Two rods vibrate at 1,000 Hz. Which material is stiffer?", "两根圆杆的扭振频率都是 1,000 Hz，哪种材料的杨氏模量更大？"),
@@ -133,7 +134,7 @@ class ChinesePage(HTMLParser):
                 raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
         raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
         # All HTML documents are paired. Both locales share assets and data.
-        if tag in ("img", "script", "link") or attrs.get("href") == "./atlas.json" or attrs.get("href", "").startswith("./evidence/"):
+        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith("./evidence/"):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))

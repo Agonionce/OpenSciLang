@@ -9,6 +9,8 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 > **[首份 Rattle 电路库构建回执](evidence/rattle/20261219T083506Z/receipt.json) · 2026 年 12 月 19 日**
 > 原版通过。把第二个电阻误写成第一个，Rattle 就拒绝了错误实现。[试算 14 V 与 12 V 的差别](https://ephemeral6.github.io/OpenSciLang/zh/#rattle) · [独立复现](kernel/README.md)
 
+**[浏览 270 条生物学猜想 →](https://ephemeral6.github.io/OpenSciLang/zh/conjectures.html)**　中英文检索 Claude Conjectures 首批目录。跟着 10 条精选导读和 3 道交互练习，检查原图数据能支持哪些结论。[来源、局限与新目录接入](docs/conjectures.md)
+
 **[开始三道科学挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024)**　打开浏览器就能参与，无需登录、安装或提供 API 密钥。
 
 | [01 · 消失的积分维度](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [02 · 速度何时可以相加？](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [03 · 阈值多放宽了 1](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |

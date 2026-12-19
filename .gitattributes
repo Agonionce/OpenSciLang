@@ -1,5 +1,6 @@
 evals/*.jsonl text eol=lf
 atlas.json text eol=lf
+conjectures.json text eol=lf
 atlas.provenance.json text eol=lf
 atlas-flags.json text eol=lf
 notebooks/*.ipynb text eol=lf

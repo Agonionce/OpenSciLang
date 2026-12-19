@@ -2,7 +2,9 @@
 
 [复跑 100 进程实验与 50 主题文献核对](parallel.md) · [电路构建负对照](negative-control.md)
 
-在仓库根目录用 Python 3.11 或更新版本运行。调度器读取本地[精选目录](../catalog.json)和[候选目录](../atlas.json)，无需安装第三方包。它不会自动认领 GitHub 任务、上传结果或运行生成的代码。
+在仓库根目录用 Python 3.11 或更新版本运行。调度器读取本地[精选目录](../catalog.json)、[候选目录](../atlas.json)和[猜想库](../conjectures.json)，无需安装第三方包。它不会自动认领 GitHub 任务、上传结果或运行生成的代码。
+
+猜想库的考据任务可用 `python swarm.py list --track claude-gg` 检索，用 `python swarm.py brief claude-gg-22` 定位来源。它们没有认领 Issue，默认运行不包含猜想。原站的实验标注、项目导读和独立评审分别记录。详见[来源与扩展规则](conjectures.md)。
 
 ## 在研究目录中找一项工作
 
