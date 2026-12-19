@@ -66,7 +66,7 @@
     const {mf,msf} = direction(theta);
     $("angle").textContent = theta + "°";
     $("mf").style.width = (100*mf/0.06) + "%";
-    $("mf-out").textContent = mf.toFixed(4) + " K";
+    $("mf-out").textContent = mf.toFixed(5) + " K";
     $("order").textContent = mf > msf ? "Mf > MSf" : "Mf < MSf";
     $("rotate").textContent = theta === 60 ? t("Align currents","恢复平行") : t("Turn to 60°","转到 60°");
   }
@@ -78,6 +78,8 @@
   }
   function remember() {
     const url = link();
+    // Keep the loaded page's base URL and explicit locale while editing a plan.
+    url.searchParams.set("lang", window.OSL.lang);
     url.hash = location.hash;
     history.replaceState(null, "", url.search + url.hash);
   }
