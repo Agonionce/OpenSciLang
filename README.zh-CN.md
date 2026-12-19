@@ -138,7 +138,7 @@ python tools/check_circuit.py
 
 > **[首份 Rattle 电路库构建回执](evidence/rattle/20261219T083506Z/receipt.json) · 2026 年 12 月 19 日**
 > 原版通过。把第二个电阻误写成第一个，Rattle 就拒绝了错误实现。[试算 14 V 与 12 V 的差别](https://ephemeral6.github.io/OpenSciLang/zh/#rattle) · [独立复现](kernel/README.md)
-> **[x86-64 程序验证回执](evidence/rattle/circuit14/)** · 2 A 通过串联的 3 Ω 和 4 Ω 电阻，程序返回 14。同机隔离环境使用相同编译器，复现了完全一致的可执行文件。
+> **[x86-64 程序验证回执](evidence/rattle/circuit14/)** · 2 A 通过串联的 3 Ω 和 4 Ω 电阻，程序返回 14。我们在同一台电脑的[隔离环境中从源码重建 Rattle](evidence/rattle/circuit14/cold/)，编译器与首轮逐字节一致。三轮程序验证均得到相同的 78,976 字节 ELF。[对照三轮摘要](evidence/rattle/circuit14/cold/summary.json)。
 
 </details>
 

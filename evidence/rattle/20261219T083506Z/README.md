@@ -1,6 +1,6 @@
 # The first OpenSciLang circuit library build
 
-**19 December 2026 · Local library checks passed twice. Independent reproduction is open.**
+**19 December 2026 · Local library checks passed twice. A [later run](../circuit14/cold/) rebuilt Rattle from source on the same host. Cross-host reproduction remains open.**
 
 [Original receipt](receipt.json) · [Build log](verify.log.txt) · [Control report](control/report.json) · [Failing goal](control/negative.stderr.public.txt#L11-L21) · [Reproduce on Linux](../../../kernel/README.md#reproduce-on-linux)
 
@@ -29,4 +29,4 @@ Run `sha256sum -c SHA256SUMS` in this directory to compare the published files w
 
 2026 年 12 月 19 日，理想直流串联电路库在同一台 Linux 主机两次通过 Rattle 的库级契约检查。原版把两个不同电阻相加。只把第二个实参从 `r2` 改成 `r1`，构建就因第 25 行返回值不符合原规格而失败。上表的 14 V 和 12 V 是说明差异的算例。两只电阻相等时，单靠这个数值对照会漏检。
 
-[原始回执](receipt.json)记录了源文件、编译器和构建日志的摘要。[负对照](control/report.json)仍保留人工复核状态。两次构建共用主机和缓存，欢迎在干净环境中[独立重做](../../../kernel/README.md)。三个公开日志副本的本地路径经过替换，公开文件使用本目录的校验清单。编译器本身、公理与信任假设仍需审查。验证范围限于模型指定的整数域和库契约，尚无独立可执行程序的机器码验证结论或电路实测结果。
+[原始回执](receipt.json)记录了源文件、编译器和构建日志的摘要。[负对照](control/report.json)仍保留人工复核状态。两次构建共用主机和缓存，欢迎在干净环境中[独立重做](../../../kernel/README.md)。三个公开日志副本的本地路径经过替换，公开文件使用本目录的校验清单。编译器本身、公理与信任假设仍需审查。这次库级构建只覆盖模型指定的整数域和库契约。[后续验证](../circuit14/cold/)覆盖了固定输入的 x86-64 程序，跨主机复现和电路实测仍待完成。

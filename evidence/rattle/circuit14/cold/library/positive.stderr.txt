@@ -1,0 +1,27 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_lzrxj53z:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_lzrxj53z:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_lzrxj53z:openscilang (1 packages loaded, 5 targets configured).
+[20 / 22] Checking the theorem of //openscilang_lzrxj53z:openscilang; 0s processwrapper-sandbox
+INFO: Found 1 target...
+Target //openscilang_lzrxj53z:openscilang up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_lzrxj53z/openscilang.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_lzrxj53z/openscilang.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_lzrxj53z/openscilang.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_lzrxj53z/openscilang.rto
+  bazel-bin/openscilang_lzrxj53z/openscilang.rti
+  bazel-bin/openscilang_lzrxj53z/openscilang.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_lzrxj53z/openscilang.tests.theorem
+  bazel-bin/openscilang_lzrxj53z/openscilang.typing
+INFO: Elapsed time: 2.940s, Critical Path: 2.33s
+INFO: 9 processes: 1 internal, 8 processwrapper-sandbox.
+INFO: Build completed successfully, 9 total actions

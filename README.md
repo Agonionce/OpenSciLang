@@ -138,7 +138,7 @@ A proof can check a program against a specification under stated assumptions. Th
 
 > **[First Rattle circuit library receipt](evidence/rattle/20261219T083506Z/receipt.json) · 19 December 2026**
 > The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
-> **[A verified x86-64 example](evidence/rattle/circuit14/)** · For 2 A through 3 Ω and 4 Ω, the program exits with 14. A second environment on the same host produced identical bytes using the same compiler.
+> **[A verified x86-64 example](evidence/rattle/circuit14/)** · For 2 A through 3 Ω and 4 Ω, the program exits with 14. An [isolated source build](evidence/rattle/circuit14/cold/) on the same host reproduced the compiler byte for byte. All three program builds produced the same 78,976-byte ELF. [Compare the digests](evidence/rattle/circuit14/cold/summary.json).
 
 </details>
 

@@ -1,0 +1,46 @@
+{
+  "baseline": "4a5de7821f07e80e93ef281d03ebe2722ab236f7",
+  "negative": {
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 1,
+    "inputs_sha256": {
+      "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+      "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+      "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+      "src/lib.rt": "a66cf23054d7bd8236cbe441f0fa4464810188c3c7ac586e67cfcea61ddf8deb"
+    },
+    "logs_sha256": {
+      "negative.stderr": "b44e37354b313b68be5bb0dfb1cff71a5e1ff88749347018ee3877edb40a5e88",
+      "negative.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "unchanged": true
+  },
+  "positive": {
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+      "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+      "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+      "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+    },
+    "logs_sha256": {
+      "positive.stderr": "2c370c9536a0bb77ef6068bec75615ff547efeadb0df36e3c8a089dec5a34abb",
+      "positive.stdout": "aa878ec4027ed5b94326ee66bbaaf193574f9591e7a44e261fc3de543bfead61"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "reference_example": {
+    "expected_V": 14,
+    "inputs": [
+      2,
+      3,
+      4
+    ],
+    "mutant_V": 12
+  },
+  "runner_sha256": "f88c7efef55f56ad2e8b476004c94409fdd8c4165e5e7629ba764ea68c38655e",
+  "status": "review_required",
+  "verifier_sha256": "220965deebb7707afccc963d96c448e83e51738f8ac9ed52b604000d01d6a640"
+}

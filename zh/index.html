@@ -160,16 +160,17 @@
 
     <section id="rattle" class="section experiments" aria-labelledby="lab-title">
       <div>
-        <p class="eyebrow">Rattle · 首次本地构建通过</p>
+        <p class="eyebrow">Rattle · 同机隔离环境从源码复现</p>
         <h2 id="lab-title">改一个数字，为什么就少了 2 V？</h2>
-        <p>2 A 电流流过 3 Ω 和 4 Ω 两个串联电阻，压降应为 14 V。把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。</p>
+        <p>2 A 电流流过串联的 3 Ω 和 4 Ω 电阻，压降为 14 V。调用 series 时把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。</p>
         <div class="build-links">
-          <button id="replay-circuit" type="button" class="btn primary">试算 14 V 与 12 V</button>
-          <a href="../evidence/rattle/20261219T083506Z/receipt.json">原始回执</a>
-          <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/20261219T083506Z">证据与复现</a>
+          <button id="replay-circuit" type="button" class="btn primary">复原 14 V 与 12 V</button>
+          <a href="../evidence/rattle/20261219T083506Z/receipt.json">首轮库回执</a>
+          <a href="../evidence/rattle/circuit14/cold/program/receipt.json">机器码回执</a>
+          <a href="../evidence/rattle/circuit14/cold/summary.json">三轮摘要对照</a>
         </div>
-        <p class="scope-note">固定算例已通过 x86-64 程序验证。2 A、3 Ω、4 Ω 时，程序返回 14。同机隔离复验生成了相同字节。下方交互由浏览器计算，跨主机复现和电路实测仍待完成。</p>
-        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span>查看程序回执和两项负对照</span> →</a>
+        <p class="scope-note">在同一台电脑的隔离环境中，从源码重建的 Rattle 编译器与首轮逐字节相同。三轮验证都生成了相同的 78,976 字节 x86-64 程序，运行时返回 14。程序只验证了这组固定输入。滑块由浏览器计算，跨主机复现和实测仍待完成。</p>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span>查看原始回执与三种错误的失败位置</span> →</a>
         <a class="side-link" href="./x024.html"><span>复现 X024 的映射错误</span> →</a>
         <a class="side-link" href="./domains.html"><span>探索速度合成的误差边界</span> →</a>
         <a class="side-link" href="./one-degree.html"><span>储热实验 · 只升温一度，在哪测？</span> →</a>
@@ -194,8 +195,8 @@
             <path d="M17 90h10m-5-5v10m-5 22h10" stroke-width="1.6"/>
           </g>
           <g fill="#f8d29b" text-anchor="middle" font-size="17">
-            <text x="174" y="35" id="r1-label">R₁ = 12 Ω</text>
-            <text x="349" y="35" id="r2-label">R₂ = 18 Ω</text>
+            <text x="174" y="35" id="r1-label">R₁ = 3 Ω</text>
+            <text x="349" y="35" id="r2-label">R₂ = 4 Ω</text>
             <text x="258" y="178" id="i-label">I = 2 A</text>
             <path d="M250 55l14 7-14 7Z" id="arrow"/>
           </g>
@@ -209,18 +210,18 @@
         <div class="adjust">
           <label><span>电流 I</span> <span><output for="i" id="i-val">2</output> A</span>
             <input type="range" id="i" min="0" max="255" value="2" aria-label="电流 I，安培"></label>
-          <label><span>电阻 R₁</span> <span><output for="r1" id="r1-val">12</output> Ω</span>
-            <input type="range" id="r1" min="0" max="255" value="12" aria-label="电阻 R1，欧姆"></label>
-          <label><span>电阻 R₂</span> <span><output for="r2" id="r2-val">18</output> Ω</span>
-            <input type="range" id="r2" min="0" max="255" value="18" aria-label="电阻 R2，欧姆"></label>
+          <label><span>电阻 R₁</span> <span><output for="r1" id="r1-val">3</output> Ω</span>
+            <input type="range" id="r1" min="0" max="255" value="3" aria-label="电阻 R1，欧姆"></label>
+          <label><span>电阻 R₂</span> <span><output for="r2" id="r2-val">4</output> Ω</span>
+            <input type="range" id="r2" min="0" max="255" value="4" aria-label="电阻 R2，欧姆"></label>
         </div>
         <div class="result">
-          <span><span>总电阻</span> <output for="r1 r2" id="resistance">30 Ω</output></span>
-          <span><span>电压</span> <output for="i r1 r2" id="voltage">60 V</output></span>
+          <span><span>总电阻</span> <output for="r1 r2" id="resistance">7 Ω</output></span>
+          <span><span>电压</span> <output for="i r1 r2" id="voltage">14 V</output></span>
         </div>
         <div class="control-reading">
           <span>误用两次 R₁</span>
-          <output id="wrong-voltage" for="i r1">48 V</output>
+          <output id="wrong-voltage" for="i r1">12 V</output>
           <span id="control-hint">试试把两个电阻调成相同值。</span>
         </div>
         <div class="lab-note"><span>浏览器算术演示</span> <a href="../evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt"><span>查看失败的证明目标</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
