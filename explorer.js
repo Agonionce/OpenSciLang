@@ -241,6 +241,13 @@
       body.append(experiment);
       submissions.append(link(repo + "/blob/main/contributions/" + id + "/density-identifiability.json",
         tr("Read the rod proposal ↗", "阅读圆杆提案 ↗")));
+    } else if (id === "ocean-fffa0725e8b6") {
+      const experiment = el("a", tr("After your first reading · Compare two tests of this paper →",
+        "首答后对读 · 复核同一篇论文的两种解读 →"), "source-title");
+      experiment.href = pageURL("tides.html");
+      body.append(experiment);
+      submissions.append(link(repo + "/blob/main/contributions/" + id + "/tidal-alias.json",
+        tr("Read the sampling proposal ↗", "阅读采样方案 ↗")));
     } else if (id === "elastic-2549eed17857") {
       body.append(el("p", tr(
         "Section 2 lists nominal pre-strains up to 10%. Figure 4 also shows points beyond 10%. The counterexample compares two predictions over the stated interval. It does not reproduce the plot or measure springback error.",
