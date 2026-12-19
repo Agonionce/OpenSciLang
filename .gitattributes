@@ -22,3 +22,6 @@ kernel/negative_control.py text eol=lf
 kernel/verify_runtime.py text eol=lf
 kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
+kernel/velocity/BUILD.bazel text eol=lf
+kernel/velocity/verify_velocity.py text eol=lf
+kernel/velocity/negative_control_velocity.py text eol=lf
