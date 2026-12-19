@@ -1,0 +1,31 @@
+{
+  "task": "hooke-source",
+  "source": "hooke",
+  "kind": "proposal",
+  "draft": {
+    "summary": "胡克在 1678 年初版第 [1] 页把 Ut tensio sic vis 解释为弹簧的 Power 与其 Tension 成正比。这里的 Tension 指伸长或弯曲的距离，不是现代意义的拉力。原文第 [1] 页要求从弹簧自重拉伸后的长度起量；带秤盘时应照第 [3] 页，挂上秤盘后再定零点。比例极限是现代材料力学补充的前提（OpenStax §12.4），胡克第 [1]–[4] 页未提及，反而说适用于 every springing body。",
+    "artifact": "原文：第 [1] 页写 The Power of any Spring is in the same proportion with the Tension thereof，随即举例：一份 power 拉伸或弯曲一个 space，两份拉两个，三份拉三个。Power 是施加的力或重量，Tension 是被拉开的距离。第 [4] 页把它重述为恢复力 is always proportionate to the Distance or space it is removed therefrom。现代写法是 F = k·x，F 以牛顿计，x 以米计，k 以 N/m 计。这一对应属于现代解释，不是原文用语。若把 tensio 译成现代的“张力”，这句话就成了力与力成正比，失去内容。\n\n测量约定（原文）：第 [1] 页要求量 beyond the length that its own weight doth stretch it to，字面零点只含弹簧自重，没有提秤盘。第 [3] 页的长钢丝试验先在下端 fasten a Scale，再用圆规量秤盘底到地面的距离，然后加砝码。所以带秤盘时，零点应在挂上秤盘之后定。第 [3]–[4] 页的螺旋弹簧图中，砝码 F 到 N 按 1 到 8 递增，秤盘依次降到 o 到 w，相邻间隔都是一个 space。第 [2]–[3] 页的表簧轮测的是角位移：一个 drachm 转 10 度，两个转 20 度，五个转 50 度。\n\n适用范围（现代补充）：胡克第 [1]–[4] 页没有任何限度表述。比例极限来自 OpenStax §12.4，是本稿为建模加上的前提，不是原文内容。\n\n正例：取第 [3] 页所说的 20 英尺钢丝，长 6.096 m。另设直径 0.5 mm，杨氏模量按 OpenStax 表 12.1 取 20.0×10^10 Pa。k = AE/L ≈ 6441.9 N/m。挂 1、2、3、4 kg 时，伸长分别为 1.5223、3.0446、4.567、6.0893 mm，与第一次之比恰为 1、2、3、4。4 kg 时应力 199.78 MPa，低于下文假设的 250 MPa。这与“两份力拉两个 space”一致。\n\n失效例 A，数值与记录问题：物理前提仍成立，只是量错了。设自重平衡长度 100 mm，每份砝码伸长 10 mm。若记录总长 110 mm 和 120 mm，两份与一份之比为 1.0909，不是 2。改记伸长 10 mm 和 20 mm，比值才是 2。若严格照第 [1] 页字面，只扣弹簧自重、未挂秤盘就定零点，而秤盘本身相当于半份砝码，读数变为 15 mm 和 25 mm，比值为 1.667。照第 [3] 页先挂秤盘再定零点，即可消除。这是基线约定错了，不能说明定律失效。\n\n失效例 B，物理前提失效：同一根钢丝另设比例极限 250 MPa，超限后切线模量取 E/100，按双线性模型计算。本模型还假设弹性极限等于比例极限，即一过 250 MPa 就进入塑性，卸载按原斜率 k 弹性回弹。比例极限对应 49.09 N 和 7.62 mm。加载 73.63 N（1.5 倍）时，胡克式给出 11.43 mm，双线性模型给出 388.62 mm，相差 34 倍。在上述假设下，卸载后约 377.19 mm 无法恢复。OpenStax §12.4 指出，真实材料的比例极限与弹性极限可以不同：两者之间仍可恢复，但已不是线性关系。那种材料的永久变形要另行建模，377.19 mm 只是本模型的结果。线性外推误差（11.43 mm 对 388.62 mm）不依赖这条假设。接口应写成 0 ≤ F ≤ F_p 时 x = F/k，F_p 由材料与截面决定，超出时拒绝计算，不得外推。",
+    "evidence": [
+      "R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London, 1678。archive.org 缩微胶片扫描第 n2 页即印刷页 [1]：字谜 c e i i i n o s s s t t u u，id est, Ut tensio sic vis; That is, The Power of any Spring is in the same proportion with the Tension thereof；页底 beyond the length that its own weight doth stretch it to，只提弹簧自重，未提秤盘。https://archive.org/details/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678/page/n2/mode/1up（本次修订重新下载页图 n2_w1200.jpg，HTTP 200，已目读）",
+      "同一扫描 n3 页即印刷页 [2]：one ounce, or one pound ... doth lengthen it one line, or one inch ... this is the Rule or Law of Nature，以及表簧轮装置。n4 页即 [3]（本次重新下载 n4_w1200.jpg，HTTP 200，已目读）：a drachm doth move the Wheel ten degrees, two drachms will move it twenty ... five fifty；Wire string of twenty, or thirty, or forty foot long ... to the other end fasten a Scale to receive the weights: Then with a pair of Compasses take the distance of the bottom of the scale from the ground；dry wood 与 Air（Micrographia）；F G H I K L M N 对应 1 到 8。n5 页即 [4]：force or power thereof to restore it self to its natural position is always proportionate to the Distance or space it is removed therefrom，列举 Metal, Wood, Stones ... Glass，附 Respect being had to the particular figures of the bodies bended。OCR 全文：https://archive.org/download/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678_djvu.txt（本次重抓 HTTP 200；第 251 行 OCR 为 Law of. Nature in every ſpringing body；[2]–[3] 页 OCR 乱码，相关引文只能靠页图核实）",
+      "OpenStax, University Physics Volume 1, §12.4 Elasticity and Plasticity：The linearity limit (or the proportionality limit) is the largest stress value beyond which stress is no longer proportional to strain；本次重抓 HTTP 200，逐字找到 When stress becomes larger than the linearity limit but still within the elasticity limit, behavior is still elastic, but the relation between stress and strain becomes nonlinear。https://openstax.org/books/university-physics-volume-1/pages/12-4-elasticity-and-plasticity",
+      "OpenStax, University Physics Volume 1, §12.3 表 12.1：Steel 的杨氏模量为 20.0×10^10 Pa。https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus",
+      "复算脚本全文（存为 hooke.py，用 python -I hooke.py 运行）：\nimport math\nfrom collections import Counter\na=\"ceiiinosssttuu\";b=\"ut tensio sic vis\".replace(\" \",\"\").replace(\"v\",\"u\")\nprint(\"anagram\",Counter(a)==Counter(b))\nprint(\"wheel deg\",[10*n for n in range(1,6)])\ng=9.80665;E=20.0e10;L=20*0.3048;d=0.5e-3;A=math.pi*d*d/4;k=A*E/L\nx=[m*g/k*1e3 for m in (1,2,3,4)]\nprint(\"k\",round(k,1),\"x mm\",[round(v,4) for v in x],\"ratios\",[round(v/x[0],6) for v in x],\"sigma4 MPa\",round(4*g/A/1e6,2))\nz=100.0;tot=[z+10*n for n in (1,2,3)]\nprint(\"total ratio\",tot[1]/tot[0],\"ext ratio\",(tot[1]-z)/(tot[0]-z))\npan=[5+10*n for n in (1,2)];print(\"pan ratio\",pan[1]/pan[0])\nsp=250e6;Fp=sp*A;xp=Fp/k;F=1.5*Fp;Et=E/100;kt=A*Et/L\nxh=F/k;xb=xp+(F-Fp)/kt;setx=xb-F/k\nprint(\"Fp\",round(Fp,2),\"xp\",round(xp*1e3,2),\"F\",round(F,2),\"hooke\",round(xh*1e3,2),\"bilin\",round(xb*1e3,2),\"ratio\",round(xb/xh,2),\"set\",round(setx*1e3,2))",
+      "本次运行输出：anagram True（v 按当时印刷习惯记作 u，字母多重集一致）",
+      "输出：wheel deg [10, 20, 30, 40, 50]",
+      "输出：k 6441.9 x mm [1.5223, 3.0446, 4.567, 6.0893] ratios [1.0, 2.0, 3.0, 4.0] sigma4 MPa 199.78",
+      "输出：total ratio 1.0909090909090908 ext ratio 2.0",
+      "输出：pan ratio 1.6666666666666667",
+      "输出：Fp 49.09 xp 7.62 F 73.63 hooke 11.43 bilin 388.62 ratio 34.0 set 377.19（σ_p=250 MPa、E_t=E/100、弹性极限=比例极限、按 k 弹性卸载，均为假设）"
+    ],
+    "limitations": [
+      "只核对了正文第 [1]–[4] 页的扫描页图，OCR 噪声较大。后文关于振动周期、空气弹性等内容未逐页核对。这几页中胡克把定律说成适用于 every springing body，没有见到比例极限或弹性极限的表述。全书是否另有限定，还要独立通读确认。",
+      "扫描件来自 Early English Books 缩微胶片，有透印和污渍。印刷页码 [1]–[4] 据页眉目读，不同藏本的版次与装订可能不同。",
+      "250 MPa 比例极限、E/100 切线模量、0.5 mm 直径都是假设，没有文献出处。失效例 B 还假设弹性极限等于比例极限，超限即塑性并按 E 弹性卸载；377.19 mm 永久变形只在这条假设下成立。真实钢材两极限可以不同，其屈服行为、加工硬化和颈缩须按具体材料数据另行建模。",
+      "Power、Tension、space、drachm 与现代力、位移、单位的对应属于解释。表簧轮测的是角位移，对应扭转刚度，不能直接填入线性伸长接口。",
+      "第 [1] 页与第 [3] 页的零点约定字面不同（前者只提自重，后者先挂秤盘）。本稿把第 [3] 页的做法当作带秤盘时的正确约定，这是解读，不是胡克明说的统一规则。",
+      "空气的“弹性”（Micrographia 中的试验）属于气体压强与体积的关系，不在本草稿的线性弹簧模型内。",
+      "尚未在 Rattle 和 AnTT 中实现或验证，证明相关结论均为构建待跑。"
+    ]
+  }
+}
