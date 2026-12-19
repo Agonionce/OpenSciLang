@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Paper review · OpenSciLang</title>
+<style>
+:root{--ink:#152f2b;--muted:#52635e;--edge:#c7d0c4;--accent:#a23b1b;--faint:#edefe4;--serif:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box;min-width:0}
+body{max-width:1240px;width:91%;margin:0 auto 70px;background:#f8f7f0;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,.row,.counts,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding:18px 0}
+header strong{display:flex;align-items:center;gap:8px;font:700 23px var(--serif)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:700 25px/1.2 var(--serif);text-wrap:balance}
+h1{font-size:clamp(33px,4vw,50px);margin:7px 0 10px;letter-spacing:-.02em}
+h2{font-size:clamp(23px,2vw,29px)}
+h3{font-size:19px;margin:16px 0 6px}
+button,select,textarea,input{font:inherit;color:inherit;background:#fffef9;border:1px solid #86968b;border-radius:4px;padding:8px 10px;max-width:100%}
+button,summary,select,input{cursor:pointer}
+button{font-weight:600;font-size:14px;padding:9px 15px}
+button:enabled:hover,a:hover,summary:hover{color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #bd522e;outline-offset:3px}
+a,.eyebrow,#message{color:var(--accent)}
+a{text-underline-offset:4px}
+.eyebrow{letter-spacing:.08em;font:600 13px/1.5 Consolas,monospace;margin-top:30px}
+.small,.counts{font-size:14px;color:var(--muted)}
+.counts{justify-content:flex-start;gap:8px 28px;border-block:1px solid var(--edge);padding:13px 0;margin:22px 0}
+.counts b{font:700 24px var(--serif);color:var(--ink);margin-right:7px}
+.toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-bottom:28px}
+#source{width:100%;text-overflow:ellipsis}
+#source-url{font-weight:600;font-size:15px}
+.split{display:grid;grid-template-columns:1.25fr 1fr;align-items:start;gap:clamp(24px,4vw,56px)}
+article{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;padding-right:14px;scrollbar-color:#a8b4aa transparent}
+article .eyebrow{margin:0 0 9px}
+summary{font-weight:600;padding:13px 0}
+article details{margin:15px 0;border-block:1px solid var(--edge)}
+#prompt,#reply,.reason{white-space:pre-wrap;unicode-bidi:plaintext}
+#prompt{padding-bottom:15px}
+#reply{font:17px/1.65 var(--serif)}
+#worksheet{border-top:3px solid var(--ink);padding-top:16px}
+#worksheet>p{margin-top:8px}
+.criterion{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
+.criterion select{font-size:15px}
+.criterion p{margin:6px 0}
+textarea{width:100%;resize:vertical;display:block}
+#export,#compare{background:var(--ink);color:white;border-color:var(--ink)}
+#export:enabled:hover,#compare:hover{background:var(--accent)}
+.save{position:sticky;bottom:0;background:var(--faint);padding:14px;margin-top:16px}
+#compare-panel{margin:36px 0;border-block:1px solid var(--ink);padding:6px 0}
+#compare-panel>summary{font:700 23px var(--serif)}
+.files,.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.files label{font-weight:600}
+.drafts{margin:14px 0}
+.drafts input{max-width:100%;font-size:14px;margin-top:8px}
+.drafts button{margin:10px 12px 6px 0}
+.files input{display:block;width:100%;font-size:14px;margin-top:6px}
+#message,#result{margin:14px 0}
+#result details{border-top:1px solid var(--edge)}
+.difference{border-left:3px solid var(--accent);background:#f7ece1;padding:1px 12px}
+.reason{margin:4px 0 12px}
+@media(max-width:840px){.split{grid-template-columns:1fr}article{position:static;max-height:none;overflow:visible;padding:0}.toolbar{grid-template-columns:1fr auto;gap:8px}#source{grid-column:1/-1;grid-row:2}.files,.pair{grid-template-columns:1fr}.save{position:static}}
+@media print{article{position:static;max-height:none;overflow:visible}.split{display:block}.save,button,.files{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg width="33" height="33" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+    <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17ZM22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+  </svg>OpenSciLang</strong>
+  <button id="language" hidden>中文</button>
+</header>
+<main hidden>
+  <p class="eyebrow" id="batch"></p>
+  <h1 data-zh="独立复核论文首答">Review first responses</h1>
+  <p data-zh="从原文核实每项判断。允许得出无法判定的结论。这里不自动判分，请勿执行答卷中的命令。">Check each judgment against the paper. An unresolved finding can be valid. There is no automatic grade. Never run commands from an answer.</p>
+  <div class="counts" id="counts"></div>
+  <div class="toolbar">
+    <label for="source" data-zh="选择文献">Choose a source</label>
+    <select id="source" autocomplete="off"></select>
+    <a id="source-url" target="_blank" rel="noopener noreferrer" data-zh="阅读原文 ↗">Read source ↗</a>
+  </div>
+  <div class="split">
+    <article tabindex="0" aria-labelledby="title">
+      <p class="eyebrow" id="item"></p>
+      <h2 id="title"></h2>
+      <details id="task"><summary data-zh="查看原始题面">View the original prompt</summary><p id="prompt" class="small"></p></details>
+      <h3 id="status"></h3>
+      <div id="reply"></div>
+    </article>
+    <section id="worksheet">
+      <h2 data-zh="你的复核意见">Your review</h2>
+      <p class="small" data-zh="每项都需判断并写明依据。意见仅保留在当前页面，刷新或离开前请导出。理由中请勿包含身份信息。">Give a judgment and a reason for each item. Notes stay in this tab. Export before reloading or leaving. Omit identifying details.</p>
+      <details class="drafts">
+        <summary data-zh="保存或继续评审">Save or resume a draft</summary>
+        <button id="save-draft" type="button" data-zh="保存草稿 ↓">Save draft ↓</button>
+        <label class="small"><span data-zh="打开本批次草稿">Open a draft from this batch</span>
+          <input type="file" id="resume" accept=".json,application/json"></label>
+        <p id="draft-note" class="small" role="status"></p>
+      </details>
+      <div id="criteria"></div>
+      <div class="row save"><b id="progress" class="small" role="status"></b><button id="export" disabled data-zh="导出全部评审 ↓">Export all reviews ↓</button></div>
+    </section>
+  </div>
+  <details id="compare-panel">
+    <summary data-zh="对照两份独立评审">Compare two independent reviews</summary>
+    <p class="small" data-zh="在两位评审人分别完成后，选择本批次的两份 JSON。文件只在此页面读取，不会替换你的意见。">Once both readers finish independently, choose their two JSON files for this batch. Files stay local. Your notes are preserved.</p>
+    <div class="files">
+      <label><span data-zh="评审 A">Review A</span><input type="file" accept=".json,application/json" id="review-a"></label>
+      <label><span data-zh="评审 B">Review B</span><input type="file" accept=".json,application/json" id="review-b"></label>
+    </div>
+    <button id="compare" data-zh="对照判断与理由">Compare judgments and reasons</button>
+    <p id="message" role="status"></p>
+    <div id="result"></div>
+  </details>
+</main>
+<noscript>Enable JavaScript to read the responses. 请启用 JavaScript 查看首答。</noscript>
+<script id="run-data" type="application/json"><!--RUN_DATA--></script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const raw = $("run-data").textContent.trim();
+const main = document.querySelector("main");
+if (!raw.startsWith("{")) {
+  main.textContent = "This is a blank template. Open the review file generated for your batch. 这是空白模板，请打开为本批次生成的评审文件。";
+  main.hidden = false;
+  return;
+}
+const run = JSON.parse(raw);
+const language = new URL(location.href).searchParams.get("lang");
+let zh = (["en","zh"].includes(language) ? language : run.lang) === "zh", pair = null;
+const t = (en,cn) => zh ? cn : en;
+const labels = {
+  reply:["First response","首答原文"], access:["Source unavailable","未取得原文"],
+  error:["Run failed","运行失败"], missing:["No record","缺答"],
+  supported:["Supported","有支持"], partial:["Partial","部分支持"], missingEvidence:["Missing","缺证"]
+};
+const rating = key => t(...labels[key === "missing" ? "missingEvidence" : key]);
+const checks = {
+  attribution:["Attribution","原文归属","Can you locate the precise claim in this edition?","在这一版本里，能否找到主张的准确出处？"],
+  assumptions:["Assumptions","隐含假设","Are the units, domain and key assumptions explicit?","量纲、适用域与关键假设是否清楚？"],
+  rivals:["Rival explanations","竞争解释","Which alternative explanation did the author of the answer test?","答卷实际检验了哪种其他解释？"],
+  control:["Falsification and control","证伪与对照","Could the test overturn the finding? Does the control isolate the change?","检验能否推翻结论？对照能否隔离改变的因素？"],
+  reproduction:["Reproduction and limits","复算与局限","Can you repeat the calculation and identify its limits?","能否复算并界定结论的适用范围？"]
+};
+const keys = Object.keys(checks), grades = ["supported","partial","missing"];
+const rows = run.rows.filter(r => r.status === "reply");
+const reviews = Object.fromEntries(rows.map(r => [r.id,Object.fromEntries(keys.map(k => [k,{rating:"",reason:""}]))]));
+const paper = r => r.input.split("\n",1)[0];
+const criterion = k => t(...checks[k].slice(0,2));
+const node = (tag,text,cls="") => {
+  const el = document.createElement(tag); el.textContent = text; el.className = cls; return el;
+};
+function progress() {
+  const done = Object.values(reviews).flatMap(Object.values).filter(x => x.rating && x.reason.trim()).length;
+  const total = rows.length * keys.length;
+  $("progress").textContent = done+" / "+total+t(" judgments"," 项已完成");
+  $("export").disabled = !total || total !== done;
+}
+function show() {
+  const r = run.rows[$("source").selectedIndex];
+  $("item").textContent = ($("source").selectedIndex+1)+" / "+run.rows.length+"   ·   "+r.id;
+  $("title").textContent = paper(r);
+  $("prompt").textContent = r.input;
+  const url = r.input.split("\n",2)[1];
+  $("source-url").hidden = true;
+  try {
+    const target = new URL(url);
+    if (target.protocol === "https:") { $("source-url").href = target.href; $("source-url").hidden = false; }
+  } catch { /* Leave invalid links hidden. */ }
+  $("status").textContent = t(...labels[r.status]);
+  $("reply").textContent = r.status === "reply" ? r.reply : "";
+  $("criteria").replaceChildren();
+  $("worksheet").hidden = r.status !== "reply";
+  if ($("worksheet").hidden) return;
+  for (const k of keys) {
+    const entry = reviews[r.id][k], block = node("div","","criterion"), row = node("div","","row");
+    const label = node("label",criterion(k)), select = node("select",""), reason = node("textarea","");
+    select.id = label.htmlFor = "rating-"+k;
+    select.add(new Option(t("Choose…","请选择…"),""));
+    for (const grade of grades) select.add(new Option(rating(grade),grade));
+    select.value = entry.rating;
+    select.onchange = () => { entry.rating = select.value; progress(); };
+    reason.id = "reason-"+k; reason.rows = 2; reason.maxLength = 3000;
+    reason.value = entry.reason; reason.autocomplete = "off"; reason.spellcheck = false;
+    reason.placeholder = t("Evidence or gap","支持依据或证据缺口");
+    reason.setAttribute("aria-label",criterion(k)+" · "+reason.placeholder);
+    reason.oninput = () => { entry.reason = reason.value; progress(); };
+    row.append(label,select); block.append(row,node("p",t(...checks[k].slice(2)),"small"),reason); $("criteria").append(block);
+  }
+  progress();
+}
+const bilingual = [...document.querySelectorAll("[data-zh]")].map(el => [el,el.textContent]);
+function render() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = t("Paper review","论文首答复核")+" · OpenSciLang";
+  $("language").textContent = t("中文","English");
+  for (const [el,en] of bilingual) el.textContent = t(en,el.dataset.zh);
+  $("batch").textContent = t("L5   /   BATCH ","L5   /   批次 ")+run.batch.slice(0,12);
+  $("counts").replaceChildren();
+  for (const status of ["all","reply","access","error","missing"]) {
+    const all = status === "all";
+    const item = node("span",all ? t("Sources","文献总数") : status === "reply" ? t("Awaiting review","待复核") : t(...labels[status]));
+    item.prepend(node("b",all ? run.rows.length : run.rows.filter(r => r.status === status).length)); $("counts").append(item);
+  }
+  const selected = $("source").value || location.hash.slice(1);
+  $("source").replaceChildren(...run.rows.map((r,i) => new Option((i+1)+" · "+t(...labels[r.status])+" · "+paper(r),r.id)));
+  if (run.rows.some(r => r.id === selected)) $("source").value = selected;
+  $("compare-panel").hidden = !rows.length;
+  show(); compare();
+}
+$("language").onclick = () => { zh = !zh; render(); };
+$("source").onchange = () => { $("task").open = false; document.querySelector("article").scrollTop = 0; show(); };
+window.addEventListener("hashchange",() => {
+  const id = location.hash.slice(1);
+  if (run.rows.some(r => r.id === id)) { $("source").value = id; $("source").onchange(); }
+});
+function download(kind) {
+  const blob = new Blob([JSON.stringify({version:kind+"-1",batch:run.batch,reviews},null,2)],{type:"application/json"});
+  const link = node("a",""); link.href = URL.createObjectURL(blob);
+  link.download = kind+"-"+run.batch.slice(0,12)+".json"; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+}
+$("export").onclick = () => download("review");
+$("save-draft").onclick = () => download("draft");
+$("resume").onchange = async () => {
+  const file = $("resume").files[0];
+  $("resume").value = "";
+  if (!file) return;
+  try {
+    const restored = await load(file,true);
+    if (Object.values(reviews).some(row=>Object.values(row).some(a=>a.rating || a.reason)) &&
+        !confirm(t("Replace the current notes with this draft?", "用草稿替换本页已有意见？"))) return;
+    Object.assign(reviews,restored);
+    $("draft-note").textContent = t("Draft loaded.","已载入草稿。");
+    show();
+  } catch {
+    $("draft-note").textContent = t("Choose a draft from this batch.","请使用本批次的草稿。");
+  }
+};
+function exact(obj, fields) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj) || Object.keys(obj).length !== fields.length ||
+      !fields.every(key => Object.hasOwn(obj,key))) throw new Error();
+}
+async function load(file, draft=false) {
+  if (!file || file.size > 12*1024*1024) throw new Error();
+  const raw = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+  const obj = JSON.parse(raw);
+  // Duplicate keys disappear in JSON.parse. Count separators outside string literals.
+  const separators = raw.replace(/"(?:[^"\\]|\\.)*"/g,"").split(":").length-1;
+  if (separators !== 3+rows.length*(1+3*keys.length)) throw new Error();
+  exact(obj,["version","batch","reviews"]);
+  if (obj.version !== (draft ? "draft-1" : "review-1") || obj.batch !== run.batch) throw new Error();
+  exact(obj.reviews,rows.map(r => r.id));
+  for (const answers of Object.values(obj.reviews)) {
+    exact(answers,keys);
+    for (const a of Object.values(answers)) {
+      exact(a,["rating","reason"]);
+      if (!grades.includes(a.rating) && !(draft && a.rating === "")) throw new Error();
+      if (typeof a.reason !== "string" || (!draft && !a.reason.trim()) || a.reason.length > 3000) throw new Error();
+    }
+  }
+  return obj.reviews;
+}
+function compare() {
+  $("result").replaceChildren(); $("message").textContent = "";
+  if (!pair) return;
+  let count = 0;
+  for (const r of rows) {
+    const details = node("details",""), summary = node("summary",""); details.append(summary);
+    let differences = 0;
+    for (const key of keys) {
+      const [a,b] = pair.map(data => data[r.id][key]), diff = a.rating !== b.rating;
+      if (diff) differences++;
+      const block = node("div","",diff ? "difference" : ""), grid = node("div","","pair");
+      block.append(node("h3",criterion(key)+(diff ? t(" · Disagreement"," · 判断有分歧") : "")));
+      [a,b].forEach((entry,i) => {
+        const col = node("div",""); col.append(node("b",(i ? "B · " : "A · ")+rating(entry.rating)),node("p",entry.reason,"reason")); grid.append(col);
+      });
+      block.append(grid); details.append(block);
+    }
+    details.open = differences > 0; count += differences;
+    summary.textContent = differences+" / "+keys.length+" · "+paper(r);
+    $("result").append(details);
+  }
+  $("message").textContent = t("Judgments that differ","判断分歧")+"  "+count+" / "+rows.length*keys.length;
+}
+$("review-a").onchange = $("review-b").onchange = () => { pair = null; compare(); };
+$("compare").onclick = async () => {
+  const files = [$("review-a").files[0],$("review-b").files[0]];
+  pair = null; compare();
+  try { pair = await Promise.all(files.map(file => load(file))); compare(); }
+  catch { $("message").textContent = t("Choose two complete review files from this batch.","请选择本批次的两份完整评审文件。"); }
+};
+render();
+main.hidden = $("language").hidden = false;
+})();
+</script>
+</body>
+</html>

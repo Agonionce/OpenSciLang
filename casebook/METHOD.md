@@ -2,6 +2,8 @@
 
 [Draw one source](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#draw) · [All records](README.md) · [中文](#中文)
 
+[Prepare a batch and compare independent reviews](https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md) · [三篇首答实测与复算](https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/pilot#中文)
+
 ## Run an independent review
 
 1. Give the solver **only** the `input` string from one line of [sources-en.jsonl](sources-en.jsonl) or [sources-zh.jsonl](sources-zh.jsonl). The solver needs access to the original text. Keep the repository, collection page, other files and previous answers out of its context. The public page is for readers and includes the record index.
