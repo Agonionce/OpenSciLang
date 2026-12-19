@@ -12,19 +12,23 @@
 
 假设两项指标使用同一阈值、每条样本等权，最后才舍入。即使把允许的最多 2,955 个错误全放进较小的类别，TSS 仍高于 0.975。改变类别比例后，两项指标就能同时成立。[查看假设与证明](audits/transit-metrics/zh.md)
 
-**[让 Agent 独立审读这篇论文 →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)** 新开对话，只粘贴链接里的题面。由 Agent 自己选命题、识别假设、建模并尝试推翻自己的结论。
+[![用 OpenSciLang 复核这篇论文](art/audit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Faxioms12040348)
+
+**[把自己的论文变成一道挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)** 粘贴 DOI 或 arXiv 编号，分享题面或把徽章放进 README。想让 Agent 独立复核上面的行星论文，可以只给它[这份纯题面](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)。
 
 ## 接下来可以试什么？
 
-- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[三分类报告可逐格反推错误数](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html)。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[反推三分类误判方向](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html)，或[复算 5,978 份合成报告](https://ephemeral6.github.io/OpenSciLang/zh/rounding.html)。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
 - **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 - **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
 - **复核 Agent 首答。** 摆从平衡点静止出发，数值误差还能大于零吗？[评审三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c) · [复算三组结果](casebook/pilot/#中文) · [从 79 份来源中抽题，批量测试自己的 Agent](casebook/RUN.md#中文)
+- **开一次论文读书会。** [一个链接分发三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455)，也可以[下载单页讲义](lesson/club-zh.pdf)或[按主题抽取 2 到 20 篇](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club)。各组选一个命题，再交换证据复核。
 - **20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
 
 ## Agent 能证明什么？
 
-- [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，安装 OpenSciLang 技能即可开始。
+- **只给 Agent 原文。** 试试[土壤降温](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[重力流](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)。保存首答后，用交互实验复核社区投稿中的一项判断。[从命令行获取六份题面](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+- [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
 - **通过 MCP 在编辑器里解题**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
 
 | 等级 | 选题 | 需要提交的证据 |
@@ -113,7 +117,7 @@ python openscilang.pyz grade answers.json --lang zh
 也可以在 Codex 项目中安装 [OpenSciLang Skill](skills/openscilang/SKILL.md)，请 Agent 帮你找出自己公式和近似条件中的反例。
 
 ```sh
-npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
 
 [查看使用示例、答案格式和复现步骤](docs/lab.md)

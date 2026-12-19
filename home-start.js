@@ -47,7 +47,7 @@
   enable("copy-paper", prompt, t("Task copied. Paste it into a fresh chat with an agent that can read the paper.",
     "已复制题面。请新开对话，粘贴给能访问论文的 Agent。"));
   if (link.protocol === "https:" || link.protocol === "http:") {
-    enable("share-paper", link.href, t("Link copied. It opens the task without the worked example.",
-      "已复制链接。打开后只显示题面，不含示例和答案。"));
+    enable("share-paper", window.OSL.pageURL("paper.html#p/10.3390%2Faxioms12040348").href, t("Link copied. The recipient can try the paper without seeing a solution.",
+      "已复制挑战链接。收件人可先独立作答，随后再查看对照。"));
   }
 })();

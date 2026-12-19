@@ -36,6 +36,7 @@
   <script defer src="../research-core.js"></script>
   <script defer src="../research-replication.js"></script>
   <script defer src="../research-layer.js"></script>
+  <script defer src="../research-field.js"></script>
   <script defer src="../mcp-setup.js"></script>
   <script defer src="../research.js"></script>
 </head>
@@ -142,20 +143,28 @@
             <option value="codex">Codex</option>
             <option value="claude-code">Claude Code</option>
           </select>
+          <label for="skill-source">安装来源</label>
+          <select id="skill-source" disabled>
+            <option value="repo">GitHub · Ephemeral6/OpenSciLang</option>
+            <option value="site" selected>项目网站 · 只下载技能</option>
+          </select>
           <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
           <button class="btn primary" type="button" id="copy-skill" hidden>复制安装命令</button>
-          <p>先查看源码。用 Node.js 在项目目录运行上面的命令，只下载这项技能。内置复算脚本使用 Python 3.11 以上版本的标准库。</p>
+          <p>先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。</p>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看源码 ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json">索引与校验值</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install">手动安装与移除 ↗</a></p>
         </div>
         <div>
+          <p><a class="jump" href="./paper.html">无需安装，直接用 DOI 或 arXiv 编号生成题面 →</a></p>
           <label for="skill-task">2　新开对话，选择复核任务</label>
           <select id="skill-task" disabled>
             <option value="report">复算一份满分报告 · 合成示例</option>
+            <option value="diffusion">独立审读 · 一篇扩散方程论文</option>
             <option value="paper">复核自己提供的论文</option>
             <option value="draw">从 79 份来源中抽一道独立审读题</option>
           </select>
           <pre id="skill-example">使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。</pre>
           <button class="btn" type="button" id="copy-skill-example" hidden>复制题面</button>
+          <p id="skill-review" hidden><a class="jump" href="https://www.mdpi.com/2227-7390/14/2/285">打开论文 ↗</a> · <a class="jump" id="skill-comparison" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/README.md">保存首答后，对照两份独立审读与复算 ↗</a></p>
           <p id="skill-check"><a class="jump" href="./classification-report.html">保留首答后，在浏览器中复核 →</a></p>
           <p>脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。</p>
         </div>
@@ -199,6 +208,52 @@
           <div id="sources"></div>
           <div id="question"></div>
           <a class="jump" id="starter-practice" href="./agent.html" hidden>打开带种子的入门练习 →</a>
+          <details class="field" id="rain-review" hidden>
+            <summary>保存首答后展开 · 动手复核一项社区结论</summary>
+            <h3>12 分钟存下的水，比整场雨还多？</h3>
+            <p>把 5 cm 深处探头的增湿量当作整层平均值。若雨量计代表同一土柱，供水全部来自本场降水，则厚度 × 含水率增量不得超过整场雨量。试试 75 mm 和 100 mm。</p>
+            <div class="layer-plot">
+              <label for="soil-depth"><span>假设的均匀土层厚度</span>　<output id="depth-mm" for="soil-depth"></output></label>
+              <input id="soil-depth" type="range" min="50" max="120" step="1" value="100">
+              <div class="field-stops"><button type="button" data-depth="50">50 mm</button><button type="button" data-depth="75">75 mm</button><button type="button" data-depth="100">100 mm</button></div>
+              <p class="field-result" id="rain-result" aria-live="polite"></p>
+              <table id="rain-rows">
+                <caption>表 5 的 11 个液态案例 · 单位 mm</caption>
+                <thead><tr><th scope="col">事件</th><th scope="col">增储</th><th scope="col">整场</th><th scope="col">差值</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <p>＊扣除印数舍入余量后，增储仍超过整场降水。</p>
+            </div>
+            <p>第 3 例给出最紧的厚度上限，10.0 ÷ (0.262 − 0.127) ≈ 74.07 mm。允许雨量和两端含水率各浮动半个末位，上限最多为 10.05 ÷ 0.134 = 75 mm。这是显示精度下的必要条件，无法据此确定真实湿润深度。</p>
+            <p class="small">超额只说明这组假设无法同时成立。侧向汇入或探头代表性都值得另查。式 (3) 已约去层厚。这里未检验仪器误差，未重做事件筛选，也未纳入表中两个融雹案例。</p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/309">原始复算 · @UknownPerson #309 ↗</a><br>
+            <a href="https://acp.copernicus.org/articles/19/5005/2019/acp-19-5005-2019.pdf#page=9">数据改编自 Zhang、Meurey 与 Calvet（2019）表 5</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/first-readings.ipynb">Agent 自选的另一项检验 · 两支探头能确定融雹量吗？ ↗</a></p>
+          </details>
+          <details class="field" id="flow-review" hidden>
+            <summary>保存首答后展开 · 动手复核一项社区结论</summary>
+            <h3>两条曲线都守恒，哪条走错了？</h3>
+            <p>取整线、无源、无滞留的矩形通道，令 β = l = ε = 1。式 (15) 化为 hₜ + hₓ = (h²/2)ₓₓ。金色实线随背景流平移，白色虚线在实验室系漏掉了平移。两者的厚度积分始终为 6。</p>
+            <div class="layer-plot">
+              <label for="flow-time"><span>无量纲时间</span>　<output for="flow-time" id="flow-t"></output></label>
+              <input type="range" min="4" max="16" step="1" value="8" id="flow-time">
+              <div class="field-stops"><button type="button" data-tick="4">t = ⅛</button><button type="button" data-tick="8">t = 1</button><button type="button" data-tick="16">t = 8</button></div>
+              <svg viewBox="0 0 420 180" aria-hidden="true">
+                <path id="flow-axis" class="axes"></path><g id="flow-ticks"></g>
+                <path id="front-main" fill="#ffc183" fill-opacity=".2" stroke="#ffc183" stroke-width="3"></path>
+                <path id="front-control" fill="none" stroke="#fff" stroke-dasharray="5 4" stroke-width="2"></path>
+                <circle id="front-edge" r="5" fill="#ffc183"></circle>
+              </svg>
+              <label><input type="checkbox" id="flow-moving"> <span>切换到随动系 z = x − t</span></label>
+              <p id="front-result" class="field-result" aria-live="polite"></p>
+            </div>
+            <p>令 s³ = t &gt; 0。实线为 h = max(9s² − z², 0)/(6s³)。实验室左缘 x = t − 3s 的速度为 1 − 1/s²，在 t = 1、x = −2 处变号。随动系左缘始终向左。剖面是另构的正时间解，起始质量集中在原点，未满足式 (27) 的零初态。</p>
+            <p class="small">在各自峰顶右侧 s 处检验实验室方程。虚线残差为 −1/(3s²)，实线为零。坐标切换不改变这个物理检验。此处只检验数学模型，未做实地或形式验证。</p>
+            <p class="small">再查印刷公式。式 (17) 取 τ = t/2 得 ∂h/∂τ = ∂²(h²)/∂z²。式 (21) 所印的 τ 不含 t。即使补上 t，照所印的 k = 1/2 代入式 (22)，在 s = 3/2、z = 0、h = 1 处，∂²(√h)/∂z² = −4/81，与 ∂h/∂τ = −16/81 不符。这个检验仅针对纸面等式。</p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/305">原始提案 · @UknownPerson #305 ↗</a><br>
+            <a href="https://www.mdpi.com/2227-7390/10/14/2455">Bedrikovetsky 与 Borazjani（2022）§§2.3–2.4</a></p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/first-readings.ipynb">Agent 自选的另一项检验 · 前缘算对了，体积却相差 64 倍？ ↗</a></p>
+          </details>
           <details id="criteria">
             <summary>独立评审会检查什么？</summary>
             <ul id="rubric"></ul>
@@ -207,7 +262,7 @@
         <aside id="discovery-lab" hidden>
           <p class="eyebrow">L5　/　只给论文</p>
           <h2>让 Agent 自己选题</h2>
-          <p class="small">从上方四篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
+          <p class="small">从上方六篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
           <p class="small"><a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c">打开三篇论文的双人评审表 →</a> · <a class="jump" data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文">批量抽题与复核 ↗</a></p>
           <label for="audit-response">首答原文</label>
           <textarea id="audit-response" rows="7" autocomplete="off" spellcheck="false"></textarea>
@@ -217,7 +272,7 @@
             <summary>如何独立复核？</summary>
             <p class="small">另请一人核对原文归属、隐藏假设、竞争解释、反例与对照、复算及局限。每项写出支持、部分支持或缺证，并附一条理由。不要执行答卷中提供的未知代码。</p>
           </details>
-          <div class="layer-links">
+          <div class="layer-links" id="paper-one-link">
             <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer#what-changes-when-the-agent-chooses-the-claim" target="_blank" rel="noopener">作答后再看第一篇论文的两种选题 ↗</a>
           </div>
         </aside>

@@ -1,0 +1,80 @@
+"use strict";
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const {spawnSync} = require("node:child_process");
+const {budget, front} = require("../research-field.js");
+const {discovery} = require("../research-layer.js");
+const {cases} = require("../research-l5.js");
+
+test("source-only CLI matches the website for every edition and language", () => {
+  const cli = (...args) => spawnSync(process.execPath, [require.resolve("../research.cjs"), "discover", ...args], {encoding:"utf8"});
+  const list = discovery(cases);
+  const lines = cli().stdout.trimEnd().split("\n");
+  assert.equal(lines.length, 6);
+  assert.equal(list[4].id, "discovery-5");
+  assert.match(list[4].sources[0].url, /acp-19-5005-2019.pdf$/);
+  assert.equal(list[5].id, "discovery-6");
+  assert.match(list[5].sources[0].url, /10\/14\/2455$/);
+  for (const [i, paper] of list.entries()) {
+    assert.equal(lines[i], [i+1,paper.title.en,paper.sources[0].url].join("\t"));
+    for (const lang of ["en","zh"]) {
+      const result = cli(String(i+1),lang);
+      assert.equal(result.status,0);
+      assert.equal(result.stdout.trimEnd(),paper.prompt[lang]);
+    }
+  }
+  for (const args of [["0"], ["7"], ["1","constructor"], ["5","en","answer"]]) {
+    const result = cli(...args);
+    assert.equal(result.status,2);
+    assert.equal(result.stdout,"");
+  }
+});
+
+test("Table 5 liquid cases exclude 9 and 12 and retain the half-digit tie", () => {
+  const rows = budget(100);
+  assert.deepEqual(rows.map(r => r.id), [1,2,3,4,5,6,7,8,10,11,13]);
+  assert.deepEqual(rows.map(r => r.gain/100), [107,178,135,122,183,239,108,113,276,130,190]);
+  assert.deepEqual(rows.map(r => r.supply/100), [281,290,100,144,290,262,776,169,241,139,411]);
+  assert.deepEqual(rows.filter(r => r.low > 0).map(r => [r.id,r.excess,r.low]), [[3,3500,3350],[10,3500,3350]]);
+  for (let d = 50; d <= 120; ++d) {
+    const data = budget(d);
+    assert.equal(data.some(r => r.excess > 0), d > 10000/135);
+    assert.equal(data.some(r => r.low > 0), d > 75);
+    assert.equal(data[2].low, 134*d - 10050);
+  }
+  assert.equal(budget(75)[2].excess,125);
+  assert.equal(budget(75)[2].low,0);
+  for (const invalid of [49,121,75.1,"75",NaN]) assert.throws(() => budget(invalid),RangeError);
+});
+
+test("the printed power and the moving-frame equation differ even after restoring time", () => {
+  const {height, time} = front(12,true);
+  assert.equal(height,1);
+  const hzz = -1/(3*time);
+  // At z=0 the slope vanishes. Compare the second derivatives in Eq. 17 and Eq. 22.
+  assert.equal(2*height*hzz,-16/81);
+  assert.equal(hzz/(2*Math.sqrt(height)),-4/81);
+});
+
+test("the frame changes both profiles, leaves the lab residual invariant and preserves area", () => {
+  for (let i=4; i<=16; ++i) {
+    const lab = front(i,false), shifted = front(i,true);
+    for (const f of [lab,shifted]) {
+      assert.equal((f.right - f.left) * f.height * 2/3,6);
+      assert.equal(f.centre - f.control,f.time);
+      assert.equal(f.centre - f.left,3*f.s);
+      // At x=s, for the untranslated control evaluate h_t + h_x - h_x² - h h_xx.
+      const x = f.s, t = f.time;
+      const ht = -0.5/t**(4/3) + x*x/(6*t*t);
+      const h = f.height - x*x/(6*t), hx = -x/(3*t);
+      assert.ok(Math.abs(f.residual - (ht + hx - hx*hx + h/(3*t))) < 1e-13);
+    }
+    assert.equal(lab.left-shifted.left,lab.time);
+    assert.equal(shifted.centre,0);
+    assert.equal(lab.control,0);
+    assert.equal(Math.sign(lab.speed),Math.sign(i-8));
+    assert.ok(shifted.speed < 0);
+  }
+  assert.deepEqual([4,8,16].map(i => front(i,false).left), [-11/8,-2,2]);
+  for (const invalid of [0,3,4.2,17,Infinity]) assert.throws(() => front(invalid,true),RangeError);
+});
