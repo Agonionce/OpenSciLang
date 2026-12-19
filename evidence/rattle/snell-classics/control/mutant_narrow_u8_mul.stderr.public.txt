@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_snell_23w8wphm:openscilang_snell (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_snell_23w8wphm:openscilang_snell (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_snell_23w8wphm:openscilang_snell (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_snell_23w8wphm/BUILD.bazel:3:15: Checking the theorem of //openscilang_snell_23w8wphm:openscilang_snell failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_snell_23w8wphm:openscilang_snell) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_snell --output bazel-out/k8-fastbuild/bin/openscilang_snell_23w8wphm/openscilang_snell.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `optical_moment` has goals that its tactic doesn't prove
+  --> openscilang_snell_23w8wphm/src/lib.rt:22:1
+   |
+22 | pub fn optical_moment(n: u8, h: u8) -> u16
+   | ^
+      this-call : ThisCall
+      args : { n : ℕ; h : ℕ; }
+      ranges : { n : args.n < (2 ^ 8); h : args.h < (2 ^ 8); }
+    goal overflow_mul-result, line 25 : (args.n * args.h) < (2 ^ 8)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_snell.crate.needs use optical_moment-overflow_mul-result-goal
+      pub optical_moment-overflow_mul-result {𝓁} : optical_moment-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      optical_moment-overflow_mul-result known = grind_qf
+
+found 1 error
+Target //openscilang_snell_23w8wphm:openscilang_snell failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.100s, Critical Path: 0.96s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Snell kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_snell_23w8wphm:openscilang_snell']' returned non-zero exit status 1.

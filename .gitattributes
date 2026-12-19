@@ -24,3 +24,6 @@ kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/index.json text eol=lf
 .well-known/agent-skills/*.zip binary
+kernel/snell/BUILD.bazel text eol=lf
+kernel/snell/verify_snell.py text eol=lf
+kernel/snell/negative_control_snell.py text eol=lf

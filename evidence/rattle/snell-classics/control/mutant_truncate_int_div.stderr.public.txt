@@ -1,0 +1,49 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_snell_3wy1nvvr:openscilang_snell (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_snell_3wy1nvvr:openscilang_snell (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_snell_3wy1nvvr:openscilang_snell (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_snell_3wy1nvvr/BUILD.bazel:3:15: Checking the theorem of //openscilang_snell_3wy1nvvr:openscilang_snell failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_snell_3wy1nvvr:openscilang_snell) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_snell --output bazel-out/k8-fastbuild/bin/openscilang_snell_3wy1nvvr/openscilang_snell.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `snell_refract_exact` has goals that its tactic doesn't prove
+  --> openscilang_snell_3wy1nvvr/src/lib.rt:67:1
+   |
+67 | pub fn snell_refract_exact(n1: u8, n2: u8, h1: u8, radius: u8) -> Option<(u16, u16)>
+   | ^
+      this-call : ThisCall
+      args : { n1 : ℕ; n2 : ℕ; h1 : ℕ; radius : ℕ; }
+      ranges : { n1 : args.n1 < (2 ^ 8); n2 : args.n2 < (2 ^ 8); h1 : args.h1 < (2 ^ 8); radius : args.radius < (2 ^ 8); }
+      snell_transmits : { result : Bool; ensures : ⟦value : (result ≡ true) ↔ specs.SnellExistsRat n1 n2 h1 radius; rat_sine : (result ≡ true) ↔ specs.SnellTransmitsRat n1 n2 h1 radius; cleared : (result ≡ true) ↔ specs.SnellTransmitsNat n1 n2 h1 radius⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = snell_transmits.result; }
+      if-snell_transmits : { is : snell_transmits.result ≡ true; }
+      optical_moment : { result : ℕ; ensures : { value : ⟦result ≡ n * h⟧ where n = args.n1, h = args.h1, result = optical_moment.result; }; range : optical_moment.result < (2 ^ 16); }
+      -- no longer known: if-snell_transmits, optical_moment
+      if-snell_transmits : { value : option-Option-Value (TupleOf (cons ℕ (cons ℕ nil))); branch :
+      | inl way
+        if-snell_transmits : { is : snell_transmits.result ≡ true; }
+        optical_moment : { result : ℕ; ensures : { value : ⟦result ≡ n * h⟧ where n = args.n1, h = args.h1, result = optical_moment.result; }; range : optical_moment.result < (2 ^ 16); }
+        value-is : if-snell_transmits.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) (optical_moment.result / args.n2, 1)
+      | inr way
+        if-snell_transmits : { is : snell_transmits.result ≡ false; }
+        value-is : if-snell_transmits.value ≡ option-Option-make-None (TupleOf (cons ℕ (cons ℕ nil)))
+      }
+      ranges-if-snell_transmits : { value-variants : { Some : (this-field-0 : TupleOf (cons ℕ (cons ℕ nil))) → (if-snell_transmits.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) this-field-0) → BothFacts (this-field-0.0 < (2 ^ 16)) (this-field-0.1 < (2 ^ 16)); }; }
+    goal returns, line 81 : ⟦elim result [ | Some q ↦ specs.SnellExistsRat n1 n2 h1 radius × specs.ExactRefractedPair n1 n2 h1 radius q.0 q.1 | None ↦ ¬ specs.SnellExistsRat n1 n2 h1 radius ]⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = if-snell_transmits.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_snell.crate.needs use snell_refract_exact-returns-goal
+      pub snell_refract_exact-returns {𝓁} : snell_refract_exact-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      snell_refract_exact-returns known = grind_qf
+
+found 1 error
+Target //openscilang_snell_3wy1nvvr:openscilang_snell failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.097s, Critical Path: 0.98s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Snell kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_snell_3wy1nvvr:openscilang_snell']' returned non-zero exit status 1.
