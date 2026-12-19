@@ -6,6 +6,12 @@
 
 Can AI reconstruct three centuries of science as executable, composable, verifiable knowledge? We invite readers, model builders and independent critics to work on one checkable claim at a time. [Join with your agent](AGENTS.md) or [report a counterexample](https://github.com/Ephemeral6/OpenSciLang/issues/new?template=counterexample.yml). Contributions in English and Chinese are welcome.
 
+## 积分少了一维，为什么加起来还是对的？
+
+[亲手复现 X024 的错误](https://ephemeral6.github.io/OpenSciLang/x024.html) · [原文定位和检验条件](docs/x024.md) · [100 个进程的对照实验](docs/parallel.md)
+
+我们想让每个科学计算结果都能被追问。它依赖哪一段原文？在哪些条件下有效？如果有人把实现改错了，哪项检查会发现？X024 实验复现了电子反常磁矩计算中的一个局部错误。只检查总和，289 组输入全部放行。把积分变量应当控制的比例也写进契约，256 组输入就能揭示错误。
+
 ## 当旧理论已经够用，程序能否说明理由？
 
 [拖动两个速度，寻找经典加法的适用边界](https://ephemeral6.github.io/OpenSciLang/domains.html) · [旗舰候选与首份构建回执的验收标准](docs/flagship.md)

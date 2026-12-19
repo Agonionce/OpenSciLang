@@ -4,6 +4,8 @@
 
 ## Scope
 
+The [paired negative control](../docs/negative-control.md) changes one argument in an isolated copy. It requires a passing baseline, then human review of the exact proof obligation that failed.
+
 Take two ideal ohmic elements in series under steady direct current, with the voltage drop measured along the current. Use whole amperes, ohms and volts. Zero resistance models an ideal wire. Units, wiring and physical applicability are caller assumptions. The kernel has no signed current, fractions, temperature effects, power ratings or measurement errors.
 
 The equations follow the modern treatment of [Ohm’s law](https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law) and [resistors in series](https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel). The integer domain is our modeling choice.

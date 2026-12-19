@@ -1,2 +1,7 @@
 atlas.json text eol=lf
 atlas.provenance.json text eol=lf
+kernel/BUILD.bazel text eol=lf
+kernel/verify.py text eol=lf
+kernel/**/*.rt text eol=lf
+kernel/**/*.antt text eol=lf
+docs/velocity-run.json text eol=lf

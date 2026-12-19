@@ -1,0 +1,810 @@
+{
+  "scope": "Local Crossref metadata check only. No paper text read, model run, task claimed or proof checked.",
+  "atlas_sha256": "c41ca6ae70d0bf0714f6cf7dd6721846ba874faa876e67aa488c76e8e5ebb610",
+  "tasks": [
+    {
+      "id": "acoustic-3f3c2906fd23",
+      "track": "acoustic",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1063/1.4977904",
+      "comparison_url": "https://doi.org/10.3390/app122412976",
+      "result": "matched"
+    },
+    {
+      "id": "acoustic-40c6d038cc68",
+      "track": "acoustic",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/s18113796",
+      "result": "matched"
+    },
+    {
+      "id": "aerosol-5d98b157a01b",
+      "track": "aerosol",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/rs8010023",
+      "comparison_url": "https://doi.org/10.3390/rs17020176",
+      "result": "matched"
+    },
+    {
+      "id": "aerosol-f98a376b498f",
+      "track": "aerosol",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3390/atmos8010006",
+      "result": "matched"
+    },
+    {
+      "id": "battery-ba3293a72933",
+      "track": "battery",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/app9091890",
+      "comparison_url": "https://doi.org/10.3390/en16207081",
+      "result": "matched"
+    },
+    {
+      "id": "battery-f48ae4700524",
+      "track": "battery",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/en12152865",
+      "result": "matched"
+    },
+    {
+      "id": "bifurcation-55dd3b319cab",
+      "track": "bifurcation",
+      "role": "prover",
+      "source_url": "https://doi.org/10.1103/physrevresearch.2.023281",
+      "comparison_url": "https://doi.org/10.1177/14613484241301492",
+      "result": "matched"
+    },
+    {
+      "id": "bifurcation-feb5f22eaa7d",
+      "track": "bifurcation",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/e26090770",
+      "result": "matched"
+    },
+    {
+      "id": "blackhole-4809acfb1566",
+      "track": "blackhole",
+      "role": "prover",
+      "source_url": "https://doi.org/10.1103/physrevd.100.026008",
+      "comparison_url": "https://doi.org/10.1103/physrevd.107.l121902",
+      "result": "matched"
+    },
+    {
+      "id": "blackhole-7edfb285f3b5",
+      "track": "blackhole",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3390/e17096503",
+      "result": "matched"
+    },
+    {
+      "id": "boltzmann-8a467280f4f6",
+      "track": "boltzmann",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/e17117713",
+      "comparison_url": "https://doi.org/10.3390/dynamics4010002",
+      "result": "matched"
+    },
+    {
+      "id": "boltzmann-7202ec51a023",
+      "track": "boltzmann",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/acoustics2040040",
+      "result": "matched"
+    },
+    {
+      "id": "chaos-1fe6e88de024",
+      "track": "chaos",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/fractalfract6080428",
+      "comparison_url": "https://doi.org/10.3389/fphy.2022.906138",
+      "result": "matched"
+    },
+    {
+      "id": "chaos-ba6bf2230af3",
+      "track": "chaos",
+      "role": "reader",
+      "source_url": "https://doi.org/10.2478/v10147-010-0040-2",
+      "result": "matched"
+    },
+    {
+      "id": "cloud-7a86c8dbb191",
+      "track": "cloud",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/atmos9100377",
+      "comparison_url": "https://doi.org/10.3390/hydrometeorology1020009",
+      "result": "matched"
+    },
+    {
+      "id": "cloud-a8504754e31e",
+      "track": "cloud",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.5194/amt-10-4587-2017",
+      "result": "matched"
+    },
+    {
+      "id": "conductivity-bb168522aa2f",
+      "track": "conductivity",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/ma15196640",
+      "comparison_url": "https://doi.org/10.3390/cryst13060906",
+      "result": "matched"
+    },
+    {
+      "id": "conductivity-f420e424982e",
+      "track": "conductivity",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/ma8074457",
+      "result": "matched"
+    },
+    {
+      "id": "convection-01290fe28bc9",
+      "track": "convection",
+      "role": "composer",
+      "source_url": "https://doi.org/10.26552/com.c.2015.3.4-11",
+      "comparison_url": "https://doi.org/10.26552/com.c.2014.3a.54-61",
+      "result": "matched"
+    },
+    {
+      "id": "convection-6576c93626af",
+      "track": "convection",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1117/1.oe.58.9.096102",
+      "result": "matched"
+    },
+    {
+      "id": "crystal-f505d5e56bd0",
+      "track": "crystal",
+      "role": "prover",
+      "source_url": "https://doi.org/10.1117/1.oe.52.5.055006",
+      "comparison_url": "https://doi.org/10.1063/1.5120025",
+      "result": "matched"
+    },
+    {
+      "id": "crystal-12e4b2e5c0b7",
+      "track": "crystal",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/polym12040802",
+      "result": "matched"
+    },
+    {
+      "id": "dark-b50d85ea236b",
+      "track": "dark",
+      "role": "reader",
+      "source_url": "https://doi.org/10.1103/physrevd.97.095020",
+      "comparison_url": "https://doi.org/10.1103/physrevd.103.015017",
+      "result": "matched"
+    },
+    {
+      "id": "dark-98b07bdbdbe7",
+      "track": "dark",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3390/universe1010024",
+      "result": "matched"
+    },
+    {
+      "id": "diffusion-75086233bea0",
+      "track": "diffusion",
+      "role": "composer",
+      "source_url": "https://doi.org/10.7494/cmms.2014.4.0494",
+      "comparison_url": "https://doi.org/10.7494/cmms.2012.3.0396",
+      "result": "matched"
+    },
+    {
+      "id": "diffusion-2d0627338ce4",
+      "track": "diffusion",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/math9131481",
+      "result": "matched"
+    },
+    {
+      "id": "elastic-ecdcc1e14c46",
+      "track": "elastic",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/fib6030057",
+      "comparison_url": "https://doi.org/10.1088/1742-6596/2785/1/012157",
+      "result": "matched"
+    },
+    {
+      "id": "elastic-28c2ba027150",
+      "track": "elastic",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3389/fphys.2020.567641",
+      "result": "matched"
+    },
+    {
+      "id": "entropy-40bc8ef27e98",
+      "track": "entropy",
+      "role": "composer",
+      "source_url": "https://doi.org/10.1103/physrevd.97.106008",
+      "comparison_url": "https://doi.org/10.1103/physrevd.105.125021",
+      "result": "matched"
+    },
+    {
+      "id": "entropy-46c01c7f095e",
+      "track": "entropy",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3390/e18060212",
+      "result": "matched"
+    },
+    {
+      "id": "evap-f89e799fe0e0",
+      "track": "evap",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/rs17162790",
+      "comparison_url": "https://doi.org/10.3389/fenvs.2022.819277",
+      "result": "matched"
+    },
+    {
+      "id": "evap-56f8fd277942",
+      "track": "evap",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/w9100795",
+      "result": "matched"
+    },
+    {
+      "id": "exoplanet-03a5dae6a992",
+      "track": "exoplanet",
+      "role": "critic",
+      "source_url": "https://doi.org/10.21036/ltpub10261",
+      "comparison_url": "https://doi.org/10.3389/fspas.2026.1800321",
+      "result": "matched"
+    },
+    {
+      "id": "exoplanet-74cd7672b7da",
+      "track": "exoplanet",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1117/1.jatis.1.4.045001",
+      "result": "matched"
+    },
+    {
+      "id": "ferro-8dec1e932152",
+      "track": "ferro",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/cryst7050135",
+      "comparison_url": "https://doi.org/10.3390/ma16237323",
+      "result": "matched"
+    },
+    {
+      "id": "ferro-cc474b85e7a8",
+      "track": "ferro",
+      "role": "critic",
+      "source_url": "https://doi.org/10.1088/2634-4386/ac974d",
+      "result": "matched"
+    },
+    {
+      "id": "fluid-6d87001f6dfd",
+      "track": "fluid",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/s21206898",
+      "comparison_url": "https://doi.org/10.3390/su11205691",
+      "result": "matched"
+    },
+    {
+      "id": "fluid-d4d172cee5dd",
+      "track": "fluid",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.4028/www.scientific.net/amm.773-774.450",
+      "result": "matched"
+    },
+    {
+      "id": "fracture-e75a8550ae51",
+      "track": "fracture",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/met13101652",
+      "comparison_url": "https://doi.org/10.3390/cmd7010020",
+      "result": "matched"
+    },
+    {
+      "id": "fracture-0952061e88b4",
+      "track": "fracture",
+      "role": "critic",
+      "source_url": "https://doi.org/10.4028/www.scientific.net/msf.925.264",
+      "result": "matched"
+    },
+    {
+      "id": "galaxy-01ba72282178",
+      "track": "galaxy",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3847/1538-4357/ade989",
+      "comparison_url": "https://doi.org/10.1103/lfdr-q1y4",
+      "result": "matched"
+    },
+    {
+      "id": "galaxy-d0ac5ebcca8e",
+      "track": "galaxy",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/galaxies5020026",
+      "result": "matched"
+    },
+    {
+      "id": "glacier-27369e9629c6",
+      "track": "glacier",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/rs11121452",
+      "comparison_url": "https://doi.org/10.5194/tc-19-753-2025",
+      "result": "matched"
+    },
+    {
+      "id": "glacier-7d1cbaf351df",
+      "track": "glacier",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.5194/isprs-archives-xlii-3-801-2018",
+      "result": "matched"
+    },
+    {
+      "id": "graphene-40d9de966672",
+      "track": "graphene",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/ma11050799",
+      "comparison_url": "https://doi.org/10.3390/mi10010013",
+      "result": "matched"
+    },
+    {
+      "id": "graphene-2b4321433d3c",
+      "track": "graphene",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/ma10010086",
+      "result": "matched"
+    },
+    {
+      "id": "gravity-2adf3cb05492",
+      "track": "gravity",
+      "role": "prover",
+      "source_url": "https://doi.org/10.1103/physrevd.106.035016",
+      "comparison_url": "https://doi.org/10.1103/physrevd.106.015007",
+      "result": "matched"
+    },
+    {
+      "id": "gravity-0b25c0974d52",
+      "track": "gravity",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/universe3030059",
+      "result": "matched"
+    },
+    {
+      "id": "heat-7fcdf5810115",
+      "track": "heat",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/sym12060921",
+      "comparison_url": "https://doi.org/10.3390/a16090428",
+      "result": "matched"
+    },
+    {
+      "id": "heat-4c4ddc7c7c0a",
+      "track": "heat",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/e17063518",
+      "result": "matched"
+    },
+    {
+      "id": "lensing-ff8841922fae",
+      "track": "lensing",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/universe9030130",
+      "comparison_url": "https://doi.org/10.3390/universe3030057",
+      "result": "matched"
+    },
+    {
+      "id": "lensing-d82a2781c42b",
+      "track": "lensing",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3390/universe2010006",
+      "result": "matched"
+    },
+    {
+      "id": "magnetic-a711b3a670b8",
+      "track": "magnetic",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/magnetochemistry2020025",
+      "comparison_url": "https://doi.org/10.3390/app7090929",
+      "result": "matched"
+    },
+    {
+      "id": "magnetic-a08614f02805",
+      "track": "magnetic",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1063/1.4972856",
+      "result": "matched"
+    },
+    {
+      "id": "maxwell-eae81800865a",
+      "track": "maxwell",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/sym15030648",
+      "comparison_url": "https://doi.org/10.3390/sym14122595",
+      "result": "matched"
+    },
+    {
+      "id": "maxwell-14b2655b93c4",
+      "track": "maxwell",
+      "role": "critic",
+      "source_url": "https://doi.org/10.1103/physrevresearch.4.033138",
+      "result": "matched"
+    },
+    {
+      "id": "moisture-1da1b88610ef",
+      "track": "moisture",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/w9110817",
+      "comparison_url": "https://doi.org/10.5194/soil-10-655-2024",
+      "result": "matched"
+    },
+    {
+      "id": "moisture-41019ccc145b",
+      "track": "moisture",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/w8070276",
+      "result": "matched"
+    },
+    {
+      "id": "ns-214ac8e41782",
+      "track": "ns",
+      "role": "composer",
+      "source_url": "https://doi.org/10.4208/eajam.2022-328.230423",
+      "comparison_url": "https://doi.org/10.3390/en16031130",
+      "result": "matched"
+    },
+    {
+      "id": "ns-6b92500c2490",
+      "track": "ns",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.7603/s40690-014-0016-y",
+      "result": "matched"
+    },
+    {
+      "id": "ocean-465a048023af",
+      "track": "ocean",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/environments12070210",
+      "comparison_url": "https://doi.org/10.5194/acp-25-6741-2025",
+      "result": "matched"
+    },
+    {
+      "id": "ocean-1fcd65255682",
+      "track": "ocean",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/rs71215881",
+      "result": "matched"
+    },
+    {
+      "id": "oscillator-73954d3af5b1",
+      "track": "oscillator",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/s150921327",
+      "comparison_url": "https://doi.org/10.3390/math14030545",
+      "result": "matched"
+    },
+    {
+      "id": "oscillator-0e684400f0d1",
+      "track": "oscillator",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1007/s00382-014-2459-z",
+      "result": "matched"
+    },
+    {
+      "id": "perovskite-b6bf0de77102",
+      "track": "perovskite",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/en9121030",
+      "comparison_url": "https://doi.org/10.3390/app12010429",
+      "result": "matched"
+    },
+    {
+      "id": "perovskite-55d35ba427e2",
+      "track": "perovskite",
+      "role": "reader",
+      "source_url": "https://doi.org/10.1063/1.4960759",
+      "result": "matched"
+    },
+    {
+      "id": "phonon-2cfa92242d4a",
+      "track": "phonon",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/nano12162854",
+      "comparison_url": "https://doi.org/10.1063/5.0250118",
+      "result": "matched"
+    },
+    {
+      "id": "phonon-82c70f5b51f6",
+      "track": "phonon",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/computation5020029",
+      "result": "matched"
+    },
+    {
+      "id": "photovoltaic-821f7429ab3d",
+      "track": "photovoltaic",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/en11123371",
+      "comparison_url": "https://doi.org/10.3390/pr13061650",
+      "result": "matched"
+    },
+    {
+      "id": "photovoltaic-d2d44279d108",
+      "track": "photovoltaic",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3390/en9090681",
+      "result": "matched"
+    },
+    {
+      "id": "porous-6e431a07a0e2",
+      "track": "porous",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3389/fphy.2020.00060",
+      "comparison_url": "https://doi.org/10.3389/fphy.2023.1127345",
+      "result": "matched"
+    },
+    {
+      "id": "porous-7b795d477fcc",
+      "track": "porous",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/en8021242",
+      "result": "matched"
+    },
+    {
+      "id": "pulsar-b5568ad66d29",
+      "track": "pulsar",
+      "role": "critic",
+      "source_url": "https://doi.org/10.1103/physrevd.96.063004",
+      "comparison_url": "https://doi.org/10.3847/1538-4357/ae0719",
+      "result": "matched"
+    },
+    {
+      "id": "pulsar-8d120ba5fa52",
+      "track": "pulsar",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1103/physrevd.95.124056",
+      "result": "matched"
+    },
+    {
+      "id": "quake-0f2d622a40e4",
+      "track": "quake",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/geosciences8050180",
+      "comparison_url": "https://doi.org/10.3389/feart.2022.917608",
+      "result": "matched"
+    },
+    {
+      "id": "quake-49252bd76dcd",
+      "track": "quake",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/buildings11120667",
+      "result": "matched"
+    },
+    {
+      "id": "rain-d846a68a899b",
+      "track": "rain",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/w9070496",
+      "comparison_url": "https://doi.org/10.3390/rs10010041",
+      "result": "matched"
+    },
+    {
+      "id": "rain-23fda9c70dc5",
+      "track": "rain",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3389/feart.2019.00046",
+      "result": "matched"
+    },
+    {
+      "id": "schrodinger-4e2ab6918c61",
+      "track": "schrodinger",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.3389/fphy.2022.988279",
+      "comparison_url": "https://doi.org/10.3389/fphy.2024.1361070",
+      "result": "matched"
+    },
+    {
+      "id": "schrodinger-ef0e781cd421",
+      "track": "schrodinger",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/math4040059",
+      "result": "matched"
+    },
+    {
+      "id": "sea-ccb97c02e2ef",
+      "track": "sea",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3389/fmars.2021.620570",
+      "comparison_url": "https://doi.org/10.3389/fmars.2023.1071333",
+      "result": "matched"
+    },
+    {
+      "id": "sea-1ad20d39264a",
+      "track": "sea",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/w13091142",
+      "result": "matched"
+    },
+    {
+      "id": "shallow-ef8c73317dd1",
+      "track": "shallow",
+      "role": "prover",
+      "source_url": "https://doi.org/10.5194/gmd-13-581-2020",
+      "comparison_url": "https://doi.org/10.3390/w15061165",
+      "result": "matched"
+    },
+    {
+      "id": "shallow-643b576905eb",
+      "track": "shallow",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/jmse4040073",
+      "result": "matched"
+    },
+    {
+      "id": "solar-72aa27e8e337",
+      "track": "solar",
+      "role": "composer",
+      "source_url": "https://doi.org/10.5194/angeo-36-47-2018",
+      "comparison_url": "https://doi.org/10.3847/1538-4357/ae5bb4",
+      "result": "matched"
+    },
+    {
+      "id": "solar-ea3a0ea761d2",
+      "track": "solar",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.5194/angeo-36-1607-2018",
+      "result": "matched"
+    },
+    {
+      "id": "stellar-41d4a0dc2603",
+      "track": "stellar",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3847/1538-4357/ae5e6e",
+      "comparison_url": "https://doi.org/10.3847/1538-4357/ada896",
+      "result": "matched"
+    },
+    {
+      "id": "stellar-32d992e5e8b8",
+      "track": "stellar",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/universe12090257",
+      "result": "matched"
+    },
+    {
+      "id": "storage-413942218e2b",
+      "track": "storage",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/ma16072567",
+      "comparison_url": "https://doi.org/10.3389/fther.2025.1561295",
+      "result": "matched"
+    },
+    {
+      "id": "storage-746d8b3a74be",
+      "track": "storage",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/su6106815",
+      "result": "matched"
+    },
+    {
+      "id": "superconductivity-e91d4b542767",
+      "track": "superconductivity",
+      "role": "prover",
+      "source_url": "https://doi.org/10.1063/1.5042830",
+      "comparison_url": "https://doi.org/10.1103/physrevresearch.2.013106",
+      "result": "matched"
+    },
+    {
+      "id": "superconductivity-03098934a195",
+      "track": "superconductivity",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.1103/physrevx.8.021002",
+      "result": "matched"
+    },
+    {
+      "id": "thermoelectric-466638c10725",
+      "track": "thermoelectric",
+      "role": "composer",
+      "source_url": "https://doi.org/10.3390/cryst7040096",
+      "comparison_url": "https://doi.org/10.3390/ma13040984",
+      "result": "matched"
+    },
+    {
+      "id": "thermoelectric-8616a1e9b80e",
+      "track": "thermoelectric",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3390/cryst7100292",
+      "result": "matched"
+    },
+    {
+      "id": "turbine-e40672d3f07b",
+      "track": "turbine",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/rs10050668",
+      "comparison_url": "https://doi.org/10.5194/amt-12-3463-2019",
+      "result": "matched"
+    },
+    {
+      "id": "turbine-d05ee274e379",
+      "track": "turbine",
+      "role": "modeler",
+      "source_url": "https://doi.org/10.4028/www.scientific.net/aef.4.74",
+      "result": "matched"
+    },
+    {
+      "id": "turbulence-d2a7b1f6ac87",
+      "track": "turbulence",
+      "role": "composer",
+      "source_url": "https://doi.org/10.1103/physreve.95.021101",
+      "comparison_url": "https://doi.org/10.1103/physrevx.9.041006",
+      "result": "matched"
+    },
+    {
+      "id": "turbulence-f3fe151385c6",
+      "track": "turbulence",
+      "role": "reader",
+      "source_url": "https://doi.org/10.3390/e19100519",
+      "result": "matched"
+    },
+    {
+      "id": "wave-50b77c6e4a6e",
+      "track": "wave",
+      "role": "prover",
+      "source_url": "https://doi.org/10.3390/e19070339",
+      "comparison_url": "https://doi.org/10.1103/physreva.109.032224",
+      "result": "matched"
+    },
+    {
+      "id": "wave-d03f55caa023",
+      "track": "wave",
+      "role": "critic",
+      "source_url": "https://doi.org/10.3389/feart.2023.1269616",
+      "result": "matched"
+    }
+  ],
+  "worker": "workers/metadata.py",
+  "worker_limit": 100,
+  "snapshots_sha256": {
+    "acoustic": "7e1c1988de75155da66db6bcc270508c908b5f666b9aac2ae41d8b0592fc7d2f",
+    "aerosol": "5a4d4eeb78522904d80f5e4df19bdc5c1ba53cb5642edbb986f7d46b884378fb",
+    "battery": "b84ceb27462da9a9ed1abeccbe4c1d393dae878c8d9f7f7c5d55e899c937389a",
+    "bifurcation": "0873d6ec08244e7c51835a8d4f7e528ed04400d7f365fa3a5d49c763856f822f",
+    "blackhole": "d5e7a04a2b79961a5470315dbd72dc19d1e0e642bc7af614df7a6b6923ef8c1e",
+    "boltzmann": "9c8404273f55ac4ad2cc44be950a00b9a861fb308b5189e2939d58475a32929c",
+    "chaos": "aaf10d34b22f3b0b7984c8e89f732722dc4de321375588dd4a971274cb12e968",
+    "cloud": "b081ba380e0c0aa07f75008d5880493943671bbee6fdcb93598a873b6ce8e237",
+    "conductivity": "3158e4fdc013f10f2c27407309bbbe5d12ea2b76778809c77ff54c7d17978471",
+    "convection": "db3e8e359d5059c9e0d484ac75f29d328c7f9bcb33277b613bef20a7e3837fcf",
+    "crystal": "33ba9d477fb29a61e6d0f3b67cae295ae014ba164b8e53530d6e5da0d6cc62e6",
+    "dark": "a06605afa7320eac1f0dfa5808748690faa9f91bd3dc4cb4d505cb70cf3aaee5",
+    "diffusion": "e9a7b424b4e225d598b8cef6cbe847c0c8ec0db255672329585586ba568dbd06",
+    "elastic": "ba7f7f4c8b9e79e215bcb59dc9f19416c1e0b5013ac59dd6b30140ce29f3e463",
+    "entropy": "46a9dd0c5b1293e38ad60a055edc8d62203185a42c1d9726ee4db64e125bd18a",
+    "evap": "7b7d732ec483ac5e3e5ba3f2adb26e5a0d5f7ee7192afa13eb3dfbe155067af8",
+    "exoplanet": "52e8e11a5504f2ca67c1596575c5b46757e84b5600e1762851462440a1e07a5f",
+    "ferro": "11764b4a05127a6f121b0a6c8f711c7e9799c01abf707dc9734d229712e8a480",
+    "fluid": "21fd0a42a9d8d242e6264e08fd11598ef5f76a5929e938c4320f4e27705da6f0",
+    "fracture": "65b552a3ab4fd55f767eda5249ca0094b43e219f8565322c9b05ac1b109b6845",
+    "galaxy": "42aa7d42a0ecd99e989350bf04f0c6aad79ba79c33e239e67709f0ce76f1efdd",
+    "glacier": "9ffb7746f822b71e6ef2edfbc61f30065c8375ca29e2110df7ff07bbc31ae36b",
+    "graphene": "21f82049452c260295aa62af02631d534833a0cc8c474daaa938d224f01c9672",
+    "gravity": "88611ae502fb1cd219bcc1950a57ec7e6046baa37965b6d31ee8cb3b42214882",
+    "heat": "1fad4153355d1af8b60b88e5bd2b30809a59496b1a2a1d59ec70d855b625e841",
+    "lensing": "2feb7c6ea2a7c6855efbd7dcdaa61803ed4e5abcd02bd79192015ec16b72bb0c",
+    "magnetic": "f1216df17d10e08ec9dbf376205c929c7d6c7624932190fe4597ed082d1153a3",
+    "maxwell": "3c97f9c84efe82c2de04b95022515e74a24f63865da687381c5b18e01e71745f",
+    "moisture": "9e48846c73f8ae27aea91afdd525e6581cb2f82097836d1520714a3468f6c096",
+    "ns": "a5bfa4f5fa26cb49fa6b7cef7d948feafedfc8654b49b8cd5b919421a049651d",
+    "ocean": "2d186b0a8952bd7e86bcc1396561745d022e358209db07d1e86bda101b64eb71",
+    "oscillator": "38d9092853eb35ff1c3e6c7b342329410638eb4dcf12d56073403f834ebf7be7",
+    "perovskite": "8a29b7856975ba57e998c35e0b501c1d104143247b065ce94abb65bbc16c4e9a",
+    "phonon": "0f8da61ce0d870eab711f9339711a44317c6ddc00cb78e40515dd10f820b8469",
+    "photovoltaic": "4355b1c68758803e50f0762c9ce9855b76fcc1f2d1687b10f4059a6ed2656948",
+    "porous": "d22eff2f4b6a475b17ee8a7504461b5088160b17ab57c8b80094edc1d5780891",
+    "pulsar": "4ad5c2c4b1d9291b7203e764e69200194bc222b6af4bd1341096bb88d95079ca",
+    "quake": "9be0c12908d7986724cae1829d506a655f60a01a4c4b0d1f37af327403e87bbb",
+    "rain": "fafc5b5d3bbaf1fc68ea6b86e6ee695c7b5bc20b44c10e8d107baf0ef7edc669",
+    "schrodinger": "0d06fa73db1518db17ef5d9e7bc9d30d8a9397d6af9493d42b58a099f359491d",
+    "sea": "b49323e89592e31011b90a64c06317fbd29cf37f5aacb64d5ff3c21f4cac4884",
+    "shallow": "1e06a525c7fa50fa2a31377ea91526615daca5f0b32ff3887e6c91ff05c27efc",
+    "solar": "a5088d3485e2827bca315ad3e123e5e7800d2e8acda79d3c7d49be7a769dadd8",
+    "stellar": "009f7e8efceb0cbd57b7c0da927b11dffce511b96c087d52a1766947f4b1f021",
+    "storage": "8d6fd597c34e20db7d8ca4e9f2a206c1da07004c45c242e889ef77c16bd05fe5",
+    "superconductivity": "5bcb00e7f429557bd3230d4a7a9042e45059fcb95c9fd6602bd8c657df7a8ea2",
+    "thermoelectric": "79ceaff2da31fc0e87b1a913396b141c58f3510b371f9cf4bc0852ecba9dd215",
+    "turbine": "56d82404c93f0cc61edf5b9669dd8fa882e832ff2c08475ee1792956f1f3cc2b",
+    "turbulence": "3ab84d2d40432e1794826096974441a26a181630ea73c1dbfc48f7f5e2306b82",
+    "wave": "72e93bde19bb3e748a5d1bd4406cec52c7810987a98b90b620a25e4b1ba18889"
+  }
+}

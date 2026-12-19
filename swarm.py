@@ -23,7 +23,7 @@ ROLES = {
     "composer": "Match the units and preconditions of upstream models. Draft a Rattle composition with a worked example and failure case.",
 }
 PROTOCOL = "openscilang.draft.v1"
-MAX_BATCH = 64
+MAX_BATCH = 100
 
 
 def index(rows):
@@ -236,6 +236,8 @@ def execute(req, run_dir, agent, timeout, reuse, tag):
 
 
 def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=False, tag=""):
+    if not 1 <= workers <= MAX_BATCH or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError(f"expected 1–{MAX_BATCH} workers and a positive finite timeout")
     if len(tasks) > MAX_BATCH:
         raise ValueError(f"batch exceeds {MAX_BATCH} tasks including dependencies. Split the targets.")
     output.mkdir(parents=True, exist_ok=True)
@@ -352,10 +354,11 @@ def main(argv=None):
     commands.add_parser("tracks", help="list track IDs and counts").add_argument("--json", action="store_true")
     commands.add_parser("brief").add_argument("id")
     runner = commands.add_parser("run")
-    runner.add_argument("--workers", type=int, default=3)
+    runner.add_argument("--workers", type=int, default=3,
+                        help=f"concurrent workers (1–{MAX_BATCH}, default: %(default)s)")
     runner.add_argument("--timeout", type=float, default=180, help="seconds per worker")
     runner.add_argument("--task", action="extend", nargs="+",
-                        help="target IDs (default: featured tasks only), at most 64 including dependencies")
+                        help=f"target IDs (default: featured tasks only), at most {MAX_BATCH} including dependencies")
     runner.add_argument("--reuse", action="store_true", help="reuse matching local drafts")
     runner.add_argument("--tag", default="", help="cache namespace for worker/model revision")
     mode = runner.add_mutually_exclusive_group(required=True)
@@ -376,8 +379,6 @@ def main(argv=None):
         elif args.action == "brief":
             print(json.dumps(brief(tasks[args.id], sources, {}), ensure_ascii=False, indent=2))
         else:
-            if not 1 <= args.workers <= 64 or not math.isfinite(args.timeout) or args.timeout <= 0:
-                cli.error("expected 1–64 workers and a positive finite timeout")
             if args.agent == []:
                 cli.error("--agent requires an executable")
             return run(select(tasks, args.task), sources, ROOT / ".runs", agent=args.agent,
