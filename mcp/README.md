@@ -6,7 +6,7 @@ Give your agent a detector with four unknown event counts. Two calibration sched
 
 ## Connect one client
 
-For the commands below use Node.js 20+ and npm with npx. The first launch fetches a versioned package from GitHub. The archive contains the server, its runtime libraries, their licenses and two source-only input files. To work without the package manager at runtime, use the local setup below.
+For the commands below use Node.js 20+ and npm with npx. The first launch fetches a versioned package from GitHub. The archive contains the server, its runtime libraries, their licenses and two source-only input files. To work without the package manager at runtime, use the [offline setup](#offline-setup).
 
 **[Codex CLI](https://developers.openai.com/codex/mcp)**
 
@@ -22,7 +22,11 @@ claude mcp add --scope local --transport stdio openscilang -- npx -y --ignore-sc
 
 **[Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)**
 
-Download [openscilang-0.1.0.mcpb](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb). In the advanced settings for desktop extensions, choose **Install Extension** and select the file. The bundle is unsigned and distributed directly by this project. Check your organization's extension policy. Updates are manual.
+Download [openscilang-0.1.0.mcpb](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb). Compare its SHA-256 with [the release checksums](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS) before installation. In the advanced settings for desktop extensions, choose **Install Extension** and select the file. The bundle is unsigned and distributed directly by this project. Check your organization's extension policy. Updates are manual.
+
+```text
+ebfec5e6abe889bdbbd5367b12844a62c7d2c7bbc84ffc60e9b04380e0687463  openscilang-0.1.0.mcpb
+```
 
 **Other stdio clients** that use an `mcpServers` object can add this entry to their existing configuration.
 
@@ -68,11 +72,33 @@ The [79 open audits](../casebook/METHOD.md) have no machine score. Use `check_su
 
 The tools use local standard input and output. They do not download papers, run submitted code, call a model, upload responses or write answers to disk. Your MCP client controls the conversation, logging and any external source access. Public exercises and retries cannot measure unseen-task performance.
 
-## Local setup, verification and removal
+## Offline setup
 
-Download the [tarball](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz) and compare it with [SHA256SUMS](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS) using `sha256sum`, `shasum -a 256` or PowerShell `Get-FileHash`. Extract the tarball into an empty directory. Replace the npx command above with `node /absolute/path/to/package/server/index.cjs`, using the full extracted path. Keep the adjacent `casebook` directory. This also avoids a network delay at startup.
+If npx times out or the client cannot reach GitHub, download the [0.1.0 tarball](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz) once on a connected machine. Check its SHA-256 using `sha256sum`, `shasum -a 256` or PowerShell `Get-FileHash`. Stop if the digest differs. Extract into an empty directory. Keep the entire `package` folder together.
+
+如果 npx 启动超时，可先在联网设备下载 [0.1.0 离线包](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz)，用 PowerShell 的 `Get-FileHash` 或 `shasum -a 256` 核对下方 SHA-256。一致后解压至空目录，保留完整的 `package` 文件夹。
+
+```text
+6b1db1a7e8becd72218a70fa30bb9e0638b1dbd61c1d1dd3712d2a3097912295  openscilang-mcp-0.1.0.tgz
+```
+
+Use **one** command with the actual absolute path. Run Claude Code’s command in the project directory. If already configured, [remove the old entry](#removal) first. The server needs Node.js 20+ and starts without npm or network access. Your model and external papers may still require a connection.
+
+选用一条命令，把引号内的内容换为解压后文件的绝对路径。Claude Code 命令请在项目目录运行。已配置过的用户请先[移除旧配置](#removal)。本地工具仅需 Node.js 20 或更高版本，模型和文献访问仍可能需要联网。
+
+```sh
+codex mcp add openscilang -- node "/absolute/path/to/package/server/index.cjs"
+```
+
+```sh
+claude mcp add --scope local --transport stdio openscilang -- node "/absolute/path/to/package/server/index.cjs"
+```
+
+## Removal
 
 Remove the server with `codex mcp remove openscilang` or `claude mcp remove --scope local openscilang` in the same project. For a desktop extension use the client’s extension manager.
+
+## Verify a build
 
 From a trusted checkout, run these commands with Python 3.11+ and Node.js 20+. The tests use an actual stdio client without an AI model. The package builder does not publish anything.
 
@@ -91,7 +117,7 @@ To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/ver
 
 [按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS)
 
-Codex CLI 和 Claude Code 使用上面的命令，需要 Node.js 20+ 和 npx。首次启动会从 GitHub 下载指定版本。Claude Desktop 可在扩展的高级设置中安装下载的 MCPB。此包没有签名，更新需要手动安装，组织策略可能限制使用。需要离线运行时，先校验并解压上面的 tgz 包，把 npx 启动命令替换成 `node` 加 `package/server/index.cjs` 的绝对路径。
+Codex CLI 和 Claude Code 使用上面的命令，需要 Node.js 20+ 和 npx。首次启动会从 GitHub 下载指定版本。Claude Desktop 用户请先核对 SHA-256，再到扩展的高级设置中安装下载的 MCPB。此包没有签名，更新需要手动安装，组织策略可能限制使用。首次下载超时或无法联网时，可使用[离线启动命令](#offline-setup)。
 
 新开对话试试下面的提示词。
 
