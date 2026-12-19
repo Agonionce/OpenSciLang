@@ -60,9 +60,9 @@
         <p class="intro">论文只给了正类的精确率和召回率？输入你知道的数字，看看哪些混淆矩阵符合报告。</p>
         <form id="inputs" novalidate autocomplete="off">
           <div class="required">
-            <label><span>总样本数</span><input id="n" required inputmode="numeric" value="100" maxlength="7"></label>
-            <label><span>精确率 P</span><input id="precision" required inputmode="decimal" value="0.80" maxlength="12"></label>
-            <label><span>召回率 R</span><input id="recall" required inputmode="decimal" value="0.80" maxlength="12"></label>
+            <label><span>总样本数</span><input id="n" required inputmode="numeric" value="100" maxlength="33"></label>
+            <label><span>精确率 P</span><input id="precision" required inputmode="decimal" value="0.80" maxlength="33"></label>
+            <label><span>召回率 R</span><input id="recall" required inputmode="decimal" value="0.80" maxlength="33"></label>
           </div>
           <label class="mode"><span>分数含义</span>
             <select id="mode">
@@ -72,8 +72,8 @@
           </label>
           <p class="fine" id="unit-note">0.80 和 80% 精度相同。0.8 的舍入区间更宽。</p>
           <div class="optional">
-            <label><span>实际正类数</span><input id="actual" inputmode="numeric" placeholder="选填" maxlength="7"></label>
-            <label><span>已知准确率</span><input id="accuracy" inputmode="decimal" placeholder="选填" maxlength="12"></label>
+            <label><span>实际正类数</span><input id="actual" inputmode="numeric" placeholder="选填" maxlength="33"></label>
+            <label><span>已知准确率</span><input id="accuracy" inputmode="decimal" placeholder="选填" maxlength="33"></label>
           </div>
           <p id="error" role="alert" hidden></p>
           <div class="presets">
