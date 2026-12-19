@@ -50,9 +50,13 @@
   const drawCheck = t(
     "Use the openscilang skill to draw one paper with source --lang en. Return only the resulting prompt, with no hints or answers. I will give it to a fresh agent.",
     "使用 openscilang 技能，运行 source --lang zh 抽取一份文献。只返回生成的题面，不要提供提示或答案。我会把它交给另一个新会话。");
-  const skillTasks = new Map([["report", firstCheck], ["paper", paperCheck], ["diffusion", diffusionCheck], ["draw", drawCheck]]);
+  const digitsCheck = t(
+    "Use the openscilang skill. One unweighted binary test on 899 handwritten digits treats 8 as positive. Both classes occur. Precision reads 0.94 and recall 0.92 at the same threshold. Could exactly 886 predictions be correct? What about 887? Give a table or an integer impossibility argument for each. Compare nearest rounding with both ties allowed against Python float formatting. How much does knowing there were 88 actual 8s resolve?",
+    "使用 openscilang 技能。一次无权重二分类测试有 899 个手写数字，把 8 作为正类，两类真实样本均存在。同一阈值下，精确率显示 0.94，召回率显示 0.92。可以恰好判对 886 个吗？887 个呢？分别给出矩阵或整数约束下的不可能性证明。比较包含两端中点的最近舍入与 Python 浮点格式化。再给出实际有 88 个 8，能确定什么？");
+  const skillTasks = new Map([["report", firstCheck], ["digits", digitsCheck], ["paper", paperCheck], ["diffusion", diffusionCheck], ["draw", drawCheck]]);
   if (lang === "zh") $("skill-comparison").href = "https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/zh.md";
-  if (new URLSearchParams(location.search).get("task") === "diffusion") $("skill-task").value = "diffusion";
+  const requestedSkill = new URLSearchParams(location.search).get("task");
+  if (skillTasks.has(requestedSkill)) $("skill-task").value = requestedSkill;
   function showSkill() {
     const client = $("skill-client").value === "claude-code" ? "claude-code" : "codex";
     const command = $("skill-source").value === "repo" ?
@@ -60,6 +64,7 @@
     $("skill-command").textContent = command.replace(/--agent codex$/, "--agent " + client);
     const task = $("skill-task").value;
     $("skill-check").hidden = task !== "report";
+    $("skill-digits").hidden = task !== "digits";
     $("skill-review").hidden = task !== "diffusion";
     $("skill-example").textContent = skillTasks.get(task) || firstCheck;
   }

@@ -18,7 +18,17 @@
 .fine,#error {font-size:13px;color:var(--muted);margin-top:6px;font-weight:400}
 #error {font-weight:600;color:#9c3513}
 .presets {display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:22px;font-size:13px}
-.presets button,.guide a {color:#943e1e;text-decoration:underline;text-underline-offset:4px}
+.presets button,.guide a,#digits a {color:#943e1e;text-decoration:underline;text-underline-offset:4px}
+#digits {display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,64px);padding:clamp(18px,3vw,40px);background:var(--faint);margin-bottom:38px;border-top:1px solid var(--ink)}
+#digits h2 {font-size:clamp(25px,2.4vw,34px);margin-top:12px;letter-spacing:-.03em}
+#digits h3 {font-size:24px}
+#digits figure {margin:20px 0 0}
+#digits img {display:block;width:100%;height:auto}
+#digits>div {min-width:0}
+#digits pre {background:var(--ink);color:var(--paper);white-space:pre-wrap;padding:15px 17px;border-radius:4px;font:14px/1.7 var(--mono)}
+#digits p:not(.eyebrow) {margin-top:12px}
+#digits .presets {font-size:14px;font-weight:600;margin-top:16px}
+@media (max-width:940px) {#digits {grid-template-columns:1fr;width:min(100%,670px);margin-inline:auto}}
 .presets button:hover,.guide a:hover {color:var(--ink)}
 #output {padding:clamp(18px,2.25vw,32px);font-variant-numeric:tabular-nums}
 #result-title {font:600 14px/1.4 system-ui,sans-serif;letter-spacing:.06em}

@@ -65,7 +65,8 @@
           </div>
           <label class="mode"><span data-zh="分数含义">Treat scores as</span>
             <select id="mode">
-              <option value="rounded" data-zh="显示的舍入值">Rounded as printed</option>
+              <option value="rounded" data-zh="最近舍入，含两端">Nearest, both ties</option>
+              <option value="python" data-zh="Python 浮点格式化">Python float format</option>
               <option value="exact" data-zh="精确值">Exact values</option>
             </select>
           </label>
@@ -81,6 +82,7 @@
             <button type="button" data-example="known" data-zh="准确率 80%">80% accuracy</button>
             <button type="button" data-example="possible" data-zh="试试 67%">Try 67%</button>
             <button type="button" data-example="gap" data-zh="试试 69%">Try 69%</button>
+            <button type="button" data-example="digit" data-zh="手写数字 8">Handwritten 8s</button>
           </div>
         </form>
         <noscript><p data-zh="计算器需要启用 JavaScript。下方保留了示例和证明。">Enable JavaScript to calculate. The worked example and proof are below.</p></noscript>
@@ -132,6 +134,32 @@
         <textarea id="manual" readonly hidden aria-label="Copy manually" data-zh-aria-label="手动复制"></textarea>
       </section>
     </div>
+    <section id="digits" aria-labelledby="digit-title">
+      <div>
+        <p class="eyebrow" data-zh="真实数据　/　手写数字">HANDWRITTEN DIGITS</p>
+        <h2 id="digit-title" data-zh="哪一个数字能还原整张表？">Which number reveals the whole table?</h2>
+        <p data-zh="我们用最近邻识别 899 个手写数字，把 8 视为正类。精确率显示 0.94，召回率显示 0.92。试着只补充准确率，或只补充真实的 8 有多少个。">We classified 899 handwritten digits by nearest neighbor and treated 8 as positive. Precision reads 0.94 and recall 0.92. Add just the accuracy, then try just the number of actual 8s.</p>
+        <div class="presets">
+          <button type="button" data-example="digit" data-zh="仅精确率和召回率">Just the scores</button>
+          <button type="button" data-example="digitScore" data-zh="加上准确率 0.99">Add 0.99 accuracy</button>
+          <button type="button" data-example="digitCount" data-zh="改为给出 88 个正类">Use 88 positives instead</button>
+        </div>
+        <figure>
+          <img src="./art/digits-12.png" width="1011" height="421" loading="lazy" alt="Seven missed 8s were labeled 3, 3, 1, 9, 1, 1 and 1. The five false alarms were a 7, two 1s and two 3s." data-zh-alt="7 个漏判的 8 被识别为 3、3、1、9、1、1 和 1。误报为 8 的有一个 7、两个 1 和两个 3。">
+          <figcaption class="fine" data-zh="真值 → 预测。漏判 7 个 8，另有 5 次误报。">True label → prediction. Seven missed 8s and five false alarms.</figcaption>
+          <a class="fine" href="https://ephemeral6.github.io/OpenSciLang/art/digits-12.png" data-zh="查看大图 ↗">View full-size samples ↗</a>
+        </figure>
+      </div>
+      <div>
+        <h3 data-zh="0.925 打印成什么？">How does 0.925 print?</h3>
+        <p data-zh="仅给两项分数时，允许两端中点可得 21,357 张表。Python 浮点格式化只留下 21,259 张。相差的 98 张表的召回率都恰好为 37/40。转成浮点数后略大于 0.925，保留两位小数显示 0.93。">With just the two scores, allowing both ties gives 21,357 tables. Python float formatting leaves 21,259. All 98 excluded tables have recall 37/40. Its binary64 value is just above 0.925 and prints as 0.93 to two places.</p>
+        <p data-zh="把分数含义切换到 Python 浮点格式化，再试一次。补充准确率 0.99 还剩 28 张表。改为只补充实际正类数 88，唯一相容的表是 81 个真阳性、5 个假阳性、7 个假阴性、806 个真阴性。">Switch to Python float format. With 0.99 accuracy, 28 tables remain. Supply 88 actual positives instead and one table remains, with 81 true positives, 5 false positives, 7 false negatives and 806 true negatives.</p>
+        <p><a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb" data-zh="在 Colab 中复现 12 个误判 ↗">Reproduce all 12 mistakes in Colab ↗</a> · <a href="./research.html?task=digits#skill" data-zh="交给 Agent →">Try with an agent →</a></p>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md#precision-and-recall-without-a-full-report" data-zh="使用 OpenSciLang 0.5.0 在本地复算 ↗">Run locally with OpenSciLang 0.5.0 ↗</a></p>
+        <pre><code>openscilang accuracy --n 899 --precision 0.94 --recall 0.92 --python-format --correct 887</code></pre>
+        <p class="fine"><a href="https://doi.org/10.24432/C50P49">Alpaydin &amp; Kaynak (1998), UCI</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span data-zh="重新划分并二值化">New split and binary labels</span></p>
+      </div>
+    </section>
     <article class="guide">
       <section>
         <h2 data-zh="为什么 67% 可以，69% 却不行？">Why does 67% work but 69% fail?</h2>

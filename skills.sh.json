@@ -1,0 +1,10 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Scientific reproducibility",
+      "description": "Recheck a paper or reconstruct a confusion matrix from printed precision and recall.",
+      "skills": ["openscilang"]
+    }
+  ]
+}

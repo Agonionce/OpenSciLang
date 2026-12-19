@@ -59,6 +59,10 @@ Each `matches` checks the given table. A non-null `compatible_matrix` gives one 
 
 ## Install the agent skill · 安装 Agent Skill
 
+**Try a real test.** [Ask about 899 handwritten digits](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=digits#skill). Give the skill just the two printed scores and sample size. Check its answer against [the executed notebook](../notebooks/digits.ipynb). No model API key or external package is needed to run the skill's arithmetic checks.
+
+**试用真实数据。** [把 899 个手写数字的问题交给 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=digits#skill)，保留首答后对照[已执行的笔记本](../notebooks/digits.ipynb)。技能中的算术检查只需 Python 3.11 或更高版本。
+
 [Choose a task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) · [选择首个任务](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill) · [Skill source](../skills/openscilang) · [Index and checksum](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json)
 
 From a project directory with Node.js and Git, review the [skill files](../skills/openscilang), then choose one client. The CLI clones the public repository to locate the skill. [Skills CLI documentation](https://www.skills.sh/docs/faq) describes its aggregate installation counts and telemetry settings.
@@ -79,9 +83,9 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
 ```
 
-For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
+For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
 
-手动安装时，复制整个 [openscilang 目录](../skills/openscilang)。Codex 放到 `.agents/skills/openscilang`，Claude Code 放到 `.claude/skills/openscilang`。请先核对是否已有同名技能。移除手动安装的版本时只删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。[发布版 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-skill.zip) 含外层目录，适合手动解压。
+手动安装时，复制整个 [openscilang 目录](../skills/openscilang)。Codex 放到 `.agents/skills/openscilang`，Claude Code 放到 `.claude/skills/openscilang`。请先核对是否已有同名技能。移除手动安装的版本时只删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。[发布版 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-skill.zip) 含外层目录，适合手动解压。
 
 Try the bundled example from the project root. The expected range is 0 through 98 errors across 2,500 compatible matrices. For Claude Code substitute `.claude` for `.agents`.
 

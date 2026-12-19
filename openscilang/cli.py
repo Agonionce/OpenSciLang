@@ -8,6 +8,7 @@ from pathlib import Path
 from . import __version__
 from .reconstruction import REPORT_DEMO, reconstruct
 from .three import THREE_DEMO, reconstruct_three
+from .precision_recall import from_precision_recall
 from .audit import audit, render_audit, DEMO, PAPER, RULES
 from .sources import CITATIONS, INSTRUCTIONS
 from .problems import PROBLEMS, evaluate, solve, variant
@@ -187,16 +188,79 @@ def render_reconstruction(result, lang, cell=None):
     return "\n".join(lines)
 
 
+def _accuracy_command(parser, args):
+    if (args.answers is not None or args.seed is not None or args.round
+            or args.classes is not None or args.cell):
+        parser.error("accuracy uses named score and count options only")
+    if args.demo:
+        if any(v is not None for v in (args.n, args.precision, args.recall)):
+            parser.error("--demo supplies --n, --precision and --recall")
+        args.n, args.precision, args.recall = 100, "0.80", "0.80"
+    if any(v is None for v in (args.n, args.precision, args.recall)):
+        parser.error("accuracy needs --n, --precision and --recall, or --demo")
+    try:
+        result = from_precision_recall(args.n, args.precision, args.recall,
+                                       actual=args.actual, accuracy=args.accuracy,
+                                       mode="exact" if args.exact else "python" if args.python_format else "rounded")
+        data = result.as_dict()
+        found = bool(result.count)
+        if args.correct is not None:
+            found = result.is_possible(args.correct)
+            data["correct"] = args.correct
+            data["witness"] = result.witness(args.correct)._asdict() if found else None
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.link:
+        data["replay_url"] = result.replay_url(args.lang)
+    if args.json:
+        print(json.dumps(data, indent=2))
+    else:
+        zh = args.lang == "zh"
+        if result.count:
+            if zh:
+                print(f"{result.count} 张相容矩阵，{result.distinct} 种正确数。"
+                      f"共 {result.n} 例，最少正确 {result.min_correct}，最多 {result.max_correct}。")
+            else:
+                print(f"Matching tables: {result.count}. Distinct correct totals: {result.distinct}. "
+                      f"Out of {result.n}, min {result.min_correct}, max {result.max_correct}.")
+            for key, label in [("worst", "最低"), ("best", "最高"), ("witness", "指定正确数")]:
+                if data.get(key):
+                    print(label if zh else key, json.dumps(data[key]))
+            if not found:
+                print(f"正确 {args.correct} 例不可达。" if zh else f"No table with {args.correct} correct.")
+        else:
+            print("这些假设下没有相容矩阵。" if zh else "No table fits these assumptions.")
+        if args.exact:
+            print("分数按精确值处理。" if zh else "Scores treated as exact.")
+        elif args.python_format:
+            print("按 Python 浮点格式化处理。" if zh else "Python float formatting at the printed precision.")
+        else:
+            print("最近舍入，包含两端中点。" if zh else "Nearest rounding includes both midpoint ties.")
+        if args.link:
+            print(data["replay_url"])
+    return int(args.check and not found)
+
+
 def main(argv=None):
     # Keep redirected output portable on Windows as well as UTF-8 terminals.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="openscilang", description="Reconstruct a classification report, draw a paper (source), audit a matrix, or try three exercises. No network or model calls.")
-    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit", "reconstruct"])
+    parser = argparse.ArgumentParser(prog="openscilang", description="Find accuracy from precision and recall, reconstruct a report, draw a paper, audit a matrix or try exercises. No network or model calls.")
+    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit", "reconstruct", "accuracy"])
     parser.add_argument("answers", nargs="?", metavar="input", help="source ID, grade/audit JSON or reconstruct report file (- for stdin)")
-    parser.add_argument("--demo", action="store_true", help="use the audit or reconstruction example")
-    parser.add_argument("--check", action="store_true", help="reconstruct exits 1 for incompatible scores")
+    parser.add_argument("--demo", action="store_true", help="use an audit, accuracy or reconstruction example")
+    parser.add_argument("--check", action="store_true", help="exit 1 for incompatible scores or an impossible correct count")
+    partial = parser.add_argument_group("accuracy from positive-class scores")
+    partial.add_argument("--n", type=int, help="number of test cases")
+    partial.add_argument("--precision", help="positive precision as printed, e.g. 0.94")
+    partial.add_argument("--recall", help="positive recall as printed, e.g. 0.92")
+    partial.add_argument("--actual", type=int, help="actual positive count, TP + FN")
+    partial.add_argument("--accuracy", help="optional accuracy as printed")
+    modes = partial.add_mutually_exclusive_group()
+    modes.add_argument("--exact", action="store_true", help="treat scores as exact ratios")
+    modes.add_argument("--python-format", action="store_true", help="match Python float formatting (f or %%)")
+    partial.add_argument("--correct", type=int, help="request a witness with this many correct predictions")
     parser.add_argument("--classes", type=int, choices=(2, 3), help="reconstruct a two- or three-class report (default 2)")
     parser.add_argument("--cell", nargs=2, type=int, metavar=("ROW", "COLUMN"),
                         help="show two witnesses for a three-class cell, indexed from 0 in report order")
@@ -207,6 +271,11 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--version", action="version", version="OpenSciLang " + __version__)
     args = parser.parse_intermixed_args(argv)
+    if args.command == "accuracy":
+        return _accuracy_command(parser, args)
+    if args.exact or args.python_format or any(v is not None for v in (args.n, args.precision, args.recall,
+                                               args.actual, args.accuracy, args.correct)):
+        parser.error("positive-class score options require the accuracy command")
     if args.command != "reconstruct" and (args.classes is not None or args.cell):
         parser.error("--classes and --cell are only available for reconstruct")
     if args.command == "reconstruct":

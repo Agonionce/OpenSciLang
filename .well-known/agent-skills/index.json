@@ -3,10 +3,10 @@
   "skills": [
     {
       "name": "openscilang",
-      "description": "Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, reconstruct a scikit-learn classification report, bound individual cells in binary or three-class confusion matrices, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.",
+      "description": "Audit a scientific paper, reported metric or numerical model. Use to recover possible accuracies from precision and recall, reconstruct a scikit-learn classification report, find a confusion matrix, test an assumption, reproduce a calculation, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.",
       "type": "archive",
       "url": "openscilang.zip",
-      "digest": "sha256:80b5cae75b905dfbc461aa6b9479de4931d1008b4b9868cb7e5028b8fdbe9bcc"
+      "digest": "sha256:6dc4806ec115689be8a40f0b1357c342f933b6d965f56174e9cb3a14d54aeb7d"
     }
   ]
 }
