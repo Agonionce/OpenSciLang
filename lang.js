@@ -24,7 +24,7 @@
       atom.href = new URL("zh/feed.xml", atom.href);
       atom.title = "OpenSciLang 科学实验";
     }
-    for (const link of document.querySelectorAll("a[data-paper-run][data-zh-href]")) {
+    for (const link of document.querySelectorAll("a[data-paper-run][data-zh-href], a[data-lesson][data-zh-href]")) {
       link.href = link.dataset.zhHref;
     }
     for (const node of document.querySelectorAll("[data-zh]")) node.textContent = node.dataset.zh;

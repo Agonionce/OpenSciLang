@@ -4,6 +4,8 @@
 
 **Yes for some class sizes. No for the class sizes in Figure 9**, assuming the two metrics use a single unweighted binary table at the same operating point and the displayed precision applies to the final values.
 
+**In class** · [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [PDFs](../../lesson/)
+
 ## What the paper reports
 
 [One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets](https://doi.org/10.3390/axioms12040348), *Axioms* 12 (2023), 348. We used the [publisher's v4 PDF, pp. 10–12](https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11) ([university copy](https://digibuo.uniovi.es/dspace/bitstream/handle/10651/69430/axioms-12-00348-v4.pdf?isAllowed=y&sequence=1#page=11)). [Figure 9](https://mdpi-res.com/axioms/axioms-12-00348/article_deploy/html/images/axioms-12-00348-g009-550.jpg) has actual labels down the rows and predictions across the columns. A transit is positive. Two AI-assisted readings independently transcribed these counts.

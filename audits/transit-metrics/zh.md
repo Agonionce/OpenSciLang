@@ -4,6 +4,8 @@
 
 **有些类别比例可以，论文图 9 的类别计数不行。** 前提是两项指标来自同一测试集、同一阈值下的无权重二分类计数，最后一步才按显示精度舍入。
 
+**课堂使用** · [学生练习](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](../../lesson/#中文)
+
 ## 先核对原文
 
 [这篇系外行星凌日探测论文](https://doi.org/10.3390/axioms12040348)发表于 *Axioms* 12 (2023)，文章号 348。按[出版社 v4 版第 10–12 页](https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11)的定义，有凌日为阳性。[图 9](https://mdpi-res.com/axioms/axioms-12-00348/article_deploy/html/images/axioms-12-00348-g009-550.jpg)的行为真实标签，列为预测标签。两次 AI 辅助独立读图得到以下计数。

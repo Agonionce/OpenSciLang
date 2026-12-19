@@ -6,6 +6,8 @@
 
 **[亲手复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)**　调整误报和漏报，检验舍入能否解释差异。无需安装或登录。[查看完整推导](audits/transit-metrics/zh.md)
 
+**20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
+
 **[把纯题面交给 Agent →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**　新开对话，只粘贴链接里的文字。Agent 要自己选命题、找假设、建模并尝试推翻自己的判断。题面不指定图表，也不预设论文有错。
 
 [![论文复核。准确率 99.02% 和真技能统计量 0.97 能同时成立吗？点击检验图 9 中的四个计数。](art/social/metrics-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)
