@@ -1,0 +1,101 @@
+//! Verified Kirchhoff's Circuit Laws & Wheatstone Bridge kernel
+//! (G. Kirchhoff, *Annalen der Physik und Chemie*, Bd. 64, 1845, pp. 513-514 & Taf. V Fig. 4;
+//! Featured Task `#21`, `kirchhoff-source`).
+//!
+//! All branch currents are signed `i16` (`-32768 ..= 32767`) in integer-scaled
+//! units (e.g., cleared common denominator `95 A` or `3203 A` from
+//! `contributions/kirchhoff-source/annalen-p513-two-laws.json`), and all
+//! branch resistances are unsigned `u16` (`0 ..= 65535`).
+//!
+//! Loop KVL sums return `i64` because a 3-branch sum `i1*w1 + i5*w5 - i3*w3`
+//! reaches `3 * 32768 * 65535 = 6,442,352,640 > i32::MAX`, overflowing `i32`
+//! even though each individual product `i*w` fits in `i32`.
+
+/// First Law (KCL) 3-branch node residual `i1 + i2 + i3` (positive toward node).
+/// Range over `i16`: `-98,304 ..= 98,301`, fitting in `i32`.
+#[total]
+pub fn kcl_node3_residual(i1: i16, i2: i16, i3: i16) -> i32
+    ensures { result ≡ specs.kcl3_residual i1 i2 i3 }
+{
+    (i1 as i32) + (i2 as i32) + (i3 as i32)
+}
+
+/// Full 4-node Wheatstone bridge KCL check (Taf. V Fig. 4 arrows:
+/// 1: A->C, 2: B->C, 3: A->D, 4: B->D, 5: C->D, Ib: B->A).
+///
+/// Runtime checks only the 3 independent nodes (C, D, A); Kirchhoff's
+/// rank-(n-1) redundancy theorem in `proofs/Lib.antt` proves that Node B
+/// (`ib + i2 + i4 == 0`) holds automatically, discharging `BridgeKclHolds`.
+#[total]
+pub fn bridge_kcl_balanced(ib: i16, i1: i16, i2: i16, i3: i16, i4: i16, i5: i16) -> bool
+    ensures { (result ≡ true) ↔ specs.BridgeKclHolds ib i1 i2 i3 i4 i5 }
+{
+    let node_c = (i1 as i32) + (i2 as i32) - (i5 as i32);
+    let node_d = (i3 as i32) + (i4 as i32) + (i5 as i32);
+    let node_a = (ib as i32) - (i1 as i32) - (i3 as i32);
+    node_c == 0 && node_d == 0 && node_a == 0
+}
+
+/// Second Law (KVL) inner Loop 1 residual (`A -> C -> D -> A`):
+/// `i1 * w1 + i5 * w5 - i3 * w3`.
+/// Requires `i64` because 3-term magnitude reaches `6,442,352,640 > i32::MAX`.
+#[total]
+pub fn kvl_bridge_loop1_residual(
+    i1: i16, i3: i16, i5: i16, w1: u16, w3: u16, w5: u16,
+) -> i64
+    ensures { result ≡ specs.kvl_loop1_res i1 i3 i5 w1 w3 w5 }
+{
+    ((i1 as i32) * (w1 as i32) + (i5 as i32) * (w5 as i32) - (i3 as i32) * (w3 as i32)) as i64
+}
+
+/// Second Law (KVL) inner Loop 2 residual (`B -> C -> D -> B`):
+/// `i2 * w2 + i5 * w5 - i4 * w4`.
+/// Both loops traverse branch 5 along `C -> D` (`+ i5 * w5`), eliminating the
+/// historical sign-reversal bug (`- i5 * w5`, false residual `-30/3203 V` on `w2 = 21`).
+#[total]
+pub fn kvl_bridge_loop2_residual(
+    i2: i16, i4: i16, i5: i16, w2: u16, w4: u16, w5: u16,
+) -> i64
+    ensures { result ≡ specs.kvl_loop2_res i2 i4 i5 w2 w4 w5 }
+{
+    (i2 as i64) * (w2 as i64) + (i5 as i64) * (w5 as i64) - (i4 as i64) * (w4 as i64)
+}
+
+/// Simultaneous inner-loop KVL decision for both bridge loops.
+#[total]
+pub fn bridge_kvl_satisfied(
+    i1: i16, i2: i16, i3: i16, i4: i16, i5: i16,
+    w1: u16, w2: u16, w3: u16, w4: u16, w5: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.BridgeKvlHolds i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 }
+{
+    kvl_bridge_loop1_residual(i1, i3, i5, w1, w3, w5) == 0
+        && kvl_bridge_loop2_residual(i2, i4, i5, w2, w4, w5) == 0
+}
+
+/// Battery loop KVL residual (`A -> C -> B -> A` through EMF and internal resistance `rb`):
+/// `i1 * w1 - i2 * w2 + ib * rb - emf`.
+#[total]
+pub fn kvl_battery_loop_residual(
+    i1: i16, i2: i16, ib: i16, w1: u16, w2: u16, rb: u16, emf: i32,
+) -> i64
+    ensures { result ≡ specs.kvl_battery_res i1 i2 ib w1 w2 rb emf }
+{
+    (i1 as i64) * (w1 as i64) - (i2 as i64) * (w2 as i64) + (ib as i64) * (rb as i64) - (emf as i64)
+}
+
+/// Exact Wheatstone bridge balance decision anchored to the anti-cheating
+/// rational specification `BridgeBalancedRat` (`w1 / w2 = w3 / w4` in `native.Rat`)
+/// and its cleared-denominator equivalent `BridgeBalancedNat` (`w1 * w4 = w2 * w3`).
+/// Rejects any zero resistance (`0` ohm) to prevent vacuous `0 == 0` acceptance.
+#[total]
+pub fn wheatstone_balanced(w1: u16, w2: u16, w3: u16, w4: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.BridgeBalancedRat w1 w2 w3 w4 }
+    ensures { (result ≡ true) ↔ specs.BridgeBalancedNat w1 w2 w3 w4 }
+{
+    if w1 == 0 || w2 == 0 || w3 == 0 || w4 == 0 {
+        false
+    } else {
+        (w1 as u32) * (w4 as u32) == (w2 as u32) * (w3 as u32)
+    }
+}
