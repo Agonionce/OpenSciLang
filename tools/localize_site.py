@@ -197,6 +197,19 @@ def outputs():
         if page == "casebook":
             source = source_list(source)
         if page == "index":
+            # Keep the task identical to the casebook, including on the first
+            # click offline or with JavaScript disabled (plain text links).
+            prompts = []
+            for lang in ("en", "zh"):
+                corpus = ROOT / "casebook" / f"sources-{lang}.jsonl"
+                entries = map(json.loads, corpus.read_text(encoding="utf-8").splitlines())
+                prompt, = (e["input"] for e in entries if e["id"] == "ref-c4f1b6670ac4")
+                yield f"prompts/paper-{lang}.txt", prompt + "\n"
+                prompts.append(f'        <pre id="paper-{lang}" hidden>{escape(prompt, quote=False)}</pre>')
+            start = source.index("<!-- paper:start -->") + len("<!-- paper:start -->")
+            end = source.index("        <!-- paper:end -->", start)
+            source = source[:start] + "\n" + "\n".join(prompts) + "\n" + source[end:]
+
             # Keep the question playable on the homepage without a second request.
             lab = (ROOT / "afterglow.html").read_text(encoding="utf-8")
             start, end = "<!-- afterglow:start -->", "<!-- afterglow:end -->"
