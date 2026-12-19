@@ -1,0 +1,17 @@
+{
+  "task": "exoplanet-cb391d2f3a6e",
+  "source": "ref-cb391d2f3a6e",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "GJ 1214 b 的三次 JWST 凌星相对旧星历都偏晚约 2.5–4.0 秒。按实际圈数消去线性星历后，中间一次只偏离 0.064 秒。三次同号残差不足以判定周期在变。",
+    "artifact": "观测与预测。Yalçınkaya 等把时间统一到 BJD_TDB，用光变模型估计凌星中心，再拟合星历。§3.3.1 的 GJ 1214 b 共分析 48 条光变曲线，剔除 5 条，约十年跨度中有五年空档；作者未检出显著周期变化。采用主文表 3 更新的 T₀=2455799.398485(19) BJD_TDB、P=1.580404418(58) d。\n\nWu 等表 1 只列观测编号和次数。§2.3 对每条 JWST 白光曲线单独拟合，固定周期并取圆轨道。下方输入是表 3 的三次中心时刻 tᵢ 和所列不确定度（均按日），不是直接读出的光子到达时间。表 4 的 2459782.0176645 和 1.580404344 d 是同三点拟合的历元和周期，不能当第四次独立观测。\n\n以旧 T₀ 为第 0 圈，假定三点都属于同一行星的主凌星，Eᵢ 取 (tᵢ−T₀)/P 最近整数，未跨半周期歧义。旧星历预测为 T₀+PEᵢ，残差 rᵢ=86400(tᵢ−T₀−PEᵢ) 秒。依次得圈号 2520、2749、2750，残差 +3.995136、+2.5503552、+2.47968 秒。三点共享同一套星历误差：仅把 P 增加 1 ms，三个残差就分别减少 2.520、2.749、2.750 秒，末点变号。\n\n判据。两段相隔 229 圈和 1 圈。用两端在中间圈号处的直线插值作预测，C=r₂−(r₁+229r₃)/230。权重 w=(−1,230,−229)/230 与常量和 E 都正交，因此固定圈号时，历元、周期及其协方差对这个对比量均无贡献。普通等间隔二阶差分会保留线性项。实算 C=+0.06409 s。若 Wu 等表 3 的时间误差按独立高斯标准差处理，则 σC=√Σ(wᵢσᵢ)²=2.34742 s，C/σC≈0.027。三点扣除两项线性自由度只剩一个对比。以下自设 |C|>3σC 为提示复查的门槛，不替代论文的模型选择。\n\n只改一个因素。给时刻注入 q(E−E₁)² 秒，q=0.05 秒/圈²，C 改变 −229q=−11.45 s，越过门槛。但只让中间一次计时早 11.45 s，也得到同一 C。相反，两次 NIRSpec 若共同晚 1 s 而 MIRI 不变，C 只增 1/230 s。共同仪器偏移和单次观测偏差要分开处理。注入量仅检验灵敏度。\n\n```python\nfrom fractions import Fraction as F\nfrom math import sqrt\n\nday = 86400\nt0,p = F(\"2455799.398485\"),F(\"1.580404418\")\n# Wu et al., Table 3: BJD_TDB and uncertainty in days\nrows = [(\"1803o1-MIRI\",\"2459782.0176646\",\"0.0000086\"),\n        (\"1185o18-NIRSpec\",\"2460143.9302596\",\"0.0000188\"),\n        (\"1185o19-NIRSpec\",\"2460145.5106632\",\"0.0000197\")]\ntimes = [F(t) for _,t,_ in rows]\nsig = [day*F(s) for _,_,s in rows]\nE = [round((t-t0)/p) for t in times]\nassert E == [2520,2749,2750]\nr = [day*(t-t0-n*p) for t,n in zip(times,E)]\nassert all(abs(x) < p*day/2 for x in r)\n\ndef contrast(y,epochs):\n    i,j,k = epochs\n    if not i < j < k:\n        raise ValueError(\"three ordered epochs required\")\n    first,mid,last = y\n    return mid-((k-j)*first+(j-i)*last)*F(1,k-i)\n\nC = contrast(r,E)\nassert contrast(r,[n-E[0] for n in E]) == C\nassert C == day*contrast(times,E)\nassert C == (229*(r[1]-r[2])+r[1]-r[0])/230\ndef shift(delta):\n    return contrast([x+d for x,d in zip(r,delta,strict=True)],E)-C\n\nassert r[-1]-F(E[-1],1000) < 0 < r[-1]\nassert shift([-2]*3) == shift([-F(n,1000) for n in E]) == 0\nassert shift([0,1,1]) == F(1,230)\nassert shift([0,1,0]) == 1\nq = F(1,20)\ninjected = [q*(n-E[0])**2 for n in E]\nassert shift(injected) == -229*q == shift([0,F(-229,20),0])\nsd = sqrt(sum((s*F(w,230))**2 for s,w in zip(sig,(-1,230,-229))))\nassert abs(C) < 3*sd < abs(C+shift(injected))\nprint(\"OC (s)\",*[float(x) for x in r])\nprint(\"C (s), conditional SD (s), z, injected C (s)\",\n      float(C),sd,float(C)/sd,float(C+shift(injected)))\n```",
+    "evidence": [
+      "S. Yalçınkaya 等，Looking for timing variations in the transits of 16 exoplanets，MNRAS 530, 2475–2495 (2024)，https://doi.org/10.1093/mnras/stae854 。核对出版版 §3.1、§3.3.1 和表 3 的 GJ 1214 b 行，并对照 https://arxiv.org/pdf/2403.17690v1 第 5、11 页。",
+      "Yunke Wu 等，ExoEcho III，ApJS 287, 9 (2026)，https://doi.org/10.3847/1538-4365/aea075 。出版版表 1、3、4 分别见第 2、4、6 页；对照 https://arxiv.org/pdf/2610.19328v1 表 3、4（第 6、8 页）。"
+    ],
+    "limitations": [
+      "只检验印出的中心时刻。固定这些值改变宿主星参数不进入线性星历式；若研究临边昏暗或恒星活动对计时的影响，需重拟合原始光变。",
+      "未验证独立高斯假设。相关误差应使用秒²计的完整协方差矩阵 Σ，方差为 wᵀΣw。三点不能唯一归因；需更长基线、多历元同仪器重复及跨仪器同步计时来检验偏差与持续曲率。"
+    ]
+  }
+}
