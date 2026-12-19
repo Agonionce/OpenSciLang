@@ -56,3 +56,7 @@ For another runner, send only each task’s `input`. Store the **entire visible 
 The checker retains all six tasks. An absent record gives `missing`, a malformed reply gives `invalid`, and a failing certificate gives `incorrect`. A valid certificate without a derivation counts under `certificates` with status `missing-proof`. Only `review` permits packet export. A syntactically nonempty derivation can still be wrong. Duplicate IDs or fields, unknown tasks, mixed languages or versions and oversized files invalidate the whole run. Limits are 3 MiB per file, 512 KiB per line and 64 KiB each for proof and certificate. Exit codes are 0 for six reviewable entries, 1 for a run with gaps and 2 for malformed input. The summary omits the submitted text. A review packet includes it.
 
 所有记录都以六题为分母。缺少记录为 `missing`，格式错误为 `invalid`，证书不成立为 `incorrect`。有效证书缺推导时记入证书数，状态为 `missing-proof`。只有 `review` 可以导出评审材料。非空推导仍可能有错。重复题号或键名、未知题目、混合语言或版本以及文件超限都会使整批记录无效。文件最大 3 MiB，每行 512 KiB，证明和证书分别最大 64 KiB。六题均可送审返回 0，有缺口返回 1，输入无效返回 2。摘要不含原文，评审材料含原文。
+
+Limits use UTF-8 bytes. The line limit includes whitespace-only lines and excludes the LF or CRLF separator. The proof and certificate each retain their internal line endings. A valid certificate still counts if JSON escaping pushes its review packet over 256 KiB. That row gets `packet-too-large`, has no download and does not count toward `awaitingReview`.
+
+大小按 UTF-8 字节计。纯空白行也受单行限制，分行的 LF 或 CRLF 不计入行长。证明和证书各自保留内部换行符。如果 JSON 转义使评审材料超过 256 KiB，已通过的证书仍计入总数，该行标为 `packet-too-large`，不提供下载，也不计入 `awaitingReview`。

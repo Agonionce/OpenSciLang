@@ -14,7 +14,8 @@ try {
     const text = new TextDecoder("utf-8", {fatal:true}).decode(fs.readFileSync(file));
     const run = A.replay(text,lang);
     if (command === "packet") {
-      console.log(JSON.stringify(run.packet(id)));
+      // A packet can fill the entire import limit, leaving no room for a newline.
+      process.stdout.write(JSON.stringify(run.packet(id)));
     } else {
       console.log(JSON.stringify(run.summary,null,2));
       if (run.summary.awaitingReview !== run.summary.total) process.exitCode = 1;

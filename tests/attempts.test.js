@@ -2,6 +2,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const {spawnSync} = require("node:child_process");
 const R = require("../research-core.js");
@@ -76,8 +77,70 @@ test("reject cherry-picking, mixed languages and unrecognized or oversized envel
   ]) assert.throws(()=>A.replay(bad,"en"));
 });
 
+test("the UTF-8 line limit applies before skipping whitespace-only records", () => {
+  const blank = " ".repeat(524288);
+  assert.equal(A.replay(blank + "\r\n" + raw,"en").summary.awaitingReview,6);
+  for (const line of [blank + " ", "\u3000".repeat(174763)]) {
+    assert.throws(() => A.replay(line + "\n" + raw,"en"), /512 KiB/);
+  }
+});
+
+test("the delimiter accepts CRLF but leaves the proof and raw certificate unchanged", () => {
+  const proof = "Line 1\r\nLine 2";
+  const cert = rows[0].reply.split(A.marker + "\n")[1].trim();
+  const attempt = (p, c) => A.replay(altered(p + "\r\n" + A.marker + "\r\n" + c), "en");
+  assert.equal(attempt(proof, cert).packet(rows[0].id).derivation, proof);
+  assert.equal(attempt("a\r\n".repeat(26000), cert).summary.results[0].status, "invalid");
+  assert.equal(attempt(proof, cert + "\r\n".repeat(33000)).summary.results[0].status, "invalid");
+  assert.equal(attempt("a".repeat(R.limit), cert).summary.results[0].status, "review");
+});
+
+test("valid certificates stay counted if JSON escaping overflows the review packet", t => {
+  const row = rows[0];
+  const cert = row.reply.split(A.marker + "\n")[1].trim();
+  const base = Buffer.byteLength(JSON.stringify(R.packet(row.id, "en", cert, "A")));
+  const available = R.packetLimit - base;
+  // One byte of U+0000 in the proof takes six ASCII bytes in JSON.
+  const proof = "A" + "\0".repeat(Math.floor(available / 6)) + "x".repeat(available % 6);
+  const batch = p => jsonl([{...row,reply:p + "\n" + A.marker + "\n" + cert},...rows.slice(1)]);
+  const good = batch(proof), tooLarge = batch(proof + "x");
+  assert.ok(Buffer.byteLength(proof) + 1 < R.limit);
+  const blocked = A.replay(tooLarge, "en");
+  assert.equal(blocked.summary.results[0].status, "packet-too-large");
+  assert.equal(blocked.summary.certificates, 6);
+  assert.equal(blocked.summary.awaitingReview, 5);
+  assert.throws(() => blocked.packet(row.id));
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "osl-packet-"));
+  t.after(() => fs.rmSync(tmp, {recursive:true, force:true}));
+  const cli = (name,...args) => spawnSync(process.execPath,[require.resolve("../" + name + ".cjs"),...args],
+    {cwd:tmp,encoding:"utf8"});
+  const write = (name, data) => fs.writeFileSync(path.join(tmp,name), data);
+  write("batch", tooLarge);
+  write("cert", cert);
+  write("proof", proof + "x");
+  assert.equal(cli("attempts", "check", "en", "batch").status, 1);
+  assert.equal(cli("research", "check", row.id, "en", "cert", "proof").status, 1);
+  write("batch", good);
+  write("proof", proof);
+  for (const result of [cli("attempts", "packet", "en", "batch", row.id),
+    cli("research", "pack", row.id, "en", "cert", "proof")]) {
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(Buffer.byteLength(result.stdout), R.packetLimit);
+    assert.equal(R.open(result.stdout, "en").derivation, proof);
+  }
+});
+
 test("a false interpolation argument and a correct one carry the same valid certificate", () => {
   const cert = read("replay.js").match(/const cert = '([^']+)'/)[1];
+  // Represent each step with a common denominator of 30. The state returns
+  // to its line after two steps, scaled by -729/900.
+  const {state, word} = JSON.parse(cert);
+  const end = word.reduce(([x, v], k) => {
+    const w = 18*v - k*x;
+    return [30*x + w, w];
+  }, state);
+  assert.deepEqual(end, state.map(x => -729*x));
   const calc = k => {
     const v = 0.6*30 - k;
     const x = 30+v;
