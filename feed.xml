@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-19T17:08:14Z</updated>
+  <updated>2026-12-19T18:11:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/rounding.html</id>
+    <title>Can exact scores still hide every mistake’s direction?</title>
+    <updated>2026-12-19T18:11:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/rounding.html?lang=en" type="text/html" />
+    <category term="Model evaluation" />
+    <summary>Three classes, four examples per class. At what error count can two different matrices first give identical precision, recall, F1 and accuracy, even before rounding?</summary>
+    <content type="html">&lt;p&gt;Three classes, four examples per class. At what error count can two different matrices first give identical precision, recall, F1 and accuracy, even before rounding?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/rounding.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Among the 56 possible tables with three mistakes, two have identical exact reports. Reverse the three mistakes around the cycle. With two mistakes or fewer, every table in this finite design has a unique exact report.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/rounding"&gt;Dataset and reproduction code&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/three-classes.html</id>
     <title>Where did the 30 mistakes go?</title>

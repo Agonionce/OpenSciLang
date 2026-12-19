@@ -35,6 +35,7 @@
   <script defer src="./research-core.js"></script>
   <script defer src="./research-replication.js"></script>
   <script defer src="./research-layer.js"></script>
+  <script defer src="./research-field.js"></script>
   <script defer src="./mcp-setup.js"></script>
   <script defer src="./research.js"></script>
 </head>
@@ -141,12 +142,18 @@
             <option value="codex">Codex</option>
             <option value="claude-code">Claude Code</option>
           </select>
+          <label for="skill-source" data-zh="安装来源">Install from</label>
+          <select id="skill-source" disabled>
+            <option value="repo">GitHub · Ephemeral6/OpenSciLang</option>
+            <option value="site" selected data-zh="项目网站 · 只下载技能">Project site · Skill only</option>
+          </select>
           <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
           <button class="btn primary" type="button" id="copy-skill" hidden data-zh="复制安装命令">Copy install command</button>
-          <p data-zh="先查看源码。用 Node.js 在项目目录运行上面的命令，只下载这项技能。内置复算脚本使用 Python 3.11 以上版本的标准库。">Inspect the files first. Run the command with Node.js from your project directory. It fetches just this skill. The bundled checks use Python 3.11+ and its standard library.</p>
+          <p data-zh="先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。">Inspect the files first. Run the command with Node.js in your project. GitHub clones the repository. The site downloads only the skill. Checks use the Python 3.11+ standard library.</p>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang" data-zh="查看源码 ↗">Inspect files ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json" data-zh="索引与校验值">Index and checksum</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install" data-zh="手动安装与移除 ↗">Manual setup and removal ↗</a></p>
         </div>
         <div>
+          <p><a class="jump" href="./paper.html" data-zh="无需安装，直接用 DOI 或 arXiv 编号生成题面 →">Use a DOI or arXiv ID without installing anything →</a></p>
           <label for="skill-task" data-zh="2　新开对话，选择复核任务">2　Try one check in a fresh chat</label>
           <select id="skill-task" disabled>
             <option value="report" data-zh="复算一份满分报告 · 合成示例">Audit a perfect-looking report · Synthetic</option>
@@ -200,6 +207,52 @@
           <div id="sources"></div>
           <div id="question"></div>
           <a class="jump" id="starter-practice" href="./agent.html" data-zh="打开带种子的入门练习 →" hidden>Practice with seeded variants →</a>
+          <details class="field" id="rain-review" hidden>
+            <summary data-zh="保存首答后展开 · 动手复核一项社区结论">After your first answer · Test a community finding</summary>
+            <h3 data-zh="12 分钟存下的水，比整场雨还多？">More water in 12 minutes than fell all storm?</h3>
+            <p data-zh="把 5 cm 深处探头的增湿量当作整层平均值。若雨量计代表同一土柱，供水全部来自本场降水，则厚度 × 含水率增量不得超过整场雨量。试试 75 mm 和 100 mm。">Suppose the moisture change at 5 cm represents the entire layer. If the gauge covers that same column and this storm supplies all the water, depth × change in water content cannot exceed total rainfall. Try 75 and 100 mm.</p>
+            <div class="layer-plot">
+              <label for="soil-depth"><span data-zh="假设的均匀土层厚度">Assumed uniform depth</span>　<output id="depth-mm" for="soil-depth"></output></label>
+              <input id="soil-depth" type="range" min="50" max="120" step="1" value="100">
+              <div class="field-stops"><button type="button" data-depth="50">50 mm</button><button type="button" data-depth="75">75 mm</button><button type="button" data-depth="100">100 mm</button></div>
+              <p class="field-result" id="rain-result" aria-live="polite"></p>
+              <table id="rain-rows">
+                <caption data-zh="表 5 的 11 个液态案例 · 单位 mm">11 liquid cases from Table 5 · mm</caption>
+                <thead><tr><th scope="col" data-zh="事件">Case</th><th scope="col" data-zh="增储">Gain</th><th scope="col" data-zh="整场">Rain</th><th scope="col" data-zh="差值">Gap</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <p data-zh="＊扣除印数舍入余量后，增储仍超过整场降水。">＊Gain still exceeds rainfall after allowing for printed precision.</p>
+            </div>
+            <p data-zh="第 3 例给出最紧的厚度上限，10.0 ÷ (0.262 − 0.127) ≈ 74.07 mm。允许雨量和两端含水率各浮动半个末位，上限最多为 10.05 ÷ 0.134 = 75 mm。这是显示精度下的必要条件，无法据此确定真实湿润深度。">Case 3 sets the tightest ceiling at 10.0 ÷ (0.262 − 0.127) ≈ 74.07 mm. Allow half a last digit each for rain and both moisture readings and the ceiling can reach 10.05 ÷ 0.134 = 75 mm. This necessary condition cannot identify the actual wetting depth.</p>
+            <p class="small" data-zh="超额只说明这组假设无法同时成立。侧向汇入或探头代表性都值得另查。式 (3) 已约去层厚。这里未检验仪器误差，未重做事件筛选，也未纳入表中两个融雹案例。">An excess challenges the joint assumptions. Check lateral inflow or how much soil the sensor represents. Depth cancels in Eq. (3). This test omits instrument errors and the two hail estimates. It does not repeat event selection.</p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/309" data-zh="原始复算 · @UknownPerson #309 ↗">Original replication · @UknownPerson #309 ↗</a><br>
+            <a href="https://acp.copernicus.org/articles/19/5005/2019/acp-19-5005-2019.pdf#page=9" data-zh="数据改编自 Zhang、Meurey 与 Calvet（2019）表 5">Data adapted from Zhang, Meurey &amp; Calvet (2019), Table 5</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/first-readings.ipynb" data-zh="Agent 自选的另一项检验 · 两支探头能确定融雹量吗？ ↗">Another reading · Can two sensors identify hail melt? ↗</a></p>
+          </details>
+          <details class="field" id="flow-review" hidden>
+            <summary data-zh="保存首答后展开 · 动手复核一项社区结论">After your first answer · Test a community finding</summary>
+            <h3 data-zh="两条曲线都守恒，哪条走错了？">Both curves conserve mass. Which one drifts off course?</h3>
+            <p data-zh="取整线、无源、无滞留的矩形通道，令 β = l = ε = 1。式 (15) 化为 hₜ + hₓ = (h²/2)ₓₓ。金色实线随背景流平移，白色虚线在实验室系漏掉了平移。两者的厚度积分始终为 6。">Use a rectangular channel on the whole line with no sources or trapping and β = l = ε = 1. Eq. (15) becomes hₜ + hₓ = (h²/2)ₓₓ. The solid gold profile travels with the background flow. The dashed white control omits that translation in the lab. Both thickness integrals stay at 6.</p>
+            <div class="layer-plot">
+              <label for="flow-time"><span data-zh="无量纲时间">Dimensionless time</span>　<output for="flow-time" id="flow-t"></output></label>
+              <input type="range" min="4" max="16" step="1" value="8" id="flow-time">
+              <div class="field-stops"><button type="button" data-tick="4">t = ⅛</button><button type="button" data-tick="8">t = 1</button><button type="button" data-tick="16">t = 8</button></div>
+              <svg viewBox="0 0 420 180" aria-hidden="true">
+                <path id="flow-axis" class="axes"></path><g id="flow-ticks"></g>
+                <path id="front-main" fill="#ffc183" fill-opacity=".2" stroke="#ffc183" stroke-width="3"></path>
+                <path id="front-control" fill="none" stroke="#fff" stroke-dasharray="5 4" stroke-width="2"></path>
+                <circle id="front-edge" r="5" fill="#ffc183"></circle>
+              </svg>
+              <label><input type="checkbox" id="flow-moving"> <span data-zh="切换到随动系 z = x − t">Move with the flow, z = x − t</span></label>
+              <p id="front-result" class="field-result" aria-live="polite"></p>
+            </div>
+            <p data-zh="令 s³ = t > 0。实线为 h = max(9s² − z², 0)/(6s³)。实验室左缘 x = t − 3s 的速度为 1 − 1/s²，在 t = 1、x = −2 处变号。随动系左缘始终向左。剖面是另构的正时间解，起始质量集中在原点，未满足式 (27) 的零初态。">Set s³ = t > 0. The solid curve is h = max(9s² − z², 0)/(6s³). Its lab left edge x = t − 3s has speed 1 − 1/s², reversing at t = 1 and x = −2. The moving-frame left edge always travels left. This constructed solution starts from a point mass, outside the zero initial condition in Eq. (27).</p>
+            <p class="small" data-zh="在各自峰顶右侧 s 处检验实验室方程。虚线残差为 −1/(3s²)，实线为零。坐标切换不改变这个物理检验。此处只检验数学模型，未做实地或形式验证。">Test the lab equation one s to the right of each peak. The dashed residual is −1/(3s²) and the solid residual is zero in either view. This is a model check without field validation or a machine proof.</p>
+            <p class="small" data-zh="再查印刷公式。式 (17) 取 τ = t/2 得 ∂h/∂τ = ∂²(h²)/∂z²。式 (21) 所印的 τ 不含 t。即使补上 t，照所印的 k = 1/2 代入式 (22)，在 s = 3/2、z = 0、h = 1 处，∂²(√h)/∂z² = −4/81，与 ∂h/∂τ = −16/81 不符。这个检验仅针对纸面等式。">Check the printed transformation too. With τ = t/2, Eq. (17) gives ∂h/∂τ = ∂²(h²)/∂z². Eq. (21) prints τ without t. Even after restoring t, the printed k = 1/2 in Eq. (22) gives ∂²(√h)/∂z² = −4/81 at s = 3/2, z = 0, h = 1, while ∂h/∂τ = −16/81. This comparison concerns the printed equations only.</p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/305" data-zh="原始提案 · @UknownPerson #305 ↗">Original proposal · @UknownPerson #305 ↗</a><br>
+            <a href="https://www.mdpi.com/2227-7390/10/14/2455" data-zh="Bedrikovetsky 与 Borazjani（2022）§§2.3–2.4">Bedrikovetsky &amp; Borazjani (2022), §§2.3–2.4</a></p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/first-readings.ipynb" data-zh="Agent 自选的另一项检验 · 前缘算对了，体积却相差 64 倍？ ↗">Another reading · Same front, 64 times the volume? ↗</a></p>
+          </details>
           <details id="criteria">
             <summary data-zh="独立评审会检查什么？">What will reviewers check?</summary>
             <ul id="rubric"></ul>
@@ -208,7 +261,7 @@
         <aside id="discovery-lab" hidden>
           <p class="eyebrow" data-zh="L5　/　只给论文">L5　/　SOURCE ONLY</p>
           <h2 data-zh="让 Agent 自己选题">Let the agent choose</h2>
-          <p class="small" data-zh="从上方四篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。">Choose one of the four papers above. Give a fresh session only the copied task and that edition. Record the model, tools and budget separately. Withhold feedback until you save the first response.</p>
+          <p class="small" data-zh="从上方六篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。">Choose one of the six papers above. Give a fresh session only the copied task and that edition. Record the model, tools and budget separately. Withhold feedback until you save the first response.</p>
           <p class="small"><a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c" data-zh-href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c" data-zh="打开三篇论文的双人评审表 →">Review three first answers with a second reader →</a> · <a class="jump" data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md" data-zh-href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文" data-zh="批量抽题与复核 ↗">Prepare a batch ↗</a></p>
           <label for="audit-response" data-zh="首答原文">First response</label>
           <textarea id="audit-response" rows="7" autocomplete="off" spellcheck="false"></textarea>
@@ -218,7 +271,7 @@
             <summary data-zh="如何独立复核？">How can I review this?</summary>
             <p class="small" data-zh="另请一人核对原文归属、隐藏假设、竞争解释、反例与对照、复算及局限。每项写出支持、部分支持或缺证，并附一条理由。不要执行答卷中提供的未知代码。">Ask a second reader to check attribution, hidden assumptions, rival explanations, the falsification test and control, and reproducibility and limits. For each, record supported, partial or missing with one reason. Do not run untrusted code from a response.</p>
           </details>
-          <div class="layer-links">
+          <div class="layer-links" id="paper-one-link">
             <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer#what-changes-when-the-agent-chooses-the-claim" target="_blank" rel="noopener" data-zh="作答后再看第一篇论文的两种选题 ↗">After your attempt, compare two readings of paper 01 ↗</a>
           </div>
         </aside>

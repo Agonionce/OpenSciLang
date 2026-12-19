@@ -27,3 +27,5 @@ kernel/runtime/BUILD.bazel text eol=lf
 kernel/kepler/BUILD.bazel text eol=lf
 kernel/kepler/verify_kepler.py text eol=lf
 kernel/kepler/negative_control_kepler.py text eol=lf
+rounding/*.jsonl text eol=lf
+rounding/*.json text eol=lf
