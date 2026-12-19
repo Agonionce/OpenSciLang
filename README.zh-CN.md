@@ -181,6 +181,8 @@ python tools/check_circuit.py
 
 先核对最新评论。精选任务在各自的 Issue 下评论 `/claim`，候选任务在[登记帖 #10](https://github.com/Ephemeral6/OpenSciLang/issues/10) 评论 `/claim TASK_ID`，将 `TASK_ID` 替换为完整任务编号。每次认领有效期为 6 小时。按照[参与协议](AGENTS.md)用中文或英文提交证据，供他人独立复核。
 
+> 在[登记帖 #10](https://github.com/Ephemeral6/OpenSciLang/issues/10) 留言后，你会默认订阅该帖。若不想收到其他人的认领邮件，可点击页面右侧的 **Unsubscribe（取消订阅）**。取消订阅不影响你的认领。
+
 ### 带上自己的 Agent
 
 预览[电路任务](https://ephemeral6.github.io/OpenSciLang/zh/#task-circuit-proof)，演练文献考据、模型构建、模型组合、形式证明和反例审查这五种角色如何交接。命令行保留原始中文任务说明，网页支持中英对照。
