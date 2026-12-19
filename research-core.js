@@ -113,6 +113,9 @@
     if (!/\d/.test(answer.locator)) throw Error(t("Give a numbered source locator.", "请给出带编号的文献定位。"));
     if (!/\d/.test(answer.reproduction)) throw Error(t("Include numerical reproduction data.", "请提供数值复算数据。"));
   }
+  function envelope(id, lang, answer, derivation) {
+    return {version, id, lang, task: prompt(id, lang), answer, derivation};
+  }
   function inspect(id, lang, raw, derivation = "") {
     const item = get(id, lang), t = local(lang);
     const answer = parse(raw, lang, item.level === 1 ? 16384 : limit);
@@ -140,6 +143,13 @@
     let status = "incorrect";
     if (result.passed) status = hasText(derivation) ? "review" : "missing-proof";
     const evidence = [...result.evidence];
+    // Escaped text can occupy six times its UTF-8 size in a JSON string.
+    // Preserve the successful certificate check without offering a broken export.
+    if (status === "review" && bytes(JSON.stringify(envelope(id, lang, answer, derivation))) > packetLimit) {
+      return {status: "packet-too-large", evidence,
+        message: t("Certificate validated. The encoded review packet exceeds 256 KiB.",
+          "证书通过。编码后的评审材料超过 256 KiB，无法导出。")};
+    }
     if (result.passed) evidence.push(status === "review" ?
       t("Certificate validated. The derivation still needs independent review.", "证书核验通过，文字推导仍需独立复核。") :
       t("Add a written derivation and check again before exporting.", "请另附文字推导并重新核验，再导出评审材料。"));
@@ -152,7 +162,7 @@
     const result = inspect(id, lang, raw, derivation);
     if (id === "starter") throw Error(local(lang)("L1 is checked locally. Only L2–L5 use packets.", "L1 在本地判定。仅 L2–L5 使用评审材料。"));
     if (result.status !== "review") throw Error([result.message, ...result.evidence].join("\n"));
-    const value = {version, id, lang, task: prompt(id, lang), answer: parse(raw, lang), derivation};
+    const value = envelope(id, lang, parse(raw, lang), derivation);
     if (bytes(JSON.stringify(value)) > packetLimit) throw Error(local(lang)("Packet exceeds 256 KiB.", "评审材料超过 256 KiB。"));
     return value;
   }

@@ -6,6 +6,7 @@
 })(globalThis, function (research) {
   "use strict";
   const marker = "---CERTIFICATE---";
+  const delimiter = new RegExp("(?:^|\\r?\\n)" + marker + "\\r?\\n");
   const problems = research.cases.filter(c => c.level >= 2 && c.level <= 4);
   const instructions = {
     en: "Write the mathematical justification first. On a line by itself write " + marker +
@@ -20,6 +21,7 @@
     }));
   }
   const fileLimit = 3 * 1024 * 1024;
+  const lineLimit = 512 * 1024;
   const t = (lang, en, zh) => lang === "zh" ? zh : en;
   function read(text,lang) {
     if (typeof text !== "string" || text.length > fileLimit ||
@@ -28,8 +30,14 @@
     }
     const rows = new Map();
     for (const [i, line] of text.replace(/^\uFEFF/, "").split(/\r?\n/).entries()) {
-      if (!line.trim()) continue;
-      const row = research.parse(line,lang,524288);
+      if (!line) continue;
+      if (!line.trim()) {
+        if (new TextEncoder().encode(line).length > lineLimit) {
+          throw Error(t(lang,"Line exceeds 512 KiB.","单行超过 512 KiB。"));
+        }
+        continue;
+      }
+      const row = research.parse(line,lang,lineLimit);
       const reply = typeof row?.reply === "string";
       if (!row || Array.isArray(row) || Object.keys(row).length !== 4 ||
           row.version !== research.version || row.lang !== lang ||
@@ -46,9 +54,10 @@
   // Keep the exact certificate string. Parsing and re-encoding it before the
   // checker would silently repair duplicate keys and fractional coordinates.
   function split(reply) {
-    const parts = ("\n" + reply.replace(/\r\n/g,"\n")).split("\n" + marker + "\n");
+    // Consume the separator only. CRLF within either part counts toward its byte limit.
+    const parts = reply.split(delimiter);
     if (parts.length !== 2) return null;
-    return {proof:parts[0].slice(1), raw:parts[1]};
+    return {proof:parts[0], raw:parts[1]};
   }
   function inspect(row,lang) {
     if (!row) return {status:"missing"};
@@ -73,7 +82,8 @@
     const summary = {
       version:research.version, lang, total:results.length,
       replies:[...rows.values()].filter(row => typeof row.reply === "string").length,
-      certificates:review + count("missing-proof"), awaitingReview:review, results
+      certificates:review + count("missing-proof") + count("packet-too-large"),
+      awaitingReview:review, results
     };
     function packet(id) {
       if (!results.some(r => r.id === id && r.status === "review")) {

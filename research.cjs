@@ -29,7 +29,7 @@ function run(args) {
     const inputs = [id, lang, read(file), proof ? read(proof) : ""];
     if (op === "pack") return JSON.stringify(R.packet(...inputs));
     const result = R.inspect(...inputs);
-    if (["incorrect", "missing-proof"].includes(result.status)) process.exitCode = 1;
+    if (["incorrect", "missing-proof", "packet-too-large"].includes(result.status)) process.exitCode = 1;
     return JSON.stringify(result, null, 2);
   }
   throw Error([
@@ -41,7 +41,8 @@ function run(args) {
   ].join("\n"));
 }
 try {
-  process.stdout.write(run(process.argv.slice(2)) + "\n");
+  const args = process.argv.slice(2);
+  process.stdout.write(run(args) + (args[0] === "pack" ? "" : "\n"));
 } catch (error) {
   process.stderr.write(error.message + "\n");
   process.exitCode = 2;
