@@ -26,3 +26,9 @@ kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/*.zip binary
 rounding/*.jsonl text eol=lf
 rounding/*.json text eol=lf
+# Keep the published MCP release bytes identical on Windows and Linux.
+plugins/openscilang/server/index.cjs -text -whitespace linguist-generated=true
+plugins/openscilang/casebook/*.jsonl -text linguist-generated=true
+plugins/openscilang/licenses/*.txt -text -whitespace linguist-vendored=true
+plugins/openscilang/LICENSE -text
+plugins/openscilang/assets/icon.svg text eol=lf

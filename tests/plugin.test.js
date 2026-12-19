@@ -1,0 +1,85 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {createHash} = require("node:crypto");
+const {config} = require("../mcp-setup.js");
+const root = path.join(__dirname,"..");
+const folder = "plugins/openscilang/";
+const text = file => fs.readFileSync(path.join(root,file),"utf8").replaceAll("\r\n","\n");
+const json = file => JSON.parse(text(file));
+
+test("both catalogs describe one opt-in package with the same local server", () => {
+  const cx = json(".agents/plugins/marketplace.json");
+  const cc = json(".claude-plugin/marketplace.json");
+  const plugin = json(folder+"plugin.json");
+  const claude = json(folder+".claude-plugin/plugin.json");
+  for (const catalog of [cx,cc]) {
+    assert.equal(catalog.name,"ephemeral6");
+    assert.deepEqual(catalog.plugins.map(row=>row.name),["openscilang"]);
+  }
+  assert.deepEqual(cx.plugins[0].source,{source:"local",path:"./plugins/openscilang"});
+  assert.equal(cc.plugins[0].source,cx.plugins[0].source.path);
+  assert.equal(cx.plugins[0].policy.installation,"AVAILABLE");
+  assert.match(plugin.version,/^\d+\.\d+\.\d+$/);
+  for (const key of ["name","version","license","description","author","repository","homepage","keywords"])
+    assert.deepEqual(plugin[key],claude[key]);
+  assert.equal(plugin.name,"openscilang");
+  assert.equal(plugin.$schema,"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
+  const portable = json(folder+"mcp.json");
+  assert.equal(portable.$schema,"https://agent-plugins.org/schemas/1.0.0/mcp.schema.json");
+  assert.deepEqual(portable.mcpServers,{openscilang:{
+    type:"stdio",command:"node",args:["${PLUGIN_ROOT}/server/index.cjs"]
+  }});
+  assert.deepEqual(claude.mcpServers,{openscilang:{
+    command:"node",args:["${CLAUDE_PLUGIN_ROOT}/server/index.cjs"]
+  }});
+  assert.equal(text(folder+"assets/icon.svg"),text("art/mark.svg"));
+  const ui = plugin.extensions["com.openai"].interface;
+  assert.equal(ui.logo,"./assets/icon.svg");
+  assert.equal(ui.composerIcon,ui.logo);
+  for (const m of [claude,plugin,plugin.extensions["com.openai"]]) assert.ok(!m.hooks);
+});
+
+test("packaged MCP bytes, inputs and licenses are pinned without executing the bundle", () => {
+  const digest = createHash("sha256").update(fs.readFileSync(path.join(root,folder,"server/index.cjs"))).digest("hex");
+  assert.equal(digest,"f878d47d7257a0c70dcf6cbddece07f3cf99e666eb2261afc7d6a0d0562b284c");
+  for (const lang of ["en","zh"]) {
+    const file = "casebook/sources-"+lang+".jsonl";
+    assert.equal(text(folder+file),text(file));
+  }
+  assert.equal(text(folder+"LICENSE"),text("LICENSE"));
+  const licenses = fs.readdirSync(path.join(root,folder,"licenses"));
+  assert.deepEqual(licenses.sort(),["@modelcontextprotocol-core-2.6.0.txt",
+    "@modelcontextprotocol-server-2.6.0.txt","@opentelemetry-api-1.9.1.txt","zod-4.6.7.txt"]);
+  for (const name of licenses) assert.ok(text(folder+"licenses/"+name).length>1000);
+  for (const [name,tools] of [["paper-referee",["list_sources","audit_source"]],
+    ["science-challenge",["list_challenges","get_challenge","check_submission"]]]) {
+    const skill = text(folder+"skills/"+name+"/SKILL.md");
+    assert.ok(skill.startsWith("---\nname: "+name+"\n"));
+    assert.ok(skill.includes('  internal: "true"'));
+    for (const tool of tools) assert.ok(skill.includes(tool));
+  }
+});
+
+test("both localized installers show the exact CLI commands and keep editor modes separate", () => {
+  const commands = {
+    "codex-plugin":"codex plugin marketplace add Ephemeral6/OpenSciLang\ncodex plugin add openscilang@ephemeral6",
+    "claude-plugin":"claude plugin install openscilang --marketplace Ephemeral6/OpenSciLang"
+  };
+  for (const [key,cmd] of Object.entries(commands)) {
+    assert.deepEqual(config(key),{plugin:true,text:cmd});
+    for (const file of ["README.md","README.zh-CN.md","plugins/README.md"]) {
+      assert.ok(text(file).includes(cmd));
+      assert.ok(text(file).includes("client="+key+"&example="));
+    }
+    for (const prefix of ["","zh/"]) {
+      const html = text(prefix+"research.html");
+      assert.ok(html.includes('value="'+key+'"'));
+      for (const id of ["native-guide","native-skills","mcp-fetch"]) assert.ok(html.includes('id="'+id+'"'));
+    }
+  }
+  assert.equal(config("codex-plugin; echo bad").plugin,undefined);
+  assert.equal(config("claude").plugin,undefined);
+});

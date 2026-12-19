@@ -78,13 +78,15 @@
         <a class="jump" href="./replay.html#run">复核六份 Agent 首答 →</a></p>
     </section>
     <details id="mcp">
-      <summary><span>通过 MCP 接入 Agent</span><small>Codex · Claude · VS Code · Cursor</small></summary>
+      <summary><span>安装 Agent 插件或接入 MCP</span><small>Codex · Claude · VS Code · Cursor</small></summary>
       <div class="connect">
         <div>
           <label for="mcp-client">1　选择客户端</label>
           <select id="mcp-client">
-            <option value="codex">Codex CLI</option>
-            <option value="claude">Claude Code</option>
+            <option value="codex-plugin">Codex CLI · 插件</option>
+            <option value="claude-plugin">Claude Code · 插件</option>
+            <option value="codex" selected>Codex CLI · 仅 MCP</option>
+            <option value="claude">Claude Code · 仅 MCP</option>
             <option value="desktop">Claude Desktop</option>
             <option value="copilot">VS Code · Copilot</option>
             <option value="vscode">VS Code · 编辑器管理</option>
@@ -92,6 +94,10 @@
             <option value="json">其他客户端 · JSON</option>
           </select>
           <div id="mcp-cli">
+            <div id="native-guide" hidden>
+              <p>需要 Git、Node.js 20+ 和支持插件的客户端。在终端运行下方命令，确认信任项目仓库后，重新打开客户端。已有 OpenSciLang MCP 时，请只保留一种接入方式。</p>
+              <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins">查看插件内容和卸载方法 ↗</a>
+            </div>
             <div id="mcp-editor" hidden>
               <p><span>在项目根目录使用</span> <code id="mcp-path"></code></p>
               <p id="mcp-guidance"></p>
@@ -102,7 +108,8 @@
               <button class="btn" type="button" id="copy-command">复制配置</button>
               <button class="btn" type="button" id="save-config" hidden>下载 JSON ↓</button>
             </div>
-            <p><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
+            <p id="mcp-fetch"><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
+            <p id="native-skills" hidden><span>插件已包含五个本机工具和两个技能</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
           </div>
           <details id="mcp-local" hidden>
             <summary>在本地启动，跳过 npx</summary>

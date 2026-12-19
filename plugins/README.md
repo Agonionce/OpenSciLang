@@ -1,0 +1,88 @@
+# OpenSciLang plugin
+
+[中文](#中文) · [Plugin files](openscilang/) · [Server source](../mcp/) · [Open a paper in the browser](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)
+
+**Ask your agent to find a counterexample, then inspect its proof.** The project hosts a plugin for [Codex CLI](https://developers.openai.com/plugins/build/plugins) and [Claude Code](https://code.claude.com/docs/en/plugins/install). Two skills guide independent paper reviews and structured challenges. Five read-only MCP tools run locally with Node.js 20+. The plugin includes the server and public prompts, with no hooks, package install scripts, API keys or extra startup download.
+
+## Install once
+
+Use Git and a client with plugin support. Review the source before trusting it. The commands add a user-level marketplace named `ephemeral6` from this GitHub repository. Choose one per client. Already configured OpenSciLang MCP manually? You can keep that setup instead. Avoid enabling the same server twice.
+
+**Claude Code** · [Try a connection test](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp)
+
+```sh
+claude plugin install openscilang --marketplace Ephemeral6/OpenSciLang
+```
+
+If this client lacks the single-command shortcut, run `claude plugin marketplace add Ephemeral6/OpenSciLang` and then `claude plugin install openscilang@ephemeral6`.
+
+**Codex CLI** · [Try the mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&example=proof#mcp)
+
+```sh
+codex plugin marketplace add Ephemeral6/OpenSciLang
+codex plugin add openscilang@ephemeral6
+```
+
+For a local checkout, replace `Ephemeral6/OpenSciLang` with the path to the **repository root**. Reopen your client after installation. Check with `codex plugin list --marketplace ephemeral6` or `claude plugin details openscilang@ephemeral6` and `claude mcp list`.
+
+## Test the connection
+
+> Call OpenSciLang's list_challenges with level 3 and lang en. Return only the task IDs from the tool. If the tool is missing, report the connection error.
+
+Verify the tool call in your client. Expect `mixed-samples` and `tank-order`. If the server fails, confirm that the client can find `node` version 20+ and that its policy permits project plugins and local MCP servers.
+
+| Skill | Try in a fresh chat |
+| --- | --- |
+| [paper-referee](openscilang/skills/paper-referee/SKILL.md) | Draw a citation with audit_source. Give me only the paper task. |
+| [science-challenge](openscilang/skills/science-challenge/SKILL.md) | Get entropy-flux, solve it independently, keep your initial proof, then check the certificate. Which steps still need review? |
+
+The plugin draws from [79 source prompts](../casebook/METHOD.md). The [browser draw](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw) uses a separate collection with optional comparisons. Neither grants full-text access. The server makes no model calls. Your client can send text to its provider, and reading a paper can require external access. L2–L4 check certificates, L5 checks report structure, and open reviews have no automatic score. For the Python report reconstructor use the [standalone skill](../skills/openscilang/).
+
+## Remove
+
+In the client you used, remove the plugin. Only remove the marketplace if you added it for this plugin alone.
+
+Reopen the client and check the installed list. Claude Code can retain cached files after uninstalling. The commands below remove registrations.
+
+| Client | Plugin | Optional marketplace cleanup |
+| --- | --- | --- |
+| Claude Code | `claude plugin uninstall openscilang@ephemeral6` | `claude plugin marketplace remove ephemeral6` |
+| Codex CLI | `codex plugin remove openscilang@ephemeral6` | `codex plugin marketplace remove ephemeral6` |
+
+## Verify the bundle
+
+The [portable manifest](openscilang/plugin.json) uses [Agent Plugins 1.0](https://agent-plugins.org/specification). The [Claude manifest](openscilang/.claude-plugin/plugin.json) names the same local entry point. Inspect the [Codex](../.agents/plugins/marketplace.json) and [Claude Code](../.claude-plugin/marketplace.json) catalogs. Neither catalog configures a project to run the plugin automatically.
+
+Download the [MCP 0.1.0 bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb). From this repository, run the following with Python 3.11+. The verifier first checks the archive SHA-256, then compares each server, input and license file byte for byte.
+
+```sh
+python tools/sync_plugin.py openscilang-0.1.0.mcpb --check
+```
+
+Maintainers can rerun the command without `--check` to restore these files from the pinned bundle. See [build and verification steps](../mcp/#verify-a-build). The Node SDK integration test is `node mcp/verify.cjs plugins/openscilang/server/index.cjs` after installing the locked MCP development dependencies. The two plugin-specific skills use the `internal` metadata flag so the standalone Skills CLI does not offer them without their MCP server.
+
+## 中文
+
+插件由本项目仓库分发。准备 Git、Node.js 20+ 和支持插件的客户端。安装时请核对仓库，命令会添加用户级插件源 `ephemeral6`。只选所用客户端的命令，已有手动配置的 OpenSciLang MCP 时无须重复添加。插件内含两个技能与五个只读工具，启动时无需另行下载服务包。
+
+**Claude Code** · [检查连接](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp)
+
+```sh
+claude plugin install openscilang --marketplace Ephemeral6/OpenSciLang
+```
+
+旧版客户端如不支持单条命令，可先运行 `claude plugin marketplace add Ephemeral6/OpenSciLang`，再运行 `claude plugin install openscilang@ephemeral6`。
+
+**Codex CLI** · [试做网格证明](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=proof#mcp)
+
+```sh
+codex plugin marketplace add Ephemeral6/OpenSciLang
+codex plugin add openscilang@ephemeral6
+```
+
+安装后重新打开客户端。先请 Agent 调用 `list_challenges`，设 level 为 3、lang 为 zh。核对真实调用记录，应出现 `mixed-samples` 和 `tank-order`。连接不上时检查客户端能否找到 Node.js、是否允许项目插件与本机 MCP。
+
+- **独立审读**　用 paper-referee 调用 audit_source，从 79 份来源中抽一份，只给我原文与题面。需要首答后对读时，可另用[网页盲抽](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw)，两者题库不同。
+- **证明与核验**　用 science-challenge 获取 entropy-flux，独立证明，保留首答后再检查证书。哪些推理步骤仍需人工复核？
+
+服务器在本机运行。客户端可能把内容发给模型提供方，查阅论文需要另行取得原文。L2–L4 仅核验证书，L5 仅检查报告结构，开放审读不自动评分。卸载请按[对应客户端的命令](#remove)移除插件，重启后核对已安装列表。Claude Code 卸载后可能保留缓存。若其他插件也使用该源，请保留插件源。上方[校验命令](#verify-the-bundle)可核对发布包摘要、程序、文献题面和许可证。

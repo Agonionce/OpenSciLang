@@ -6,6 +6,8 @@ Give your agent a detector with four unknown event counts. Two calibration sched
 
 ## Connect one client
 
+**Codex CLI or Claude Code** · [Install the native plugin](../plugins/) to get five tools and two skills together. It starts with Node.js 20+ from the installed files, with no package download on first launch. If you already configured this server, keep just one connection.
+
 For the commands below use Node.js 20+ and npm with npx. The first launch fetches a versioned package from GitHub. The archive contains the server, its runtime libraries, their licenses and two source-only input files. To work without the package manager at runtime, use the [offline setup](#offline-setup).
 
 ### In your editor
@@ -136,6 +138,8 @@ To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/ver
 ## 中文
 
 [按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
+
+**Codex CLI 或 Claude Code** 可以[安装插件](../plugins/#中文)，同时接入五个工具和两个技能。插件从本机文件启动，需要 Node.js 20+，首次运行无需下载服务包。已有服务时请选择一种接入方式。
 
 ### 在编辑器里接入
 
