@@ -3,6 +3,7 @@
 Each input string is one published observation, in a common unit. Half of
 its last printed place gives a conditional rounding bound, not a CI.
 Within cells, runs are equally weighted; pooling weights both strata equally.
+For signed lists on the command line, put -- before the four cells.
 """
 import argparse
 from dataclasses import dataclass
@@ -32,7 +33,7 @@ class Contrasts:
 
 
 def _cell(values):
-    if isinstance(values, str):
+    if values is None or isinstance(values, str):
         raise ValueError("a cell must be a nonempty iterable of decimal texts")
     total = radius = Fraction()
     n = 0
