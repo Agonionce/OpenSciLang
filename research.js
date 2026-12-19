@@ -143,6 +143,9 @@
   $("copy-example").onclick = () => copy($("mcp-example").textContent);
   showSetup();
   $("copy").onclick = () => copy(prompt());
+  $("share-prompt").onclick = () => {
+    if (item.openAudit) copy($("plain-prompt").href);
+  };
   $("save-audit").onclick = () => {
     const response = $("audit-response").value;
     if (!item.openAudit || !response.trim()) return;
@@ -254,6 +257,14 @@
     }
     $("layer-lab").hidden = item !== layer;
     $("discovery-lab").hidden = !item.openAudit;
+    $("share-prompt").hidden = !item.openAudit;
+    $("share").textContent = item.openAudit ? t("Copy review page link","复制评审页链接") : t("Copy link","复制题目链接");
+    if (item.openAudit) {
+      const n = String(papers.indexOf(item)+1).padStart(2,"0");
+      $("plain-prompt").href = "https://ephemeral6.github.io/OpenSciLang/prompts/discovery/"+n+"-"+lang+".txt";
+    } else {
+      $("plain-prompt").removeAttribute("href");
+    }
     $("paper-one-link").hidden = id !== "discovery";
     for (const [paper, panel, draw] of [
       ["discovery-5", "rain-review", showRain],
