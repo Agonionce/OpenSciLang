@@ -133,6 +133,34 @@
       </div>
       <noscript><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">查看其他客户端的安装步骤</a></noscript>
     </details>
+    <details id="skill">
+      <summary><span>让 Agent 复算自己的论文</span><small>Codex · Claude Code</small></summary>
+      <div class="connect">
+        <div>
+          <label for="skill-client">1　安装到当前项目</label>
+          <select id="skill-client" disabled>
+            <option value="codex">Codex</option>
+            <option value="claude-code">Claude Code</option>
+          </select>
+          <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
+          <button class="btn primary" type="button" id="copy-skill" hidden>复制安装命令</button>
+          <p>先查看源码。用 Node.js 在项目目录运行上面的命令，只下载这项技能。内置复算脚本使用 Python 3.11 以上版本的标准库。</p>
+          <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看源码 ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json">索引与校验值</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install">手动安装与移除 ↗</a></p>
+        </div>
+        <div>
+          <label for="skill-task">2　新开对话，选择复核任务</label>
+          <select id="skill-task" disabled>
+            <option value="report">复算一份满分报告 · 合成示例</option>
+            <option value="paper">复核自己提供的论文</option>
+            <option value="draw">从 79 份来源中抽一道独立审读题</option>
+          </select>
+          <pre id="skill-example">使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。</pre>
+          <button class="btn" type="button" id="copy-skill-example" hidden>复制题面</button>
+          <p id="skill-check"><a class="jump" href="./classification-report.html">保留首答后，在浏览器中复核 →</a></p>
+          <p>脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。</p>
+        </div>
+      </div>
+    </details>
     <nav id="levels" aria-label="难度等级">
       <a href="#starter" data-level="1">
         <b>L1</b><svg aria-hidden="true" viewBox="0 0 60 38"><path d="M6 28H22V19H39V10H55"/><circle cx="39" cy="19" r="4"/></svg>

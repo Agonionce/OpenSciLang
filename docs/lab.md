@@ -54,14 +54,31 @@ Each `matches` checks the given table. A non-null `compatible_matrix` gives one 
 
 [Example and proof](../audits/transit-metrics/) · [复算与证明](../audits/transit-metrics/zh.md) · [Input details](../skills/openscilang/references/audit.md)
 
+<a id="install"></a>
+
 ## Install the agent skill · 安装 Agent Skill
 
-Inspect the [skill](../skills/openscilang) first. To add it to a Codex project with the [Skills CLI](https://github.com/vercel-labs/skills), run this command from the project directory with Node.js and Git installed. You can also copy the complete `skills/openscilang` directory to `.agents/skills/openscilang` in the project.
+[Choose a task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) · [选择首个任务](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill) · [Skill source](../skills/openscilang) · [Index and checksum](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json)
 
-先查看 [Skill 源码](../skills/openscilang)。在装有 Node.js 和 Git 的项目目录中运行以下命令，也可以手动将整个 `skills/openscilang` 目录复制到项目的 `.agents/skills/openscilang`。
+Review the five files first. With Node.js and the [Skills CLI](https://github.com/vercel-labs/skills), run one command in your project. Use the first for Codex or the second for Claude Code. This fetches the skill from the project website without cloning the repository. Its Python 3.11+ checks run locally with the standard library. Models and paper retrieval may need separate access.
+
+先查看这五个文件。在装有 Node.js 的项目目录里任选一条命令，第一条用于 Codex，第二条用于 Claude Code。安装程序从官网下载技能，无需克隆仓库。复算脚本在本地运行，只用 Python 3.11 及以上版本的标准库。模型与论文原文可能需要另外联网。
 
 ```sh
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
+```
+
+For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
+
+手动安装时，复制整个 [openscilang 目录](../skills/openscilang)。Codex 放到 `.agents/skills/openscilang`，Claude Code 放到 `.claude/skills/openscilang`。请先核对是否已有同名技能。移除手动安装的版本时只删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。[发布版 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang-skill.zip) 含外层目录，适合手动解压。
+
+Try the bundled example from the project root. The expected range is 0 through 98 errors across 2,500 compatible matrices. For Claude Code substitute `.claude` for `.agents`.
+
+在项目根目录用合成示例验证安装。预期结果为 2,500 张相容矩阵，错误数从 0 到 98。Claude Code 用户把 `.agents` 换成 `.claude`。
+
+```sh
+python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json
 ```
 
 > Use $openscilang to audit one claim in the attached paper. Locate the evidence, build the smallest model that can test it, and try to overturn your result. Report a control and any missing evidence.
