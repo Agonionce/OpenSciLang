@@ -1,0 +1,44 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_io_xfhuswl7/runtime:circuit_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_io_xfhuswl7/runtime:circuit_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_io_xfhuswl7/runtime:circuit_io (2 packages loaded, 11 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/osc_io_xfhuswl7/runtime/BUILD.bazel:3:14: Checking the theorem of //osc_io_xfhuswl7/runtime:circuit_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_io_xfhuswl7/runtime:circuit_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name circuit_io --output bazel-out/k8-fastbuild/bin/osc_io_xfhuswl7/runtime/circuit_io.theorem --threads 12 --logic-hashes ... (remaining 115 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `response` has goals that its tactic doesn't prove
+ --> osc_io_xfhuswl7/runtime/src/main.rt:7:1
+  |
+7 | fn response(frame: &[u8; 3]) -> [u8; 4]
+  | ^
+      this-call : ThisCall
+      args : { frame : RefValue (List ℕ); }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      ranges : { frame-length : length args.frame.now ≡ 3; frame-items : EachItem ℕ (λ item. item < (2 ^ 8)) args.frame.now; }
+      element-frame : { value : ℕ; is : get_elem? args.frame.now 0 ≡ Some element-frame.value; }
+      ranges-frame : { value : element-frame.value < (2 ^ 8); }
+      element-frame-2 : { value : ℕ; is : get_elem? args.frame.now 1 ≡ Some element-frame-2.value; }
+      ranges-frame-2 : { value : element-frame-2.value < (2 ^ 8); }
+      element-frame-3 : { value : ℕ; is : get_elem? args.frame.now 2 ≡ Some element-frame-3.value; }
+      ranges-frame-3 : { value : element-frame-3.value < (2 ^ 8); }
+      circuit-volts : { result : ℕ; ensures : { value : ⟦result ≡ specs.circuit i r1 r2⟧ where i = element-frame.value, r1 = element-frame-2.value, r2 = element-frame-3.value, result = circuit-volts.result; }; range : circuit-volts.result < (2 ^ 32); }
+      to_be_bytes : { result : List ℕ; ensures : { value : ⟦result ≡ specs.bits.big_endian $bytes self⟧ where self = circuit-volts.result, result = to_be_bytes.result; }; range-length : length to_be_bytes.result ≡ 4; range-items : EachItem ℕ (λ item. item < (2 ^ 8)) to_be_bytes.result; }
+    goal returns, line 11 : ⟦result ≡ specs.reply frame.now⟧ where frame = args.frame, result = to_be_bytes.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.circuit_io.crate.needs use response-returns-goal
+      pub response-returns {𝓁} : response-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      response-returns known = grind_qf
+
+found 1 error
+Target //osc_io_xfhuswl7/runtime:circuit_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.651s, Critical Path: 1.51s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

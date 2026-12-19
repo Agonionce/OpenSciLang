@@ -1,0 +1,21 @@
+{
+  "arch": "x86_64",
+  "circuit14": {
+    "elf_bytes": 78976,
+    "elf_sha256": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+    "entry": "0x3010",
+    "exit_status": 14,
+    "stderr_bytes": 0,
+    "stdout_bytes": 0
+  },
+  "circuit_io": {
+    "elf_sha256": "aa471c24047afca65a3753cd2d6354b27fc5801a517128165719fd80065ca068",
+    "full_frames": 1488,
+    "short_frames": 3,
+    "trailing_byte": 1,
+    "transcript_sha256": "f4725c46e53d450545c469b1d38986cdad3b0a5218ee6e7c235f706109407954",
+    "write_error": 1
+  },
+  "cpu_vendor_model": "AMD Ryzen AI 9 H 365 (x86-64 AVX2, native bare-metal Linux)",
+  "kernel": "7.0.0-48-generic"
+}

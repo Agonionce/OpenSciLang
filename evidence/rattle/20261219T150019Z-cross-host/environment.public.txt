@@ -1,0 +1,28 @@
+Rattle 3237c1496bb7566637d2bacf51c67d8c984d4e56
+OpenSciLang edcaf4632d3be6bc020cd01c024ea9ccd28258b1
+Sat Dec 19 15:00:19 UTC 2026
+6.18.58.1-microsoft-standard-WSL2 x86_64
+32
+               total        used        free      shared  buff/cache   available
+Mem:           102Gi       9.0Gi        91Gi       6.2Gi       8.9Gi        93Gi
+Swap:          8.0Gi          0B       8.0Gi
+rustc 1.99.0-nightly (d453bdd8f 2026-08-14)
+binary: rustc
+commit-hash: d453bdd8f092d099bc336f0bda4163f809ad18e0
+commit-date: 2026-08-14
+host: x86_64-unknown-linux-gnu
+release: 1.99.0-nightly
+LLVM version: 23.1.0
+cargo 1.99.0-nightly (eb98b54bc 2026-08-11)
+x86_64-unknown-linux-gnu
+x86_64-unknown-linux-musl
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Copyright (C) 2025 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+Bazelisk v1.28.1
+bazel 9.3.1
+Python 3.14.4
+82bbbe8df00de2a233756fd8ff82f5ec02373d0a414b0c2dbfbabb9efe449046  $BUILD_ROOT/rattle/rattle/bootstrap.sh
+220965deebb7707afccc963d96c448e83e51738f8ac9ed52b604000d01d6a640  $BUILD_ROOT/OpenSciLang/kernel/verify.py

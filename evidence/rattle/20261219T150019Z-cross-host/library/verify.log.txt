@@ -1,0 +1,27 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_l0_0pdbt:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_l0_0pdbt:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_l0_0pdbt:openscilang (3 packages loaded, 164 targets configured).
+[21 / 22] [Prepa] Checking the typing of //openscilang_l0_0pdbt:openscilang
+INFO: Found 1 target...
+Target //openscilang_l0_0pdbt:openscilang up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_l0_0pdbt/openscilang.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_l0_0pdbt/openscilang.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_l0_0pdbt/openscilang.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_l0_0pdbt/openscilang.rto
+  bazel-bin/openscilang_l0_0pdbt/openscilang.rti
+  bazel-bin/openscilang_l0_0pdbt/openscilang.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_l0_0pdbt/openscilang.tests.theorem
+  bazel-bin/openscilang_l0_0pdbt/openscilang.typing
+INFO: Elapsed time: 1.676s, Critical Path: 1.22s
+INFO: 9 processes: 12 action cache hit, 1 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 9 total actions
