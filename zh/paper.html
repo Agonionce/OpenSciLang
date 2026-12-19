@@ -89,7 +89,7 @@
           </div>
         </form>
         <details id="ris" hidden>
-          <summary>从参考文献选题 · BibTeX 或 Zotero RIS</summary>
+          <summary>从 Zotero、BibTeX 或 RIS 选题</summary>
           <p class="quiet" id="ris-help">拖入 LaTeX 项目的 .bib 文件，或在 Zotero 选中文献，右键导出为 RIS。文件只在本机读取。</p>
           <label for="ris-file" class="ris-picker">
             <svg aria-hidden="true" width="31" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
@@ -99,16 +99,20 @@
             <input type="file" accept=".bib,.bibtex,.ris,application/x-bibtex,application/x-research-info-systems" id="ris-file" aria-describedby="ris-help ris-fields">
           </label>
           <div class="ris-tools">
-            <button class="jump" id="bib-toggle" type="button" aria-controls="bib-paste" aria-expanded="false">粘贴 BibTeX</button>
+            <button class="jump" id="bib-toggle" type="button" aria-controls="bib-paste" aria-expanded="false">粘贴 BibTeX 或 RIS</button>
             <button class="jump" id="ris-sample" type="button">试用三篇示例论文</button>
             <a class="jump" href="../lesson/club.bib" download>示例 BibTeX ↓</a>
             <a class="jump" href="../lesson/club.ris" download>下载示例 RIS ↓</a>
             <button class="jump" id="ris-clear" type="button" hidden>清空导入</button>
           </div>
           <form id="bib-paste" hidden>
-            <label for="bib-text">粘贴一条或多条 BibTeX 记录</label>
+            <p class="quiet">在 Zotero 的「设置 → 导出」中把快速复制格式设为 RIS 或 BibTeX。选中文献，按 Ctrl + Shift + C（Mac 用 ⌘ + Shift + C），粘贴到下方。</p>
+            <label for="bib-text">粘贴 BibTeX 或 RIS · 仅在本地读取</label>
             <textarea id="bib-text" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="@article{Zhang2019, doi={10.5194/acp-19-5005-2019}}"></textarea>
-            <button type="submit" class="btn">读取编号</button>
+            <div class="ris-tools">
+              <button type="submit" class="btn">读取编号</button>
+              <button type="button" class="jump" id="paste-cancel">清空并收起</button>
+            </div>
           </form>
           <p class="quiet" id="ris-fields">RIS 读取 DO 字段。BibTeX 优先读取 doi，其次读取标明 arXiv 的 eprint。导出时可能丢失预印本版本号。要指定版本，请直接输入带 v1 等后缀的 arXiv 编号。</p>
           <p class="quiet" id="ris-status" role="status"></p>
@@ -170,6 +174,7 @@
         <div id="no-task">
           <p>用一个公开编号生成题面，或选择示例论文。</p>
           <div id="import-guide">
+            <a id="locate-link" href="https://ephemeral6.github.io/OpenSciLang/zotero/locate.html?lang=zh">单篇复核 · 在 Zotero 定位菜单中添加 OpenSciLang →</a>
             <p>先选一篇。让 Agent 自己找出关键假设，用原文数据验算，再只改变一个条件。保存首答后再看社区投稿。</p>
             <h3>多人怎么分工？</h3>
             <p>选 2 到 20 篇，大家共用一个链接，按编号独立审读，再交换证据。也可以下载 JSONL，每行是一篇论文的题面，不附答案。</p>

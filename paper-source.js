@@ -193,6 +193,22 @@
     return {ids, skipped, duplicates};
   }
 
+  // Quick Copy can also contain a formatted citation. Do not guess a DOI
+  // from prose or retry another grammar on the contents of a note.
+  function quickCopy(text) {
+    if (typeof text !== "string" || text.length > risBytes || text.includes("\0") ||
+        new TextEncoder().encode(text).length > risBytes) return null;
+    const start = text.trimStart();
+    if (/^TY  -[ \t]/.test(start)) return readRIS(start);
+    if (/^[@%]/.test(start)) return readBibTeX(start);
+    return null;
+  }
+
+  function needsEdition(item) {
+    return item.kind === "arxiv" ? !/v\d+$/.test(item.id) :
+      /^10\.48550\/arxiv\./i.test(item.id);
+  }
+
   function fromHash(hash) {
     if (!hash) return source(example);
     if (hash.startsWith("#set/")) {
@@ -318,7 +334,7 @@
   }
 
   const api = {example, source, fromHash, link, badge, task, review, readRIS, readBibTeX, risBytes,
-    limit, listOf, listLink, readList, readingSheet, promptJSONL, eligible, drawOne, draw};
+    quickCopy, needsEdition, limit, listOf, listLink, readList, readingSheet, promptJSONL, eligible, drawOne, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;
 })(globalThis);

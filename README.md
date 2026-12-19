@@ -30,9 +30,9 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 ## Try a paper from your library
 
-[Import BibTeX or Zotero RIS](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) · [Enter a DOI or arXiv ID](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) · [Draw a paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)
+[Paste from Zotero](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#zotero) · [Import BibTeX or RIS](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) · [Enter a DOI or arXiv ID](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) · [Draw a paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)
 
-Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/club.bib) or paste your own BibTeX. Your browser reads the IDs locally. Pick one paper or [export a set of prompts](lesson/README.md#bibtex-and-ris) as JSONL. Give each prompt to an agent in a fresh chat. Save the first answer before opening a community submission. Did the two readers test the same claim?
+Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/club.bib) or [open one paper from Zotero’s Locate menu](zotero/). Your browser reads the IDs locally. Pick one paper or [export a set of prompts](lesson/README.md#bibtex-and-ris) as JSONL. Give each prompt to an agent in a fresh chat. Save the first answer before opening a community submission. Did the two readers test the same claim?
 
 ## Five challenge levels
 
