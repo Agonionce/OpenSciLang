@@ -1,0 +1,23 @@
+{
+  "task": "voltage-attack",
+  "source": "ohmic",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "在 narrow-sum 之外再给四个能骗过内核调用方的输入：电流与电阻参数互换、整数除法反解 S = A/L、取整后再送入整数内核、把非欧姆元件当作欧姆元件。前三个是实现或翻译缺陷，第四个是物理前提失效。另做了契约空洞性检查，在 ℕ 层面没有找到恒真 ensures 或恒假 requires。",
+    "artifact": "复现：在仓库根目录运行 python -m tools.voltage_attack（约 8 秒，只用标准库，复用 tools/check_circuit.py 的参考模型）。\n\nC1 · 接口缺陷，电流与电阻互换。circuit(i: u8, r1: u8, r2: u8) 三个参数同为 u8，类型无法区分 A 和 Ω。字典序最小反例：意图 i=0 A、r1=1 Ω、r2=1 Ω，期望 0 V；调用方把前两个参数写反成 circuit(1, 0, 1) 得到 1 V。全域 256³ 个三元组中有 16,646,400 个互换后结果不同，只在 r2=0 或 i=r1 时巧合一致。series 的两个参数互换无害，因为加法可交换。这不是欧姆定律的错误，内核本身也照契约正确输出，错误发生在调用方；Rattle 证明无法排除它。\n\nC2 · 翻译缺陷，在 ℕ 上实现欧姆原式 S = A/L。若有人把内核反向扩展为 current(A, L) = A // L，则 A=1 V、L=2 Ω 得到 S=0 A，回代 S×L=0 V≠1 V，精确值为 1/2 A。在 A∈0..255、L∈1..255 中有 63,568 / 65,280 对回代失败。L=0（内核允许的理想导线）直接抛出 ZeroDivisionError，原式在此无定义。正向的 V = I×R 在 ℕ 上封闭，反向不封闭，两者不能互换使用。\n\nC3 · 表示缺陷，先取整再送入整数内核。真实输入 i=1 A、r1=r2=1/2 Ω，精确压降 1 V。逐个电阻按 Python round（银行家舍入）取整得 0 V，按四舍五入取整得 2 V，先求和再取整得 1 V。电流同理：i=1/2 A、r1=r2=1 Ω，精确 1 V，round(1/2)=0 后得 0 V。整数域是建模选择，取整时机会改变结果，split_voltage 的分配律只对已取整的整数成立。\n\nC4 · 物理前提失效，非欧姆元件。OpenStax §9.4 把二极管列为非欧姆器件，正向电压超过约 0.7 V 才导通。用常见的恒定压降近似（i>0 时端电压恒为 0.7 V，这是本文的理想化，不是测量），在 1 A 处标定 R=V/I=7/10 Ω，则欧姆模型预测 2 A 时 7/5 V、3 A 时 21/10 V，而该元件仍为 7/10 V。反向偏置时电流近乎为零，u8 也无法表示电流方向。这里错的是把 V = IR 用在不适用的元件上，与整数宽度无关；即使 Rattle 证明全部通过也无法发现。\n\nC5 · 空洞性检查（负结果）。kernel/src/lib.rt 三个函数都没有 requires，输入域只由 u8/u16 类型限定，不存在恒假前提。三个 ensures 都把 result 约束为唯一的 ℕ 值：把结果 +1 的变异在 series 全域 65,536 组、voltage 抽样 1,280 组、circuit 抽样 4,096 组上全部被拒，因此在参考模型中不是恒真。需要注意：specs.circuit 被定义为 voltage i (series r1 r2)，circuit 的 ensures 只说明实现与这两个规格的组合一致，并不独立检验物理；把 series 规格改错时，circuit 的 ensures 会跟着一起改错。与\"总压降等于各段压降之和\"挂钩的只有 proofs/Lib.antt 中的 split_voltage 引理，它不属于任何函数的 ensures。\n\nC6 · 域外输入（正确拒绝，非缺陷）。circuit(1, 256, 0) 与 circuit(256, 1, 0) 在参考模型中抛出 ValueError: 256 is outside u8；voltage(1, 256) 合法返回 256。300 Ω 这样的电阻只能通过独立的 voltage 调用，不能走 circuit。\n\n与已有提交的关系：narrow-sum 已覆盖八位回绕求和（1 A、1 Ω、255 Ω），docs/evidence.md 反例 B 已覆盖并联误用串联，本文不重复。",
+    "evidence": [
+      "OpenStax University Physics II §9.4（2026-12-19 亲自打开核对）：\"Any material or component that does not obey Ohm’s law is known as a nonohmic material or nonohmic component.\"；\"the diode conducts and current flows through the diode if the voltage is greater than 0.7 V.\"；\"Thus, the diode is an example of a nonohmic device.\"；Ohm 定律被称为 \"an empirical law\"，且 \"Many other materials do not show this relationship.\" https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
+      "OpenStax University Physics II §10.2（同日核对）：串联定义为 \"whenever the current flows through the resistors sequentially\"，R_S = R1 + R2 + … + RN。https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+      "python -m tools.voltage_attack 实测输出：C1 first=[0,1,1]，expected_V=0，swapped_call_V=1，differing_triples=16646400/16777216；C2 first A=1、L=2、S_floor=0、roundtrip=0，lossy_pairs=63568/65280，A1_L0 为 ZeroDivisionError；C3 round_each_half_even_V=0、round_each_half_up_V=2、round_sum_then_voltage_V=1；C4 在 2 A、3 A 处预测 7/5 V、21/10 V，元件 7/10 V；C5 三类 +1 变异全部被拒（65536、1280、4096）；C6 circuit(1,256,0) 抛 ValueError。",
+      "kernel/src/lib.rt 中三个函数只有 #[total] 和 ensures，无 requires；kernel/specs/Lib.antt 中 circuit i r1 r2 = voltage i (series r1 r2)。",
+      "anthropics/rattle 固定提交 3237c1496bb7566637d2bacf51c67d8c984d4e56 的 rattle/bazel/rules.bzl 文档写明 \"A crate is identified by its target's name alone\"，rattle_library 由包内 src/、specs/、lemmas/、proofs/ 组成。据此 kernel/verify.py 暂存到 openscilang_XXXX 临时包时，模块名 Rattle.openscilang.specs 应按目标名 openscilang 解析，而非目录名；这一点只读了文档，未构建。"
+    ],
+    "limitations": [
+      "所有数字来自 Python 参考模型 tools/check_circuit.py，没有运行 Rattle 编译器或 AnTT 检查器。内核契约能否被证明、split_voltage 是否真的被构建检查、ensures 中 result 是否按 ℕ 解释而非机器宽度解释，均标\"待跑\"。",
+      "C4 的恒定 0.7 V 压降是本文为计算选取的理想化，OpenStax 只给出约 0.7 V 的导通阈值，没有给出此处数值；不是实验数据。",
+      "C1、C3 是调用方或接口问题，C2 针对一个内核中不存在的反向扩展，三者都不是 Rattle 或内核实现的缺陷。若要在类型层排除 C1，需要为 A、Ω、V 引入不同的包装类型，这是提案，未实现。",
+      "C5 的变异只检查了 +1 一种扰动和部分抽样点，不能代替对契约的形式审计。",
+      "Rattle 模块命名的判断只来自 rules.bzl 的文档字符串，未核实实际行为。"
+    ]
+  }
+}
