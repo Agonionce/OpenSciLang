@@ -1,5 +1,22 @@
 # Fourteen Rattle targets checked together
 
+## Cross-host replay on GitHub
+
+[Hosted run 50541551890](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50541551890/job/155950328317) checked [commit 484caefec2](https://github.com/Ephemeral6/OpenSciLang/tree/484caefec2fa79e6e8751b94589355a9e641f479) on standard Ubuntu 24.04. The runner checked 70 inputs for all 14 targets and regenerated the 68 negative variants. The 335 files in the variants matched the reviewed digest. The runner then checked both ELF digests against fixed pins and ran private copies of those bytes with an empty environment.
+
+| Pinned program | Complete frames | Accepted | Truncated suffix lengths tested |
+| --- | ---: | ---: | --- |
+| Velocity addition | 65,536 | 795 | 1 byte |
+| Heat diffusion | 67,072 | 26,431 | 1 through 9 bytes |
+
+The complete outputs matched an independent integer reference. The heat cases sample a ten-byte domain. Each short suffix was appended to the entire corresponding stream, retained its output and returned status 1. [Job metadata](hosted/job.json) and the [replay record](hosted/replay.json) come from the job API and the replay step's printed JSON. [Checksums](hosted/SHA256SUMS) detect byte changes. These records are unsigned.
+
+**Source comparison remains open for all 14 targets.** This job used the replay mode in the [manual workflow](../../../kernel/science/). The compiler bootstrap, 14 theorem builds, 2 fresh verdicts and 68 negative builds were skipped. The earlier circuit source rebuild is separate. No source result is inferred from a replay.
+
+GitHub 标准托管机核对了全部 14 个目标的输入，重建了 68 组负对照的源码，并实际运行两份已锁定的程序。速度合成穷举了所有字节对，热扩散采用抽样。两份程序的完整输出和残帧行为均符合预期。这次没有重新生成编译器、检查定理或编译负对照。14 个目标的跨主机源码复现仍待完成。
+
+## Original local comparison
+
 On 20 December 2026 a local x86-64 WSL2 run used the existing compiler from [the pinned Rattle checkout](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56). The [comparison record](recheck.json) lists each contributor's receipt, the independently generated theorem digest and the failing controls. This check reused the compiler. The [GitHub rebuild from source](../github-source/) covers the original circuit only.
 
 | Model | Library | Streaming program |

@@ -1,0 +1,61 @@
+{
+  "attempt": "1",
+  "baseline_sha256": "63fbced1a2934ddac48bfdd37ab150e9b3cd786586f31dd7b53629a12f91a822",
+  "commit": "484caefec2fa79e6e8751b94589355a9e641f479",
+  "control_inputs": 68,
+  "control_tree_sha256": "3e18022fce0ba74a8f2f3ad3d32cbed7880cc8c9a5fde613e3066fc06d51c0bb",
+  "controls_compiled": 0,
+  "mode": "replay",
+  "run": "50541551890",
+  "source_files": {
+    "boyle": 4,
+    "cooling": 4,
+    "coulomb": 4,
+    "galileo": 4,
+    "heat": 4,
+    "heat_io": 11,
+    "hooke": 4,
+    "kepler": 4,
+    "kirchhoff": 4,
+    "newton": 4,
+    "parallel": 4,
+    "snell": 4,
+    "velocity": 4,
+    "velocity_io": 11
+  },
+  "streams": {
+    "heat_io": {
+      "accepted": 26431,
+      "elf": "90499293158c07c4287f922cb3747f802c0941ba5f69ee29ae57ac10b3b083b0",
+      "frame_bytes": 10,
+      "frames": 67072,
+      "pr": 326,
+      "reply_sha256": "8f09bff7e559a7b89e963b33d68ba70cdb212cd0c79c57dbc99eee4e00bd3639",
+      "request_sha256": "3c1b7da87d4c5591f66981d04757048ca00e68469887aacf6ee5d41c1f2b565b",
+      "truncated_suffix_lengths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "velocity_io": {
+      "accepted": 795,
+      "elf": "c87549c52fff7773fc163a2ded3330a6f605434a6269ada7998524909c379c38",
+      "frame_bytes": 2,
+      "frames": 65536,
+      "pr": 301,
+      "reply_sha256": "488a1a721d2697ce493a728f0a797f460adf43e877b62b0ff4d02bf106da9e5c",
+      "request_sha256": "281f79f89f0121c31db2bea5d7151db246349b25f5901c114505c18bfaa50ba1",
+      "truncated_suffix_lengths": [
+        1
+      ]
+    }
+  },
+  "theorems_rechecked": 0
+}
