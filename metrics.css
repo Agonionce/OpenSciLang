@@ -63,3 +63,66 @@
 .trial-knob strong {color:#a3341f}
 .trial-knob .hit {color:#186044}
 @media(max-width:850px){.trial-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Reproducible display rules and the one-sample puzzle. */
+.positive-steps {display:flex;align-items:center;gap:12px;margin:4px 0 10px}
+.positive-steps button {min-width:44px;height:44px;border:1px solid #a1afa3;border-radius:5px;font-weight:600}
+.positive-steps button:hover {background:#e3e9dc}
+.positive-steps button:disabled {opacity:.45;cursor:default}
+.positive-steps input {margin:0;min-width:0}
+.round-choice {margin:22px 0 0}
+.round-choice label {display:block;font-size:15px;margin-bottom:6px}
+.round-choice select {display:block;max-width:100%;width:100%;font:inherit;font-size:16px;background:#fffef8;color:var(--ink);border:1px solid #9dad9e;padding:11px;border-radius:4px}
+.sample-links {display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.scores .btn {font-size:14px;padding:9px 12px}
+.scores .fine {margin:9px 0}
+#bound {border-top:1px solid #c9d0c4;padding-top:15px;margin-top:18px;color:var(--ink)}
+#trial-notice:not(:empty),#puzzle-note:not(:empty) {font-size:14px;margin:12px 0 0;color:var(--accent)}
+#trial-fallback,#puzzle-text {width:100%;padding:12px;margin-top:12px;border:1px solid var(--edge);font:14px/1.5 var(--mono)}
+.one-sample {display:grid;grid-template-columns:1.04fr 1fr;gap:25px 5%;padding:48px 0;border-top:1px solid var(--edge);align-items:center}
+.sample-intro h2 {margin:14px 0;font-size:clamp(33px,3.3vw,45px);letter-spacing:-.035em;text-wrap:balance}
+.sample-intro p:not(.eyebrow) {font-size:17px;line-height:1.65;margin-bottom:12px}
+.sample-intro p.sample-definition {font-size:15px;color:var(--muted)}
+.sample-intro p.sample-credit {font-size:14px;color:var(--muted)}
+.sample-credit a,.sample-detail a {text-decoration:underline;text-underline-offset:4px}
+.sample-intro .sample-links {gap:20px}
+.sample-board {background:linear-gradient(130deg,#204e45,#12332e);color:var(--paper);border-radius:9px;padding:clamp(22px,3vw,40px)}
+.sample-board>p:not([role]) {font:14px/1.5 var(--mono);letter-spacing:.055em;color:#ffd2a4}
+.sample-pair {display:grid;grid-template-columns:1fr 1fr;margin:14px 0 22px;gap:12px}
+.sample-pair>div {font-size:15px;color:#d0e5d7}
+.sample-pair small {font-size:inherit}
+.sample-pair strong {display:block;font:clamp(28px,3.35vw,46px)/1.2 var(--mono);letter-spacing:-.05em;color:#fffdf2}
+.sample-pair:first-of-type {padding-bottom:22px;border-bottom:1px solid #518078}
+#sample-vote {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#sample-vote button {font-weight:600;border:1px solid #7ba197;border-radius:5px;min-height:44px;padding:8px}
+#sample-vote button:hover,#sample-vote button[aria-pressed=true] {background:#ffcd9c;color:#15332e;border-color:transparent}
+#sample-vote button:focus-visible {outline-color:#ffcd9c}
+#sample-response:not(:empty) {margin-top:16px}
+#sample-proof {grid-column:1/-1;background:#edefe6;border-radius:6px}
+#sample-proof summary {grid-template-columns:1fr 25px;padding:18px 22px;font-weight:600}
+#sample-proof summary:hover {color:var(--accent)}
+.sample-detail {padding:10px 24px 26px;max-width:870px;margin:auto}
+.sample-detail h3 {font-size:clamp(22px,2.2vw,28px);margin:25px 0 10px}
+.sample-detail table {width:100%;border-collapse:collapse;font:16px/1.55 var(--mono);margin:18px 0;text-align:right}
+.sample-detail th:first-child {text-align:left;font-family:inherit}
+.sample-detail th,.sample-detail td {padding:10px 0;border-bottom:1px solid #c1cbbf;font-weight:400}
+.sample-detail thead th {font-size:14px;color:var(--muted)}
+.sample-detail td a {font-weight:600}
+.sample-proof-pair {display:grid;grid-template-columns:1fr 1fr;margin:20px 0;gap:15px}
+.sample-proof-pair>div {border:1px solid var(--edge);padding:20px;background:#fffef7;border-radius:5px}
+.sample-proof-pair b {font:16px var(--mono);color:var(--muted)}
+.sample-proof-pair strong {display:block;margin:7px 0;color:var(--ink);font:clamp(22px,2.5vw,31px) var(--mono)}
+@media(max-width:870px){
+  .one-sample {grid-template-columns:minmax(0,1fr);padding:32px 0}
+  .sample-pair strong {font-size:clamp(25px,7vw,40px)}
+}
+@media(max-width:580px){
+  .sample-proof-pair {grid-template-columns:1fr}
+  .sample-detail {padding:4px 14px 18px}
+  .sample-detail table,.sample-detail thead th {font-size:clamp(11px,3.2vw,14px)}
+  .sample-board {padding:18px}
+  .sample-intro p:not(.eyebrow) {font-size:16px}
+  .sample-board>p:not([role]) {font-size:12px}
+  #sample-proof summary {padding:15px}
+  .sample-intro .sample-links {gap:12px}
+}

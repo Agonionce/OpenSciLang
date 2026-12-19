@@ -1,7 +1,19 @@
 "use strict";
 
-// Fixed 300k demo. All products used in decisions are exact integers below 2^53.
-function transitTable(errors, fn, positives) {
+// The products used to compare the 300,000-example ratios are below 2^53.
+// Compare integer ratios before formatting. Both figures in the one-sample
+// puzzle round to 0.980000 at six places, but lie on different sides of a cut.
+const displayRules = ["nearest", "half-up", "half-even", "truncate"];
+function admits(numerator, denominator, target, scale, rule) {
+  const delta = numerator * scale - target * denominator;
+  if (rule === "truncate") return delta >= 0 && delta < denominator;
+  if (rule === "half-up") return 2 * delta >= -denominator && 2 * delta < denominator;
+  if (rule === "half-even" && target % 2 !== 0) return 2 * Math.abs(delta) < denominator;
+  return 2 * Math.abs(delta) <= denominator;
+}
+
+function transitTable(errors, fn, positives, rule = "nearest") {
+  if (!displayRules.includes(rule)) throw RangeError("Unknown rounding rule");
   if (![errors, fn, positives].every(Number.isSafeInteger) || errors < 2900 || errors > 2970 ||
       fn < 0 || fn > errors || positives < 80000 || positives > 220000) throw RangeError("Out of range");
   const n = 300000, negatives = n - positives;
@@ -10,13 +22,64 @@ function transitTable(errors, fn, positives) {
   return {
     counts: {tn, fp, fn, tp, accuracy_pct: "99.02", tss: "0.97"},
     accuracy: (tn + tp) * 100 / n, tss: score / denom,
-    accOK: Math.abs((tn + tp) * 20000 - 19804 * n) <= n,
-    tssOK: Math.abs(score * 200 - 194 * denom) <= denom,
+    rule, accOK: admits(tn + tp, n, 9902, 10000, rule),
+    tssOK: admits(score, denom, 97, 100, rule),
     published: errors === 2938 && fn === 2475 && positives === 150227
   };
 }
 
-if (typeof module !== "undefined") module.exports = transitTable;
+// At the maximum, all E errors can be put in the smaller class.
+// nearest allows TSS = .975, the other rules exclude their upper endpoint.
+function boundary(rule) {
+  if (!displayRules.includes(rule)) throw RangeError("Unknown rounding rule");
+  const errors = rule === "truncate" ? 2940 : 2955;
+  const cutoff = rule === "truncate" ? 50 : 40;
+  return {errors, positives: errors * cutoff - (rule === "nearest" ? 0 : 1)};
+}
+
+function parseTrial(hash) {
+  const match = /^#m1\/(nearest|half-up|half-even|truncate)\/([1-9]\d{3})\/(0|[1-9]\d{0,3})\/([1-9]\d{4,5})$/.exec(hash);
+  if (!match || hash !== match[0]) return null;
+  const [, rule, errors, fn, positives] = match;
+  try {
+    return transitTable(+errors, +fn, +positives, rule);
+  } catch { return null; }
+}
+
+function trialLink(row, zh) {
+  const path = zh ? "zh/metrics.html" : "metrics.html?lang=en";
+  const {fp, fn, tp} = row.counts;
+  return "https://ephemeral6.github.io/OpenSciLang/" + path +
+    "#m1/" + [row.rule, fp+fn, fn, tp+fn].join("/");
+}
+
+function evidence(row, zh) {
+  const t = (en, cn) => zh ? cn : en;
+  const {tn, fp, fn, tp} = row.counts;
+  const label = row.published ? t("Figure 9 counts", "图 9 原始计数") :
+    t("Synthetic control · not the published counts", "合成对照 · 非论文原始计数");
+  const verdict = ok => ok ? t("matches","相符") : t("misses target","不符");
+  return [
+    "## OpenSciLang · " + label,
+    "",
+    t("Source for the targets", "指标来源") + " · [Iglesias Álvarez et al. (2023), Fig. 9 & Eq. (12)](https://doi.org/10.3390/axioms12040348)",
+    t("One unweighted test set, one threshold. Display rule", "同一测试集、样本等权、同一阈值。显示规则") + " · " + row.rule,
+    "",
+    "- TN = " + tn + ", FP = " + fp + ", FN = " + fn + ", TP = " + tp,
+    "- " + t("Accuracy", "准确率") + " = 100 × (" + tn + " + " + tp + ") / 300000 ≈ " +
+      row.accuracy.toFixed(9) + "% · 99.02% " + verdict(row.accOK),
+    "- TSS = " + tp + "/" + (tp+fn) + " − " + fp + "/" + (tn+fp) + " ≈ " +
+      row.tss.toFixed(9) + " · 0.97 " + verdict(row.tssOK),
+    "",
+    t("Only this table is checked. The calculation cannot establish the cause or the training procedure.",
+      "只核对这张表，不能据此确定差异成因或训练过程。"),
+    "",
+    "[" + t("Replay the counts and rule", "复算这组计数和规则") + "](" + trialLink(row, zh) + ") · " +
+      "[OpenSciLang](https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/transit-metrics)",
+  ].join("\n");
+}
+
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, parseTrial, trialLink, evidence});
 if (typeof window !== "undefined") {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
@@ -28,35 +91,134 @@ if (typeof window !== "undefined") {
     node.classList.toggle("miss", !value);
   }
 
+  const rule = get("rule");
+  let current;
   function refresh() {
+    get("trial-notice").textContent = "";
+    get("trial-fallback").hidden = true;
     const e = +total.value, p = +positives.value;
     miss.max = e;
-    const row = transitTable(e, +miss.value, p);
+    get("one-less").disabled = p <= +positives.min;
+    get("one-more").disabled = p >= +positives.max;
+    const row = current = transitTable(e, +miss.value, p, rule.value);
     const {tn, fp, fn, tp} = row.counts;
     get("kind").textContent = get("status").textContent = row.published ?
       t("FIG. 9 · PUBLISHED", "图 9 · 原始计数") : t("SYNTHETIC TABLE", "合成对照 · 假设计数");
     for (const [id, value] of Object.entries({tn, fp, fn, tp, errors:e})) get(id).textContent = fmt(value);
     for (const el of [total, miss, positives]) get("num-" + el.id).textContent = fmt(+el.value);
     get("accuracy").textContent = row.accuracy.toFixed(6) + "%";
-    get("score").textContent = row.tss.toFixed(6);
+    get("score").textContent = row.tss.toFixed(9);
     get("acc-eq").textContent = "100 × (" + tn + " + " + tp + ") / 300000";
     get("tss-eq").textContent = tp + " / " + p + " − " + fp + " / " + (300000 - p);
     showMatch("acc-check", row.accOK);
     showMatch("tss-check", row.tssOK);
+    const max = boundary(rule.value).positives;
+    const m = Math.min(p, 300000-p);
+    const ceiling = t("Smaller class", "较小类") + " " + fmt(m) +
+      t(" · maximum compatible size ", " · 最大可行规模 ") + fmt(max);
+    get("bound").textContent = ceiling + (m > max ?
+      t(". No split can meet both targets.", "。任意分配错误都无法同时命中。") :
+      t(". This bound alone does not prove a match.", "。未超过上界不代表已经命中。"));
+    const command = get("trial-command");
+    if (command) command.textContent = "python openscilang.pyz audit counts.json --round " + rule.value +
+      t("", " --lang zh");
     const save = get("save");
     save.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(row.counts, null, 2));
     save.hidden = false;
   }
 
-  function load(e, fn, p) {
+  function load(e, fn, p, mode = "nearest") {
     total.value = miss.max = e;
     miss.value = fn;
     positives.value = p;
+    rule.value = mode;
     refresh();
   }
 
-  for (const el of [total, miss, positives]) el.addEventListener("input", refresh);
-  get("reset").addEventListener("click", () => load(2938, 2475, 150227));
-  get("control").addEventListener("click", () => load(2940, 2940, 98000));
-  refresh();
+  function route() {
+    if (!location.hash.startsWith("#m1/")) return false;
+    const row = parseTrial(location.hash);
+    if (row) {
+      const {fp, fn, tp} = row.counts;
+      load(fp + fn, fn, tp + fn, row.rule);
+    } else {
+      load(2938, 2475, 150227);
+      get("trial-notice").textContent = t("Invalid replay link. Showing the original Figure 9 counts.",
+        "复算链接无效，已恢复图 9 原始计数。");
+    }
+    get("test").scrollIntoView();
+    return true;
+  }
+
+  function syncLink() {
+    // Keep a replay URL accurate after editing. Do not hijack other anchors.
+    if (location.hash.startsWith("#m1/")) {
+      history.replaceState(null, "", new URL(trialLink(current, false)).hash);
+    }
+  }
+
+  function changed() {
+    refresh();
+    syncLink();
+  }
+
+  function preset(e, fn, p) {
+    load(e, fn, p, rule.value);
+    syncLink();
+  }
+
+  async function copy(text, status, area) {
+    const fallback = get(area), note = get(status);
+    fallback.hidden = true;
+    try {
+      await navigator.clipboard.writeText(text);
+      note.textContent = t("Copied.", "已复制。");
+    } catch {
+      note.textContent = t("Copy the selected text below.", "请手动复制下方选中的文字。");
+      fallback.hidden = false;
+      fallback.value = text;
+      fallback.focus();
+      fallback.select();
+    }
+  }
+  function share(id, makeText) {
+    const btn = get(id);
+    btn.hidden = false;
+    btn.addEventListener("click", () =>
+      copy(makeText(current, t(false, true)), "trial-notice", "trial-fallback"));
+  }
+  for (const el of [total, miss, positives, rule]) el.addEventListener("input", changed);
+  for (const [id, step] of [["one-less",-1], ["one-more",1]]) {
+    get(id).hidden = false;
+    get(id).addEventListener("click", () => {
+      positives.value = +positives.value + step;
+      changed();
+    });
+  }
+  get("reset").addEventListener("click", () => preset(2938, 2475, 150227));
+  get("control").addEventListener("click", () => preset(2940, 2940, 98000));
+  for (const id of ["rule-wrap", "bound", "copy-question", "sample-vote"]) get(id).hidden = false;
+  share("share-trial", trialLink);
+  share("trial-evidence", evidence);
+  if (window.OSL.root) {
+    get("challenge-image").href = new URL("art/one-sample-" + window.OSL.lang + ".png", window.OSL.root);
+  }
+  get("copy-question").addEventListener("click", () => {
+    const parts = document.querySelectorAll(".sample-intro > p:not([class]):not([role])");
+    const text = Array.from(parts, p => p.textContent).join("\n\n");
+    copy(text + "\n\n" + t(
+      "Assume a single unweighted binary test at one threshold. TSS = TP/P − FP/Q. P and Q count actual positives and negatives. Prove the largest feasible smaller class size for each rule: truncation, nearest allowing either tie, half up and half even.",
+      "每组为单一阈值下的等权二分类测试。TSS = TP/P − FP/Q，P、Q 为实际阳性数和阴性数。再分别证明直接截断、两个中点均可、四舍五入、中点取偶时，较小类规模的最大可行值。"
+    ), "puzzle-note", "puzzle-text");
+  });
+  const buttons = get("sample-vote").querySelectorAll("button");
+  for (const button of buttons) button.addEventListener("click", () => {
+    for (const other of buttons) other.setAttribute("aria-pressed", String(button === other));
+    get("sample-response").textContent = button.value === "a" ?
+      t("Correct. A can fit. See why every split fails for B.", "答对了。A 可行，下面排除 B 的所有错误分配。") :
+      t("Only A fits. Check the exact fractions before truncating.", "只有 A 可行。截断前，先看下方的精确分数。");
+    get("sample-proof").open = true;
+  });
+  window.addEventListener("hashchange", route);
+  if (!route()) refresh();
 }

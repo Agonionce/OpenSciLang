@@ -80,18 +80,32 @@
         <p class="eyebrow" data-zh="01　/　重分错误">01　/　MOVE THE ERRORS</p>
         <h2 id="try-title" data-zh="把误报换成漏报">Trade false alarms for misses</h2>
         <p data-zh="固定真实类别计数。改变错误总数和漏报数，观察两个指标。再换一个类别比例，试试能否同时命中目标。">Keep the actual class sizes fixed. Vary the total errors and misses. Then change the class balance and try to hit both targets.</p>
+        <div class="round-choice" hidden id="rule-wrap">
+          <label for="rule" data-zh="两项指标的显示规则">Display rule for both scores</label>
+          <select id="rule">
+            <option value="nearest" data-zh="最近舍入 · 两个中点均允许">Nearest · either midpoint allowed</option>
+            <option value="half-up" data-zh="四舍五入 · 中点向上">Nearest · ties up</option>
+            <option value="half-even" data-zh="最近舍入 · 中点取偶">Nearest · ties to even</option>
+            <option value="truncate" data-zh="直接截断到两位小数">Truncate to two decimal places</option>
+          </select>
+        </div>
         <div class="matrix-adjust">
           <label for="total"><span data-zh="错误总数">Total errors</span><output id="num-total" for="total">2,938</output></label>
           <input id="total" type="range" min="2900" max="2970" value="2938">
           <label for="miss"><span data-zh="其中漏报数（FN）">Missed transits (FN)</span><output id="num-miss" for="miss">2,475</output></label>
           <input id="miss" type="range" min="0" max="2970" value="2475">
           <label for="positives"><span data-zh="有凌日的曲线数">Actual transits</span><output id="num-positives" for="positives">150,227</output></label>
-          <input id="positives" type="range" min="80000" max="220000" value="150227">
+          <div class="positive-steps">
+            <button type="button" id="one-less" hidden aria-label="One fewer actual transit" data-zh-aria-label="阳性数减少 1">−1</button>
+            <input id="positives" type="range" min="80000" max="220000" value="150227">
+            <button type="button" id="one-more" hidden aria-label="One more actual transit" data-zh-aria-label="阳性数增加 1">+1</button>
+          </div>
         </div>
         <div class="actions">
           <button type="button" class="btn" id="reset" data-zh="恢复图 9">Reset Figure 9</button>
           <button type="button" class="btn" id="control" data-zh="试试合成对照">Try a synthetic control</button>
         </div>
+        <a class="matrix-source" href="#one-sample" data-zh="阳性数只差 1，结论会变吗？ ↓">Try the one-sample challenge ↓</a>
       </div>
       <div class="scores">
         <div aria-live="polite" aria-atomic="true">
@@ -103,8 +117,15 @@
           <strong id="score">0.980434</strong><b id="tss-check"></b>
           <p class="equation" id="tss-eq">147752 / 150227 − 463 / 149773</p>
         </div>
-        <p class="fine" data-zh="先按整数比值判断，再显示六位小数。目标按最近舍入处理，两个中点都算符合。">Decisions use integer ratios before the six-place display. Both halfway points count as matches for each target.</p>
-        <a class="matrix-source" href="#replay" id="save" hidden download="counts.json" data-zh="下载当前计数 JSON ↓">Save current counts as JSON ↓</a>
+        <p class="fine" id="bound" hidden></p>
+        <p class="fine" data-zh="用精确的整数比值判断，屏幕上的小数仅供参考。复算链接会保留计数与显示规则。">The check uses exact ratios before formatting. Replay links preserve the counts and rule.</p>
+        <div class="sample-links">
+          <button class="btn primary" type="button" hidden id="share-trial" data-zh="复制复算链接">Copy replay link</button>
+          <button class="btn" type="button" hidden id="trial-evidence" data-zh="复制证据 Markdown">Copy evidence</button>
+          <a class="matrix-source" href="#replay" id="save" hidden download="counts.json" data-zh="计数 JSON ↓">Counts JSON ↓</a>
+        </div>
+        <p id="trial-notice" role="status"></p>
+        <textarea id="trial-fallback" readonly hidden rows="6" aria-label="Replay text to copy" data-zh-aria-label="待复制的复算内容"></textarea>
         <noscript><p data-zh="请启用 JavaScript 调整计数，或直接阅读下方证明。">Enable JavaScript for the sliders or read the proof below.</p></noscript>
       </div>
     </section>
@@ -118,6 +139,64 @@
       <p data-zh="因此在原图类别计数下，两项报告值无法同时成立。直接截断也无法解释。合成对照则把阳性改成 98,000 条，其中漏报 2,940 条且没有误报，恰好得到 99.02% 和 0.97。">With the published class counts, the two reports cannot both hold. Truncation also fails. The synthetic control changes the positive class to 98,000. Missing 2,940 with zero false alarms gives exactly 99.02% and 0.97.</p>
       <p data-zh="这个检验只涉及两项数值的一致性。图 9 无法说明差异的成因，也无法确定模型在真实天空观测中的表现。">This checks the consistency of two reported values. Figure 9 alone cannot explain the discrepancy or establish performance on real observations.</p>
       <a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/transit-metrics" data-zh="查看原文定位、截断界限与整数算法 ↗">Source locations, truncation bounds and integer algorithm ↗</a>
+    </section>
+    <section class="one-sample" id="one-sample" aria-labelledby="sample-title">
+      <div class="sample-intro">
+        <p class="eyebrow" data-zh="社区复核　/　合成挑战">COMMUNITY REPLICATION　/　SYNTHETIC CHALLENGE</p>
+        <h2 id="sample-title" data-zh="阳性数只差 1，结论会变吗？">Can one more positive change the verdict?</h2>
+        <p data-zh="两次测试各有 30 万条样本。A 有 146,999 个阳性，B 有 147,000 个。可以任意分配误报与漏报。两项指标都从精确值直接截断到小数点后两位。">Each test has 300,000 examples. A has 146,999 positives and B has 147,000. You can choose any split of false positives and false negatives. Truncate each exact metric directly to two decimal places.</p>
+        <p data-zh="哪组能同时报出准确率 99.02% 和 TSS 0.97？需要给出一组可行计数，或排除所有错误分配。">Which test could report both 99.02% accuracy and 0.97 TSS? Give counts that work or rule out every allocation.</p>
+        <p class="sample-definition" data-zh="两组均为单一阈值、样本等权。TSS = 命中率 − 误报率。">Use one threshold and equal weights. TSS = hit rate − false alarm rate.</p>
+        <p class="sample-credit"><span data-zh="改编自">Adapted from </span><a href="https://github.com/Ephemeral6/OpenSciLang/pull/246" target="_blank" rel="noopener" data-zh="@Monkeypox966 的独立复核 #246 ↗">@Monkeypox966’s replication #246 ↗</a></p>
+        <div class="sample-links">
+          <button type="button" hidden class="matrix-source" id="copy-question" data-zh="复制无答案题面">Copy the question</button>
+          <a class="matrix-source" id="challenge-image" href="./art/one-sample-en.png" data-zh-href="../art/one-sample-zh.png" download data-zh="下载题卡 PNG ↓">Download puzzle PNG ↓</a>
+        </div>
+        <p id="puzzle-note" role="status"></p>
+        <textarea id="puzzle-text" readonly hidden rows="7" aria-label="Question to copy" data-zh-aria-label="待复制的题面"></textarea>
+      </div>
+      <div class="sample-play">
+        <div class="sample-board">
+          <p data-zh="阳性数　/　总数 300,000">POSITIVES　/　300,000 TOTAL</p>
+          <div class="sample-pair"><div>A <strong>146,999</strong></div><div>B <strong>147,000</strong></div></div>
+          <p data-zh="目标　/　两位截断">TARGETS　/　TRUNCATE TO 2 PLACES</p>
+          <div class="sample-pair"><div><small data-zh="准确率">Accuracy</small><strong>99.02%</strong></div><div><small>TSS</small><strong>0.97</strong></div></div>
+          <div id="sample-vote" hidden role="group" aria-labelledby="sample-title">
+            <button type="button" value="a" data-zh="只有 A">A only</button>
+            <button type="button" value="b" data-zh="只有 B">B only</button>
+            <button type="button" value="both" data-zh="都能">Both</button>
+            <button type="button" value="neither" data-zh="都不能">Neither</button>
+          </div>
+          <p id="sample-response" role="status"></p>
+        </div>
+      </div>
+      <details id="sample-proof">
+        <summary data-zh="查看精确分界与四种显示规则">Reveal the proof and compare four display rules</summary>
+        <div class="sample-detail">
+          <p data-zh="只有 A 可行。设 E 为错误总数，m 为较小类别的样本数。准确率截断后为 99.02%，要求 E 在 2,911 到 2,940 之间。把全部 2,940 个错误放在较小类，达到最低 TSS。">Only A works. Let E be the number of errors and m the smaller class size. Truncating accuracy to 99.02% permits 2,911 to 2,940 errors. Putting all 2,940 errors in the smaller class attains the minimum TSS here.</p>
+          <div class="formula">TSS = 1 − FN/P − FP/Q ≥ 1 − E/m ≥ 1 − 2940/m</div>
+          <p data-zh="截断得到 0.97 必须满足 0.97 ≤ TSS &lt; 0.98，所以 m 必须小于 147,000。下面两例都取 FN = 2,940、FP = 0，准确率恰好为 99.02%。">Truncating to 0.97 requires 0.97 ≤ TSS &lt; 0.98. Hence m must be below 147,000. Both examples use FN = 2,940 and FP = 0, giving exactly 99.02% accuracy.</p>
+          <div class="sample-proof-pair">
+            <div><b>A · 144059 / 146999</b><strong>≈ 0.979999864</strong><a class="matrix-source" href="#m1/truncate/2940/2940/146999" data-zh="复算 A · 截断为 0.97 →">Replay A · truncates to 0.97 →</a></div>
+            <div><b>B · 144060 / 147000</b><strong>= 0.980000000</strong><a class="matrix-source" href="#m1/truncate/2940/2940/147000" data-zh="复算 B · 截断为 0.98 →">Replay B · truncates to 0.98 →</a></div>
+          </div>
+          <p data-zh="两者若先舍入到六位都会显示为 0.980000。B 的最低值刚好碰到不包含的上端点。重新分配错误也救不了 B。">Both values round to 0.980000 at six places. B reaches the excluded upper endpoint even at its minimum, so no redistribution can rescue it.</p>
+          <h3 data-zh="换一种显示规则，分界点在哪里？">Where does the boundary move?</h3>
+          <p data-zh="每行给出同时满足两个目标的最大较小类规模。点击行内的数字复算临界例，再把阳性数加一。这里仅证明最大值。">For each rule, the last column gives the largest feasible smaller class. Open a witness and increase the positive count by one. These are maxima only.</p>
+          <p data-zh="记最大错误数为 Eₘₐₓ，TSS 上端点为 u。由 1 − Eₘₐₓ/m ≤ u，得到 m ≤ Eₘₐₓ/(1 − u)。若不含上端点，两个不等式都改为严格小于。">For upper endpoint u, we need 1 − Eₘₐₓ/m ≤ u, so m ≤ Eₘₐₓ/(1 − u). If u is excluded, both inequalities are strict.</p>
+          <table>
+            <thead><tr><th scope="col" data-zh="规则">Rule</th><th scope="col" data-zh="最大 E">Max E</th><th scope="col" data-zh="TSS 上界">TSS limit</th><th scope="col" data-zh="最大 m">Max m</th></tr></thead>
+            <tbody>
+              <tr><th scope="row" data-zh="两端都含">Either tie</th><td>2,955</td><td>≤ 0.975</td><td><a href="#m1/nearest/2955/2955/118200">118,200</a></td></tr>
+              <tr><th scope="row" data-zh="四舍五入">Half up</th><td>2,955</td><td>&lt; 0.975</td><td><a href="#m1/half-up/2955/2955/118199">118,199</a></td></tr>
+              <tr><th scope="row" data-zh="中点取偶">Half even</th><td>2,955</td><td>&lt; 0.975</td><td><a href="#m1/half-even/2955/2955/118199">118,199</a></td></tr>
+              <tr><th scope="row" data-zh="直接截断">Truncate</th><td>2,940</td><td>&lt; 0.98</td><td><a href="#m1/truncate/2940/2940/146999">146,999</a></td></tr>
+            </tbody>
+          </table>
+          <noscript><p data-zh="启用 JavaScript 可载入交互对照。">Enable JavaScript to load the interactive examples.</p></noscript>
+          <p data-zh="图 9 较小类有 149,773 条，比表中最大的界还多 2,774 条。在同一批样本、同一阈值且样本等权的条件下，四种规则都无法同时解释两个指标。这里只比较显示规则，论文实际采用的规则仍待核实。">Figure 9 has 149,773 in the smaller class, 2,774 above even the largest bound. With equal weights, the same test set and one threshold, none of the four rules can recover both scores. The paper’s actual display procedure is unknown.</p>
+        </div>
+      </details>
     </section>
     <section class="paper-trials" id="independent" aria-labelledby="independent-title">
       <p class="eyebrow" data-zh="独立选题　/　同一篇论文">INDEPENDENT AUDITS　/　SAME PAPER</p>
@@ -164,7 +243,7 @@
       <h2 data-zh="换成你手上的论文">Try a paper of your own</h2>
       <p><a class="matrix-source" href="./classification-report.html" data-zh="只有 scikit-learn 分类报告？在浏览器里反推混淆矩阵 →">Only have a scikit-learn report? Reconstruct confusion matrices in the browser →</a></p>
       <p data-zh="下载离线工具和上面的 JSON，填入自己的四个计数和两项报告值。请保留报告值的小数位。Python 3.11 及以上版本即可运行。">Download the offline lab and the JSON above. Substitute your four counts and two reported scores, preserving trailing zeros. Run with Python 3.11 or later.</p>
-      <pre data-zh="python openscilang.pyz audit counts.json --lang zh">python openscilang.pyz audit counts.json</pre>
+      <pre id="trial-command" data-zh="python openscilang.pyz audit counts.json --round nearest --lang zh">python openscilang.pyz audit counts.json --round nearest</pre>
       <div class="actions">
         <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz" data-zh="下载离线工具 ↓">Download lab ↓</a>
         <a class="btn" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md" data-zh="安装 Agent Skill ↗">Install the agent skill ↗</a>

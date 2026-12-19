@@ -32,6 +32,21 @@ Even admitting **both** ties, 99.02% means accuracy in [99.015, 99.025] percent.
 
 This is a check of two displayed numbers. Different thresholds, weights, averaging across runs or intermediate rounding would require separate evidence. We cannot diagnose the cause, recover the ROC area or loss from a single table, or infer performance on real stars. This open worked example has no automatic L5 score.
 
+## [One more positive. A different verdict?](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#one-sample)
+
+An [independent replication by @Monkeypox966](https://github.com/Ephemeral6/OpenSciLang/pull/246) identified the sharp maximum size of the smaller class under each display rule. Try the synthetic challenge before reading on. Both samples have 300,000 examples.
+
+| Rule for both scores | Allowed errors | TSS interval | Largest feasible smaller class |
+| --- | ---: | --- | ---: |
+| Nearest, either tie | 2,925–2,955 | [0.965, 0.975] | [118,200](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2955/2955/118200) |
+| Half up | 2,926–2,955 | [0.965, 0.975) | [118,199](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/half-up/2955/2955/118199) |
+| Half even | 2,925–2,955 | (0.965, 0.975) | [118,199](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/half-even/2955/2955/118199) |
+| Truncate | 2,911–2,940 | [0.97, 0.98) | [146,999](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/truncate/2940/2940/146999) |
+
+At each linked maximum, placing every error in the smaller class attains the lower bound. Increase its size by one and the lower bound excludes **every** allocation. This proves the maximum only. Truncation gives an especially close pair. Compare 144059/146999 with [144060/147000](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/truncate/2940/2940/147000). Both display 0.980000 at six decimal places. Truncate the exact fractions to get 0.97 and 0.98 respectively.
+
+Replay links store the rule, error count, false negatives and number of positives. Each link is editable. The calculator recomputes everything, including whether the counts match Figure 9. The JSON download contains only the counts and target strings. Pass the same `--round` setting to reproduce a check.
+
 ## Replay without dependencies
 
 From a checkout with Python 3.11+, or substitute `python openscilang.pyz` using the [standalone download](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz).
