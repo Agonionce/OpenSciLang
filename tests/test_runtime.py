@@ -24,9 +24,10 @@ def read(name):
 
 class RuntimeCircuit(unittest.TestCase):
     def test_pinned_materials(self):
-        files = sorted(p for p in RUN.iterdir() if p.name not in ("SHA256SUMS", "README.md"))
-        self.assertEqual([f"{verify.sha256(p)}  {p.name}" for p in files],
-                         (RUN / "SHA256SUMS").read_text("ascii").splitlines())
+        files = [p for p in RUN.iterdir() if p.name not in ("SHA256SUMS", "README.md")]
+        # Path sorting differs between Windows and POSIX. Keep multiplicities strict.
+        self.assertCountEqual([f"{verify.sha256(p)}  {p.name}" for p in files],
+                              (RUN / "SHA256SUMS").read_text("ascii").splitlines())
         self.assertFalse(IMAGE.is_symlink())
         self.assertEqual(verify.sha256(IMAGE), ELF)
         data = read("receipt.json")
