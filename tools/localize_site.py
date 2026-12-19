@@ -19,7 +19,8 @@ PAGES = {
     "tides": ("A 12.42-hour wave and a 14.79-day wave agree at midnight. When would you sample?", "周期 12.42 小时与 14.79 天的两条波在每日零点重合。你会何时测量？"),
     "paper": ("Turn a DOI or arXiv ID into a paper challenge", "输入 DOI 或 arXiv 编号，创建论文复核挑战"),
     "rounding": ("Two different error patterns share every score in a three-class report", "两种不同的错误流向，三分类报告中的每一项分数都相同"),
-    "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
+    "index": ("Can AI check a paper’s math? Five levels of science challenges and a schematic of an exoplanet transit and its light curve.",
+              "AI 能复核论文里的计算吗？五级科学挑战，配图为系外行星凌星与光变曲线示意图。"),
     "casebook": ("Research casebook, 108 submissions on 79 sources", "科学复核案例库，108 份投稿与 79 份来源"),
     "afterglow": ("Brightness readings 512, 192, 80, 36. Do they fix the fifth?", "亮度读数为 512、192、80、36，能确定第五次读数吗？"),
     "three-classes": ("Three classes and 30 mistakes. Can all the arrows reverse?", "三分类报告，30 次误判。能让错误的方向全部反过来吗？"),
@@ -108,9 +109,10 @@ def metadata(page, html, zh):
     description = re.search(r'<meta name="description" content="([^"]+)"', html)[1]
     url = address(page, zh)
     locale, other = ("zh_CN", "en_US") if zh else ("en_US", "zh_CN")
-    image = f"social/{page}-{'zh' if zh else 'en'}.png"
-    if not zh:
-        image = {"index": "share.png", "rods": "rods.png"}.get(page, image)
+    artwork = "home" if page == "index" else page
+    image = f"social/{artwork}-{'zh' if zh else 'en'}.png"
+    if page == "rods" and not zh:
+        image = "rods.png"
     tags = [
         f'<link rel="canonical" href="{url}">',
         f'<link rel="alternate" hreflang="en" href="{address(page, False)}">',
