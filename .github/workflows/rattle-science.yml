@@ -1,0 +1,82 @@
+name: Check the 14 Rattle science targets
+
+# Run only by explicit dispatch on the public main branch. No PR or schedule triggers.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Replay pinned programs or rebuild the 14 targets on a fresh compiler
+        type: choice
+        required: true
+        default: replay
+        options: [replay, source]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rattle-science-targets
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'Ephemeral6/OpenSciLang' && github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ inputs.mode == 'source' && 355 || 8 }}
+    env:
+      CARGO_BUILD_JOBS: '3'
+      CARGO_NET_RETRY: '4'
+    steps:
+      - name: Check out reviewed main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          path: project
+      - name: Verify source inventory and reference streams
+        run: python3 -B -I project/kernel/science/audit.py
+      - name: Replay the two reviewed executables
+        if: inputs.mode == 'replay'
+        run: python3 -B -I project/kernel/science/audit.py --replay
+      - name: Check out pinned Rattle
+        if: inputs.mode == 'source'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: anthropics/rattle
+          ref: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          persist-credentials: false
+          path: upstream
+      - name: Check host, inputs and tools
+        if: inputs.mode == 'source'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          test "$(uname -m)" = x86_64
+          grep -qw avx2 /proc/cpuinfo
+          free -h
+          df -h .
+          test "$(git -C upstream rev-parse HEAD)" = 3237c1496bb7566637d2bacf51c67d8c984d4e56
+          test ! -e upstream/rattle/build/rattle
+          rustup toolchain install nightly-2026-08-15 --profile minimal --component clippy,rustfmt --target x86_64-unknown-linux-musl
+          (cd upstream/antt && rustc -Vv) | tee "$RUNNER_TEMP/rustc-version"
+          grep -Fx 'commit-hash: d453bdd8f092d099bc336f0bda4163f809ad18e0' "$RUNNER_TEMP/rustc-version"
+          mkdir "$RUNNER_TEMP/osc-tools"
+          cd "$RUNNER_TEMP/osc-tools"
+          curl -fSsL --retry 3 --proto '=https' --proto-redir '=https' \
+            https://releases.bazel.build/9.3.1/release/bazel-9.3.1-linux-x86_64 -o bazel
+          echo '7f775b54bbec487efaf0f49ccda1d2ed02cd34f582edfdd6aeeec76e39ef585c  bazel' | sha256sum -c -
+          chmod 500 bazel
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Bootstrap and compare the native stages
+        if: inputs.mode == 'source'
+        working-directory: upstream/rattle
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./bootstrap.sh
+          cmp build/stage4/rattle build/stage5/rattle
+          cmp build/stage5/rattle build/rattle
+          sha256sum build/{stage4/rattle,stage5/rattle,rattle}
+      - name: Check new theorem outputs, verdicts and negative controls
+        if: inputs.mode == 'source'
+        run: python3 -B -I project/kernel/science/build.py upstream/rattle
