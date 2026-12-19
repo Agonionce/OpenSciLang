@@ -15,10 +15,11 @@ def equivalent_squared_mpa2(kind, first_mpa, second_mpa, shear_mpa=None):
     one point and instant. 'principal' attests ordered signed in-plane
     eigenvalues (sigma_1 >= sigma_2), without shear. The tag cannot verify
     physical provenance, units, plane stress, or falsely tagged quantities.
-    Maximum shear is neither a Cartesian shear entry nor a principal value.
+    An in-plane maximum shear magnitude alone does not identify the signed
+    Cartesian shear component or either principal stress.
     This computes a scalar invariant, not a material-specific failure check.
     """
-    if kind not in ("cartesian", "principal"):
+    if type(kind) is not str or kind not in ("cartesian", "principal"):
         raise ValueError("kind must be cartesian or principal")
     x, y = _stress(first_mpa), _stress(second_mpa)
     if kind == "principal":

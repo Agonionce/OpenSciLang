@@ -46,3 +46,26 @@ class IndependentPlaneStressTests(unittest.TestCase):
                      ("principal","80",0),("3d",80,0,0),("MPa",80,0,0)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 j2(*args)
+
+    def test_principal_maxima_and_same_frame_components_are_distinct(self):
+        # From Eqs. (1)–(3), for a single in-plane strain rosette observation.
+        high, in_plane_max = 80, 60
+        low = high - 2 * in_plane_max
+        # Axes at 45 degrees to the two principal directions.
+        mean = F(high + low, 2)
+        self.assertEqual(j2("principal", high, low), 11200)
+        for t in (in_plane_max, -in_plane_max):
+            self.assertEqual(j2("cartesian", mean, mean, t), 11200)
+        self.assertNotEqual(j2("cartesian", high, 0, in_plane_max), 11200)
+        with self.assertRaises(ValueError):
+            j2("principal", high, 0, in_plane_max)
+
+    def test_candidate_integer_range_and_equal_normals(self):
+        bound = 10**6
+        for x, y, t in ((bound, -bound, bound), (-bound, bound, -bound),
+                        (bound, bound, 0), (80, 80, 60)):
+            four_j = (x + y)**2 + 3 * (x - y)**2 + 12 * t**2
+            self.assertEqual(four_j, 4 * j2("cartesian", x, y, t))
+            self.assertLessEqual(four_j, 24 * bound**2)
+        self.assertEqual(j2("cartesian", 80, 80, 60), 80**2 + 3 * 60**2)
+        self.assertEqual(4 * j2("cartesian", bound, -bound, bound), 24 * bound**2)
