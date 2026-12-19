@@ -50,6 +50,8 @@ python tools/check_circuit.py --exhaustive
 python contribute.py check
 ```
 
+任务台读取 GitHub 的公开接口。网络限流时，可直接打开 [Issues](https://github.com/Ephemeral6/OpenSciLang/issues) 查看评论，或在已登录 GitHub CLI 的电脑上用 Node.js 20+ 执行 `node desk.cjs`。这条命令只读认领记录，不会发表评论。
+
 已有本地 Ollama 模型？把 `YOUR_LOCAL_MODEL` 换成本机已有的模型名，运行真实的多进程任务。先检查模型的内存需求。参与者自行承担算力，运行前请读[模型输入与权限说明](docs/agents.md)。
 
 ```sh

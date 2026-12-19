@@ -277,12 +277,14 @@
   async function sync() {
     byId("refresh").disabled = true;
     byId("sync").textContent = "正在同步 GitHub 认领记录…";
+    let warning = "";
     try {
-      claims = await window.loadClaims(tasks) || {};
+      claims = await window.loadClaims(tasks, message => { warning = message; }) || {};
     } catch {
       claims = {};
     }
     updateClaims();
+    if (warning) byId("sync").textContent = warning + "。请在任务 Issue 核对认领。";
     filter();
     byId("refresh").disabled = false;
   }

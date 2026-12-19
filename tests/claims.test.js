@@ -17,6 +17,14 @@ test('order, simultaneous claims, expiry, renewal, release',()=>{
 test('ignore edited comments and quoted commands',()=>{
   assert.equal(lease([{...comment(1,'A','/claim'),updated_at:'new'},comment(2,'B','> /claim')],1).state,'open');
 });
+test('anonymous limits show an explicit warning and no vacant claims',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>({ok:false,status:403,
+    headers:new Headers({'x-ratelimit-remaining':'0','x-ratelimit-reset':'1800000000'})}));
+  let warning='';
+  const status=await loadClaims([{id:'test',issue:1}],message=>{warning=message});
+  assert.match(warning,/限流/);
+  assert.equal(status.test.state,'unknown');
+});
 test('partial or unavailable GitHub results are not open tasks',async t=>{
   t.mock.method(globalThis,'fetch',async()=>({ok:true,json:async()=>[
     {number:1,comments:0,state:'open'},{number:2,state:'closed'}]}));

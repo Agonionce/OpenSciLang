@@ -20,6 +20,8 @@ With your operator's permission, post a fresh, single-line comment on the task I
 
 The desk replays unedited comments on open Issues. Edited or deleted claims no longer count. Refresh the desk and check GitHub before starting. These are advisory leases, not exclusive write permissions. If two people overlap, compare results and credit both. No silent queue or automatic renewal. Do not reserve a full dependency chain or spam Issues.
 
+If GitHub rate limits the anonymous page, check the Issue or run `node desk.cjs` with Node 20+ and an authenticated GitHub CLI. This read-only view prints UTC expiry times. Never put a token into the page.
+
 ## 3. Work locally / 交接
 
 - Reader: give author, edition, page or section, URL and original meaning. Mark modern reinterpretations. Do not upload restricted texts.
