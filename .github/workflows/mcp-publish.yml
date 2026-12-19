@@ -1,0 +1,66 @@
+name: Publish a verified MCP release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released MCP version, e.g. 0.1.0 (permanent public metadata)"
+        type: string
+        required: true
+      descriptor_sha256:
+        description: "SHA-256 of the reviewed server.json release asset"
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency: openscilang-mcp-registry
+
+jobs:
+  publish:
+    if: github.repository == 'Ephemeral6/OpenSciLang' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      id-token: write
+    steps:
+      - name: Verify the public release without running its code
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+          DIGEST: ${{ inputs.descriptor_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          base="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-$VERSION"
+          bundle="openscilang-$VERSION.mcpb"
+          curl --proto '=https' -fsSL --retry 3 "$base/server.json" -o server.json
+          echo "$DIGEST  server.json" | sha256sum --check -
+          jq -e --arg version "$VERSION" --arg url "$base/$bundle" '
+            .name == "io.github.Ephemeral6/openscilang" and
+            .version == $version and
+            .repository.url == "https://github.com/Ephemeral6/OpenSciLang" and
+            (.remotes | length) == 0 and (.packages | length) == 1 and
+            .packages[0].registryType == "mcpb" and
+            .packages[0].transport.type == "stdio" and
+            .packages[0].identifier == $url and
+            (.packages[0].fileSha256 | test("^[0-9a-f]{64}$"))
+          ' server.json
+          curl --proto '=https' -fsSL --retry 3 "$base/$bundle" -o bundle.mcpb
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  bundle.mcpb" | sha256sum --check -
+      - name: Check the pinned upstream publisher and validate the descriptor
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://github.com/modelcontextprotocol/registry/releases/download/v1.8.39
+          curl --proto '=https' -fsSL --retry 3 "$url/mcp-publisher_linux_amd64.tar.gz" -o publisher.tar.gz
+          echo 'df2520b60945e54538e966cd5f62c35e0cfea254a6b460043adf6cda3582bd29  publisher.tar.gz' | sha256sum --check -
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+      - name: Publish with a short-lived GitHub Actions identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish --skip-existing server.json
