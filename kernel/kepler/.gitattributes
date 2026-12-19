@@ -1,0 +1,3 @@
+BUILD.bazel text eol=lf
+verify_kepler.py text eol=lf
+negative_control_kepler.py text eol=lf
