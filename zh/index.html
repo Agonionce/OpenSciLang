@@ -204,24 +204,27 @@ https://doi.org/10.3390/axioms12040348
     </div>
     <a class="milestone" href="#rattle">
       <time datetime="2026-12-19">2026.12.19</time>
-      <strong>首份 Rattle 电路库构建回执</strong>
-      <span>原版通过，故意接错的版本被拒绝</span>
+      <strong>Rattle · 16,777,216 种输入</strong>
+      <span>两台主机复跑 1,493 个场景，结果一致</span>
       <b aria-hidden="true">↓</b>
     </a>
 
     <section id="rattle" class="section experiments" aria-labelledby="lab-title">
       <div>
-        <p class="eyebrow">Rattle · 同机隔离环境从源码复现</p>
+        <p class="eyebrow">Rattle · x86-64 运行时输入验证</p>
         <h2 id="lab-title">改一个数字，为什么就少了 2 V？</h2>
         <p>2 A 电流流过串联的 3 Ω 和 4 Ω 电阻，压降为 14 V。调用 series 时把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。</p>
         <div class="build-links">
           <button id="replay-circuit" type="button" class="btn primary">复原 14 V 与 12 V</button>
           <a href="../evidence/rattle/20261219T083506Z/receipt.json">首轮库回执</a>
-          <a href="../evidence/rattle/circuit14/cold/program/receipt.json">机器码回执</a>
-          <a href="../evidence/rattle/circuit14/cold/summary.json">三轮摘要对照</a>
+          <a href="../evidence/rattle/circuit-io/receipt.json">运行时回执</a>
+          <a href="../evidence/rattle/circuit-io/hosted-replay.json">跨主机记录</a>
         </div>
-        <p class="scope-note">在同一台电脑的隔离环境中，从源码重建的 Rattle 编译器与首轮逐字节相同。三轮验证都生成了相同的 78,976 字节 x86-64 程序，运行时返回 14。程序只验证了这组固定输入。滑块由浏览器计算，跨主机复现和实测仍待完成。</p>
-        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span>查看原始回执与三种错误的失败位置</span> →</a>
+        <p class="scope-note">三个输入各为 0–255 的整数。程序证明覆盖全部 16,777,216 种组合，读满三个字节并写入成功时，输出四字节小端电压值。读写可能阻塞。滑块由浏览器试算。</p>
+        <p class="scope-note">同一份 x86-64 程序在本机和 GitHub 的 Ubuntu 主机上实跑 1,493 个场景，结果一致。第二台主机未重新编译或证明。</p>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit-io"><span>核对程序证明与三项负对照</span> →</a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553"><span>查看 GitHub 跨主机运行日志</span> →</a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span>回看固定算例与同机源码复现</span> →</a>
         <a class="side-link" href="./x024.html"><span>复现 X024 的映射错误</span> →</a>
         <a class="side-link" href="./domains.html"><span>探索速度合成的误差边界</span> →</a>
         <a class="side-link" href="./one-degree.html"><span>储热实验 · 只升温一度，在哪测？</span> →</a>
@@ -274,6 +277,10 @@ https://doi.org/10.3390/axioms12040348
           <span>误用两次 R₁</span>
           <output id="wrong-voltage" for="i r1">12 V</output>
           <span id="control-hint">试试把两个电阻调成相同值。</span>
+        </div>
+        <div class="frame-bytes">
+          <div><span>输入 · 三字节</span><output id="frame-input" for="i r1 r2">02 03 04</output></div>
+          <div><span>输出 · 小端序</span><output id="frame-output" for="i r1 r2">0e 00 00 00</output></div>
         </div>
         <div class="lab-note"><span>浏览器算术演示</span> <a href="../evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt"><span>查看失败的证明目标</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
       </form>

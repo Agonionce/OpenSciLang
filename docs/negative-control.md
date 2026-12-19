@@ -1,6 +1,6 @@
 # 串联电路负对照
 
-**2026 年 12 月 19 日，同机隔离环境从源码重建 Rattle 后，再次在第 25 行拒绝了错误接线。** [重建后的正例](../evidence/rattle/circuit14/cold/library/positive.stderr.txt)与[负例](../evidence/rattle/circuit14/cold/library/negative.stderr.txt)使用同一编译器。跨主机复现和独立人工复核仍待完成。
+**2026 年 12 月 19 日，同机隔离环境从源码重建 Rattle 后，再次在第 25 行拒绝了错误接线。** [重建后的正例](../evidence/rattle/circuit14/cold/library/positive.stderr.txt)与[负例](../evidence/rattle/circuit14/cold/library/negative.stderr.txt)使用同一编译器。这组库级对照的跨主机构建与独立人工复核仍待完成。另见[运行时版的跨主机执行记录](../evidence/rattle/circuit-io/hosted-replay.json)。
 
 首轮的 [正例](../evidence/rattle/20261219T083506Z/control/positive.stderr.txt)退出 0。[负例](../evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt#L11-L21)退出 1，Rattle 在第 25 行无法证明 `circuit` 的返回契约。[控制记录](../evidence/rattle/20261219T083506Z/control/report.json)保留 `review_required`，仍需人工独立复核。
 

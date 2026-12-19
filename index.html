@@ -203,24 +203,27 @@ https://doi.org/10.3390/axioms12040348
     </div>
     <a class="milestone" href="#rattle">
       <time datetime="2026-12-19">2026.12.19</time>
-      <strong data-zh="首份 Rattle 电路库构建回执">First Rattle circuit library receipt</strong>
-      <span data-zh="原版通过，故意接错的版本被拒绝">The original passed. Rattle caught a repeated resistor.</span>
+      <strong data-zh="Rattle · 16,777,216 种输入">Rattle · 16,777,216 input triples</strong>
+      <span data-zh="两台主机复跑 1,493 个场景，结果一致">Two hosts matched on 1,493 test cases.</span>
       <b aria-hidden="true">↓</b>
     </a>
 
     <section id="rattle" class="section experiments" aria-labelledby="lab-title">
       <div>
-        <p class="eyebrow" data-zh="Rattle · 同机隔离环境从源码复现">Rattle · Rebuilt from source on the same host</p>
+        <p class="eyebrow" data-zh="Rattle · x86-64 运行时输入验证">Rattle · Verified x86-64 input and output</p>
         <h2 id="lab-title" data-zh="改一个数字，为什么就少了 2 V？">How one digit lost two volts</h2>
         <p data-zh="2 A 电流流过串联的 3 Ω 和 4 Ω 电阻，压降为 14 V。调用 series 时把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。">At 2 A, resistors of 3 Ω and 4 Ω in series give a 14 V drop. Passing r1 instead of r2 to series counts the 3 Ω resistor twice and gives 12 V. Rattle rejected the return value on line 25.</p>
         <div class="build-links">
           <button id="replay-circuit" type="button" class="btn primary" data-zh="复原 14 V 与 12 V">Replay 14 V vs 12 V</button>
           <a href="./evidence/rattle/20261219T083506Z/receipt.json" data-zh="首轮库回执">First library receipt</a>
-          <a href="./evidence/rattle/circuit14/cold/program/receipt.json" data-zh="机器码回执">Program receipt</a>
-          <a href="./evidence/rattle/circuit14/cold/summary.json" data-zh="三轮摘要对照">Compare three runs</a>
+          <a href="./evidence/rattle/circuit-io/receipt.json" data-zh="运行时回执">Runtime receipt</a>
+          <a href="./evidence/rattle/circuit-io/hosted-replay.json" data-zh="跨主机记录">Hosted replay</a>
         </div>
-        <p class="scope-note" data-zh="在同一台电脑的隔离环境中，从源码重建的 Rattle 编译器与首轮逐字节相同。三轮验证都生成了相同的 78,976 字节 x86-64 程序，运行时返回 14。程序只验证了这组固定输入。滑块由浏览器计算，跨主机复现和实测仍待完成。">We rebuilt Rattle from source in isolation on the same host. The compiler matched byte for byte. All three runs produced the same 78,976-byte x86-64 program, which exited with 14. The proof covers this fixed example. The sliders run in your browser. Replication on another host and physical measurements remain open.</p>
-        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span data-zh="查看原始回执与三种错误的失败位置">Inspect the receipts and three rejected changes</span> →</a>
+        <p class="scope-note" data-zh="三个输入各为 0–255 的整数。程序证明覆盖全部 16,777,216 种组合，读满三个字节并写入成功时，输出四字节小端电压值。读写可能阻塞。滑块由浏览器试算。">The proof covers all 16,777,216 triples of byte values. After a full read and successful write, the output is a four-byte little-endian voltage. I/O can block. The sliders run in your browser.</p>
+        <p class="scope-note" data-zh="同一份 x86-64 程序在本机和 GitHub 的 Ubuntu 主机上实跑 1,493 个场景，结果一致。第二台主机未重新编译或证明。">The same x86-64 file matched on 1,493 cases here and on GitHub’s Ubuntu runner. The second host ran the executable without rebuilding it or repeating the proof.</p>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit-io"><span data-zh="核对程序证明与三项负对照">Inspect the proof and three rejected changes</span> →</a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553"><span data-zh="查看 GitHub 跨主机运行日志">Read the hosted execution log</span> →</a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span data-zh="回看固定算例与同机源码复现">Revisit the fixed case and same-host rebuild</span> →</a>
         <a class="side-link" href="./x024.html"><span data-zh="复现 X024 的映射错误">Replay the X024 mapping error</span> →</a>
         <a class="side-link" href="./domains.html"><span data-zh="探索速度合成的误差边界">Map the limits of classical velocity addition</span> →</a>
         <a class="side-link" href="./one-degree.html"><span data-zh="储热实验 · 只升温一度，在哪测？">Heat lab · Which degree tells two models apart?</span> →</a>
@@ -273,6 +276,10 @@ https://doi.org/10.3390/axioms12040348
           <span data-zh="误用两次 R₁">Using R₁ twice</span>
           <output id="wrong-voltage" for="i r1">12 V</output>
           <span id="control-hint" data-zh="试试把两个电阻调成相同值。">Try setting both resistances equal.</span>
+        </div>
+        <div class="frame-bytes">
+          <div><span data-zh="输入 · 三字节">Input · 3 bytes</span><output id="frame-input" for="i r1 r2">02 03 04</output></div>
+          <div><span data-zh="输出 · 小端序">Output · little-endian</span><output id="frame-output" for="i r1 r2">0e 00 00 00</output></div>
         </div>
         <div class="lab-note"><span data-zh="浏览器算术演示">Browser arithmetic</span> <a href="./evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt"><span data-zh="查看失败的证明目标">Inspect the failed goal</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
       </form>

@@ -22,6 +22,10 @@ The local [build](positive.txt) produced a [receipt](receipt.json). Trace the li
 
 The [runtime tests](../../../kernel/replay_runtime.py) independently add the two voltage drops for 1,488 frames and check three short reads, trailing data and a failed write. These are sampled executions. They do not establish the universal statement. That relies on the proof, the upstream [backend theorem and trust assumptions](../circuit14/#scope-and-trust), and the fidelity of the chosen specification. The records are unsigned. Original log hashes are in the receipt. The manifest covers the redacted public copies. This result makes no claim about a measured circuit, non-integer values, performance or the correctness of the compiler itself.
 
+## Execution on another host
+
+On 19 December 2026 the [GitHub-hosted Ubuntu job](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553) ran the pinned x86-64 image on Linux 7.0.0-1020-azure. The [recorded transcript](hosted-replay.json) matches the local WSL2 run for all 1,488 full frames and five edge cases. The CI log contains a `CIRCUIT_IO_REPLAY` line with the run and temporary merge commit. The ELF and transcript digests are compared against fixed values in the [test](../../../tests/test_runtime.py). The hosted run did not generate a new theorem or compiler. The original [fixed 14 V example](../circuit14/) is a different executable.
+
 ## Repeat the build
 
 Follow the [pinned Linux setup](../../../kernel/README.md#reproduce-on-linux). From a trusted checkout in isolation, use a new directory for each run.
@@ -36,4 +40,4 @@ This builds and runs a new executable. Compare its theorem and ELF digests and t
 
 程序在运行时读取三个字节，依次表示电流和两个电阻，每项为 0–255 的整数。正确读写时，输出四字节小端电压值，最大为 130050 V。程序只读一次。输入不足或读取失败返回 1，写入不足或失败返回 2，写出失败时应丢弃残缺结果。输入末尾多出的字节不属于本帧。程序允许阻塞。
 
-证明覆盖全部 16,777,216 种三元组。实跑检查另取 1,488 组完整输入和五种边界情形。三个故意错误分别在返回值或退出契约上被拦截。运行已验证程序、重验程序证明、从源码重建编译器是三种不同的检查。
+证明覆盖全部 16,777,216 种三元组。实跑检查另取 1,488 组完整输入和五种边界情形。三个故意错误分别在返回值或退出契约上被拦截。在 [GitHub 免费托管的 Ubuntu 主机](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553) 上复跑同一份 ELF，全部 1,493 个场景的结果摘要与本机一致。编译器自举和程序证明仍在本机完成。

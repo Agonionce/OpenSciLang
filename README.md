@@ -141,9 +141,11 @@ python tools/check_circuit.py
 | Source | [Trace a claim to a specific edition and section](https://ephemeral6.github.io/OpenSciLang/?lang=en#sources). In Ohm’s `S = A/L`, `L` covers the whole circuit. Applying the relation to one component takes [additional assumptions](docs/evidence.md). |
 | Numerical check | [Compare velocity laws](https://ephemeral6.github.io/OpenSciLang/domains.html?lang=en) over 65,536 ordered pairs. A [separate experiment](docs/parallel.md) checks 50 error budgets. |
 | Composition | [Try two resistors in series](https://ephemeral6.github.io/OpenSciLang/?lang=en#lab-title). At 2 A, 12 Ω and 18 Ω give 60 V. Adding the individual drops gives 24 V + 36 V. Run `python tools/check_circuit.py --exhaustive` to check all 256³ input triples and catch a deliberately faulty sum. |
-| Formal proof | The [integer library](kernel/README.md) passed its [contracts](kernel/specs/Lib.antt). A [fixed executable example](evidence/rattle/circuit14/) returned 14. Rattle rejected both a changed input and a changed guarantee. Replication on another host is open. |
+| Formal proof | The [integer library](kernel/README.md) passed its [contracts](kernel/specs/Lib.antt). A [fixed executable example](evidence/rattle/circuit14/) returned 14. Rattle rejected both a changed input and a changed guarantee. The [runtime program](evidence/rattle/circuit-io/) covers all 256³ input triples. [Hosted Linux](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553) reproduced the execution transcript. A fresh proof build on another host remains open. |
 
 A proof can check a program against a specification under stated assumptions. The circuit still needs independent source review and physical measurements. See the [research roadmap](docs/flagship.md).
+
+> **[One program, 16,777,216 input triples](evidence/rattle/circuit-io/)** · Each complete three-byte frame gives a four-byte little-endian voltage on a successful write. Local and hosted executions of the same ELF agreed on [1,493 test cases](evidence/rattle/circuit-io/hosted-replay.json). The proof covers the input domain. I/O may block. [Try the byte view](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle).
 
 > **[First Rattle circuit library receipt](evidence/rattle/20261219T083506Z/receipt.json) · 19 December 2026**
 > The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
