@@ -15,6 +15,18 @@ else:
 EVIDENCE = ("environment.txt", "bootstrap.log", "bootstrap.sha256", "verify.log")
 BINARIES = ("build/stage4/rattle", "build/stage5/rattle", "build/rattle")
 BAZEL = "bazel 9.3.1"
+BAZELISK = re.compile(
+    r"Bazelisk v[0-9]+\.[0-9]+(?:\.[0-9]+)?(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?"
+)
+
+
+def valid_bazel(value):
+    if not isinstance(value, str):
+        return False
+    if value == BAZEL:
+        return True
+    lines = value.split("\n")
+    return len(lines) == 2 and bool(BAZELISK.fullmatch(lines[0])) and lines[1] == BAZEL
 
 
 def require(ok, message):
@@ -49,7 +61,7 @@ def audit(receipt, compiler):
     require(isinstance(data, dict), "Expected JSON object")
     require(data.get("event") == "local_library_build_passed", "Unexpected event")
     require(data.get("rattle") == control.UPSTREAM, "Unexpected Rattle revision")
-    require(data.get("bazel") == BAZEL, "Unexpected Bazel version")
+    require(valid_bazel(data.get("bazel")), "Unexpected Bazel version")
     require(data.get("inputs_sha256") == inputs(), "Wrong kernel inputs")
     digest = control.digest(regular(compiler))
     require(data.get("compiler_sha256") == digest, "Compiler hash mismatch")
