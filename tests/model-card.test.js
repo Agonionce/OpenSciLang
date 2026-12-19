@@ -7,8 +7,26 @@ const path = require("node:path");
 const binary = require("../report-core.js");
 const three = require("../three-core.js");
 const card = require("../model-card.js");
+const partial = require("../precision-core.js");
 const site = "https://ephemeral6.github.io/OpenSciLang/";
 const example = name => fs.readFileSync(path.join(__dirname,"../actions/classification-report/examples",name + ".txt"),"utf8");
+
+test("all six published model card examples use the current numerical replays", () => {
+  const doc = fs.readFileSync(path.join(__dirname,"../docs/precision-recall.md"),"utf8");
+  const scores = partial.solve({n:"100",precision:"0.80",recall:"0.80"});
+  const report = binary.parse(example("digits-2"));
+  const multi = three.parse(["A","B","C"].map(k => k+" 0.9000 0.9000 0.9000 100").join("\n"));
+  for (const lang of ["en","zh"]) {
+    const en = lang === "en";
+    const b = site + (en ? "classification-report.html?lang=en" : "zh/classification-report.html");
+    const m = site + (en ? "three-classes.html?lang=en&cell=BA" : "zh/three-classes.html?cell=BA");
+    for (const line of [
+      partial.modelCard(scores,lang),
+      card.binary(binary.solve(report),b+binary.encode(report),lang),
+      card.three(three.solve(multi),1,0,m+three.encode(multi),lang)
+    ]) assert.ok(line && doc.includes("| "+line+" |"), line);
+  }
+});
 
 test("a model card replays the printed binary scores without the original labels", () => {
   const report = binary.parse(example("digits-2").replace("A ", "PRIVATE ").replace("B ", "私有 "));
