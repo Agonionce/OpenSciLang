@@ -73,6 +73,12 @@
         <figcaption><span>FIG. 01</span> ψ(x, y) = e<sup>−0.94(x²+y²)</sup> cos(5x) cos(4y)</figcaption>
       </figure>
     </section>
+    <a class="milestone" href="#rattle">
+      <time datetime="2026-12-19">2026.12.19</time>
+      <strong>首份 Rattle 电路库构建回执</strong>
+      <span>原版通过，故意接错的版本被拒绝</span>
+      <b aria-hidden="true">↓</b>
+    </a>
     <section class="section" id="challenges" aria-labelledby="try">
       <div class="section-title">
         <h2 id="try">三道反例挑战</h2>
@@ -117,11 +123,17 @@
       </div>
     </section>
 
-    <section class="section experiments" aria-labelledby="lab-title">
+    <section id="rattle" class="section experiments" aria-labelledby="lab-title">
       <div>
-        <p class="eyebrow">互动实验</p>
-        <h2 id="lab-title">从一条定律到一段代码</h2>
-        <p>两个电阻串联时，先求总电阻再算电压，和先算各段压降再相加，结果应该一致。试着把两个电阻都调到 255 Ω。八位整数还能存下它们的和吗？</p>
+        <p class="eyebrow">Rattle · 首次本地构建通过</p>
+        <h2 id="lab-title">改一个数字，为什么就少了 2 V？</h2>
+        <p>2 A 电流流过 3 Ω 和 4 Ω 两个串联电阻，压降应为 14 V。把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。</p>
+        <div class="build-links">
+          <button id="replay-circuit" type="button" class="btn primary">试算 14 V 与 12 V</button>
+          <a href="../evidence/rattle/20261219T083506Z/receipt.json">原始回执</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/20261219T083506Z">证据与复现</a>
+        </div>
+        <p class="scope-note">同机两次通过整数电路库检查，待独立复现。此处算例由浏览器计算，尚无独立可执行程序的验证结论或电路实测。</p>
         <a class="side-link" href="./x024.html"><span>复现 X024 的映射错误</span> →</a>
         <a class="side-link" href="./domains.html"><span>探索速度合成的误差边界</span> →</a>
         <a class="side-link" href="./rods.html"><span>社区实验 · 两根圆杆，同一频率</span> →</a>
@@ -169,7 +181,12 @@
           <span><span>总电阻</span> <output for="r1 r2" id="resistance">30 Ω</output></span>
           <span><span>电压</span> <output for="i r1 r2" id="voltage">60 V</output></span>
         </div>
-        <div class="lab-note"><span>理想直流模型 · 浏览器算术演示</span> <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/kernel" target="_blank" rel="noopener"><span>Rattle 待验证</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
+        <div class="control-reading">
+          <span>误用两次 R₁</span>
+          <output id="wrong-voltage" for="i r1">48 V</output>
+          <span id="control-hint">试试把两个电阻调成相同值。</span>
+        </div>
+        <div class="lab-note"><span>浏览器算术演示</span> <a href="../evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt"><span>查看失败的证明目标</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
       </form>
     </section>
     <section class="section tasks" id="tasks" aria-labelledby="desk">

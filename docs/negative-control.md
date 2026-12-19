@@ -1,6 +1,8 @@
 # 串联电路负对照
 
-**待运行。** 这项实验检查验证器能否发现错误接线。它只涉及理想直流电路库。参见[构建前提](../kernel/README.md)与[上游对库证明的限制](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md)。
+**已于 2026 年 12 月 19 日在同一台主机完成两次正例和一次负对照，待独立复现。** [正例](../evidence/rattle/20261219T083506Z/control/positive.stderr.txt)退出 0。[负例](../evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt#L11-L21)退出 1，Rattle 在第 25 行无法证明 `circuit` 的返回契约。[控制记录](../evidence/rattle/20261219T083506Z/control/report.json)保留 `review_required`，仍需人工独立复核。
+
+ 这项实验检查验证器能否发现错误接线。它只涉及理想直流电路库。参见[构建前提](../kernel/README.md)与[上游对库证明的限制](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL_DETAILS.md)。
 
 在独立、干净、已完成自举的 x86-64 Linux 环境中执行。使用单独的 Rattle 工作区，避免与其他构建共享缓存。路径参数指向上游仓库根目录。
 

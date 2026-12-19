@@ -6,6 +6,9 @@
 
 OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命题出发，找到对应的页码或公式，再想想什么样的输入能暴露实现中的错误。你可以亲手试，也可以带上自己的 AI Agent。
 
+> **[首份 Rattle 电路库构建回执](evidence/rattle/20261219T083506Z/receipt.json) · 2026 年 12 月 19 日**
+> 原版通过。把第二个电阻误写成第一个，Rattle 就拒绝了错误实现。[试算 14 V 与 12 V 的差别](https://ephemeral6.github.io/OpenSciLang/zh/#rattle) · [独立复现](kernel/README.md)
+
 **[开始三道科学挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024)**　打开浏览器就能参与，无需登录、安装或提供 API 密钥。
 
 | [01 · 消失的积分维度](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) | [02 · 速度何时可以相加？](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) | [03 · 阈值多放宽了 1](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
@@ -61,7 +64,7 @@ python tools/check_circuit.py
 | 文献 | [定位原文的版本和章节](https://ephemeral6.github.io/OpenSciLang/zh/#sources)。欧姆原式 `S = A/L` 中的 `L` 指整个回路的折合长度。要把它用于单个元件，还需[补充哪些假设](docs/evidence.md)？ |
 | 数值 | [比较两种速度合成公式](https://ephemeral6.github.io/OpenSciLang/zh/domains.html)，用精确分数检查 65,536 组有序输入。[另一组实验](docs/parallel.md)检验了 50 种误差预算。 |
 | 组合 | [试试两个电阻串联](https://ephemeral6.github.io/OpenSciLang/zh/#lab-title)。2 A 电流经过 12 Ω 和 18 Ω 电阻，总压降为 60 V。分别计算也得到 24 V + 36 V。运行 `python tools/check_circuit.py --exhaustive` 可穷举 256³ 组输入，并检出故意写错的求和算法。 |
-| 形式证明 | **待验证。** 电路的 [Rattle 实现](kernel/src/lib.rt)、[AnTT 规范](kernel/specs/Lib.antt)和[证明草案](kernel/proofs/Lib.antt)仍需[独立复现构建](kernel/README.md)并完成[负对照](docs/negative-control.md)。 |
+| 形式证明 | [Rattle 电路库](kernel/README.md)在同一台主机上两次通过了[整数契约](kernel/specs/Lib.antt)检查。[负对照](docs/negative-control.md)在第 25 行未满足返回契约。[复核证据](evidence/rattle/20261219T083506Z/) |
 
 形式证明可以检查程序在给定假设下是否满足规范。规范是否忠于原文、模型是否符合真实电路，还需要独立的文献复核和实际测量。详见[研究路线与验收标准](docs/flagship.md)。
 

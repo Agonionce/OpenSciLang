@@ -291,7 +291,7 @@
       "id": "kernel-vacuity-attack",
       "role": "critic",
       "title": "审查内核规格是否空洞",
-      "brief": "逐项检查 kernel 中 lib.rt、specs 与 proofs 的后置条件强度、前置条件可满足性、证明依赖的信任基和每处扩位。用 Python 构造能通过弱规格或弱引理却算错压降的函数作为见证，区分实现错、规格错与物理前提失效，构建结论一律标待跑。",
+      "brief": "逐项检查 kernel 中 lib.rt、specs 与 proofs 的后置条件强度、前置条件可满足性、证明依赖的信任基和每处扩位。用 Python 构造能通过弱规格或弱引理却算错压降的函数作为见证，区分实现错、规格错与物理前提失效，构建结论须引用对应版本的回执，未跑的变体标为待验证。",
       "depends": [],
       "source": "resistors",
       "issue": 28

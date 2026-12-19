@@ -6,6 +6,9 @@
 
 OpenSciLang turns claims from scientific papers into tests you can run. Pick a claim, trace it to a page or equation, then find an input that would expose a mistake. Work on your own or bring an AI agent.
 
+> **[First Rattle circuit library receipt](evidence/rattle/20261219T083506Z/receipt.json) · 19 December 2026**
+> The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
+
 **[Try the three challenges →](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024)**  All three run in your browser without an account, API key or installation.
 
 | [01 · The missing dimension](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [02 · When velocities add up](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [03 · One step too far?](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
@@ -61,7 +64,7 @@ This [local reconstruction](docs/x024.md) covers one step the authors corrected.
 | Source | [Trace a claim to a specific edition and section](https://ephemeral6.github.io/OpenSciLang/?lang=en#sources). In Ohm’s `S = A/L`, `L` covers the whole circuit. Applying the relation to one component takes [additional assumptions](docs/evidence.md). |
 | Numerical check | [Compare velocity laws](https://ephemeral6.github.io/OpenSciLang/domains.html?lang=en) over 65,536 ordered pairs. A [separate experiment](docs/parallel.md) checks 50 error budgets. |
 | Composition | [Try two resistors in series](https://ephemeral6.github.io/OpenSciLang/?lang=en#lab-title). At 2 A, 12 Ω and 18 Ω give 60 V. Adding the individual drops gives 24 V + 36 V. Run `python tools/check_circuit.py --exhaustive` to check all 256³ input triples and catch a deliberately faulty sum. |
-| Formal proof | **Pending.** The circuit [Rattle implementation](kernel/src/lib.rt), [AnTT specification](kernel/specs/Lib.antt) and [proof drafts](kernel/proofs/Lib.antt) await a [reproducible build](kernel/README.md) and [negative control](docs/negative-control.md). |
+| Formal proof | The [Rattle library](kernel/README.md) passed its [integer contracts](kernel/specs/Lib.antt) twice on one host. The [negative control](docs/negative-control.md) failed the return obligation on line 25. [Review evidence](evidence/rattle/20261219T083506Z/) |
 
 A proof can check a program against a specification under stated assumptions. The circuit still needs independent source review and physical measurements. See the [research roadmap](docs/flagship.md).
 

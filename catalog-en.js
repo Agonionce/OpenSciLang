@@ -59,7 +59,7 @@ window.featuredEN = {
     },
     "kernel-vacuity-attack": {
       title: "Could a faulty circuit pass the specification?",
-      brief: "Review preconditions, postconditions, assumptions and widening in lib.rt, specs and proofs. Build a Python witness that passes a weak lemma yet returns the wrong voltage. Separate code, contract and physical failures. Mark builds as pending."
+      brief: "Review preconditions, postconditions, assumptions and widening in lib.rt, specs and proofs. Build a Python witness that passes a weak lemma yet returns the wrong voltage. Separate code, contract and physical failures. Cite a receipt for the exact version tested. Mark untested variants as pending."
     },
     "ohm-source": {
       title: "Recover the three symbols in Ohm’s original law",

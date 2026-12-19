@@ -57,8 +57,22 @@
     });
     byId("resistance").value = (a + b) + " Ω";
     byId("voltage").value = i * (a + b) + " V";
+    byId("wrong-voltage").value = 2 * i * a + " V";
+    byId("control-hint").textContent = !i
+      ? tr("At zero current both give zero.", "电流为零，两者都得到零。")
+      : a === b
+        ? tr("Equal resistances hide this error.", "两个电阻相等时，这个错误会被掩盖。")
+        : tr("Try setting both resistances equal.", "试试把两个电阻调成相同值。");
     byId("experiment").classList.toggle("stopped", !i);
   }
+  byId("replay-circuit").addEventListener("click", () => {
+    byId("i").value = 2;
+    byId("r1").value = 3;
+    byId("r2").value = 4;
+    calculate();
+    byId("experiment").scrollIntoView({block: "nearest"});
+    byId("r2").focus({preventScroll: true});
+  });
   byId("experiment").addEventListener("input", calculate);
   byId("experiment").addEventListener("reset", () => requestAnimationFrame(calculate));
   calculate();

@@ -1,0 +1,22 @@
+{
+  "bazel": "bazel 9.3.1",
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "completed_at": "2026-12-19T11:07:12.691129+00:00",
+  "event": "local_library_build_passed",
+  "evidence": {
+    "bootstrap.log": "cb671721af8319b6a58f95fa074d579a606ca60a9b4f48d09c8ef24bd5dee0a0",
+    "bootstrap.sha256": "23b1563c7db319f9c44fda9b3de6e1a8ecdbeb6ddd5e5426240dc0ae5d2e343c",
+    "environment.txt": "acf117e2eddf223d3e00f79effc8afba8004d060bc563f539050904142b40c02",
+    "verify.log": "7f826714a6e53b0fbb5f7ffce5ed3309c900755fae0d8f6244a861477dd08333"
+  },
+  "inputs_sha256": {
+    "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+    "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+    "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+    "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+  },
+  "openscilang": "4a5de7821f07e80e93ef281d03ebe2722ab236f7",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "run": "20261219T083506Z",
+  "scope": "Local library build only. Review axioms and warnings independently. No executable or physical validation."
+}

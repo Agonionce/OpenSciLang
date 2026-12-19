@@ -1,0 +1,42 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+Loading: 
+Loading: 1 packages loaded
+Analyzing: target //openscilang_1yaeyt5x:openscilang (6 packages loaded, 6 targets configured)
+Analyzing: target //openscilang_1yaeyt5x:openscilang (6 packages loaded, 6 targets configured)
+
+INFO: Analyzed target //openscilang_1yaeyt5x:openscilang (168 packages loaded, 6839 targets configured).
+[1 / 1] no actions running
+[7 / 22] Checking the logic of //bazel:checked_logic; 0s linux-sandbox ... (3 actions, 1 running)
+[11 / 22] Checking the logic of //bazel:checked_logic; 1s linux-sandbox ... (2 actions, 1 running)
+[11 / 22] Checking the logic of //bazel:checked_logic; 10s linux-sandbox ... (2 actions running)
+[14 / 22] Checking the contracts of //library/core:core; 1s linux-sandbox ... (2 actions running)
+[15 / 22] Checking the contracts of //library/core:core; 2s linux-sandbox
+[15 / 22] Checking the contracts of //library/core:core; 11s linux-sandbox
+[16 / 22] [Prepa] Checking the theorem of //openscilang_1yaeyt5x:openscilang.tests ... (2 actions, 0 running)
+[18 / 22] Checking the theorem of //library/core:core; 1s linux-sandbox ... (2 actions running)
+[19 / 22] Checking the theorem of //library/core:core; 2s linux-sandbox ... (2 actions running)
+[20 / 22] Checking the theorem of //library/core:core; 4s linux-sandbox
+[20 / 22] Checking the theorem of //library/core:core; 13s linux-sandbox
+[20 / 22] Checking the theorem of //library/core:core; 43s linux-sandbox
+[21 / 22] [Prepa] Checking the typing of //library/core:core
+[21 / 22] Checking the typing of //library/core:core; 1s linux-sandbox
+INFO: Found 1 target...
+Target //openscilang_1yaeyt5x:openscilang up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_1yaeyt5x/openscilang.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_1yaeyt5x/openscilang.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_1yaeyt5x/openscilang.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_1yaeyt5x/openscilang.rto
+  bazel-bin/openscilang_1yaeyt5x/openscilang.rti
+  bazel-bin/openscilang_1yaeyt5x/openscilang.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_1yaeyt5x/openscilang.tests.theorem
+  bazel-bin/openscilang_1yaeyt5x/openscilang.typing
+INFO: Elapsed time: 119.813s, Critical Path: 109.93s
+INFO: 22 processes: 2 internal, 20 linux-sandbox.
+INFO: Build completed successfully, 22 total actions

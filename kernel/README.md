@@ -1,6 +1,6 @@
 # Rattle kernel · 直流串联电路
 
-**Proof status: pending.** No successful Linux Rattle build has been recorded here. The code, AnTT definitions and proof candidates are available for independent reproduction. A browser calculation, a passing reference test or an agent's report cannot certify this crate.
+**Local library checks passed on 19 December 2026. Independent reproduction is open.** The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers [baseline 4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). We repeated it on the same host. Substituting the first resistance for the second then failed the return obligation for `circuit`. See the [logs and trust boundaries](../evidence/rattle/20261219T083506Z/). This result covers the integer library contracts. A standalone executable and a physical experiment would each need separate evidence.
 
 ## Scope
 
@@ -22,7 +22,7 @@ For example, 2 A through 3 Ω and 4 Ω gives 14 V. Equivalently, the two drops o
 
 1. [Specifications](specs/Lib.antt) define three functions on natural numbers.
 2. [Rattle code](src/lib.rt) widens the inputs before arithmetic. Each function declares a totality obligation and a postcondition. The third calls the first two.
-3. [AnTT proof candidates](proofs/Lib.antt) use monotonicity to bound the product and distributivity to relate the composed drop to the individual drops. The default tactic must discharge the compiler-generated obligations. Any unresolved goal blocks acceptance.
+3. [AnTT proofs](proofs/Lib.antt) use monotonicity to bound the product and distributivity to relate the composed drop to the individual drops. The default tactic must discharge the compiler-generated obligations. Any unresolved goal blocks acceptance.
 4. [Bazel target](BUILD.bazel) requests ordinary proof checking of the library. This target makes no standalone executable claim.
 
 ## Reproduce on Linux
@@ -53,6 +53,8 @@ python3 kernel/audit.py --receipt receipt.json --compiler ../rattle/rattle/build
 ```
 
 The plain receipt checks the input hashes, the upstream pin, Bazel version and compiler digest. For an extended full bootstrap record named `RUN-receipt.json`, keep the four adjacent files sharing the same prefix: `environment.txt`, `bootstrap.log`, `bootstrap.sha256` and `verify.log`. The checker also accepts the unprefixed files in a folder named after the run. It rejects incomplete bundles, altered files and mismatched stage 4, stage 5 or installed compiler hashes. The current baseline is [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel).
+
+The public log copies marked `*.public.txt` replace local paths. Check the [public manifest](../evidence/rattle/20261219T083506Z/SHA256SUMS) for those files. The full audit command above needs original logs and the matching compiler.
 
 Matching hashes establish internal consistency only. They cannot authenticate the person who ran a build or establish the meaning of a proof. Inspect warnings and axioms, repeat the build independently, and review the [negative control](../docs/negative-control.md). Never trust a checker supplied within an unreviewed submission.
 
