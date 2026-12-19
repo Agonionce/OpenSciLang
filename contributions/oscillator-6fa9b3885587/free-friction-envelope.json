@@ -1,0 +1,17 @@
+{
+  "task": "oscillator-6fa9b3885587",
+  "source": "ref-6fa9b3885587",
+  "kind": "proposal",
+  "draft": {
+    "summary": "拆分自由振子的平均幅度包络与初始左滑段第一次速度为零的位移，给出小黏性数值稳定实现和可辨别两者的合成反例。",
+    "artifact": "自由、β=0，初值 x(0)=x0>0、v(0)=0。输入 m kg、k N/m、黏性 c N·s/m 和恒定动摩擦 F_c N，t 以 s 计。令 ω0=√(k/m)、τ=ω0 t、λ=c/(mω0)、μ=F_c/(kx0)。§4.1 式 (20) 是在半周期近似固定幅度后得到的平均包络，不是对原有符号摩擦 ODE 的解析解。换回量纲，令 a=c/(2m) 单位 s⁻¹、b=2F_c/(πmω0) 单位 m/s，A′=−aA−b。a>0 时 A=x0 exp(−at)+(b/a)expm1(−at)；代码改用 b·t·expm1(−at)/(at)，避免 a→0 时相减两个 b/a 大量。a=0 时 A=x0−bt。若 b=0，无有限平均零点（除数值下溢不解释为停止），若 b>0 且 a>0，t_avg=(x0/b)·log1p(ax0/b)/(ax0/b)，a=0 时 t_avg=x0/b。临近平均零点改写 A=b(t_avg−t)·exprel(a(t_avg−t))，减去时间不是从两项大幅度求差；浮点根仍近似。只在零点及之前返回包络，不用负包络或零点推断静黏时间。选 μ≤.05、λ≤.5 作温和域筛查；0 和趋零分支是公式数学极限，不把原文的有限算例范围外推成误差保证。\n\n独立于平均法：若调用者确认无静摩擦阻止释放、初段立即向左滑，且 F_c<kx0、a<ω0，则在 v<0 的初始支路，m x″+c x′+kx=+F_c。平衡位移 x_c=F_c/k，ω_d=√(ω0²−a²)，第一次 t>0 的 v=0 在 t_1=π/ω_d，带符号 x_1=x_c−(x0−x_c)exp(−at_1)。若尚未越过 x=0，则不能把它说成 |x| 的反侧极值，也不推断后续能否再滑或粘住。合成 m=k=x0=1、c=.1、F_c=.005 以所述 SI 单位，t_1≈3.145527022888 s、x_1≈−.845195553542 m，而包络在该时刻为 .845203031324 m。首次速度零和平均包络只相差小量，但精确等式错误。用独立原 x/v 坐标的 RK4 单支路试验，在第一处 v 过零时定位，作为数值交叉核对；不是静摩擦后的模拟。纯黏性时原方程峰值确实落在指数包络上；固定 λ=.4，只改变 μ 从 0 到 .03 的合成对照中，首次转折时刻相同，但后者的包络不等于峰值。文献建议小驱动周期对照与这里选定的自治自由模型不相容，改比较自由解析初支路与自由平均包络。\n\nRattle 最小草案：固定自由、β=λ=0、初始归一化位移 1，以 p/q 表示 μ。为避免未核实的联合类型语法，拆成两个共享输入与前置条件的标量入口，按相同输入取 (分子, 分母)。候选 kernel/src/friction_envelope.rt（未添加、未编译）：\n\n```rattle\n#[total]\npub fn coulomb_zero_num(p: u32, q: u32) -> u64\n    requires { specs.admissible p q }\n    ensures { result ≡ specs.coulomb_zero_num p q }\n{\n    q as u64\n}\n\n#[total]\npub fn coulomb_zero_den(p: u32, q: u32) -> u64\n    requires { specs.admissible p q }\n    ensures { result ≡ specs.coulomb_zero_den p q }\n{\n    (p as u64) * 2\n}\n```\n\n拟放 kernel/specs/FrictionEnvelope.antt（本稿不添加或运行）。AnTT 自然数 ℕ 词汇候选：admissible(p,q) := (1 ≤ p ≤ 10⁶) ∧ (1 ≤ q ≤ 10⁶) ∧ (20 × p ≤ q)，其中每个链式比较是两个合取；coulomb_zero_num(p,q) := q；coulomb_zero_den(p,q) := 2×p。两个 ensures 与相同 admissible 合用，推出 den>0、2×p×num=q×den。候选自然数定义应在 AnTT 中按其逻辑/比较词汇编码；这里给出义务而不声称已对 Rattle 生成物检查。调用端或 Python 边界拒绝非法 p、q；Rattle requires 排除非法调用，并不表示在函数中实测了运行时拒绝。有效分母≤2×10⁶，乘法前拓宽为 u64，交叉乘积≤2×10¹²，返回比值不会截断。\n\n量纲正例：m=1 kg、k=1 N/m、x0=1 m、F_c=0.02 N、c=0 N·s/m，ω0=1 rad/s、μ=1/50；两个入口返回 (50,2)，故 τ_avg_zero/π=25，即 25π s。反例 p=1,q=19 超域，Python 边界拒绝，也不满足 Rattle 前置。显示层乘 π/ω0，纯库仑零点也仍只是平均模型零点。此整数义务不验证混合模型超越函数、静摩擦或实数轨迹。Python 浮点输入幅值除允许零的两摩擦项外均限制在正有限量级 [10⁻¹⁵,10¹²]；时刻须有限且非负并在接口约定内。不承诺任意机器可表示参数组合。\n\n仓库根运行 python -B tools/friction_envelope.py，及 python -B -m unittest discover -s tests -p test_friction_envelope.py -v。",
+    "evidence": [
+      "Fernandes，The Characterization of the Mechanical Harmonic Oscillator Extremum Envelope Shape According to Different Friction Types，Axioms 14(8),554 (2025)，https://doi.org/10.3390/axioms14080554，§2 式 (1)、(5)、§4.1 式 (20)、§5 纯黏性、§6 式 (21)。Fig.3 报告的 0.003% 内误差只对应其特定数值参数，不是一般精确性。",
+      "初段机械公式直接从量纲式 (1) 的有符号恒摩擦支路解出。按式 (5) 的尺度归一化时弹簧回复项为 −r；本算例不采用出版式 (4) 印作 −r′ 的项。代码独立用原 x,v 域 RK4 复核首次速度为零，不用同一平均方程检验自己。两种零的物理解释不同。"
+    ],
+    "limitations": [
+      "只处理自由、正初位移、零初速、无平方阻力；不作外驱共振、后续往返或静摩擦判定。图值与脚本均不是新实测。",
+      "超越函数和事件定位是浮点数值检验，无严格误差界；Rattle/AnTT 整数接口只是候选，未构建或机证。"
+    ]
+  }
+}
