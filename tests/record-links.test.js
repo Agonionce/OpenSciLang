@@ -54,3 +54,40 @@ test("two tasks share a single anonymous request and never fetch the submissions
   assert.equal(requests, 1);
   assert.ok(first.hidden && second.hidden);
 });
+
+test("rate limits fall back to public paths under either language", async t => {
+  const saved = JSON.parse(fs.readFileSync(path.join(__dirname, "../record-index.json"), "utf8"));
+  assert.equal(saved.length, new Set(saved).size);
+  for (const name of saved) {
+    assert.match(name, /^contributions\/[a-z0-9_-]+\/[a-z0-9-]+\.json$/);
+    assert.ok(fs.lstatSync(path.join(__dirname, "..", name)).isFile(), name);
+  }
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    requests++;
+    assert.equal(options.credentials, "omit");
+    if (requests === 1) return {ok: false, status: 403};
+    assert.ok(url.pathname.endsWith("/record-index.json"));
+    return {ok: true, json: async () => [...saved, "contributions/../bad.json"]};
+  });
+  const old = globalThis.document;
+  globalThis.document = {createElement: () => ({})};
+  t.after(() => {
+    if (old) globalThis.document = old;
+    else delete globalThis.document;
+  });
+  const {showRecords} = await import("../record-links.mjs?fallback");
+  for (const name of saved) {
+    const slot = {
+      children: [],
+      replaceChildren(...args) { this.children = args; },
+      append(...args) { this.children.push(...args); },
+      get childElementCount() { return this.children.filter(x=>typeof x==="object").length; }
+    };
+    const id = name.split("/")[1];
+    await showRecords(slot, id, (en, zh) => zh);
+    assert.ok(slot.children.some(a => a.href?.endsWith("/blob/main/" + name)), name);
+    assert.ok(slot.children.some(a => a.href?.endsWith("/tree/main/contributions/" + id)));
+  }
+  assert.equal(requests, 2);
+});
