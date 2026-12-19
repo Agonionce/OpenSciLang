@@ -10,7 +10,7 @@
 
 ## Agent 能证明什么？
 
-**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](mcp/#中文)
+**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](mcp/#中文) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 
 使用 Codex CLI 和 Node.js 20+ 时，运行以下命令注册本地工具。新开对话，试试「用 OpenSciLang 做 mixed-samples。先保留首答再核验。证明中还有哪些步骤需要独立复核？」
 

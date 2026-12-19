@@ -1,6 +1,6 @@
 # OpenSciLang MCP
 
-[Interactive setup](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp) · [Release files](https://github.com/Ephemeral6/OpenSciLang/releases/tag/mcp-0.1.0) · [中文](#中文)
+[Interactive setup](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp) · [Release files](https://github.com/Ephemeral6/OpenSciLang/releases/tag/mcp-0.1.0) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang) · [中文](#中文)
 
 Give your agent a detector with four unknown event counts. Two calibration schedules report exact weighted totals. What can the measurements identify? Ask the agent to build competing explanations and check the certificate against the same rules as the browser lab.
 
@@ -111,11 +111,11 @@ node --test tests/mcp.test.js
 python tools/package_mcp.py ../mcp-dist
 ```
 
-To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/verify.cjs /absolute/path/to/server/index.cjs`. The build bundles the pinned SDK and dependencies with esbuild. License texts are in the archive. The generated `server.json` is a registry descriptor. Its presence does not imply a registry listing.
+To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/verify.cjs /absolute/path/to/server/index.cjs`. The build bundles the pinned SDK and dependencies with esbuild. License texts are in the archive. Compare the bundle’s SHA-256 with `packages[0].fileSha256` in the [public registry record for 0.1.0](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Ephemeral6%2Fopenscilang/versions/0.1.0). The server name is `io.github.Ephemeral6/openscilang`.
 
 ## 中文
 
-[按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS)
+[按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 
 Codex CLI 和 Claude Code 使用上面的命令，需要 Node.js 20+ 和 npx。首次启动会从 GitHub 下载指定版本。Claude Desktop 用户请先核对 SHA-256，再到扩展的高级设置中安装下载的 MCPB。此包没有签名，更新需要手动安装，组织策略可能限制使用。首次下载超时或无法联网时，可使用[离线启动命令](#offline-setup)。
 
