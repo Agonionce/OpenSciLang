@@ -124,8 +124,9 @@ def render(data, lang):
 
 def main(argv=None):
     # Keep redirected output portable on Windows as well as UTF-8 terminals.
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="openscilang", description="Check three scientific rules locally. No network or model calls.")
     parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade"])
     parser.add_argument("answers", nargs="?", help="grade a UTF-8 JSON file, or - for stdin")

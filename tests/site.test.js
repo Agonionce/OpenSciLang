@@ -30,6 +30,21 @@ test("challenge links match across both READMEs, the homepage and the lab", () =
   }
 });
 
+test("the agent lab is reachable and the controls exist in both languages", () => {
+  for (const name of ["index.html", "zh/index.html", "README.md", "README.zh-CN.md", "docs/lab.md"]) {
+    assert.ok(read(name).includes("agent.html"), name);
+  }
+  for (const name of ["agent.html", "zh/agent.html"]) {
+    const html = read(name);
+    for (const [,id] of read("agent.js").matchAll(/\bget\("([^"]+)"\)/g)) {
+      assert.ok(html.includes('id="' + id + '"'), id);
+    }
+    const scripts = [...html.matchAll(/<script defer src="\.{1,2}\/([^"]+)"/g)];
+    assert.deepEqual(scripts.map(match => match[1]),
+      ["lang.js", "rules.js", "agent-data.js", "agent-check.js", "agent.js"]);
+  }
+});
+
 test("the community experiment is discoverable and controls have unique targets", () => {
   const html = read("rods.html");
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);

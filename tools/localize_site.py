@@ -10,6 +10,7 @@ ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
     "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
     "challenges": ("Three browser challenges about scientific counterexamples", "三道交互式科学反例挑战"),
+    "agent": ("Give your AI three science challenges and check its answers locally", "给 AI 三道科学题，在浏览器中检查漏报与误报"),
     "explorer": ("Explore 10,000 candidate research tasks", "探索 10,000 项候选研究任务"),
     "x024": ("A variable lost in a parameter split in X024", "X024 参数分配中消失的积分变量"),
     "domains": ("Compare classical and relativistic velocity addition", "对比经典与相对论速度合成公式"),
@@ -88,7 +89,7 @@ class ChinesePage(HTMLParser):
                     raise ValueError(f"Missing {key} for {name}")
                 raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
         raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
-        # All six HTML documents are paired. Both locales share assets and data.
+        # All HTML documents are paired. Both locales share assets and data.
         if tag in ("img", "script", "link") or attrs.get("href") == "./atlas.json":
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():

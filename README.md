@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](CONTRIBUTING.md)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](CONTRIBUTING.md)
 
 ## Can AI verify 300 years of science?
 
@@ -17,14 +17,22 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 
 ## Can your agent catch the error without inventing one?
 
-[Download openscilang.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz) and use Python 3.11+ to generate the three questions. Paste the output into any agent. Save its JSON reply as `answers.json` and run the second command.
+**[Test your AI in the browser →](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en)** Copy the three questions into a fresh chat and paste the JSON reply. Your browser checks all 131,329 inputs in the starter set. See which errors the agent missed, which it invented, and which examples fail to show a difference. Replies stay on the page.
+
+[Compare responses on the same three velocity problems](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en&seed=42) or [download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+. Send the output of the first command to your agent and save its reply as `answers.json`.
 
 ```sh
 python openscilang.pyz prompt
 python openscilang.pyz grade answers.json
 ```
 
-The checker tests every allowed input locally. It distinguishes a missed error, a false alarm and an example that fails to expose a real bug. Use `--seed 42` on **both** commands for three generated velocity problems. [See the format, how to replay and how to build from source](docs/lab.md).
+To check your own formulas, add the [OpenSciLang skill](skills/openscilang/SKILL.md) to a Codex project.
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+```
+
+[See an example, answer format and reproducibility guide](docs/lab.md)
 
 ## Reproduce a published error
 

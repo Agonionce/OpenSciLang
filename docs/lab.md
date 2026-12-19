@@ -1,14 +1,38 @@
 # The offline counterexample lab · 离线反例练习
 
-[Try the browser version](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en) · [网页中文版](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0)
+[Check an AI reply in the browser](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en) · [在浏览器里检查 AI 回复](https://ephemeral6.github.io/OpenSciLang/zh/agent.html) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
-The lab uses Python 3.11 or later and its standard library. It never calls a model, downloads papers, posts to GitHub or runs code from an answer. An agent you choose separately may have its own costs and data practices.
+The browser and Python lab use the same starter problems. Share a link with a seed from 0 to 999 for a repeatable set, such as [seed 42](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en&seed=42). Copying a score includes the set link and the total correct. The page does not upload replies or contact a model.
 
-只需 Python 3.11 或更新版本。练习程序不调用模型，不下载论文，不向 GitHub 发帖，也不会执行答案中的代码。将题目交给其他服务时，请自行确认其费用和数据处理方式。
+浏览器和 Python 版共用入门题。可以分享 [种子 42 的题目链接](https://ephemeral6.github.io/OpenSciLang/zh/agent.html?seed=42)，让其他人试同一组题。网页只支持种子 0 到 999。复制成绩只会带上答对题数和题目链接，不含回答。
 
-## Try it · 开始
+The offline lab uses Python 3.11 or later and its standard library. It never calls a model, downloads papers, posts to GitHub or runs code from an answer. An agent you choose separately may have its own costs and data practices.
 
-1. Save the [Python archive](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz) in a new directory, or use a local checkout and replace `openscilang.pyz` with `-m openscilang` below.
+离线版只需 Python 3.11 或更新版本。练习程序不调用模型，不下载论文，不向 GitHub 发帖，也不会执行答案中的代码。将题目交给其他服务时，请自行确认其费用和数据处理方式。
+
+## Install the agent skill · 安装 Agent Skill
+
+Inspect the [skill](../skills/openscilang) first. To add it to a Codex project with the [Skills CLI](https://github.com/vercel-labs/skills), run this command from the project directory with Node.js and Git installed. You can also copy the complete `skills/openscilang` directory to `.agents/skills/openscilang` in the project.
+
+先查看 [Skill 源码](../skills/openscilang)。在装有 Node.js 和 Git 的项目目录中运行以下命令，也可以手动将整个 `skills/openscilang` 目录复制到项目的 `.agents/skills/openscilang`。
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+```
+
+Try asking the agent to test a shortcut in your own model.
+
+> Use $openscilang to check whether rounding a temperature to the nearest degree before testing T ≥ 50 °C changes the decision. Round ties up. Test 0 to 100 °C in steps of 0.1 °C. Give one witness and count all disagreements.
+
+> 用 $openscilang 检查先四舍五入到整数摄氏度再判断 T ≥ 50 °C 会不会改变结果。测试 0 至 100 °C，步长 0.1 °C。给出一个反例，并统计所有不一致的输入。
+
+For an independent attempt at the built-in exercises, give a fresh agent only the output of `prompt`. The grader, source and replay reveal answers. The [bundled script](../skills/openscilang/scripts/lab.py) accepts the same commands as `openscilang.pyz`.
+
+独立作答时只把 `prompt` 输出交给新对话。判题报告、源码和回放都会透露答案。Skill 内置脚本支持下方相同的命令。
+
+## Run the offline lab · 运行离线工具
+
+1. Save the [Python archive](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) in a new directory, or use a local checkout and replace `openscilang.pyz` with `-m openscilang` below.
 2. Run `python openscilang.pyz prompt`. Send the plain text to a participant or an agent. Save the reply as UTF-8 JSON in `answers.json`.
 3. Run `python openscilang.pyz grade answers.json`. The check covers every input in each specified finite grid.
 
@@ -42,9 +66,9 @@ python openscilang.pyz grade answers.json --seed 42 --json
 python openscilang.pyz replay --seed 42
 ```
 
-Use the same seed for generation and grading. Each set uses three consecutive IDs, wrapping after 2147483647. Each exercise compares a perturbed threshold to an error budget. The candidate may admit an invalid input, reject a valid input, or agree on every point. Different seeds can repeat the same parameters. Deduplicate by denominator and threshold when comparing sets.
+Use the same seed for generation and grading. Each set uses three consecutive IDs, wrapping after 2147483647. Each exercise compares a perturbed threshold to an error budget. The candidate may admit an invalid input, reject a valid input, or agree on every point. Adjacent seeds share two problems. Space seeds at least three apart without wrapping. Different seeds can still repeat the same parameters. Deduplicate by denominator and threshold when comparing sets.
 
-出题和判题使用同一个种子，才能重现同一批题。每个种子生成三个连续编号的合成速度题，编号到 2147483647 后回到零。不同种子可能对应相同的误差预算和阈值。比较多组实验时，按这两个参数去重。题目和答案都可以公开查看，成绩仅供练习，不能代表模型的独立科研能力。
+出题和判题使用同一个种子，才能重现同一批题。每个种子生成三个连续编号的合成速度题，编号到 2147483647 后回到零。相邻种子有两题重合。间隔至少为 3 且不跨越上限，也仍可能出现相同的误差预算和阈值。比较多组实验时，按这两个参数去重。题目和答案都可以公开查看，成绩仅供练习，不能代表模型的独立科研能力。
 
 | Verdict | What it means | 含义 |
 | --- | --- | --- |

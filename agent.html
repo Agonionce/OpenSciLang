@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Give your AI three science challenges. Paste its reply to check every allowed input and see missed errors and false alarms in your browser." data-zh-content="把三道科学反例题交给 AI，粘贴回复后就能在浏览器里穷举每组输入，找出漏报、误报和无效反例。">
+  <title data-zh="真有错，还是误报？ · OpenSciLang">Real error or false alarm? · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/agent.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/agent.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/agent.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/agent.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Real error or false alarm? · OpenSciLang">
+  <meta property="og:description" content="Give your AI three science challenges. Paste its reply to check every allowed input and see missed errors and false alarms in your browser.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/agent.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/agent-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Give your AI three science challenges and check its answers locally">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./agent.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./rules.js"></script>
+  <script defer src="./agent-data.js"></script>
+  <script defer src="./agent-check.js"></script>
+  <script defer src="./agent.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy-icon" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/agent.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="lead" aria-labelledby="title">
+      <p class="eyebrow"><span class="seal"></span><span data-zh="AI 反例挑战　/　3 题">AI challenge　/　3 questions</span></p>
+      <h1 id="title" data-zh="真有错，还是误报？">Real error or false alarm?</h1>
+      <p data-zh="给 AI 三道题。它能找到让公式出错的输入，也能判断什么时候根本没有反例吗？">Give your AI three scientific rules to check. Can it find a failing input and recognize when none exists?</p>
+    </section>
+    <noscript><p data-zh="请启用 JavaScript 在浏览器中判题，或使用下方的离线工具。">Enable JavaScript to check answers in the browser, or use the offline lab below.</p></noscript>
+    <div id="workspace" hidden>
+      <div class="sets">
+        <strong id="set-name"></strong>
+        <form id="choose">
+          <label for="seed" data-zh="种子">Seed</label>
+          <input id="seed" inputmode="numeric" autocomplete="off" placeholder="0–999" aria-describedby="seed-error">
+          <button type="submit" class="btn" id="generate" data-zh="换一组">New set</button>
+          <button type="button" id="reset" class="jump" data-zh="回到入门题" hidden>Starter set</button>
+        </form>
+        <button type="button" id="share" class="jump" data-zh="复制本组题目链接">Copy link to this set</button>
+      </div>
+      <p id="seed-error" role="alert"></p>
+      <div class="bench">
+        <section class="lab" aria-labelledby="step1">
+          <h2 id="step1"><b>01</b><label for="questions" data-zh="把题目发给 AI">Ask your AI</label></h2>
+          <p data-zh="复制下方全文，粘贴到一个新对话中。">Copy the entire prompt into a fresh chat with your AI.</p>
+          <textarea id="questions" rows="7" readonly spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="button" class="btn" id="copy"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span data-zh="复制三道题">Copy all three questions</span></button>
+          </div>
+        </section>
+        <section class="reply" aria-labelledby="step2">
+          <h2 id="step2"><b>02</b><label for="answer" data-zh="粘贴 AI 的回复">Paste the reply</label></h2>
+          <p id="format" data-zh="只粘贴 JSON 对象，去掉代码围栏和解释。上限 16 KiB。">Paste just the JSON object without code fences or commentary. Limit 16 KiB.</p>
+          <textarea id="answer" rows="7" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="format error" placeholder="Paste JSON here…" data-zh-placeholder="在这里粘贴 JSON…"></textarea>
+          <p id="error" role="alert"></p>
+          <div class="actions">
+            <button type="button" class="btn primary" id="grade" data-zh="检查答案 →">Check answers →</button>
+            <button type="button" class="jump" id="sample" data-zh="试用示例回复">Try a sample reply</button>
+            <button type="button" class="jump" id="clear" data-zh="清空回复" hidden>Clear reply</button>
+          </div>
+        </section>
+      </div>
+      <p class="local" data-zh="页面在本地穷举所有合法输入。不会调用模型，也不会上传你的回复。换题或切换语言会清空回复。">Your browser checks every allowed input locally. This page makes no model calls and uploads no replies. Changing sets or languages clears your reply.</p>
+      <section id="report" aria-labelledby="score" hidden>
+        <p class="eyebrow" id="mode"></p>
+        <h2 id="score" tabindex="-1"></h2>
+        <p id="coverage"></p>
+        <div id="cases"></div>
+        <button type="button" id="invite" class="btn" data-zh="复制成绩和题目链接">Copy score and challenge link</button>
+      </section>
+    </div>
+    <section class="notes" aria-labelledby="scope">
+      <h2 id="scope" data-zh="这些题能检验什么？">What does this test?</h2>
+      <div>
+        <p data-zh="入门题取材于 X024 积分更正中的参数分配步骤，另有两道合成速度题。填入种子可以复现一组三道速度题，留空则随机出题。不同种子的题目可能重复。">The starter set covers one step of the X024 correction and two synthetic velocity problems. Enter a seed to reproduce three velocity problems, or leave it blank to draw a random set. Seeds can repeat problems.</p>
+        <p data-zh="这些公开练习只检查指定网格，不能用来给模型排名。">These public exercises check only the stated grids. They are unsuitable for ranking models.</p>
+        <div class="actions">
+          <a class="jump" href="./challenges.html" data-zh="亲手挑战三道题 →">Solve the three challenges yourself →</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang" data-zh="查看 Agent Skill ↗">Agent skill ↗</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md" data-zh="离线工具与复现方法 ↗">Offline lab and methods ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#sources" data-zh="文献索引">Sources</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="查看源码 ↗">View source ↗</a>
+  </footer>
+  <div id="notice" role="status"></div>
+  <dialog id="manual">
+    <label for="selection" data-zh="请手动复制以下内容">Select and copy the text below</label>
+    <textarea id="selection" readonly rows="5"></textarea>
+    <form method="dialog"><button class="btn" data-zh="关闭">Close</button></form>
+  </dialog>
+</body>
+</html>

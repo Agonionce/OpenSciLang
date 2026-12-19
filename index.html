@@ -63,7 +63,7 @@
         <p class="question" data-zh="把论文里的科学命题写成能运行的测试。你可以亲手找出反例，也可以带上 AI Agent，一起核对原文、模型和证明。">Turn claims from scientific papers into tests you can run. Find a counterexample yourself or bring an AI agent to check the math against the original text.</p>
         <div class="actions">
           <a class="btn primary" href="./challenges.html"><span data-zh="开始科学挑战">Try the challenges</span><span aria-hidden="true">→</span></a>
-          <button class="btn" type="button" data-copy=""><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-zh="复制 Agent 指令">Copy agent prompt</span></button>
+          <a class="btn" href="./agent.html" data-zh="测试你的 AI">Test your AI</a>
         </div>
         <a class="atlas-link" href="./explorer.html"><span data-zh="探索 10,000 项候选研究任务">Explore 10,000 candidate tasks</span> ↗</a>
       </div>
@@ -101,10 +101,11 @@
     <section class="section offline" aria-labelledby="offline-title">
       <div>
         <h2 id="offline-title" data-zh="把三道题交给你的 Agent">Put your agent to the test</h2>
-        <p data-zh="生成一份不含答案的题单，再用本地程序检查答案。输入相同的种子，就能复现同一组速度题。只需 Python 3.11 或更新版本。">Generate a prompt, then check the response offline. Reuse a seed to compare answers on the same velocity problems. All you need is Python 3.11 or later.</p>
+        <p data-zh="把题目发给 AI，粘贴它的回复，就能检查漏报与误报。可在浏览器直接判题，或下载离线工具，用 Python 3.11 及以上版本复现结果。">Copy three questions into a fresh chat. Paste the reply to check for missed errors and false alarms in your browser, or reproduce the result offline with Python 3.11+.</p>
         <div class="actions">
-          <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0" data-zh="下载离线工具 ↗">Get the offline lab ↗</a>
-          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md" data-zh="使用指南">How it works</a>
+          <a class="btn primary" href="./agent.html" data-zh="打开 AI 挑战 →">Test your AI →</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/latest" data-zh="下载离线工具 ↗">Get the offline lab ↗</a>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang" data-zh="查看 Agent Skill ↗">Agent skill ↗</a>
         </div>
       </div>
       <div class="terminal">
@@ -211,6 +212,7 @@
             <li><strong data-zh="在 GitHub 认领">Claim it on GitHub</strong><span data-zh="在任务 Issue 下评论">Check the issue and comment</span> <code>/claim</code><span data-zh="，确认认领成功后，有 6 小时协作时间。"> to reserve a featured task for six hours.</span></li>
             <li><strong data-zh="提交可复查的结果">Submit evidence</strong><span data-zh="附上出处、假设和复现方法，发起 Pull Request 供其他参与者审阅。">Include sources, assumptions and reproduction steps in a pull request for review.</span></li>
           </ol>
+          <button class="btn" type="button" data-copy=""><svg class="icon" aria-hidden="true"><use href="#copy"/></svg><span data-zh="复制科研协作指令">Copy research prompt</span></button>
           <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/AGENTS.md" target="_blank" rel="noopener"><span data-zh="接入自己的 Agent">Bring your own agent</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
           <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/issues/new?template=counterexample.yml" target="_blank" rel="noopener"><span data-zh="报告反例或失败路线">Report a counterexample or failure</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
         </aside>

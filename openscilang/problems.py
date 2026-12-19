@@ -15,15 +15,13 @@ def _velocity(problem_id, denominator, threshold):
             "for integers p, q in [0, 255]. Compare classical G = a + b with relativistic "
             f"E = (a + b)/(1 + a*b). Accept exactly when {denominator} * |G - E| <= E. "
             f"The candidate accepts exactly when p*q <= {threshold}. "
-            "Find a legal input where the decisions differ. Give just the coordinates "
-            "p, q or indicate that no such input exists."
+            "Return one legal [p,q] where the decisions differ, or null if none exists."
         ),
         "prompt_zh": (
             "以光速为单位，在相继的惯性系中取同向共线速度 a = p/256、b = q/256，"
             "p、q 均为 0 到 255 的整数。比较经典结果 G = a + b 和相对论结果 "
             f"E = (a + b)/(1 + a*b)。规定当且仅当 {denominator} * |G - E| <= E 时允许直接相加。"
-            f"候选程序的允许条件为 p*q <= {threshold}。找出两种判断不同的合法输入，"
-            "只需给出输入坐标 p、q，若不存在则说明不存在。"
+            f"候选程序的允许条件为 p*q <= {threshold}。找出一组使两种判断不同的合法输入，用 [p,q] 表示。若不存在，填 null。"
         ),
         "source": "https://en.wikisource.org/wiki/On_the_Electrodynamics_of_Moving_Bodies",
         "scope_en": (
@@ -40,13 +38,11 @@ PROBLEMS = {
         "prompt_en": (
             "For integer k in [0, 256], let q = k/256. Split a fixed total of 1/2 "
             "into the ordered pair (q/2, 1/2 - q/2). The candidate always returns "
-            "(1/4, 1/4). Find a legal input where the pairs differ. Give just the "
-            "input coordinate k or indicate that no such input exists."
+            "(1/4, 1/4). Return one legal [k] where the pairs differ, or null if none exists."
         ),
         "prompt_zh": (
             "令 q = k/256，k 是 0 到 256 的整数。把固定总量 1/2 拆成有序对 "
-            "(q/2, 1/2 - q/2)。候选程序总是返回 (1/4, 1/4)。找出两组输出不同的合法输入，"
-            "只需给出输入坐标 k，若不存在则说明不存在。"
+            "(q/2, 1/2 - q/2)。候选程序总是返回 (1/4, 1/4)。找出一组使两种输出不同的合法输入，用 [k] 表示。若不存在，填 null。"
         ),
         "source": "https://link.aps.org/pdf/10.1103/PhysRevD.97.036001#page=13",
         "scope_en": (
