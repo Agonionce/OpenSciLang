@@ -1,0 +1,4 @@
+core/BUILD.bazel text eol=lf
+app/BUILD.bazel text eol=lf
+verify_heat_io.py text eol=lf
+replay_heat_io.py text eol=lf

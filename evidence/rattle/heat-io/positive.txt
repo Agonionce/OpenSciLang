@@ -1,0 +1,17 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_io_tgma1q5b/app:heat_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_io_tgma1q5b/app:heat_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_io_tgma1q5b/app:heat_io (2 packages loaded, 13 targets configured).
+[9 / 16] [Prepa] Checking the theorem of //osc_heat_io_tgma1q5b/core:openscilang_heat_core ... (3 actions, 0 running)
+[11 / 16] Checking the theorem of //osc_heat_io_tgma1q5b/app:heat_io; 1s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_heat_io_tgma1q5b/app:heat_io; 2s linux-sandbox
+[14 / 16] [Prepa] RattlePublish osc_heat_io_tgma1q5b/app/heat_io
+INFO: Found 1 target...
+Target //osc_heat_io_tgma1q5b/app:heat_io up-to-date:
+  bazel-bin/osc_heat_io_tgma1q5b/app/heat_io
+INFO: Elapsed time: 6.048s, Critical Path: 5.87s
+INFO: 16 processes: 5 internal, 11 linux-sandbox.
+INFO: Build completed successfully, 16 total actions

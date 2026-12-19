@@ -1,0 +1,73 @@
+{
+  "arch": "x86_64",
+  "benchmark": {
+    "c_o2_f64_stream": {
+      "exact_tie_mismatches_in_trial": 160,
+      "frames_per_trial": 660760,
+      "max_ms": 9.698,
+      "median_million_frames_per_sec": 76.44,
+      "median_ms": 8.644,
+      "median_ns_per_frame": 13.08,
+      "min_ms": 8.465,
+      "trials": 5
+    },
+    "c_o2_integer_stream": {
+      "frames_per_trial": 660760,
+      "max_ms": 10.7,
+      "median_million_frames_per_sec": 74.46,
+      "median_ms": 8.874,
+      "median_ns_per_frame": 13.43,
+      "min_ms": 8.516,
+      "trials": 5
+    },
+    "elf_sha256": "90499293158c07c4287f922cb3747f802c0941ba5f69ee29ae57ac10b3b083b0",
+    "machine": "x86_64",
+    "methodology": "Streaming binary measurements (verified Rattle ELF and optional C -O2 references) include process startup and full stdin/stdout pipe I/O over identical 4090-byte input / 1227-byte output framing (repeats * 33,038 frames per trial, 1 warmup + N timed trials, env={}). Python float (5 trials) and exact Fraction (3 trials) timings run in-process over 33,038 frames with no IPC.",
+    "platform_release": "7.0.0-48-generic",
+    "python_f64_in_process": {
+      "frames_per_trial": 33038,
+      "median_million_frames_per_sec": 5.9324,
+      "median_ms": 5.569,
+      "median_ns_per_frame": 168.57,
+      "trials": 5
+    },
+    "python_fraction_in_process": {
+      "frames_per_trial": 33038,
+      "median_million_frames_per_sec": 0.15485,
+      "median_ms": 213.36,
+      "median_ns_per_frame": 6458.01,
+      "trials": 3
+    },
+    "verified_rattle_elf": {
+      "frames_per_trial": 660760,
+      "max_ms": 9.164,
+      "median_million_frames_per_sec": 76.76,
+      "median_ms": 8.608,
+      "median_ns_per_frame": 13.03,
+      "min_ms": 8.063,
+      "trials": 5
+    }
+  },
+  "kernel_release": "7.0.0-48-generic",
+  "replay": {
+    "corpus_accepted": 13661,
+    "corpus_frames": 33038,
+    "corpus_output_sha256": "be20cbfa108f167e64a1feacd9d7331d7fd6f5690a5ca651cf9999f28fb77482",
+    "edge_and_truncation_cases": 22,
+    "elf_sha256": "90499293158c07c4287f922cb3747f802c0941ba5f69ee29ae57ac10b3b083b0",
+    "odd_pipe_frames": 10000,
+    "sine_mode_pde": {
+      "final_max_err_vs_continuous_pde_rel": 0.000241,
+      "final_midpoint": 6802,
+      "fourier_r": "1/4",
+      "max_err_vs_exact_discrete_ulp": 5.3987,
+      "n_intervals": 16,
+      "nyquist_r_3_4_rejected": true,
+      "proved_bound_ulp": 20.5,
+      "steps": 40,
+      "trace_sha256": "ff6eea88854857a5412831c088d95438209ead4c070322382aa4630f8620af6f"
+    },
+    "transcript_sha256": "caadf265c8379f15eac7ccfbac2abd456e31734f0b0b1851c0b2fec8bec7434e",
+    "write_error_cases": 1
+  }
+}

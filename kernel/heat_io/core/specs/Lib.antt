@@ -1,0 +1,74 @@
+-- Specifications for Stage 2: 1D Homogeneous Rod Heat Diffusion (FTCS).
+--
+-- Continuous model (docs/flagship.md, Stage 2):
+--   du/dt = alpha * d^2 u / dx^2  on x in [0, L], t in [0, T], alpha > 0,
+--   homogeneous Dirichlet BCs u(0, t) = u(L, t) = 0,
+--   fundamental sine-mode IC u(x, 0) = U_0 * sin(pi * x / L),
+--   exact solution u_exact(x, t) = U_0 * exp(-alpha * (pi / L)^2 * t) * sin(pi * x / L).
+--
+-- Discrete explicit FTCS scheme on uniform mesh (spacing dx > 0, non-negative alpha, dt):
+--   Mesh Fourier number (CFL ratio): r = (alpha * dt) / (dx * dx) in Q.
+--   Interior stencil: u_next = r * u_left + (1 - 2 * r) * u_center + r * u_right.
+--   Degenerate alpha = 0 or dt = 0 yields r = 0 (exact identity u_next = u_center);
+--   strictly positive physical alpha > 0 and dt > 0 are caller assumptions.
+--   Dirichlet endpoints: u_0 = u_N = 0.
+--   Discrete sine-mode amplification factor for mode k (s = sin^2(k * pi / (2 * N)) in [0, 1]):
+--     g(r, s) = 1 - 4 * r * s.
+--
+-- Anti-cheating invariant: CflStableRat states the exact rational Fourier-number
+-- bound r <= 1/2 in native.Rat (Q) directly, and ftcs_step_rat states the exact
+-- rational three-point stencil r * u_l + (1 - 2 * r) * u_c + r * u_r in Q.
+-- All integer implementations and cleared-denominator forms are proved equivalent
+-- in proofs/Lib.antt without axioms.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Rat use
+    abs, nat, ℚ, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+
+-- ---- Exact rational FTCS model (native.Rat) ----
+
+-- Mesh Fourier number r = (alpha * dt) / (dx^2) in Q.
+abbrev pub fourier_rat : ℕ → ℕ → ℕ → ℚ
+fourier_rat alpha dt dx = (alpha * dt) // (dx * dx)
+
+-- Exact rational CFL stability domain: dx > 0 (avoiding 0/0) and r <= 1/2.
+-- Kept unfoldable (not abbrev) so Rattle's default_tactic matches derivation
+-- lemmas on its head symbol cleanly without expanding Q internals.
+unfoldable pub CflStableRat : ℕ → ℕ → ℕ → Type 0
+CflStableRat alpha dt dx = (0 < dx) × (fourier_rat alpha dt dx ≤ℚ (1 // 2))
+
+-- Exact unsimplified rational FTCS interior stencil:
+--   u_next = r * u_left + (1 - 2 * r) * u_center + r * u_right.
+abbrev pub ftcs_step_rat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℚ
+ftcs_step_rat alpha dt dx ul uc ur =
+    let r = fourier_rat alpha dt dx in
+    r *ℚ nat ul +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ nat uc +ℚ r *ℚ nat ur
+
+-- Nearest-integer rounding accuracy contract: |exact - rounded| <= 1/2 grid unit.
+unfoldable pub HalfUlpClose : ℚ → ℕ → Type 0
+HalfUlpClose exact rounded = abs (exact -ℚ nat rounded) ≤ℚ (1 // 2)
+
+-- Exact discrete von Neumann amplification factor g(r, s) = 1 - 4 * r * s
+-- for any Dirichlet sine eigenmode s = sin^2(k * pi / (2 * N)) in [0, 1].
+abbrev pub mode_amp_rat : ℚ → ℚ → ℚ
+mode_amp_rat r s = 𝟙 -ℚ nat 4 *ℚ r *ℚ s
+
+-- ---- Cleared-denominator natural-number model (Prim.Native.Nat) ----
+
+-- Cleared-denominator CFL stability domain: dx > 0 and 2 * alpha * dt <= dx^2.
+unfoldable pub CflStableNat : ℕ → ℕ → ℕ → Type 0
+CflStableNat alpha dt dx = (0 < dx) × (2 * (alpha * dt) ≤ dx * dx)
+
+-- Common denominator dx^2 for the exact rational FTCS stencil.
+abbrev pub ftcs_den : ℕ → ℕ
+ftcs_den dx = dx * dx
+
+-- Numerator of the exact FTCS convex combination over ftcs_den dx.
+abbrev pub ftcs_num : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+ftcs_num alpha dt dx ul uc ur =
+    (alpha * dt) * ul + (dx * dx - 2 * (alpha * dt)) * uc + (alpha * dt) * ur
+
+-- Nearest-integer (ties up) scaled FTCS update: floor((ftcs_num + dx^2 / 2) / dx^2).
+abbrev pub ftcs_round_step : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+ftcs_round_step alpha dt dx ul uc ur =
+    (ftcs_num alpha dt dx ul uc ur + ftcs_den dx / 2) / ftcs_den dx

@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "heat_io",
+    deps = ["//openscilang_heat_core:openscilang_heat_core", "//library/std"],
+    proved = True,
+    fallback = False,
+)
