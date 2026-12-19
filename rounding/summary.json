@@ -1,0 +1,201 @@
+{
+  "description": "Exhaustive synthetic confusion matrices, actual rows, predicted columns. Each ordered matrix has weight one. Precision is zero for an empty column. Averages use exact scores.",
+  "half_even": "Round each score to nearest, resolving exact midpoints to even.",
+  "both_ties": "For each observed half-even report accept either midpoint independently. The candidate sets may overlap.",
+  "ambiguous_tables": "Tables whose own half-even report admits multiple matrices under the stated rule. The unrounded baseline compares exact ratios.",
+  "fixed_error_ambiguous": "Among ambiguous cases, those with just one total error count.",
+  "rows": [
+    {
+      "classes": 2,
+      "support": 8,
+      "tables": 81,
+      "reports": 12,
+      "digits": 0,
+      "half_even": {
+        "unique_reports": 2,
+        "ambiguous_reports": 10,
+        "ambiguous_tables": 79,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      },
+      "both_ties": {
+        "unique_reports": 0,
+        "ambiguous_reports": 12,
+        "ambiguous_tables": 81,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      }
+    },
+    {
+      "classes": 2,
+      "support": 8,
+      "tables": 81,
+      "reports": 81,
+      "digits": 1,
+      "half_even": {
+        "unique_reports": 81,
+        "ambiguous_reports": 0,
+        "ambiguous_tables": 0,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      },
+      "both_ties": {
+        "unique_reports": 81,
+        "ambiguous_reports": 0,
+        "ambiguous_tables": 0,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      }
+    },
+    {
+      "classes": 2,
+      "support": 8,
+      "tables": 81,
+      "reports": 81,
+      "digits": 2,
+      "half_even": {
+        "unique_reports": 81,
+        "ambiguous_reports": 0,
+        "ambiguous_tables": 0,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      },
+      "both_ties": {
+        "unique_reports": 81,
+        "ambiguous_reports": 0,
+        "ambiguous_tables": 0,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      }
+    },
+    {
+      "classes": 2,
+      "support": 8,
+      "tables": 81,
+      "reports": 81,
+      "digits": 4,
+      "half_even": {
+        "unique_reports": 81,
+        "ambiguous_reports": 0,
+        "ambiguous_tables": 0,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      },
+      "both_ties": {
+        "unique_reports": 81,
+        "ambiguous_reports": 0,
+        "ambiguous_tables": 0,
+        "fixed_error_ambiguous_reports": 0,
+        "fixed_error_ambiguous_tables": 0
+      }
+    },
+    {
+      "classes": 3,
+      "support": 4,
+      "tables": 3375,
+      "reports": 212,
+      "digits": 0,
+      "half_even": {
+        "unique_reports": 42,
+        "ambiguous_reports": 170,
+        "ambiguous_tables": 3333,
+        "fixed_error_ambiguous_reports": 93,
+        "fixed_error_ambiguous_tables": 315
+      },
+      "both_ties": {
+        "unique_reports": 0,
+        "ambiguous_reports": 212,
+        "ambiguous_tables": 3375,
+        "fixed_error_ambiguous_reports": 30,
+        "fixed_error_ambiguous_tables": 69
+      }
+    },
+    {
+      "classes": 3,
+      "support": 4,
+      "tables": 3375,
+      "reports": 1589,
+      "digits": 1,
+      "half_even": {
+        "unique_reports": 1006,
+        "ambiguous_reports": 583,
+        "ambiguous_tables": 2369,
+        "fixed_error_ambiguous_reports": 583,
+        "fixed_error_ambiguous_tables": 2369
+      },
+      "both_ties": {
+        "unique_reports": 943,
+        "ambiguous_reports": 646,
+        "ambiguous_tables": 2432,
+        "fixed_error_ambiguous_reports": 646,
+        "fixed_error_ambiguous_tables": 2432
+      }
+    },
+    {
+      "classes": 3,
+      "support": 4,
+      "tables": 3375,
+      "reports": 1961,
+      "digits": 2,
+      "half_even": {
+        "unique_reports": 1318,
+        "ambiguous_reports": 643,
+        "ambiguous_tables": 2057,
+        "fixed_error_ambiguous_reports": 643,
+        "fixed_error_ambiguous_tables": 2057
+      },
+      "both_ties": {
+        "unique_reports": 1318,
+        "ambiguous_reports": 643,
+        "ambiguous_tables": 2057,
+        "fixed_error_ambiguous_reports": 643,
+        "fixed_error_ambiguous_tables": 2057
+      }
+    },
+    {
+      "classes": 3,
+      "support": 4,
+      "tables": 3375,
+      "reports": 1961,
+      "digits": 4,
+      "half_even": {
+        "unique_reports": 1318,
+        "ambiguous_reports": 643,
+        "ambiguous_tables": 2057,
+        "fixed_error_ambiguous_reports": 643,
+        "fixed_error_ambiguous_tables": 2057
+      },
+      "both_ties": {
+        "unique_reports": 1318,
+        "ambiguous_reports": 643,
+        "ambiguous_tables": 2057,
+        "fixed_error_ambiguous_reports": 643,
+        "fixed_error_ambiguous_tables": 2057
+      }
+    }
+  ],
+  "unrounded": [
+    {
+      "classes": 2,
+      "support": 8,
+      "tables": 81,
+      "reports": 81,
+      "unique_reports": 81,
+      "ambiguous_reports": 0,
+      "ambiguous_tables": 0,
+      "fixed_error_ambiguous_reports": 0,
+      "fixed_error_ambiguous_tables": 0
+    },
+    {
+      "classes": 3,
+      "support": 4,
+      "tables": 3375,
+      "reports": 1961,
+      "unique_reports": 1318,
+      "ambiguous_reports": 643,
+      "ambiguous_tables": 2057,
+      "fixed_error_ambiguous_reports": 643,
+      "fixed_error_ambiguous_tables": 2057
+    }
+  ]
+}

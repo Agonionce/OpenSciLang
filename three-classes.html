@@ -180,6 +180,7 @@ weighted avg    0.9000  0.9000    0.9000      300</textarea>
         <h2 data-zh="复算的前提">What the checker assumes</h2>
         <p data-zh="一个等权、单标签的测试集，恰好三类。每类样本数为 1 到十亿之间的整数。没有预测到某类时，其精确率取零。每个分数最多九位小数，按最近值舍入，允许两个中点。">Use one unweighted, single-label test with exactly three classes. Each support must be an integer from 1 to a billion. Undefined precision is zero. Scores use up to nine decimal places, rounding to nearest with either tie allowed.</p>
         <p data-zh="如有 accuracy、macro avg 或 weighted avg，也会逐项核验。每格的上下界分别可达，不能任意拼在一起。超过计算上限时不报告部分结果。">The check includes accuracy, macro avg and weighted avg when supplied. Each cell’s limits are attainable separately. Combining them may give an impossible table. If the search exceeds its budget, the result stays unresolved.</p>
+        <a class="ref" href="./rounding.html" data-zh="错几次开始出现歧义？查看 3,375 张矩阵 →">When does ambiguity begin? Explore all 3,375 tables →</a>
       </div>
     </section>
   </main>
