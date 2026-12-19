@@ -217,6 +217,11 @@
       const claim = link(url, tr("View issue", "查看 Issue"), "btn primary");
       const copy = button(tr("Copy task prompt", "复制任务指令"), () => copyPrompt(task.id), "btn");
       actions.append(addIcon(claim, "out"), addIcon(copy, "copy"));
+      if ([19, 20, 22].includes(issue)) {
+        const first = text("a", tr("Write up a first check →", "整理一份入门投稿 →"), "jump");
+        first.href = window.OSL.pageURL("first.html#" + task.id);
+        actions.append(first);
+      }
       body.append(hint, actions);
       row.append(summary, body);
       byId("task-list").append(row);

@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](CONTRIBUTING.md)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
 
 ## AI 能验证三百年的科学吗？
 
@@ -66,6 +66,8 @@ python tools/check_circuit.py
 形式证明可以检查程序在给定假设下是否满足规范。规范是否忠于原文、模型是否符合真实电路，还需要独立的文献复核和实际测量。详见[研究路线与验收标准](docs/flagship.md)。
 
 ## 参与一次复核
+
+**[第一次投稿，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对一处原文、比较两组计算，在浏览器里生成投稿文件。[查看投稿指南](CONTRIBUTING.md)
 
 从[精选任务](https://ephemeral6.github.io/OpenSciLang/zh/#tasks)入手，或[探索 10,000 项候选任务](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)。任务库依据 Crossref 元数据生成，覆盖 8 个方向、50 个主题。请先读论文，确认[候选问题](docs/atlas.md)的前提是否成立。
 

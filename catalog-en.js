@@ -13,7 +13,7 @@ window.featuredEN = {
     ohm: "First Berlin edition, §24, TextGrid pp. 177–179. Search for ganze reduzirte Länge and compare the 1841 translation, p. 478.",
     memoir: "Scientific Memoirs, vol. II, p. 478. S = A/L and the definitions of A and L.",
     einstein: "1920 translation of the 1905 paper, §5, Addition-Theorem of Velocities. Collinear case.",
-    resistors: "§10.2, Resistors in Series. Common current and equivalent resistance.",
+    resistors: "§10.2, Resistors in Series and Parallel. Series circuits share current and parallel branches share voltage. See Figs. 10.11 and 10.14.",
     ohmic: "§9.4, Ohm’s Law. Linearity and its limits for ohmic components."
   },
   tasks: {
