@@ -2,6 +2,8 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {spawnSync} = require("node:child_process");
+const {readFileSync, readdirSync} = require("node:fs");
+const path = require("node:path");
 const {budget, front} = require("../research-field.js");
 const {discovery} = require("../research-layer.js");
 const {cases} = require("../research-l5.js");
@@ -9,6 +11,9 @@ const {cases} = require("../research-l5.js");
 test("source-only CLI matches the website for every edition and language", () => {
   const cli = (...args) => spawnSync(process.execPath, [require.resolve("../research.cjs"), "discover", ...args], {encoding:"utf8"});
   const list = discovery(cases);
+  const dir = path.join(__dirname,"..","prompts","discovery");
+  const index = readFileSync(path.join(dir,"README.md"),"utf8");
+  assert.equal(readdirSync(dir).filter(f => f.endsWith(".txt")).length, list.length*2);
   const lines = cli().stdout.trimEnd().split("\n");
   assert.equal(lines.length, 7);
   assert.equal(list[4].id, "discovery-5");
@@ -26,6 +31,11 @@ test("source-only CLI matches the website for every edition and language", () =>
       const result = cli(String(i+1),lang);
       assert.equal(result.status,0);
       assert.equal(result.stdout.trimEnd(),paper.prompt[lang]);
+      const name = String(i+1).padStart(2,"0")+"-"+lang+".txt";
+      const plain = readFileSync(path.join(dir,name),"utf8");
+      assert.equal(plain,result.stdout);
+      assert.deepEqual(plain.match(/https?:\/\/\S+/g),[paper.sources[0].url]);
+      assert.ok(index.includes("https://ephemeral6.github.io/OpenSciLang/prompts/discovery/"+name));
     }
   }
   for (const args of [["0"], ["8"], ["07"], ["1","constructor"], ["7","en","answer"]]) {

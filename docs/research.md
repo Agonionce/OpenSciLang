@@ -18,6 +18,12 @@
 
 ## Open-ended L5 investigations · 开放式论文审计
 
+**[Seven plain-text tasks in both languages · 七份双语纯文本题面](../prompts/discovery/)**
+
+For an agent that reads URLs, send one TXT link such as [paper 07](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). The public review page includes other material and uses JavaScript to select a task from the URL fragment. A direct request to the text file returns only the instructions and a citation. For a stricter trial, supply the text and a permitted copy of the source in isolation.
+
+支持读取链接的 Agent 可以直接接收[第 07 篇中文 TXT](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt) 等单个题面链接。评审页靠脚本选题，而且含有复核提示。直接请求 TXT 只会收到题面和对应版本的原文链接。严格盲审可在隔离环境中只提供题面和有权使用的论文副本。
+
 **[Source only](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery) · [只给论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**
 
 Pick one of seven editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.

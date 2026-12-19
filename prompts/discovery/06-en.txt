@@ -1,0 +1,12 @@
+Audit one scientific claim in this edition of the paper.
+
+Bedrikovetsky & Borazjani · Mathematics (2022)
+https://www.mdpi.com/2227-7390/10/14/2455
+
+Read the primary text. Choose a consequential claim yourself. Locate it by page and equation, table or passage. Explain why it matters. Do not presume an error. If you cannot obtain the paper, report that limitation.
+
+Rebuild the argument from its premises. Separate explicit assumptions, assumptions you infer and any model you add. Give the strongest competing interpretation. Identify an observation or mathematical test that distinguishes the two.
+
+Try to falsify your reading within the stated scope. Give a counterexample or justify why the claim survives the test. Change a single assumption as a control. What would overturn your verdict?
+
+Supply a reproducible derivation or calculation, inputs, units and tolerances where applicable. Separate approximation error from uncertainty. Report what is supported, contradicted or still unresolved. Use only this paper and your own calculations. Do not consult answer keys or later commentaries.

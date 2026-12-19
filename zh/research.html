@@ -208,7 +208,7 @@
         <span>论文审计</span>
       </a>
     </nav>
-    <noscript><p>请启用 JavaScript，或使用评审协议中的离线命令。</p></noscript>
+    <noscript><p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/prompts/discovery">阅读 7 篇论文的纯文本题面，无需运行脚本 →</a></p></noscript>
     <section id="desk" aria-labelledby="case-title" hidden>
       <nav id="choices" aria-label="本级题目"></nav>
       <div class="study">
@@ -219,6 +219,7 @@
           <div class="actions">
             <button type="button" class="btn primary" id="copy"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg><span>复制完整题目</span></button>
             <button type="button" class="btn" id="download">下载题目 ↓</button>
+            <button type="button" class="btn" id="share-prompt" hidden>复制纯题面链接</button>
             <button type="button" class="jump" id="share">复制题目链接</button>
           </div>
           <div id="sources"></div>
@@ -284,6 +285,7 @@
         <aside id="discovery-lab" hidden>
           <p class="eyebrow">L5　/　只给论文</p>
           <h2>让 Agent 自己选题</h2>
+          <p class="small"><span>支持打开链接的 Agent 可以直接读取</span> <a class="jump" id="plain-prompt" target="_blank" rel="noopener noreferrer">本题纯文本 ↗</a><span>。仅发送该文件。评审页含复核提示。</span></p>
           <p class="small">从上方七篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
           <p class="small"><a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c">打开三篇论文的双人评审表 →</a> · <a class="jump" data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文">批量抽题与复核 ↗</a></p>
           <label for="audit-response">首答原文</label>
