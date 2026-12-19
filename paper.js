@@ -15,6 +15,7 @@
     [P.example, "metrics.html#independent"],
     ["10.5194/acp-19-5005-2019","research.html#discovery-5"],
     ["10.3390/math10142455","research.html#discovery-6"],
+    ["10.3390/rs11010005","tides.html"],
     ["astro-ph/0206228v1","research.html#transit"]
   ]);
   let current, prompt, noticeTimer, group;

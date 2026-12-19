@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-19T18:11:00Z</updated>
+  <updated>2026-12-19T20:21:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/tides.html</id>
+    <title>半天还是半个月？</title>
+    <updated>2026-12-19T20:21:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/tides.html" type="text/html" />
+    <category term="海温采样" />
+    <summary>两种海温模型在每天零点的读数都相同。还没看到数据时，至少要预定几次加测？</summary>
+    <content type="html">&lt;p&gt;两种海温模型在每天零点的读数都相同。还没看到数据时，至少要预定几次加测？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/tides.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;只安排一个时刻，总有某个初相能让两者重合。在合成实验中，取 03:00 和 09:00 则能覆盖所有初相。还可以对读另一份首答，看看改变潮流方向会怎样。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/353"&gt;@UknownPerson 的采样提案 · #353&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/rounding.html</id>
     <title>分数完全相同，误判方向能全部反过来吗？</title>

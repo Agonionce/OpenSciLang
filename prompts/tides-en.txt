@@ -1,0 +1,12 @@
+OpenSciLang · Design a sampling schedule
+
+This synthetic follow-up is separate from the source-only paper audit. Use only this text. Give a proof over real parameters. A numerical search alone does not settle any universal claim.
+
+A thermometer records one of two signals
+T(t) = C + A cos(2πνt + φ), where t is in days and ν is either 400/207 or 14/207 cycles per day.
+Each candidate may fit its own constant C in °C, amplitude A > 0 in kelvin and phase φ in radians. Measurements are exact instantaneous temperatures at known times. Three readings are already booked at t = 0, 1 and 2. Extra times may be chosen anywhere in 2 < t < 3.
+
+1. Before seeing any data, schedule as few extra observations as possible so that the frequency is uniquely identifiable for every admissible signal. Prove minimality and characterize all successful minimal schedules.
+2. What changes if you can choose extra times after reading the three initial values? Give a constructive rule for selecting times and justify that it always works.
+3. For any fixed successful minimal schedule, suppose the initial readings are exact and the extra readings have errors bounded by ε K. Derive the smallest possible maximum absolute gap between the two fitted predictions over all phases at a fixed amplitude. Use it to give a strict sufficient error bound for your example at A = 0.1 K. Can a positive bound hold uniformly for all A > 0?
+4. Supply a negative control and a reproducible numerical check. Explain why this idealized test alone cannot establish the cause of a peak in a daily blended satellite temperature product.

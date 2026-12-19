@@ -28,7 +28,7 @@
 ## Agent 能证明什么？
 
 - **一个点能让曲率变号吗？** 同一篇论文，投稿者审查热量收支，Agent 另选了一步换导。[独立试答](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Ffractalfract6060292)或[复算正负两种结果和对照](notebooks/corner.ipynb)。
-- **只给 Agent 原文。** 试试[土壤降温](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[重力流](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)。保存首答后，用交互实验复核社区投稿中的一项判断。[从命令行获取六份题面](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+- **只给 Agent 原文。** 试试[第 07 篇](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-7)，保存首答后再[对照两种解读](https://ephemeral6.github.io/OpenSciLang/zh/tides.html)。也可选[土壤降温](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[重力流](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)。[从命令行获取七份题面](docs/research.md#open-ended-l5-investigations--开放式论文审计)
 - **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与五个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。
 - [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
 - **单独配置 MCP**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
