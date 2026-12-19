@@ -2,9 +2,9 @@
 
 [Check an AI reply in the browser](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en) · [在浏览器里检查 AI 回复](https://ephemeral6.github.io/OpenSciLang/zh/agent.html) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
-For L2–L5, open the [research challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) and the [review protocol](research.md). The Python lab covers L1. Seed changes reuse the velocity formula.
+For L2–L5, open the [research challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) and the [review protocol](research.md). Only L1 has automatic exercise grades in Python. Seed changes reuse the velocity formula.
 
-如要练习 L2–L5，请进入[研究挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)，参阅[评审协议](research.md)。Python 版仅覆盖 L1，种子只改变速度题参数。
+如要练习 L2–L5，请进入[研究挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit)，参阅[评审协议](research.md)。Python 版只为 L1 练习自动评分，种子只改变速度题参数。
 
 The browser and Python lab use the same starter problems. Share a link with a seed from 0 to 999 for a repeatable set, such as [seed 42](https://ephemeral6.github.io/OpenSciLang/agent.html?lang=en&seed=42). Copying a score includes the set link and the total correct. The page does not upload replies or contact a model.
 
@@ -13,6 +13,34 @@ The browser and Python lab use the same starter problems. Share a link with a se
 The offline lab uses Python 3.11 or later and its standard library. It never calls a model, downloads papers, posts to GitHub or runs code from an answer. An agent you choose separately may have its own costs and data practices.
 
 离线版只需 Python 3.11 或更新版本。练习程序不调用模型，不下载论文，不向 GitHub 发帖，也不会执行答案中的代码。将题目交给其他服务时，请自行确认其费用和数据处理方式。
+
+<a id="paper"></a>
+## Review a paper · 论文复核
+
+[Download the Python archive](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) or replace `openscilang.pyz` with `-m openscilang` in a checkout. The first command draws one of 79 [source prompts](../casebook/METHOD.md). Add `--json` to keep the ID for replay. Give a new agent just the plain prompt. Have it inspect the primary source independently. The example below the draw reveals a worked result.
+
+[下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，已有源码也可以将 `openscilang.pyz` 换为 `-m openscilang`。第一条命令从 79 份来源中抽题，第二条按编号复现。加 `--json` 可记录编号。独立作答时只把纯文本题目交给新的对话，并要求查验原文。第三条命令会显示示例计算结果。
+
+```sh
+python openscilang.pyz source
+python openscilang.pyz source ref-c4f1b6670ac4 --lang zh
+python openscilang.pyz audit --demo
+python openscilang.pyz audit --demo --round truncate --lang zh
+```
+
+Use your own UTF-8 `counts.json` with `python openscilang.pyz audit counts.json --json`. The following table is synthetic. Keep the decimal places exactly as printed.
+
+自带论文时，将下方合成示例的四个计数和两项报告值换成自己的数据，保存为 UTF-8 的 `counts.json`，运行 `python openscilang.pyz audit counts.json --lang zh`。小数用字符串，保留原文末尾的零。
+
+```json
+{"tn":8,"fp":2,"fn":1,"tp":9,"accuracy_pct":"85.0","tss":"0.70"}
+```
+
+Each `matches` checks the given table. A non-null `compatible_matrix` gives one possible allocation at fixed actual class sizes. The default accepts either tie independently. Use `--round half-even`, `half-up` or `truncate` for a specific rule. Exit 0 means calculation completed, 2 means invalid input. This checks arithmetic for one unweighted binary table. Open reviews require human judgment.
+
+`matches` 分别检查原始计数。若 `compatible_matrix` 非空，就给出一张保持两类真实样本数的假设矩阵。默认允许分别选择两个舍入中点。已知规则可用 `--round half-even`（中点取偶）、`half-up`（中点远离零）或 `truncate`（向零截断）。退出码 0 表示完成计算，2 表示输入无效。工具只检验同一无权重二分类矩阵上的数值一致性。开放论文审查仍须人工评议。
+
+[Example and proof](../audits/transit-metrics/) · [复算与证明](../audits/transit-metrics/zh.md) · [Input details](../skills/openscilang/references/audit.md)
 
 ## Install the agent skill · 安装 Agent Skill
 
@@ -23,6 +51,10 @@ Inspect the [skill](../skills/openscilang) first. To add it to a Codex project w
 ```sh
 npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
+
+> Use $openscilang to audit one claim in the attached paper. Locate the evidence, build the smallest model that can test it, and try to overturn your result. Report a control and any missing evidence.
+
+> 用 $openscilang 复核附件中的论文。自行选择一个可检验的主张，定位原文，建立最小模型，尝试推翻自己的判断。给出对照和仍然缺失的证据。
 
 Try asking the agent to test a shortcut in your own model.
 

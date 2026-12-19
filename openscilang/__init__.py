@@ -1,2 +1,2 @@
-"""OpenSciLang offline counterexample exercises."""
-__version__ = "0.1.1"
+"""OpenSciLang offline paper audits and counterexample exercises."""
+__version__ = "0.2.0"

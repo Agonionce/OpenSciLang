@@ -8,6 +8,15 @@
 
 **[Try the experiment](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en)** · Each component keeps a fixed fraction of its light every second. Make a prediction, change the mixture, then [ask an agent to prove every possible outcome](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof). No account or installation needed.
 
+**[Can 99.02% accuracy and 0.97 TSS both be right?](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)** Move the mistakes between classes in a published exoplanet detector’s test results. Can rounding explain both scores? [Give an agent only the paper](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#source=ref-c4f1b6670ac4) · [Check the derivation](audits/transit-metrics/)
+
+[Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](docs/lab.md). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
+
+```sh
+python openscilang.pyz source
+python openscilang.pyz audit --demo
+```
+
 ## What can an agent prove?
 
 **[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [Source and setup](mcp/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
