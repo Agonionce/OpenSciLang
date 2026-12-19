@@ -1,0 +1,93 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_coulomb_kgbrpp6_:openscilang_coulomb (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_coulomb_kgbrpp6_:openscilang_coulomb (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_coulomb_kgbrpp6_:openscilang_coulomb (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_coulomb_kgbrpp6_/BUILD.bazel:3:15: Checking the theorem of //openscilang_coulomb_kgbrpp6_:openscilang_coulomb failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_coulomb_kgbrpp6_:openscilang_coulomb) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_coulomb --output bazel-out/k8-fastbuild/bin/openscilang_coulomb_kgbrpp6_/openscilang_coulomb.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `coulomb_within_tolerance` has goals that its tactic doesn't prove
+  --> openscilang_coulomb_kgbrpp6_/src/lib.rt:62:1
+   |
+62 | pub fn coulomb_within_tolerance(tau1: u16, d1: u16, tau2: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { tau1 : ℕ; d1 : ℕ; tau2 : ℕ; d2 : ℕ; }
+      ranges : { tau1 : args.tau1 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); tau2 : args.tau2 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+      if-d1-eq0 : { is : ¬ (args.d1 ≡ 0); }
+      if-tau2-eq0 : { is : ¬ (args.tau2 ≡ 0); }
+      if-d2-eq0 : { is : ¬ (args.d2 ≡ 0); }
+      coulomb_product_u64-lhs : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = args.tau1, d = args.d1, result = coulomb_product_u64-lhs.result; }; range : coulomb_product_u64-lhs.result < (2 ^ 64); }
+      coulomb_product_u64-rhs : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = args.tau2, d = args.d2, result = coulomb_product_u64-rhs.result; }; range : coulomb_product_u64-rhs.result < (2 ^ 64); }
+      if-lhs-rhs : { is : (19 * coulomb_product_u64-lhs.result) ≤ (20 * coulomb_product_u64-rhs.result); }
+      -- no longer known: if-tau1-eq0, if-d1-eq0, if-tau2-eq0, if-d2-eq0, coulomb_product_u64-lhs, coulomb_product_u64-rhs, if-lhs-rhs
+      after-if-tau1-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-tau1-eq0-2 : { branch :
+        | inl way
+          after-if-tau1-eq0-3 : { branch :
+          | inl way
+            after-if-tau1-eq0-4 : { branch :
+            | inl way
+              if-tau1-eq0 : { is : args.tau1 ≡ 0; }
+            | inr way
+              if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+              if-d1-eq0 : { is : args.d1 ≡ 0; }
+            }
+          | inr way
+            if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+            if-d1-eq0 : { is : ¬ (args.d1 ≡ 0); }
+            if-tau2-eq0 : { is : args.tau2 ≡ 0; }
+          }
+        | inr way
+          if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+          if-d1-eq0 : { is : ¬ (args.d1 ≡ 0); }
+          if-tau2-eq0 : { is : ¬ (args.tau2 ≡ 0); }
+          if-d2-eq0 : { is : args.d2 ≡ 0; }
+        }
+        value-is : after-if-tau1-eq0.value ≡ false
+      | inr way
+        if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+        if-d1-eq0 : { is : ¬ (args.d1 ≡ 0); }
+        if-tau2-eq0 : { is : ¬ (args.tau2 ≡ 0); }
+        if-d2-eq0 : { is : ¬ (args.d2 ≡ 0); }
+        coulomb_product_u64-lhs : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = args.tau1, d = args.d1, result = coulomb_product_u64-lhs.result; }; range : coulomb_product_u64-lhs.result < (2 ^ 64); }
+        coulomb_product_u64-rhs : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = args.tau2, d = args.d2, result = coulomb_product_u64-rhs.result; }; range : coulomb_product_u64-rhs.result < (2 ^ 64); }
+        after-if-lhs-rhs : { value : Bool; branch :
+        | inl way
+          if-lhs-rhs : { is : (19 * coulomb_product_u64-lhs.result) ≤ (20 * coulomb_product_u64-rhs.result); }
+          if-rhs-lhs : { is : (20 * coulomb_product_u64-rhs.result) ≤ (22 * coulomb_product_u64-lhs.result); }
+          value-is : after-if-lhs-rhs.value ≡ true
+        | inr way
+          not-then-lhs-rhs : { branch :
+          | inl way
+            if-lhs-rhs : { is : (20 * coulomb_product_u64-rhs.result) < (19 * coulomb_product_u64-lhs.result); }
+          | inr way
+            if-lhs-rhs : { is : (19 * coulomb_product_u64-lhs.result) ≤ (20 * coulomb_product_u64-rhs.result); }
+            if-rhs-lhs : { is : (22 * coulomb_product_u64-lhs.result) < (20 * coulomb_product_u64-rhs.result); }
+          }
+          value-is : after-if-lhs-rhs.value ≡ false
+        }
+        value-is : after-if-tau1-eq0.value ≡ after-if-lhs-rhs.value
+      }
+    goal returns, line 72 : ⟦(result ≡ true) ↔ specs.CoulombWithinTolRat tau1 d1 tau2 d2⟧ where tau1 = args.tau1, d1 = args.d1, tau2 = args.tau2, d2 = args.d2, result = after-if-tau1-eq0.value
+    goal returns-clause-cleared, line 72 : ⟦(result ≡ true) ↔ specs.CoulombWithinTolNat tau1 d1 tau2 d2⟧ where tau1 = args.tau1, d1 = args.d1, tau2 = args.tau2, d2 = args.d2, result = after-if-tau1-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_coulomb.crate.needs use coulomb_within_tolerance-returns-goal
+      pub coulomb_within_tolerance-returns {𝓁} : coulomb_within_tolerance-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      coulomb_within_tolerance-returns known = grind_qf
+
+found 1 error
+Target //openscilang_coulomb_kgbrpp6_:openscilang_coulomb failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.717s, Critical Path: 1.59s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Coulomb kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_coulomb_kgbrpp6_:openscilang_coulomb']' returned non-zero exit status 1.

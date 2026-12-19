@@ -1,0 +1,183 @@
+{
+  "all_mutants": [
+    "allow_zero_distance",
+    "linear_instead_of_square",
+    "relax_tolerance",
+    "invert_monotonicity",
+    "narrow_overflow"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_distance": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_coulomb.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "coulomb_exact_match return goal CoulombExactRat (vacuously accepts zero-distance inputs (36, 0, 144, 0) where 0 == 0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8d623a1b8335e8673213fa086d0e7f1cee5ac8e4cc69c8b98ab242589718fcac",
+        "proofs/Lib.antt": "3ae9dbe142c69a75f05fb25b35c4ae1fe96a64f10329d9e8d0c286da0128f26a",
+        "specs/Lib.antt": "ccaa3557915e5266c3e4cfa0b300285081926ca54b046973e5cba88cae74d2d4",
+        "src/lib.rt": "d8bc9967347b29b98a2e2a7ace3455b7101e776ee4fb179fe2e9010b2190a621"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_distance.stderr": "d05a3dbe8f7fc77b799878769f86eed51c8ce367e1c3cc13643e28b55322324f",
+        "mutant_allow_zero_distance.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        36,
+        0,
+        144,
+        0
+      ]
+    },
+    "invert_monotonicity": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_coulomb.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "coulomb_closer_higher_torsion return goal (flips inverse-square monotonicity d2 < d1 to d1 < d2, contradicting tau1 < tau2 on Coulomb 1785 Trials 1-2 (36,36,144,18))",
+      "inputs_sha256": {
+        "BUILD.bazel": "8d623a1b8335e8673213fa086d0e7f1cee5ac8e4cc69c8b98ab242589718fcac",
+        "proofs/Lib.antt": "3ae9dbe142c69a75f05fb25b35c4ae1fe96a64f10329d9e8d0c286da0128f26a",
+        "specs/Lib.antt": "ccaa3557915e5266c3e4cfa0b300285081926ca54b046973e5cba88cae74d2d4",
+        "src/lib.rt": "191307cacdb9f5cdf90751c43db4742bd025a0184dd061cf8887cfd108ab6f3b"
+      },
+      "logs_sha256": {
+        "mutant_invert_monotonicity.stderr": "0a1bdde4b6758b0c038990fba2b5f4b79beca4bb5c6868f699a2a7b23b2bef52",
+        "mutant_invert_monotonicity.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        36,
+        36,
+        144,
+        18
+      ]
+    },
+    "linear_instead_of_square": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_coulomb.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "coulomb_product_u64 return goal (computes linear tau * d instead of inverse-square tau * d^2, failing Coulomb 1785 Trials 1-2: 36*36=1,296 != 144*18=2,592)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8d623a1b8335e8673213fa086d0e7f1cee5ac8e4cc69c8b98ab242589718fcac",
+        "proofs/Lib.antt": "3ae9dbe142c69a75f05fb25b35c4ae1fe96a64f10329d9e8d0c286da0128f26a",
+        "specs/Lib.antt": "ccaa3557915e5266c3e4cfa0b300285081926ca54b046973e5cba88cae74d2d4",
+        "src/lib.rt": "8b57ac1b39a426f9556678b57687b641620525863e08d5358bdc6379d67434d5"
+      },
+      "logs_sha256": {
+        "mutant_linear_instead_of_square.stderr": "9be83c0d8713ee81f469a00dbde88fca158bc17bfac9b8d4d3fdf9d9bd20d3e0",
+        "mutant_linear_instead_of_square.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        36,
+        36,
+        144,
+        18
+      ]
+    },
+    "narrow_overflow": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_coulomb.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "coulomb_product_u64 overflow_mul obligation in u32 (tau * d^2 >= 2^32 on unconstrained u16, e.g. (5000, 1000) -> 5,000,000,000)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8d623a1b8335e8673213fa086d0e7f1cee5ac8e4cc69c8b98ab242589718fcac",
+        "proofs/Lib.antt": "3ae9dbe142c69a75f05fb25b35c4ae1fe96a64f10329d9e8d0c286da0128f26a",
+        "specs/Lib.antt": "ccaa3557915e5266c3e4cfa0b300285081926ca54b046973e5cba88cae74d2d4",
+        "src/lib.rt": "06ee80fd9958e8856ce78e944cf56b3acd0aa2116d054f16439145769cd49593"
+      },
+      "logs_sha256": {
+        "mutant_narrow_overflow.stderr": "43acac7453472ca11cfcdd1c3aafbc52d752ecc2e95b8e6d196bf2ca8e2f7cfa",
+        "mutant_narrow_overflow.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        5000,
+        1000
+      ]
+    },
+    "relax_tolerance": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_coulomb.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "coulomb_within_tolerance return goals CoulombWithinTolRat / CoulombWithinTolNat (relaxes upper tolerance from 1/20 = 5% to 2/20 = 10%)",
+      "inputs_sha256": {
+        "BUILD.bazel": "8d623a1b8335e8673213fa086d0e7f1cee5ac8e4cc69c8b98ab242589718fcac",
+        "proofs/Lib.antt": "3ae9dbe142c69a75f05fb25b35c4ae1fe96a64f10329d9e8d0c286da0128f26a",
+        "specs/Lib.antt": "ccaa3557915e5266c3e4cfa0b300285081926ca54b046973e5cba88cae74d2d4",
+        "src/lib.rt": "34104e3f8e4f2bd49bb8d235454d140ffa49eb75d912ddebf8d8efd91ebd9773"
+      },
+      "logs_sha256": {
+        "mutant_relax_tolerance.stderr": "ab3e8842b4037a7412f15e591ebf7eaf7b1ec2e67e0bd696d9d5e8d34e40ed2a",
+        "mutant_relax_tolerance.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        20,
+        1,
+        22,
+        1
+      ]
+    }
+  },
+  "mutants_requested": [
+    "allow_zero_distance",
+    "linear_instead_of_square",
+    "relax_tolerance",
+    "invert_monotonicity",
+    "narrow_overflow"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_coulomb.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "8d623a1b8335e8673213fa086d0e7f1cee5ac8e4cc69c8b98ab242589718fcac",
+      "proofs/Lib.antt": "3ae9dbe142c69a75f05fb25b35c4ae1fe96a64f10329d9e8d0c286da0128f26a",
+      "specs/Lib.antt": "ccaa3557915e5266c3e4cfa0b300285081926ca54b046973e5cba88cae74d2d4",
+      "src/lib.rt": "86ae20409721cef6d5b7d07d827f96e47dbc88047385f3be7d9f27db65494a97"
+    },
+    "logs_sha256": {
+      "positive.stderr": "d5769f18bafc69d9de35cfc4202264adf1e442e8e1dd498b0bdbcd9e5ac4faca",
+      "positive.stdout": "4a637c75324c08c9954b5afdaf6bee11d664761d6e92d9a0d86ffdc49569086e"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "ba81aa943374f1f18b3ab265b825e3672ece0605aac509861da6c5c653de4846",
+  "status": "review_required",
+  "target": "openscilang_coulomb",
+  "verifier_sha256": "f1c5cf117164b6148859d6b326adb5b56e593ba1322d8e5d17fe3c73c34ca2bd"
+}

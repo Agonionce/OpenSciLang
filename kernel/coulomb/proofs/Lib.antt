@@ -1,0 +1,515 @@
+-- Proofs for Coulomb's Inverse-Square Torsion Law (Featured Task #25).
+--
+-- Proves with zero axioms:
+--   1. Equivalence between anti-cheating rational inverse-square torsion balance
+--      (`CoulombExactRat`: `tau2 = tau1 * (d1 / d2)^2` in `native.Rat`) and
+--      cleared-denominator equality `tau1 * d1^2 = tau2 * d2^2`.
+--   2. Two-sided `abs` equivalence between anti-cheating `CoulombWithinTolRat`
+--      (`|tau2 - tau2_pred| <= tau2_pred / 20` in `native.Rat`) and cleared-denominator
+--      `CoulombWithinTolNat` (`19 * (tau1 * d1^2) <= 20 * (tau2 * d2^2) <= 21 * (tau1 * d1^2)`).
+--   3. Strict positivity and elimination of zero-distance / zero-torsion vacuity.
+--   4. Symmetry and 3-trial transitivity for constant-charge torsion balance runs.
+--   5. Strict inverse-square monotonicity (`d2 < d1 <-> tau1 < tau2`,
+--      `d2 <= d1 <-> tau1 <= tau2`, `d1 = d2 <-> tau1 = tau2`).
+--   6. Exact safe `u32` (`tau <= 4000, d <= 1000 => tau*d^2 <= 4,000,000,000 < 2^32`)
+--      and full `u16 x u16 -> u64` (`21 * 65535^3 = 5,910,703,932,112,875 < 2^64`) bounds,
+--      paired with formal `u32` overflow witness `(5000, 1000)`.
+--   7. Primary Coulomb (1785, pp. 573-574) witnesses: exact Trials 1-2 (`46,656` in deg,
+--      `373,248` in half-deg), ideal 9 deg / 576 deg check, and formal 5%-tolerance
+--      rejection of raw Trial 3 `(1151, 17)` (10.88% low) and rounded `(1152, 17)` (10.80% low).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_coulomb.specs use
+    CoulombExactRat, CoulombWithinTolNat, CoulombWithinTolRat, D_U32_MAX,
+    SafeCoulombProdU32, SafeCoulombU32, TAU_U32_MAX, TOL_DEN, ValidCoulombPair,
+    coulomb_pred_tau, inv_sq_scale
+from native.Nat use
+    le_dest, le_of_mul-le-mul_left, le_of_mul-le-mul_right, mul-le-mul, mul-le-mul_left,
+    mul-le-mul_right, suc-pred-eq_of_pos, zero-lt-suc
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_of_Below, abs, field_computes, inv, max-eq_left, max-eq_right, mk,
+    mul-inv, mul-one, mul_assoc, mul_comm, nat, neg, sound, zero-lt-one, zero-mul as qzero-mul,
+    ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Exact safe u32 and u64 overflow bounds ----
+
+pub d_sq_u16_bound : (d : ℕ) → d ≤ 65535 → d * d ≤ 65535 * 65535
+d_sq_u16_bound d hd = mul-le-mul hd hd
+
+-- Full u16 x u16 product fits u64: 65535 * 65535^2 = 281,462,092,005,375 < 2^48 < 2^64.
+pub coulomb_prod_u64_bound :
+    (tau d : ℕ) → tau ≤ 65535 → d ≤ 65535 → tau * (d * d) ≤ 65535 * (65535 * 65535)
+coulomb_prod_u64_bound tau d ht hd = mul-le-mul ht (d_sq_u16_bound d hd)
+
+-- Scaled 21 * (tau * d^2) <= 5,910,703,932,112,875 < 18,446,744,073,709,551,615 = 2^64 - 1.
+pub coulomb_scaled_u64_bound :
+    (c p : ℕ) → c ≤ 21 → p ≤ 65535 * (65535 * 65535) → c * p ≤ 21 * (65535 * (65535 * 65535))
+coulomb_scaled_u64_bound c p hc hp = mul-le-mul hc hp
+
+-- Safe u32 box: tau <= 4000, d <= 1000 => tau * d^2 <= 4,000,000,000 < 2^32 - 1.
+pub d_sq_u32_bound : (d : ℕ) → d ≤ D_U32_MAX → d * d ≤ D_U32_MAX * D_U32_MAX
+d_sq_u32_bound d hd = mul-le-mul hd hd
+
+pub coulomb_prod_u32_bound :
+    (tau d : ℕ) → tau ≤ TAU_U32_MAX → d ≤ D_U32_MAX
+    → tau * (d * d) ≤ TAU_U32_MAX * (D_U32_MAX * D_U32_MAX)
+coulomb_prod_u32_bound tau d ht hd = mul-le-mul ht (d_sq_u32_bound d hd)
+
+-- Explicit u32 overflow witness just outside the safe box: 5000 * 1000^2 = 5,000,000,000 > 2^32 - 1.
+pub witness_u32_overflow_outside_box : 4294967295 < 5000 * (1000 * 1000)
+witness_u32_overflow_outside_box = omega
+
+-- ---- Positivity & natural-number helpers ----
+
+mul_pos_nat : (x y : ℕ) → 0 < x → 0 < y → 0 < x * y
+mul_pos_nat zero y hx hy = absurd omega
+mul_pos_nat (suc x') zero hx hy = absurd omega
+mul_pos_nat (suc x') (suc y') hx hy = omega
+
+pub sq_pos : (x : ℕ) → 0 < x → 0 < x * x
+sq_pos x hx = mul_pos_nat x x hx hx
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+-- ---- Abstract native.Rat inverse-square reduction & two-sided 1/20 tolerance ----
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+mul_nat_20_inv : nat 20 *ℚ mk (frac 1 0 19) ≡ 𝟙
+unfolding field_computes
+mul_nat_20_inv = sound refl
+
+inv_20 : inv (nat 20) ≡ mk (frac 1 0 19)
+inv_20 = inv_eq_of_mul (nat 20) (mk (frac 1 0 19)) mul_nat_20_inv
+
+-- Reduce anti-cheating rational prediction `tau1 * ((d1 / d2) * (d1 / d2))` to a single fraction.
+pred_tau_as_frac :
+    (tau1 d1 k2 : ℕ)
+    → coulomb_pred_tau tau1 d1 (suc k2)
+      ≡ mk (frac (tau1 * (d1 * d1)) 0 (k2 + suc k2 * k2))
+unfolding field_computes
+pred_tau_as_frac tau1 d1 k2 = sound omega
+
+nat_as_frac : (n : ℕ) → nat n ≡ mk (frac n 0 0)
+unfolding field_computes
+nat_as_frac n = sound omega
+
+-- Abstract equality `nat tau2 = mk (frac p 0 d)` <=> `tau2 * suc d = p`.
+nat_eq_frac_iff : (tau2 p d : ℕ) → (nat tau2 ≡ mk (frac p 0 d)) ↔ (p ≡ tau2 * suc d)
+nat_eq_frac_iff tau2 p d =
+    let en = nat_as_frac tau2 in
+    (
+      λ eq.
+        let eq' : mk (frac tau2 0 0) ≡ mk (frac p 0 d) = sym en ∙ eq in
+        let h1 : mk (frac tau2 0 0) ≤ℚ mk (frac p 0 d) =
+          subst (λ (t : ℚ). mk (frac tau2 0 0) ≤ℚ t) eq' (≤_of_Below (frac tau2 0 0) (frac tau2 0 0) omega) in
+        let h2 : mk (frac p 0 d) ≤ℚ mk (frac tau2 0 0) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac tau2 0 0)) eq' (≤_of_Below (frac tau2 0 0) (frac tau2 0 0) omega) in
+        omega (
+          Below-of_≤ (frac tau2 0 0) (frac p 0 d) h1,
+          Below-of_≤ (frac p 0 d) (frac tau2 0 0) h2
+        ),
+      λ eq_n. en ∙ sound (omega eq_n)
+    )
+
+-- Two-sided abs tolerance 1/20: `|nat tau2 - mk (frac p 0 d)| <= mk (frac p 0 d) / 20`.
+diff_nat_frac :
+    (tau2 p d : ℕ)
+    → nat tau2 -ℚ mk (frac p 0 d) ≡ mk (frac (tau2 * suc d) p d)
+unfolding field_computes
+diff_nat_frac tau2 p d = sound omega
+
+rhs_div_20_frac :
+    (p d : ℕ)
+    → mk (frac p 0 d) *ℚ mk (frac 1 0 19) ≡ mk (frac p 0 (19 + 20 * d))
+unfolding field_computes
+rhs_div_20_frac p d = sound omega
+
+abs_frac_ge : (a b d : ℕ) → b ≤ a → abs (mk (frac a b d)) ≡ mk (frac a b d)
+unfolding field_computes
+abs_frac_ge a b d hle =
+    max-eq_left (mk (frac a b d)) (neg (mk (frac a b d)))
+      (≤_of_Below (Frac.neg (frac a b d)) (frac a b d) (omega (mul-le-mul_right (suc d) hle)))
+
+abs_frac_lt : (a b d : ℕ) → a ≤ b → abs (mk (frac a b d)) ≡ mk (frac b a d)
+unfolding field_computes
+abs_frac_lt a b d hle =
+    max-eq_right (mk (frac a b d)) (neg (mk (frac a b d)))
+      (≤_of_Below (frac a b d) (Frac.neg (frac a b d)) (omega (mul-le-mul_right (suc d) hle)))
+
+upper_20_iff :
+    (a b d : ℕ) → (mk (frac a b d) ≤ℚ mk (frac b 0 (19 + 20 * d))) ↔ (20 * a ≤ 21 * b)
+upper_20_iff a b d = (
+  λ h.
+    let hb = Below-of_≤ (frac a b d) (frac b 0 (19 + 20 * d)) h in
+    let hmul : (20 * a) * suc d ≤ (21 * b) * suc d = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc d),
+  λ h.
+    let hmul : (20 * a) * suc d ≤ (21 * b) * suc d = mul-le-mul_right (suc d) h in
+    ≤_of_Below (frac a b d) (frac b 0 (19 + 20 * d)) (omega hmul)
+)
+
+lower_20_iff :
+    (a b d : ℕ) → (mk (frac b a d) ≤ℚ mk (frac b 0 (19 + 20 * d))) ↔ (19 * b ≤ 20 * a)
+lower_20_iff a b d = (
+  λ h.
+    let hb = Below-of_≤ (frac b a d) (frac b 0 (19 + 20 * d)) h in
+    let hmul : (19 * b) * suc d ≤ (20 * a) * suc d = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc d),
+  λ h.
+    let hmul : (19 * b) * suc d ≤ (20 * a) * suc d = mul-le-mul_right (suc d) h in
+    ≤_of_Below (frac b a d) (frac b 0 (19 + 20 * d)) (omega hmul)
+)
+
+abs_diff_le_20_iff :
+    (a b d : ℕ)
+    → (abs (mk (frac a b d)) ≤ℚ mk (frac b 0 (19 + 20 * d)))
+      ↔ ((19 * b ≤ 20 * a) × (20 * a ≤ 21 * b))
+abs_diff_le_20_iff a b d =
+    elim (nat_le_dec b a) [
+      | inl hba ↦
+          let e = abs_frac_ge a b d hba in
+          let step = upper_20_iff a b d in
+          (
+            λ h.
+              let h1 = subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) e h in
+              (omega hba, step.0 h1),
+            λ h.
+              subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) (sym e) (step.1 h.1)
+          )
+      | inr hab ↦
+          let hle : a ≤ b = omega hab in
+          let e = abs_frac_lt a b d hle in
+          let step = lower_20_iff a b d in
+          (
+            λ h.
+              let h1 = subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) e h in
+              (step.0 h1, omega hle),
+            λ h.
+              subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) (sym e) (step.1 h.0)
+          )
+    ]
+
+-- ---- Core Coulomb exact & tolerance equivalences ----
+
+suc_sq_eq : (k : ℕ) → suc (k + suc k * k) ≡ suc k * suc k
+suc_sq_eq k = omega
+
+pred_eq_iff_nat :
+    (tau1 d1 tau2 k2 : ℕ)
+    → (nat tau2 ≡ coulomb_pred_tau tau1 d1 (suc k2))
+      ↔ (tau1 * (d1 * d1) ≡ tau2 * (suc k2 * suc k2))
+pred_eq_iff_nat tau1 d1 tau2 k2 =
+    let d = k2 + suc k2 * k2 in
+    let ep = pred_tau_as_frac tau1 d1 k2 in
+    let base = nat_eq_frac_iff tau2 (tau1 * (d1 * d1)) d in
+    let esq : suc d ≡ suc k2 * suc k2 = suc_sq_eq k2 in
+    (
+      λ h.
+        let h1 = base.0 (h ∙ ep) in
+        subst (λ (z : ℕ). tau1 * (d1 * d1) ≡ tau2 * z) esq h1,
+      λ h.
+        let h1 = subst (λ (z : ℕ). tau1 * (d1 * d1) ≡ tau2 * z) (sym esq) h in
+        base.1 h1 ∙ sym ep
+    )
+
+pub coulomb_exact_iff_nat :
+    (tau1 d1 tau2 d2 : ℕ)
+    → CoulombExactRat tau1 d1 tau2 d2
+      ↔ (ValidCoulombPair tau1 d1 tau2 d2 × (tau1 * (d1 * d1) ≡ tau2 * (d2 * d2)))
+unfolding CoulombExactRat
+coulomb_exact_iff_nat tau1 d1 tau2 d2 = (
+  λ h.
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos h.0.3 in
+    let h1 = subst (λ (z : ℕ). nat tau2 ≡ coulomb_pred_tau tau1 d1 z) (sym e2) h.1 in
+    let eq = (pred_eq_iff_nat tau1 d1 tau2 (pred d2)).0 h1 in
+    let eq' = subst (λ (z : ℕ). tau1 * (d1 * d1) ≡ tau2 * (z * z)) e2 eq in
+    (h.0, eq'),
+  λ h.
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos h.0.3 in
+    let h1 = subst (λ (z : ℕ). tau1 * (d1 * d1) ≡ tau2 * (z * z)) (sym e2) h.1 in
+    let eq = (pred_eq_iff_nat tau1 d1 tau2 (pred d2)).1 h1 in
+    let eq' = subst (λ (z : ℕ). nat tau2 ≡ coulomb_pred_tau tau1 d1 z) e2 eq in
+    (h.0, eq')
+)
+
+pub coulomb_exact_iff_fields :
+    (tau1 d1 tau2 d2 : ℕ)
+    → CoulombExactRat tau1 d1 tau2 d2
+      ↔ ((0 < tau1) × (0 < d1) × (0 < tau2) × (0 < d2)
+         × (tau1 * (d1 * d1) ≡ tau2 * (d2 * d2)))
+coulomb_exact_iff_fields tau1 d1 tau2 d2 = (
+  λ h.
+    let hn = (coulomb_exact_iff_nat tau1 d1 tau2 d2).0 h in
+    (hn.0.0, hn.0.1, hn.0.2, hn.0.3, hn.1),
+  λ h.
+    (coulomb_exact_iff_nat tau1 d1 tau2 d2).1 ((h.0, h.1, h.2, h.3), h.4)
+)
+
+pred_tol_20_iff :
+    (tau1 d1 tau2 k2 : ℕ)
+    → (abs (nat tau2 -ℚ coulomb_pred_tau tau1 d1 (suc k2))
+       ≤ℚ coulomb_pred_tau tau1 d1 (suc k2) /ℚ nat TOL_DEN)
+      ↔ ((19 * (tau1 * (d1 * d1)) ≤ 20 * (tau2 * (suc k2 * suc k2)))
+         × (20 * (tau2 * (suc k2 * suc k2)) ≤ 21 * (tau1 * (d1 * d1))))
+pred_tol_20_iff tau1 d1 tau2 k2 =
+    let p = tau1 * (d1 * d1) in
+    let d = k2 + suc k2 * k2 in
+    let ep = pred_tau_as_frac tau1 d1 k2 in
+    let lhs_eq : nat tau2 -ℚ coulomb_pred_tau tau1 d1 (suc k2) ≡ mk (frac (tau2 * suc d) p d) =
+      ap (λ (t : ℚ). nat tau2 -ℚ t) ep ∙ diff_nat_frac tau2 p d in
+    let rhs_eq : coulomb_pred_tau tau1 d1 (suc k2) /ℚ nat TOL_DEN ≡ mk (frac p 0 (19 + 20 * d)) =
+      ap (λ (t : ℚ). t *ℚ inv (nat TOL_DEN)) ep
+      ∙ ap (λ (t : ℚ). mk (frac p 0 d) *ℚ t) inv_20
+      ∙ rhs_div_20_frac p d in
+    let step = abs_diff_le_20_iff (tau2 * suc d) p d in
+    let esq : suc d ≡ suc k2 * suc k2 = suc_sq_eq k2 in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). abs t ≤ℚ coulomb_pred_tau tau1 d1 (suc k2) /ℚ nat TOL_DEN) lhs_eq h in
+        let h2 = subst (λ (t : ℚ). abs (mk (frac (tau2 * suc d) p d)) ≤ℚ t) rhs_eq h1 in
+        let r = step.0 h2 in
+        subst (λ (z : ℕ). (19 * p ≤ 20 * (tau2 * z)) × (20 * (tau2 * z) ≤ 21 * p)) esq r,
+      λ h.
+        let h0 = subst (λ (z : ℕ). (19 * p ≤ 20 * (tau2 * z)) × (20 * (tau2 * z) ≤ 21 * p)) (sym esq) h in
+        let h2 = step.1 h0 in
+        let h1 = subst (λ (t : ℚ). abs (mk (frac (tau2 * suc d) p d)) ≤ℚ t) (sym rhs_eq) h2 in
+        subst (λ (t : ℚ). abs t ≤ℚ coulomb_pred_tau tau1 d1 (suc k2) /ℚ nat TOL_DEN) (sym lhs_eq) h1
+    )
+
+pub coulomb_within_tol_iff_nat :
+    (tau1 d1 tau2 d2 : ℕ) → CoulombWithinTolRat tau1 d1 tau2 d2 ↔ CoulombWithinTolNat tau1 d1 tau2 d2
+unfolding CoulombWithinTolRat CoulombWithinTolNat
+coulomb_within_tol_iff_nat tau1 d1 tau2 d2 = (
+  λ h.
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos h.0.3 in
+    let h1 = subst (λ (z : ℕ). abs (nat tau2 -ℚ coulomb_pred_tau tau1 d1 z)
+                               ≤ℚ coulomb_pred_tau tau1 d1 z /ℚ nat TOL_DEN) (sym e2) h.1 in
+    let r = (pred_tol_20_iff tau1 d1 tau2 (pred d2)).0 h1 in
+    let r' = subst (λ (z : ℕ). (19 * (tau1 * (d1 * d1)) ≤ 20 * (tau2 * (z * z)))
+                               × (20 * (tau2 * (z * z)) ≤ 21 * (tau1 * (d1 * d1)))) e2 r in
+    (h.0, r'.0, r'.1),
+  λ h.
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos h.0.3 in
+    let h1 = subst (λ (z : ℕ). (19 * (tau1 * (d1 * d1)) ≤ 20 * (tau2 * (z * z)))
+                               × (20 * (tau2 * (z * z)) ≤ 21 * (tau1 * (d1 * d1)))) (sym e2) (h.1, h.2) in
+    let r = (pred_tol_20_iff tau1 d1 tau2 (pred d2)).1 h1 in
+    let r' = subst (λ (z : ℕ). abs (nat tau2 -ℚ coulomb_pred_tau tau1 d1 z)
+                               ≤ℚ coulomb_pred_tau tau1 d1 z /ℚ nat TOL_DEN) e2 r in
+    (h.0, r')
+)
+
+pub coulomb_tol_nat_iff_fields :
+    (tau1 d1 tau2 d2 : ℕ)
+    → CoulombWithinTolNat tau1 d1 tau2 d2
+      ↔ ((0 < tau1) × (0 < d1) × (0 < tau2) × (0 < d2)
+         × (19 * (tau1 * (d1 * d1)) ≤ 20 * (tau2 * (d2 * d2)))
+         × (20 * (tau2 * (d2 * d2)) ≤ 21 * (tau1 * (d1 * d1))))
+unfolding CoulombWithinTolNat
+coulomb_tol_nat_iff_fields tau1 d1 tau2 d2 = (
+  λ h. (h.0.0, h.0.1, h.0.2, h.0.3, h.1, h.2),
+  λ h. ((h.0, h.1, h.2, h.3), h.4, h.5)
+)
+
+pub coulomb_tol_rat_iff_fields :
+    (tau1 d1 tau2 d2 : ℕ)
+    → CoulombWithinTolRat tau1 d1 tau2 d2
+      ↔ ((0 < tau1) × (0 < d1) × (0 < tau2) × (0 < d2)
+         × (19 * (tau1 * (d1 * d1)) ≤ 20 * (tau2 * (d2 * d2)))
+         × (20 * (tau2 * (d2 * d2)) ≤ 21 * (tau1 * (d1 * d1))))
+coulomb_tol_rat_iff_fields tau1 d1 tau2 d2 = (
+  λ h. (coulomb_tol_nat_iff_fields tau1 d1 tau2 d2).0 ((coulomb_within_tol_iff_nat tau1 d1 tau2 d2).0 h),
+  λ h. (coulomb_within_tol_iff_nat tau1 d1 tau2 d2).1 ((coulomb_tol_nat_iff_fields tau1 d1 tau2 d2).1 h)
+)
+
+pub coulomb_exact_implies_within_tol :
+    (tau1 d1 tau2 d2 : ℕ) → CoulombExactRat tau1 d1 tau2 d2 → CoulombWithinTolRat tau1 d1 tau2 d2
+coulomb_exact_implies_within_tol tau1 d1 tau2 d2 hc =
+    let f = (coulomb_exact_iff_fields tau1 d1 tau2 d2).0 hc in
+    (coulomb_tol_rat_iff_fields tau1 d1 tau2 d2).1 (f.0, f.1, f.2, f.3, omega f.4, omega f.4)
+
+pub safe_coulomb_u32_iff :
+    (tau d : ℕ)
+    → SafeCoulombU32 tau d ↔ ((0 < tau) × (0 < d) × (tau ≤ TAU_U32_MAX) × (d ≤ D_U32_MAX))
+unfolding SafeCoulombU32
+safe_coulomb_u32_iff tau d = (
+  λ h. (h.0, h.1, h.2, h.3),
+  λ h. (h.0, h.1, h.2, h.3)
+)
+
+pub safe_coulomb_prod_u32_of_bounds :
+    (tau d : ℕ)
+    → 0 < tau → 0 < d → tau ≤ TAU_U32_MAX → d ≤ D_U32_MAX
+    → SafeCoulombProdU32 tau d (tau * (d * d))
+unfolding SafeCoulombProdU32
+safe_coulomb_prod_u32_of_bounds tau d ht hd bt bd = (
+  (safe_coulomb_u32_iff tau d).1 (ht, hd, bt, bd),
+  refl
+)
+
+-- ---- Symmetry, 3-trial transitivity, zero-vacuity elimination & strict inverse-square monotonicity ----
+
+pub coulomb_exact_sym :
+    (tau1 d1 tau2 d2 : ℕ) → CoulombExactRat tau1 d1 tau2 d2 → CoulombExactRat tau2 d2 tau1 d1
+coulomb_exact_sym tau1 d1 tau2 d2 h =
+    let f = (coulomb_exact_iff_fields tau1 d1 tau2 d2).0 h in
+    (coulomb_exact_iff_fields tau2 d2 tau1 d1).1 (f.2, f.3, f.0, f.1, sym f.4)
+
+pub coulomb_exact_trans :
+    (tau1 d1 tau2 d2 tau3 d3 : ℕ)
+    → CoulombExactRat tau1 d1 tau2 d2
+    → CoulombExactRat tau2 d2 tau3 d3
+    → CoulombExactRat tau1 d1 tau3 d3
+coulomb_exact_trans tau1 d1 tau2 d2 tau3 d3 h12 h23 =
+    let f12 = (coulomb_exact_iff_fields tau1 d1 tau2 d2).0 h12 in
+    let f23 = (coulomb_exact_iff_fields tau2 d2 tau3 d3).0 h23 in
+    (coulomb_exact_iff_fields tau1 d1 tau3 d3).1 (f12.0, f12.1, f23.2, f23.3, f12.4 ∙ f23.4)
+
+-- Explicit zero-distance and zero-torsion vacuity elimination.
+pub zero_distance_excluded : (tau1 tau2 d2 : ℕ) → ¬ CoulombExactRat tau1 0 tau2 d2
+zero_distance_excluded tau1 tau2 d2 h = omega ((coulomb_exact_iff_fields tau1 0 tau2 d2).0 h).1
+
+pub zero_torsion_excluded : (d1 tau2 d2 : ℕ) → ¬ CoulombExactRat 0 d1 tau2 d2
+zero_torsion_excluded d1 tau2 d2 h = omega ((coulomb_exact_iff_fields 0 d1 tau2 d2).0 h).0
+
+sq_lt_of_lt : (x y : ℕ) → x < y → x * x < y * y
+sq_lt_of_lt x y hlt =
+    let (d, eq) = le_dest hlt in
+    let h_exp : x * x < (suc x + d) * (suc x + d) = omega in
+    subst (λ (z : ℕ). x * x < z * z) eq h_exp
+
+sq_le_iff : (x y : ℕ) → (x ≤ y) ↔ (x * x ≤ y * y)
+sq_le_iff x y = (
+  λ h. mul-le-mul h h,
+  λ h.
+    elim (nat_le_dec x y) [
+      | inl hle ↦ hle
+      | inr hgt ↦ absurd (omega (h, sq_lt_of_lt y x hgt))
+    ]
+)
+
+-- Inverse-square monotonicity: closer separation (d2 <= d1) <=> higher torsion (tau1 <= tau2).
+pub coulomb_mono_le :
+    (tau1 d1 tau2 d2 : ℕ) → CoulombExactRat tau1 d1 tau2 d2 → (d2 ≤ d1) ↔ (tau1 ≤ tau2)
+coulomb_mono_le tau1 d1 tau2 d2 hc =
+    let f = (coulomb_exact_iff_fields tau1 d1 tau2 d2).0 hc in
+    let ht2 : 0 < tau2 = f.2 in
+    let hd1sq : 0 < d1 * d1 = sq_pos d1 f.1 in
+    let eq : tau1 * (d1 * d1) ≡ tau2 * (d2 * d2) = f.4 in
+    (
+      λ hd.
+        let hsq : d2 * d2 ≤ d1 * d1 = (sq_le_iff d2 d1).0 hd in
+        let hmul : tau1 * (d1 * d1) ≤ tau2 * (d1 * d1) =
+          subst (λ (z : ℕ). z ≤ tau2 * (d1 * d1)) (sym eq) (mul-le-mul_left tau2 hsq) in
+        le_of_mul-le-mul_right hmul hd1sq,
+      λ ht.
+        let hmul : tau2 * (d2 * d2) ≤ tau2 * (d1 * d1) =
+          subst (λ (z : ℕ). z ≤ tau2 * (d1 * d1)) eq (mul-le-mul_right (d1 * d1) ht) in
+        (sq_le_iff d2 d1).1 (le_of_mul-le-mul_left hmul ht2)
+    )
+
+pub coulomb_mono_strict :
+    (tau1 d1 tau2 d2 : ℕ) → CoulombExactRat tau1 d1 tau2 d2 → (d2 < d1) ↔ (tau1 < tau2)
+coulomb_mono_strict tau1 d1 tau2 d2 hc =
+    let h_rev = coulomb_mono_le tau2 d2 tau1 d1 (coulomb_exact_sym tau1 d1 tau2 d2 hc) in
+    (
+      λ hd.
+        let not_le : ¬ (tau2 ≤ tau1) = λ ht. omega (hd, h_rev.1 ht) in
+        omega not_le,
+      λ ht.
+        let not_le : ¬ (d1 ≤ d2) = λ hd. omega (ht, h_rev.0 hd) in
+        omega not_le
+    )
+
+pub coulomb_equal_d_iff_tau :
+    (tau1 d1 tau2 d2 : ℕ) → CoulombExactRat tau1 d1 tau2 d2 → (d1 ≡ d2) ↔ (tau1 ≡ tau2)
+coulomb_equal_d_iff_tau tau1 d1 tau2 d2 hc =
+    let fwd = coulomb_mono_le tau1 d1 tau2 d2 hc in
+    let bwd = coulomb_mono_le tau2 d2 tau1 d1 (coulomb_exact_sym tau1 d1 tau2 d2 hc) in
+    (
+      λ ed. omega (fwd.0 (omega ed), bwd.0 (omega ed)),
+      λ et. omega (fwd.1 (omega et), bwd.1 (omega et))
+    )
+
+pub coulomb_closer_iff :
+    (tau1 d1 tau2 d2 : ℕ)
+    → (CoulombExactRat tau1 d1 tau2 d2 × (tau1 < tau2))
+      ↔ (CoulombExactRat tau1 d1 tau2 d2 × (d2 < d1))
+coulomb_closer_iff tau1 d1 tau2 d2 = (
+  λ h. (h.0, (coulomb_mono_strict tau1 d1 tau2 d2 h.0).1 h.1),
+  λ h. (h.0, (coulomb_mono_strict tau1 d1 tau2 d2 h.0).0 h.1)
+)
+
+-- ---- Primary Coulomb (1785, pp. 573-574) formal witnesses ----
+
+-- Trials 1 & 2 in degrees: (tau=36, d=36) and (tau=144, d=18), exact 46,656.
+pub witness_coulomb_1785_trials_1_2_deg : CoulombExactRat 36 36 144 18
+witness_coulomb_1785_trials_1_2_deg =
+    (coulomb_exact_iff_fields 36 36 144 18).1 (omega, omega, omega, omega, refl)
+
+-- Trials 1 & 2 in exact half-degrees: (tau=72, d=72) and (tau=288, d=36), exact 373,248.
+pub witness_coulomb_1785_trials_1_2_halfdeg : CoulombExactRat 72 72 288 36
+witness_coulomb_1785_trials_1_2_halfdeg =
+    (coulomb_exact_iff_fields 72 72 288 36).1 (omega, omega, omega, omega, refl)
+
+-- Ideal Trial 3 at exact half-distance 9 deg (18 half-deg) and 576 deg (1152 half-deg).
+pub witness_coulomb_1785_ideal_9deg : CoulombExactRat 288 36 1152 18
+witness_coulomb_1785_ideal_9deg =
+    (coulomb_exact_iff_fields 288 36 1152 18).1 (omega, omega, omega, omega, refl)
+
+-- Raw Trial 3 (tau=575.5 deg = 1151 half-deg, d=8.5 deg = 17 half-deg) is 10.88% low:
+-- formally rejected at 1/20 (= 5%) relative tolerance!
+pub witness_coulomb_1785_trial3_rejected_5pct : ¬ CoulombWithinTolRat 72 72 1151 17
+witness_coulomb_1785_trial3_rejected_5pct h =
+    omega ((coulomb_tol_rat_iff_fields 72 72 1151 17).0 h).4
+
+-- Rounded Trial 3 (tau=576 deg = 1152 half-deg, d=8.5 deg = 17 half-deg) is 10.80% low:
+-- also formally rejected at 1/20 (= 5%) relative tolerance.
+pub witness_coulomb_1785_trial3_576_rejected_5pct : ¬ CoulombWithinTolRat 288 36 1152 17
+witness_coulomb_1785_trial3_576_rejected_5pct h =
+    omega ((coulomb_tol_rat_iff_fields 288 36 1152 17).0 h).4
+
+-- Zero-distance vacuity rejection: (36, 0, 144, 0).
+pub witness_zero_distance_rejected : ¬ CoulombWithinTolRat 36 0 144 0
+witness_zero_distance_rejected h =
+    omega ((coulomb_tol_rat_iff_fields 36 0 144 0).0 h).1
+
+-- Discharge casts, overflow checks, and postconditions at the generated goals.
+pub ruleset default_tactic = (
+  auto,
+  d_sq_u16_bound,
+  coulomb_prod_u64_bound,
+  coulomb_scaled_u64_bound,
+  d_sq_u32_bound,
+  coulomb_prod_u32_bound,
+  coulomb_exact_iff_fields,
+  coulomb_tol_rat_iff_fields,
+  coulomb_tol_nat_iff_fields,
+  coulomb_closer_iff,
+  safe_coulomb_u32_iff,
+  safe_coulomb_prod_u32_of_bounds
+)

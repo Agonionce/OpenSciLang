@@ -1,0 +1,84 @@
+-- Specifications for Coulomb's Inverse-Square Torsion Law (Featured Task #25).
+--
+-- Primary source: C.-A. Coulomb, Premier Mémoire sur l'Électricité et le Magnétisme,
+-- Mémoires de l'Académie royale des sciences, 1785 (1789 Paris Bachelier offprint,
+-- pp. 573-574, archive.org mmoiressurllectr00coul scans n12-n13):
+--   Trial 1: micrometer 0 deg, separation d1 = 36 deg, total torsion tau1 = 36 deg
+--   Trial 2: micrometer 126 deg, separation d2 = 18 deg, total torsion tau2 = 144 deg
+--   Trial 3: micrometer 567 deg, separation d3 = 8.5 deg, total torsion tau3 = 575.5 deg
+--     (printed 576 deg on p. 574; exact half-degree integers: (72, 72), (288, 36), (1151, 17)).
+--
+-- Modeling choices (Featured Task #25, coulomb-source):
+--   - Scale-invariant positive integer coordinates (tau1, d1), (tau2, d2): total
+--     torsion angles (micrometer + separation) and separations in common units.
+--   - Strict positivity domain: ValidCoulombPair requires 0 < tau1, 0 < d1,
+--     0 < tau2, 0 < d2, excluding zero-distance 1/0 singularities and zero-torsion vacuity.
+--   - Relative tolerance 1 / 20 (= 5.0%): accepts Coulomb's exact Trials 1-2 (0.00%)
+--     and arc/chord-corrected Trials 1-2 (~1.29%), while strictly rejecting Trial 3's
+--     raw 10.88% deficit (575.5 at 8.5 deg vs 645.76 predicted, and 576 at 8.5 deg, 10.80%).
+--   - Safe u32 box: TAU_U32_MAX = 4000, D_U32_MAX = 1000 => max tau*d^2 = 4,000,000,000 < 2^32;
+--     full u16 x u16 fits u64 with 21 * 65535^3 = 5,910,703,932,112,875 < 2^64 - 1.
+--
+-- Anti-cheating invariant:
+--   - CoulombExactRat states tau2 = tau1 * (d1 / d2)^2 directly in native.Rat (Q)
+--     without pre-writing the cleared-denominator product tau1 * d1^2 = tau2 * d2^2.
+--   - CoulombWithinTolRat states |tau2 - tau2_pred| <= tau2_pred / 20 directly in
+--     native.Rat (Q) without writing the cleared-denominator constants 19 or 21.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Rat use
+    abs, nat, ℚ, ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+from std.Path use ◌≡◌
+
+-- Safe u32 domain caps and relative-tolerance denominator (1 / 20 = 5.0%).
+abbrev pub TAU_U32_MAX : ℕ
+TAU_U32_MAX = 4000
+
+abbrev pub D_U32_MAX : ℕ
+D_U32_MAX = 1000
+
+abbrev pub TOL_DEN : ℕ
+TOL_DEN = 20
+
+-- ---- Valid strict-positivity and safe u32 domains ----
+
+abbrev pub ValidCoulombPair : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidCoulombPair tau1 d1 tau2 d2 = (0 < tau1) × (0 < d1) × (0 < tau2) × (0 < d2)
+
+unfoldable pub SafeCoulombU32 : ℕ → ℕ → Type 0
+SafeCoulombU32 tau d = (0 < tau) × (0 < d) × (tau ≤ TAU_U32_MAX) × (d ≤ D_U32_MAX)
+
+-- ---- Exact rational inverse-square law (native.Rat) ----
+
+-- Exact rational inverse-square distance factor (d1 / d2)^2 in Q.
+abbrev pub inv_sq_scale : ℕ → ℕ → ℚ
+inv_sq_scale d1 d2 = (d1 // d2) *ℚ (d1 // d2)
+
+-- Exact rational inverse-square torsion prediction: tau2_pred = tau1 * (d1 / d2)^2 in Q.
+abbrev pub coulomb_pred_tau : ℕ → ℕ → ℕ → ℚ
+coulomb_pred_tau tau1 d1 d2 = nat tau1 *ℚ inv_sq_scale d1 d2
+
+-- Anti-cheating exact inverse-square law in Q: positive readings with tau2 = tau1 * (d1 / d2)^2.
+unfoldable pub CoulombExactRat : ℕ → ℕ → ℕ → ℕ → Type 0
+CoulombExactRat tau1 d1 tau2 d2 =
+    ValidCoulombPair tau1 d1 tau2 d2 × (nat tau2 ≡ coulomb_pred_tau tau1 d1 d2)
+
+-- Anti-cheating relative-tolerance specification in Q:
+--   |tau2 - tau1 * (d1 / d2)^2| <= (tau1 * (d1 / d2)^2) / 20.
+unfoldable pub CoulombWithinTolRat : ℕ → ℕ → ℕ → ℕ → Type 0
+CoulombWithinTolRat tau1 d1 tau2 d2 =
+    ValidCoulombPair tau1 d1 tau2 d2
+    × (abs (nat tau2 -ℚ coulomb_pred_tau tau1 d1 d2)
+       ≤ℚ coulomb_pred_tau tau1 d1 d2 /ℚ nat TOL_DEN)
+
+-- Cleared-denominator natural-number tolerance specification (no division or truncated sub):
+--   19 * (tau1 * d1^2) <= 20 * (tau2 * d2^2) <= 21 * (tau1 * d1^2).
+unfoldable pub CoulombWithinTolNat : ℕ → ℕ → ℕ → ℕ → Type 0
+CoulombWithinTolNat tau1 d1 tau2 d2 =
+    ValidCoulombPair tau1 d1 tau2 d2
+    × ((TOL_DEN - 1) * (tau1 * (d1 * d1)) ≤ TOL_DEN * (tau2 * (d2 * d2)))
+    × (TOL_DEN * (tau2 * (d2 * d2)) ≤ (TOL_DEN + 1) * (tau1 * (d1 * d1)))
+
+-- Output contract for runtime-checked u32 product tau * d^2.
+unfoldable pub SafeCoulombProdU32 : ℕ → ℕ → ℕ → Type 0
+SafeCoulombProdU32 tau d prod = SafeCoulombU32 tau d × (prod ≡ tau * (d * d))

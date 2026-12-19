@@ -1,0 +1,51 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_coulomb_38j2mkly:openscilang_coulomb (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_coulomb_38j2mkly:openscilang_coulomb (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_coulomb_38j2mkly:openscilang_coulomb (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_coulomb_38j2mkly/BUILD.bazel:3:15: Checking the theorem of //openscilang_coulomb_38j2mkly:openscilang_coulomb failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_coulomb_38j2mkly:openscilang_coulomb) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_coulomb --output bazel-out/k8-fastbuild/bin/openscilang_coulomb_38j2mkly/openscilang_coulomb.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `coulomb_closer_higher_torsion` has goals that its tactic doesn't prove
+  --> openscilang_coulomb_38j2mkly/src/lib.rt:79:1
+   |
+79 | pub fn coulomb_closer_higher_torsion(tau1: u16, d1: u16, tau2: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { tau1 : ℕ; d1 : ℕ; tau2 : ℕ; d2 : ℕ; }
+      ranges : { tau1 : args.tau1 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); tau2 : args.tau2 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      coulomb_exact_match : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.CoulombExactRat tau1 d1 tau2 d2⟧ where tau1 = args.tau1, d1 = args.d1, tau2 = args.tau2, d2 = args.d2, result = coulomb_exact_match.result; }; }
+      after-if-coulomb_exact_match : { value : Bool; branch :
+      | inl way
+        if-coulomb_exact_match : { is : coulomb_exact_match.result ≡ true; }
+        if-d1-d2 : { is : args.d1 < args.d2; }
+        value-is : after-if-coulomb_exact_match.value ≡ true
+      | inr way
+        not-then-coulomb_exact_match : { branch :
+        | inl way
+          if-coulomb_exact_match : { is : coulomb_exact_match.result ≡ false; }
+        | inr way
+          if-coulomb_exact_match : { is : coulomb_exact_match.result ≡ true; }
+          if-d1-d2 : { is : args.d2 ≤ args.d1; }
+        }
+        value-is : after-if-coulomb_exact_match.value ≡ false
+      }
+    goal returns, line 82 : ⟦(result ≡ true) ↔ (specs.CoulombExactRat tau1 d1 tau2 d2 × (tau1 < tau2))⟧ where tau1 = args.tau1, d1 = args.d1, tau2 = args.tau2, d2 = args.d2, result = after-if-coulomb_exact_match.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_coulomb.crate.needs use coulomb_closer_higher_torsion-returns-goal
+      pub coulomb_closer_higher_torsion-returns {𝓁} : coulomb_closer_higher_torsion-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      coulomb_closer_higher_torsion-returns known = grind_qf
+
+found 1 error
+Target //openscilang_coulomb_38j2mkly:openscilang_coulomb failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.233s, Critical Path: 1.11s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Coulomb kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_coulomb_38j2mkly:openscilang_coulomb']' returned non-zero exit status 1.

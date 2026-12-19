@@ -1,0 +1,101 @@
+//! Coulomb's inverse-square electrostatic torsion-balance kernel (Featured Task #25, coulomb-source).
+//!
+//! Primary source: C.-A. Coulomb, Premier Mémoire sur l'Électricité et le Magnétisme,
+//! Mémoires de l'Académie royale des sciences, 1785 (1789 Paris Bachelier offprint,
+//! pp. 573-574, archive.org mmoiressurllectr00coul scans n12-n13): three torsion-balance
+//! readings (d, tau) = (36, 36), (18, 144), (8.5, 575.5) deg (in half-degrees:
+//! (72, 72), (36, 288), (17, 1151)), where total torsion tau = micrometer + d.
+//!
+//! Inputs:
+//!   - tau1, tau2 in u16: strictly positive total torsion angles (micrometer + separation)
+//!     in a common angular unit (e.g. degrees or half-degrees).
+//!   - d1, d2 in u16: strictly positive ball separations in a common length/angular unit.
+//!
+//! Physical applicability (constant charge with negligible leakage, point-charge limit
+//! without finite-ball induction, arc-to-chord geometry validity below ~25-30 deg or
+//! chord/cos-lever corrected inputs, known zero-point offset, and linear wire torsion)
+//! is a caller assumption outside the integer contract.
+
+/// Computes one exact cleared-denominator Coulomb product tau * d^2 in u64 across
+/// the full u16 x u16 domain:
+///   tau * d^2 <= 65535^3 = 281,462,092,005,375 < 2^48 < 2^64.
+#[total]
+pub fn coulomb_product_u64(tau: u16, d: u16) -> u64
+    ensures { result ≡ tau * (d * d) }
+{
+    let t64: u64 = tau as u64;
+    let d64: u64 = d as u64;
+    t64 * (d64 * d64)
+}
+
+/// Computes tau * d^2 in u32 within the provably overflow-free box tau <= 4,000,
+/// d <= 1,000 (max 4,000 * 1,000^2 = 4,000,000,000 < 2^32 - 1).
+#[total]
+pub fn coulomb_product_u32(tau: u16, d: u16) -> u32
+    requires { (tau ≤ specs.TAU_U32_MAX) × (d ≤ specs.D_U32_MAX) }
+    ensures { result ≡ tau * (d * d) }
+{
+    let t32: u32 = tau as u32;
+    let d32: u32 = d as u32;
+    t32 * (d32 * d32)
+}
+
+/// Decides exact inverse-square torsion balance tau2 = tau1 * (d1 / d2)^2 in Q
+/// on strictly positive readings, rejecting zero distance or zero torsion.
+#[total]
+pub fn coulomb_exact_match(tau1: u16, d1: u16, tau2: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.CoulombExactRat tau1 d1 tau2 d2 }
+{
+    if tau1 == 0 || d1 == 0 || tau2 == 0 || d2 == 0 {
+        false
+    } else {
+        coulomb_product_u64(tau1, d1) == coulomb_product_u64(tau2, d2)
+    }
+}
+
+/// Decides whether two strictly positive torsion-balance readings agree with the
+/// inverse-square prediction tau2_pred = tau1 * (d1 / d2)^2 within 1/20 (= 5.0%)
+/// relative deviation: |tau2 - tau2_pred| <= tau2_pred / 20 in Q.
+///
+/// Maximum scaled product on u16 x u16 is 21 * 65535^3 = 5,910,703,932,112,875 < 2^64 - 1.
+#[total]
+pub fn coulomb_within_tolerance(tau1: u16, d1: u16, tau2: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.CoulombWithinTolRat tau1 d1 tau2 d2 }
+    ensures cleared { (result ≡ true) ↔ specs.CoulombWithinTolNat tau1 d1 tau2 d2 }
+{
+    if tau1 == 0 || d1 == 0 || tau2 == 0 || d2 == 0 {
+        false
+    } else {
+        let lhs: u64 = coulomb_product_u64(tau1, d1);
+        let rhs: u64 = coulomb_product_u64(tau2, d2);
+        19u64 * lhs <= 20u64 * rhs && 20u64 * rhs <= 22u64 * lhs
+    }
+}
+
+/// Decides whether two readings obey exact inverse-square balance with strictly
+/// higher torsion on trial 2 (`tau1 < tau2`), implemented via the proved
+/// inverse-square monotonicity equivalence `d2 < d1 <-> tau1 < tau2`.
+#[total]
+pub fn coulomb_closer_higher_torsion(tau1: u16, d1: u16, tau2: u16, d2: u16) -> bool
+    ensures { (result ≡ true) ↔ (specs.CoulombExactRat tau1 d1 tau2 d2 × (tau1 < tau2)) }
+{
+    coulomb_exact_match(tau1, d1, tau2, d2) && d2 < d1
+}
+
+/// Total runtime-checked u32 product gate (no caller `requires`): enforces
+/// strict positivity and the safe u32 box (0 < tau <= 4000, 0 < d <= 1000).
+#[total]
+pub fn coulomb_checked_product_u32(tau: u16, d: u16) -> Option<u32>
+    ensures {
+        elim result [
+          | Some prod ↦ specs.SafeCoulombProdU32 tau d prod
+          | None ↦ ¬ specs.SafeCoulombU32 tau d
+        ]
+    }
+{
+    if tau == 0 || d == 0 || tau > 4000 || d > 1000 {
+        None
+    } else {
+        Some(coulomb_product_u32(tau, d))
+    }
+}
