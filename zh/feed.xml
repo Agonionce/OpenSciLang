@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-19T20:37:00Z</updated>
+  <updated>2026-12-19T22:14:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html</id>
+    <title>窗函数能藏起仪器干扰吗？</title>
+    <updated>2026-12-19T22:14:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html" type="text/html" />
+    <category term="引力波" />
+    <summary>对齐两版 GW170817 数据，哪段四分之一秒的记录变化最大？</summary>
+    <content type="html">&lt;p&gt;对齐两版 GW170817 数据，哪段四分之一秒的记录变化最大？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;只改变七个片段的边缘权重。利文斯顿中心窗在平权时弱于一个对照，降低边缘权重后却超过全部对照。换到汉福德再试一次。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/406"&gt;@UknownPerson 的台站对照 · #406&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html</id>
     <title>已知精确率和召回率，能反推准确率吗？</title>

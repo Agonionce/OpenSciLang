@@ -14,6 +14,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "gw170817": ("GW170817, a glitch and seven short slices of LIGO data", "GW170817 仪器瞬态与七段 LIGO 数据"),
     "precision-recall": ("Both scores read 0.80. Can accuracy be 67%? What about 69%?", "精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？"),
     "tides": ("A 12.42-hour wave and a 14.79-day wave agree at midnight. When would you sample?", "周期 12.42 小时与 14.79 天的两条波在每日零点重合。你会何时测量？"),
     "paper": ("Turn a DOI or arXiv ID into a paper challenge", "输入 DOI 或 arXiv 编号，创建论文复核挑战"),
@@ -187,7 +188,7 @@ class ChinesePage(HTMLParser):
                 raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
         raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
         # All HTML documents are paired. Both locales share assets and data.
-        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith(("./evidence/", "./casebook/", "./rounding/")):
+        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith(("./evidence/", "./casebook/", "./rounding/", "./audits/")):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))

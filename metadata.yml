@@ -1,0 +1,42 @@
+- '@context': https://schema.org/
+  type: LearningResource
+  creativeWorkStatus: Published
+  id: https://ephemeral6.github.io/OpenSciLang/gw170817.html
+  name: "Can a window hide a glitch? GW170817"
+  description: >-
+    Compare two releases of LIGO strain data at Livingston and Hanford.
+    Compute the mean square of the difference in the band 80 Hz ≤ f < 160 Hz.
+    Change the window function and try subtracting the line joining the endpoints.
+    At each site, compare the time of the Livingston glitch with six time-shifted controls.
+    Which conclusions about the instrumental transient hold up?
+    The software uses Apache 2.0. GWOSC strain excerpts and data quality flags are under CC BY 4.0.
+  inLanguage: [en]
+  creator:
+    - type: Organization
+      name: OpenSciLang contributors
+  license: https://opensource.org/license/apache-2-0
+  image: https://ephemeral6.github.io/OpenSciLang/art/social/gw170817-en.png
+  educationalLevel: [https://w3id.org/kim/educationalLevel/level_A]
+  learningResourceType: [https://w3id.org/kim/hcrt/experiment]
+  about: [https://w3id.org/kim/hochschulfaechersystematik/n014]
+  keywords: [GW170817, LIGO, gravitational waves, signal processing, window functions]
+
+- '@context': https://schema.org/
+  type: LearningResource
+  creativeWorkStatus: Published
+  id: https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html
+  name: "窗函数能藏起仪器干扰吗？GW170817"
+  description: >-
+    用 LIGO 利文斯顿和汉福德两站的公开数据，计算两版应变之差在 80 至 160 Hz 频带内的均方值（不含 160 Hz）。
+    换用不同的窗函数，试着减去两端点的连线。以利文斯顿出现干扰的时刻为准，在两站分别与六个错时窗口对照，判断哪些关于仪器瞬态的推论仍成立。
+    软件采用 Apache 2.0 许可。GWOSC 应变数据摘录和数据质量标志位采用 CC BY 4.0 许可。
+  inLanguage: [zh]
+  creator:
+    - type: Organization
+      name: OpenSciLang contributors
+  license: https://opensource.org/license/apache-2-0
+  image: https://ephemeral6.github.io/OpenSciLang/art/social/gw170817-zh.png
+  educationalLevel: [https://w3id.org/kim/educationalLevel/level_A]
+  learningResourceType: [https://w3id.org/kim/hcrt/experiment]
+  about: [https://w3id.org/kim/hochschulfaechersystematik/n014]
+  keywords: [GW170817, LIGO, 引力波, 信号处理, 窗函数]

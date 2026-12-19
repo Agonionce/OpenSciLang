@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-19T20:37:00Z</updated>
+  <updated>2026-12-19T22:14:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/gw170817.html</id>
+    <title>Can a window hide a glitch?</title>
+    <updated>2026-12-19T22:14:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/gw170817.html?lang=en" type="text/html" />
+    <category term="Gravitational waves" />
+    <summary>Which quarter-second of GW170817 changed most between two LIGO releases?</summary>
+    <content type="html">&lt;p&gt;Which quarter-second of GW170817 changed most between two LIGO releases?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/gw170817.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Change only the weight at the edges of seven slices. At Livingston the center loses to a control with flat weights and wins with a taper. Try the same test at Hanford.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/406"&gt;Detector comparison by @UknownPerson · #406&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/precision-recall.html</id>
     <title>Can you recover accuracy from precision and recall?</title>
