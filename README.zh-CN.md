@@ -10,6 +10,8 @@
 
 [![论文复核。准确率 99.02% 和真技能统计量 0.97 能同时成立吗？点击检验图 9 中的四个计数。](art/social/metrics-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)
 
+先保存首答，再对照其他人的选题。例如，有人研究了[表 1 中的凌日应该持续多久](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。你能复算 Agent 的结论，并判断哪条假设最关键吗？
+
 ## 接下来可以试什么？
 
 - **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[Python 与 CLI](docs/python.md#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)

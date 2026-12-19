@@ -6,9 +6,11 @@
 
 **[Check Figure 9 yourself →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)** Move the errors between classes and test whether rounding can explain the scores. No install or sign-in. [Read the derivation](audits/transit-metrics/)
 
-**[Give an agent just the paper and task →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked text into a fresh chat. The agent must choose a claim, identify an assumption, build a model and try to overturn its conclusion. The prompt names no figure and assumes no error.
+**[Get the independent audit prompt →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked text into a fresh chat. The agent must choose a claim, identify an assumption, build a model and try to overturn its conclusion. The prompt names no figure and assumes no error.
 
 [![Paper audit. Can 99.02% accuracy and a true skill statistic of 0.97 both be right? Click to test the four counts in Figure 9.](art/social/metrics-en.png)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)
+
+Save the first answer before comparing. An agent might investigate [how long the transit in Table 1 should last](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch). Can you reproduce its calculation and identify which assumption matters most?
 
 ## What can you try next?
 

@@ -63,7 +63,7 @@
       <div class="intro">
         <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
         <h1 id="mission"><span data-zh="AI 能验证">Can AI verify</span><br><em data-zh="三百年">300 years</em><span data-zh="的科学吗？"> of science?</span></h1>
-        <p class="question" data-zh="这篇论文用 30 万条模拟光变曲线测试行星凌日识别模型。你可以亲手复算两项指标，也可以只给 Agent 原文，让它自己挑选要检验的命题。">A planet detector was tested on 300,000 simulated light curves. Check two scores yourself, or give an agent the paper and let it choose a claim to test.</p>
+        <p class="question" data-zh="研究者用 30 万条模拟光变曲线测试行星凌日识别模型。你可以亲手复算两项指标，也可以只给 Agent 原文，让它自己挑选要检验的命题。">A planet detector was tested on 300,000 simulated light curves. Check two scores yourself, or give an agent the paper and let it choose a claim to test.</p>
         <div class="actions">
           <button id="copy-paper" class="btn primary" type="button" hidden data-zh="复制论文任务给 Agent">Copy task for an agent</button>
           <a class="btn" href="./research.html" data-zh="五级挑战 L1–L5 →">All five levels →</a>
@@ -74,6 +74,11 @@
         </div>
         <p id="paper-note" role="status" data-zh="在新对话中粘贴。题面不指定图表，不预设论文有错。">Paste into a fresh chat. The task names no figure and assumes no error.</p>
         <textarea id="paper-fallback" rows="5" hidden readonly aria-label="Text to copy" data-zh-aria-label="待复制的内容"></textarea>
+        <details class="paper-review">
+          <summary data-zh="收到首答后，如何复核？">How do I check the first answer?</summary>
+          <p data-zh="保存首答。先核对原文位置，再独立复算。只改变一个假设，结论还成立吗？">Save the first answer. Locate the claim in the paper, redo the calculation and change one assumption. Does the result hold?</p>
+          <p><span data-zh="同一篇论文可以有不同的选题。对照">Compare two paths through the same paper. Check </span><a class="jump" href="./metrics.html" data-zh="图 9 的分类指标">the scores in Figure 9</a><span data-zh="和"> or </span><a class="jump" href="./casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch" data-zh="表 1 的凌日时长">the transit duration in Table 1</a><span data-zh="。选题不同不扣分，关键是证据能否复核。">. A different claim is valid if the evidence holds up.</span></p>
+        </details>
         <!-- paper:start -->
         <pre id="paper-en" hidden>One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets (2023)
 https://doi.org/10.3390/axioms12040348
@@ -129,7 +134,7 @@ https://doi.org/10.3390/axioms12040348
     <section class="section offline" aria-labelledby="offline-title">
       <div>
         <p class="eyebrow" data-zh="L4 · 余辉实验">L4 · Afterglow</p>
-        <h2 id="offline-title" data-zh="找到两个例子，再证明完整范围。">Find two examples. Then prove the full range.</h2>
+        <h2 id="offline-title" data-zh="从两个例子到完整证明">Find two examples. Then prove the full range.</h2>
         <p data-zh="改变发光成分的混合比例，让前四次亮度保持不变。第五次读数能有多大、多小？证明界限，并判断端点能否达到。">Change the mixture while keeping the first four readings fixed. How bright or dim can the fifth be? Prove the bounds and decide whether either endpoint is attainable.</p>
         <div class="actions">
           <a class="btn primary" href="./afterglow.html" data-zh="动手调节样本 →">Try the experiment →</a>

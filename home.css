@@ -32,7 +32,12 @@
 .paper-check details,.paper-rule {font-size:14px;line-height:1.55;color:#d0e5dd}
 .paper-rule {margin:10px 0 16px}
 .paper-check details {border-top:1px solid #ffffff38;padding:12px 0 0}
-.paper-check summary {grid-template-columns:1fr 24px;gap:6px;padding:0}
+.paper-review {max-width:48ch;margin-top:12px;font-size:14px}
+.paper-review summary,.paper-check summary {grid-template-columns:1fr 24px;gap:6px;padding:0}
+.paper-review summary {width:fit-content;font-weight:600}
+.paper-review summary:hover {color:var(--accent)}
+.paper-review p {margin-top:8px;color:var(--muted)}
+.paper-review a {color:var(--ink)}
 .paper-check summary,.paper-play {cursor:pointer;font-size:16px;font-weight:600;color:var(--paper)}
 .paper-check details p {margin-top:6px}
 .paper-play {display:inline-block;margin-top:12px;color:#ffcf9b}
@@ -68,7 +73,7 @@
 .case p,.experiments p:not(.eyebrow) {color:var(--muted);font-size:15px;line-height:1.65;margin-top:10px}
 .experiments {display:grid;grid-template-columns:.85fr 1.15fr;gap:7%;align-items:center;padding-top:54px}
 .offline {display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding-top:52px}
-.offline h2 {font-size:clamp(29px,3vw,40px);letter-spacing:-.04em;margin-bottom:16px}
+.offline h2 {text-wrap:balance;font-size:clamp(29px,3vw,40px);letter-spacing:-.04em;margin-bottom:16px}
 .offline>div>p:not(.eyebrow) {color:var(--muted);max-width:48ch}
 .offline .eyebrow {margin-bottom:16px}
 .offline .actions {margin:24px 0 0;gap:20px}
