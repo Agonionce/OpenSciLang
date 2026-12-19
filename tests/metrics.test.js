@@ -62,6 +62,22 @@ test("four exact rounding rules meet their sharp last possible class size", () =
   assert.throws(()=>table(2940,2940,147000,"bogus"), RangeError);
 });
 
+test("rounded text keeps a near miss distinct from an exact TSS cut", () => {
+  for (const [rule,e,fn,p,shown,ok] of [
+    ["truncate",2940,1496,130047,"0.9799999999919",true],
+    ["truncate",2911,886,83076,"0.9800000000266",false],
+    ["truncate",2926,2137,80953,"0.9699999998720",false],
+    ["half-up",2940,1530,82645,"0.9749999999652",true],
+    ["half-up",2940,1673,87935,"0.9750000002346",false],
+    ["truncate",2940,2940,147000,"0.980000000",false],
+    ["nearest",2955,2955,118200,"0.975000000",true]
+  ]) {
+    const row = table(e,fn,p,rule);
+    assert.equal(row.tssOK,ok);
+    for (const zh of [true,false]) assert.ok(table.evidence(row,zh).includes("≈ " + shown + " ·"));
+  }
+});
+
 test("replays recover exact inputs in either language and recompute provenance", () => {
   for (const row of [table(2938,2475,150227), table(2940,2940,146999,"truncate"),
                      table(2955,0,220000,"half-even"),table(2900,2899,80000,"half-up")]) {
