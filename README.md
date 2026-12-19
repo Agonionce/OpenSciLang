@@ -10,7 +10,7 @@
 
 ## What can an agent prove?
 
-**[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [Source and setup](mcp/)
+**[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [Source and setup](mcp/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 
 With Codex CLI and Node.js 20+, register the local tools. Start a new chat and ask *“Use OpenSciLang to solve mixed-samples. Save your first answer before checking it. Which part of the proof still needs review?”*
 
