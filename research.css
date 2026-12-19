@@ -1,3 +1,24 @@
+#layer-lab,#discovery-lab {padding-top:22px}
+#layer-lab h2,#discovery-lab h2 {margin-top:13px}
+#discovery-lab label {display:block;margin-top:18px;font-weight:600}
+#discovery-lab details {margin-top:10px}
+#save-audit:disabled {opacity:.55;cursor:default}
+.layer-query {margin-top:12px;font-size:16px}
+#predict {gap:9px;margin:14px 0}
+#predict .btn {padding:7px 15px}
+#predict .btn[aria-pressed=true] {background:var(--ink);color:white}
+#layer-solution {border-top:1px solid #b9caba;padding-top:14px}
+.layer-plot {padding:16px 18px;background:#153d37;color:#f1f6e8;border-radius:5px;margin:14px 0;font-size:14px}
+.layer-plot svg {width:100%;margin:8px 0 12px;display:block;fill:#d1e3d5;font:14px var(--mono)}
+.layer-plot input[type=range] {display:block;width:100%;margin:10px 0;accent-color:#ffc183}
+.layer-plot input[type=checkbox] {accent-color:#f8c080}
+.layer-plot label {display:block}
+.layer-plot output {display:inline-block;font:600 15px var(--mono);background:none;margin:0;padding:0;border:0;color:#ffdda4}
+.layer-plot #fraction {display:block;font-size:22px;margin-top:2px}
+.layer-plot .axes {fill:none;stroke:#608279;stroke-width:1}
+#spectrum {fill:none;stroke:#ffbf7d;stroke-width:2}
+#probe {fill:#fff1d6;stroke:#a93f20;stroke-width:2}
+.layer-links {border-top:1px solid #b9caba;padding-top:15px;margin-top:17px;display:grid;gap:9px}
 .archives {display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;font-size:14px;padding:20px 0;border-top:1px solid var(--edge);color:var(--muted)}
 .archives span {margin-right:auto}
 .intro {display:grid;grid-template-columns:1.7fr 1fr;align-items:end;gap:5%;margin:40px 0 31px}
@@ -17,7 +38,7 @@ h1 {font-size:clamp(36px,3.72vw,55px);margin:12px 0 0;text-wrap:balance}
 #levels a:hover {background:var(--faint)}
 #levels a[aria-current] {background:#173e37;color:white}
 #levels a[aria-current] b,#levels a[aria-current] svg {color:#ffd09b}
-#choices {display:flex;gap:8px 24px;align-items:stretch;margin-bottom:28px;border-bottom:1px solid var(--edge)}
+#choices {display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch;margin-bottom:28px;border-bottom:1px solid var(--edge)}
 #choices a {padding:18px 1px 14px;font-size:15px;font-weight:600;border-bottom:3px solid transparent;line-height:1.5;display:flex;align-items:baseline;gap:8px}
 #choices b {font:14px var(--mono)}
 #choices a[aria-current] {border-color:currentColor;color:var(--accent)}

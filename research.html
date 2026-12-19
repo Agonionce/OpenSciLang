@@ -33,6 +33,7 @@
   <script defer src="./research-l5.js"></script>
   <script defer src="./research-core.js"></script>
   <script defer src="./research-replication.js"></script>
+  <script defer src="./research-layer.js"></script>
   <script defer src="./research.js"></script>
 </head>
 <body id="top">
@@ -110,7 +111,61 @@
             <ul id="rubric"></ul>
           </details>
         </article>
-        <aside>
+        <aside id="discovery-lab" hidden>
+          <p class="eyebrow" data-zh="L5　/　只给论文">L5　/　SOURCE ONLY</p>
+          <h2 data-zh="让 Agent 自己选题">Let the agent choose</h2>
+          <p class="small" data-zh="从上方四篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。">Choose one of the four papers above. Give a fresh session only the copied task and that edition. Record the model, tools and budget separately. Withhold feedback until you save the first response.</p>
+          <label for="audit-response" data-zh="首答原文">First response</label>
+          <textarea id="audit-response" rows="7" autocomplete="off" spellcheck="false"></textarea>
+          <button class="btn primary" type="button" id="save-audit" disabled data-zh="保存题面和首答 ↓">Save task and response ↓</button>
+          <p class="small" data-zh="文本只留在当前页面，不会上传或自动判分。切换语言或离开前请下载。交给其他人前请移除身份信息。">Text stays on this page with no upload or automatic grade. Download before switching language or leaving. Remove identifying details before sharing.</p>
+          <details>
+            <summary data-zh="如何独立复核？">How can I review this?</summary>
+            <p class="small" data-zh="另请一人核对原文归属、隐藏假设、竞争解释、反例与对照、复算及局限。每项写出支持、部分支持或缺证，并附一条理由。不要执行答卷中提供的未知代码。">Ask a second reader to check attribution, hidden assumptions, rival explanations, the falsification test and control, and reproducibility and limits. For each, record supported, partial or missing with one reason. Do not run untrusted code from a response.</p>
+          </details>
+          <div class="layer-links">
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer#what-changes-when-the-agent-chooses-the-claim" target="_blank" rel="noopener" data-zh="作答后再看第一篇论文的两种选题 ↗">After your attempt, compare two readings of paper 01 ↗</a>
+          </div>
+        </aside>
+        <aside id="layer-lab" hidden>
+          <p class="eyebrow" data-zh="论文审计　/　01">PAPER AUDIT　/　01</p>
+          <h2 data-zh="先做预测">Make a prediction</h2>
+          <p class="small" data-zh="先用题目和原始论文独立作答。以下实验公开参考解，选择后再看。">Give your agent only the prompt and original paper. The experiment below reveals the reference solution after you choose.</p>
+          <p class="layer-query" data-zh="对所有满足内部精确解条件的材料，是否存在至少一种能在某个有限正频率下完全消除反射的分布？">Can any profile that gives the exact interior field eliminate all reflected power at a finite positive frequency?</p>
+          <div class="actions" id="predict">
+            <button type="button" class="btn" aria-pressed="false" data-zh="可以">Yes</button>
+            <button type="button" class="btn" aria-pressed="false" data-zh="不可以">No</button>
+            <button type="button" class="jump" aria-pressed="false" data-zh="查看推导">Show me</button>
+          </div>
+          <div id="layer-solution" hidden>
+            <strong id="finding" role="status"></strong>
+            <p class="small" data-zh="对照模型给出的唯一分布是 E = 2ˣ、ρ = 2³ˣ。两端的材料参数连续，但匹配位移和轴力仍需要反射波。">The comparison model selects E = 2ˣ and ρ = 2³ˣ. Material values meet continuously, yet matching displacement and axial force still requires a reflected wave.</p>
+            <p class="small" data-zh="若反射为零，两端各自要求一个层内反向波与正向波的振幅比。两者的模在所有正频率下都不相等。改变相位无法弥补这一差异。">Zero reflection would require the same ratio of backward to forward amplitudes at both joins, up to phase. The required magnitudes differ at every positive frequency.</p>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/layer/derivation.md" data-zh="阅读完整证明 ↗" target="_blank" rel="noopener">Read the full proof ↗</a>
+            <div class="layer-plot">
+              <span data-zh="反射功率占比 · 百万分之一">Reflected power · ppm</span>
+              <output id="fraction" for="frequency control"></output>
+              <svg viewBox="0 0 376 174" role="img" aria-label="Reflected power in parts per million by nondimensional frequency" data-zh-aria-label="不同无量纲频率下的反射功率占比，单位为百万分之一">
+                <path class="axes" d="M42 14H348M42 80H348M42 146H348M42 14V146M195 14V146M348 14V146"/>
+                <text x="5" y="19">0.8</text><text x="5" y="85">0.4</text><text x="5" y="149">0.0</text>
+                <text x="42" y="166" text-anchor="middle">99.5</text><text x="195" y="166" text-anchor="middle">100</text><text x="348" y="166" text-anchor="middle">100.5</text>
+                <path id="spectrum"/>
+                <circle id="probe" r="5"/>
+              </svg>
+              <label for="frequency">ω / (2π) = <output for="frequency" id="cycles"></output></label>
+              <input id="frequency" type="range" min="99.5" max="100.5" value="100" step="0.001">
+              <label><input id="control" type="checkbox"> <span data-zh="对照 · 保持模量，令波阻抗恒定">Control · same modulus, constant impedance</span></label>
+            </div>
+            <button class="jump" type="button" id="restore-layer" data-zh="还原题设">Restore the original test</button>
+            <p class="small" data-zh="图中只画了一个窄频带。对照只改密度，令 ρ = 1/E，波阻抗恒为 1。此时另一个行波解能无反射地通过。">The plot covers a narrow band. In the control, changing only the density to ρ = 1/E keeps the impedance at one. A different traveling field then passes without reflection.</p>
+          </div>
+          <div class="layer-links">
+            <a class="jump" href="#discovery" data-zh="不给设计目标，只给原论文 →">Try this paper without the design brief →</a>
+            <a class="jump" href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb" target="_blank" rel="noopener" data-zh="在 Colab 中复算（含答案） ↗">Reproduce in Colab (spoilers) ↗</a>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer" target="_blank" rel="noopener" data-zh="四份首答与评审记录 ↗">Read four first attempts and reviews ↗</a>
+          </div>
+        </aside>
+        <aside id="ordinary-lab">
           <div class="switch">
             <button type="button" id="author" aria-pressed="true" data-zh="提交作答">Answer</button>
             <button type="button" id="reviewer" aria-pressed="false" data-zh="独立复核">Review a packet</button>

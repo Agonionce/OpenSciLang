@@ -9,7 +9,13 @@
     if (cls) node.className = cls;
     return node;
   };
-  const find = id => R.cases.find(c => c.id === id);
+  const layer = window.LayerAudit.item;
+  const papers = window.LayerAudit.discovery(R.cases.filter(c => c.level === 5));
+  const allTasks = [...R.cases, layer, ...papers];
+  const auditDrafts = new Map();
+  const standalone = c => c === layer || c.openAudit;
+  const find = id => allTasks.find(c => c.id === id);
+  const prompt = () => standalone(item) ? item.prompt[lang] : R.prompt(item.id,lang);
   const drafts = new Map();
   let item, incoming, readNumber = 0, timer;
 
@@ -32,9 +38,17 @@
       $("selection").select();
     }
   }
-  $("copy").onclick = () => copy(R.prompt(item.id, lang));
+  $("copy").onclick = () => copy(prompt());
+  $("save-audit").onclick = () => {
+    const response = $("audit-response").value;
+    if (!item.openAudit || !response.trim()) return;
+    save(item.id + "-" + lang + "-response.txt", prompt() + "\n\n---\n\n" + response, "text/plain");
+  };
+  $("audit-response").oninput = () => {
+    $("save-audit").disabled = !$("audit-response").value.trim();
+  };
   $("copy-template").onclick = () => copy(R.template(item, lang));
-  $("download").onclick = () => save(item.id + "-" + lang + ".txt", R.prompt(item.id, lang), "text/plain");
+  $("download").onclick = () => save(item.id + "-" + lang + ".txt", prompt(), "text/plain");
   $("share").onclick = () => {
     const url = pageURL("research.html#" + item.id);
     if (url.protocol === "file:") {
@@ -93,10 +107,11 @@
 
   const file = document.querySelector('input[name="packet"]');
   function render(next, reviewing = false) {
-    if (item) drafts.set(item.id, [$("reply").value, $("proof").value]);
+    if (item?.openAudit) auditDrafts.set(item.id, $("audit-response").value);
+    else if (item && item !== layer) drafts.set(item.id, [$("reply").value, $("proof").value]);
     item = next;
     const {id, level} = item, paper = level === 5, starter = level === 1;
-    const group = R.cases.filter(c => c.level === level);
+    const group = item.openAudit ? papers : allTasks.filter(c => !c.openAudit && c.level === level);
     for (const link of $("levels").children) {
       if (Number(link.dataset.level) === level) {
         link.setAttribute("aria-current", "step");
@@ -111,6 +126,11 @@
       if (c.id === id) link.setAttribute("aria-current", "page");
       $("choices").append(link);
     });
+    if (paper) {
+      const link = make("a", item.openAudit ? t("All L5 tasks →", "全部 L5 题目 →") : t("Source only →", "只给论文 →"));
+      link.href = item.openAudit ? "#transit" : "#discovery";
+      $("choices").append(link);
+    }
     $("language").href = pageURL("research.html#" + id, lang === "zh" ? "en" : "zh");
     $("kind").textContent = "L" + level + "   /   " + [
       "", t("Finite grid", "有限网格"), t("Discrete constraints", "离散约束"),
@@ -118,7 +138,8 @@
       t("Primary literature", "原始文献")][level] + "   /   " + id;
     $("case-title").textContent = item.title[lang];
     $("abstract").textContent = item.summary[lang];
-    $("question").textContent = item.prompt[lang];
+    $("question").textContent = standalone(item) ?
+      item.prompt[lang].split("\n\n").slice(2).join("\n\n") : item.prompt[lang];
     $("sources").replaceChildren();
     for (const source of item.sources || []) {
       const a = make("a", source.label);
@@ -127,9 +148,23 @@
       a.rel = "noopener noreferrer";
       $("sources").append(a);
     }
-    $("criteria").hidden = starter;
+    $("layer-lab").hidden = item !== layer;
+    $("discovery-lab").hidden = !item.openAudit;
+    $("ordinary-lab").hidden = !!standalone(item);
+    $("criteria").hidden = starter || !!standalone(item);
     $("criteria").open = false;
     $("starter-practice").hidden = !starter;
+    if (standalone(item)) {
+      if (item.openAudit) {
+        $("audit-response").value = auditDrafts.get(id) || "";
+        $("audit-response").oninput();
+      }
+      ++readNumber;
+      file.value = "";
+      incoming = undefined;
+      $("desk").hidden = false;
+      return;
+    }
     $("rubric").replaceChildren(...R.rubric(id, lang).map(d => make("li", d.question)));
     $("reply-title").textContent = paper ? t("Research report", "研究报告") :
       starter ? t("Agent reply", "Agent 作答") : t("Proof certificate", "数学证书");
@@ -253,6 +288,37 @@
     R.readReview(record);
     save(incoming.id + "-review.json", record);
   };
+
+  const dial = $("frequency"), constantZ = $("control");
+  function drawPower() {
+    const f = dial.valueAsNumber;
+    const ppm = x => window.LayerAudit.power(x,constantZ.checked)*1e6;
+    const y = x => 146 - 165*ppm(x);
+    const data = Array.from({length:401}, (_, i) =>
+      (i === 0 ? "M" : "L") + (42 + 306*i/400) + " " + y(99.5 + i/400));
+    $("spectrum").setAttribute("d",data.join(""));
+    $("probe").setAttribute("cx",42 + 306*(f-99.5));
+    $("probe").setAttribute("cy",y(f));
+    $("cycles").value = f.toFixed(3);
+    $("fraction").value = ppm(f).toFixed(7) + " ppm";
+  }
+  dial.oninput = constantZ.onchange = drawPower;
+  $("restore-layer").onclick = () => {
+    dial.value = 100;
+    constantZ.checked = false;
+    drawPower();
+  };
+  [...$("predict").children].forEach((btn,i) => {
+    btn.onclick = () => {
+      for (const other of $("predict").children) other.setAttribute("aria-pressed",String(btn === other));
+      $("finding").textContent = [
+        t("Even a tiny reflection matters here.", "这里需要区分极小反射与严格为零。"),
+        t("Correct. Reflection is always positive.", "正确。反射功率占比始终为正。"),
+        t("There is no exact match.", "没有严格零反射的频率。")][i];
+      $("layer-solution").hidden = false;
+      $("restore-layer").click();
+    };
+  });
 
   function route() {
     const next = find(location.hash.slice(1)) || find("transit");

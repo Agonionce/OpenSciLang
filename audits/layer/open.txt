@@ -1,0 +1,15 @@
+OpenSciLang • Paper audit 01 • The matching layer
+
+Source: O. Bschorr and H.-J. Raida, One-Way Wave Equation Derived from Impedance Theorem, Acoustics 2 (2020), 164–170.
+https://mdpi-res.com/d_attachment/acoustics/acoustics-02-00012/article_deploy/acoustics-02-00012.pdf
+https://www.mdpi.com/2624-599X/2/1/12
+
+A designer cites §4 to propose a passive acoustic matching layer. Their note says, “The paper supplies the rightward field. We can grade a bar continuously between homogeneous leads and eliminate reflection at a design frequency.” This is our hypothetical design note. Do not attribute it to the authors.
+
+Audit that inference. Start from the published text and identify precisely what it does or does not establish. Check the mathematical route to the proposed field, citing pages and numbered equations. State your conventions. Justify a physical comparison model for a straight lossless slender elastic bar of constant section with no applied body force, and state what you assumed in adding it.
+
+Use 0 ≤ x ≤ 1 in consistent nondimensional units. The modulus E and density ρ are positive real C² functions on this interval with E(0) = ρ(0) = 1, E(1) = 2. Each lead is uniform, continuously matching the adjacent endpoint values. Treat this as a piecewise smooth medium with perfectly bonded joins and no point forces or masses. Incidence is from the left only, with unit displacement amplitude. Take harmonic time dependence exp(iωt), ω > 0.
+
+Characterize all admissible profiles for which the paper’s nonzero traveling field in Eq. (31) solves the comparison model exactly in the open layer. Can any such layer give exactly zero reflection at even one finite positive frequency? Establish your conclusion for the full stated class. Supply a reproducible numerical check at ω = 200π, including the reflected power fraction, a tolerance and a control that could expose a faulty explanation. Discuss slow variation, the scope of any approximation and what your calculation cannot establish.
+
+A conclusion needs reasoning and checkable evidence. A numerical scan alone is insufficient. Write at most 1,200 English words, excluding displayed equations. Do not presume that either the source or the design note contains an error.
