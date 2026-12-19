@@ -12,6 +12,8 @@
 
 **[只给 Agent 一篇论文 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中任选一篇，让 Agent 独立挑选关键命题、识别假设、建立模型，再设计一项可能推翻自己结论的检验。
 
+**[复核案例库 · 108 份投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)**　波动求解器能安全忘掉多少历史？[先独立审读原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-6fda25e2f20d)，再与 [@ExamineeRedBamboo 的提案](https://github.com/Ephemeral6/OpenSciLang/pull/87)对照。[获取 79 份纯题面](casebook/METHOD.md#中文)
+
 | 等级 | 选题 | 需要提交的证据 |
 | --- | --- | --- |
 | L1 | [三道入门题](https://ephemeral6.github.io/OpenSciLang/zh/research.html#starter) | 给出反例，或判断网格内不存在反例 |
