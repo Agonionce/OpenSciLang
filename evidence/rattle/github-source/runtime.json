@@ -1,0 +1,111 @@
+{
+  "bazel": "bazel 9.3.1",
+  "call": {
+    "bazel_exit": 1,
+    "log_sha256": "f999f5ad8188ec636404a8b720e08c68a6f856377377987c2eb44f84a64f1078",
+    "package": "osc_io_cnri7_j0",
+    "staged_sha256": {
+      "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+      "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+      "runtime/BUILD.bazel": "a98762458334a60af2aecb3a271428fdf7fd148f2f7a128c3e1d550e83dcf6c5",
+      "runtime/proofs/Guarantee.antt": "c1451cc56220fb3fe2747687cec0888ecc9710793ab1a4aff739c2644a50c055",
+      "runtime/proofs/Lib.antt": "0cccd0146645a0a747bc356d8661ef1be1f6dfc20d37ef5fc805e4d23d28b9b5",
+      "runtime/specs/Lib.antt": "9596bf950116f96a3763a023e2972ada07d7178725e8556436639b8e2886a06b",
+      "runtime/src/main.rt": "f0b4e8ede9dcdecc33d1642513608a90c1ae054714f9c87db15880ac499d9f8b",
+      "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+      "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "negative_control.py": "f88c7efef55f56ad2e8b476004c94409fdd8c4165e5e7629ba764ea68c38655e",
+    "replay_runtime.py": "00532440a7b44eea146eaca56869a43abff23977ad96b98aeb1e024e64cd661d",
+    "verify.py": "220965deebb7707afccc963d96c448e83e51738f8ac9ed52b604000d01d6a640",
+    "verify_machine.py": "1dde58c84cc8cd4c98065ecaad6999d3a2532c2f817a461368cb1b53e9647926",
+    "verify_runtime.py": "228375307c17f2fd51e2bda67e9f49c52cd87551bf042d4a54ef19ce00f6cb05"
+  },
+  "endian": {
+    "bazel_exit": 1,
+    "log_sha256": "8d827204333e544cc42c1dc0605b218d3abd9c414e35d5126a75b0a232dd6ce3",
+    "package": "osc_io_olfv9qqm",
+    "staged_sha256": {
+      "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+      "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+      "runtime/BUILD.bazel": "596594137c219fa5d2857dbd0d0f92bc50d83121922821e2a692eddf00348677",
+      "runtime/proofs/Guarantee.antt": "c1451cc56220fb3fe2747687cec0888ecc9710793ab1a4aff739c2644a50c055",
+      "runtime/proofs/Lib.antt": "0cccd0146645a0a747bc356d8661ef1be1f6dfc20d37ef5fc805e4d23d28b9b5",
+      "runtime/specs/Lib.antt": "9596bf950116f96a3763a023e2972ada07d7178725e8556436639b8e2886a06b",
+      "runtime/src/main.rt": "92e8b4ed19615ce27d4d348cc298946df72ecb08da9ddb601c587f1f1d62971a",
+      "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+      "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+    }
+  },
+  "event": "local_circuit_io_program_check",
+  "finished_utc": "2026-12-19T20:07:13.026809+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=6"
+  ],
+  "inputs_sha256": {
+    "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+    "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+    "runtime/BUILD.bazel": "9590bf74d27125930c94adcb06b9c121c8ccc174c04f670377e632100ee62393",
+    "runtime/proofs/Guarantee.antt": "c1451cc56220fb3fe2747687cec0888ecc9710793ab1a4aff739c2644a50c055",
+    "runtime/proofs/Lib.antt": "0cccd0146645a0a747bc356d8661ef1be1f6dfc20d37ef5fc805e4d23d28b9b5",
+    "runtime/specs/Lib.antt": "9596bf950116f96a3763a023e2972ada07d7178725e8556436639b8e2886a06b",
+    "runtime/src/main.rt": "e4b396da86358a3c85f142fa4e0da88f93c5cd221fa5bfe38512b6f3daedca35",
+    "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+    "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+  },
+  "machine": "x86_64",
+  "platform": "7.0.0-1018-aws",
+  "positive": {
+    "bazel_exit": 0,
+    "elf_bytes": 79584,
+    "elf_sha256": "aa471c24047afca65a3753cd2d6354b27fc5801a517128165719fd80065ca068",
+    "entry": "0x30b0",
+    "examples": {
+      "elf_sha256": "aa471c24047afca65a3753cd2d6354b27fc5801a517128165719fd80065ca068",
+      "full_frames": 1488,
+      "short_frames": 3,
+      "trailing_byte": 1,
+      "transcript_sha256": "f4725c46e53d450545c469b1d38986cdad3b0a5218ee6e7c235f706109407954",
+      "write_error": 1
+    },
+    "execution_log_sha256": "f70e80542749f39ab942ff262b2712d6ef1e0531b4e3be72652ae24597123d7f",
+    "log_sha256": "b7aa4e30c818657dc67ff9a38583ec0526c72d472b062755fb8ba1f38c47ee4a",
+    "package": "osc_io_00s9oz8g",
+    "staged_sha256": {
+      "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+      "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+      "runtime/BUILD.bazel": "3b005522d18e5d9abe324a58649743284330df5d7110b22779941a3a32b0fa98",
+      "runtime/proofs/Guarantee.antt": "c1451cc56220fb3fe2747687cec0888ecc9710793ab1a4aff739c2644a50c055",
+      "runtime/proofs/Lib.antt": "0cccd0146645a0a747bc356d8661ef1be1f6dfc20d37ef5fc805e4d23d28b9b5",
+      "runtime/specs/Lib.antt": "9596bf950116f96a3763a023e2972ada07d7178725e8556436639b8e2886a06b",
+      "runtime/src/main.rt": "e4b396da86358a3c85f142fa4e0da88f93c5cd221fa5bfe38512b6f3daedca35",
+      "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+      "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+    },
+    "theorem_sha256": "e40f4c962cca8ad777f2fe19bb21ff50ca8f98ab500740ab19262b67133ba885"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "status": {
+    "bazel_exit": 1,
+    "log_sha256": "7dfd3ce7cb3647d4231cdf335922bdbd81ef4997e71323c988bb5f006a2c5dff",
+    "package": "osc_io_dsst755d",
+    "staged_sha256": {
+      "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+      "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+      "runtime/BUILD.bazel": "c864062518147a87b84135994801bc07fe707099eafdd595d2be98fe2a294ff3",
+      "runtime/proofs/Guarantee.antt": "c1451cc56220fb3fe2747687cec0888ecc9710793ab1a4aff739c2644a50c055",
+      "runtime/proofs/Lib.antt": "0cccd0146645a0a747bc356d8661ef1be1f6dfc20d37ef5fc805e4d23d28b9b5",
+      "runtime/specs/Lib.antt": "9596bf950116f96a3763a023e2972ada07d7178725e8556436639b8e2886a06b",
+      "runtime/src/main.rt": "68bde18dd2303a1bb2122a03d86cd0934d3bfd6920548284a9157641fe6c290a",
+      "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+      "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+    }
+  }
+}

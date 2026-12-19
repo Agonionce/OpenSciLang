@@ -2,7 +2,7 @@
 
 **19 December 2026 · The [runtime circuit](../evidence/rattle/circuit-io/) now checks every three-byte frame, with a separate [hosted execution](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553).**
 
-The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover three checks of the fixed 14 V example on one host. The first repeat reused the compiler. The [third run](../evidence/rattle/circuit14/cold/) bootstrapped Rattle again from source in a separate environment. The two compilers and all three ELF files matched within their respective groups. A fresh proof build on another host and physical measurements remain open.
+The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover three checks of the fixed 14 V example on one host. The first repeat reused the compiler. The [third run](../evidence/rattle/circuit14/cold/) bootstrapped Rattle again from source in a separate environment. The two compilers and all three ELF files matched within their respective groups. A [fresh build on GitHub-hosted Linux](../evidence/rattle/github-source/) reproduced the compiler and both programs from source. Physical measurements remain open.
 
 ## Scope
 
