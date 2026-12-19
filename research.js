@@ -38,6 +38,28 @@
       $("selection").select();
     }
   }
+  const skillCommand = $("skill-command").textContent;
+  const firstCheck = $("skill-example").textContent;
+  function showSkill() {
+    const client = $("skill-client").value === "claude-code" ? "claude-code" : "codex";
+    $("skill-command").textContent = skillCommand.replace(/--agent codex$/, "--agent " + client);
+    const task = $("skill-task").value;
+    $("skill-check").hidden = task !== "report";
+    $("skill-example").textContent = task === "paper" ?
+      t("Use the openscilang skill to audit one claim in the paper I supply. Locate the passage, state the assumptions, reconstruct the smallest model that tests the claim and try to refute your conclusion. Give a control, the calculation and what remains unknown.",
+        "使用 openscilang 技能，复核我提供的论文。自行选择一个可检验的主张，定位原文、列出假设、建立最小模型，尝试推翻自己的结论。给出对照、计算过程与仍然缺失的证据。") :
+      task === "draw" ?
+      t("Use the openscilang skill to draw one paper with source --lang en. Return only the resulting prompt, with no hints or answers. I will give it to a fresh agent.",
+        "使用 openscilang 技能，运行 source --lang zh 抽取一份文献。只返回生成的题面，不要提供提示或答案。我会把它交给另一个新会话。") :
+      firstCheck;
+  }
+  $("skill-client").onchange = $("skill-task").onchange = showSkill;
+  $("skill-client").disabled = $("skill-task").disabled = false;
+  $("copy-skill").hidden = $("copy-skill-example").hidden = false;
+  $("copy-skill").onclick = () => copy($("skill-command").textContent);
+  $("copy-skill-example").onclick = () => copy($("skill-example").textContent);
+  showSkill();
+
   // The query string selects a fixed preset. Never launch an application
   // from routing or from a select change. Opening the link is a separate action.
   const selector = $("mcp-client");
@@ -385,6 +407,7 @@
 
   function route() {
     if (location.hash === "#mcp") $("mcp").open = true;
+    if (location.hash === "#skill") $("skill").open = true;
     const next = find(location.hash.slice(1)) || find("transit");
     if (next !== item) render(next);
   }

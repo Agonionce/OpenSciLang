@@ -24,7 +24,8 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 ## What can an agent prove?
 
-**Solve these in your editor with MCP** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
+- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) with the OpenSciLang skill.
+- **Solve a challenge with MCP** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
 
 | Level | Try a problem | Evidence to return |
 | --- | --- | --- |
@@ -39,7 +40,7 @@ The [review protocol](docs/research.md) separates certificates from written reas
 <details>
 <summary>Local setup for Python, agent skills, MCP and Claude Desktop</summary>
 
-[Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](docs/lab.md). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
+[Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
 
 ```sh
 python openscilang.pyz source
@@ -112,7 +113,7 @@ python openscilang.pyz grade answers.json
 To check your own formulas, add the [OpenSciLang skill](skills/openscilang/SKILL.md) to a Codex project.
 
 ```sh
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
 ```
 
 [See an example, answer format and reproducibility guide](docs/lab.md)
