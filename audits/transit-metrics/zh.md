@@ -42,6 +42,21 @@ python -m openscilang audit --demo --round truncate --lang zh
 python -m openscilang audit audits/transit-metrics/control.json --lang zh
 ```
 
+## [阳性数只差 1，结论会变吗？](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#one-sample)
+
+[@Monkeypox966 的独立复核](https://github.com/Ephemeral6/OpenSciLang/pull/246)给出了四种显示规则下，较小类最多能有多少样本。题中的合成对照各有 30 万条样本。
+
+| 两项指标的规则 | 允许的错误总数 | TSS 区间 | 较小类的最大可行规模 |
+| --- | ---: | --- | ---: |
+| 最近舍入，两个中点均允许 | 2,925–2,955 | [0.965, 0.975] | [118,200](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2955/2955/118200) |
+| 四舍五入 | 2,926–2,955 | [0.965, 0.975) | [118,199](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/half-up/2955/2955/118199) |
+| 中点取偶 | 2,925–2,955 | (0.965, 0.975) | [118,199](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/half-even/2955/2955/118199) |
+| 直接截断 | 2,911–2,940 | [0.97, 0.98) | [146,999](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/truncate/2940/2940/146999) |
+
+每行在最大值处将全部错误放入较小类，就能构造见证。增加一个阳性样本并相应减少一个阴性样本，前文的 TSS 下界就可排除所有错误分配。这里只证明最大值。截断时比较 144059/146999 与 [144060/147000](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/truncate/2940/2940/147000)，最近舍入至六位都会显示成 0.980000。直接从分数截断到两位，才分别得到 0.97 和 0.98。
+
+复算链接保留规则、总错误数、漏报数和实际阳性数。链接可编辑，收到后页面会重新计算，包括是否与论文图 9 相同。JSON 文件只含计数和目标字符串，请在命令行传入同一 `--round` 选项。
+
 ## 极值之间也可能无解
 
 真实阳性 49 例、阴性 51 例，准确率为 99.00% 时，恰好只有一个错误。TSS 只能是 48/49 或 50/51。虽然 0.9800 在两者之间，两端都无法舍入成这个数。若只报告 0.98，则两者都符合。

@@ -34,6 +34,65 @@ test("all allowed error assignments at the published class totals violate the TS
   assert.equal(table(2940,2940,117601).tssOK, false);
 });
 
+test("four exact rounding rules meet their sharp last possible class size", () => {
+  for (const [rule,lo,hi,cap,eq] of [
+    ["nearest",2925,2955,118200,true],["half-up",2926,2955,118199,false],
+    ["half-even",2925,2955,118199,false],["truncate",2911,2940,146999,false]
+  ]) {
+    assert.deepEqual(table.boundary(rule), {errors:hi,positives:cap});
+    for (let e=2900;e<=2970;e++)
+      assert.equal(table(e,e,cap,rule).accOK, lo<=e && e<=hi);
+    const fits=table(hi,hi,cap,rule), next=table(hi,hi,cap+1,rule);
+    assert.ok(fits.accOK && fits.tssOK);
+    assert.ok(next.accOK && !next.tssOK);
+    assert.ok(read("metrics.html").includes("#m1/"+[rule,hi,hi,cap].join("/")));
+    // At cap+1 the most extreme allowed allocation already fails.
+    // Independently check every allocation permitted by the accuracy interval.
+    for (let e=lo;e<=hi;e++) for(let fn=0;fn<=e;fn++)
+      assert.equal(table(e,fn,cap+1,rule).tssOK,false);
+    if (rule!=="truncate") {
+      assert.equal(table(2940,2940,117600,rule).tssOK,eq);  // 0.975
+      assert.equal(table(2940,2940,84000,rule).tssOK,rule!=="half-even"); // 0.965
+    }
+  }
+  const a=table(2940,2940,146999,"truncate"), b=table(2940,2940,147000,"truncate");
+  assert.equal(a.tss.toFixed(6),b.tss.toFixed(6));
+  assert.equal(a.tss.toFixed(9),"0.979999864");
+  assert.equal(b.tss.toFixed(9),"0.980000000");
+  assert.throws(()=>table(2940,2940,147000,"bogus"), RangeError);
+});
+
+test("replays recover exact inputs in either language and recompute provenance", () => {
+  for (const row of [table(2938,2475,150227), table(2940,2940,146999,"truncate"),
+                     table(2955,0,220000,"half-even"),table(2900,2899,80000,"half-up")]) {
+    for (const zh of [false,true]) {
+      const link=table.trialLink(row,zh);
+      assert.ok(link.startsWith("https://ephemeral6.github.io/OpenSciLang/" +
+        (zh?"zh/metrics.html":"metrics.html?lang=en") + "#m1/"));
+      const copy=table.parseTrial(new URL(link).hash);
+      assert.deepEqual(copy,row);
+      const note=table.evidence(copy,zh);
+      assert.ok(note.includes(link) && note.includes("10.3390/axioms12040348"));
+      assert.ok(note.includes(copy.rule) && note.includes(copy.tss.toFixed(9)));
+      assert.equal(note.includes(zh?"合成对照":"Synthetic control"),!row.published);
+      assert.ok(note.includes("FN = "+row.counts.fn));
+    }
+  }
+  for (const bad of ["#m1/fake/2940/0/146999", "#m1/nearest/2940/2941/147000",
+    "#m1/nearest/2940/00/147000", "#m1/nearest/2940/1/220001",
+    "#m1/nearest/2940/1/147000\n", "#m1/nearest/2940/1/147000?published",
+    "#m1/truncate/2940/2940/1e5", "#m1/truncate/2940/2940/146999/",
+    "#m1/half-even/2900/2300/70000", "#m1/nearest/2899/0/80000"])
+    assert.equal(table.parseTrial(bad),null,bad);
+  for(const [prefix,lang] of [["","en"],["zh/","zh"]]){
+    const page=read(prefix+"metrics.html");
+    assert.ok(page.includes("OpenSciLang/pull/246"));
+    assert.ok(page.includes("one-sample-"+lang+".png"));
+    const png=fs.readFileSync(path.join(__dirname,"..","art","one-sample-"+lang+".png"));
+    assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[1080,1350]);
+  }
+});
+
 test("home and README share the unmodified casebook task with no hints from either example", () => {
   const record = "exoplanet-c4f1b6670ac4/table1-radius-mismatch";
   const input = name => read("casebook/" + name + ".jsonl").trim().split(/\r?\n/).map(JSON.parse);
