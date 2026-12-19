@@ -1,0 +1,29 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_xf_03t3d/machine:circuit14 (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_xf_03t3d/machine:circuit14 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_xf_03t3d/machine:circuit14 (2 packages loaded, 10 targets configured).
+[9 / 16] [Prepa] Checking the theorem of //osc_xf_03t3d:openscilang ... (3 actions, 0 running)
+[10 / 16] Checking the theorem of //osc_xf_03t3d:openscilang; 1s processwrapper-sandbox ... (2 actions running)
+ERROR: $BUILD_ROOT/upstream/rattle/osc_xf_03t3d/machine/BUILD.bazel:3:14: Checking the theorem of //osc_xf_03t3d/machine:circuit14 failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_xf_03t3d/machine:circuit14) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name circuit14 --output bazel-out/k8-fastbuild/bin/osc_xf_03t3d/machine/circuit14.theorem --threads 12 --logic-hashes ... (remaining 99 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: computed as far as they go, the two types differ only where one has `15` (expected) and the other has `14` (found)
+  --> osc_xf_03t3d/machine/proofs/Guarantee.antt:22:9
+   |
+22 | claim = refl
+   |         ^^^^
+      as printed, the two types differ only where one has `(λ unnamed-variable. record {always = NoIo {0}; ensures = λ status x. ◌≡◌ {A = ℕ} status 1…[26 bytes]…l = some usual_assumptions; detaches = false; limit = none})`
+      (expected), right after `main-guarantee {𝓁} ≡`, and the other has `main-guarantee {𝓁}` (found)
+      expected type `main-guarantee {𝓁} ≡ (λ unnamed-variable. record {always = NoIo {0}; ensures = λ status x. ◌≡◌ {A = ℕ} status 15; may_panic = false; total = some usual_assumptions; detaches = false; limit = none})`
+      but this has type `main-guarantee {𝓁} ≡ main-guarantee {𝓁}`
+      (to paste this, add: from RattleGenerated.Prelude use ℕ)
+
+found 1 error
+Target //osc_xf_03t3d/machine:circuit14 failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.917s, Critical Path: 3.63s
+INFO: 12 processes: 6 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully

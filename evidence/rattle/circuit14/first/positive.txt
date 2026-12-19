@@ -1,0 +1,18 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build option --define has changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //osc_uahzf230/machine:circuit14 (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_uahzf230/machine:circuit14 (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_uahzf230/machine:circuit14 (2 packages loaded, 1366 targets configured).
+[21 / 29] Checking the contracts of //osc_uahzf230:openscilang; 0s linux-sandbox
+[25 / 29] [Prepa] Checking the typing of //osc_uahzf230:openscilang
+[26 / 29] Checking the verdict of //osc_uahzf230/machine:circuit14; 0s linux-sandbox
+[27 / 29] [Prepa] RattlePublish osc_uahzf230/machine/circuit14
+INFO: Found 1 target...
+Target //osc_uahzf230/machine:circuit14 up-to-date:
+  bazel-bin/osc_uahzf230/machine/circuit14
+INFO: Elapsed time: 7.134s, Critical Path: 5.94s
+INFO: 16 processes: 13 action cache hit, 5 internal, 11 linux-sandbox.
+INFO: Build completed successfully, 16 total actions
