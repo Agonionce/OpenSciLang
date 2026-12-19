@@ -6,6 +6,39 @@ const {tasks,sources} = require("../atlas.json");
 const flags = require("../atlas-flags.json");
 const ids = ["10.3390/axioms12040348", "10.5194/acp-19-5005-2019", "10.3390/math10142455"];
 
+test("RIS accepts explicit DOI fields only and preserves order, case and punctuation", () => {
+  const text = [
+    "\uFEFFTY  - JOUR", "TI  - Personal note", "DO  - 10.1234/A(B)/C;D:7",
+    "N1  - 10.1000/private", "   DO  - 10.9999/private", "ER  - ",
+    "TY  - JOUR","DO  - https://doi.org/10.1234/a%28B%29/c%3Bd%3A7","ER  -",
+    "TY  - JOUR","DO  - doi:10.3390/RS11010005", "DO  - 10.3390/rs11010005","ER  - "
+  ];
+  for (const sep of ["\n","\r\n","\r"]) {
+    const result = P.readRIS(text.join(sep));
+    assert.deepEqual(result,{ids:["10.1234/A(B)/C;D:7","10.3390/RS11010005"],duplicates:1,skipped:0});
+    for (const lang of ["en","zh"]) {
+      const share = P.listLink(P.listOf(result.ids),lang);
+      assert.ok(!share.includes("private"));
+      assert.deepEqual(P.readList(new URL(share).hash).items.map(x=>x.id),result.ids);
+    }
+  }
+});
+
+test("RIS drops partial, ambiguous, non-DOI and unsupported records without scanning prose", () => {
+  const data = [
+    "DO  - 10.1000/orphan","ER  -","TY  - JOUR","DO  - 10.2000/a",
+    "TY  - JOUR","UR  - https://doi.org/10.2000/b","ER  -",
+    "TY  - JOUR","DO  - 10.2000/c","DO  - 10.2000/d","ER  -",
+    "TY  - JOUR","DO  - arXiv:2301.12345","ER  -",
+    "TY  - JOUR","DO  - 10.2000/<script>","ER  -",
+    "TY  - JOUR","DO  - 10.2000/ok","ER  -",
+    "TY  - JOUR","DO  - 10.2000/incomplete"
+  ];
+  assert.deepEqual(P.readRIS(data.join("\n")),{ids:["10.2000/ok"],duplicates:0,skipped:6});
+  assert.deepEqual(P.readRIS("10.1234/foo").ids,[]);
+  for (const value of [null,"a\0b","x".repeat(P.risBytes+1)]) assert.equal(P.readRIS(value),null);
+});
+
 test("each Atlas primary DOI survives single and classroom links in both languages", () => {
   const papers = sources.map(s=>P.source(s.url));
   assert.equal(papers.length,10000);
@@ -83,7 +116,12 @@ test("printed exercises and launch links address the same ordered papers", () =>
   const fs = require("node:fs"), path = require("node:path");
   const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8");
   const items = P.listOf(ids);
+  assert.deepEqual(P.readRIS(read("lesson/club.ris")),{ids,duplicates:0,skipped:0});
   for (const lang of ["en","zh"]) {
+    const page = read((lang==="zh"?"zh/":"")+"paper.html");
+    assert.ok(page.includes('href="'+(lang==="zh"?"../":"./")+'lesson/club.ris"'));
+    for(const [,id] of read("paper.js").matchAll(/get\("(ris[^"]*)"\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
+    assert.ok(read(lang==="en" ? "README.md" : "README.zh-CN.md").includes(lang==="en" ? "paper.html?lang=en#ris" : "zh/paper.html#ris"));
     const link = P.listLink(items, lang);
     const sheet = read("lesson/club-"+lang+".html");
     assert.ok(sheet.includes('class="scan" href="'+link+'"'));

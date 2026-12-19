@@ -137,6 +137,16 @@
     group = P.readList(location.hash);
     get("reading").hidden = !group;
     get("pick").replaceChildren();
+    if (location.hash === "#ris") {
+      get("ris").open = true;
+      get("organize").open = false;
+      input.removeAttribute("aria-invalid");
+      input.value = "";
+      get("input-note").textContent = neutral;
+      show(null);
+      get("ris").scrollIntoView({block:"start",behavior:"instant"});
+      return;
+    }
     if (group) {
       get("organize").open = false;
       const {items, number} = group;
@@ -186,6 +196,153 @@
     load();
   }
 
+  function startClub(url) {
+    openList(url);
+    get("organize").open = false;
+    get("pick").focus({preventScroll:true});
+    get("reading").scrollIntoView({block:"start"});
+  }
+
+  // Compare identifiers with the embedded bibliography. Only an explicit
+  // choice writes the selected IDs to the URL, never the file or a search.
+  function setupRIS() {
+    const panel = get("ris"), file = get("ris-file"), status = get("ris-status");
+    const form = get("ris-form"), results = get("ris-results"), filter = get("ris-filter");
+    const use = get("ris-use"), error = get("ris-error"), selected = new Set();
+    let ids = [], ordered = [], filtered = [], offset = 0, generation = 0;
+    const title = id => pool.titles[identifiers.get(id.toLowerCase())] || "";
+    function update() {
+      const n = selected.size;
+      error.textContent = n > P.limit ? t("Choose at most 20 papers.", "最多选择 20 篇论文。") : "";
+      get("ris-reset").hidden = !n;
+      const chosen = get("ris-chosen");
+      chosen.replaceChildren();
+      chosen.hidden = !n || n > P.limit;
+      if (!chosen.hidden) for (const id of ids.filter(id => selected.has(id))) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = id;
+        remove.setAttribute("aria-label",t("Remove ","移除 ") + id);
+        remove.onclick = () => {
+          selected.delete(id);
+          update();
+          render();
+          (chosen.firstChild || filter).focus();
+        };
+        chosen.append(remove);
+      }
+      use.disabled = !n || n > P.limit;
+      use.textContent = !n ? t("Select papers","请选择论文") : n === 1 ?
+        t("Create task","生成题面") : t("Create list · " + n, "生成清单 · " + n + " 篇");
+    }
+    function more() {
+      const batch = filtered.slice(offset,offset+30);
+      for (const id of batch) {
+        const label = document.createElement("label"), box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = selected.has(id);
+        box.autocomplete = "off";
+        box.onchange = () => {
+          if (box.checked) selected.add(id);
+          else selected.delete(id);
+          update();
+        };
+        const line = document.createElement("span");
+        line.textContent = title(id) || id;
+        if (title(id)) {
+          const hint = document.createElement("small");
+          hint.textContent = t("With submissions · ","有投稿 · ") + id;
+          line.append(hint);
+        }
+        label.append(box,line);
+        results.append(label);
+      }
+      offset += batch.length;
+      get("ris-more").hidden = offset >= filtered.length;
+      if (!offset) results.textContent = t("No matching entries.", "没有匹配的条目。");
+    }
+    function render() {
+      const q = filter.value.trim().toLowerCase();
+      filtered = q ? ordered.filter(id => id.toLowerCase().includes(q) || title(id).toLowerCase().includes(q)) : ordered;
+      results.replaceChildren();
+      results.scrollTop = offset = 0;
+      more();
+    }
+    function reset() {
+      generation++;
+      ids = ordered = filtered = [];
+      selected.clear();
+      results.replaceChildren();
+      filter.value = status.textContent = file.value = "";
+      form.hidden = get("ris-clear").hidden = true;
+      update();
+    }
+    async function readFile(source) {
+      if (!source) return;
+      reset();
+      const currentRead = generation;
+      if (source.size > P.risBytes) {
+        status.textContent = t("File exceeds 2 MiB. Export fewer items.", "文件超过 2 MiB，请减少导出条数。");
+        return;
+      }
+      get("ris-clear").hidden = false;
+      status.textContent = t("Reading locally…","正在本地读取…");
+      let parsed;
+      try {
+        const bytes = await source.arrayBuffer();
+        if (currentRead !== generation) return;
+        parsed = P.readRIS(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+      } catch {
+        if (currentRead !== generation) return;
+      }
+      if (!parsed?.ids.length) {
+        status.textContent = t("No supported DOI found. Check the UTF-8 RIS export for complete records with a DO field.",
+          "没有找到可用的 DOI。请检查 UTF-8 编码的 RIS 文件，确认记录完整且含 DO 字段。");
+        return;
+      }
+      ids = parsed.ids;
+      const matches = ids.filter(title);
+      ordered = matches.concat(ids.filter(id => !title(id)));
+      status.textContent = t("Unique DOIs " + ids.length + " · With submissions " + matches.length +
+        " · Duplicates " + parsed.duplicates + " · Skipped " + parsed.skipped,
+        "有效 DOI " + ids.length + " · 有投稿 " + matches.length + " · 重复 " + parsed.duplicates + " · 跳过 " + parsed.skipped);
+      form.hidden = false;
+      render();
+    }
+    file.onchange = () => readFile(file.files[0]);
+    get("ris-sample").onclick = () => {
+      const sample = P.readList(document.querySelector('#organize a[href^="#set/"]').hash);
+      readFile(new Blob(sample.items.map(item => "TY  - JOUR\nDO  - " + item.id + "\nER  -\n")));
+    };
+    get("ris-clear").onclick = () => { reset(); file.focus(); };
+    get("ris-reset").onclick = () => { selected.clear(); filter.value = ""; update(); render(); filter.focus(); };
+    get("ris-more").onclick = () => {
+      const first = offset;
+      more();
+      results.children[first]?.querySelector("input")?.focus();
+    };
+    filter.oninput = render;
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (use.disabled) return;
+      const chosen = ids.filter(id => selected.has(id));
+      if (chosen.length === 1) {
+        panel.open = false;
+        choose(chosen[0]);
+        return;
+      }
+      const url = P.listLink(chosen.map(P.source),lang);
+      if (!url) {
+        error.textContent = t("The link is too long. Try fewer papers.","链接过长，请减少篇数。");
+        return;
+      }
+      panel.open = false;
+      startClub(url);
+    };
+    panel.hidden = false;
+  }
+  setupRIS();
+
   get("organize").hidden = false;
   get("list-form").onsubmit = event => {
     event.preventDefault();
@@ -198,10 +355,7 @@
         t("Use 2–20 different supported identifiers, one per line.", "请分行输入 2 到 20 个格式受支持且不重复的编号。");
       return;
     }
-    openList(url);
-    get("organize").open = false;
-    get("pick").focus({preventScroll:true});
-    get("reading").scrollIntoView({block:"start"});
+    startClub(url);
   };
   get("pick").onchange = () => openList(P.listLink(group.items,lang,Number(get("pick").value)));
   get("copy-list").onclick = () => copy(P.listLink(group.items,lang),
