@@ -13,11 +13,15 @@ With 100 test cases, precision and recall each printed as 0.80 allow **37 differ
 
 ## Add a line to a model card
 
-Use **Copy model card line** in the calculator to include the assumptions and a numerical replay alongside a reported result. Here is the synthetic example as it would appear in Markdown.
+Use **Copy model card line** in any of the three calculators. Paste the line below your evaluation results in Markdown. Open the replay and verify the sample sizes, printed digits and selected classes before publishing. Links expose every numerical input. Keep sensitive results private.
 
-> Rounded P=0.80, R=0.80 · 37 compatible matrices · 66–98 correct out of 100 · [Replay in OpenSciLang](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#pr1/rounded/100/0.80/0.80/-/-)
+| What you have | Example output on synthetic data |
+| --- | --- |
+| Precision, recall and test size | Rounded P=0.80, R=0.80 · 37 compatible matrices · 18 possible correct counts out of 100 (min 66, max 98) · [Replay in OpenSciLang](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#pr1/rounded/100/0.80/0.80/-/-) |
+| Binary report | Rounded report · 2,500 compatible matrices · 0–98 possible errors · [Replay in OpenSciLang](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en#r1/9999,1.00,1.00,1.00/9999,1.00,1.00,1.00/19998,1.00/19998,1.00,1.00,1.00/19998,1.00,1.00,1.00) |
+| Three-class report | Rounded report · 11 compatible matrices · Actual B → predicted A · 0–10 · [Replay in OpenSciLang](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en&cell=BA#t1/100,0.9000,0.9000,0.9000/100,0.9000,0.9000,0.9000/100,0.9000,0.9000,0.9000/-/-/-) |
 
-A range gives the endpoints. Open the replay to check the gaps. Links expose all numerical inputs and their displayed precision. Keep sensitive inputs private. The [binary](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) and [three-class](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en) report tools also offer a line for your README.
+Each link opens a different example. In the first, 69 correct is impossible even though it lies between 66 and 98. In the second, printing every score as 1.00 can conceal 98 mistakes. In the third, the selected cell counts actual B predicted as A. Class letters follow input order and omit the original names.
 
 ## Assumptions and counting algorithm
 
@@ -67,6 +71,14 @@ Run `node --test tests/precision-recall.test.js` to compare the general calculat
 ## 中文
 
 [打开计算器](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html) · [只把中文题面交给 Agent](../prompts/precision-recall-zh.txt)
+
+三个计算器都支持“复制模型卡摘要”。把这一行 Markdown 放在评估结果下方。发布前请点击复算链接，核对样本量、显示精度和所选类别。下面是三组独立的合成示例。
+
+| 已有数据 | 模型卡摘要 |
+| --- | --- |
+| 精确率、召回率与样本量 | 舍入值 P=0.80，R=0.80 · 37 张相容矩阵 · 100 例中最少正确 66 例、最多 98 例，共 18 种取值 · [在 OpenSciLang 复算](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html#pr1/rounded/100/0.80/0.80/-/-) |
+| 二分类报告 | 舍入后的报告 · 2,500 张相容矩阵 · 可能的错误数 0–98 · [用 OpenSciLang 复算](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html#r1/9999,1.00,1.00,1.00/9999,1.00,1.00,1.00/19998,1.00/19998,1.00,1.00,1.00/19998,1.00,1.00,1.00) |
+| 三分类报告 | 舍入后的报告 · 11 张相容矩阵 · 真实 B、预测 A 的样本数 0–10 · [用 OpenSciLang 复算](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html?cell=BA#t1/100,0.9000,0.9000,0.9000/100,0.9000,0.9000,0.9000/100,0.9000,0.9000,0.9000/-/-/-) |
 
 同一阈值下，精确率和召回率都显示 0.80。100 个样本有 37 张相容矩阵，却只有 18 种准确率。补充准确率 80% 仍有 3 张表。补充实际正类数 50，则只剩一张。点击“复制模型卡摘要”可把复算链接放进 README，链接包含所有输入数字和小数位，请避免分享敏感数据。
 
