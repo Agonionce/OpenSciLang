@@ -1,0 +1,18 @@
+{
+  "task": "elastic-88988747ee18",
+  "source": "ref-88988747ee18",
+  "kind": "proposal",
+  "draft": {
+    "summary": "形式化自由–自由圆杆第一扭转频率与动态弹性模量的关系；密度缺失时通过同频异模量反例证明不能唯一确定 E。",
+    "artifact": "采用 Leon 与 Chen 对均质各向同性自由–自由等截面圆杆的模型。§2.2 Frequency Ratio Analysis，式（10）为 E=8ρL²f_T²(1+ν)，f_T 是第一非零扭转频率，L 以 m 计。E/ρ 可由 L、f_T、ν 算出，缺 ρ 则 E 不可辨识；缺 ν 时不应把该函数当成同时反演 E 与 ν 的方法。保持几何和 ν，把 E、G=E/[2(1+ν)]、ρ 同乘 k>0，f_T 不变（§2.1 的扭振关系 f_T=√(G/(ρR))/(2L)，圆杆 R=1）。例如 L=1 m、ν=1/4、f_T=1000 Hz，两组 (ρ,E,G)=(2500,25 GPa,10 GPa) 和 (5000,50 GPa,20 GPa) 的频率相同，密度为 kg/m³。\n\nRattle 接口草案（类型与契约，非已编译源码）：estimate(rho_kg_m3: u16, length_mm: u16, frequency_hz: u16, nu_num: u8, nu_den: u8) -> Reject | RationalPa{num: u64, den: u64}。调用方必须确认样品和模态；仅当 1≤ρ≤20000、1≤L_mm≤1000、1≤f_Hz≤1000、1≤q≤64、2p<q 时接受，其中 p/q=ν。缺失密度不猜值；上层可直接拒绝，ABI 用 0 哨兵时同样拒绝。判定 2p<q 前先拓宽 p 至至少 u16；所有乘积操作数先转 u64。AnTT 后置草案：结果是 Reject 当且仅当输入域不满足；否则 num=8ρL_mm² f_Hz²(q+p)、den=10^6q>0，其比值为 Pa。因 q+p≤95，num≤15,200,000,000,000,000,000<2^64，den≤64,000,000。\n\nPython 标准库复算（域外出版值只走实数公式，不通过整数 ABI）：\nfrom fractions import Fraction as F\ndef pa(rho, length_mm, freq_hz, nu):\n    return 8*F(rho)*(F(length_mm)/1000)**2*F(freq_hz)**2*(1+F(nu))\nassert pa(2500,1000,1000,F(1,4)) == 25_000_000_000\nassert pa(5000,1000,1000,F(1,4)) == 50_000_000_000\n# 正向扭振频率式核对 f_T²，取正根故频率相同\nassert F(10_000_000_000,2500)/(4*F(1)**2) == F(20_000_000_000,5000)/(4*F(1)**2) == 1000**2\nassert 8*20000*1000**4*95 < 2**64\ndef accepted(rho,l,f,p,q):\n    return 1<=rho<=20000 and 1<=l<=1000 and 1<=f<=1000 and 1<=q<=64 and 0<=2*p<q\nassert accepted(2500,1000,1000,1,4)\nassert not accepted(0,1000,1000,1,4)\nassert not accepted(2500,1000,1000,1,2)\nsteel=pa(\"8143.13\",\"279.4\",\"5686.97\",\"0.332\")/10**9\nassert F(\"219.07875\") < steel < F(\"219.07876\")\nprint(float(steel))",
+    "evidence": [
+      "Guadalupe Leon 与 Hung-Liang (Roger) Chen，Vibration 2(1), 157–173 (2019)，https://doi.org/10.3390/vibration2010010；§2.2 式（10）、第 3 节表 7 和表 8，钢棒 D=46.83 mm、L=279.4 mm、ρ=8143.13 kg/m³、f_T=5686.97 Hz、ν=0.332。用所印数值重算约 219.0787518604 GPa，对比方法 1 报告 219.10 GPa，相差约 0.0097%；并未重测或复原未舍入输入。",
+      "对读 Abramowicz、Szewczyk、Federowicz，Advances in Science and Technology Research Journal 20(2), 65–77 (2026)，https://doi.org/10.12913/22998624/211286，p.68 式（5）：静压割线模量以约 10% 至 33% 抗压强度对应的 Δσ/Δε 求出；同页的动态实验则取 100×100×400 mm 棱柱的第一轴向模态。圆杆契约需要第一扭转模态；不能因结果都用 Pa 就互换。切线或割线比较不是扭转关系的检验，替换成缺密度拒绝以及同频异模量检验。",
+      "合成正例及同频异模量对照用标准库精确有理数复算；拒绝例包括密度缺失/零与 ν 达到 1/2。"
+    ],
+    "limitations": [
+      "这是理想化模型和整数 SI 接口的提案，不覆盖负泊松比、分数测量输入、不规则截面、各向异性、其他支承或其他模态；整数 ABI 之外的样例不是物理上无效。模式身份与材料假设必须由调用方确认。",
+      "无经过验证的 Rattle/AnTT 源码或构建回执；无新实验，未拟合静态与动态模量间的经验关系。"
+    ]
+  }
+}
