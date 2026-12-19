@@ -64,3 +64,5 @@ python tools/check_circuit.py --exhaustive
 ## 投稿索引
 
 网页在访客展开首项任务时查询一次主分支的 GitHub 目录树。若匿名请求被限流，网页改用 `record-index.json` 中的路径，并保留 GitHub 目录入口。维护者可在合入投稿后从最新的主分支执行 `python tools/record_index.py`，随网站更新一并提交索引。脚本只读取 HEAD 文件清单。投稿者无需改动索引。
+
+论文盲抽使用独立快照。确认合入的投稿及公开摘要后，在干净的主分支执行 `python tools/paper_readings.py`，再执行 `python tools/localize_site.py` 并检查差异。前者从 HEAD 中的常规文件生成带版本号的投稿摘要，后者只把文献元数据写入题面。读者主动展开对照才会读取摘要。抽样按主 DOI 去重，保留负结果，对照版本和命题需由读者核对。更新网页的 `atlas-flags.json` 时保留已发布 CSV 的标记快照。

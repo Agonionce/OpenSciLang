@@ -2,6 +2,18 @@
 
 [Download CSV · 16.3 MB](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [Preview results](../notebooks/atlas.ipynb) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [Release files](https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19) · [中文方法说明](atlas.md)
 
+## Compare independent readings · 对照独立审读
+
+[Draw one paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw) · [Draw a group with submissions](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en&notes=1#club) · [盲抽一篇](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw) · [抽一组有投稿的论文](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html?notes=1#club)
+
+The [snapshot](../paper-readings.json) pairs 169 public submissions at [162a7e9](https://github.com/Ephemeral6/OpenSciLang/tree/162a7e993a83634925cd721c8f0c20290c463ee4/contributions) with 167 primary DOIs. Excluding five flagged editorials leaves 162 papers with 164 submissions. Each eligible DOI gets one chance per draw. A new draw skips the current paper. Sharing the resulting link preserves the DOI. Save the first response before opening the submissions. The page then requests the whole snapshot without sending the selected DOI or your response. The full evidence links open individual GitHub files.
+
+Compare the edition, claim, assumptions, control and limitations. A submission can refer to a preprint or test an extension. A negative result can be valuable. Public, contributor-selected papers cannot establish a model's success rate on unseen work.
+
+这份[快照](../paper-readings.json)按主 DOI 对齐 167 篇论文的 169 份投稿。排除其中 5 篇已标注的社论后，可抽 162 篇，对应 164 份投稿。每篇等概率，再抽时跳过当前篇目。分享抽题后的链接即可固定同一篇。保存首答后再展开投稿，此时浏览器请求完整摘要集，不附上所选 DOI 或作答。点击证据链接会访问 GitHub 上的具体文件。
+
+先核对版本和命题，再比较假设、对照与局限。投稿可能依据预印本或检验外推条件，负结果也有价值。这批公开论文由贡献者自选，无法用来估计模型对未见论文的成功率。
+
 ## Share a reading list · 给读书会选题
 
 [Draw from your search](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#club) · [按筛选条件抽取](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club) · [Bring your own DOIs or arXiv IDs](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#organize) · [自选文献](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#organize)
@@ -36,9 +48,11 @@ UTF-8 CSV, one physical line per record, CRLF line endings and no byte order mar
 
 The [50 Crossref title queries](../atlas.provenance.json) returned 41,414 records including duplicates. The [builder](../tools/build_atlas.py) filters the metadata, samples topics in turns and removes repeated DOIs and normalized titles. The snapshot covers 2004–2026. Of 10,000 papers, 5,584 have DOI prefix `10.3390` and 8,542 are dated 2020 or later. Language, date, license metadata and provider coverage affect selection.
 
-The [spot checks](../atlas-flags.json) found seven solar and wind energy papers in the astrophysical solar wind topic (`topic_mismatch`) and three items labeled `editorial` by their publishers. For example, compare [a charging station review](https://www.mdpi.com/2032-6653/15/5/215) with [its proposed topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#task-solar-25a39156629b). Three other tasks point to [one of the editorials](https://www.mdpi.com/2075-1680/12/8/769) as a comparison. The checks are partial. A blank flag only means no issue has been recorded. Retain the original task IDs when reporting corrections.
+The [CSV release checks](../tools/atlas-2026-12-19-flags.json) found seven solar and wind energy papers in the astrophysical solar wind topic (`topic_mismatch`) and three items labeled `editorial` by their publishers. For example, compare [a charging station review](https://www.mdpi.com/2032-6653/15/5/215) with [its proposed topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#task-solar-25a39156629b). Three other tasks point to [one of the editorials](https://www.mdpi.com/2075-1680/12/8/769) as a comparison. The checks are partial. A blank flag only means no issue has been recorded. Retain the original task IDs when reporting corrections.
 
-抽查发现 7 篇风光发电论文被归到天体物理的太阳风主题，另有 3 篇编者按。还有 3 项任务把其中一篇编者按列为对读来源。空白只表示尚无已知备注。纠错时请保留任务编号。[逐条依据](../atlas-flags.json)中 `publisher` 表示核对过出版方页面，`title` 表示依据题名判断。
+The [live atlas](../atlas-flags.json) also excludes three editorials confirmed after the CSV release in [Fluids](https://www.mdpi.com/2311-5521/9/9/207), [Crystals](https://www.mdpi.com/2073-4352/11/10/1171) and [Water](https://www.mdpi.com/2073-4441/13/24/3598). The original CSV is unchanged.
+
+网站在初版 CSV 发布后又核对了上面 3 篇编者按，现共标记 6 篇。初版抽查发现 7 篇风光发电论文被归到天体物理的太阳风主题，另有 3 篇编者按。还有 3 项任务把其中一篇编者按列为对读来源。空白只表示尚无已知备注。纠错时请保留任务编号。[逐条依据](../atlas-flags.json)中 `publisher` 表示核对过出版方页面，`title` 表示依据题名判断。
 
 ## Which papers cross the split?
 

@@ -11,6 +11,7 @@
   const status = {unknown:tr("Unknown", "未同步"), claimed:tr("Claimed", "已认领"), open:tr("Available", "可认领"), closed:tr("Closed", "已关闭")};
   const review = JSON.parse($("atlas-review")?.textContent || "{}");
   const flags = new Map();
+  const withNotes = new Set(JSON.parse($("paper-pool").textContent).eligible);
   const size = 20;
   const count = n => n.toLocaleString("en-US");
   const normalize = value => value.normalize("NFKC").toLowerCase();
@@ -105,12 +106,14 @@
     if (url.pathname !== pageURL("explorer.html").pathname || !zh) url.searchParams.set("lang",lang);
     if ($("query").value.trim()) url.searchParams.set("q",$("query").value.trim());
     for (const key of filterKeys) if ($(key).value) url.searchParams.set(key,$(key).value);
+    if ($("with-notes").checked) url.searchParams.set("notes","1");
     if (page > 1) url.searchParams.set("page",page);
     url.hash = hash;
     history.replaceState(null,"",url);
   }
   function setFilters(params) {
     $("query").value = params.get("q") || "";
+    $("with-notes").checked = params.get("notes") === "1";
     for (const key of filterKeys) {
       if (key === "track") updateTracks();
       $(key).value = params.get(key) || "";
@@ -138,7 +141,8 @@
     $("selection").hidden = true;
     $("picked").replaceChildren();
     $("open-list").removeAttribute("href");
-    const pool = P.eligible(matches,flags);
+    const all = P.eligible(matches,flags);
+    const pool = $("with-notes").checked ? all.filter(r=>withNotes.has(r.paper.id)) : all;
     const n = pool.length;
     $("pool-size").textContent = tr(
       count(n) + " of " + count(matches.length) + " results available for sampling.",
@@ -317,9 +321,9 @@
     setFilters(params);
     search();
     if (id==="dataset") $("methods").open = true;
-    if (id==="club") {
+    if (id==="club" || (!id && $("with-notes").checked)) {
       $("club").open = true;
-      render(1);
+      render(Number(params.get("page")) || 1);
       $("club").scrollIntoView({block:"center",behavior:"instant"});
       return;
     }
@@ -346,6 +350,11 @@
   function bind() {
     $("send-list").onclick = () => copy($("open-list").href,
       tr("Reading list copied. Give each group a number.", "已复制整组链接，可为各组指定编号。"));
+    $("with-notes").onchange = () => {
+      clearTimeout(queryTimer);
+      search();
+      render(page);
+    };
     $("club-count").oninput = () => { $("selection").hidden = true; };
     $("query").addEventListener("input",()=>{
       $("selection").hidden = true;

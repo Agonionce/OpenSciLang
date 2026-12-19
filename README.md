@@ -14,7 +14,7 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 [![Audit this paper with OpenSciLang](art/audit-en.svg)](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Faxioms12040348)
 
-**[Turn your own paper into a challenge →](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en)** Paste a DOI or arXiv ID. Share the task or add the badge to your README. Give an agent only the [example prompt](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt) to try the planet study without hints.
+**[Draw a paper for your agent →](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)** Give it only the prompt. Save the first answer, then open another reader’s submission. Did they test the same claim? Try the [planet prompt](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt) or [bring your own DOI or arXiv ID](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) and share a challenge badge.
 
 ## What can you try next?
 
@@ -27,6 +27,7 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 ## What can an agent prove?
 
+- **Can one point reverse the sign of a derivative?** One reader studied a heat budget. An agent checked a differentiation step in the same paper. [Give it just the paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Ffractalfract6060292) or [rerun both signs and a control](notebooks/corner.ipynb).
 - **Give an agent only the source.** Try [soil cooling](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-5) or [gravity currents](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-6). Save the first answer, then test a contributor’s reasoning with the interactive controls. [Get the six prompts from the CLI](docs/research.md#open-ended-l5-investigations--开放式论文审计)
 - [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill), or [give an agent a diffusion paper](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=diffusion#skill) and compare its first answer with two independent readings.
 - **Solve a challenge with MCP** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)

@@ -62,7 +62,9 @@
   }
   function task(item, template) {
     if (item.id === example) return template;
-    return item.url + template.slice(template.indexOf("\n\n"));
+    const start = template.search(/\r?\n\r?\n/);
+    if (start < 0) throw Error("Missing paper instructions");
+    return item.url + template.slice(start);
   }
 
   function review(item, lang, prompt, reply) {
@@ -144,6 +146,11 @@
   function eligible(records, flags) {
     return records.filter(r => r.paper && !flags.has(r.task.source));
   }
+  function drawOne(ids, current, random = Math.random) {
+    const choices = ids.filter(id => id.toLowerCase() !== current?.id.toLowerCase());
+    return choices.length ? source(choices[Math.floor(random() * choices.length)]) : null;
+  }
+
   function draw(pool, count, random = Math.random) {
     if (!Number.isInteger(count) || count < 2 || count > limit || count > pool.length) return [];
     const copy = pool.slice();
@@ -155,7 +162,7 @@
   }
 
   const api = {example, source, fromHash, link, badge, task, review,
-    limit, listOf, listLink, readList, readingSheet, eligible, draw};
+    limit, listOf, listLink, readList, readingSheet, eligible, drawOne, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;
 })(globalThis);

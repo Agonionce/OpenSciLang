@@ -7,6 +7,10 @@
   const input = get("identifier"), answer = get("response");
   const neutral = get("input-note").textContent;
   const drafts = new Map();
+  const pool = JSON.parse(get("paper-pool").textContent);
+  const identifiers = new Map(Object.keys(pool.titles).map(doi => [doi.toLowerCase(), doi]));
+  const doiFor = item => item?.kind === "doi" && identifiers.get(item.id.toLowerCase());
+  const corner = "10.3390/fractalfract6060292";
   const comparisons = new Map([
     [P.example, "metrics.html#independent"],
     ["10.5194/acp-19-5005-2019","research.html#discovery-5"],
@@ -15,6 +19,57 @@
   ]);
   let current, prompt, noticeTimer, group;
   if (location.hash && P.fromHash(location.hash)) document.body.classList.add("shared");
+
+  // Request a single snapshot for every DOI, only on explicit reveal. No
+  // user-supplied identifier or response goes into the request.
+  let snapshot;
+  const kinds = new Map([
+    ["proposal",t("Proposal","提案")], ["counterexample",t("Counterexample","反例")],
+    ["negative-result",t("Negative result","负结果")], ["replication",t("Replication","复现")]
+  ]);
+  async function readings() {
+    const url = new URL("paper-readings.json",window.OSL.root);
+    url.searchParams.set("v",pool.revision);
+    const response = await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"});
+    if (!response.ok) throw Error("Unavailable");
+    const data = await response.json();
+    if (!/^[a-f0-9]{40}$/.test(data.revision) || data.revision !== pool.revision) throw Error("Stale");
+    return data.papers;
+  }
+  function card(row, index) {
+    const {path,kind,summary} = row;
+    if (!/^contributions\/[a-z0-9_-]+\/[a-z0-9-]+\.json$/.test(path) ||
+        !kinds.has(kind) || typeof summary !== "string") throw Error("Invalid record");
+    const article = document.createElement("article");
+    const title = document.createElement("h3");
+    title.textContent = (index + 1) + " · " + kinds.get(kind);
+    const text = document.createElement("p");
+    text.textContent = summary;
+    text.lang = /[\u4e00-\u9fff]/.test(summary) ? "zh-CN" : "en";
+    text.tabIndex = 0;
+    const link = document.createElement("a");
+    link.className = "jump";
+    link.rel = "noopener noreferrer";
+    link.target = "_blank";
+    link.href = "https://github.com/Ephemeral6/OpenSciLang/blob/" + pool.revision + "/" + path;
+    link.textContent = t("Evidence and limits","证据与局限") + " · " + pool.revision.slice(0,7) + " ↗";
+    article.append(title,text,link);
+    return article;
+  }
+  get("notes").ontoggle = async () => {
+    const item = current, doi = doiFor(item), list = get("notes-list");
+    if (!get("notes").open || !doi) return;
+    list.textContent = t("Loading submissions…","正在读取投稿…");
+    try {
+      const all = await (snapshot ||= readings().catch(error => { snapshot = null; throw error; }));
+      if (current !== item || !get("notes").open) return;
+      if (!all[doi]?.length) throw Error("Missing");
+      list.replaceChildren(...all[doi].map(card));
+    } catch {
+      if (current === item) list.textContent = t("Could not load this edition. Close and reopen to retry.",
+        "无法读取此版投稿，请收起后重试。");
+    }
+  };
 
   function feedback(message = "") {
     clearTimeout(noticeTimer);
@@ -28,7 +83,9 @@
     if (current) drafts.set(current.url, answer.value);
     current = item;
     feedback();
-    get("preview").open = get("compare").open = false;
+    get("preview").open = get("compare").open = get("notes").open = false;
+    get("notes").hidden = !doiFor(item);
+    get("notes-list").replaceChildren();
     get("ready").hidden = get("record").hidden = !item;
     get("no-task").hidden = !!item;
     answer.value = item ? drafts.get(item.url) || "" : "";
@@ -44,9 +101,11 @@
     get("edition").textContent = item.kind === "arxiv" && !/v\d+$/.test(item.id)
       ? t("This points to the latest version. Add a version such as v1 to fix the edition.",
           "链接指向最新版本。可添加 v1 等版本号来固定版本。")
-      : item.id === P.example ? template.split("\n")[0] : "";
-    get("compare").hidden = !comparisons.has(item.id);
-    if (comparisons.has(item.id)) get("reference").href = pageURL(comparisons.get(item.id));
+      : item.id === P.example ? template.split("\n")[0] : pool.titles[doiFor(item)] || "";
+    const id = doiFor(item) || item.id;
+    get("compare").hidden = !comparisons.has(id) && id !== corner;
+    if (id === corner) get("reference").href = "https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/corner.ipynb";
+    else if (comparisons.has(id)) get("reference").href = pageURL(comparisons.get(id));
     else get("reference").removeAttribute("href");
     for (const button of document.querySelectorAll("[data-id]")) {
       button.setAttribute("aria-pressed", String(button.dataset.id === item.id));
@@ -61,6 +120,18 @@
   }
 
   function load() {
+    if (location.hash === "#draw") {
+      const picked = P.drawOne(pool.eligible, current);
+      if (picked) {
+        const url = new URL(location.href);
+        url.hash = new URL(P.link(picked,lang)).hash;
+        history.replaceState(null,"",url);
+        document.body.classList.add("shared");
+      }
+    }
+    const toggle = new URL(get("language").href);
+    toggle.hash = location.hash;
+    get("language").href = toggle;
     const editing = location.hash === "#organize";
     group = P.readList(location.hash);
     get("reading").hidden = !group;
@@ -136,6 +207,14 @@
     t("Reading list copied. Everyone starts at paper 1.", "已复制整组链接。打开时默认显示第 1 篇。"));
   get("save-list").onclick = () => save("journal-club-" + lang + ".md", P.readingSheet(group.items,lang), "text/markdown");
 
+  const draw = get("draw-paper");
+  draw.hidden = pool.eligible.length < 2;
+  draw.textContent = t("Draw a paper · " + pool.eligible.length + " available",
+    "盲抽一篇论文 · 共 " + pool.eligible.length + " 篇");
+  draw.onclick = () => {
+    const picked = P.drawOne(pool.eligible,current);
+    if (picked) choose(picked.id);
+  };
   get("choose").hidden = false;
   input.addEventListener("focus", () => input.select());
   input.addEventListener("input", () => {
