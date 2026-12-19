@@ -3,6 +3,9 @@
 .hero h1 {margin:20px 0 24px; font-size:clamp(53px,5.28vw,75px); font-weight:400; line-height:1.04; letter-spacing:-.054em}
 .hero em {color:var(--accent);white-space:nowrap}
 .hero h1 span {color:inherit;white-space:nowrap}
+@media(max-width:1080px) and (min-width:801px), (max-width:380px) {
+  .hero h1:lang(en) span:last-child {display:block}
+}
 :lang(zh) .hero h1 {font-weight:700;line-height:1.25;letter-spacing:-.055em;font-size:clamp(45px,4.55vw,63px)}
 :lang(zh) .hero em {font-style:normal}
 .hero .question {font-size:clamp(17px,1.35vw,19px);line-height:1.65;max-width:27em}
