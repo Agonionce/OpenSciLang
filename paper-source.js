@@ -45,6 +45,10 @@
 
   function fromHash(hash) {
     if (!hash) return source(example);
+    if (hash.startsWith("#set/")) {
+      const list = readList(hash);
+      return list ? list.items[list.number - 1] : null;
+    }
     if (!hash.startsWith("#p/") || hash.length > 1024) return null;
     try { return source(decodeURIComponent(hash.slice(3))); } catch { return null; }
   }
@@ -92,7 +96,66 @@
     ].join("\n\n");
   }
 
-  const api = {example, source, fromHash, link, badge, task, review};
+  // A public reading list is self-contained. No atlas version, account,
+  // roster, response, topic, task ID or random seed is needed to open it.
+  const limit = 20;
+  function listOf(lines) {
+    if (!Array.isArray(lines) || lines.length < 2 || lines.length > limit) return null;
+    const items = lines.map(source);
+    if (items.some(item => !item)) return null;
+    const keys = new Set(items.map(item => item.id.toLowerCase()));
+    return keys.size === items.length ? items : null;
+  }
+  function listLink(items, lang, number = 1) {
+    if (!Number.isInteger(number) || number < 1 || number > items.length ||
+        !listOf(items.map(item => item.id))) return null;
+    const hash = "#set/" + number + "/" + items.map(item => encode(item.id)).join(",");
+    if (hash.length > 1800) return null;
+    return site + (lang === "zh" ? "zh/paper.html" : "paper.html?lang=en") + hash;
+  }
+  function readList(hash) {
+    if (typeof hash !== "string" || hash.length > 1800) return null;
+    const fields = hash.match(/^#set\/([1-9]\d?)\/([^?#\s]+)$/);
+    if (!fields) return null;
+    const number = Number(fields[1]);
+    let ids;
+    try { ids = fields[2].split(",").map(decodeURIComponent); } catch { return null; }
+    const items = listOf(ids);
+    if (!items || number > items.length || items.some((item,i) => item.id !== ids[i])) return null;
+    if (!listLink(items, "en", number)) return null;
+    return {items, number};
+  }
+  function readingSheet(items, lang) {
+    const zh = lang === "zh";
+    return [
+      zh ? "# 论文读书会" : "# Journal club",
+      "[" + (zh ? "打开整组论文" : "Open the reading list") + "](" + listLink(items,lang) + ")",
+      zh ? "按编号独立作答。一篇论文开一个新会话，只给 Agent 对应的题面。保存首答，交换复核。无法查阅原文时记录缺失材料。"
+         : "Choose your assigned number. Start a fresh chat per paper and give the agent only that prompt. Save the first response for a second reader. If the paper is inaccessible, record the missing evidence.",
+      items.map((item,i) => (i+1) + ". [" + (zh ? "独立审读" : "Start review") + "](" +
+        link(item,lang) + ") · " + item.url).join("\n"),
+      zh ? "复核时核对原文位置、显式与隐含假设、反例、单一改动的对照及可复算步骤。"
+         : "Review source locators, stated and inferred assumptions, counterexamples, a one-change control and repeatable calculations.",
+      ""
+    ].join("\n\n");
+  }
+
+  // Sampling is for assigning readings, never a benchmark or a scientific verdict.
+  function eligible(records, flags) {
+    return records.filter(r => r.paper && !flags.has(r.task.source));
+  }
+  function draw(pool, count, random = Math.random) {
+    if (!Number.isInteger(count) || count < 2 || count > limit || count > pool.length) return [];
+    const copy = pool.slice();
+    for (let i = 0; i < count; i++) {
+      const j = i + Math.floor(random() * (copy.length - i));
+      [copy[i],copy[j]] = [copy[j],copy[i]];
+    }
+    return copy.slice(0,count);
+  }
+
+  const api = {example, source, fromHash, link, badge, task, review,
+    limit, listOf, listLink, readList, readingSheet, eligible, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;
 })(globalThis);

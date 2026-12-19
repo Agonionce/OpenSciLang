@@ -13,7 +13,7 @@
     ["10.3390/math10142455","research.html#discovery-6"],
     ["astro-ph/0206228v1","research.html#transit"]
   ]);
-  let current, prompt, noticeTimer;
+  let current, prompt, noticeTimer, group;
   if (location.hash && P.fromHash(location.hash)) document.body.classList.add("shared");
 
   function feedback(message = "") {
@@ -61,7 +61,24 @@
   }
 
   function load() {
-    const item = P.fromHash(location.hash);
+    const editing = location.hash === "#organize";
+    group = P.readList(location.hash);
+    get("reading").hidden = !group;
+    get("pick").replaceChildren();
+    if (group) {
+      get("organize").open = false;
+      const {items, number} = group;
+      get("pick").replaceChildren(...items.map((item, index) =>
+        new Option((index + 1) + " / " + items.length + " · " + item.label, String(index + 1))));
+      get("pick").value = String(number);
+      get("list-input").value = items.map(item => item.id).join("\n");
+      get("list-error").textContent = "";
+    }
+    if (editing) {
+      get("organize").open = true;
+      get("organize").scrollIntoView({block:"center",behavior:"instant"});
+    }
+    const item = editing ? P.source(P.example) : P.fromHash(location.hash);
     if (!item) {
       input.value = "";
       invalid();
@@ -90,12 +107,42 @@
     if (box.bottom > innerHeight || box.top < 0) get("task-heading").scrollIntoView();
   }
 
+  function openList(url) {
+    const next = new URL(location.href);
+    next.hash = new URL(url).hash;
+    if (next.href !== location.href) history.pushState(null, "", next);
+    load();
+  }
+
+  get("organize").hidden = false;
+  get("list-form").onsubmit = event => {
+    event.preventDefault();
+    const ids = get("list-input").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const items = P.listOf(ids);
+    const url = items && P.listLink(items,lang);
+    if (!url) {
+      get("list-error").textContent = items ?
+        t("The link is too long. Try fewer papers.", "链接过长，请减少篇数。") :
+        t("Use 2–20 different supported identifiers, one per line.", "请分行输入 2 到 20 个格式受支持且不重复的编号。");
+      return;
+    }
+    openList(url);
+    get("organize").open = false;
+    get("pick").focus({preventScroll:true});
+    get("reading").scrollIntoView({block:"start"});
+  };
+  get("pick").onchange = () => openList(P.listLink(group.items,lang,Number(get("pick").value)));
+  get("copy-list").onclick = () => copy(P.listLink(group.items,lang),
+    t("Reading list copied. Everyone starts at paper 1.", "已复制整组链接。打开时默认显示第 1 篇。"));
+  get("save-list").onclick = () => save("journal-club-" + lang + ".md", P.readingSheet(group.items,lang), "text/markdown");
+
   get("choose").hidden = false;
   input.addEventListener("focus", () => input.select());
   input.addEventListener("input", () => {
     input.removeAttribute("aria-invalid");
     get("input-note").textContent = neutral;
     if (current) show(null);
+    get("reading").hidden = true;
   });
   get("choose").onsubmit = e => { e.preventDefault(); choose(input.value); };
   for (const button of document.querySelectorAll("[data-id]")) button.onclick = () => choose(button.dataset.id);
@@ -125,9 +172,9 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
   get("copy").onclick = () => copy(prompt, t("Task copied. Paste it into a fresh chat.", "题面已复制。请粘贴到新对话中。"));
-  get("download").onclick = () => save("paper-" + lang + ".txt", prompt + "\n", "text/plain");
+  get("download").onclick = () => save("paper-" + lang + (group ? "-" + group.number : "") + ".txt", prompt + "\n", "text/plain");
   get("share").onclick = () => copy(P.link(current,lang), t("Challenge link copied.", "已复制挑战链接。"));
   get("badge").onclick = () => copy(P.badge(current,lang), t("Badge copied. Paste the Markdown into your README.", "已复制徽章。把 Markdown 粘贴进你的 README。"));
-  get("save").onclick = () => save("review-" + lang + ".md", P.review(current,lang,prompt,answer.value), "text/markdown");
+  get("save").onclick = () => save("review-" + lang + (group ? "-" + group.number : "") + ".md", P.review(current,lang,prompt,answer.value), "text/markdown");
   load();
 })();

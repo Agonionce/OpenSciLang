@@ -30,6 +30,7 @@
   <script defer src="./lang.js"></script>
   <script defer src="./live.js"></script>
   <script defer src="./atlas-en.js"></script>
+  <script defer src="./paper-source.js"></script>
   <script defer src="./explorer.js"></script>
 </head>
 <body id="top">
@@ -115,6 +116,24 @@
         <button type="button" id="clear" data-zh="清除筛选">Clear filters</button>
       </div>
       <div id="topic" hidden></div>
+      <details id="club">
+        <summary data-zh="为读书会抽取论文 · 使用当前筛选结果">Draw papers for a journal club · From current results</summary>
+        <p id="pool-size" role="status"></p>
+        <p data-zh="抽取不重复的主文献，跳过已标记的编者按与主题错配。请先核对全文能否访问。清单只发文献编号，不含任务提示、研究角色或认领记录。">Draw distinct primary sources, skipping known editorials and topic mismatches. Check full-text access before assigning. Only identifiers travel with the list. Task hints, roles and claims stay here.</p>
+        <form id="draw-form">
+          <label for="club-count" data-zh="篇数">Papers</label>
+          <input type="number" id="club-count" min="2" max="20" required value="3">
+          <button type="submit" class="btn primary" id="draw-list" data-zh="抽取清单">Draw list</button>
+          <a class="jump" href="./paper.html#organize" data-zh="或粘贴自己的清单 →">Or paste your own list →</a>
+        </form>
+        <div id="selection" hidden>
+          <div class="actions">
+            <a id="open-list" class="btn" target="_blank" rel="noopener noreferrer" data-zh="预览清单 ↗">Preview reading list ↗</a>
+            <button type="button" class="jump" id="send-list" data-zh="复制整组链接">Copy list link</button>
+          </div>
+          <ol id="picked"></ol>
+        </div>
+      </details>
       <div class="results-bar" id="results" tabindex="-1">
         <p id="result-count" role="status"></p>
         <div class="updates">
