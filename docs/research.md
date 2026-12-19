@@ -11,7 +11,7 @@
 | L1 | Entire finite grid / 全部有限网格 | Practice only. Seed changes reuse one formula. 仅入门，改种子仍沿用同一公式 |
 | L2 | Reachable settings, rounding intervals / 整数可达性、舍入区间 | Derive optimality and endpoints / 证明最优性及端点取舍 |
 | L3 | Witnesses, controls and constraints / 构造、对照及约束 | Identify which composition fails and rule out alternatives / 识别组合问题，排除其他归因 |
-| L4 | Exact inequalities, periodic witnesses or polynomial identities / 精确不等式、周期轨道或多项式恒等式 | Prove coverage and sharpness over all real states and arbitrary lengths or mesh sizes / 证明任意实状态及任意时长或网格上的全域性和最优性 |
+| L4 | Exact inequalities, a return to the same line or polynomial identities / 精确不等式、回到同一直线的轨道或多项式恒等式 | Prove coverage and sharpness over all real states and arbitrary lengths or mesh sizes / 证明任意实状态及任意时长或网格上的全域性和最优性 |
 | L5 | Fields, listed source URL, basic syntax / 字段、已列出的全文网址及基本格式 | Read primary texts, rebuild the model, test rival explanations and reproduce the calculation / 查原文、重建模型、检验竞争解释并复算 |
 
 [Replay six first responses](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#run) · [复算六题首答](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#run) · [Batch protocol / 批量评测方法](attempts.md)
@@ -57,8 +57,8 @@ node research.cjs pack transit zh report.json > transit.json
 node research.cjs compare review-a.json review-b.json
 ```
 
-- `correct` applies only to L1. `review` means ready for a reader. Both return exit code 0. `incorrect` and `missing-proof` return 1. Input errors return 2. Only `review` can be packaged.
-- `correct` 只用于 L1，`review` 表示等待人工复核。两者退出码为 0。`incorrect` 和 `missing-proof` 返回 1。输入错误返回 2。仅 `review` 可打包。
+- `correct` applies only to L1. `review` means ready for a reader. Both return exit code 0. `incorrect`, `missing-proof` and `packet-too-large` return 1. Input errors return 2. Only `review` can be packaged.
+- `correct` 只用于 L1，`review` 表示等待人工复核。两者退出码为 0。`incorrect`、`missing-proof` 和 `packet-too-large` 返回 1。输入错误返回 2。仅 `review` 可打包。
 - L1 allows 16 KiB, other answers and derivations 64 KiB each, packets 256 KiB, reviews 512 KiB. Use unique keys, safe integers without negative zero and no more than 16 nested containers. Write measured decimals inside report strings.
 - L1 上限 16 KiB，其他作答和推导分别上限 64 KiB，评审材料 256 KiB，评审记录 512 KiB。字段名不可重复，数字仅用安全整数且不能用负零，嵌套至多 16 层。测量值的小数写在报告字符串中。
 

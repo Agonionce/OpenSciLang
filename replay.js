@@ -85,6 +85,7 @@
 
   const states = {
     review:t("Needs review","推导待审"), "missing-proof":t("Missing proof","缺少推导"),
+    "packet-too-large":t("Packet too large","评审材料超限"),
     incorrect:t("Invalid certificate","证书不成立"), invalid:t("Invalid format","格式错误"),
     error:t("Run error","运行错误"), timeout:t("Timeout","超时"), missing:t("Missing","缺答")
   };
