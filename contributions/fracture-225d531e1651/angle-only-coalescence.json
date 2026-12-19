@@ -1,0 +1,18 @@
+{
+  "task": "fracture-225d531e1651",
+  "source": "ref-225d531e1651",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "在论文的人工类岩试件中，裂隙角保持45°，岩桥从14 mm增至21 mm时由间接连接变为未连接。",
+    "artifact": "待检假设 H：对论文规定的材料和加载，45°足以保证任意岩桥连接。按表2，I不连接，II间接连接，III直接连接；II与III都计作连接。与预测不同记1，否则记0，误差容许值是0。表3固定45°列，岩桥长7/14/21/28 mm对应III/II/I/I；14 mm是正基线，21 mm是只改变2b的反例，误差1。试件宽70 mm，每条裂隙长10 mm（a/W=1/7不变），岩桥长度比2b/W从1/5变3/10。17.5 mm未采样，应返回未知。以下只检验转录后的表项与H，不是材料模拟。将下面代码另存 audit.py，运行 python -I audit.py。\n\nfrom fractions import Fraction as F\nT={F(7):\"III\",F(14):\"II\",F(21):\"I\",F(28):\"I\"}\ndef check(length_mm):\n    m=T.get(F(length_mm))\n    if m is None: return \"unknown\"\n    return \"counterexample\" if m == \"I\" else \"match\"\nassert check(7)==check(14)==\"match\"\nassert check(21)==check(28)==\"counterexample\"\nassert check(F(35,2))==\"unknown\"\nprint(\"45°: 7/14 match; 21/28 counterexample; 17.5 unknown\")",
+    "evidence": [
+      "Zhang、She、Xiao（2023），Frontiers in Earth Science 11:1180636，https://doi.org/10.3389/feart.2023.1180636 。§2图3–4和表1：70×70×143 mm模具制备人工类岩样；两个共面裂隙各长10 mm、开口厚度0.5 mm，α=β；单轴位移加载0.2 mm/min，用DIC观察表面开裂。表1的岩桥长度只有7/14/21/28 mm。",
+      "§3.2图10旁机制分析及表2–3：表2区分三态；表3固定45°时，14 mm间接连接、21 mm未连接，且正文明确45°和14 mm可连接、加长后不连接。这里只核对图旁正文及表格，并未独立判读照片。",
+      "正文讨论低角度的 penetration 不宜直接等同本文的任意连接；表3在30°、岩桥14/21/28 mm记录间接连接。术语区分不影响45°主对照。"
+    ],
+    "limitations": [
+      "来源是该文人工类岩样、单轴位移控制离散表格；无新实验、机证、连续插值、天然砂岩普遍阈值或重复试验统计推断。",
+      "二值只用于检验H，保留三态原始标签。未搜索固定45°以外各角度的预测域。"
+    ]
+  }
+}
