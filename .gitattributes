@@ -18,3 +18,7 @@ kernel/**/*.rt text eol=lf
 kernel/**/*.antt text eol=lf
 docs/velocity-run.json text eol=lf
 evidence/rattle/** -text -whitespace
+kernel/negative_control.py text eol=lf
+kernel/verify_runtime.py text eol=lf
+kernel/replay_runtime.py text eol=lf
+kernel/runtime/BUILD.bazel text eol=lf

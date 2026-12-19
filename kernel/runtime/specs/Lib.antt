@@ -1,0 +1,26 @@
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌
+from Rattle.core.specs.Numbers.Bits use little_endian
+pub from Rattle.std.specs.System.Io use Own, all_calls
+from Rattle.std.specs.System.Io use Reads, Writes, Exchange, bytes_read, count_of
+from native.List use get_or
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List, []
+from std.Logic use ◌⊎◌, ◌≢◌
+from std.Path use ◌≡◌
+
+abbrev pub reply : List ℕ → List ℕ
+reply bytes = little_endian 4 (get_or bytes 0 0 * (get_or bytes 1 0 + get_or bytes 2 0))
+
+abbrev pub Output : List Exchange → Type 0
+Output calls = (mid : List Exchange) × (input : Reads 0 3 [] mid)
+    × (count_of input.call ≡ 3) × (bytes : List ℕ)
+    × (bytes ≡ reply (bytes_read input.call)) × Writes 1 bytes mid calls
+
+abbrev pub Protocol : List Exchange → Type 0
+Protocol calls = Reads 0 3 [] calls ⊎ Output calls
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((input : Reads 0 3 [] calls) × (count_of input.call ≢ 3) × (status ≡ 1))
+    ⊎ ((out : Output calls) × (status ≡ cond (eqb (count_of out.5.call) 4) 0 2))

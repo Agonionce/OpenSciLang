@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "circuit_io",
+    deps = ["//openscilang_kernel:openscilang", "//library/std"],
+    proved = True,
+    fallback = False,
+)
