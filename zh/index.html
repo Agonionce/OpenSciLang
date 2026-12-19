@@ -212,7 +212,7 @@ https://doi.org/10.3390/axioms12040348
     <a class="milestone" href="#rattle">
       <time datetime="2026-12-19">2026.12.19</time>
       <strong>Rattle · 16,777,216 种输入</strong>
-      <span>两台主机复跑 1,493 个场景，结果一致</span>
+      <span>跨主机源码重建成功，1,493 个场景一致</span>
       <b aria-hidden="true">↓</b>
     </a>
 
@@ -225,12 +225,12 @@ https://doi.org/10.3390/axioms12040348
           <button id="replay-circuit" type="button" class="btn primary">复原 14 V 与 12 V</button>
           <a href="../evidence/rattle/20261219T083506Z/receipt.json">首轮库回执</a>
           <a href="../evidence/rattle/circuit-io/receipt.json">运行时回执</a>
-          <a href="../evidence/rattle/circuit-io/hosted-replay.json">跨主机记录</a>
+          <a href="../evidence/rattle/github-source/runtime.json">源码复现回执</a>
         </div>
         <p class="scope-note">三个输入各为 0–255 的整数。程序证明覆盖全部 16,777,216 种组合，读满三个字节并写入成功时，输出四字节小端电压值。读写可能阻塞。滑块由浏览器试算。</p>
-        <p class="scope-note">同一份 x86-64 程序在本机和 GitHub 的 Ubuntu 主机上实跑 1,493 个场景，结果一致。第二台主机未重新编译或证明。</p>
+        <p class="scope-note">GitHub 的 Ubuntu 主机从源码重建了 Rattle，并重新检查两个程序的证明。编译器、定理与机器码摘要均匹配，运行时程序的 1,493 个场景结果一致。</p>
         <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit-io"><span>核对程序证明与三项负对照</span> →</a>
-        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553"><span>查看 GitHub 跨主机运行日志</span> →</a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/github-source"><span>核对跨主机源码重建和运行记录</span> →</a>
         <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span>回看固定算例与同机源码复现</span> →</a>
         <a class="side-link" href="./x024.html"><span>复现 X024 的映射错误</span> →</a>
         <a class="side-link" href="./domains.html"><span>探索速度合成的误差边界</span> →</a>

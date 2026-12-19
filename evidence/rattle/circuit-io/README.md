@@ -24,7 +24,7 @@ The [runtime tests](../../../kernel/replay_runtime.py) independently add the two
 
 ## Execution on another host
 
-On 19 December 2026 the [GitHub-hosted Ubuntu job](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553) ran the pinned x86-64 image on Linux 7.0.0-1020-azure. The [recorded transcript](hosted-replay.json) matches the local WSL2 run for all 1,488 full frames and five edge cases. The CI log contains a `CIRCUIT_IO_REPLAY` line with the run and temporary merge commit. The ELF and transcript digests are compared against fixed values in the [test](../../../tests/test_runtime.py). The hosted run did not generate a new theorem or compiler. The original [fixed 14 V example](../circuit14/) is a different executable.
+On 19 December 2026 the [GitHub-hosted Ubuntu job](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553) ran the pinned x86-64 image on Linux 7.0.0-1020-azure. The [recorded transcript](hosted-replay.json) matches the local WSL2 run for all 1,488 full frames and five edge cases. The CI log contains a `CIRCUIT_IO_REPLAY` line with the run and temporary merge commit. The ELF and transcript digests are compared against fixed values in the [test](../../../tests/test_runtime.py). That replay used the existing ELF. A [separate hosted source build](../github-source/) later regenerated the compiler and both program proofs, with matching digests. The original [fixed 14 V example](../circuit14/) is a different executable.
 
 ## Repeat the build
 

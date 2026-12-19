@@ -179,7 +179,7 @@ python tools/check_circuit.py
 | 文献 | [定位原文的版本和章节](https://ephemeral6.github.io/OpenSciLang/zh/#sources)。欧姆原式 `S = A/L` 中的 `L` 指整个回路的折合长度。要把它用于单个元件，还需[补充哪些假设](docs/evidence.md)？ |
 | 数值 | [比较两种速度合成公式](https://ephemeral6.github.io/OpenSciLang/zh/domains.html)，用精确分数检查 65,536 组有序输入。[另一组实验](docs/parallel.md)检验了 50 种误差预算。 |
 | 组合 | [试试两个电阻串联](https://ephemeral6.github.io/OpenSciLang/zh/#lab-title)。2 A 电流经过 12 Ω 和 18 Ω 电阻，总压降为 60 V。分别计算也得到 24 V + 36 V。运行 `python tools/check_circuit.py --exhaustive` 可穷举 256³ 组输入，并检出故意写错的求和算法。 |
-| 形式证明 | [整数电路库](kernel/README.md)通过[契约检查](kernel/specs/Lib.antt)。[固定算例的可执行程序](evidence/rattle/circuit14/)返回 14。分别改错输入和保证后，两次构建都被拒绝。[运行时程序](evidence/rattle/circuit-io/)覆盖全部 256³ 种输入。[另一台 Linux 主机](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553)复跑同一文件得到一致结果，跨主机从源码重验仍待完成。 |
+| 形式证明 | [整数电路库](kernel/README.md)通过[契约检查](kernel/specs/Lib.antt)。[固定算例的可执行程序](evidence/rattle/circuit14/)返回 14。分别改错输入和保证后，两次构建都被拒绝。[运行时程序](evidence/rattle/circuit-io/)覆盖全部 256³ 种输入。[另一台 Linux 主机](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553)复跑同一文件得到一致结果。[GitHub 托管机从源码独立重建](evidence/rattle/github-source/)后，编译器、两个程序的定理和 ELF 摘要均与本地一致，五项负对照均被拒绝。 |
 
 形式证明可以检查程序在给定假设下是否满足规范。规范是否忠于原文、模型是否符合真实电路，还需要独立的文献复核和实际测量。详见[研究路线与验收标准](docs/flagship.md)。
 
