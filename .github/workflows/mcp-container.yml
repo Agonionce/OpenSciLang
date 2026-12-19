@@ -1,0 +1,48 @@
+name: MCP container
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/mcp-container.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'mcp/**'
+      - 'plugins/openscilang/**'
+      - 'mcp-setup.js'
+      - 'research-core.js'
+      - 'casebook/sources-*.jsonl'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/mcp-container.yml'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'mcp/**'
+      - 'plugins/openscilang/**'
+      - 'mcp-setup.js'
+      - 'research-core.js'
+      - 'casebook/sources-*.jsonl'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stdio:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the test client on the runner
+        run: npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
+      - name: Test the checkout with the documented Docker client
+        run: |
+          docker build --network=none -t openscilang-mcp:0.1.0 .
+          test "$(docker image inspect -f '{{.Config.User}}' openscilang-mcp:0.1.0)" = node
+          node mcp/verify.cjs --docker
+      - name: Repeat with the exact public build command
+        run: |
+          docker build --network=none -t openscilang-mcp:0.1.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+          node mcp/verify.cjs --docker

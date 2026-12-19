@@ -110,7 +110,7 @@ Reopen the client and ask it to call `list_challenges` at L3. Look for `mixed-sa
 <summary>Local setup for Python, agent skills, MCP and Claude Desktop</summary>
 
 - [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill), or [give an agent a diffusion paper](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=diffusion#skill) and compare its first answer with two independent readings.
-- **MCP without the plugin** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
+- **MCP without the plugin** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Docker](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=docker&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
 
 [Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
 

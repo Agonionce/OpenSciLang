@@ -110,7 +110,7 @@ codex plugin add openscilang@ephemeral6
 <summary>本地运行与 Agent 接入 · Python、Skill、MCP、Claude Desktop</summary>
 
 - [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
-- **单独配置 MCP**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
+- **单独配置 MCP**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [Docker](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=docker&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
 
 [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
 

@@ -1,0 +1,7 @@
+# Only send the MCP payload to a builder using a local checkout.
+**
+!plugins/openscilang/LICENSE
+!plugins/openscilang/licenses/*.txt
+!plugins/openscilang/server/index.cjs
+!plugins/openscilang/casebook/sources-en.jsonl
+!plugins/openscilang/casebook/sources-zh.jsonl

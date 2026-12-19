@@ -1,5 +1,5 @@
 "use strict";
-// Invoke with no arguments for the checkout, or pass the unpacked entry point.
+// Use the checkout, an unpacked entry point or the documented Docker configuration.
 const {Client} = require("@modelcontextprotocol/client");
 const {StdioClientTransport} = require("@modelcontextprotocol/client/stdio");
 const assert = require("node:assert/strict");
@@ -11,7 +11,10 @@ const api = require("./operations.cjs");
 async function verify() {
   const client = new Client({name:"openscilang-check",version:manifest.version});
   const entry = process.argv[2] ? path.resolve(process.argv[2]) : path.join(__dirname,"server.cjs");
-  const transport = new StdioClientTransport({command:process.execPath,args:[entry],cwd:os.tmpdir()});
+  const server = process.argv[2] === "--docker"
+    ? require("./clients/docker.json").mcpServers.openscilang
+    : {command:process.execPath,args:[entry]};
+  const transport = new StdioClientTransport({...server,cwd:os.tmpdir()});
   try {
     await client.connect(transport);
     assert.equal(client.getServerVersion().version,manifest.version);
@@ -35,11 +38,18 @@ async function verify() {
         assert.deepEqual(await call("get_challenge",{id,lang}),api.challenge({id,lang}));
       }
       let offset = 0;
+      const seen = new Set();
       do {
         const page = await call("list_sources",{offset});
-        for (const {id} of page.sources) assert.deepEqual(await call("audit_source",{id,lang}),api.audit({id,lang}));
+        assert.deepEqual(page,api.search({offset}));
+        for (const {id} of page.sources) {
+          assert.ok(!seen.has(id));
+          seen.add(id);
+          assert.deepEqual(await call("audit_source",{id,lang}),api.audit({id,lang}));
+        }
         offset = page.nextOffset;
       } while (offset!==null);
+      assert.equal(seen.size,79);
     }
     const answer_json = '{"x024":[0],"velocity":[1,66],"threshold":null}';
     assert.equal((await call("check_submission",{id:"starter",answer_json})).status,"correct");

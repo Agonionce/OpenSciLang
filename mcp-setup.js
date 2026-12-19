@@ -1,6 +1,6 @@
 "use strict";
 
-// All launch data comes from the published release. Links can choose a
+// Launch data is fixed to the release and the reviewed Docker build. Links can choose a
 // preset but never supply arbitrary commands, package URLs or arguments.
 const MCPSetup = (() => {
   const name = "openscilang";
@@ -24,6 +24,12 @@ const MCPSetup = (() => {
     cursor: {path:".cursor/mcp.json", text:json("mcpServers", local),
       url:"cursor://anysphere.cursor-deeplink/mcp/install?name=" + name +
         "&config=" + encodeURIComponent(btoa(JSON.stringify(local)))},
+    docker: {
+      build:"docker build --network=none -t openscilang-mcp:0.1.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11",
+      text:json("mcpServers", {command:"docker", args:["run","--rm","-i","--pull=never",
+        "--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges=true",
+        "openscilang-mcp:0.1.0"]})
+    },
     json: {text:json("mcpServers", local)}
   };
   function preset(client) {

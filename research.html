@@ -90,9 +90,19 @@
             <option value="copilot">VS Code · Copilot</option>
             <option value="vscode" data-zh="VS Code · 编辑器管理">VS Code · Editor-managed</option>
             <option value="cursor">Cursor / Grok Build</option>
+            <option value="docker" data-zh="Docker · 本地 JSON">Docker · Local JSON</option>
             <option value="json" data-zh="其他客户端 · JSON">Other clients · JSON</option>
           </select>
           <div id="mcp-cli">
+            <div id="mcp-container" hidden>
+              <p data-zh="先在终端构建一次。需要能运行 Linux 容器的 Docker 和网络连接。">Build once in a terminal with internet access and Docker set to Linux containers.</p>
+              <pre id="mcp-build"></pre>
+              <div class="mcp-buttons">
+                <button class="btn" type="button" id="copy-build" data-zh="复制构建命令">Copy build command</button>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11/Dockerfile" data-zh="查看 Dockerfile ↗">Review Dockerfile ↗</a>
+              </div>
+              <p data-zh="构建成功后，将 openscilang 项合并到客户端的 mcpServers 中。工具容器运行时只读且禁用外网。客户端仍可能联网。">Once built, merge the openscilang entry into your client’s mcpServers. The tools run in a read-only container without external networking. Your client may still go online.</p>
+            </div>
             <div id="native-guide" hidden>
               <label for="native-source" data-zh="安装来源">Install from</label>
               <select id="native-source">

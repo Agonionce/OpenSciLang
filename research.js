@@ -109,9 +109,12 @@
     $("mcp-cli").hidden = target === "desktop";
     $("native-guide").hidden = $("native-skills").hidden = !config.plugin;
     $("native-zip").hidden = !config.plugin || source.value !== "zip";
-    $("mcp-fetch").hidden = !!config.plugin;
+    $("mcp-fetch").hidden = !!config.plugin || !!config.build;
+    $("mcp-container").hidden = !config.build;
+    $("mcp-build").textContent = config.build || "";
     $("mcp-command").textContent = config.text || "";
-    $("mcp-editor").hidden = $("save-config").hidden = $("mcp-local").hidden = !config.path;
+    $("mcp-editor").hidden = $("mcp-local").hidden = !config.path;
+    $("save-config").hidden = !config.path && !config.build;
     $("local-command").textContent = config.path ? "node setup.cjs " + MCPSetup.preset(target) : "";
     $("mcp-path").textContent = config.path || "";
     $("mcp-offline-guide").hidden = !!config.path;
@@ -142,8 +145,9 @@
   };
   $("save-config").onclick = () => {
     const config = MCPSetup.config(selector.value);
-    if (config.path) save(selector.value + ".json",config.text + "\n");
+    if (config.path || config.build) save(selector.value + ".json",config.text + "\n");
   };
+  $("copy-build").onclick = () => copy($("mcp-build").textContent);
   $("copy-command").onclick = () => copy($("mcp-command").textContent);
   $("copy-example").onclick = () => copy($("mcp-example").textContent);
   showSetup();
