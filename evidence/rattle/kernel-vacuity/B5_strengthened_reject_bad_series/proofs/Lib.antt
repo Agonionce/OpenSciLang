@@ -1,0 +1,29 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang.specs use circuit, voltage
+from native.Nat use add-mul, mul-add, mul-le-mul
+from std.Path use refl, ◌≡◌
+
+pub series_prod_bound : (r1 r2 : ℕ) → r1 ≤ 255 → r2 ≤ 255 → r1 * r2 ≤ 255 * 255
+series_prod_bound r1 r2 h1 h2 = mul-le-mul h1 h2
+
+pub product_bound : (i r : ℕ) → i ≤ 255 → r ≤ 65535 → i * r ≤ 255 * 65535
+product_bound i r hi hr = mul-le-mul hi hr
+
+pub voltage_unit : voltage 1 1 ≡ 1
+voltage_unit = refl
+
+pub voltage_add_current : (i j r : ℕ) → voltage (i + j) r ≡ voltage i r + voltage j r
+voltage_add_current i j r = add-mul i j r
+
+pub voltage_add_resistance : (i r1 r2 : ℕ) → voltage i (r1 + r2) ≡ voltage i r1 + voltage i r2
+voltage_add_resistance i r1 r2 = mul-add i r1 r2
+
+-- Must fail cleanly (sole error): with series r1 r2 = r1 * r2, asks i * (r1 * r2) ≡ i * r1 + i * r2.
+pub split_voltage : (i r1 r2 : ℕ) → circuit i r1 r2 ≡ voltage i r1 + voltage i r2
+split_voltage i r1 r2 = omega
+
+pub ruleset default_tactic = (auto, series_prod_bound, product_bound)

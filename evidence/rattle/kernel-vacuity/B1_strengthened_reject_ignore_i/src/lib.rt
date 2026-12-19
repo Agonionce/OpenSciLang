@@ -1,0 +1,26 @@
+//! Ideal DC elements. Inputs are whole amperes and ohms, outputs are ohms
+//! or volts. The caller supplies the units, topology and sign convention.
+
+/// The same current flows through two series resistors.
+#[total]
+pub fn series(r1: u8, r2: u8) -> u16
+    ensures { result ≡ specs.series r1 r2 }
+{
+    r1 as u16 + r2 as u16
+}
+
+/// Voltage drop in the direction of a nonnegative current.
+#[total]
+pub fn voltage(i: u8, r: u16) -> u32
+    ensures { result ≡ specs.voltage i r }
+{
+    r as u32
+}
+
+/// Composition uses the public contracts of both primitive models.
+#[total]
+pub fn circuit(i: u8, r1: u8, r2: u8) -> u32
+    ensures { result ≡ specs.circuit i r1 r2 }
+{
+    voltage(i, series(r1, r2))
+}

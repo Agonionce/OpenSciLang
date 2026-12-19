@@ -1,0 +1,32 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang.specs use circuit, voltage
+from native.Nat use mul-add, mul-le-mul
+from std.Path use ◌≡◌
+
+pub product_bound : (i r : ℕ) → i ≤ 255 → r ≤ 65535 → i * r ≤ 255 * 65535
+product_bound i r hi hr = mul-le-mul hi hr
+
+pub split_voltage : (i r1 r2 : ℕ) → circuit i r1 r2 ≡ voltage i r1 + voltage i r2
+split_voltage i r1 r2 = mul-add i r1 r2
+
+-- Mechanically prove in AnTT that each defective spec violates its discriminating law (so no proof term exists).
+pub refute_ignore_i : ¬ ((i j r : ℕ) → ◌≡◌ {A = ℕ} r (r + r))
+refute_ignore_i h = let bad : ◌≡◌ {A = ℕ} 1 (1 + 1) = h 1 1 1 in omega only bad
+
+pub refute_zero : ¬ (◌≡◌ {A = ℕ} 0 1)
+refute_zero h = omega only h
+
+pub refute_double : ¬ (◌≡◌ {A = ℕ} (2 * (1 * 1)) 1)
+refute_double h = omega only h
+
+pub refute_i_r2 : ¬ ((i r1 r2 : ℕ) → ◌≡◌ {A = ℕ} (i * ((r1 + r2) * (r1 + r2))) (i * (r1 * r1) + i * (r2 * r2)))
+refute_i_r2 h = let bad : ◌≡◌ {A = ℕ} (1 * ((1 + 1) * (1 + 1))) (1 * (1 * 1) + 1 * (1 * 1)) = h 1 1 1 in omega only bad
+
+pub refute_bad_series : ¬ ((i r1 r2 : ℕ) → ◌≡◌ {A = ℕ} (i * (r1 * r2)) (i * r1 + i * r2))
+refute_bad_series h = let bad : ◌≡◌ {A = ℕ} (1 * (0 * 1)) (1 * 0 + 1 * 1) = h 1 0 1 in omega only bad
+
+pub ruleset default_tactic = (auto, product_bound)

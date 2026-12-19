@@ -1,0 +1,26 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang.specs use circuit, voltage
+from native.Nat use add-mul, mul-add, mul-le-mul
+from std.Path use ap, refl, ◌∙◌, ◌≡◌
+
+pub product_bound : (i r : ℕ) → i ≤ 255 → r ≤ 65535 → i * r ≤ 255 * 65535
+product_bound i r hi hr = mul-le-mul hi hr
+
+pub split_voltage : (i r1 r2 : ℕ) → circuit i r1 r2 ≡ voltage i r1 + voltage i r2
+split_voltage i r1 r2 = ap (λ t. 2 * t) (mul-add i r1 r2) ∙ mul-add 2 (i * r1) (i * r2)
+
+pub voltage_add_current : (i j r : ℕ) → voltage (i + j) r ≡ voltage i r + voltage j r
+voltage_add_current i j r = ap (λ t. 2 * t) (add-mul i j r) ∙ mul-add 2 (i * r) (j * r)
+
+pub voltage_add_resistance : (i r1 r2 : ℕ) → voltage i (r1 + r2) ≡ voltage i r1 + voltage i r2
+voltage_add_resistance i r1 r2 = ap (λ t. 2 * t) (mul-add i r1 r2) ∙ mul-add 2 (i * r1) (i * r2)
+
+-- Must fail: for voltage i r = 2 * (i * r), this asks 2 ≡ 1.
+pub voltage_unit : voltage 1 1 ≡ 1
+voltage_unit = refl
+
+pub ruleset default_tactic = (auto, product_bound)

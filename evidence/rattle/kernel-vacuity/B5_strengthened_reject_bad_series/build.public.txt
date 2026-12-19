@@ -1,0 +1,24 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_vac_B5_stren_baur57e_:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_vac_B5_stren_baur57e_:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_vac_B5_stren_baur57e_:openscilang (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/osc_vac_B5_stren_baur57e_/BUILD.bazel:3:15: Checking the theorem of //osc_vac_B5_stren_baur57e_:openscilang failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_vac_B5_stren_baur57e_:openscilang) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang --output bazel-out/k8-fastbuild/bin/osc_vac_B5_stren_baur57e_/openscilang.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `omega`: the goal does not follow from what it read. All of that holds, and the goal fails, at `i` = 0, `r1` = 0, `r2` = 0, `series r1 r2` = 0, `circuit i r1 r2` = 1, `voltage i r1` = 0, `voltage i r2` = 0. These values may be no real counterexample: `omega` takes `series r1 r2` for a number of its own, and may not know how it depends on `r1`. It read 2 hypotheses about numbers, 2 of them from the fields of hypotheses that are records. 2 of them have no atom in common with the goal, directly or through others, and are not absurd by themselves. It passed over 1 in reach that it does not read. A fact that it needs may stand in no hypothesis: hand it over in the list, `omega h`
+  --> osc_vac_B5_stren_baur57e_/proofs/Lib.antt:27:25
+   |
+27 | split_voltage i r1 r2 = omega
+   |                         ^^^^^
+      `grind` with the same list may prove it: it also splits on the premise of a hypothesis, opens more records and compares products by their factors
+      (to paste this, add: from Rattle.openscilang.specs use series)
+
+found 1 error
+Target //osc_vac_B5_stren_baur57e_:openscilang failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.944s, Critical Path: 0.82s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

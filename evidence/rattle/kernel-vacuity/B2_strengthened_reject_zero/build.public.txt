@@ -1,0 +1,22 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_vac_B2_stren_d0ow49pq:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_vac_B2_stren_d0ow49pq:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_vac_B2_stren_d0ow49pq:openscilang (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/osc_vac_B2_stren_d0ow49pq/BUILD.bazel:3:15: Checking the theorem of //osc_vac_B2_stren_d0ow49pq:openscilang failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_vac_B2_stren_d0ow49pq:openscilang) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang --output bazel-out/k8-fastbuild/bin/osc_vac_B2_stren_d0ow49pq/openscilang.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: computed as far as they go, the two types are `Path ℕ 0 1` (expected) and `Path ℕ 0 0` (found): expected type `voltage 1 1 ≡ 1`, but this has type `voltage 1 1 ≡ voltage 1 1`
+  --> osc_vac_B2_stren_d0ow49pq/proofs/Lib.antt:24:16
+   |
+24 | voltage_unit = refl
+   |                ^^^^
+
+found 1 error
+Target //osc_vac_B2_stren_d0ow49pq:openscilang failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.934s, Critical Path: 0.81s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

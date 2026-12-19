@@ -1,0 +1,24 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_vac_A1_ignor_9q_r8xmy:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_vac_A1_ignor_9q_r8xmy:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_vac_A1_ignor_9q_r8xmy:openscilang (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/osc_vac_A1_ignor_9q_r8xmy/BUILD.bazel:3:15: Checking the theorem of //osc_vac_A1_ignor_9q_r8xmy:openscilang failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_vac_A1_ignor_9q_r8xmy:openscilang) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang --output bazel-out/k8-fastbuild/bin/osc_vac_A1_ignor_9q_r8xmy/openscilang.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: expected type `circuit i r1 r2 ≡ voltage i r1 + voltage i r2`, but this has type `i * (r1 + r2) ≡ i * r1 + i * r2`
+  --> osc_vac_A1_ignor_9q_r8xmy/proofs/Lib.antt:16:25
+   |
+16 | split_voltage i r1 r2 = mul-add i r1 r2
+   |                         ^^^^^^^^^^^^^^^
+      computed as far as they go, the two types are `Path ℕ (r1 + r2) (r1 + r2)` (expected) and `Path ℕ (i * (r1 + r2)) (i * r1 + i * r2)` (found)
+      `omega` may prove what is wanted; `omega h` also reads a term `h`
+
+found 1 error
+Target //osc_vac_A1_ignor_9q_r8xmy:openscilang failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 0.925s, Critical Path: 0.81s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

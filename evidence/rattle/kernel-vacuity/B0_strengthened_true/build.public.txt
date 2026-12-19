@@ -1,0 +1,26 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_vac_B0_stren_8gl7amz_:openscilang (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_vac_B0_stren_8gl7amz_:openscilang (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_vac_B0_stren_8gl7amz_:openscilang (1 packages loaded, 5 targets configured).
+INFO: Found 1 target...
+Target //osc_vac_B0_stren_8gl7amz_:openscilang up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.rto
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.rti
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.tests.theorem
+  bazel-bin/osc_vac_B0_stren_8gl7amz_/openscilang.typing
+INFO: Elapsed time: 1.216s, Critical Path: 1.10s
+INFO: 9 processes: 1 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 9 total actions
