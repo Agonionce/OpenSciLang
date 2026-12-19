@@ -23,6 +23,8 @@ test("all questions have English and Chinese prompt paths plus matching crosslin
     const html = read(page);
     for (const [,id] of read("research.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(html.includes('id="' + id + '"'), id);
     for (const item of R.cases) {
+      // Task fragments route through JS. Native anchors must not jump over the question.
+      assert.ok(!html.includes('id="' + item.id + '"'), item.id);
       const task = R.prompt(item.id, lang);
       assert.ok(task.includes(item.title[lang]) && task.includes(item.prompt[lang]));
       assert.ok(read(doc).includes(page + (lang === "zh" ? "#" : "?lang=en#") + item.id));

@@ -201,5 +201,5 @@
     });
     return {work, review: value.review};
   }
-  return {version, cases, limit, packetLimit, prompt, template, inspect, packet, open, rubric, readReview, hasText};
+  return {version, cases, limit, packetLimit, prompt, template, inspect, packet, open, rubric, readReview, hasText, parse};
 });
