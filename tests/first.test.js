@@ -2,7 +2,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {spawnSync} = require("node:child_process");
+const {runPython} = require("./python.cjs");
 const test = require("node:test");
 const {prepare} = require("../first.js");
 const base = path.join(__dirname, "..");
@@ -26,7 +26,7 @@ test("each starter matches the live task catalog and passes the submission check
       records.push(JSON.parse(json));
     }
   }
-  const check = spawnSync("python", ["-B", "-c", [
+  const check = runPython(["-B", "-c", [
     "import json,sys,contribute,swarm",
     "tasks,_=swarm.load_catalog(contribute.ROOT / 'catalog.json')",
     "for row in json.load(sys.stdin.buffer): contribute.check(row,row['task'],tasks)"
