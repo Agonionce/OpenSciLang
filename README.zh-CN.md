@@ -23,6 +23,10 @@ OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命�
 
 ## Agent 能证明什么？
 
+**[只给论文，让 Agent 自己选题 →](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**　从四篇论文中选一篇。Agent 能找出关键主张、识别隐含假设，再设计一项可能推翻自己判断的检验吗？
+
+另一项[声波实验](https://ephemeral6.github.io/OpenSciLang/zh/research.html#layer)中，四个 Codex 会话算出了相同的反射功率占比，其中两份答卷跳过了原文中相同的推导步骤。[查看四份首答与隐去分组的评审](audits/layer/) · [在 Colab 复算](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb)
+
 **[证书都通过了，哪一步推导错了？](https://ephemeral6.github.io/OpenSciLang/zh/replay.html)**　两种算法共用同一份已核验的证书，算出的弹簧能量却不同。调节刚度，看看哪一种会出错。
 
 [六题首答试验](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#run)中，六个新开的 Codex 会话各收到一道公开题，未获判分反馈，六份证书都通过了。欢迎复核[英文原始作答](evals/first-answers.jsonl)中的证明。上面的错误推导是我们另行构造的对照。

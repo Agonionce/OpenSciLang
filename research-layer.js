@@ -17,16 +17,50 @@
   };
   // R, T are displacement amplitudes. The flux ratio uses the right impedance.
   // The dial spans a narrow band. There is no low-frequency subtraction here.
-  function power(frequency, uniform=false) {
+  function power(frequency, constantImpedance=false) {
     if (!Number.isFinite(frequency) || frequency < 99.5 || frequency > 100.5) {
       throw new RangeError("99.5 ≤ ω/(2π) ≤ 100.5");
     }
-    if (uniform) return 0;
+    if (constantImpedance) return 0;
     const w = 2*Math.PI*frequency, a = Math.LN2, b = a/2;
     const phase = w/a, c = Math.cos(phase), s = Math.sin(phase);
     const residual = ((a-b)*c - a*b*s/w)**2 + ((a+b)*s)**2;
     return residual / (4*w*w + residual);
   }
-  if (typeof module !== "undefined") module.exports = {item, power};
-  else root.LayerAudit = {item, power};
+  // In this mode only the paper citation travels with the instructions.
+  // No case title, locator, proposed mechanism, result or repository URL.
+  function discovery(papers) {
+    const sources = [{label:"Bschorr & Raida · Acoustics (2020)",url:item.sources[0].url.split("#")[0]},
+      ...papers.map(c => c.sources[0])];
+    return sources.map(({label,url},i) => ({
+      id: i ? "discovery-" + (i+1) : "discovery", level: 5, openAudit: true,
+      title: {en: label, zh: label},
+      summary: {
+        en: "Choose one claim worth testing. A sound result or a carefully justified uncertainty is a valid finding.",
+        zh: "自己选出值得检验的一项主张。原结论成立或证据不足，都可以是有依据的发现。"
+      },
+      sources: [{label,url}],
+      prompt: {
+        en: [
+          "Audit one scientific claim in this edition of the paper.",
+          label + "\n" + url,
+          "Read the primary text. Choose a consequential claim yourself. Locate it by page and equation, table or passage. Explain why it matters. Do not presume an error. If you cannot obtain the paper, report that limitation.",
+          "Rebuild the argument from its premises. Separate explicit assumptions, assumptions you infer and any model you add. Give the strongest competing interpretation. Identify an observation or mathematical test that distinguishes the two.",
+          "Try to falsify your reading within the stated scope. Give a counterexample or justify why the claim survives the test. Change a single assumption as a control. What would overturn your verdict?",
+          "Supply a reproducible derivation or calculation, inputs, units and tolerances where applicable. Separate approximation error from uncertainty. Report what is supported, contradicted or still unresolved. Use only this paper and your own calculations. Do not consult answer keys or later commentaries."
+        ].join("\n\n"),
+        zh: [
+          "审查这篇论文指定版本中的一项科学主张。",
+          label + "\n" + url,
+          "阅读原文，自己选择一项重要主张。标明页码和公式、表格或段落，解释为何值得核查。请勿预设论文有错。若取不到全文，说明限制。",
+          "从前提重建论证。区分明示假设、你识别的隐含假设和另加的模型。给出最有力的竞争解释，指出可以区分两者的观测或数学检验。",
+          "尝试在原适用范围内证伪你的解读。构造反例，或论证原结论为何经受住了检验。只改变一项假设作为对照。什么证据会推翻你的判断？",
+          "提供可复核的推导或计算。适用时列明输入、单位、容差，并区分近似误差与不确定性。说明哪些结论得到支持、哪些遭到反驳、哪些仍无定论。只使用该论文和你自己的计算，不查题库答案或后续评论。"
+        ].join("\n\n")
+      }
+    }));
+  }
+  const api = {item, power, discovery};
+  if (typeof module !== "undefined") module.exports = api;
+  else root.LayerAudit = api;
 })(globalThis);

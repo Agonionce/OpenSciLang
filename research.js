@@ -10,9 +10,12 @@
     return node;
   };
   const layer = window.LayerAudit.item;
-  const allTasks = [...R.cases, layer];
+  const papers = window.LayerAudit.discovery(R.cases.filter(c => c.level === 5));
+  const allTasks = [...R.cases, layer, ...papers];
+  const auditDrafts = new Map();
+  const standalone = c => c === layer || c.openAudit;
   const find = id => allTasks.find(c => c.id === id);
-  const prompt = () => item === layer ? layer.prompt[lang] : R.prompt(item.id,lang);
+  const prompt = () => standalone(item) ? item.prompt[lang] : R.prompt(item.id,lang);
   const drafts = new Map();
   let item, incoming, readNumber = 0, timer;
 
@@ -36,6 +39,14 @@
     }
   }
   $("copy").onclick = () => copy(prompt());
+  $("save-audit").onclick = () => {
+    const response = $("audit-response").value;
+    if (!item.openAudit || !response.trim()) return;
+    save(item.id + "-" + lang + "-response.txt", prompt() + "\n\n---\n\n" + response, "text/plain");
+  };
+  $("audit-response").oninput = () => {
+    $("save-audit").disabled = !$("audit-response").value.trim();
+  };
   $("copy-template").onclick = () => copy(R.template(item, lang));
   $("download").onclick = () => save(item.id + "-" + lang + ".txt", prompt(), "text/plain");
   $("share").onclick = () => {
@@ -96,10 +107,11 @@
 
   const file = document.querySelector('input[name="packet"]');
   function render(next, reviewing = false) {
-    if (item && item !== layer) drafts.set(item.id, [$("reply").value, $("proof").value]);
+    if (item?.openAudit) auditDrafts.set(item.id, $("audit-response").value);
+    else if (item && item !== layer) drafts.set(item.id, [$("reply").value, $("proof").value]);
     item = next;
     const {id, level} = item, paper = level === 5, starter = level === 1;
-    const group = allTasks.filter(c => c.level === level);
+    const group = item.openAudit ? papers : allTasks.filter(c => !c.openAudit && c.level === level);
     for (const link of $("levels").children) {
       if (Number(link.dataset.level) === level) {
         link.setAttribute("aria-current", "step");
@@ -114,6 +126,11 @@
       if (c.id === id) link.setAttribute("aria-current", "page");
       $("choices").append(link);
     });
+    if (paper) {
+      const link = make("a", item.openAudit ? t("All L5 tasks →", "全部 L5 题目 →") : t("Source only →", "只给论文 →"));
+      link.href = item.openAudit ? "#transit" : "#discovery";
+      $("choices").append(link);
+    }
     $("language").href = pageURL("research.html#" + id, lang === "zh" ? "en" : "zh");
     $("kind").textContent = "L" + level + "   /   " + [
       "", t("Finite grid", "有限网格"), t("Discrete constraints", "离散约束"),
@@ -121,7 +138,7 @@
       t("Primary literature", "原始文献")][level] + "   /   " + id;
     $("case-title").textContent = item.title[lang];
     $("abstract").textContent = item.summary[lang];
-    $("question").textContent = item === layer ?
+    $("question").textContent = standalone(item) ?
       item.prompt[lang].split("\n\n").slice(2).join("\n\n") : item.prompt[lang];
     $("sources").replaceChildren();
     for (const source of item.sources || []) {
@@ -132,11 +149,16 @@
       $("sources").append(a);
     }
     $("layer-lab").hidden = item !== layer;
-    $("ordinary-lab").hidden = item === layer;
-    $("criteria").hidden = starter || item === layer;
+    $("discovery-lab").hidden = !item.openAudit;
+    $("ordinary-lab").hidden = !!standalone(item);
+    $("criteria").hidden = starter || !!standalone(item);
     $("criteria").open = false;
     $("starter-practice").hidden = !starter;
-    if (item === layer) {
+    if (standalone(item)) {
+      if (item.openAudit) {
+        $("audit-response").value = auditDrafts.get(id) || "";
+        $("audit-response").oninput();
+      }
       ++readNumber;
       file.value = "";
       incoming = undefined;
@@ -267,10 +289,10 @@
     save(incoming.id + "-review.json", record);
   };
 
-  const dial = $("frequency"), uniform = $("control");
+  const dial = $("frequency"), constantZ = $("control");
   function drawPower() {
     const f = dial.valueAsNumber;
-    const ppm = x => window.LayerAudit.power(x,uniform.checked)*1e6;
+    const ppm = x => window.LayerAudit.power(x,constantZ.checked)*1e6;
     const y = x => 146 - 165*ppm(x);
     const data = Array.from({length:401}, (_, i) =>
       (i === 0 ? "M" : "L") + (42 + 306*i/400) + " " + y(99.5 + i/400));
@@ -280,10 +302,10 @@
     $("cycles").value = f.toFixed(3);
     $("fraction").value = ppm(f).toFixed(7) + " ppm";
   }
-  dial.oninput = uniform.onchange = drawPower;
+  dial.oninput = constantZ.onchange = drawPower;
   $("restore-layer").onclick = () => {
     dial.value = 100;
-    uniform.checked = false;
+    constantZ.checked = false;
     drawPower();
   };
   [...$("predict").children].forEach((btn,i) => {

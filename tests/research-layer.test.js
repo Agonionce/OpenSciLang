@@ -1,0 +1,45 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const {item, power, discovery} = require("../research-layer.js");
+const {cases} = require("../research-l5.js");
+const read = name => fs.readFileSync(path.resolve(__dirname,"..",name),"utf8").replace(/\r/g,"").trimEnd();
+
+test("bilingual design briefs reproduce the published files", () => {
+  for (const lang of ["en","zh"]) {
+    const zh = lang === "zh";
+    assert.equal(item.prompt[lang],read("audits/layer/open"+(zh?".zh":"")+".txt"));
+    const html = read((zh?"zh/":"")+"research.html");
+    assert.ok(html.indexOf("research-layer.js") > 0);
+    assert.ok(html.indexOf("research-layer.js") < html.indexOf("research.js"));
+    for (const link of ["notebooks/layer.ipynb","audits/layer/derivation.md","#discovery"])
+      assert.ok(html.includes(link));
+  }
+});
+
+test("source-only handoffs have one edition and no task-specific hints", () => {
+  const list = discovery(cases);
+  assert.equal(list.length, 4);
+  assert.equal(list[0].prompt.en,read("audits/layer/discovery.txt"));
+  assert.equal(new Set(list.map(c => c.id)).size,4);
+  for (const lang of ["en","zh"]) {
+    const forms = list.map(c => {
+      const prompt = c.prompt[lang], source = c.sources[0];
+      assert.deepEqual(prompt.match(/https:\S+/g), [source.url]);
+      assert.doesNotMatch(prompt, /#page|OpenSciLang|github\.com|reflection|反射|200π|§4|31\)/i);
+      return prompt.replace(source.label,"").replace(source.url,"");
+    });
+    assert.equal(new Set(forms).size, 1);
+  }
+});
+
+test("plot reproduces the Python solver and zero-reflection control", () => {
+  for (const [frequency, expected] of [[99.5,1.313552312624858e-7],[99.721,4.1326430094208515e-7],
+      [100,6.754906640350205e-7],[100.3,6.277296990479825e-7],[100.5,7.73055059306214e-8]]) {
+    assert.ok(Math.abs(power(frequency)-expected) < 1e-18);
+    assert.equal(power(frequency,true),0);
+  }
+  for (const f of [99.49,100.51,NaN,Infinity,undefined,"100"]) assert.throws(()=>power(f),RangeError);
+});

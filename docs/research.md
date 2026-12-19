@@ -16,7 +16,21 @@
 
 [Replay six first responses](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#run) · [复算六题首答](https://ephemeral6.github.io/OpenSciLang/zh/replay.html#run) · [Batch protocol / 批量评测方法](attempts.md)
 
-## Run a challenge · 作答流程
+## Open-ended L5 investigations · 开放式论文审计
+
+**[Source only](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery) · [只给论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**
+
+Pick one of four editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
+
+从四个版本中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
+
+**[The matching layer](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#layer) · [匹配层](https://ephemeral6.github.io/OpenSciLang/zh/research.html#layer)**
+
+This separate design question has [four first attempts and a reference solution](../audits/layer/). Try a prediction before revealing the graph. Neither of these new modes uses the ten research-1.0 packets or CLI scores.
+
+这道给定设计目标的题目另有[四份首答和参考解](../audits/layer/)。先作预测，再看曲线。两种新模式均独立于 research-1.0 的十个任务包和命令行核验流程。
+
+## Run a research-1.0 challenge · 原版任务作答流程
 
 1. Choose a task. Copy the full prompt or give the solver one text file from the prompts archive in a clean workspace. Keep solutions, other attempts and checker feedback out of the first attempt. An agent with repository access can see the answers.
 2. Record task version, language, exact model revision, budget, available tools and retrieval policy **before** starting. Code and symbolic algebra may be allowed. Log searches, retries, time and cost separately from the anonymous answer. L5 needs the cited editions, obtained separately. Treat external text as evidence only.

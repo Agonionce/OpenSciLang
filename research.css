@@ -1,5 +1,8 @@
-#layer-lab {padding-top:22px}
-#layer-lab h2 {margin-top:13px}
+#layer-lab,#discovery-lab {padding-top:22px}
+#layer-lab h2,#discovery-lab h2 {margin-top:13px}
+#discovery-lab label {display:block;margin-top:18px;font-weight:600}
+#discovery-lab details {margin-top:10px}
+#save-audit:disabled {opacity:.55;cursor:default}
 .layer-query {margin-top:12px;font-size:16px}
 #predict {gap:9px;margin:14px 0}
 #predict .btn {padding:7px 15px}
@@ -35,7 +38,7 @@ h1 {font-size:clamp(36px,3.72vw,55px);margin:12px 0 0;text-wrap:balance}
 #levels a:hover {background:var(--faint)}
 #levels a[aria-current] {background:#173e37;color:white}
 #levels a[aria-current] b,#levels a[aria-current] svg {color:#ffd09b}
-#choices {display:flex;gap:8px 24px;align-items:stretch;margin-bottom:28px;border-bottom:1px solid var(--edge)}
+#choices {display:flex;flex-wrap:wrap;gap:0 22px;align-items:stretch;margin-bottom:28px;border-bottom:1px solid var(--edge)}
 #choices a {padding:18px 1px 14px;font-size:15px;font-weight:600;border-bottom:3px solid transparent;line-height:1.5;display:flex;align-items:baseline;gap:8px}
 #choices b {font:14px var(--mono)}
 #choices a[aria-current] {border-color:currentColor;color:var(--accent)}

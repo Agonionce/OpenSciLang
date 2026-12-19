@@ -23,6 +23,10 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 
 ## What can an agent prove?
 
+**[Give it just a paper →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery)** Choose one of four papers. Can the agent identify a consequential claim, expose a hidden assumption and design a test that could change its own verdict?
+
+In a separate [wave experiment](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#layer), four Codex sessions got the same reflected power. Two skipped the same steps in the paper. [Read the submissions and masked reviews](audits/layer/) or [rerun the calculation in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb).
+
 **[Can you find the bad step?](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en)** Two calculations share the same checked certificate. They predict different energies for a spring. Change the stiffness and see which calculation fails.
 
 In our [six-task pilot](https://ephemeral6.github.io/OpenSciLang/replay.html?lang=en#run), each fresh Codex session got one public task with no feedback. All six certificates passed. Read the [original responses](evals/first-answers.jsonl) and audit the proofs yourself. The faulty argument above is a separate control we wrote.

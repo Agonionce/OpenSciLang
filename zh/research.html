@@ -112,6 +112,22 @@
             <ul id="rubric"></ul>
           </details>
         </article>
+        <aside id="discovery-lab" hidden>
+          <p class="eyebrow">L5　/　只给论文</p>
+          <h2>让 Agent 自己选题</h2>
+          <p class="small">从上方四篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
+          <label for="audit-response">首答原文</label>
+          <textarea id="audit-response" rows="7" autocomplete="off" spellcheck="false"></textarea>
+          <button class="btn primary" type="button" id="save-audit" disabled>保存题面和首答 ↓</button>
+          <p class="small">文本只留在当前页面，不会上传或自动判分。切换语言或离开前请下载。交给其他人前请移除身份信息。</p>
+          <details>
+            <summary>如何独立复核？</summary>
+            <p class="small">另请一人核对原文归属、隐藏假设、竞争解释、反例与对照、复算及局限。每项写出支持、部分支持或缺证，并附一条理由。不要执行答卷中提供的未知代码。</p>
+          </details>
+          <div class="layer-links">
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer#what-changes-when-the-agent-chooses-the-claim" target="_blank" rel="noopener">作答后再看第一篇论文的两种选题 ↗</a>
+          </div>
+        </aside>
         <aside id="layer-lab" hidden>
           <p class="eyebrow">论文审计　/　01</p>
           <h2>先做预测</h2>
@@ -125,10 +141,12 @@
           <div id="layer-solution" hidden>
             <strong id="finding" role="status"></strong>
             <p class="small">对照模型给出的唯一分布是 E = 2ˣ、ρ = 2³ˣ。两端的材料参数连续，但匹配位移和轴力仍需要反射波。</p>
+            <p class="small">若反射为零，两端各自要求一个层内反向波与正向波的振幅比。两者的模在所有正频率下都不相等。改变相位无法弥补这一差异。</p>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/layer/derivation.md" target="_blank" rel="noopener">阅读完整证明 ↗</a>
             <div class="layer-plot">
               <span>反射功率占比 · 百万分之一</span>
               <output id="fraction" for="frequency control"></output>
-              <svg viewBox="0 0 364 172" role="img" aria-label="不同无量纲频率下的反射功率占比，单位为百万分之一">
+              <svg viewBox="0 0 376 174" role="img" aria-label="不同无量纲频率下的反射功率占比，单位为百万分之一">
                 <path class="axes" d="M42 14H348M42 80H348M42 146H348M42 14V146M195 14V146M348 14V146"/>
                 <text x="5" y="19">0.8</text><text x="5" y="85">0.4</text><text x="5" y="149">0.0</text>
                 <text x="42" y="166" text-anchor="middle">99.5</text><text x="195" y="166" text-anchor="middle">100</text><text x="348" y="166" text-anchor="middle">100.5</text>
@@ -137,12 +155,13 @@
               </svg>
               <label for="frequency">ω / (2π) = <output for="frequency" id="cycles"></output></label>
               <input id="frequency" type="range" min="99.5" max="100.5" value="100" step="0.001">
-              <label><input id="control" type="checkbox"> <span>对照 · 整根杆均匀</span></label>
+              <label><input id="control" type="checkbox"> <span>对照 · 保持模量，令波阻抗恒定</span></label>
             </div>
             <button class="jump" type="button" id="restore-layer">还原题设</button>
-            <p class="small">图中只画了一个窄频带。全频率结论来自解析证明。均匀杆对照放宽了 E(1) = 2 的条件。</p>
+            <p class="small">图中只画了一个窄频带。对照只改密度，令 ρ = 1/E，波阻抗恒为 1。此时另一个行波解能无反射地通过。</p>
           </div>
           <div class="layer-links">
+            <a class="jump" href="#discovery">不给设计目标，只给原论文 →</a>
             <a class="jump" href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb" target="_blank" rel="noopener">在 Colab 中复算（含答案） ↗</a>
             <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer" target="_blank" rel="noopener">四份首答与评审记录 ↗</a>
           </div>
