@@ -1,5 +1,24 @@
 [
   {
+    "path": "tides.html",
+    "updated": "2026-12-19T20:21:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/353",
+    "en": {
+      "topic": "Ocean temperature",
+      "title": "Half a day or half a month?",
+      "question": "Two models agree every midnight. How many extra measurements would you book before seeing the data?",
+      "check": "One fixed time admits a phase that hides the difference. In the synthetic experiment, readings at 03:00 and 09:00 distinguish the waves for every phase. Compare the schedule with a separate test of current direction.",
+      "credit": "Sampling proposal by @UknownPerson · #353"
+    },
+    "zh": {
+      "topic": "海温采样",
+      "title": "半天还是半个月？",
+      "question": "两种海温模型在每天零点的读数都相同。还没看到数据时，至少要预定几次加测？",
+      "check": "只安排一个时刻，总有某个初相能让两者重合。在合成实验中，取 03:00 和 09:00 则能覆盖所有初相。还可以对读另一份首答，看看改变潮流方向会怎样。",
+      "credit": "@UknownPerson 的采样提案 · #353"
+    }
+  },
+  {
     "path": "rounding.html",
     "updated": "2026-12-19T18:11:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/rounding",

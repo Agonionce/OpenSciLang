@@ -10,11 +10,16 @@ test("source-only CLI matches the website for every edition and language", () =>
   const cli = (...args) => spawnSync(process.execPath, [require.resolve("../research.cjs"), "discover", ...args], {encoding:"utf8"});
   const list = discovery(cases);
   const lines = cli().stdout.trimEnd().split("\n");
-  assert.equal(lines.length, 6);
+  assert.equal(lines.length, 7);
   assert.equal(list[4].id, "discovery-5");
   assert.match(list[4].sources[0].url, /acp-19-5005-2019.pdf$/);
   assert.equal(list[5].id, "discovery-6");
   assert.match(list[5].sources[0].url, /10\/14\/2455$/);
+  assert.equal(list[6].id, "discovery-7");
+  assert.deepEqual(list[6].sources, [{
+    label:"Susanto, Pan & Devlin · Remote Sensing 11 (2019)",
+    url:"https://www.mdpi.com/2072-4292/11/1/5"
+  }]);
   for (const [i, paper] of list.entries()) {
     assert.equal(lines[i], [i+1,paper.title.en,paper.sources[0].url].join("\t"));
     for (const lang of ["en","zh"]) {
@@ -23,7 +28,7 @@ test("source-only CLI matches the website for every edition and language", () =>
       assert.equal(result.stdout.trimEnd(),paper.prompt[lang]);
     }
   }
-  for (const args of [["0"], ["7"], ["1","constructor"], ["5","en","answer"]]) {
+  for (const args of [["0"], ["8"], ["07"], ["1","constructor"], ["7","en","answer"]]) {
     const result = cli(...args);
     assert.equal(result.status,2);
     assert.equal(result.stdout,"");

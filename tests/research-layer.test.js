@@ -21,17 +21,37 @@ test("bilingual design briefs reproduce the published files", () => {
 
 test("source-only handoffs have one edition and no task-specific hints", () => {
   const list = discovery(cases);
-  assert.equal(list.length, 6);
+  assert.equal(list.length, 7);
   assert.equal(list[0].prompt.en,read("audits/layer/discovery.txt"));
-  assert.equal(new Set(list.map(c => c.id)).size,6);
+  assert.equal(new Set(list.map(c => c.id)).size,7);
   for (const lang of ["en","zh"]) {
     const forms = list.map(c => {
       const prompt = c.prompt[lang], source = c.sources[0];
       assert.deepEqual(prompt.match(/https:\S+/g), [source.url]);
-      assert.doesNotMatch(prompt, /#page|OpenSciLang|github\.com|reflection|反射|200π|§4|31\)|#30[59]|74\.07|0\.134|residual|增储|折返/i);
+      assert.doesNotMatch(prompt, /#page|OpenSciLang|github\.com|reflection|反射|200π|§4|31\)|#30[59]|74\.07|0\.134|residual|增储|折返|#353|tide|tidal|aliasing|sampling|海温|潮流|采样|混叠/i);
       return prompt.replace(source.label,"").replace(source.url,"");
     });
     assert.equal(new Set(forms).size, 1);
+  }
+});
+
+test("paper 07 keeps both readings inside a closed panel with a neutral summary", () => {
+  const panel = read("research.html").match(/<details class="field" id="tide-review" hidden>([\s\S]*?)<\/details>/);
+  assert.ok(panel);
+  const summary = panel[1].match(/<summary.*?<\/summary>/)[0];
+  assert.doesNotMatch(summary, /tide|tidal|sampling|current|#353|海温|潮流|采样|流向/i);
+  assert.ok(panel[1].includes('href="./tides.html"'));
+  assert.ok(panel[1].includes('href="https://github.com/Ephemeral6/OpenSciLang/pull/353"'));
+  for (const lang of ["en","zh"]) {
+    const prefix = lang === "en" ? "" : "zh/";
+    const href = (prefix ? "../" : "./")+"prompts/tides-"+lang+".txt";
+    for (const file of ["research.html","tides.html"])
+      assert.ok(read(prefix+file).includes('href="'+href+'"'));
+    const task = read("prompts/tides-"+lang+".txt");
+    assert.match(task, /400\/207/);
+    assert.match(task, /14\/207/);
+    assert.match(task, /2 < t < 3/);
+    assert.doesNotMatch(task, /03:00|09:00|0\.0945|0\.945|http/);
   }
 });
 

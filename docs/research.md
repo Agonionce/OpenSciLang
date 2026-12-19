@@ -20,9 +20,9 @@
 
 **[Source only](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery) · [只给论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**
 
-Pick one of six editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
+Pick one of seven editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
 
-从六个版本中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
+从七篇论文中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
 
 From a current checkout, list the papers and print one standalone prompt. Pass only the output of a numbered command to your solver. The original ten fixed challenges and their scoring protocol are unchanged.
 
@@ -32,7 +32,13 @@ From a current checkout, list the papers and print one standalone prompt. Pass o
 node research.cjs discover
 node research.cjs discover 5 en
 node research.cjs discover 6 zh
+node research.cjs discover 7 en
+node research.cjs discover 7 zh
 ```
+
+[Paper 07](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7) uses [Susanto, Pan & Devlin, *Remote Sensing* 11 (2019)](https://www.mdpi.com/2072-4292/11/1/5), published online on 20 December 2018. Save the first answer before [comparing the two tests](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en). [Proposal #353](https://github.com/Ephemeral6/OpenSciLang/pull/353) examines sampling times. An agent varied a tidal current’s direction. Both tests use synthetic signals.
+
+[第 07 篇](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-7)选自《Remote Sensing》2019 年第 11 卷，原文于 2018 年 12 月 20 日上线。保存首答后再[对照两项检验](https://ephemeral6.github.io/OpenSciLang/zh/tides.html)。[投稿 #353](https://github.com/Ephemeral6/OpenSciLang/pull/353)考察采样时刻，Agent 首答改变一支分潮的流向。两者都没有重新分析香港实测数据。
 
 After saving the first answer, open the comparison below the prompt for [paper 05](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-5) or [paper 06](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-6). These independently implemented experiments build on @UknownPerson’s [replication](https://github.com/Ephemeral6/OpenSciLang/pull/309) and [proposal](https://github.com/Ephemeral6/OpenSciLang/pull/305). They test one reading each. An agent may have tested another claim. Judge it on its evidence.
 

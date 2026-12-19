@@ -33,7 +33,8 @@
     const sources = [{label:"Bschorr & Raida · Acoustics (2020)",url:item.sources[0].url.split("#")[0]},
       ...papers.map(c => c.sources[0]),
       {label:"Zhang et al. · ACP (2019)",url:"https://acp.copernicus.org/articles/19/5005/2019/acp-19-5005-2019.pdf"},
-      {label:"Bedrikovetsky & Borazjani · Mathematics (2022)",url:"https://www.mdpi.com/2227-7390/10/14/2455"}];
+      {label:"Bedrikovetsky & Borazjani · Mathematics (2022)",url:"https://www.mdpi.com/2227-7390/10/14/2455"},
+      {label:"Susanto, Pan & Devlin · Remote Sensing 11 (2019)",url:"https://www.mdpi.com/2072-4292/11/1/5"}];
     return sources.map(({label,url},i) => ({
       id: i ? "discovery-" + (i+1) : "discovery", level: 5, openAudit: true,
       title: {en: label, zh: label},

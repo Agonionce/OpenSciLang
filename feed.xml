@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-19T18:11:00Z</updated>
+  <updated>2026-12-19T20:21:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/tides.html</id>
+    <title>Half a day or half a month?</title>
+    <updated>2026-12-19T20:21:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en" type="text/html" />
+    <category term="Ocean temperature" />
+    <summary>Two models agree every midnight. How many extra measurements would you book before seeing the data?</summary>
+    <content type="html">&lt;p&gt;Two models agree every midnight. How many extra measurements would you book before seeing the data?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;One fixed time admits a phase that hides the difference. In the synthetic experiment, readings at 03:00 and 09:00 distinguish the waves for every phase. Compare the schedule with a separate test of current direction.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/353"&gt;Sampling proposal by @UknownPerson · #353&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/rounding.html</id>
     <title>Can exact scores still hide every mistake’s direction?</title>

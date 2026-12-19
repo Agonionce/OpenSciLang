@@ -10,6 +10,7 @@
     return node;
   };
   const layer = window.LayerAudit.item;
+  $("tide-task").href = new URL("prompts/tides-" + lang + ".txt", window.OSL.root);
   const papers = window.LayerAudit.discovery(R.cases.filter(c => c.level === 5));
   const allTasks = [...R.cases, layer, ...papers];
   const auditDrafts = new Map();
@@ -254,10 +255,14 @@
     $("layer-lab").hidden = item !== layer;
     $("discovery-lab").hidden = !item.openAudit;
     $("paper-one-link").hidden = id !== "discovery";
-    for (const [paper, panel, draw] of [["discovery-5", "rain-review", showRain], ["discovery-6", "flow-review", showFlow]]) {
+    for (const [paper, panel, draw] of [
+      ["discovery-5", "rain-review", showRain],
+      ["discovery-6", "flow-review", showFlow],
+      ["discovery-7", "tide-review"]
+    ]) {
       $(panel).hidden = id !== paper;
       $(panel).open = false;
-      if (id === paper) draw();
+      if (id === paper) draw?.();
     }
     $("ordinary-lab").hidden = !!standalone(item);
     $("criteria").hidden = starter || !!standalone(item);
