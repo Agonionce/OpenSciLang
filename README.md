@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent skill](#agent-skill) · [Rattle verification](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle)
 
 **OpenSciLang turns claims in research papers into experiments you can run.** Check the math in your browser, or give an AI agent just the paper and review its reasoning.
 
@@ -47,6 +47,24 @@ Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/
 [Open the agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [Review protocol](docs/research.md)
 
 Two readers can check the same answer independently and compare their reasoning. L5 has no automatic score. The worked examples are public, so this pilot cannot measure performance on unseen problems.
+
+## Agent skill
+
+[Inspect the openscilang skill](skills/openscilang/), then run one command in your project. Installation uses Node.js. The offline checks use Python 3.11+. [Manual setup and removal](docs/lab.md#install) · [Plugin with MCP tools](plugins/)
+
+**Codex**
+
+```sh
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+```
+
+**Claude Code**
+
+```sh
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
+```
+
+In a fresh chat, ask “Use the openscilang skill to run `audit --demo --json`. Derive accuracy and TSS from the four counts in Figure 9. Can rounding explain the reported values?” [Copy the full prompt and check the result](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9#skill)
 
 ## Run an experiment
 
@@ -180,12 +198,6 @@ node attempts.cjs check en evals/first-answers.jsonl
 ```sh
 python openscilang.pyz prompt
 python openscilang.pyz grade answers.json
-```
-
-To check your own formulas, add the [OpenSciLang skill](skills/openscilang/SKILL.md) to a Codex project.
-
-```sh
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
 
 [See an example, answer format and reproducibility guide](docs/lab.md)

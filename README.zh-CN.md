@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 技能](#agent-技能) · [Rattle 验证](https://ephemeral6.github.io/OpenSciLang/zh/#rattle)
 
 **OpenSciLang 把论文中的科学命题变成可复算的实验。** 你可以在浏览器里亲手验证，也可以只给 Agent 原文，再审查它的推导。
 
@@ -47,6 +47,24 @@
 [打开 Agent 挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [评审协议](docs/research.md)
 
 两位读者可以独立核对同一份回答，再比较推导。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+
+## Agent 技能
+
+先查看 [openscilang 技能源码](skills/openscilang/)，再在项目目录里任选一条命令。安装用 Node.js，离线复算用 Python 3.11 及以上版本。[手动安装与移除](docs/lab.md#install) · [含 MCP 工具的插件](plugins/)
+
+**Codex**
+
+```sh
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+```
+
+**Claude Code**
+
+```sh
+npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
+```
+
+新开对话，发送「用 openscilang 技能运行 `audit --demo --json`。从图 9 的四个计数推导准确率与 TSS，检查舍入能否解释报告值。」[复制完整题面并核对结果](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9#skill)
 
 ## 动手实验
 
@@ -180,12 +198,6 @@ node attempts.cjs check en evals/first-answers.jsonl
 ```sh
 python openscilang.pyz prompt --lang zh
 python openscilang.pyz grade answers.json --lang zh
-```
-
-也可以在 Codex 项目中安装 [OpenSciLang Skill](skills/openscilang/SKILL.md)，请 Agent 帮你找出自己公式和近似条件中的反例。
-
-```sh
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
 
 [查看使用示例、答案格式和复现步骤](docs/lab.md)
