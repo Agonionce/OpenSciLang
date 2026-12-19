@@ -50,6 +50,34 @@
     "catalysis": {
       "en": "Electrocatalysis",
       "zh": "电催化"
+    },
+    "dark-energy": {
+      "en": "Dark energy",
+      "zh": "暗能量"
+    },
+    "mergers": {
+      "en": "Neutron star mergers",
+      "zh": "中子星并合"
+    },
+    "smeft": {
+      "en": "Particle physics · SMEFT",
+      "zh": "粒子物理 · SMEFT"
+    },
+    "photocatalysis": {
+      "en": "Organic photocatalysis",
+      "zh": "有机光催化"
+    },
+    "electrolytes": {
+      "en": "Battery electrolytes",
+      "zh": "电池电解液"
+    },
+    "meteorites": {
+      "en": "Meteorite chemistry",
+      "zh": "陨石化学"
+    },
+    "modifiers": {
+      "en": "Catalyst modifiers",
+      "zh": "催化剂修饰剂"
     }
   },
   "kinds": {
@@ -64,6 +92,14 @@
     "mechanism": {
       "en": "Mechanistic hypothesis",
       "zh": "机理假说"
+    },
+    "operators": {
+      "en": "Operator subset",
+      "zh": "算符组合"
+    },
+    "relation": {
+      "en": "Structure–property relationship",
+      "zh": "结构与性质关联"
     }
   },
   "statuses": {
@@ -94,6 +130,42 @@
     "excluded": {
       "en": "Failed model selection",
       "zh": "未通过模型筛选"
+    },
+    "ranked": {
+      "en": "Ranked by fit",
+      "zh": "拟合排序"
+    },
+    "compared": {
+      "en": "Bayesian comparison",
+      "zh": "贝叶斯比较"
+    },
+    "simulated": {
+      "en": "Simulation fit",
+      "zh": "模拟拟合"
+    },
+    "frequency": {
+      "en": "Proposal frequency",
+      "zh": "生成频率记录"
+    },
+    "computed": {
+      "en": "Computational association",
+      "zh": "计算关联"
+    },
+    "preliminary": {
+      "en": "Small sample",
+      "zh": "小样本初步结果"
+    },
+    "measured": {
+      "en": "Related measurements",
+      "zh": "有相关测量"
+    },
+    "rated": {
+      "en": "Expert rating",
+      "zh": "专家评分"
+    },
+    "feature": {
+      "en": "Model feature selected",
+      "zh": "模型特征入选"
     }
   },
   "reviews": {
@@ -2188,6 +2260,1339 @@
               "url": "https://arxiv.org/pdf/2607.08003",
               "en": "Compare network, calculations and measured selectivity",
               "zh": "对照反应网络、计算与选择性测量"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cosmogen",
+      "name": "Evolution of dark energy",
+      "model": "CosmoGen",
+      "publisher": "D. Castelão & I. Tereno",
+      "published": "2026-04-29",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2509.15453",
+      "field": "physics",
+      "kind": "model",
+      "status": "ranked",
+      "method": {
+        "en": "CosmoGen evolved density functions. For scale factor a and D > 0, fix A by the present density (Eq. 3 and the closure relation). Compare only where denominators are nonzero. Lower search scores rank first.",
+        "zh": "CosmoGen 以演化算法搜索密度函数。a 是尺度因子，D 为正参数，A 由当今密度归一化确定，见式 (3) 及闭合条件。须排除分母为零的情形。表中按搜索得分从低到高排列。"
+      },
+      "entries": [
+        {
+          "key": "1",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 1",
+          "en": "Dark energy density · A / (D³a³ − ln a)",
+          "zh": "暗能量密度 · A / (D³a³ − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 1",
+            "en": "Score 637.17, log₁₀(D) = −0.130. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 637.17，log₁₀(D) = −0.130。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "2",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 2",
+          "en": "Dark energy density · A / (D·a^a − a)",
+          "zh": "暗能量密度 · A / (D·a^a − a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 2",
+            "en": "Score 638.99, log₁₀(D) = 0.088. After normalization, rows 2 and 20 share the form a^a − k·a in the denominator, with k = 1/D or D². Their fits remain separate.",
+            "zh": "得分 638.99，log₁₀(D) = 0.088。归一化后，第 2、20 行的分母均可写为 a^a − k·a，k 分别为 1/D 和 D²。两次拟合仍分别记录。"
+          }
+        },
+        {
+          "key": "3",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 3",
+          "en": "Dark energy density · A / (D·a^(a^D) − a)",
+          "zh": "暗能量密度 · A / (D·a^(a^D) − a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 3",
+            "en": "Score 640.87, log₁₀(D) = 0.099. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 640.87，log₁₀(D) = 0.099。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "4",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 4",
+          "en": "Dark energy density · A / (D²a² − ln a)",
+          "zh": "暗能量密度 · A / (D²a² − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 4",
+            "en": "Score 642.03, log₁₀(D) = −0.117. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 642.03，log₁₀(D) = −0.117。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "5",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 5",
+          "en": "Dark energy density · A / (Da − ln(Da))",
+          "zh": "暗能量密度 · A / (Da − ln(Da))",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 5",
+            "en": "Score 644.25, log₁₀(D) = −0.351. Table 3 compares this choice with ΛCDM. The authors report a weak preference for ΛCDM.",
+            "zh": "得分 644.25，log₁₀(D) = −0.351。作者另在表 3 与 ΛCDM 作贝叶斯比较，报告结果略倾向于 ΛCDM。"
+          },
+          "status": "compared"
+        },
+        {
+          "key": "6",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 6",
+          "en": "Dark energy density · A / (D·a^D − ln a)",
+          "zh": "暗能量密度 · A / (D·a^D − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 6",
+            "en": "Score 645.09, log₁₀(D) = −0.184. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 645.09，log₁₀(D) = −0.184。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "7",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 7",
+          "en": "Dark energy density · A / (D³·a^(a+2) − ln a)",
+          "zh": "暗能量密度 · A / (D³·a^(a+2) − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 7",
+            "en": "Score 645.50, log₁₀(D) = −0.102. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 645.50，log₁₀(D) = −0.102。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "8",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 8",
+          "en": "Dark energy density · −A / (a − ln(a^D))",
+          "zh": "暗能量密度 · −A / (a − ln(a^D))",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 8",
+            "en": "Score 645.65, log₁₀(D) = −0.875. Rows 8, 10 and 16 reduce to a denominator k·a − ln a after normalization, with k = 1/D, D³ or D². Priors can differ.",
+            "zh": "得分 645.65，log₁₀(D) = −0.875。归一化后，第 8、10、16 行分母均可化为 k·a − ln a，k 分别为 1/D、D³、D²。各自的参数先验可能不同。"
+          }
+        },
+        {
+          "key": "9",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 9",
+          "en": "Dark energy density · A / (D·ln(Da) − a)",
+          "zh": "暗能量密度 · A / (D·ln(Da) − a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 9",
+            "en": "Score 646.91, log₁₀(D) = −0.330. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 646.91，log₁₀(D) = −0.330。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "10",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 10",
+          "en": "Dark energy density · A / (D³a − ln a)",
+          "zh": "暗能量密度 · A / (D³a − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 10",
+            "en": "Score 647.15, log₁₀(D) = 0.172. Rows 8, 10 and 16 reduce to a denominator k·a − ln a after normalization, with k = 1/D, D³ or D². Priors can differ.",
+            "zh": "得分 647.15，log₁₀(D) = 0.172。归一化后，第 8、10、16 行分母均可化为 k·a − ln a，k 分别为 1/D、D³、D²。各自的参数先验可能不同。"
+          },
+          "variantOf": "cosmogen-8"
+        },
+        {
+          "key": "11",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 11",
+          "en": "Dark energy density · A / (a^D − ln(a^D))",
+          "zh": "暗能量密度 · A / (a^D − ln(a^D))",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 11",
+            "en": "Score 647.38, log₁₀(D) = −0.122. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 647.38，log₁₀(D) = −0.122。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "12",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 12",
+          "en": "Dark energy density · A / (D²)^a",
+          "zh": "暗能量密度 · A / (D²)^a",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 12",
+            "en": "Score 647.46, log₁₀(D) = −0.010. Rows 12 and 17 give the same exponential family with base D² or D³. Compare fitted curves at the reported parameter values.",
+            "zh": "得分 647.46，log₁₀(D) = −0.010。第 12、17 行的底数分别为 D² 和 D³，属于同一指数函数族。应另用各行的拟合值比较曲线。"
+          }
+        },
+        {
+          "key": "13",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 13",
+          "en": "Dark energy density · A / (D^a·ln(Da) − a)",
+          "zh": "暗能量密度 · A / (D^a·ln(Da) − a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 13",
+            "en": "Score 647.84, log₁₀(D) = −0.306. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 647.84，log₁₀(D) = −0.306。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "14",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 14",
+          "en": "Dark energy density · A / (D·a^D − ln(Da))",
+          "zh": "暗能量密度 · A / (D·a^D − ln(Da))",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 14",
+            "en": "Score 648.88, log₁₀(D) = 0.259. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 648.88，log₁₀(D) = 0.259。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "15",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 15",
+          "en": "Dark energy density · A / (D·(a^D)^D − ln a)",
+          "zh": "暗能量密度 · A / (D·(a^D)^D − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 15",
+            "en": "Score 649.14, log₁₀(D) = −0.075. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 649.14，log₁₀(D) = −0.075。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "16",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 16",
+          "en": "Dark energy density · A / (D²a − ln a)",
+          "zh": "暗能量密度 · A / (D²a − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 16",
+            "en": "Score 649.77, log₁₀(D) = 0.175. Rows 8, 10 and 16 reduce to a denominator k·a − ln a after normalization, with k = 1/D, D³ or D². Priors can differ.",
+            "zh": "得分 649.77，log₁₀(D) = 0.175。归一化后，第 8、10、16 行分母均可化为 k·a − ln a，k 分别为 1/D、D³、D²。各自的参数先验可能不同。"
+          },
+          "variantOf": "cosmogen-8"
+        },
+        {
+          "key": "17",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 17",
+          "en": "Dark energy density · A / (D³)^a",
+          "zh": "暗能量密度 · A / (D³)^a",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 17",
+            "en": "Score 649.97, log₁₀(D) = −0.006. Rows 12 and 17 give the same exponential family with base D² or D³. Compare fitted curves at the reported parameter values.",
+            "zh": "得分 649.97，log₁₀(D) = −0.006。第 12、17 行的底数分别为 D² 和 D³，属于同一指数函数族。应另用各行的拟合值比较曲线。"
+          },
+          "variantOf": "cosmogen-12"
+        },
+        {
+          "key": "18",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 18",
+          "en": "Dark energy density · A / (D²·a^a − ln a)",
+          "zh": "暗能量密度 · A / (D²·a^a − ln a)",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 18",
+            "en": "Score 650.19, log₁₀(D) = 0.068. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 650.19，log₁₀(D) = 0.068。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "19",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 19",
+          "en": "Dark energy density · A / (D³a − ln(Da))",
+          "zh": "暗能量密度 · A / (D³a − ln(Da))",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 19",
+            "en": "Score 650.75, log₁₀(D) = 0.150. Check whether the density stays finite across the fitted interval and how it extrapolates.",
+            "zh": "得分 650.75，log₁₀(D) = 0.150。核对拟合区间内的密度是否有限，再检查外推时的行为。"
+          }
+        },
+        {
+          "key": "20",
+          "topic": "dark-energy",
+          "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
+          "locator": "2509.15453v2 · p. 7 · Table 2 · rank 20",
+          "en": "Dark energy density · −A / (D·(D²a − a^a))",
+          "zh": "暗能量密度 · −A / (D·(D²a − a^a))",
+          "guide": {
+            "locator": "2509.15453v2 · p. 7 · Table 2 · rank 20",
+            "en": "Score 657.09, log₁₀(D) = 0.053. After normalization, rows 2 and 20 share the form a^a − k·a in the denominator, with k = 1/D or D². Their fits remain separate.",
+            "zh": "得分 657.09，log₁₀(D) = 0.053。归一化后，第 2、20 行的分母均可写为 a^a − k·a，k 分别为 1/D 和 D²。两次拟合仍分别记录。"
+          },
+          "variantOf": "cosmogen-2"
+        }
+      ]
+    },
+    {
+      "id": "bns-disk",
+      "name": "Post-merger disk mass",
+      "model": "PyOperon / PySR",
+      "publisher": "P. Darc et al.",
+      "published": "2025-11-11",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2511.08784",
+      "field": "physics",
+      "kind": "model",
+      "status": "simulated",
+      "method": {
+        "en": "Disk mass and binary masses are in solar units. C₁ is compactness and Λ̃ is tidal deformability. The 56 calibration simulations also appear in the evaluation compilation alongside 63 additional simulations.",
+        "zh": "盘质量和双星质量以太阳质量计，C₁ 为致密度，Λ̃ 为潮汐形变参数。评估汇编含标定时使用的 56 个数值模拟及另 63 个模拟，需单看后者的误差。"
+      },
+      "entries": [
+        {
+          "key": "eq-3",
+          "topic": "mergers",
+          "url": "https://arxiv.org/pdf/2511.08784v1#page=4",
+          "locator": "2511.08784v1 · p. 4 · Eq. (3)",
+          "en": "Disk mass · Nested sine of compactness",
+          "zh": "并合后盘质量 · 致密度的双重正弦拟合",
+          "guide": {
+            "locator": "2511.08784v1 · p. 4 · Eq. (3)",
+            "en": "PyOperon predicts Mdisk = 0.118824 − 0.142985·sin(sin(40.896317·C₁)). Table 1 MSE = 0.002697. Check for unphysical values before extrapolation.",
+            "zh": "PyOperon 给出 Mdisk = 0.118824 − 0.142985·sin(sin(40.896317·C₁))。表 1 均方误差为 0.002697。外推前检查是否出现负质量等非物理解。"
+          },
+          "model": "PyOperon"
+        },
+        {
+          "key": "eq-11",
+          "topic": "mergers",
+          "url": "https://arxiv.org/pdf/2511.08784v1#page=8",
+          "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (11)",
+          "en": "Disk mass · Absolute inverse-compactness offset",
+          "zh": "并合后盘质量 · 致密度倒数与绝对偏差",
+          "guide": {
+            "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (11)",
+            "en": "PySR_Free_Core predicts Mdisk = |0.1126/C₁ − 0.6026| − 0.0177. Table 1 MSE = 0.003340. Check for unphysical values before extrapolation.",
+            "zh": "PySR_Free_Core 给出 Mdisk = |0.1126/C₁ − 0.6026| − 0.0177。表 1 均方误差为 0.003340。外推前检查是否出现负质量等非物理解。"
+          },
+          "model": "PySR"
+        },
+        {
+          "key": "eq-12",
+          "topic": "mergers",
+          "url": "https://arxiv.org/pdf/2511.08784v1#page=8",
+          "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (12)",
+          "en": "Disk mass · Mass and compactness with a floor",
+          "zh": "并合后盘质量 · 带下限的质量与致密度关系",
+          "guide": {
+            "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (12)",
+            "en": "PySR_Free_Ext predicts Mdisk = max(M₁·(0.1750 − C₁), 0.00136) / 0.2308. Table 1 MSE = 0.002751. Check for unphysical values before extrapolation.",
+            "zh": "PySR_Free_Ext 给出 Mdisk = max(M₁·(0.1750 − C₁), 0.00136) / 0.2308。表 1 均方误差为 0.002751。外推前检查是否出现负质量等非物理解。"
+          },
+          "model": "PySR"
+        },
+        {
+          "key": "eq-13",
+          "topic": "mergers",
+          "url": "https://arxiv.org/pdf/2511.08784v1#page=8",
+          "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (13)",
+          "en": "Disk mass · Compactness with saturation",
+          "zh": "并合后盘质量 · 致密度的双曲正切饱和模型",
+          "guide": {
+            "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (13)",
+            "en": "PySR_Free_All predicts Mdisk = tanh(max(0.00622, (0.1763 − C₁) / 0.1920)). Table 1 MSE = 0.003029. Check for unphysical values before extrapolation.",
+            "zh": "PySR_Free_All 给出 Mdisk = tanh(max(0.00622, (0.1763 − C₁) / 0.1920))。表 1 均方误差为 0.003029。外推前检查是否出现负质量等非物理解。"
+          },
+          "model": "PySR"
+        },
+        {
+          "key": "eq-14",
+          "topic": "mergers",
+          "url": "https://arxiv.org/pdf/2511.08784v1#page=8",
+          "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (14)",
+          "en": "Disk mass · Tidal term capped by a mass-dependent correction",
+          "zh": "并合后盘质量 · 带质量修正的潮汐项上限模型",
+          "guide": {
+            "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (14)",
+            "en": "PySR_Free_M12 predicts Mdisk = min(0.2676, 0.0006162·Λ̃/M₁³) − 0.1508/M₂³. Table 1 MSE = 0.002789. Check for unphysical values before extrapolation.",
+            "zh": "PySR_Free_M12 给出 Mdisk = min(0.2676, 0.0006162·Λ̃/M₁³) − 0.1508/M₂³。表 1 均方误差为 0.002789。外推前检查是否出现负质量等非物理解。"
+          },
+          "model": "PySR"
+        },
+        {
+          "key": "eq-15",
+          "topic": "mergers",
+          "url": "https://arxiv.org/pdf/2511.08784v1#page=8",
+          "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (15)",
+          "en": "Disk mass · LLM template with power and exponential terms",
+          "zh": "并合后盘质量 · 语言模型模板中的幂函数与指数项",
+          "guide": {
+            "locator": "2511.08784v1 · p. 8 · Appendix B · Eq. (15)",
+            "en": "Eq. (15) prints Mdisk = 18170.047·C₁^6.911347 − 6.031138·exp(C₁) − 0.02342195·M₂ − 0.017214041·432.73465 − 0.3142357. Table 1 reports MSE = 0.003156 for PySR_Template_LLM. In an illustrative check, C₁ = 0.16 and M₂ = 1.35 give a negative mass of about −14.82 M☉. Check the signs, scaling and implementation against the printed formula before use.",
+            "zh": "式 (15) 原文为 Mdisk = 18170.047·C₁^6.911347 − 6.031138·exp(C₁) − 0.02342195·M₂ − 0.017214041·432.73465 − 0.3142357。表 1 报告 PySR_Template_LLM 的均方误差为 0.003156。试取 C₁ = 0.16、M₂ = 1.35，按印刷公式算出的盘质量约为 −14.82 个太阳质量。使用前需对照实现核查符号和尺度变换。"
+          },
+          "model": "PySR with LLM template"
+        }
+      ]
+    },
+    {
+      "id": "smeft",
+      "name": "Sparse SMEFT hypotheses",
+      "model": "LLM4SMEFT · qwen-smeft",
+      "publisher": "A. Hammad & V. Sanz",
+      "published": "2026-09-03",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2608.04100",
+      "field": "physics",
+      "kind": "operators",
+      "status": "frequency",
+      "method": {
+        "en": "Which effective operators should be fitted for the Z width and inclusive Higgs signal strength? Five of the 50 runs retrieved only electroweak data. Frequency measures repeatability of the proposal, not its physical probability.",
+        "zh": "针对 Z 玻色子衰变宽度与希格斯包容信号强度，哪些有效算符值得联合拟合？50 次中有 5 次只检索到电弱数据。出现频率只能衡量模型是否反复提出同一方案。"
+      },
+      "entries": [
+        {
+          "key": "1",
+          "topic": "smeft",
+          "url": "https://arxiv.org/pdf/2608.04100v2#page=20",
+          "locator": "2608.04100v2 · p. 20 · Table 4 · rank 1",
+          "en": "SMEFT fit · OpB + OpG + OpWB",
+          "zh": "SMEFT 拟合组合 · OpB + OpG + OpWB",
+          "guide": {
+            "locator": "2608.04100v2 · p. 20 · Table 4 · rank 1",
+            "en": "This subset appeared in 45 of 50 runs (90%). Check which observables constrained it. Operator labels follow Table 4.",
+            "zh": "该组合在 50 次运行中出现 45 次（90%）。请核对哪些观测量实际约束它。算符名沿用表 4。"
+          }
+        },
+        {
+          "key": "2",
+          "topic": "smeft",
+          "url": "https://arxiv.org/pdf/2608.04100v2#page=20",
+          "locator": "2608.04100v2 · p. 20 · Table 4 · rank 2",
+          "en": "SMEFT fit · O3pl1 + O3pq + Ope",
+          "zh": "SMEFT 拟合组合 · O3pl1 + O3pq + Ope",
+          "guide": {
+            "locator": "2608.04100v2 · p. 20 · Table 4 · rank 2",
+            "en": "This subset appeared in 25 of 50 runs (50%). Check which observables constrained it. Operator labels follow Table 4.",
+            "zh": "该组合在 50 次运行中出现 25 次（50%）。请核对哪些观测量实际约束它。算符名沿用表 4。"
+          }
+        },
+        {
+          "key": "3",
+          "topic": "smeft",
+          "url": "https://arxiv.org/pdf/2608.04100v2#page=20",
+          "locator": "2608.04100v2 · p. 20 · Table 4 · rank 3",
+          "en": "SMEFT fit · OpG + OpWB",
+          "zh": "SMEFT 拟合组合 · OpG + OpWB",
+          "guide": {
+            "locator": "2608.04100v2 · p. 20 · Table 4 · rank 3",
+            "en": "This subset appeared in 20 of 50 runs (40%). Check which observables constrained it. Operator labels follow Table 4.",
+            "zh": "该组合在 50 次运行中出现 20 次（40%）。请核对哪些观测量实际约束它。算符名沿用表 4。"
+          }
+        },
+        {
+          "key": "4",
+          "topic": "smeft",
+          "url": "https://arxiv.org/pdf/2608.04100v2#page=20",
+          "locator": "2608.04100v2 · p. 20 · Table 4 · rank 4",
+          "en": "SMEFT fit · O3pl2 + Oll1221 + OpWB",
+          "zh": "SMEFT 拟合组合 · O3pl2 + Oll1221 + OpWB",
+          "guide": {
+            "locator": "2608.04100v2 · p. 20 · Table 4 · rank 4",
+            "en": "This subset appeared in 5 of 50 runs (10%). Check which observables constrained it. Operator labels follow Table 4.",
+            "zh": "该组合在 50 次运行中出现 5 次（10%）。请核对哪些观测量实际约束它。算符名沿用表 4。"
+          }
+        },
+        {
+          "key": "5",
+          "topic": "smeft",
+          "url": "https://arxiv.org/pdf/2608.04100v2#page=20",
+          "locator": "2608.04100v2 · p. 20 · Table 4 · rank 5",
+          "en": "SMEFT fit · O3pl1 + Ope + Opl1",
+          "zh": "SMEFT 拟合组合 · O3pl1 + Ope + Opl1",
+          "guide": {
+            "locator": "2608.04100v2 · p. 20 · Table 4 · rank 5",
+            "en": "This subset appeared in 1 of 50 runs (2%). Check which observables constrained it. Operator labels follow Table 4.",
+            "zh": "该组合在 50 次运行中出现 1 次（2%）。请核对哪些观测量实际约束它。算符名沿用表 4。"
+          }
+        },
+        {
+          "key": "6",
+          "topic": "smeft",
+          "url": "https://arxiv.org/pdf/2608.04100v2#page=20",
+          "locator": "2608.04100v2 · p. 20 · Table 4 · rank 6",
+          "en": "SMEFT fit · O3pl2 + O3pq",
+          "zh": "SMEFT 拟合组合 · O3pl2 + O3pq",
+          "guide": {
+            "locator": "2608.04100v2 · p. 20 · Table 4 · rank 6",
+            "en": "This subset appeared in 1 of 50 runs (2%). Check which observables constrained it. Operator labels follow Table 4.",
+            "zh": "该组合在 50 次运行中出现 1 次（2%）。请核对哪些观测量实际约束它。算符名沿用表 4。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "chemnav",
+      "name": "Photocatalyst design rules",
+      "model": "ChemNavigator · Gemini 2.5 Pro",
+      "publisher": "I. Peivaste et al.",
+      "published": "2026-01-23",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2601.17084",
+      "field": "chemistry",
+      "kind": "relation",
+      "status": "computed",
+      "method": {
+        "en": "Computed orbital energies from DFTB+. The campaign describes 200 molecules but each Table 3 contrast covers 148. Compare the sampling and higher-level calculations before drawing design conclusions.",
+        "zh": "基于 DFTB+ 计算的轨道能量。研究过程涉及 200 个分子，表 3 每组对照合计 148 个。应用前须核对选样依据和更高层级计算。"
+      },
+      "entries": [
+        {
+          "key": "ether",
+          "topic": "photocatalysis",
+          "url": "https://arxiv.org/pdf/2601.17084v1#page=8",
+          "locator": "2601.17084v1 · p. 8 · Table 4 · row 1 / p. 6 · Table 3",
+          "en": "Ether linkages and a higher HOMO",
+          "zh": "醚键与 HOMO 能级升高相关",
+          "guide": {
+            "locator": "2601.17084v1 · p. 8 · Table 4 · row 1 / p. 6 · Table 3",
+            "en": "Mean difference with versus without this feature (46 vs 102 molecules) was +0.58 eV. Check whether co-occurring groups explain part of the effect.",
+            "zh": "含该特征的 46 个分子与不含该特征的 102 个分子相比，均值相差 +0.58 eV。请检查共存的其他基团是否解释了部分差异。"
+          }
+        },
+        {
+          "key": "carbonyl",
+          "topic": "photocatalysis",
+          "url": "https://arxiv.org/pdf/2601.17084v1#page=8",
+          "locator": "2601.17084v1 · p. 8 · Table 4 · row 2 / p. 6 · Table 3",
+          "en": "Carbonyl groups and a lower HOMO–LUMO gap",
+          "zh": "羰基与能隙缩小相关",
+          "guide": {
+            "locator": "2601.17084v1 · p. 8 · Table 4 · row 2 / p. 6 · Table 3",
+            "en": "Mean difference with versus without this feature (60 vs 88 molecules) was −0.69 eV. Check whether co-occurring groups explain part of the effect.",
+            "zh": "含该特征的 60 个分子与不含该特征的 88 个分子相比，均值相差 −0.69 eV。请检查共存的其他基团是否解释了部分差异。"
+          }
+        },
+        {
+          "key": "halogen",
+          "topic": "photocatalysis",
+          "url": "https://arxiv.org/pdf/2601.17084v1#page=8",
+          "locator": "2601.17084v1 · p. 8 · Table 4 · row 3 / p. 6 · Table 3",
+          "en": "Halogen substitution and a lower HOMO",
+          "zh": "卤素取代与 HOMO 能级降低相关",
+          "guide": {
+            "locator": "2601.17084v1 · p. 8 · Table 4 · row 3 / p. 6 · Table 3",
+            "en": "Mean difference with versus without this feature (31 vs 117 molecules) was −0.43 eV. Check whether co-occurring groups explain part of the effect.",
+            "zh": "含该特征的 31 个分子与不含该特征的 117 个分子相比，均值相差 −0.43 eV。请检查共存的其他基团是否解释了部分差异。"
+          }
+        },
+        {
+          "key": "conjugation",
+          "topic": "photocatalysis",
+          "url": "https://arxiv.org/pdf/2601.17084v1#page=8",
+          "locator": "2601.17084v1 · p. 8 · Table 4 · row 4 / p. 6 · Table 3",
+          "en": "Extended conjugation and a lower HOMO–LUMO gap",
+          "zh": "扩展共轭与能隙缩小相关",
+          "guide": {
+            "locator": "2601.17084v1 · p. 8 · Table 4 · row 4 / p. 6 · Table 3",
+            "en": "Mean difference with versus without this feature (34 vs 114 molecules) was −0.58 eV. Check whether co-occurring groups explain part of the effect.",
+            "zh": "含该特征的 34 个分子与不含该特征的 114 个分子相比，均值相差 −0.58 eV。请检查共存的其他基团是否解释了部分差异。"
+          }
+        },
+        {
+          "key": "cyano",
+          "topic": "photocatalysis",
+          "url": "https://arxiv.org/pdf/2601.17084v1#page=8",
+          "locator": "2601.17084v1 · p. 8 · Table 4 · row 5 / p. 6 · Table 3",
+          "en": "Cyano groups and a lower LUMO",
+          "zh": "氰基与 LUMO 能级降低相关",
+          "guide": {
+            "locator": "2601.17084v1 · p. 8 · Table 4 · row 5 / p. 6 · Table 3",
+            "en": "Mean difference with versus without this feature (15 vs 133 molecules) was −0.44 eV. Check whether co-occurring groups explain part of the effect.",
+            "zh": "含该特征的 15 个分子与不含该特征的 133 个分子相比，均值相差 −0.44 eV。请检查共存的其他基团是否解释了部分差异。"
+          }
+        },
+        {
+          "key": "amine",
+          "topic": "photocatalysis",
+          "url": "https://arxiv.org/pdf/2601.17084v1#page=8",
+          "locator": "2601.17084v1 · p. 8 · Table 4 · row 6 / p. 6 · Table 3",
+          "en": "Amine groups and a higher HOMO",
+          "zh": "胺基与 HOMO 能级升高相关",
+          "guide": {
+            "locator": "2601.17084v1 · p. 8 · Table 4 · row 6 / p. 6 · Table 3",
+            "en": "Mean difference with versus without this feature (5 vs 143 molecules) was +0.45 eV. The authors flag the estimate as preliminary.",
+            "zh": "含该特征的 5 个分子与不含该特征的 143 个分子相比，均值相差 +0.45 eV。作者将胺基效应标为初步结果。"
+          },
+          "status": "preliminary"
+        }
+      ]
+    },
+    {
+      "id": "flex",
+      "name": "Fluorinated electrolyte additives",
+      "model": "FLEX",
+      "publisher": "H. Yin et al.",
+      "published": "2026-12-15",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2611.40689",
+      "field": "chemistry",
+      "kind": "mechanism",
+      "status": "measured",
+      "method": {
+        "en": "Five language models proposed additives. Researchers selected the tested subset. Each P4 statement is linked by candidate ID to Figure 4. Electrochemical measurements alone cannot establish the suggested interphase mechanism.",
+        "zh": "五个模型参与提名，研究者挑选实验对象。按候选 ID 将 P4 假说对应到图 4。电化学指标不能单独确认固体电解质界面膜（SEI）的形成机理。"
+      },
+      "entries": [
+        {
+          "key": "claude-vs-c02589",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/pdf/2611.40689v2#page=7",
+          "locator": "2611.40689v2 · P4 · claude · VS_C02589 · innovation_statement · Fig. 4 · F062",
+          "en": "F062 · Can a fluoromethyl carbonate promote LiF and carbonate in the SEI?",
+          "zh": "F062 · 含氟甲基的环状碳酸酯能否促进 SEI 中氟化锂和碳酸锂的形成？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · claude · VS_C02589 · innovation_statement · Fig. 4 · F062",
+            "en": "Compare the proposed low-dose benefit with the response at higher concentrations.",
+            "zh": "核对低浓度优势能否解释高浓度下的表现。"
+          },
+          "model": "Claude Opus 4.8",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L321",
+              "en": "P4 hypothesis and risks",
+              "zh": "P4 假说与风险说明"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Check molecule IDs",
+              "zh": "核对分子编号"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_e_scores.csv",
+              "en": "Measured endpoint scores",
+              "zh": "实验终点评分"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c03559",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/pdf/2611.40689v2#page=7",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C03559 · innovation_statement · Fig. 4 · F034",
+          "en": "F034 · Does interfacial enrichment of a fluorinated nitrile start SEI formation early?",
+          "zh": "F034 · 含氟腈在锂表面富集能否促使 SEI 提前成核？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C03559 · innovation_statement · Fig. 4 · F034",
+            "en": "The model invokes the molecular dipole and reduction tendency. Check whether surface enrichment was measured.",
+            "zh": "模型把界面富集归因于分子偶极与还原倾向。核查是否测量了表面富集。"
+          },
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L322",
+              "en": "P4 hypothesis and risks",
+              "zh": "P4 假说与风险说明"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Check molecule IDs",
+              "zh": "核对分子编号"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_e_scores.csv",
+              "en": "Measured endpoint scores",
+              "zh": "实验终点评分"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c01352",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/pdf/2611.40689v2#page=7",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C01352 · innovation_statement · Fig. 4 · F026",
+          "en": "F026 · Is there an intermediate optimum for a fluorinated benzoate?",
+          "zh": "F026 · 含氟苯甲酸酯是否在中等浓度下表现更好？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C01352 · innovation_statement · Fig. 4 · F026",
+            "en": "The proposed explanation is preferential reduction of the additive. Compare like endpoints across concentrations.",
+            "zh": "假说以添加剂优先还原解释浓度效应。比较各个浓度下的同一终点。"
+          },
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L323",
+              "en": "P4 hypothesis and risks",
+              "zh": "P4 假说与风险说明"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Check molecule IDs",
+              "zh": "核对分子编号"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_e_scores.csv",
+              "en": "Measured endpoint scores",
+              "zh": "实验终点评分"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c01019",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/pdf/2611.40689v2#page=7",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C01019 · innovation_statement · Fig. 4 · F012",
+          "en": "F012 · Can a difluorinated diester form a mixed organic and fluoride interphase?",
+          "zh": "F012 · 二氟二酯能否形成兼有有机组分与氟化物的界面膜？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C01019 · innovation_statement · Fig. 4 · F012",
+            "en": "Distinguish evidence for carbon–fluorine bond cleavage from the predicted composition of the film.",
+            "zh": "区分碳氟键断裂的证据和对界面膜成分的预测。"
+          },
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L326",
+              "en": "P4 hypothesis and risks",
+              "zh": "P4 假说与风险说明"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Check molecule IDs",
+              "zh": "核对分子编号"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_e_scores.csv",
+              "en": "Measured endpoint scores",
+              "zh": "实验终点评分"
+            }
+          ]
+        },
+        {
+          "key": "gpt-vs-c04130",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/pdf/2611.40689v2#page=7",
+          "locator": "2611.40689v2 · P4 · gpt · VS_C04130 · innovation_statement · Fig. 4 · F027",
+          "en": "F027 · Can ring opening and fluorine uptake jointly stabilize the interphase?",
+          "zh": "F027 · 开环与氟的引入能否协同稳定界面膜？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · gpt · VS_C04130 · innovation_statement · Fig. 4 · F027",
+            "en": "The model called the molecule a cyclic ester. The identity table lists tetrafluorosuccinic anhydride. Recheck the proposed reaction sequence.",
+            "zh": "模型将该分子称作环酯，实验身份表登记的是四氟丁二酸酐。需重新核对其提出的反应顺序。"
+          },
+          "model": "GPT-5.5",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L329",
+              "en": "P4 hypothesis and risks",
+              "zh": "P4 假说与风险说明"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Check molecule IDs",
+              "zh": "核对分子编号"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_e_scores.csv",
+              "en": "Measured endpoint scores",
+              "zh": "实验终点评分"
+            }
+          ]
+        },
+        {
+          "key": "minimax-vs-c07659",
+          "topic": "electrolytes",
+          "url": "https://arxiv.org/pdf/2611.40689v2#page=7",
+          "locator": "2611.40689v2 · P4 · minimax · VS_C07659 · innovation_statement · Fig. 4 · F064",
+          "en": "F064 · Can a fluorinated cyanobenzoate sustain a two-component SEI?",
+          "zh": "F064 · 含氟氰基苯甲酸酯能否形成双组分 SEI？",
+          "guide": {
+            "locator": "2611.40689v2 · P4 · minimax · VS_C07659 · innovation_statement · Fig. 4 · F064",
+            "en": "The proposal links LiF and carbonate-like organic products to cycle life. Check the evidence for each component separately.",
+            "zh": "假说将氟化锂和类碳酸酯有机组分与循环寿命联系起来。请分别核对两种组分的证据。"
+          },
+          "model": "MiniMax M3",
+          "evidence": [
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/results/second_round/rankings/model_prompt_top20.csv#L386",
+              "en": "P4 hypothesis and risks",
+              "zh": "P4 假说与风险说明"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_a_identities.csv",
+              "en": "Check molecule IDs",
+              "zh": "核对分子编号"
+            },
+            {
+              "url": "https://github.com/AI4QC/FLEX/blob/4605fff16a2378ef3a188ed457557915bda4731d/LLM_Virtual_Screening/data/source_data/panels/F4_e_scores.csv",
+              "en": "Measured endpoint scores",
+              "zh": "实验终点评分"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "astroagents",
+      "name": "Organic compounds in meteorites",
+      "model": "AstroAgents",
+      "publisher": "D. Saeedi et al.",
+      "published": "2025-03-29",
+      "accessed": "2026-12-19",
+      "url": "https://arxiv.org/abs/2503.23170",
+      "field": "chemistry",
+      "kind": "hypothesis",
+      "status": "rated",
+      "method": {
+        "en": "Language models interpreted mass spectra. An expert rated these examples in Table 2. Detection limits and alternative peak assignments could change the interpretation.",
+        "zh": "语言模型解释质谱数据，专家对表 2 示例作出评分。检测限与谱峰归属的其他可能性都会影响结论。"
+      },
+      "entries": [
+        {
+          "key": "claude-3-three",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/pdf/2503.23170v1#page=8",
+          "locator": "2503.23170v1 · p. 8 · Table 2 · #4 · accumulated_hypothesis_iteration_3.txt · H_final_three",
+          "en": "Does a partially hydrogenated aromatic molecule trace parent-body redox history?",
+          "zh": "部分加氢的芳香分子能否指示陨石母体的氧化还原历史？",
+          "guide": {
+            "locator": "2503.23170v1 · p. 8 · Table 2 · #4 · accumulated_hypothesis_iteration_3.txt · H_final_three",
+            "en": "Check the assignment of peak 36 in Orgueil and Jbilet Winselwan against the distribution of peak 42. Novelty score 4/10 is below the authors’ cutoff.",
+            "zh": "对照 Orgueil 与 Jbilet Winselwan 中的峰 36 和峰 42 的分布。新颖性评分 4/10，低于作者的筛选阈值。"
+          },
+          "model": "Claude 3.5 Sonnet",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_claude_sonnet/accumulated_hypothesis_iteration_3.txt",
+              "en": "Model output and peak IDs",
+              "zh": "模型输出与谱峰编号"
+            }
+          ]
+        },
+        {
+          "key": "gemini-1-four",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/pdf/2503.23170v1#page=8",
+          "locator": "2503.23170v1 · p. 8 · Table 2 · #3 · accumulated_hypothesis_iteration_1.txt · H_final_four",
+          "en": "Do the aromatic compounds in two meteorites share a formation pathway?",
+          "zh": "两块陨石中的芳香化合物是否有共同形成路径？",
+          "guide": {
+            "locator": "2503.23170v1 · p. 8 · Table 2 · #3 · accumulated_hypothesis_iteration_1.txt · H_final_four",
+            "en": "Compare the aromatic compounds reported in Orgueil and LEW 85311. Could selective preservation account for the overlap?",
+            "zh": "对照 Orgueil 与 LEW 85311 的芳香化合物谱。选择性保存能否解释观测到的重合？"
+          },
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_1.txt",
+              "en": "Model output and peak IDs",
+              "zh": "模型输出与谱峰编号"
+            }
+          ]
+        },
+        {
+          "key": "gemini-3-ten",
+          "topic": "meteorites",
+          "url": "https://arxiv.org/pdf/2503.23170v1#page=8",
+          "locator": "2503.23170v1 · p. 8 · Table 2 · #1 · accumulated_hypothesis_iteration_3.txt · H_final_ten",
+          "en": "Did Orgueil and LEW 85311 share an alteration history?",
+          "zh": "Orgueil 与 LEW 85311 是否经历过相似的蚀变？",
+          "guide": {
+            "locator": "2503.23170v1 · p. 8 · Table 2 · #1 · accumulated_hypothesis_iteration_3.txt · H_final_ten",
+            "en": "Compare the biphenyl signal (43) and the two possible identities of peak 44. Can the two peaks distinguish common origin from similar processing?",
+            "zh": "对照联苯信号（43）和峰 44 的两种可能归属。两处信号能否区分共同起源与相似的后期过程？"
+          },
+          "model": "Gemini 2.0 Flash",
+          "evidence": [
+            {
+              "url": "https://github.com/amirgroup-codes/AstroAgents/blob/aed4c7e8b9abc24759444e7d957d4a7d4a0b89c6/results_gemini_flash2/accumulated_hypothesis_iteration_3.txt",
+              "en": "Model output and peak IDs",
+              "zh": "模型输出与谱峰编号"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rlmrf",
+      "name": "Modifier effects in catalytic C–H activation",
+      "model": "RLMRF · OpenAI o1",
+      "publisher": "H. Lin et al.",
+      "published": "2025-06-13",
+      "accessed": "2026-12-19",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+      "field": "chemistry",
+      "kind": "relation",
+      "status": "feature",
+      "method": {
+        "en": "o1 proposed rules for modifier effects on yield in an iron catalyst system. Each ID names one leave-one-out split and rule. SHAP ranks features in the model. It cannot establish a chemical cause.",
+        "zh": "o1 针对铁催化体系提出修饰剂与产率的关联规则。编号表示留一法划分及规则号。SHAP 排名反映模型使用特征的程度，不能确认化学因果关系。"
+      },
+      "entries": [
+        {
+          "key": "1-15",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_1_Rule 15 · best_rules.txt · L197",
+          "en": "Do aromatic thiols predict low yield?",
+          "zh": "芳环上的巯基是否预示低产率？",
+          "guide": {
+            "locator": "LOO_1_Rule 15 · best_rules.txt · L197",
+            "en": "SHAP list position 4/20. Compare the chain-length exception in 23-6.",
+            "zh": "SHAP 清单第 4 位（共 20 位）。与 23-6 的短链例外对照。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/1/best_rules.txt#L197",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L4",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "3-1",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_3_Rule 1 · best_rules.txt · L5",
+          "en": "Do para electron acceptors on aromatic acids predict high yield?",
+          "zh": "芳香羧酸的对位吸电子基是否预示高产率？",
+          "guide": {
+            "locator": "LOO_3_Rule 1 · best_rules.txt · L5",
+            "en": "SHAP list position 13/20. Recheck the source classification of amino groups and the aldehyde exception in 24-2.",
+            "zh": "SHAP 清单第 13 位（共 20 位）。原文将氨基归入吸电子基，需核对这一分类及 24-2 的醛基例外。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/3/best_rules.txt#L5",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L13",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "3-2",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_3_Rule 2 · best_rules.txt · L18",
+          "en": "Do para electron donors on aromatic acids predict low yield?",
+          "zh": "芳香羧酸的对位供电子基是否预示低产率？",
+          "guide": {
+            "locator": "LOO_3_Rule 2 · best_rules.txt · L18",
+            "en": "SHAP list position 15/20. Compare the opposite prediction for para hydroxyl in 10-2.",
+            "zh": "SHAP 清单第 15 位（共 20 位）。对位羟基的预测与 10-2 相反，需核对分组。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/3/best_rules.txt#L18",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L15",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "7-2",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_7_Rule 2 · best_rules.txt · L17",
+          "en": "Is para amino substitution associated with high yield?",
+          "zh": "芳香羧酸的对位氨基是否与高产率相关？",
+          "guide": {
+            "locator": "LOO_7_Rule 2 · best_rules.txt · L17",
+            "en": "SHAP list position 8/20. Test whether the relation extends beyond 4-aminobenzoic acid.",
+            "zh": "SHAP 清单第 8 位（共 20 位）。检查该关联能否推广到对氨基苯甲酸以外的分子。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/7/best_rules.txt#L17",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L8",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "8-5",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_8_Rule 5 · best_rules.txt · L37",
+          "en": "Do ring formyl groups predict low yield?",
+          "zh": "芳环上的甲酰基是否预示低产率？",
+          "guide": {
+            "locator": "LOO_8_Rule 5 · best_rules.txt · L37",
+            "en": "SHAP list position 18/20. The examples include a carboxyl group. Compare 12-4 and 14-9 before extending the scope.",
+            "zh": "SHAP 清单第 18 位（共 20 位）。示例还含羧基。与 12-4、14-9 一起复核，确认适用范围。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/8/best_rules.txt#L37",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L18",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "10-2",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_10_Rule 2 · best_rules.txt · L7",
+          "en": "Do para amino or hydroxyl groups both favor high yield?",
+          "zh": "对位氨基或羟基是否都对应高产率？",
+          "guide": {
+            "locator": "LOO_10_Rule 2 · best_rules.txt · L7",
+            "en": "SHAP list position 16/20. For aromatic acids, compare hydroxyl predictions with 3-2.",
+            "zh": "SHAP 清单第 16 位（共 20 位）。就芳香羧酸而言，需与 3-2 对羟基的预测对照。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/best_rules.txt#L7",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L16",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "10-8",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_10_Rule 8 · best_rules.txt · L35",
+          "en": "Do ring-bound electron acceptors such as formyl predict low yield?",
+          "zh": "甲酰基等直接连接芳环的吸电子基是否预示低产率？",
+          "guide": {
+            "locator": "LOO_10_Rule 8 · best_rules.txt · L35",
+            "en": "SHAP list position 12/20. Check whether the evidence supports groups beyond formyl on aromatic acids.",
+            "zh": "SHAP 清单第 12 位（共 20 位）。核对芳香羧酸上的其他吸电子基是否也有此关联。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/10/best_rules.txt#L35",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L12",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "11-3",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_11_Rule 3 · best_rules.txt · L22",
+          "en": "Does having both aldehyde and carboxyl groups predict low yield?",
+          "zh": "醛基和羧基共存是否预示低产率？",
+          "guide": {
+            "locator": "LOO_11_Rule 3 · best_rules.txt · L22",
+            "en": "SHAP list position 17/20. This wording does not require an aromatic ring. Test that wider scope separately.",
+            "zh": "SHAP 清单第 17 位（共 20 位）。该表述未要求芳环，需单独检验更宽的适用范围。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/11/best_rules.txt#L22",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L17",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "12-4",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_12_Rule 4 · best_rules.txt · L15",
+          "en": "Do formyl-bearing aromatic acids predict low yield?",
+          "zh": "含甲酰基的芳香羧酸是否预示低产率？",
+          "guide": {
+            "locator": "LOO_12_Rule 4 · best_rules.txt · L15",
+            "en": "SHAP list position 20/20. Compare 8-5 and 14-9 on the same compounds.",
+            "zh": "SHAP 清单第 20 位（共 20 位）。用相同化合物与 8-5、14-9 对照。"
+          },
+          "variantOf": "rlmrf-8-5",
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/best_rules.txt#L15",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L20",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "12-6",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_12_Rule 6 · best_rules.txt · L23",
+          "en": "Do polar groups on long aliphatic acids predict low yield?",
+          "zh": "带极性基团的长链脂肪酸是否预示低产率？",
+          "guide": {
+            "locator": "LOO_12_Rule 6 · best_rules.txt · L23",
+            "en": "SHAP list position 5/20. The stated chain threshold is six carbons. Compare hydroxyl and amino substitutions separately.",
+            "zh": "SHAP 清单第 5 位（共 20 位）。阈值为至少六个碳。分别核对羟基与氨基取代。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/12/best_rules.txt#L23",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L5",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "14-5",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_14_Rule 5 · best_rules.txt · L39",
+          "en": "Do amide bonds involving amino groups or near carboxyl groups predict low yield?",
+          "zh": "涉及氨基或邻近羧基的酰胺键是否预示低产率？",
+          "guide": {
+            "locator": "LOO_14_Rule 5 · best_rules.txt · L39",
+            "en": "SHAP list position 6/20. Separate the structural association from the proposed loss of coordination.",
+            "zh": "SHAP 清单第 6 位（共 20 位）。将结构关联与配位能力下降的机理解释分开核对。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/14/best_rules.txt#L39",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L6",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "14-9",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_14_Rule 9 · best_rules.txt · L67",
+          "en": "Do aromatic acids with a ring-bound aldehyde predict low yield?",
+          "zh": "芳香羧酸环上直接连接醛基是否预示低产率？",
+          "guide": {
+            "locator": "LOO_14_Rule 9 · best_rules.txt · L67",
+            "en": "SHAP list position 14/20. Check ring attachment explicitly when comparing 8-5 and 12-4.",
+            "zh": "SHAP 清单第 14 位（共 20 位）。与 8-5、12-4 对照时，核实醛基是否直接连接芳环。"
+          },
+          "variantOf": "rlmrf-8-5",
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/14/best_rules.txt#L67",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L14",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "19-5",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_19_Rule 5 · best_rules.txt · L11",
+          "en": "Do thiol or thioether modifiers predict low yield?",
+          "zh": "含巯基或硫醚的修饰剂是否预示低产率？",
+          "guide": {
+            "locator": "LOO_19_Rule 5 · best_rules.txt · L11",
+            "en": "SHAP list position 9/20. Compare short-chain thiols with the broader sulfur rule.",
+            "zh": "SHAP 清单第 9 位（共 20 位）。用 23-6 的短链巯基情形检验这条含硫规则。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/19/best_rules.txt#L11",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L9",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "23-6",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_23_Rule 6 · best_rules.txt · L18",
+          "en": "Does the thiol effect switch between short chains and aromatic rings?",
+          "zh": "巯基在短链和芳环上对应的产率方向是否相反？",
+          "guide": {
+            "locator": "LOO_23_Rule 6 · best_rules.txt · L18",
+            "en": "SHAP list position 11/20. The proposed contrast is high for chains of at most three carbons and low for direct ring attachment.",
+            "zh": "SHAP 清单第 11 位（共 20 位）。规则预测不超过三个碳的短链对应高产率，直接连接芳环对应低产率。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/23/best_rules.txt#L18",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L11",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "24-2",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_24_Rule 2 · best_rules.txt · L20",
+          "en": "Are para acceptors associated with high yield after excluding aldehydes?",
+          "zh": "排除醛基后，对位吸电子基是否与高产率相关？",
+          "guide": {
+            "locator": "LOO_24_Rule 2 · best_rules.txt · L20",
+            "en": "SHAP list position 3/20. Compare the group definitions with 3-1 for the same aromatic acids.",
+            "zh": "SHAP 清单第 3 位（共 20 位）。在同一批芳香羧酸中与 3-1 的基团定义对照。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/24/best_rules.txt#L20",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L3",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "29-9",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_29_Rule 9 · best_rules.txt · L54",
+          "en": "Do para donors other than amino groups predict low yield?",
+          "zh": "氨基以外的对位供电子基是否预示低产率？",
+          "guide": {
+            "locator": "LOO_29_Rule 9 · best_rules.txt · L54",
+            "en": "SHAP list position 2/20. Check which aromatic acids remain after applying the amino exception.",
+            "zh": "SHAP 清单第 2 位（共 20 位）。核对排除氨基后还包含哪些芳香羧酸。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/29/best_rules.txt#L54",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L2",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "30-2",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_30_Rule 2 · best_rules.txt · L18",
+          "en": "Can coordination and electron withdrawal jointly explain high yield?",
+          "zh": "配位能力和吸电子效应能否共同解释高产率？",
+          "guide": {
+            "locator": "LOO_30_Rule 2 · best_rules.txt · L18",
+            "en": "SHAP list position 1/20. The rule concerns para-substituted benzoic acids. Compare coordinating acceptors with donors or non-coordinating groups.",
+            "zh": "SHAP 清单第 1 位（共 20 位）。对照对位取代苯甲酸中能配位的吸电子基与供电子或不能配位的基团。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/30/best_rules.txt#L18",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L1",
+              "en": "Feature ranking",
+              "zh": "特征排名"
+            }
+          ]
+        },
+        {
+          "key": "32-14",
+          "topic": "modifiers",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/",
+          "locator": "LOO_32_Rule 14 · best_rules.txt · L151",
+          "en": "Do electron donors away from coordination sites predict low yield?",
+          "zh": "未增强配位的供电子取代是否预示低产率？",
+          "guide": {
+            "locator": "LOO_32_Rule 14 · best_rules.txt · L151",
+            "en": "SHAP list position 19/20. Check how the rule defines position on the aromatic acid and whether it changes coordination.",
+            "zh": "SHAP 清单第 19 位（共 20 位）。核对芳香羧酸上的取代位置及其对配位能力的影响。"
+          },
+          "evidence": [
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/LLM_pipeline_outputs/yield_o1/32/best_rules.txt#L151",
+              "en": "Rule in the original split",
+              "zh": "该划分中的原始规则"
+            },
+            {
+              "url": "https://github.com/Wang-Group/Reasoning-Language-Model-as-Rule-Finder/blob/66cee5ac0d371d78e16ff625de4d83f211c11bd0/results/rule_selection_o1/o1_rules_SHAP_value/top_20_shap_features.txt#L19",
+              "en": "Feature ranking",
+              "zh": "特征排名"
             }
           ]
         }

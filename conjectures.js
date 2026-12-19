@@ -9,18 +9,22 @@ function checkedURL(value) {
 
 function catalogRows(data) {
   if (data.schema !== 2) throw new Error("Unknown catalog format");
-  const ids = new Set(), positions = new Set();
-  return data.collections.flatMap(source => {
+  const byId = new Map(), positions = new Set(), groups = new Map();
+  for (const source of data.collections) {
     const origin = checkedURL(source.url);
     if ("review" in source) throw new Error("Review must refer to a single entry");
-    return source.entries.map(entry => {
+    for (const entry of source.entries) {
       const id = source.id + "-" + entry.key;
       const url = checkedURL(entry.url);
       const position = JSON.stringify([url.href, entry.locator?.trim() ?? ""]);
-      if (url.origin !== origin.origin || positions.has(position) || ids.has(id) ||
+      if (url.origin !== origin.origin || positions.has(position) || byId.has(id) ||
           !/^[a-z0-9][a-z0-9_-]{0,75}$/.test(id) || (entry.locator !== undefined && !entry.locator.trim()))
         throw new Error("Invalid reference");
-      ids.add(id);
+      if (("model" in entry && !entry.model?.trim()) || ("variantOf" in entry && !entry.variantOf?.trim()))
+        throw new Error("Invalid model or variant");
+      const claimId = entry.variantOf ?? id;
+      if (!groups.has(claimId)) groups.set(claimId, []);
+      groups.get(claimId).push(id);
       positions.add(position);
       for (const item of entry.evidence ?? []) {
         if (!item.en?.trim() || !item.zh?.trim()) throw new Error("Incomplete evidence");
@@ -42,14 +46,30 @@ function catalogRows(data) {
             ("status" in entry || !["support","against","inconclusive"].includes(entry.sourceReport))))
         throw new Error("Invalid classification");
       const topic = data.topics[entry.topic], field = data.fields[source.field];
-      const terms = [id, source.name, source.publisher, source.model, entry.url, entry.en, entry.zh, entry.locator,
+      const terms = [id, source.name, source.publisher, source.model, entry.model, entry.url, entry.en, entry.zh, entry.locator,
         topic.en, topic.zh, field.en, field.zh, entry.guide?.en, entry.guide?.zh, kind, status, reviewStatus,
         source.method?.en, source.method?.zh, ...(entry.evidence ?? []).flatMap(item => [item.en,item.zh]),
         ...Object.values(data.kinds[kind]), ...Object.values(data.statuses[status]), ...Object.values(data.reviews[reviewStatus])];
-      return {...entry, id, source, kind, status, reviewStatus, subject:topic,
-        search:terms.join(" ").normalize("NFKC").toLowerCase()};
-    });
-  });
+      byId.set(id, {...entry, id, claimId, source, kind, status, reviewStatus, subject:topic,
+        search:terms.join(" ").normalize("NFKC").toLowerCase()});
+    }
+  }
+  for (const row of byId.values()) {
+    const primary = byId.get(row.claimId);
+    if (!primary || primary.variantOf || primary.source !== row.source || primary.topic !== row.topic)
+      throw new Error("Invalid variant group");
+    row.relatedIds = groups.get(row.claimId).filter(id => id !== row.id);
+  }
+  return Array.from(byId.values());
+}
+
+// Group after filtering. A link to a specific variant must still open that record.
+function groupedRows(rows, target = "") {
+  const chosen = new Map();
+  for (const row of rows) {
+    if (!chosen.has(row.claimId) || row.id === target) chosen.set(row.claimId, row);
+  }
+  return Array.from(chosen.values());
 }
 
 function filterRows(rows, {q = "", collection, field, topic, mode, kind, status, review}) {
@@ -74,7 +94,8 @@ function startCatalog(data) {
   const {lang, t, locale} = window.OSL;
   const $ = id => document.getElementById(id);
   const rows = catalogRows(data);
-  const fields = ["q", "collection", "field", "topic", "kind", "status", "review", "mode"];
+  const fields = ["q", "collection", "field", "topic", "kind", "status", "review", "mode", "view"];
+  const byId = new Map(rows.map(r => [r.id,r]));
   const perPage = 15;
   let page = 1, shown = [], active = null;
   const format = n => n.toLocaleString(locale);
@@ -98,13 +119,14 @@ function startCatalog(data) {
     return b;
   }
   const n = format(rows.length);
-  $("scope").textContent = t(n + " entries from " + data.collections.length + " sources",
-    data.collections.length + " 个来源，共 " + n + " 条中英文记录");
+  const groupCount = format(groupedRows(rows).length);
+  $("scope").textContent = t(n + " records · " + groupCount + " groups · " + data.collections.length + " sources",
+    data.collections.length + " 个来源 · " + n + " 条记录 · 归并为 " + groupCount + " 组");
   for (const [key, label] of Object.entries(data.fields)) {
     const count = rows.filter(r => r.source.field === key).length;
     if (!count) continue;
     const b = button(label[lang], () => {
-      for (const k of fields) $(k).value = "";
+      for (const k of fields) if (k !== "view") $(k).value = "";
       $("field").value = key;
       page = 1;
       render();
@@ -216,7 +238,14 @@ function startCatalog(data) {
     d.id = row.id;
     const summary = element("summary");
     const label = element("span",row[lang],"task-title");
-    label.append(element("span",row.source.model + "  /  " + row.subject[lang],"topic-label"));
+    const attribution = !row.model ? row.source.model :
+      row.source.model.split(" / ").some(model => row.model.startsWith(model)) ? row.model :
+      row.source.model + " · " + row.model;
+    label.append(element("span",attribution + "  /  " + row.subject[lang],"topic-label"));
+    if (row.relatedIds.length) {
+      const size = row.relatedIds.length + 1;
+      label.lastChild.append(t(" · " + size + " related records"," · 同组 " + size + " 条"));
+    }
     const extra = row.guide?.exercise ? t("Exercise","交互练习") : row.guide ? t("Guide","导读") : "";
     if (extra) label.lastChild.append("  ·  " + extra);
     const badge = element("span",data.statuses[row.status][lang],"kind");
@@ -257,6 +286,19 @@ function startCatalog(data) {
     const direct = element("a",t("Permalink","条目链接"),"jump");
     direct.href = permalink.href;
     links.append(direct);
+    if (row.relatedIds.length) {
+      const variants = element("div","","leads");
+      variants.append(element("strong",t("Compare records in this group","同组记录 · 分别查看证据与复核状态")));
+      for (const id of row.relatedIds) {
+        const sibling = byId.get(id);
+        const a = element("a","#" + sibling.key + " · " + sibling[lang],"jump");
+        const url = new URL(permalink);
+        url.hash = id;
+        a.href = url.href;
+        variants.append(a);
+      }
+      content.append(variants);
+    }
     const command = "python swarm.py brief " + row.id;
     const code = element("code", command);
     const copy = button(t("Copy command","复制命令"),async () => {
@@ -290,6 +332,9 @@ function startCatalog(data) {
   function render(target = "") {
     active = null;
     shown = filterRows(rows, Object.fromEntries(fields.map(k => [k,$(k).value])));
+    const raw = shown.length;
+    const grouped = $("view").value !== "records";
+    if (grouped) shown = groupedRows(shown,target);
     for (const b of $("disciplines").children)
       b.setAttribute("aria-pressed", String(b.dataset.field === $("field").value));
     // Surface one result from each collection ahead of the long source runs.
@@ -304,7 +349,9 @@ function startCatalog(data) {
     $("prev").disabled = page === 1;
     $("next").disabled = page >= pages;
     $("page").parentElement.hidden = pages < 2;
-    $("count").textContent = format(shown.length) + " / " + n;
+    $("count").textContent = grouped
+      ? t(format(shown.length) + " groups · " + format(raw) + " records",format(shown.length) + " 组 · " + format(raw) + " 条记录")
+      : format(raw) + " / " + n;
     $("message").textContent = target && index < 0 ? t("Entry not found in these results.","当前结果中找不到这条猜想。") :
       shown.length ? "" : t("No matches. Try fewer filters.","没有匹配的条目，请减少筛选条件。");
     $("entries").replaceChildren(...shown.slice((page-1)*perPage, page*perPage).map(card));
@@ -342,7 +389,7 @@ function startCatalog(data) {
   render(location.hash === "#main" ? "" : location.hash.slice(1));
 }
 
-if (typeof module !== "undefined") module.exports = {catalogRows, filterRows, proportion};
+if (typeof module !== "undefined") module.exports = {catalogRows, filterRows, groupedRows, proportion};
 else {
   fetch(new URL("conjectures.json",window.OSL.root))
     .then(response => {

@@ -55,7 +55,7 @@
         <h1 data-zh="科学猜想库">Scientific conjectures</h1>
         <p id="scope" data-zh="从提出猜想到独立验证，还有哪些证据需要检查？">What evidence lies between a conjecture and independent confirmation?</p>
         <div id="disciplines" role="group" aria-label="Browse by field" data-zh-aria-label="按学科浏览"></div>
-        <p class="fine" data-zh="选择学科，查找机器提出的命题、模型和实验假说。列表标注原站进展，展开后可查看证据和 OpenSciLang 独立复核状态。">Explore machine-generated conjectures, models and hypotheses. Rows show the source's assessment. Expand an entry for evidence and the independent OpenSciLang review.</p>
+        <p class="fine" data-zh="默认合并同一模型的不同参数写法和重复的规则表述。展开可对照同组原始记录、来源证据和 OpenSciLang 独立复核状态。">Equivalent model forms and repeated rules are grouped by default. Expand a result to compare the original records, source evidence and independent review.</p>
         <div class="resources">
           <a class="jump" href="./conjectures.json" download data-zh="下载目录 ↓ JSON">Download JSON ↓</a>
           <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/conjectures.md" data-zh="来源与收录方法 ↗">Sources and method ↗</a>
@@ -69,6 +69,10 @@
     <section id="library" aria-labelledby="browse">
       <div class="browse-head">
         <h2 id="browse" data-zh="浏览猜想">Browse conjectures</h2>
+        <select id="view" aria-label="Group related records" data-zh-aria-label="记录显示方式">
+          <option value="" data-zh="按命题归并">Group related records</option>
+          <option value="records" data-zh="逐条显示原始记录">Show every record</option>
+        </select>
         <span id="count" role="status" data-zh="正在载入…">Loading…</span>
       </div>
       <noscript><p data-zh="请启用 JavaScript 检索，或直接下载上方的 JSON 目录。">Enable JavaScript to search, or use the JSON download above.</p></noscript>

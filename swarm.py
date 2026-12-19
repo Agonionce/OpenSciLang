@@ -187,17 +187,26 @@ def merge_conjectures(path, tasks, sources):
         if "announcement" in meta:
             conjecture_host(meta["announcement"])
         info = dict(id=collection, title=meta["name"], field=field["zh"])
+        members = {}
+        originals = {}
         for entry in meta["entries"]:
             require_text(entry, "key", "url", "en", "zh", "topic")
             allowed = {"key", "url", "en", "zh", "topic", "sourceReport", "guide"}
             if data["schema"] == 2:
-                allowed.update({"locator", "status", "evidence", "review"})
+                allowed.update({"locator", "status", "evidence", "review", "model", "variantOf"})
             if set(entry) - allowed:
                 raise ValueError("unsupported conjecture field")
             topic = data["topics"][entry["topic"]]
             require_text(topic, "en", "zh")
             key = f'{collection}-{entry["key"]}'
             ref = "src-" + key
+            for optional in ("model", "variantOf"):
+                if optional in entry:
+                    require_text(entry, optional)
+            claim = entry.get("variantOf", key)
+            if "variantOf" not in entry:
+                originals[key] = entry["topic"]
+            members.setdefault(claim, []).append(key)
             if "locator" in entry:
                 require_text(entry, "locator")
             position = (entry["url"], entry.get("locator", "").strip())
@@ -215,13 +224,22 @@ def merge_conjectures(path, tasks, sources):
             location = entry.get("locator", guide.get("locator", "Title"))
             sources[ref] = dict(id=ref, title=entry["en"], url=entry["url"], year=published.year,
                                 locator=f'{meta["name"]} #{entry["key"]} · {location}',
-                                publisher=meta["publisher"], model=meta["model"], accessed=meta["accessed"],
+                                publisher=meta["publisher"], model=entry.get("model", meta["model"]),
+                                system=meta["model"], claim_id=claim, accessed=meta["accessed"],
                                 published=meta["published"], collection=collection, external_id=entry["key"],
                                 collection_url=meta["url"], topic=topic, field=field,
                                 **conjecture_metadata(data, meta, entry))
             tasks[key] = dict(id=key, title=entry["zh"], collection=collection, track_info=info,
                               role="reader", source=ref, depends=[],
                               brief=guide.get("zh", "核对原始表述、证据来源与适用范围，记录尚未解决的疑问。"))
+        # Link records only after indexing the whole collection. Never inherit a review.
+        for entry in meta["entries"]:
+            key = f'{collection}-{entry["key"]}'
+            source = sources["src-" + key]
+            claim = source["claim_id"]
+            if originals.get(claim) != entry["topic"]:
+                raise ValueError(f"{key}: variant needs a primary entry in the same collection and topic")
+            source["related_ids"] = [other for other in members[claim] if other != key]
 
 
 def load_catalog(path):
@@ -515,6 +533,7 @@ def list_page(tasks, sources, args):
     if args.track and args.track not in tracks_for(tasks):
         raise ValueError("unknown track, see python swarm.py tracks")
     words = normalized(args.search).split()
+    seen_claims = set()
     start = (args.page - 1) * args.limit
     matches = 0
     page = []
@@ -534,7 +553,7 @@ def list_page(tasks, sources, args):
                       source["id"], source["title"], str(source.get("year", "")), source["locator"],
                       source["url"], unquote(source["url"]), str(source.get("doi") or "")]
             if "collection" in task:
-                fields.extend([source["publisher"], source["model"], *source["topic"].values(),
+                fields.extend([source["publisher"], source["system"], source["model"], *source["topic"].values(),
                                *source["field"].values(), source["kind"], source["status"], source["review"],
                                *(source["method"] or {}).values(),
                                *(link[lang] for link in source["evidence"] for lang in ("en", "zh")),
@@ -542,6 +561,10 @@ def list_page(tasks, sources, args):
             haystack = normalized(" ".join(fields))
             if not all(w in haystack for w in words):
                 continue
+        if args.unique and "collection" in task:
+            if source["claim_id"] in seen_claims:
+                continue
+            seen_claims.add(source["claim_id"])
         if start <= matches < start + args.limit:
             page.append({"id": task["id"], "title": task["title"], "role": task["role"],
                          "track": track, "depends": task["depends"], "issue": task.get("issue"),
@@ -557,6 +580,8 @@ def list_page(tasks, sources, args):
         label = f'{row["id"]}  {row["track"]}  {row["role"]}  {row["title"]}'
         if "collection" in paper:
             label += f'  [{paper["kind"]} · source={paper["status"]} · review={paper["review"]}]'
+            if paper["related_ids"]:
+                label += '  related=' + ','.join(paper["related_ids"])
         if row["depends"]:
             label += '  <- ' + ", ".join(row["depends"])
         if row["track"] != "featured":
@@ -572,9 +597,10 @@ def main(argv=None):
     listing = commands.add_parser("list", help="browse the research catalog without launching workers")
     listing.add_argument("--track", help="atlas track ID, conjecture collection ID or featured")
     listing.add_argument("--role", choices=ROLES)
-    listing.add_argument("--field", help="conjecture field ID, e.g. mathematics")
+    listing.add_argument("--field", help="conjecture field ID, e.g. physics")
     listing.add_argument("--kind", help="claim type ID, e.g. model")
-    listing.add_argument("--status", help="source status ID, e.g. counterexample")
+    listing.add_argument("--status", help="source status ID, e.g. simulated")
+    listing.add_argument("--unique", action="store_true", help="show one matching row per conjecture group")
     listing.add_argument("--review", help="OpenSciLang review status, e.g. unreviewed")
     listing.add_argument("--search", "-q", default="", help="words in the task or source metadata")
     listing.add_argument("--page", type=int, default=1, help="1-based page number")
