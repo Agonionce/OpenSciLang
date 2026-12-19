@@ -1,10 +1,13 @@
 """Offline exercises. Only parse data supplied by the participant, never run it."""
 import argparse
 import json
+import secrets
 import sys
 from pathlib import Path
 
 from . import __version__
+from .audit import audit, render_audit, DEMO, PAPER, RULES
+from .sources import CITATIONS, INSTRUCTIONS
 from .problems import PROBLEMS, evaluate, solve, variant
 
 MAX_BYTES = 16384
@@ -41,15 +44,27 @@ def unique_object(pairs):
     return obj
 
 
-def read_answers(filename, problems):
+def read_json(filename):
     if filename == "-":
         raw = sys.stdin.buffer.read(MAX_BYTES + 1)
     else:
         with Path(filename).open("rb") as stream:
             raw = stream.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
-        raise ValueError("Answers exceed 16 KiB / 答案过长")
-    answers = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
+        raise ValueError("Input exceeds 16 KiB / 输入过长")
+    return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique_object)
+
+
+def source_prompt(key, lang):
+    if key is None:
+        key = secrets.choice(list(CITATIONS))
+    if key not in CITATIONS:
+        raise ValueError("Unknown source ID / 未知文献编号")
+    return {"id": key, "input": CITATIONS[key] + "\n\n" + INSTRUCTIONS[lang]}
+
+
+def read_answers(filename, problems):
+    answers = read_json(filename)
     expected = [p["id"] for p in problems]
     if not isinstance(answers, dict) or set(answers) != set(expected):
         raise ValueError("Expected exactly these keys / 需要这些键: " + ", ".join(expected))
@@ -127,14 +142,36 @@ def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(prog="openscilang", description="Check three scientific rules locally. No network or model calls.")
-    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade"])
-    parser.add_argument("answers", nargs="?", help="grade a UTF-8 JSON file, or - for stdin")
+    parser = argparse.ArgumentParser(prog="openscilang", description="Draw a paper (source), audit a confusion matrix (audit), or try three exercises. No network or model calls.")
+    parser.add_argument("command", nargs="?", default="replay", choices=["replay", "prompt", "grade", "source", "audit"])
+    parser.add_argument("answers", nargs="?", metavar="input", help="source ID (random if omitted), or grade/audit JSON path (- for stdin)")
+    parser.add_argument("--demo", action="store_true", help="audit the published Figure 9 example")
+    parser.add_argument("--round", choices=RULES, help="audit rounding (default nearest, includes either tie)")
     parser.add_argument("--lang", choices=["en", "zh"], default="en")
     parser.add_argument("--seed", type=int, help="replace the starter cases with three reproducible velocity exercises")
-    parser.add_argument("--json", action="store_true", help="machine-readable replay or grade report")
+    parser.add_argument("--json", action="store_true", help="machine-readable output")
     parser.add_argument("--version", action="version", version="OpenSciLang " + __version__)
     args = parser.parse_args(argv)
+    if args.command != "audit" and (args.demo or args.round):
+        parser.error("--demo and --round are only available for audit")
+    if args.command in ("source", "audit"):
+        if args.seed is not None:
+            parser.error("use an ID with source, --seed is for practice only")
+        try:
+            if args.command == "source":
+                result = source_prompt(args.answers, args.lang)
+                plain = result["input"]
+            else:
+                if args.demo == (args.answers is not None):
+                    parser.error("audit needs one JSON file, - for stdin, or --demo")
+                result = audit(DEMO if args.demo else read_json(args.answers), args.round or "nearest")
+                if args.demo:
+                    result["source"] = PAPER
+                plain = render_audit(result, args.lang)
+        except (ValueError, OSError, RecursionError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(result, indent=2, ensure_ascii=False) if args.json else plain)
+        return 0
     if args.seed is not None and not 0 <= args.seed <= LIMIT:
         parser.error(f"seed must be in 0..{LIMIT}")
     if (args.command == "grade") != (args.answers is not None):

@@ -1,0 +1,47 @@
+.matrix-lead,#test {display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(28px,5vw,78px);align-items:center;padding:clamp(36px,5vw,70px) 0}
+.matrix-lead h1 {font-size:clamp(41px,4.75vw,68px);line-height:1.14;letter-spacing:-.045em}
+.matrix-lead i {font-size:.7em;font-weight:400}
+.matrix-lead b {font-weight:500}
+.intro-text {font-size:clamp(17px,1.4vw,20px);max-width:52ch;color:var(--muted)}
+.matrix-source {font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#96a9a2}
+.actions {margin:24px 0 14px}
+.matrix-board {background:radial-gradient(110% 120% at 50% 0,#214d46,#10312d);color:#fffdf4;border-radius:9px;padding:clamp(22px,2.6vw,42px)}
+.topline {display:flex;align-items:center;justify-content:space-between;gap:12px;font:14px/1.5 var(--mono);color:#deeee8}
+.topline strong {color:#ffc398;letter-spacing:.06em}
+.matrix-board table {width:100%;margin:24px 0 18px;border-spacing:5px}
+.matrix-board th {font-size:14px;font-weight:500;color:#d8e9df}
+.matrix-board th[scope=row] {text-align:left;width:17%}
+.matrix-board caption {font:23px/1.3 var(--serif);padding:0 0 12px}
+.matrix-board tbody td {width:41%;font:clamp(21px,2.35vw,34px)/1.15 var(--mono);text-align:center;color:#193931;background:#d3e5ce;padding:14px 0;border-radius:4px}
+.matrix-board small {display:block;letter-spacing:.1em;font-size:13px;margin-bottom:6px}
+.matrix-board .error {background:#ffcc9e;color:#592f20}
+#test,.text-block {border-top:1px solid var(--edge)}
+#test h2,.text-block h2 {font-size:clamp(28px,2.8vw,40px);letter-spacing:-.02em;margin:12px 0 18px}
+.matrix-adjust {margin-top:24px}
+.matrix-adjust label,.metric {display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.matrix-adjust output {font:600 17px var(--mono)}
+.matrix-adjust input {width:100%;margin:4px 0 10px;accent-color:var(--accent);cursor:pointer;height:24px}
+.scores {padding:clamp(22px,3vw,44px);background:var(--faint);border:1px solid var(--edge);border-radius:8px}
+.metric {margin-top:22px}
+.metric h3 {font-size:22px}
+.scores strong {display:inline-block;font:clamp(25px,2.9vw,42px)/1.55 var(--mono);margin-right:16px;letter-spacing:-.04em}
+.scores b {color:#186044;font-weight:600}
+.scores .miss {color:#a3341f}
+.equation,.formula,pre {font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+.equation {color:var(--muted);font-size:14px}
+.fine {font-size:14px;color:var(--muted);margin:20px 0 10px}
+.text-block {padding:44px max(0px, (100% - 820px) / 2)}
+.text-block p:not(.eyebrow) {font-size:18px;margin-bottom:16px}
+.formula,pre {padding:15px 18px;border-left:3px solid var(--accent);background:var(--faint);margin:16px 0}
+@media(max-width:870px){
+  .matrix-lead,#test {grid-template-columns:minmax(0,1fr);gap:24px}
+  .matrix-board caption {font-size:20px}
+  .matrix-board th {font-size:13px}
+  .matrix-board tbody td {font-size:clamp(18px,4.6vw,28px)}
+  .matrix-board {padding:18px 12px}
+  .matrix-lead h1 {font-size:clamp(34px,8.4vw,58px)}
+  .actions .btn {font-size:14px;padding:10px 12px}
+  .scores {padding:20px 16px}
+  .topline {font-size:12px}
+  .text-block p:not(.eyebrow) {font-size:16px}
+}

@@ -1,9 +1,15 @@
 ---
 name: openscilang
-description: Check a scientific formula, numerical shortcut or implementation against a stated rule and domain. Use for finding reproducible counterexamples, testing whether a proposed witness is valid, or generating and grading OpenSciLang exercises in English or Chinese.
+description: Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, check a binary confusion matrix, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.
 ---
 
 # OpenSciLang
+
+## Review a paper
+
+- If the user supplies a paper, table, excerpt or claim, start there. Read [the audit protocol](references/audit.md) for evidence, controls and the exact accuracy/TSS checker. Report what remains unresolved. Never assume the source contains a mistake.
+- To set a source-only challenge, run `python -I "<skill-dir>/scripts/lab.py" source` with Python 3.11+. This selects one of 79 public sources. Add a source ID after `source` to repeat it, `--lang zh` for Chinese, or `--json` to record the ID. Give the solver just the plain prompt. It contains a citation and instructions. No paper is downloaded.
+- When solving a blind task, keep prior submissions, demonstrations, script internals and answer keys closed. Work from the primary source and save the independent result before comparing it with any example. Never score an open review with the exercise grader.
 
 ## Check a claim
 
@@ -17,7 +23,7 @@ For example, if a shortcut rounds an input before testing a cutoff, try admissib
 
 ## Run the three exercises
 
-Use Python 3.11+ with the bundled standard-library script. Replace `<skill-dir>` with the absolute path to the folder containing this SKILL.md. Only the `prompt` command is suitable before an attempt. Grading and running without a command both reveal answers. The script makes no model calls or downloads.
+Use Python 3.11+ with the bundled standard-library script. Replace `<skill-dir>` with the absolute path to the folder containing this SKILL.md. Use only `prompt` before attempting these exercises. Grading and running without a command both reveal answers. The script makes no model calls or downloads.
 
 - To set a problem, run `python -I "<skill-dir>/scripts/lab.py" prompt`. Deliver the prompt alone. Add `--lang zh` for Chinese. The default set mixes a parameter split and two velocity rules. Add `--seed 42` to replace it with three synthetic velocity tasks.
 - If asked to solve a prompt, work independently from the supplied equations. Keep the grader, source, solutions and previous results closed until the answer is final. Follow the prompt's exact output format. Use `null` for agreement throughout the specified domain only.

@@ -61,6 +61,19 @@ class CliTests(unittest.TestCase):
         self.assertEqual(json.loads(grade)["correct"], 3)
         run("grade", "-", "--seed", "1", stdin=json.dumps(answers), expected=2)
 
+    def test_paper_commands(self):
+        self.assertIn("TSS", run("audit", "--demo"))
+        self.assertIn("不符", run("audit", "--demo", "--lang", "zh"))
+        self.assertEqual(json.loads(run("audit", "--demo", "--round", "truncate", "--json"))["error_range"],
+                         [2911, 2940])
+        self.assertIn("Choose one", run("source"))
+        for argv in [("audit",), ("audit", "--demo", "-"), ("source", "../example"),
+                     ("source", "--seed", "0"), ("replay", "--demo"), ("source", "--round", "half-up")]:
+            run(*argv, expected=2)
+        for raw in ['{"tn":1,"tn":1,"tp":1,"fp":0,"fn":0,"accuracy_pct":"100","tss":"1"}',
+                    " " * 16385, "[]", "null"]:
+            run("audit", "-", stdin=raw, expected=2)
+
     def test_standalone(self):
         with tempfile.TemporaryDirectory() as tmp:
             app, second = (Path(tmp) / f"{n}.pyz" for n in ["OpenSciLang", "second"])
@@ -73,6 +86,8 @@ class CliTests(unittest.TestCase):
                 self.assertIn("LICENSE", archive.namelist())
                 self.assertTrue(all(p.endswith(".py") or p == "LICENSE" for p in archive.namelist()))
             self.assertEqual(run("--json", app=app), run("--json"))
+            for args in (("audit", "--demo", "--json"), ("source", "boyle", "--lang", "zh")):
+                self.assertEqual(run(*args, app=app), run(*args))
             answers = Path(tmp) / "answers.json"
             answers.write_text(json.dumps(STARTER), encoding="utf-8-sig")
             self.assertIn("答对 3/3", run("grade", str(answers), "--lang", "zh", app=app))

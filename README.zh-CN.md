@@ -8,6 +8,15 @@
 
 **[动手做实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)**　每种发光成分每秒保留各自固定的比例。先预测，再调节样本，最后[让 Agent 证明所有可能的结果](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。无需登录或安装。
 
+**[准确率 99.02% 和 TSS 0.97 能同时成立吗？](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html)**　试着重新分配一篇系外行星论文中的误报和漏报，看看舍入能解释哪些差异。[只给 Agent 原文](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#source=ref-c4f1b6670ac4) · [查看推导与对照](audits/transit-metrics/zh.md)
+
+[下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](docs/lab.md)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
+
+```sh
+python openscilang.pyz source --lang zh
+python openscilang.pyz audit --demo --lang zh
+```
+
 ## Agent 能证明什么？
 
 **[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](mcp/#中文) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)

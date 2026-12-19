@@ -35,6 +35,12 @@ class SkillTests(unittest.TestCase):
             for lang in ("en", "zh"):
                 self.assertEqual(run("prompt", "--lang", lang, "--seed", "42").stdout.strip(),
                                  ask(questions(42), lang))
+            self.assertIn("R. Boyle", run("source", "boyle", "--lang", "zh").stdout)
+            self.assertIn("不符", run("audit", "--demo", "--lang", "zh").stdout)
+            table = '{"tn":8,"fp":2,"fn":1,"tp":9,"accuracy_pct":"85.0","tss":"0.70"}'
+            data = json.loads(run("audit", "-", "--json", answer=table).stdout)
+            self.assertEqual(data["tss"]["exact"], "7/10")
+            self.assertTrue(data["tss"]["matches"])
             raw = '{"x024":[128],"velocity":null,"threshold":[16,16]}'
             data = json.loads(run("grade", "-", "--json", answer=raw, status=1).stdout)
             self.assertEqual([case["verdict"] for case in data["cases"]],
