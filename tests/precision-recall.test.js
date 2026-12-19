@@ -193,3 +193,28 @@ test("reject invalid counts, out-of-range scores, unsupported precision and unkn
   for (const key of ["precision", "recall"]) assert.throws(() => solve({...demo, [key]:""}));
   assert.throws(() => solve({...demo, mode:"floor"}));
 });
+
+test("the model card reports discrete counts instead of implying an interval", () => {
+  const r = solve(demo);
+  assert.ok(modelCard(r,"en").includes("18 possible correct counts out of 100 (min 66, max 98)"));
+  assert.ok(modelCard(r,"zh").includes("最少正确 66 例、最多 98 例，共 18 种取值"));
+  assert.ok(modelCard(solve({...demo, actual:"50"}),"en").includes("80 correct out of 100"));
+});
+
+test("overlong pastes reach the parser as invalid values in both languages", () => {
+  const {readFileSync} = require("node:fs");
+  const path = require("node:path");
+  for (const file of ["precision-recall.html", "zh/precision-recall.html"]) {
+    const html = readFileSync(path.join(__dirname, "..", file), "utf8");
+    for (const field of ["n", "actual", "precision", "recall", "accuracy"]) {
+      const input = html.match(new RegExp('<input id="'+field+'"[^>]*>'))[0];
+      const limit = Number(input.match(/maxlength="([0-9]+)"/)?.[1] ?? Infinity);
+      // The parser rejects raw strings over 32 chars. A shorter DOM limit
+      // can turn a long paste into a different, valid input before parsing.
+      assert.ok(limit > 32);
+      const pasted = ("1" + "0".repeat(39)).slice(0,limit);
+      assert.throws(() => solve({...demo, [field]:pasted}), RangeError);
+    }
+  }
+  assert.throws(() => solve({...demo, n:"10000000"}), RangeError);
+});

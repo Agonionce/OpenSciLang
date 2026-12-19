@@ -136,11 +136,15 @@
     const kind = v.mode === "exact" ? (zh ? "精确值" : "Exact") : (zh ? "舍入值" : "Rounded");
     const n = result.count.toLocaleString("en-US");
     const a = result.worst.tp + result.worst.tn, b = result.best.tp + result.best.tn;
-    const range = a === b ? String(a) : a+"–"+b;
+    const totals = result.distinct.toLocaleString("en-US");
+    const description = a === b
+      ? (zh ? result.n+" 例中正确 "+a+" 例" : a+" correct out of "+result.n)
+      : (zh ? result.n+" 例中最少正确 "+a+" 例、最多 "+b+" 例，共 "+totals+" 种取值"
+            : totals+" possible correct counts out of "+result.n+" (min "+a+", max "+b+")");
     const extras = (v.actual ? (zh ? "，正类 " : ", positives ") + v.actual : "") +
                    (v.accuracy ? (zh ? "，准确率 " : ", accuracy ") + v.accuracy : "");
-    const summary = zh ? kind+" P="+v.precision+"，R="+v.recall+extras+" · "+n+" 张相容矩阵 · "+result.n+" 例中可能正确 "+range+" 例 · [在 OpenSciLang 复算]" :
-      kind+" P="+v.precision+", R="+v.recall+extras+" · "+n+" compatible "+(result.count === 1n ? "matrix" : "matrices")+" · "+range+" correct out of "+result.n+" · [Replay in OpenSciLang]";
+    const summary = zh ? kind+" P="+v.precision+"，R="+v.recall+extras+" · "+n+" 张相容矩阵 · "+description+" · [在 OpenSciLang 复算]" :
+      kind+" P="+v.precision+", R="+v.recall+extras+" · "+n+" compatible "+(result.count === 1n ? "matrix" : "matrices")+" · "+description+" · [Replay in OpenSciLang]";
     return summary+"("+link(v,lang)+")";
   }
 

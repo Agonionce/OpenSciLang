@@ -59,9 +59,9 @@
         <p class="intro" data-zh="论文只给了正类的精确率和召回率？输入你知道的数字，看看哪些混淆矩阵符合报告。">Only have precision, recall and the test size? Find the confusion matrices that fit the positive class scores.</p>
         <form id="inputs" novalidate autocomplete="off">
           <div class="required">
-            <label><span data-zh="总样本数">Test size</span><input id="n" required inputmode="numeric" value="100" maxlength="7"></label>
-            <label><span data-zh="精确率 P">Precision</span><input id="precision" required inputmode="decimal" value="0.80" maxlength="12"></label>
-            <label><span data-zh="召回率 R">Recall</span><input id="recall" required inputmode="decimal" value="0.80" maxlength="12"></label>
+            <label><span data-zh="总样本数">Test size</span><input id="n" required inputmode="numeric" value="100" maxlength="33"></label>
+            <label><span data-zh="精确率 P">Precision</span><input id="precision" required inputmode="decimal" value="0.80" maxlength="33"></label>
+            <label><span data-zh="召回率 R">Recall</span><input id="recall" required inputmode="decimal" value="0.80" maxlength="33"></label>
           </div>
           <label class="mode"><span data-zh="分数含义">Treat scores as</span>
             <select id="mode">
@@ -71,8 +71,8 @@
           </label>
           <p class="fine" id="unit-note" data-zh="0.80 和 80% 精度相同。0.8 的舍入区间更宽。">0.80 and 80% have the same precision. The interval for 0.8 is wider.</p>
           <div class="optional">
-            <label><span data-zh="实际正类数">Actual positives</span><input id="actual" inputmode="numeric" placeholder="Optional" data-zh-placeholder="选填" maxlength="7"></label>
-            <label><span data-zh="已知准确率">Known accuracy</span><input id="accuracy" inputmode="decimal" placeholder="Optional" data-zh-placeholder="选填" maxlength="12"></label>
+            <label><span data-zh="实际正类数">Actual positives</span><input id="actual" inputmode="numeric" placeholder="Optional" data-zh-placeholder="选填" maxlength="33"></label>
+            <label><span data-zh="已知准确率">Known accuracy</span><input id="accuracy" inputmode="decimal" placeholder="Optional" data-zh-placeholder="选填" maxlength="33"></label>
           </div>
           <p id="error" role="alert" hidden></p>
           <div class="presets">
