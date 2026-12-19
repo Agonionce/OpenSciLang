@@ -1,0 +1,17 @@
+{
+  "task": "acoustic-556d44424d9e",
+  "source": "ref-556d44424d9e",
+  "kind": "replication",
+  "draft": {
+    "summary": "25CrMo4 钢拉伸试验中，10–40 kN 对应 100–400 MPa 隐含截面 100 mm²；若全宽承载，印刷尺寸给出 250 mm²。以相同弹性模量模拟，较大截面重新标定声弹系数后，四档传播时间与前者最多相差不到 0.05 ns。仅凭同组拟合难以核定标距截面。",
+    "artifact": "从图 12 回到试验机。直接记录的是轴力 F 和接收波形。两片压电贴片相距 60 mm，发射 2 MHz、5 μs 波列，接收后作 1.8–2.2 MHz 带通，在预期到达窗内用 GCC-PHAT 估时。每档十次，图点为均值，误差棒为标准差。§3.2 正文与图注配色不一致，以下按式 (9) 定义校正，采用剔除离群点后过原点的校正斜率 K=−15.53×10⁻⁶ MPa⁻¹（所报标准差 6.395×10⁻⁷ MPa⁻¹）。\n\n截面独立核对。式 (5) 用 N/mm²=MPa。只配对正文两端，10000/100=40000/400=100 mm²，厚 5 mm 时相当于宽 20 mm。§2.1.2 给 205×50×5 mm，若等宽矩形则两端仅 40、160 MPa。图 1(a) 示意直条，(b) 未见可量定的缩颈或独立标距宽度。假设所有整数均按末位最近舍入，保守含两中点，两端允许面积的交集约 98.63–101.38 mm²，整宽矩形为 222.75–277.75 mm²。此为显示精度试算，设定值未必经过舍入，不能据此确定实际几何。\n\n时间检验。设同一瑞利波路径均匀单轴线弹性，σ=F/A，ε=σ/E。按式 (3) 先从读数扣除各配置延迟，式 (9) 给 Kσ=(1+ε)t₀/t₁−1。固定延迟在时间差中抵消，在比值中仍有影响。图 7 是贴片发射、激光测振接收的多距离峰时拟合，斜率倒数 3004.7 m/s 给 60 mm 传播时间 19.9687 μs，加截距 18.75 μs 得该直线预测 38.7187 μs。贴片互收须另核零载时延及取峰规则。\n\n合成对照取 E=210000 MPa，沿用上述速度和 K。40 kN 下两面积相对零载分别延长 163.09、64.99 ns。但 K 本身用应力轴拟合。让 250 mm² 模型仅匹配 40 kN 一点，解得 K′≈−45.910×10⁻⁶ MPa⁻¹，其余三档最大偏差仅约 0.047 ns。一阶展开只约束 (1/E−K)/A，高阶项仍可区分。示波器最高 500 MS/s 对应 2 ns 一格，若两时刻各就近取格，差值误差至多 2 ns。采样间隔不等于相关估计精度，不能排除亚格辨识。\n\n```python\nfrom fractions import Fraction as Q\nif not __debug__:\n    raise RuntimeError(\"run without -O or -OO\")\n\ndef area(f, p):  # kN, MPa\n    return Q(1000*(2*f-1), 2*p+1), Q(1000*(2*f+1), 2*p-1)\n\nends = [area(10, 100), area(40, 400)]\nlo, hi = max(a for a,b in ends), min(b for a,b in ends)\nassert lo <= 100 <= hi < Q(99*9,4) < 250 < Q(101*11,4)\nE, K = 210000, Q('-0.00001553')\nt0 = 60*10**6 / Q('3004.7')  # ns\n\ndef time(f, A, k):\n    if A <= 0 or f < 0:\n        raise ValueError(\"positive area and tensile or zero load required\")\n    p = Q(1000*f, A)\n    if 1+k*p <= 0:\n        raise ValueError(\"nonpositive speed\")\n    return t0*(1+p/E)/(1+k*p)\n\nforces = (10,20,30,40)\nt = [time(f,100,K) for f in forces]\nu = [time(f,250,K) for f in forces]\nassert 163 < t[-1]-t0 < 164 and 64 < u[-1]-t0 < 65\nkp = ((1+Q(160,E))*t0/t[-1]-1)/160\nerr = [abs(time(f,250,kp)-v) for f,v in zip(forces,t)]\nassert err[-1] == 0 and Q('0.046') < max(err) < Q('0.047')\nassert time(0,100,K) == t0\nfor args in [(10,0,K),(10,100,Q(-1,100))]:\n    try:\n        time(*args)\n    except ValueError:\n        continue\n    raise AssertionError(args)\nprint(float(lo),float(hi),float(kp),float(max(err)))\nfor row in (t,u):\n    print([round(float(v-t0),3) for v in row])\n```\n\n对读钢轨裂纹研究式 (1) 取透射与入射振幅比，固定贴片用损伤段和完好段替代裂纹两侧，再由图 7 映射到裂深/波长。两路增益、耦合与路径需可比。振幅比不能代入时间比，主文也未分测反射和透射能流，故不作无耗散闭合。",
+    "evidence": [
+      "Marcel Ruetz 等，Applied Sciences 15 (2025) 11132，出版版，§2.1.2 图 1，§§2.2–2.5 图 6–8、式 (3)–(9)，§3.2 图 12。https://www.mdpi.com/2076-3417/15/20/11132",
+      "ref-dbab80ca1fdb，Mohsen Rezaei 等，Sensors 25 (2025) 3014，出版版，§2.2.2 式 (1)、图 2、7。https://www.mdpi.com/1424-8220/25/10/3014"
+    ],
+    "limitations": [
+      "需标距截面实测、独立应变或独立声弹标定，以及同步零载与加载波形才能检验实际差异。未重拟合图 12，未把斜率标准差当作独立校准误差。",
+      "变截面或弯曲导致路径应变不均时不套用单一 F/A。本例不反演残余应力，不判断试验出错。"
+    ]
+  }
+}
