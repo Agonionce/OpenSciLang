@@ -64,18 +64,19 @@
       <div class="intro">
         <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
         <h1 id="mission"><span data-zh="AI 能验证">Can AI verify</span><br><em data-zh="三百年">300 years</em><span data-zh="的科学吗？"> of science?</span></h1>
-        <p class="question" data-zh="研究者用 30 万条模拟光变曲线测试行星凌日识别模型。你可以亲手复算两项指标，也可以只给 Agent 原文，让它自己挑选要检验的命题。">A planet detector was tested on 300,000 simulated light curves. Check two scores yourself, or give an agent the paper and let it choose a claim to test.</p>
+        <p class="question" data-zh="研究者用 30 万条模拟光变曲线测试行星凌日识别模型。准确率 99.02% 和 TSS 0.97 能来自同一张表吗？亲手复算，或让 Agent 只读原文、自选命题。">A planet detector was tested on 300,000 simulated light curves. Can 99.02% accuracy and 0.97 TSS come from the same table? Try it yourself or let an agent investigate the paper.</p>
         <div class="actions">
-          <button id="copy-paper" class="btn primary" type="button" hidden data-zh="复制论文任务给 Agent">Copy task for an agent</button>
-          <a class="btn" href="./paper.html" data-zh="换成自己的论文 →">Use your own paper →</a>
+          <a class="btn primary" href="./metrics.html#test" data-zh="亲手复算 →">Test the scores →</a>
+          <button id="copy-paper" class="btn" type="button" hidden data-zh="复制题面给 Agent">Copy agent task</button>
         </div>
         <div class="paper-tools">
           <a class="jump" id="paper-text" href="./prompts/paper-en.txt" data-zh-href="../prompts/paper-zh.txt" data-zh="查看纯题面 ↗" target="_blank" rel="noopener">Preview task ↗</a>
           <button class="jump" id="share-paper" type="button" hidden data-zh="复制挑战链接">Copy challenge link</button>
+          <a class="jump" href="./paper.html" data-zh="换成自己的论文 →">Use your paper →</a>
           <a class="jump" href="./paper.html#draw" data-zh="盲抽一篇论文 →">Draw a paper →</a>
           <a class="jump" href="./research.html" data-zh="五级挑战 L1–L5 →">All five levels →</a>
         </div>
-        <p id="paper-note" role="status" data-zh="在新对话中粘贴。题面不指定图表，不预设论文有错。">Paste into a fresh chat. The task names no figure and assumes no error.</p>
+        <p id="paper-note" role="status" data-zh="给 Agent 的题面不指定图表，也不预设论文有错。">The agent task names no figure and assumes no error.</p>
         <textarea id="paper-fallback" rows="5" hidden readonly aria-label="Text to copy" data-zh-aria-label="待复制的内容"></textarea>
         <details class="paper-review">
           <summary data-zh="收到首答后，如何复核？">How do I check the first answer?</summary>
@@ -112,7 +113,7 @@ https://doi.org/10.3390/axioms12040348
           <span data-zh="系外行星 · 2023">Exoplanets · 2023</span>
           <a href="https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11" data-zh="原文图 9 ↗" target="_blank" rel="noopener">Figure 9 ↗</a>
         </div>
-        <h2 id="paper-question" data-zh="准确率 99.02% 和 TSS 0.97 能同时成立吗？">Can 99.02% accuracy and 0.97 TSS both be right?</h2>
+        <h2 id="paper-question" data-zh="这张表能复现哪项指标？">Which score can you reproduce?</h2>
         <table aria-labelledby="paper-question">
           <thead><tr><th scope="col" data-zh="凌日">Transit</th><th scope="col" data-zh="预测无">Predict no</th><th scope="col" data-zh="预测有">Predict yes</th></tr></thead>
           <tbody>
@@ -127,7 +128,7 @@ https://doi.org/10.3390/axioms12040348
           <p>TSS = 147,752 / 150,227 − 463 / 149,773 ≈ 0.980434.</p>
           <p data-zh="若样本等权且使用同一批数据、同一阈值，TSS 四舍五入到两位小数是 0.98。这张表无法解释论文中的 0.97，原因仍待核实。">With the same test set, threshold and equal weights, TSS rounds to 0.98. These counts cannot explain 0.97. The cause remains open.</p>
         </details>
-        <a class="paper-play" href="./metrics.html" data-zh="重新分配错误，检验舍入的影响 →">Move the errors and test rounding →</a>
+        <a class="paper-play" href="./metrics.html#test" data-zh="重新分配错误，检验舍入的影响 →">Move the errors and test rounding →</a>
         <p class="paper-rule"><a class="paper-play" data-lesson href="https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html" data-zh-href="https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html" data-zh="20 分钟学生练习">20-minute worksheet</a> · <a class="paper-play" data-lesson href="https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html" data-zh-href="https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html" data-zh="教师讲义">Teacher guide</a></p>
       </section>
     </section>

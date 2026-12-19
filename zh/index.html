@@ -65,18 +65,19 @@
       <div class="intro">
         <p class="eyebrow"><span class="seal"></span><span>开放科学协作计划</span></p>
         <h1 id="mission"><span>AI 能验证</span><br><em>三百年</em><span>的科学吗？</span></h1>
-        <p class="question">研究者用 30 万条模拟光变曲线测试行星凌日识别模型。你可以亲手复算两项指标，也可以只给 Agent 原文，让它自己挑选要检验的命题。</p>
+        <p class="question">研究者用 30 万条模拟光变曲线测试行星凌日识别模型。准确率 99.02% 和 TSS 0.97 能来自同一张表吗？亲手复算，或让 Agent 只读原文、自选命题。</p>
         <div class="actions">
-          <button id="copy-paper" class="btn primary" type="button" hidden>复制论文任务给 Agent</button>
-          <a class="btn" href="./paper.html">换成自己的论文 →</a>
+          <a class="btn primary" href="./metrics.html#test">亲手复算 →</a>
+          <button id="copy-paper" class="btn" type="button" hidden>复制题面给 Agent</button>
         </div>
         <div class="paper-tools">
           <a class="jump" id="paper-text" href="../prompts/paper-zh.txt" target="_blank" rel="noopener">查看纯题面 ↗</a>
           <button class="jump" id="share-paper" type="button" hidden>复制挑战链接</button>
+          <a class="jump" href="./paper.html">换成自己的论文 →</a>
           <a class="jump" href="./paper.html#draw">盲抽一篇论文 →</a>
           <a class="jump" href="./research.html">五级挑战 L1–L5 →</a>
         </div>
-        <p id="paper-note" role="status">在新对话中粘贴。题面不指定图表，不预设论文有错。</p>
+        <p id="paper-note" role="status">给 Agent 的题面不指定图表，也不预设论文有错。</p>
         <textarea id="paper-fallback" rows="5" hidden readonly aria-label="待复制的内容"></textarea>
         <details class="paper-review">
           <summary>收到首答后，如何复核？</summary>
@@ -113,7 +114,7 @@ https://doi.org/10.3390/axioms12040348
           <span>系外行星 · 2023</span>
           <a href="https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11" target="_blank" rel="noopener">原文图 9 ↗</a>
         </div>
-        <h2 id="paper-question">准确率 99.02% 和 TSS 0.97 能同时成立吗？</h2>
+        <h2 id="paper-question">这张表能复现哪项指标？</h2>
         <table aria-labelledby="paper-question">
           <thead><tr><th scope="col">凌日</th><th scope="col">预测无</th><th scope="col">预测有</th></tr></thead>
           <tbody>
@@ -128,7 +129,7 @@ https://doi.org/10.3390/axioms12040348
           <p>TSS = 147,752 / 150,227 − 463 / 149,773 ≈ 0.980434.</p>
           <p>若样本等权且使用同一批数据、同一阈值，TSS 四舍五入到两位小数是 0.98。这张表无法解释论文中的 0.97，原因仍待核实。</p>
         </details>
-        <a class="paper-play" href="./metrics.html">重新分配错误，检验舍入的影响 →</a>
+        <a class="paper-play" href="./metrics.html#test">重新分配错误，检验舍入的影响 →</a>
         <p class="paper-rule"><a class="paper-play" data-lesson href="https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html">20 分钟学生练习</a> · <a class="paper-play" data-lesson href="https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html">教师讲义</a></p>
       </section>
     </section>

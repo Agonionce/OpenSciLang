@@ -64,6 +64,11 @@ function trialLink(row, zh) {
     "#m1/" + [row.rule, fp+fn, fn, tp+fn].join("/");
 }
 
+function editedTrialHash(hash, row) {
+  if (hash !== "#test" && !hash.startsWith("#m1/")) return hash;
+  return new URL(trialLink(row, false)).hash;
+}
+
 // The cuts for two-place rounding and truncation are multiples of 1/200.
 // Distinct ratios here differ from a cut by at least 1/(200 * 150000²).
 // Use extra digits only when nine places would hide which side we are on.
@@ -99,7 +104,7 @@ function evidence(row, zh) {
   ].join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, evidence});
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence});
 if (typeof window !== "undefined") {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
@@ -175,15 +180,8 @@ if (typeof window !== "undefined") {
   }
 
   function syncLink() {
-    // Keep a replay URL accurate after editing. Do not hijack other anchors.
-    if (location.hash.startsWith("#m1/")) {
-      history.replaceState(null, "", new URL(trialLink(current, false)).hash);
-    }
-  }
-
-  function changed() {
-    refresh();
-    syncLink();
+    const hash = editedTrialHash(location.hash, current);
+    if (hash !== location.hash) history.replaceState(null, "", hash);
   }
 
   function preset(id) {
@@ -212,12 +210,17 @@ if (typeof window !== "undefined") {
     btn.addEventListener("click", () =>
       copy(makeText(current, t(false, true)), "trial-notice", "trial-fallback"));
   }
-  for (const el of [total, miss, positives, rule]) el.addEventListener("input", changed);
+  // Update the scores continuously, but write history only when a drag ends.
+  for (const el of [total, miss, positives, rule]) {
+    el.addEventListener("input", refresh);
+    el.addEventListener("change", syncLink);
+  }
   for (const [id, step] of [["one-less",-1], ["one-more",1]]) {
     get(id).hidden = false;
     get(id).addEventListener("click", () => {
       positives.value = +positives.value + step;
-      changed();
+      refresh();
+      syncLink();
     });
   }
   for (const id of Object.keys(examples())) {

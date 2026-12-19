@@ -82,17 +82,10 @@
     </section>
     <section id="test" aria-labelledby="try-title">
       <div class="controls">
-        <p class="eyebrow" data-zh="01　/　重分错误">01　/　MOVE THE ERRORS</p>
-        <h2 id="try-title" data-zh="把误报换成漏报">Trade false alarms for misses</h2>
-        <p data-zh="固定真实类别计数。改变错误总数和漏报数，观察两个指标。再换一个类别比例，试试能否同时命中目标。">Keep the actual class sizes fixed. Vary the total errors and misses. Then change the class balance and try to hit both targets.</p>
-        <div class="round-choice" hidden id="rule-wrap">
-          <label for="rule" data-zh="两项指标的显示规则">Display rule for both scores</label>
-          <select id="rule">
-            <option value="nearest" data-zh="最近舍入 · 两个中点均允许">Nearest · either midpoint allowed</option>
-            <option value="half-up" data-zh="四舍五入 · 中点向上">Nearest · ties up</option>
-            <option value="half-even" data-zh="最近舍入 · 中点取偶">Nearest · ties to even</option>
-            <option value="truncate" data-zh="直接截断到两位小数">Truncate to two decimal places</option>
-          </select>
+        <div class="trial-intro">
+          <p class="eyebrow" data-zh="01　/　30 万条模拟光变曲线">01　/　300,000 LIGHT CURVES</p>
+          <h2 id="try-title" data-zh="能同时复现两个数吗？">Can both scores match?</h2>
+          <p data-zh="先调整错误总数和漏报数。再拖动第三个滑块，改变实际有凌日的样本比例。">Adjust the errors and misses first. Then vary the number of actual transits.</p>
         </div>
         <div class="matrix-adjust">
           <label for="total"><span data-zh="错误总数">Total errors</span><output id="num-total" for="total">2,938</output></label>
@@ -106,6 +99,15 @@
             <button type="button" id="one-more" hidden aria-label="One more actual transit" data-zh-aria-label="阳性数增加 1">+1</button>
           </div>
         </div>
+        <div class="round-choice" hidden id="rule-wrap">
+          <label for="rule" data-zh="两项指标的显示规则">Display rule for both scores</label>
+          <select id="rule">
+            <option value="nearest" data-zh="最近舍入 · 两个中点均允许">Nearest · either midpoint allowed</option>
+            <option value="half-up" data-zh="四舍五入 · 中点向上">Nearest · ties up</option>
+            <option value="half-even" data-zh="最近舍入 · 中点取偶">Nearest · ties to even</option>
+            <option value="truncate" data-zh="直接截断到两位小数">Truncate to two decimal places</option>
+          </select>
+        </div>
         <div class="trial-cases" id="trial-cases" hidden role="group" aria-label="Compare three tables" data-zh-aria-label="对比三张计数表">
           <button type="button" id="reset" data-zh="图 9 原表">Figure 9</button>
           <button type="button" id="minimum" data-zh="固定原样本比例，取最低 TSS">Lowest TSS at the original split</button>
@@ -114,14 +116,21 @@
         <a class="matrix-source" href="#one-sample" data-zh="阳性数只差 1，结论会变吗？ ↓">Try the one-sample challenge ↓</a>
       </div>
       <div class="scores">
-        <div aria-live="polite" aria-atomic="true">
+        <div class="trial-live" aria-live="polite" aria-atomic="true">
           <p class="eyebrow" id="status" data-zh="图 9 · 原始计数">FIG. 9 · PUBLISHED</p>
-          <div class="metric"><h3 data-zh="准确率">Accuracy</h3><span data-zh="目标 99.02%">Target 99.02%</span></div>
-          <strong id="accuracy">99.020667%</strong><b id="acc-check"></b>
-          <p class="equation" id="acc-eq">100 × (149310 + 147752) / 300000</p>
-          <div class="metric"><h3>TSS</h3><span data-zh="目标 0.97">Target 0.97</span></div>
-          <strong id="score">0.980434</strong><b id="tss-check"></b>
-          <p class="equation" id="tss-eq">147752 / 150227 − 463 / 149773</p>
+          <div class="reading">
+            <div class="metric"><h3 data-zh="准确率">Accuracy</h3><span data-zh="目标 99.02%">Target 99.02%</span></div>
+            <strong id="accuracy">99.020667%</strong><b id="acc-check"></b>
+          </div>
+          <div class="reading">
+            <div class="metric"><h3>TSS</h3><span data-zh="目标 0.97">Target 0.97</span></div>
+            <strong id="score">0.980434</strong><b id="tss-check"></b>
+          </div>
+        </div>
+        <div class="trial-math">
+          <p class="equation"><span data-zh="准确率">Accuracy</span> = <span id="acc-eq">100 × (149310 + 147752) / 300000</span></p>
+          <p class="equation">TSS = <span id="tss-eq">147752 / 150227 − 463 / 149773</span></p>
+          <p class="fine" data-zh="真技能统计量（TSS）等于命中率减去误报率。这里假定两项指标使用同一阈值，所有样本等权。">True skill statistic (TSS) is the hit rate minus the false alarm rate. Both scores assume a single threshold and equal sample weights.</p>
         </div>
         <p class="fine" id="bound" hidden></p>
         <p class="fine" data-zh="用精确的整数比值判断，屏幕上的小数仅供参考。复算链接会保留计数与显示规则。">The check uses exact ratios before formatting. Replay links preserve the counts and rule.</p>
