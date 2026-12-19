@@ -1,0 +1,32 @@
+//! One stdin read of three bytes (A, ohm, ohm), one little-endian u32 write.
+#![never_panics]
+
+use std::io;
+
+#[total]
+fn response(frame: &[u8; 3]) -> [u8; 4]
+    ensures { result ≡ specs.reply frame.now }
+{
+    let volts = openscilang::circuit(frame[0], frame[1], frame[2]);
+    volts.to_le_bytes()
+}
+
+fn main() -> u8
+    always io { specs.Own specs.Protocol io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    let mut frame = [0; 3];
+    let count = match io::read(0, &mut frame) {
+        Ok(n) => n,
+        Err(_) => return 1,
+    };
+    if count != 3 {
+        return 1;
+    }
+    let word = response(&frame);
+    let sent = match io::write(1, &word) {
+        Ok(n) => n,
+        Err(_) => return 2,
+    };
+    if sent == 4 { 0 } else { 2 }
+}

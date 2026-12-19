@@ -1,0 +1,86 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+mod Guarantee
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.circuit_io.crate.needs use main-returns-in-Err-goal, main-returns-then-count-ne3-goal,
+    main-write-always-goal, main-returns-in-Err-2-goal, main-returns-goal
+from Rattle.circuit_io.specs use Output, reply
+from Rattle.std.specs.Lemmas.Claims use only_own
+from Rattle.std.specs.System.Io use Exchange, Reads, Writes, StartsWith, bytes_read, count_of, decode
+from Rattle.std.types use io-Errno
+from RattleStatements.Proofs.OwnCalls use own_steps
+from RattleGenerated.Prelude use Err, Ok, Result, ℕ, ℤ, [], List, eqb, cond
+from RattleIntegers.Integer use pos, negsuc
+from native.List use length, take_of_length-le
+from std.Logic use inl, inr
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+abbrev observed : Result ℕ io-Errno → ℕ
+observed (Ok count) = count
+observed (Err _) = 0
+
+abbrev failure : ℕ → Result ℕ io-Errno
+failure n = Err (record { field-0 = n })
+
+answer : (call : Exchange) (value : ℤ) → call.result ≡ value
+    → count_of call ≡ observed (decode Ok failure value)
+answer call (pos n) h = ap (λ z. count_of (record call { result = z })) h
+answer call (negsuc n) h = ap (λ z. count_of (record call { result = z })) h
+
+counted : (call : Exchange) {r : Result ℕ io-Errno}
+    → r ≡ decode Ok failure call.result → count_of call ≡ observed r
+counted call h = answer call call.result refl ∙ ap observed (sym h)
+
+output : {mid after : List Exchange} {frame word : List ℕ}
+    → (it : Reads 0 3 [] mid) → StartsWith frame it.call
+    → count_of it.call ≡ 3 → length frame ≡ 3 → word ≡ reply frame
+    → Writes 1 word mid after → Output after
+output {mid} {after} {frame} {word} it start size len is wrote =
+    let got : frame ≡ bytes_read it.call = sym (take_of_length-le frame (omega)) ∙ start in
+    (mid, it, size, word, is ∙ ap reply got, wrote)
+
+pub main-returns-in-Err {𝓁} : main-returns-in-Err-goal {𝓁}
+unfolding native.List.replicate
+main-returns-in-Err k _ ends =
+    let input = k.read.ensures.io in
+    let n : count_of input.0.call ≡ 0 = counted input.0.call (sym k.in-Err.is ∙ input.2) in
+    rw (only_own ends) (record { plain = tt; io = inl (input.0, λ eq. absurd omega, refl) })
+
+pub main-returns-then-count-ne3 {𝓁} : main-returns-then-count-ne3-goal {𝓁}
+unfolding native.List.replicate
+main-returns-then-count-ne3 k _ ends =
+    let input = k.read.ensures.io in
+    let n : count_of input.0.call ≡ k.in-Ok.field-0 = counted input.0.call (sym k.in-Ok.is ∙ input.2) in
+    rw (only_own ends) (record { plain = tt; io = inl (input.0, λ eq. k.if-count-ne3.is (sym n ∙ eq), refl) })
+
+pub main-write-always {𝓁} : main-write-always-goal {𝓁}
+unfolding native.List.replicate output
+main-write-always k =
+    let input = k.read.ensures.io in
+    let n : count_of input.0.call ≡ 3 = counted input.0.call (sym k.in-Ok.is ∙ input.2) ∙ k.if-count-ne3.is in
+    own_steps λ _ wrote. inr (output input.0 input.1 n k.ranges-returned-frame.frame-length k.response-word.ensures.value wrote)
+
+pub main-returns-in-Err-2 {𝓁} : main-returns-in-Err-2-goal {𝓁}
+unfolding native.List.replicate output
+main-returns-in-Err-2 k _ ends =
+    let input = k.read.ensures.io in
+    let n : count_of input.0.call ≡ 3 = counted input.0.call (sym k.in-Ok.is ∙ input.2) ∙ k.if-count-ne3.is in
+    let wrote = k.write.ensures.io in
+    let m : count_of wrote.0.call ≡ 0 = counted wrote.0.call (sym k.in-Err-write.is ∙ wrote.1) in
+    let out = output input.0 input.1 n k.ranges-returned-frame.frame-length k.response-word.ensures.value wrote.0 in
+    rw (only_own ends) (record { plain = tt; io = inr (out, rw m refl) })
+
+pub main-returns {𝓁} : main-returns-goal {𝓁}
+unfolding native.List.replicate output
+main-returns k _ ends =
+    let input = k.read.ensures.io in
+    let n : count_of input.0.call ≡ 3 = counted input.0.call (sym k.in-Ok.is ∙ input.2) ∙ k.if-count-ne3.is in
+    let wrote = k.write.ensures.io in
+    let m : count_of wrote.0.call ≡ k.in-Ok-write.field-0 = counted wrote.0.call (sym k.in-Ok-write.is ∙ wrote.1) in
+    let out = output input.0 input.1 n k.ranges-returned-frame.frame-length k.response-word.ensures.value wrote.0 in
+    let status : k.if-sent-eq4.value ≡ cond (eqb (count_of wrote.0.call) 4) 0 2 =
+        elim k.if-sent-eq4.branch [ inl way ↦ grind | inr way ↦ grind ] in
+    rw (only_own ends) (record { plain = tt; io = inr (out, status) })
+
+pub ruleset default_tactic = (auto, with_elements)
