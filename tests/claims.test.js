@@ -112,3 +112,57 @@ test('desk with no task ID keeps the original list',()=>{
   assert.equal(select('ohm-source').length,1);
   assert.equal(select('../file').length,0);
 });
+
+test('a new claim just past a full page cannot leave the registry looking vacant',async t=>{
+  const tasks=[atlas('wave-a')];
+  const issue={number:10,comments:100,state:'open'};
+  const now=Date.now()/3600000-0.1;
+  const first=Array.from({length:100},(_,i)=>comment(i+1,'A','note',now));
+  const extra=[comment(101,'Eva','/claim wave-a',now)];
+  const read=url=>url.endsWith('&page=1') ? first : extra;
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:async ()=>
+    url.includes('/comments?') ? read(url) : [issue]}));
+  async function expectState(expected) {
+    const web=await loadClaims(tasks);
+    const cli=lookup(tasks,path=>path==='/10' ? issue : read(path));
+    assert.equal(web['wave-a'].state,expected);
+    assert.deepEqual(cli,web);
+  }
+  await expectState('unknown'); // comment count changed while fetching
+  issue.comments=101;
+  await expectState('claimed');
+  extra.length=0;
+  issue.comments=100;
+  await expectState('open'); // a confirmed empty final page is fine
+  issue.comments=99;
+  await expectState('unknown'); // even the first page exceeds this count
+});
+
+test('a failed page affects only its own issue on both desks',async t=>{
+  const tasks=[atlas('wave-a'),{id:'solo',issue:1}];
+  const issues=[{number:10,comments:101,state:'open'},{number:1,comments:0,state:'open'}];
+  const read=url=>{
+    if (!url.includes('/comments?')) return issues;
+    if (url.endsWith('&page=1')) return Array.from({length:100},(_,i)=>comment(i+1,'A','note'));
+    throw Error('page unavailable');
+  };
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:async()=>read(url)}));
+  const web=await loadClaims(tasks);
+  assert.equal(web['wave-a'].state,'unknown');
+  assert.equal(web.solo.state,'open');
+  assert.deepEqual(lookup(tasks,read),web);
+});
+
+test('missing and repeated comment IDs cannot establish a vacancy',async t=>{
+  const tasks=[atlas('wave-a')];
+  const issue={number:10,comments:2,state:'open'};
+  const events=[comment(1,'A','note'),comment(undefined,'B','note')];
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:async()=>
+    url.includes('/comments?') ? events : [issue]}));
+  for (const id of [undefined,1]) {
+    events[1].id=id;
+    const web=await loadClaims(tasks);
+    assert.equal(web['wave-a'].state,'unknown');
+    assert.deepEqual(lookup(tasks,path=>path==='/10' ? issue : events),web);
+  }
+});

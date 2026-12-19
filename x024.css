@@ -1,0 +1,66 @@
+.intro {padding:36px 0 30px}
+h1 {font-size:clamp(31px,4.2vw,56px);margin:14px 0;text-wrap:balance}
+.intro p:last-child {max-width:44em;font-size:18px;color:#334840}
+.experiment,.notes {display:grid;gap:clamp(30px,4vw,60px);align-items:center}
+.experiment {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
+.lab {padding:clamp(20px,2.5vw,34px)}
+.lab-title {border-bottom:1px solid #ffffff38;padding-bottom:16px;flex-wrap:wrap}
+.lab-title>span,.lab label span,.values {font:17px var(--mono)}
+.lab-title>span,.lab label span {color:#ffdaa1}
+.lab label,figcaption,.presets,.values,.checks h3 {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lab label {margin-top:16px;font-size:15px;flex-wrap:wrap}
+.lab input {display:block;height:36px}
+.lab input::-webkit-slider-thumb {height:18px;width:18px}
+.lab input::-moz-range-thumb {height:18px;width:18px}
+.lab :focus-visible {outline-color:#ffdaa1}
+.presets button {padding:8px 0;width:17%;border:1px solid #78988d;border-radius:4px;font:15px var(--mono)}
+.presets button:hover {border-color:var(--paper)}
+.presets button[aria-pressed=true] {color:var(--ink);background:#ffdaa1;border-color:#ffdaa1}
+figure {margin:24px 0 0}
+figcaption {font-size:15px;font-weight:600}
+figcaption span,.notes i {font:italic 18px var(--serif)}
+.bar {height:24px;background:repeating-linear-gradient(135deg,#9fdbcc 0 5px,#80c0b1 5px 7px);margin:8px 0;position:relative}
+.bar::before {content:"";display:block;width:var(--share,50%);height:100%;background:#ffd18e}
+.bar::after {content:"";position:absolute;top:-3px;bottom:-3px;left:var(--share,50%);width:2px;margin-left:-1px;background:#102e28}
+#split {--share:25%}
+.values {color:#ffdaa1}
+.values span+span {color:#a8e7d8}
+#grid {font-size:13px;color:#c7dcd4;margin-top:18px}
+.checks h2,.notes h2 {font-size:clamp(24px,2.25vw,32px)}
+.checks h2 {padding-bottom:18px}
+.check {border-top:1px solid #9fae9f;padding:18px 0}
+.check h3 {font-family:inherit;font-size:16px;line-height:1.5;font-weight:600}
+.check strong {color:#16614d;font-size:15px}
+#match:not(.same) {color:var(--accent)}
+.check p,.notes aside p {font-size:15px;color:var(--muted)}
+.check .equation {font:21px var(--mono);color:var(--ink);margin:10px 0}
+#conclusion {border-left:3px solid var(--accent);padding:12px 18px;background:#f5e9da;font-size:15px}
+#conclusion strong {color:#97351a}
+.notes {grid-template-columns:minmax(0,1fr) 320px;align-items:start;border-top:1px solid var(--ink);padding-top:32px;margin:40px 0 60px}
+.notes p {margin:14px 0}
+@media(max-width:900px) {
+  .experiment {gap:24px}
+  .notes {grid-template-columns:minmax(0,1fr) 270px}
+  .lab-title>span {font-size:14px}
+}
+@media(max-width:800px) {
+  .experiment,.notes {grid-template-columns:1fr}
+  .intro {padding:24px 0}
+  .intro p:last-child {font-size:16px}
+  .notes {margin:24px 0 36px;gap:16px}
+}
+@media(max-width:480px) {
+  .lab {padding:16px 14px}
+  .lab-title>span,.lab label span,figcaption span,.values {font-size:15px}
+  .lab label,figcaption {font-size:14px}
+  .check .equation {font-size:18px}
+  figure {margin-top:18px}
+  .bar {height:20px}
+  .presets button {padding:10px 0}
+}
+@media(forced-colors:active) {
+  .bar {border:1px solid CanvasText}
+  .bar::before {background:Highlight;forced-color-adjust:none}
+  .presets button[aria-pressed=true] {outline:2px solid Highlight}
+  .lab input {appearance:auto}
+}

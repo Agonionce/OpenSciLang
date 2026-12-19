@@ -26,6 +26,16 @@ class CircuitReferenceTests(unittest.TestCase):
         self.assertEqual(sample["circuit_triples"], 9 ** 3)
         self.assertEqual(sample["max_voltage_V"], 130050)
 
+    def test_additivity_alone_cannot_determine_the_voltage_scale(self):
+        # A model that ignores current is additive, but has the wrong 1-ohm response.
+        def wrong(_i, r):
+            return r
+
+        self.assertEqual(wrong(2, 30), wrong(2, 12) + wrong(2, 18))
+        self.assertNotEqual(wrong(2, 1), 2)
+        for i in range(256):
+            self.assertEqual(voltage(i, 1), i)
+
     def test_negative_control(self):
         self.assertEqual(first_bad_sum(), {
             "inputs": [1, 1, 255], "expected_V": 256, "mutant_V": 0,

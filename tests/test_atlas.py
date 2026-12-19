@@ -75,6 +75,7 @@ class AtlasTests(unittest.TestCase):
 
     def test_default_is_featured_and_explicit_selection_works(self):
         output = self.cli("run", "--demo")
+        self.assertIn("3 workers", output)
         self.assertIn("seed: draft", output)
         self.assertNotIn("wave-", output)
         output = self.cli("run", "--demo", "--task", "wave-6", "heat-3")
@@ -82,8 +83,23 @@ class AtlasTests(unittest.TestCase):
         self.assertIn("heat-3: draft", output)
         self.assertNotIn("seed: draft", output)
 
+    def test_hundred_tasks_including_dependencies_at_worker_limit(self):
+        atlas = fixture(100)
+        atlas["tasks"][0]["depends"] = [t["id"] for t in atlas["tasks"][1:]]
+        self.save(atlas)
+        output = self.cli("run", "--demo", "--task", "wave-0", "--workers", "100")
+        self.assertIn("100 workers", output)
+        self.assertEqual(output.count(": draft"), 100)
+        self.assertTrue(output.rstrip().endswith("wave-0: draft"))
+
+    def test_excess_workers_rejected_before_launch(self):
+        with patch.object(swarm, "invoke") as worker, self.assertRaises(SystemExit):
+            self.cli("run", "--workers", "101", "--agent", "unused")
+        worker.assert_not_called()
+        self.assertFalse((self.root / ".runs").exists())
+
     def test_batch_limit_precedes_launch_and_counts_dependencies(self):
-        atlas = fixture(65)
+        atlas = fixture(101)
         atlas["tasks"][0]["depends"] = [t["id"] for t in atlas["tasks"][1:]]
         self.save(atlas)
         with patch.object(swarm, "invoke") as worker, self.assertRaises(SystemExit):

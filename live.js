@@ -37,6 +37,18 @@
     return replay([{id:'single'}], events, now).single;
   }
 
+  // A full page may hide a new claim appended after the issue count was read.
+  // Probe one more page at exact multiples of 100. Never chase a moving count.
+  function commentPages(count) {
+    return count === 0 ? 0 : Math.floor(count / 100) + 1;
+  }
+
+  function completeHistory(events, count) {
+    return events.length === count &&
+      events.every(ev=>Number.isSafeInteger(ev?.id) && ev.id > 0) &&
+      new Set(events.map(ev=>ev.id)).size === count;
+  }
+
   async function pages(endpoint, params, complete, limit = 10) {
     const entries = [];
     for (let i = 1; i <= limit; ++i) {
@@ -85,9 +97,8 @@
       if (entry.state !== 'open' || !Number.isSafeInteger(entry.comments) || entry.comments < 0) return;
       try {
         const events = entry.comments ? await pages(base + '/' + number + '/comments', '',
-          rows=>rows.length >= entry.comments, Math.ceil(entry.comments / 100)) : [];
-        // Incomplete or overlapping pages must never turn a lease into a vacancy.
-        if (events.length < entry.comments || new Set(events.map(e=>e.id)).size !== events.length) return;
+          null, commentPages(entry.comments)) : [];
+        if (!completeHistory(events, entry.comments)) return;
         const states = replay(group, events);
         for (const task of group) result[task.id] = states[task.id];
       } catch (e) { if (e.rateLimit) warn(e.rateLimit); }
@@ -95,6 +106,6 @@
     return result;
   }
 
-  if (typeof module !== 'undefined') module.exports = {lease,loadClaims,replay};
+  if (typeof module !== 'undefined') module.exports = {lease,loadClaims,replay,commentPages,completeHistory};
   else root.loadClaims = loadClaims;
 })(globalThis);

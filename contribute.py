@@ -9,6 +9,7 @@ import swarm
 
 ROOT = Path(__file__).resolve().parent
 FIELDS = {"task", "source", "kind", "draft"}
+STEM = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 
 
 def check(record, task_id, tasks):
@@ -28,11 +29,15 @@ def check(record, task_id, tasks):
 def read(path):
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 131072:
         raise ValueError(f"need a regular file of at most 128 KiB: {path}")
-    return json.loads(path.read_bytes().decode("utf-8"))
+
+    try:
+        return json.loads(path.read_text("utf-8"), object_pairs_hook=swarm.unique_fields)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"{path}: {exc}") from exc
 
 
 def export(path, name, kind, tasks):
-    if not re.fullmatch("[a-z0-9][a-z0-9-]{0,63}", name):
+    if not STEM.fullmatch(name):
         raise ValueError("use lowercase letters, digits and hyphens for the file stem")
     raw = read(path)
     if raw.get("mode") != "external" or raw.get("status") != "draft":
@@ -63,6 +68,14 @@ def audit(tasks, sources):
     for s in sources.values():
         if not (s["url"].startswith("https://") and s["locator"].strip() and s["title"].strip()):
             raise ValueError("need a source and a locator")
+    # site.js fetches each named note from the exact public task directory.
+    examples = set()
+    for key, task in tasks.items():
+        if "example" in task:
+            stem = task["example"]
+            if not isinstance(stem, str) or not STEM.fullmatch(stem):
+                raise ValueError(f"{key}: invalid example name")
+            examples.add(f"{key}/{stem}.json")
     count = 0
     base = ROOT / "contributions"
     if base.is_symlink():
@@ -72,10 +85,13 @@ def audit(tasks, sources):
             raise ValueError("unexpected symlink")
         if file.is_dir():
             continue
-        if file.parent.parent != base or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}\.json", file.name):
+        if file.parent.parent != base or file.suffix != ".json" or not STEM.fullmatch(file.stem):
             raise ValueError(f"unexpected contribution path: {file}")
         check(read(file), file.parent.name, tasks)
+        examples.discard(file.relative_to(base).as_posix())
         count += 1
+    if examples:
+        raise ValueError("missing catalog example(s) under contributions/: " + ", ".join(sorted(examples)))
     print(f"Format only: {len(tasks)} tasks ({len(featured)} featured, {len(tasks)-len(featured)} atlas), "
           f"{len(sources)} sources, {count} submissions.")
 

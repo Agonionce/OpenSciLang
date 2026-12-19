@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拖动 X024 的第 11 个积分变量，亲手检验电子反常磁矩计算中一处误将参数平分的错误。">
+  <title>总和对了，分法就对吗？ · OpenSciLang</title>
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./x024.css">
+  <script src="./x024.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#q">跳到积分变量滑杆</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+        <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+        <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+      </svg>OpenSciLang
+    </a>
+    <nav aria-label="网站导航">
+      <a href="./domains.html">速度合成实验</a><a href="./explorer.html">研究任务库</a><a href="./#join">参与指南</a>
+    </nav>
+    <a class="repo" href="https://doi.org/10.1103/PhysRevD.97.036001">论文 ↗</a>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="eyebrow"><span class="seal"></span> 科学计算错例 · X024</p>
+      <h1>总和对了，<span>分法</span>就对吗？</h1>
+      <p>在计算电子反常磁矩时，研究者发现积分 X024 的程序把两个参数一律平分了。拖动第 11 个积分变量，看看这处错误如何通过总和检查。</p>
+    </section>
+    <noscript>当前显示 q(11) = 1/4 的静态反例。启用 JavaScript 即可改变输入。</noscript>
+    <div class="experiment">
+      <section class="lab" aria-labelledby="figure-title">
+        <div class="lab-title">
+          <h2 id="figure-title"><span>FIG. 01</span> 同一个总量，两种分法</h2>
+          <span>z₇₈ = 1/2</span>
+        </div>
+        <label for="q">第 11 个积分变量 <span>q(11) = <output for="q" id="q-value">1/4</output></span></label>
+        <input type="range" id="q" min="0" max="256" value="64" step="1" aria-describedby="grid" aria-valuetext="1/4">
+        <div class="presets" role="group" aria-label="选取示例值">
+          <button data-k="0">0</button>
+          <button data-k="64" aria-pressed="true">1/4</button>
+          <button data-k="128">1/2</button>
+          <button data-k="192">3/4</button>
+          <button data-k="256">1</button>
+        </div>
+        <figure>
+          <figcaption>按变量分配 <span>z₇ = z₇₈ × q(11)</span></figcaption>
+          <div class="bar" aria-hidden="true" id="split"></div>
+          <div class="values"><span>z₇ = <b id="z7">1/8</b></span><span>z₈ = <b id="z8">3/8</b></span></div>
+        </figure>
+        <figure>
+          <figcaption>旧程序平分 <span>z₇ = z₇₈ / 2</span></figcaption>
+          <div class="bar" aria-hidden="true"></div>
+          <div class="values"><span>z₇ = <b>1/4</b></span><span>z₈ = <b>1/4</b></span></div>
+        </figure>
+        <p id="grid">每格 1/256。可用方向键微调，或点击上方的分数。</p>
+      </section>
+      <section class="checks" aria-labelledby="check-title">
+        <h2 id="check-title">旧程序过得了哪一关？</h2>
+        <div class="check">
+          <h3>01　检查总和 <strong>通过</strong></h3>
+          <p class="equation">1/4 + 1/4 = 1/2</p>
+          <p>两种分法都把剩余量给了 z₈，总和始终相同。</p>
+        </div>
+        <div class="check">
+          <h3>02　检查分配比例 <strong id="match">未通过</strong></h3>
+          <p class="equation" id="comparison">1/4 ≠ 1/2 × 1/4</p>
+          <p>检查旧程序给出的 z₇ 是否等于总量乘以所选变量。</p>
+        </div>
+        <div id="conclusion" role="status" aria-atomic="true">
+          <strong id="verdict">找到反例</strong>
+          <p id="detail">旧程序给 z₇ 多分了 1/8。试试 1/2，看看错误何时会隐藏起来。</p>
+        </div>
+      </section>
+    </div>
+    <section class="notes">
+      <div>
+        <h2>为什么只测中点会漏掉错误？</h2>
+        <p>两种分法都满足 <i>z₇ + z₈ = z₇₈</i>。如果再要求 <i>z₇ = z₇₈ × q(11)</i>，平分结果只有在 <i>q(11) = 1/2</i> 时才符合这个要求，前提是总量大于零。若总量为零，两种分法都得到两个零。</p>
+        <p>这里固定总量为 1/2，将变量设为 <i>k/256</i>，其中 <i>k</i> 从 0 取到 256。以 1/512 为单位，按比例分得的两份是 <i>k</i> 和 <i>256 − k</i>，平分则永远是 128 和 128。<strong>257 个取值中有 256 个能揭示错误。</strong></p>
+        <p>这个网格是为演示选取的。浏览器以整数比较并显示精确分数，仅复现论文描述的一步变量映射，未重算 X024 积分或电子 g−2，也未通过 Rattle 证明检查。</p>
+      </div>
+      <aside>
+        <h3>核对原始记录</h3>
+        <p>T. Aoyama、T. Kinoshita 和 M. Nio 在 <i>Physical Review D</i> 97, 036001 (2018) 第 V 节第 13–14 页说明了这处错误及其更正。</p>
+        <a class="side-link" href="https://scoap3-prod-backend.s3.cern.ch/media/files/23624/10.1103/PhysRevD.97.036001.pdf#page=13">原文第 V 节 · PDF <span>↗</span></a>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/tools/x024.py">Python 对照程序 <span>↗</span></a>
+      </aside>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="./" class="brand">OpenSciLang</a>
+    <a href="./domains.html">速度合成实验</a>
+    <a href="#top">回到顶部 ↑</a>
+  </footer>
+</body>
+</html>

@@ -85,6 +85,29 @@ class SwarmTests(unittest.TestCase):
         self.assertEqual(result["mode"], "external")
         self.assertEqual(result["draft"]["artifact"], "critic,reader")
 
+    def test_worker_cannot_silently_replace_evidence(self):
+        script = """print('{"evidence":["source"],"evidence":[]}')"""
+        with self.assertRaises(ValueError):
+            swarm.invoke([sys.executable, "-c", script], {}, 5)
+
+    def test_interrupt_preserves_completed_dependencies_for_reuse(self):
+        def interrupt(agent, request, timeout):
+            if request["task"]["id"] == "c":
+                raise KeyboardInterrupt()
+            return swarm.demo(request)
+
+        with patch.object(swarm, "invoke", interrupt), self.assertRaises(KeyboardInterrupt):
+            self.cli("run", "--demo", "--task", "c")
+        manifest, = self.out.glob("*/manifest.json")
+        partial = json.loads(manifest.read_bytes())
+        self.assertEqual(set(partial["tasks"]), {"a", "b"})
+        self.assertEqual(partial["unfinished"], ["c"])
+        with patch.object(swarm, "invoke", wraps=swarm.invoke) as calls:
+            _, folder = self.launch("--demo", "--reuse", "--task", "c")
+        self.assertEqual([c.args[1]["task"]["id"] for c in calls.call_args_list], ["c"])
+        self.assertEqual(json.loads((folder/"manifest.json").read_bytes())["unfinished"], [])
+        self.assertFalse(list(folder.glob("*.part")))
+
     def test_failed_branch_does_not_stop_independent_work(self):
         worker = WORKER.replace("print(json", "if request['task']['id'] == 'a': sys.exit(2)\nprint(json")
         states, folder = self.launch("--agent", sys.executable, "-c", worker, expected=1)
@@ -101,6 +124,44 @@ class SwarmTests(unittest.TestCase):
                 states, _ = self.launch("--task", "a", "--timeout", delay,
                                         "--agent", sys.executable, "-c", script, expected=1)
                 self.assertEqual(states["a"]["status"], "failed")
+
+    def test_oversize_rejected_before_exit_without_blocking_other_branches(self):
+        worker = WORKER.replace("print(json", """
+if request['task']['id'] == 'a':
+    import time
+    sys.stdout.buffer.write(b'x' * 1_048_577)
+    sys.stdout.flush()
+    time.sleep(10)
+print(json""")
+        states, folder = self.launch("--timeout", "3", "--workers", "2", "--agent",
+                                     sys.executable, "-c", worker, expected=1)
+        self.assertEqual(states["a"], {"status": "failed", "detail": "worker output exceeds 1 MiB"})
+        self.assertFalse((folder / "draft-a.json").exists())
+        self.assertEqual(states["b"]["status"], "draft")
+        self.assertEqual([states[k]["status"] for k in "cde"], ["blocked"] * 3)
+
+    def test_response_at_byte_limit_and_noisy_stderr(self):
+        script = """
+import sys
+sys.stdin.buffer.read()
+sys.stderr.buffer.write(b'noise' * 240_000)
+sys.stdout.buffer.write(b'{}'.ljust(1_048_576))
+"""
+        self.assertEqual(swarm.invoke([sys.executable, "-c", script], {}, 5), {})
+
+    def test_timeout_applies_while_worker_ignores_large_input(self):
+        # A synchronous stdin write on Windows used to wait until the worker exited.
+        marker = self.root / "finished"
+        script = ("import time, pathlib; time.sleep(1.5); "
+                  f"pathlib.Path({str(marker)!r}).touch()")
+        with self.assertRaisesRegex(ValueError, "timed out"):
+            swarm.invoke([sys.executable, "-c", script], {"note": "x" * 131_072}, .25)
+        self.assertFalse(marker.exists())
+
+    def test_worker_io_thread_exhaustion_is_a_task_failure(self):
+        with patch.object(swarm.Thread, "start", side_effect=RuntimeError("thread unavailable")):
+            with self.assertRaisesRegex(ValueError, "cannot start worker I/O thread"):
+                swarm.invoke([sys.executable, "-c", WORKER], {}, 5)
 
     def test_reuse_checks_requests_and_upstream_content(self):
         self.launch("--demo")
