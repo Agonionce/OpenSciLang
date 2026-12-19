@@ -46,11 +46,11 @@ test("match source locators, classification and follow-ups independently", () =>
 
 test("filter before grouping and preserve links to each original variant", () => {
   const all = catalogRows(data);
-  assert.equal(all.length,340);
-  assert.equal(groupedRows(all).length,334);
+  assert.equal(all.length,390);
+  assert.equal(groupedRows(all).length,382);
   const cosmo = filterRows(all,{collection:"cosmogen"});
   assert.equal(groupedRows(cosmo).length,16);
-  assert.equal(groupedRows(filterRows(all,{collection:"rlmrf"})).length,16);
+  assert.equal(groupedRows(filterRows(all,{collection:"rlmrf"})).length,20);
   const focused = groupedRows(cosmo,"cosmogen-16").filter(r => r.claimId === "cosmogen-8");
   assert.deepEqual(focused.map(r => r.id),["cosmogen-16"]);
   assert.deepEqual(focused[0].relatedIds,["cosmogen-8","cosmogen-10"]);
@@ -58,6 +58,28 @@ test("filter before grouping and preserve links to each original variant", () =>
   assert.equal(filterRows(all,{field:"chemistry",status:"measured",q:"GPT-5.5 F027"})[0].reviewStatus,
     "unreviewed");
   assert.equal(filterRows(all,{status:"frequency",kind:"operators"}).length,6);
+});
+
+test("batch two preserves alternative mechanisms, input matches and exact HSC links", () => {
+  const all = catalogRows(data);
+  const mol = filterRows(all,{collection:"flex",status:"molecule"});
+  assert.equal(mol.length,9);
+  assert.equal(groupedRows(filterRows(mol,{q:"VS_C01838"})).length,2);
+  assert.equal(filterRows(all,{collection:"flex",status:"measured"}).length,6);
+  assert.equal(filterRows(all,{collection:"astroagents",status:"rated"}).length,3);
+  assert.equal(filterRows(all,{collection:"astroagents",status:"input"}).length,5);
+  const hsc = filterRows(all,{collection:"hsc-halo",status:"mdl"});
+  assert.equal(hsc.length,17);
+  assert.equal(groupedRows(hsc).length,15);
+  for (const [primary,variant] of [[7,10],[50,53]]) {
+    const id = "hsc-halo-rank-" + variant;
+    const found = groupedRows(hsc,id).find(row => row.id === id);
+    assert.deepEqual(found.relatedIds,["hsc-halo-rank-" + primary]);
+    assert.deepEqual(groupedRows(filterRows(hsc,{q:"#rank-" + variant})).map(row => row.id),[id]);
+  }
+  assert.deepEqual(hsc.find(row => row.key === "rank-9").relatedIds,[]);
+  assert.ok(all.filter(r => ["mdl","molecule","input","encoded","shap"].includes(r.status))
+    .every(r => r.reviewStatus === "unreviewed" && r.guide?.en && r.guide?.zh));
 });
 
 test("variants cannot point to a missing, unrelated or secondary record", () => {

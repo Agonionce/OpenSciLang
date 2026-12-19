@@ -4,7 +4,7 @@
 
 ## 收录范围
 
-2026-12-19 的目录共 340 条记录，按命题归为 334 组。生物学有 270 条，物理学有 36 条，化学有 34 条。每条都可查阅原始出处、生成考据任务书。目录保留未通过筛选的候选模型，方便对照论文的选择标准。更多选源依据见[调研笔记](conjecture-sources.md)和[本批物理、化学收录清单](physics-chemistry-pilot.csv)。
+2026-12-19 的来源快照共 390 条记录，按命题归为 382 组。生物学有 270 条，物理学有 68 条，化学有 52 条。每条都可查阅原始出处、生成考据任务书。目录保留未通过筛选的候选模型，方便对照论文的选择标准。见[调研笔记](conjecture-sources.md)、[物理与化学首批清单](physics-chemistry-pilot.csv)、[第二批清单](physics-chemistry-batch2.csv)及[第二批复核依据](physics-chemistry-batch2.md)。
 
 | 学科 | 来源 | 记录 | 收录边界 |
 | --- | --- | ---: | --- |
@@ -12,17 +12,21 @@
 | 物理学 | [CosmoGen](https://arxiv.org/abs/2509.15453v2) | 20 | 表 2 的暗能量密度公式。第 5 行另有表 3 的贝叶斯比较，作者报告略倾向于 ΛCDM。 |
 | 物理学 | [PyOperon / PySR](https://arxiv.org/abs/2511.08784v1) | 6 | 双中子星并合后吸积盘质量拟合，式 (3) 和附录 B 式 (11)–(15)。表 1 的误差来自数值模拟。 |
 | 物理学 | [LLM4SMEFT](https://arxiv.org/abs/2608.04100v2) | 6 | 表 4 的六组算符。一次运行可能给出多个组合，出现频率不能解释为成立概率。 |
+| 物理学 | [ESR · HSC](https://arxiv.org/pdf/2601.05203v1#page=10) | 17 | 149 个星系团的弱引力透镜数据。表 1 前十、表 2 四种全局参数模型、表 3 三种补充剖面。 |
+| 物理学 | [ESR · SPARC](https://arxiv.org/pdf/2301.04368v2#page=8) | 10 | 观测表 1 前十名，附表 B1 核查高低加速度极限。 |
+| 物理学 | [ESR · H(z)](https://arxiv.org/pdf/2211.11461v2#page=9) | 5 | 宇宙计时器与超新星的膨胀史模型。表 I、II 共有的第 2、3 名保留两处定位。 |
 | 化学 | [CoThinker](https://arxiv.org/abs/2607.08003) | 1 | 图 2、表 1 关联的乙烯酮路径假说。作者报告的选择性变化只为路径提供间接证据。 |
 | 化学 | [ChemNavigator](https://arxiv.org/abs/2601.17084v1) | 6 | 表 3、4 中的光催化结构与性质关联。胺类仅 5 个样本，单列为初步结果。 |
-| 化学 | [FLEX](https://arxiv.org/abs/2611.40689v2) | 6 | 将模型提出的电解液添加剂假说对应到图 4 的实验编号。F027 的原始文本写作环酯，论文与实验身份表记为酸酐，详情保留差异。 |
-| 化学 | [AstroAgents](https://arxiv.org/abs/2503.23170v1) | 3 | 表 2 第 1、3、4 项陨石化学假说。记录专家评分，保留原始生成位置。 |
-| 化学 | [RLMRF](https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/) | 18 | 产率预测中 SHAP 排名前 20 的规则中，可定位到原始规则文本的 18 条。 |
+| 化学 | [FLEX](https://arxiv.org/abs/2611.40689v2) | 15 | 6 条对应图 4 的实测分子，另 9 条仅关联分子盲评。F027 的原始文本写作环酯，论文与实验身份表记为酸酐，详情保留差异。 |
+| 化学 | [AstroAgents](https://arxiv.org/abs/2503.23170v1) | 8 | 表 2 示例 1、3、4 保留专家评分。另有 5 条可以核对公开输入峰表，未匹配逐项专家评分。 |
+| 化学 | [RLMRF](https://pmc.ncbi.nlm.nih.gov/articles/PMC12291106/) | 22 | SHAP 前 20 名中可回查的 18 条规则，以及另外 4 条可逐样本核对的规则。后者中 2 条未在对应折的选列矩阵中找到同名列。 |
 | 生物学 | [Claude](https://conjectures.claude.com/genome-gazing) | 270 | Genome Gazing 首批目录，保留原始链接、编号、导读和练习。 |
 
 ## 同一命题的多条记录
 
-本批新增 65 条，物理学 32 条归为 28 组，化学 33 条归为 31 组。网页默认先筛选再归并，切换到“逐条显示原始记录”可查看全部命中项。点击详情内的同组链接能打开对应原始编号。命令行默认逐条列出，使用 `--unique` 时按组列出。组数用于浏览，不能据此推断科学发现的数量。
+首批物理与化学增补 65 条、59 组。第二批增补 50 条、48 组，其中 32 条物理模型归为 30 组，18 条化学记录有不同的可检验主张。网页默认先筛选再归并，切换到“逐条显示原始记录”可查看全部命中项。点击详情内的同组链接能打开对应原始编号。命令行默认逐条列出，使用 `--unique` 时按组列出。组数用于浏览，不能据此推断科学发现的数量。
 
+- **HSC** 第 7、10 名在正参数区间互换参数后同形，第 50、53 名的共享底数互为倒数。原始参数和分数不共享。FLEX 的 VS_C01838 分别比较剂量和膜组分，AstroAgents 对峰 7 分别讨论损失和生成，均保留为独立问题。
 - **CosmoGen** 仅在尺度因子 a 和参数 D 为正、分母非零且可按当今密度归一化时比较函数族。第 2、20 行的分母可化为 a^a − k·a，第 8、10、16 行可化为 k·a − ln a，第 12、17 行可改用同一个正底数参数。三组各自保留每行的拟合值、得分和来源，参数范围与先验仍需分别检查。
 - **RLMRF** 将 8-5、12-4、14-9 三条规则放在同组，对照芳香羧酸中的甲酰基与低产率的关系。原规则的适用范围可能有差别。3-2 和 10-2 对对位羟基的预测相反，分开保留。
 
@@ -30,8 +34,9 @@
 
 - **原站状态**按所引版本登记。没有登记进展时用 `unreported`。模型的 `retained` 与 `excluded` 仅描述论文筛选结果。实验支持和间接支持用 `support` 和 `indirect` 区分。
 - **证据与相关资料**可指向原始论文或后续研究。例如，CoThinker 条目链接到论文图 2 与表 1，可对照候选机理、计算和选择性测量。
-- **本批来源状态**按论文实际提供的证据标注。物理学有 19 条拟合排序、1 条贝叶斯比较、6 条模拟拟合、6 条生成频率记录。化学有 5 条计算关联、1 条小样本初步结果、6 条相关测量、3 条专家评分、18 条模型特征入选。相关测量只覆盖报告中的实验指标，模型特征的重要性也不能单独证明因果关系。
-- **项目复核**默认为 `unreviewed`。当前 340 条均待独立复核。同组记录不共享复核结论。复核者需要说明核对的是哪个版本、哪些假设以及结论适用的范围。来源报告、投稿和自动测试都不会更新项目的判断。
+- **物理与化学首批来源状态**按论文实际提供的证据标注。物理学有 19 条拟合排序、1 条贝叶斯比较、6 条模拟拟合、6 条生成频率记录。化学有 5 条计算关联、1 条小样本初步结果、6 条相关测量、3 条专家评分、18 条模型特征入选。相关测量只覆盖报告中的实验指标，模型特征的重要性也不能单独证明因果关系。
+- **第二批来源状态**含 32 条描述长度排序、9 条分子盲评、5 条可核对输入峰表、2 条可核对选列编码、2 条仅确认 SHAP 表和完整规则矩阵。来源证据的范围以各条导读为准。
+- **项目复核**默认为 `unreviewed`。当前 390 条均待独立复核。同组记录不共享复核结论。复核者需要说明核对的是哪个版本、哪些假设以及结论适用的范围。来源报告、投稿和自动测试都不会更新项目的判断。
 
 Each record separates the source assessment, follow-up links and independent review. Numbers count catalog entries, including negative results and historical claims. Read the original statement and check its domain before using a label as evidence.
 
@@ -63,6 +68,9 @@ python swarm.py list --field chemistry --kind mechanism --status indirect
 python swarm.py list --field physics --status excluded --review unreviewed --json
 python swarm.py list --track cosmogen --unique
 python swarm.py list --field chemistry --status measured
+python swarm.py list --track hsc-halo --unique
+python swarm.py list --track flex --status molecule
+python swarm.py brief rlmrf-19-4
 python swarm.py brief cosmogen-16
 python swarm.py brief flex-gpt-vs-c04130
 python swarm.py brief cothinker-ketene

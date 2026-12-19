@@ -88,21 +88,58 @@ class Conjectures(unittest.TestCase):
         collections = self.data["collections"]
         self.assertEqual({c["id"]: len(c["entries"]) for c in collections},
                          {"claude-gg": 270, "pysr": 4, "cothinker": 1, "cosmogen": 20,
-                          "bns-disk": 6, "smeft": 6, "chemnav": 6, "astroagents": 3,
-                          "flex": 6, "rlmrf": 18})
+                          "bns-disk": 6, "smeft": 6, "chemnav": 6, "astroagents": 8,
+                          "flex": 15, "rlmrf": 22, "hsc-halo": 17, "sparc-rar": 10, "esr-expansion": 5})
         self.assertEqual(set(self.data["fields"]), {c["field"] for c in collections})
         self.assertEqual(set(self.data["kinds"]), {c["kind"] for c in collections})
         self.assertEqual(set(self.data["topics"]), {e["topic"] for c in collections for e in c["entries"]})
         self.assertEqual(Counter(s["field_id"] for s in self.sources.values() if "collection" in s),
-                         {"biology": 270, "physics": 36, "chemistry": 34})
+                         {"biology": 270, "physics": 68, "chemistry": 52})
+
+    def test_batch_two_matches_manifest_and_keeps_source_evidence_separate(self):
+        with (swarm.ROOT / "docs/physics-chemistry-batch2.csv").open(encoding="utf-8-sig", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        ids = {r["候选编号"] for r in rows}
+        self.assertEqual(len(rows), 50)
+        self.assertEqual(len(ids), 50)
+        self.assertEqual(len({r["展示组"] for r in rows}), 48)
+        self.assertEqual(Counter(r["学科"] for r in rows), {"物理": 32, "化学": 18})
+        self.assertEqual({r["候选编号"]: r["展示组"] for r in rows if r["候选编号"] != r["展示组"]},
+                         {"hsc-halo-rank-10": "hsc-halo-rank-7", "hsc-halo-rank-53": "hsc-halo-rank-50"})
+        statuses = Counter()
+        for row in rows:
+            key = row["候选编号"]
+            with self.subTest(key=key):
+                ref = swarm.brief(self.tasks[key], self.sources, {})["source"]
+                self.assertEqual(ref["claim_id"], row["展示组"])
+                self.assertEqual(ref["collection"], row["来源"])
+                self.assertEqual(ref["field_id"], {"物理": "physics", "化学": "chemistry"}[row["学科"]])
+                self.assertEqual(ref["collection_url"], row["论文"])
+                self.assertIn(row["原始定位"], ref["locator"])
+                self.assertEqual(ref["review"], "unreviewed")
+                self.assertIsNone(ref["review_record"])
+                urls = {ref["url"], *(v["url"] for v in ref["evidence"])}
+                for name in ("原始记录", "证据定位", "补充核对", "留出矩阵", "样本顺序核对", "选列矩阵"):
+                    if row[name]:
+                        self.assertIn(row[name], urls)
+                        if row["仓库版本"]:
+                            self.assertIn(row["仓库版本"], row[name])
+                if row["来源"] == "rlmrf":
+                    self.assertEqual(ref["status"], "encoded" if row["选列矩阵同名列"] == "有" else "shap")
+                    self.assertEqual(len(row["36例编码"]), 36)
+                statuses[ref["status"]] += 1
+        self.assertEqual(statuses, {"mdl": 32, "molecule": 9, "input": 5, "encoded": 2, "shap": 2})
 
     def test_pilot_matches_screening_list_and_keeps_all_locators(self):
         with (swarm.ROOT / "docs/physics-chemistry-pilot.csv").open(encoding="utf-8-sig", newline="") as handle:
             rows = list(csv.DictReader(handle))
         self.assertEqual(len(rows), 65)
         expected = {r["候选编号"] for r in rows}
+        with (swarm.ROOT / "docs/physics-chemistry-batch2.csv").open(encoding="utf-8-sig", newline="") as handle:
+            batch_two = {r["候选编号"] for r in csv.DictReader(handle)}
+        self.assertTrue(expected.isdisjoint(batch_two))
         new = {k for k, t in self.tasks.items() if t.get("collection") and
-               t["collection"] not in {"claude-gg", "pysr", "cothinker"}}
+               t["collection"] not in {"claude-gg", "pysr", "cothinker"}} - batch_two
         self.assertEqual(len(new), 65)
         self.assertEqual(new, expected)
         self.assertEqual(len({self.sources["src-" + key]["claim_id"] for key in new}), 59)
@@ -158,7 +195,12 @@ class Conjectures(unittest.TestCase):
         self.assertEqual({t["id"] for t in results["tasks"]}, {"pysr-power", "pysr-fitted"})
         self.assertEqual(search("--track", "cosmogen")["total"], 20)
         self.assertEqual(search("--track", "cosmogen", "--unique")["total"], 16)
-        self.assertEqual(search("--track", "rlmrf", "--unique")["total"], 16)
+        self.assertEqual(search("--track", "rlmrf", "--unique")["total"], 20)
+        self.assertEqual(search("--field", "physics", "--unique")["total"], 62)
+        self.assertEqual(search("--field", "chemistry", "--unique")["total"], 50)
+        self.assertEqual(search("--track", "hsc-halo", "--unique")["total"], 15)
+        self.assertEqual(search("--track", "flex", "--status", "measured")["total"], 6)
+        self.assertEqual(search("--track", "astroagents", "--status", "rated")["total"], 3)
         self.assertEqual(search("--unique", "-q", "cosmogen-20")["tasks"][0]["id"], "cosmogen-20")
         self.assertEqual(search("--field", "chemistry", "-q", "对照反应网络")["tasks"][0]["id"],
                          "cothinker-ketene")
