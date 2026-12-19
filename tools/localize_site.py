@@ -1,5 +1,6 @@
 """Build the static Chinese pages and both sets of discovery metadata."""
 import argparse
+import json
 from html import escape, unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -23,6 +24,43 @@ def address(page, zh):
     return ORIGIN + ("zh/" if zh else "") + ("" if page == "index" else page + ".html")
 
 
+def atlas_metadata(html, url, zh):
+    """Expose the same distribution in both locales without fetching data."""
+    snapshot = "2026-12-19"
+    repo = "https://github.com/Ephemeral6/OpenSciLang"
+    release = f"{repo}/releases/tag/atlas-{snapshot}"
+    base = f"{repo}/releases/download/atlas-{snapshot}/"
+    description = re.search(r'<p id="atlas-description"[^>]*>([^<]+)</p>', html)[1]
+    info = {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "@id": release + "#dataset",
+        "identifier": release,
+        "url": url,
+        "name": "OpenSciLang 研究任务库" if zh else "OpenSciLang Research Atlas",
+        "description": unescape(description),
+        "version": snapshot,
+        "datePublished": snapshot,
+        "inLanguage": ["en", "zh-CN"],
+        "creator": {"@type": "Organization", "name": "OpenSciLang contributors", "url": repo},
+        "isBasedOn": "https://www.crossref.org/documentation/retrieve-metadata/",
+        "keywords": ["reproducible research", "scientific computing", "Crossref", "research tasks"],
+        "distribution": [
+            {"@type": "DataDownload", "contentUrl": base + f"openscilang-atlas-{snapshot}.csv",
+             "encodingFormat": "text/csv"},
+            {"@type": "DataDownload", "contentUrl": base + "atlas.json",
+             "encodingFormat": "application/json"},
+        ],
+    }
+    flags = json.loads((ROOT / "atlas-flags.json").read_text(encoding="utf-8"))
+
+    def encode(obj):
+        return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+    return [f'<script type="application/ld+json">{encode(info)}</script>',
+            f'<script id="atlas-review" type="application/json">{encode(flags)}</script>']
+
+
 def metadata(page, html, zh):
     title = re.search(r"<title[^>]*>([^<]+)</title>", html)[1]
     description = re.search(r'<meta name="description" content="([^"]+)"', html)[1]
@@ -43,6 +81,8 @@ def metadata(page, html, zh):
               "image:width": "1280", "image:height": "640", "image:alt": PAGES[page][zh]}
     tags.extend(f'<meta property="og:{k}" content="{escape(v)}">' for k, v in fields.items())
     tags.append('<meta name="twitter:card" content="summary_large_image">')
+    if page == "explorer":
+        tags.extend(atlas_metadata(html, url, zh))
     start = html.index('<link rel="canonical"')
     end = html.index('<link rel="icon"', start)
     return html[:start] + "\n  ".join(tags) + "\n  " + html[end:]

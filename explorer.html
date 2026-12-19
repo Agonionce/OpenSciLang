@@ -21,6 +21,8 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Explore 10,000 candidate research tasks">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","@id":"https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19#dataset","identifier":"https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19","url":"https://ephemeral6.github.io/OpenSciLang/explorer.html","name":"OpenSciLang Research Atlas","description":"The OpenSciLang Research Atlas contains 10,000 candidate tasks in English and Chinese across 50 topics in eight fields. Each links to a primary paper by DOI. There are 5,643 comparison links. Questions are based on Crossref metadata and need source review.","version":"2026-12-19","datePublished":"2026-12-19","inLanguage":["en","zh-CN"],"creator":{"@type":"Organization","name":"OpenSciLang contributors","url":"https://github.com/Ephemeral6/OpenSciLang"},"isBasedOn":"https://www.crossref.org/documentation/retrieve-metadata/","keywords":["reproducible research","scientific computing","Crossref","research tasks"],"distribution":[{"@type":"DataDownload","contentUrl":"https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv","encodingFormat":"text/csv"},{"@type":"DataDownload","contentUrl":"https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/atlas.json","encodingFormat":"application/json"}]}</script>
+  <script id="atlas-review" type="application/json">{"solar-25a39156629b":{"flag":"topic_mismatch","url":"https://www.mdpi.com/2032-6653/15/5/215","basis":"publisher"},"solar-e66f0844e824":{"flag":"topic_mismatch","url":"https://www.mdpi.com/2071-1050/14/9/5673","basis":"publisher"},"solar-52544fd5a846":{"flag":"topic_mismatch","url":"https://www.mdpi.com/1996-1073/12/3/395","basis":"publisher"},"solar-11d7775f4499":{"flag":"topic_mismatch","url":"https://www.mdpi.com/1996-1073/15/15/5379","basis":"publisher"},"solar-15fd2f6edd4e":{"flag":"topic_mismatch","url":"https://www.mdpi.com/1996-1073/14/22/7620","basis":"publisher"},"solar-8222656f5ed0":{"flag":"topic_mismatch","url":"https://www.mdpi.com/2032-6653/17/4/169","basis":"publisher"},"solar-2180fcf751ae":{"flag":"topic_mismatch","url":"https://doi.org/10.1088/1755-1315/1382/1/012003","basis":"title"},"fracture-2e6ae6140340":{"flag":"editorial","url":"https://www.mdpi.com/2076-3417/11/16/7371","basis":"publisher"},"perovskite-72f5f8862cf9":{"flag":"editorial","url":"https://www.mdpi.com/2073-4352/14/10/862","basis":"publisher"},"fluid-5eb7f3bb1c27":{"flag":"editorial","url":"https://www.mdpi.com/2075-1680/12/8/769","basis":"publisher"}}</script>
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./explorer.css">
@@ -60,13 +62,28 @@
       <div>
         <p class="eyebrow"><span class="seal"></span> <span data-zh="开放科学协作计划">Open science project</span></p>
         <h1 id="heading" data-zh="研究任务库">Research atlas</h1>
-        <p><span data-zh="候选任务由论文元数据生成，原文与模型仍需复核。">Paper metadata suggests a question. Check it against the full text before modeling.</span> <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/atlas.md" data-zh="筛选方法与局限">Selection and limits</a></p>
+        <p><span data-zh="候选任务由论文元数据生成，原文与模型仍需复核。">Paper metadata suggests a question. Check it against the full text before modeling.</span> <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/atlas-data.md" data-zh="筛选方法与局限">Selection and limits</a></p>
       </div>
       <dl id="stats" hidden>
         <div><dt data-zh="候选任务">Candidates</dt><dd id="total"></dd></div>
         <div><dt data-zh="研究主题">Topics</dt><dd id="tracks"></dd></div>
         <div><dt data-zh="文献年份">Years</dt><dd id="years"></dd></div>
       </dl>
+    </section>
+    <section id="dataset" aria-label="Download and reuse the atlas" data-zh-aria-label="下载和使用任务库">
+      <div class="dataset-tools">
+        <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv" data-zh="下载双语 CSV · 16.3 MB ↓">Bilingual CSV · 16.3 MB ↓</a>
+        <a class="jump" href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb" data-zh="在 Colab 运行 ↗">Run in Colab ↗</a>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb" data-zh="预览 Notebook ↗">Preview notebook ↗</a>
+      </div>
+      <details id="methods">
+        <summary><span data-zh="数据说明与复用 · 2026-12-19">About this dataset · 2026-12-19</span></summary>
+        <p id="atlas-description" data-zh="OpenSciLang 研究任务库收录 10,000 项中英文候选研究任务，涵盖 8 个学科、50 个主题。每项对应一篇有 DOI 的主论文，另有 5,643 条对读线索。题目基于 Crossref 元数据生成，需要回到原文核对。">The OpenSciLang Research Atlas contains 10,000 candidate tasks in English and Chinese across 50 topics in eight fields. Each links to a primary paper by DOI. There are 5,643 comparison links. Questions are based on Crossref metadata and need source review.</p>
+        <p data-zh="9,997 条任务沿用主题问题，另 3 条单独编写。抽查发现 7 处主题错配和 3 篇编者按，已注明。空白标记只代表没有已知备注。">Of these tasks, 9,997 share topic questions and three have individual questions. A spot check flagged seven topic mismatches and three editorials. A blank flag means no issue is recorded.</p>
+        <p data-zh="复用时请注明项目、快照日期及实际引用的论文。Notebook 演示为什么按行留出 2,000 个任务后，工作集里仍能见到其中 637 篇论文。">Cite the project, snapshot date and papers you use. The notebook shows why 637 of 2,000 held-out papers still appear in the working set when you split by row.</p>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/atlas-data.md" data-zh="字段、来源与局限 ↗">Fields, sources and limitations ↗</a>
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19" data-zh="固定版本、JSON 与分组表 ↗">Release, JSON and split assignments ↗</a>
+      </details>
     </section>
     <div id="loading" role="status" data-zh="正在载入研究任务库…">Loading research atlas…</div>
     <noscript>

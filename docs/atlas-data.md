@@ -1,0 +1,64 @@
+# OpenSciLang Research Atlas · 2026-12-19
+
+[Download CSV · 16.3 MB](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [Preview results](../notebooks/atlas.ipynb) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [Release files](https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19) · [中文方法说明](atlas.md)
+
+## What is in a row?
+
+Each row links one candidate task to a paper by DOI. Use the table to find a paper, plan a reading exercise or test a retrieval workflow. Check the full text before drawing a scientific conclusion. There are no verified solutions, model scores, abstracts or paper texts in this export.
+
+每行是一条候选任务和一篇主论文的 DOI。适合选题、安排阅读和测试检索流程。提问能否成立要回到论文核实。导出文件不含标准答案、模型分数、摘要或论文全文。
+
+| Columns | Meaning · 含义 |
+| --- | --- |
+| `task_id`, `task_url` | Stable task key and link to the English explorer. 任务编号与检索页链接。 |
+| `field_en`, `field_zh`, `topic_id`, `topic_en`, `topic_zh` | Project categories in eight fields and 50 topics. 项目分类，8 个学科、50 个主题。 |
+| `role` | Suggested review role from title cues. 由题名线索建议的任务角色。 |
+| `year`, `doi`, `paper_title` | Publication year in the snapshot, lowercase DOI and paper title. 快照中的年份、转为小写的 DOI 和论文题名。 |
+| `version` | Crossref license metadata tag, `vor` for version of record or `am` for accepted manuscript. 许可记录所指的出版版或接受稿。 |
+| `question_origin`, `question_en`, `question_zh` | Three task-specific questions (`task`) and 9,997 rows reusing 50 topic questions (`topic`). 3 道专门编写的问题，其余条目共用主题提问。 |
+| `brief_en`, `brief_zh` | Task instructions including proposed checks. 英文和中文任务说明，含建议的检验方法。 |
+| `comparison_doi` | Optional title-based match to another row's primary paper. 以题名匹配的对读线索，不能据此认定论文之间存在引用。 |
+| `source_flag`, `comparison_flag` | Review notes on the primary or comparison paper, respectively. 主论文和对读论文各自的复核标记。 |
+
+UTF-8 CSV, one physical line per record, CRLF line endings and no byte order mark. Use a CSV reader to preserve commas and quotes. Embedded line breaks in English briefs become spaces. The original Chinese snapshot remains unchanged.
+
+## How the candidates were selected
+
+The [50 Crossref title queries](../atlas.provenance.json) returned 41,414 records including duplicates. The [builder](../tools/build_atlas.py) filters the metadata, samples topics in turns and removes repeated DOIs and normalized titles. The snapshot covers 2004–2026. Of 10,000 papers, 5,584 have DOI prefix `10.3390` and 8,542 are dated 2020 or later. Language, date, license metadata and provider coverage affect selection.
+
+The [spot checks](../atlas-flags.json) found seven solar and wind energy papers in the astrophysical solar wind topic (`topic_mismatch`) and three items labeled `editorial` by their publishers. For example, compare [a charging station review](https://www.mdpi.com/2032-6653/15/5/215) with [its proposed topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#task-solar-25a39156629b). Three other tasks point to [one of the editorials](https://www.mdpi.com/2075-1680/12/8/769) as a comparison. The checks are partial. A blank flag only means no issue has been recorded. Retain the original task IDs when reporting corrections.
+
+抽查发现 7 篇风光发电论文被归到天体物理的太阳风主题，另有 3 篇编者按。还有 3 项任务把其中一篇编者按列为对读来源。空白只表示尚无已知备注。纠错时请保留任务编号。[逐条依据](../atlas-flags.json)中 `publisher` 表示核对过出版方页面，`title` 表示依据题名判断。
+
+## Which papers cross the split?
+
+A task can mention a second paper. Splitting on the task ID alone can therefore put one paper on both sides. The [notebook](../notebooks/atlas.ipynb) treats each comparison as a link, follows links in either direction and finds 4,738 connected components. It keeps every row, including those flagged above.
+
+| For 8,000 working rows and 2,000 held-out rows | Split by task | Split by connected component |
+| --- | ---: | ---: |
+| Held-out primary DOIs also seen in the working set | 637 | 0 |
+| Distinct DOIs on both sides, counting primary and comparison DOIs | 1,518 | 0 |
+| Comparison links crossing the split | 1,871 | 0 |
+
+The [split table](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/atlas-splits-2026-12-19.csv) joins on `task_id`. The smallest ID in each component is its `group_id`. Both `row_split` and `group_split` use `work` or `held`. Recompute the table by setting `save = True` in the final code cell in a fresh directory.
+
+This is a reproducible example of DOI overlap. Keeping components together changes field proportions. It cannot separate shared question templates, alternate identifiers, unrecorded references or earlier model training.
+
+按固定规则留出 2,000 条后，其中 637 篇主论文仍被工作集列为对读来源。把直接或间接关联的任务放在同一侧后，这项重叠为零。该方法会改变学科比例，不能排除共享模板、同文多 DOI、未登记引用或预训练中的重叠。
+
+## Rebuild and cite
+
+From the `atlas-2026-12-19` tag, run Node.js 20+ with an unused output path. Generation is offline. The exporter checks the original snapshot against its provenance file and uses the same translations as the website.
+
+```sh
+node tools/export_atlas.cjs openscilang-atlas-2026-12-19.csv
+node --test tests/export-atlas.test.js
+```
+
+The CSV SHA-256 is `a4ca88ca4c0c9031b499230df2608f381bbd9dc1cbdb62c9d6a943d6e6280514`. In Jupyter, place this file in the working directory for offline use. Otherwise the notebook retrieves the pinned file and verifies its digest before reading it.
+
+Suggested citation — OpenSciLang contributors (2026). *OpenSciLang Research Atlas*, snapshot 2026-12-19. [Versioned dataset](https://github.com/Ephemeral6/OpenSciLang/releases/tag/atlas-2026-12-19).
+
+Cite the original papers you use by DOI. The [project license](../LICENSE) covers original project code. Consult [Crossref's metadata guidance](https://www.crossref.org/documentation/retrieve-metadata/) and the relevant publisher for reuse terms. The CC BY 4.0 filter reflects [version-specific license metadata](https://www.crossref.org/documentation/schema-library/markup-guide-metadata-segments/license-information/) for 9,972 versions of record and 28 accepted manuscripts. Check the applicable version before reuse.
+
+引用时注明项目、快照日期和实际使用的论文 DOI。许可元数据标记涉及 9,972 个出版版和 28 个接受稿，复用前需逐条核对版本及适用条件。
