@@ -1,0 +1,16 @@
+{
+  "task": "thermoelectric-24b4bc46c59c",
+  "source": "ref-24b4bc46c59c",
+  "kind": "replication",
+  "draft": {
+    "summary": "Test 1 四片串联在 10.61 Ω 取得扫描最高功率。若把它当作精确匹配点，固定戴维南模型在高阻端预测 0.570 mW，文中报告 0.210 mW。两点反演还可用扫描低阻端检验。单片得到四分之一功率有明确的负载和温差前提。",
+    "artifact": "读数链。§2.2–2.3 图 5、式(1)–(3)：四片串联，负载读数 R 含接线，10 位 ADC 码 n 给 V=5n/1023 V，P=V²/R。电压精度 ±9.8 mV，电阻精度 ±(读数的 0.05%+1 LSD)。§3.1 的 Test 1 冷热流体入口平均温差 16.3 K，标准差 0.28 K；两支温度计各 ±0.5 K，差值最坏可偏 1 K。入口温差不能替代各片结温差。这里测的是端口功率，不能只凭它分离材料的电导率、热导率和塞贝克系数。\n\n两点检验。表 5 给 A=10.61 Ω、P_A=0.20 W。§3.4 正文另给 B=14861.44 Ω、P_B=0.00021 W，图 9 只画至 149.82 Ω。按正电压从印数回算 V_A≈1.457 V、V_B≈1.767 V，非原始 ADC 记录。假设跨负载各片结温固定，串联等效电动势 E、内阻 r 恒定，则 P(R)=E²R/(r+R)²。若 r=A，由 E=2V_A 得 P_B≈0.570 mW。放开匹配假设，两点电流不同，r=(V_B−V_A)/(V_A/A−V_B/B)≈2.259 Ω，E=V_B(1+r/B)≈1.767 V。这是条件反演，两点恰定两参数，尚未验证模型。\n\n反向检查。对 0<C<A，通分得 P(C)>P(A) 当且仅当 r²<AC。取 §2.2 扫描下限 C=0.78 Ω，两点模型预测约 0.264 W，高于表列扫描峰。仅以离散采样解释时，若 A 在真实功率上胜过 C，就至少要 r≥√(AC)≈2.877 Ω。\n\n误差试算。假定印数就近舍入，各 R 先放宽 ±0.005 Ω，功率分别放宽 ±0.005 和 ±0.000005 W。用读数区间反推电压，再计 ADC 精度；真实电阻另计仪表误差。量程未知，示例假定低阻两点 1 LSD=0.01 Ω，高阻为 1 Ω。独立取界得保守包络 1.789<r<2.750 Ω、1.735<E<1.798 V，仍有 r²<AC。它约束模型真值，不保证含噪读数也按此排序。没有逐点原始码、平均方式与同步结温，不能由此确定偏差原因。\n\n单片对照。再假设四片电气相同、同结温差，拆出后热条件不变且无额外接线损耗。单片等效为 (E/4,r/4)，接 A/4 时电流与原串联相同，故 P单(A/4)=P串(A)/4，无需 A 匹配。接原 A 时功率比为 [(r+A)/(r+4A)]²。按式(11)恒功率乘 3600 s，表 6 的 720 J 在前一种条件下对应 180 J；保留 A 时，两点模型示例约 59.7 J，若另假定精确匹配则为 115.2 J。实际应积分 ∫P(t)dt，三者都非独立单片一小时实测。\n\n```python\nfrom math import sqrt, isclose\n\nA,B,C = 10.61,14861.44,0.78\np,q = 0.20,0.00021\nu,v = sqrt(p*A),sqrt(q*B)\nr = (v-u)/(u/A-v/B)\nE = v*(1+r/B)\ndef power(R,e,s):\n    return R*(e/(R+s))**2\nassert isclose(power(A,E,r),p) and isclose(power(B,E,r),q)\nassert 0.000570 < power(B,2*u,A) < 0.000571\nassert power(C,E,r) > p and r*r < A*C\nprint(\"r, E, P(C)\",r,E,power(C,E,r))\n\ndef resistance(R,lsd):\n    d = 0.005 + 0.0005*(R+0.005) + lsd\n    return R-d,R+d\ndef voltage(R,P,dp):\n    return sqrt((R-0.005)*(P-dp))-0.0098, sqrt((R+0.005)*(P+dp))+0.0098\nal,ah = resistance(A,0.01)\nbl,bh = resistance(B,1)\ncl,ch = resistance(C,0.01)\nul,uh = voltage(A,p,0.005)\nvl,vh = voltage(B,q,0.000005)\nassert vl > uh and ul/ah > vh/bl\nlo = (vl-uh)/(uh/al-vl/bh)\nhi = (vh-ul)/(ul/ah-vh/bl)\nassert 1.789 < lo <= r <= hi < 2.750 and hi**2 < al*cl\nassert 1.735 < vl*(1+lo/bh) <= E <= vh*(1+hi/bl) < 1.798\nprint(\"r interval\",lo,hi)\nfor e,s in ((E,r),(2*u,A)):\n    assert isclose(power(A/4,e/4,s/4)*3600,180)\n    print(\"single at A, J\",power(A,e/4,s/4)*3600)\n```",
+    "evidence": [
+      "Martim Lima de Aguiar、Pedro Dinis Gaspar、Pedro Dinho da Silva，Electronics 13(14), 2683（2024-07-09 出版版），https://doi.org/10.3390/electronics13142683 。§2 图 5、式(1)–(3)、(11)；§3.1、§3.4 图 9、表 5；§4 表 6 及其后单片能量估算。",
+      "对读 ref-dc7fc64985a2，Jiaqi Liu 等，Micromachines 13(2), 239（2022-01-31 出版版），https://doi.org/10.3390/mi13020239 。§2、§4 图 4–6：信号源输入微波，终端负载发热，纳伏表测热电堆输出。无偏置时 5、10 GHz 的灵敏度为 47.39、32.58 μV/mW。分母为输入微波功率；要换算吸收功率还须核对反射及其他损耗，不能把输出电压按主文 V²/R 当作入射功率。"
+    ],
+    "limitations": [
+      "只用刊载的 Test 1 数据检验附加假设。没有把流体温差标准差当仪器精度，也没有把假设的 LSD 当实测量程。若跨负载热状态或等效参数变化，反演范围不再适用；未评估实际供电持续性。"
+    ]
+  }
+}
