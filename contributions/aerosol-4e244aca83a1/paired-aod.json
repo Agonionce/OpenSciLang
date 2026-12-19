@@ -1,0 +1,18 @@
+{
+  "task": "aerosol-4e244aca83a1",
+  "source": "ref-4e244aca83a1",
+  "kind": "replication",
+  "draft": {
+    "summary": "Uchiyama 等（2019，doi:10.5194/amt-12-6465-2019）表4的 532 nm 气溶胶光学厚度比较中，日、月组共 1894 条，合并行 1889 条。若仅去掉五条完全重复的等权配对，按 Bias 和 RMSE 显示中心值可构造相容差值；允许四位小数舍入后，任何相容构造仍须有一条重复记录的绝对差超过 0.328。若原始配对无此大差异，就能排除这一解释。表格本身不能确认重复，也不能把两组共有的偏差归因于月光标定。",
+    "artifact": "实验输入｜出版版 §6.1 表4（第6475页）\n\n    光源          N      Bias     RMSE\n    Sun        1192    0.0432   0.0866\n    Moon        702    0.0466   0.0838\n    Sun and moon 1889  0.0437   0.0839\n\n取差值 e=τHSRL−τPOM，均为无量纲气溶胶光学厚度（AOD）。使用 RMSE 列，排除回归残差列 RMSE of reg.。表注给出回归方向，未另写 Bias 减法公式。若为同样本等权带截距最小二乘，月组回归意味着平均差为 0.0477×平均 τPOM+0.0405，与正偏差 0.0466 相容；反向解释要求负的平均 τPOM。以下统一反号只会反转差值和，不改变可行性。\n\n检验的假说很窄：每组内无重复，合并行只把跨组相同的五条配对各算一次，保留原差值，每条等权。共用一条激光雷达记录或同一个时间箱不足以说明两次配对相同。令每组的三元组为 (n,S,Q)=(N,N·Bias,N·RMSE²)。记日、月、合并为 A、B、U，逐分量相减得共同块 I=A+B−U，独有块 A−I、B−I。对每块均须 Q−S²/n≥0，即离均差平方和非负。这里三块都至少有两条，条件对实数差值也充分：围绕均值放 floor(n/2) 对等距的正负偏移，奇数再补一个均值即可。\n\n中心值给 I=(5,1.6583,0.57216071)，余量 0.022168932。一个合成共同块为 0.257214 和 0.406106 各两条，再加 0.331660 一条（展示值已舍入）。代码从精确矩生成三块，再重合并检查全部三行。仅把合并 Bias 改为 0.04368，显示仍为 0.0437，共同块余量却变成 −0.00317676328。因此能找到相容构造，也能找到同样显示但不可行的输入。\n\n更强的可否证条件：若每个 RMSE 都按最近 0.0001 显示，令两个分组各减半格，合并行加半格，便有 Qᵢ≥0.5401065325。至少一个共同差的绝对值≥√(Qᵢ/5)≥0.3286659。这个保守界不要求各舍入端点同时可达。\n\n```python\nif not __debug__:\n    raise RuntimeError(\"assertions required\")\nfrom fractions import Fraction as F\nfrom math import sqrt, fsum, isclose\n\n# Table 4: n, Bias and RMSE in units of 0.00001\nrows = [(1192,4320,8660),(702,4660,8380),(1889,4370,8390)]\ndef moment(n,b,r):\n    return n,n*F(b,100000),n*F(r,100000)**2\ndef sub(A,B):\n    return tuple(x-y for x,y in zip(A,B))\ndef blocks(db):\n    A,B = [moment(*row) for row in rows[:2]]\n    U = moment(1889,4370+db,8390)\n    I = sub(A,sub(U,B))\n    return I,sub(A,I),sub(B,I)\ndef slack(n,s,q):\n    return q-s*s/n\n\nI,A,B = blocks(0)\nassert I[0]==5 and all(slack(*g)>=0 for g in (I,A,B))\nprint(*map(float,I),float(slack(*I)))\ndef build(n,s,q):\n    m,k = float(s/n),n//2\n    d = sqrt(float(slack(n,s,q)/(2*k)))\n    return [m-d,m+d]*k+[m]*(n%2)\ni,a,b = map(lambda g:build(*g),(I,A,B))\nfor sample,row in zip((a+i,b+i,a+b+i),rows):\n    n,s,q = moment(*row)\n    assert len(sample)==n\n    assert isclose(fsum(sample),float(s),abs_tol=1e-12,rel_tol=0)\n    assert isclose(fsum(x*x for x in sample),float(q),abs_tol=1e-12,rel_tol=0)\nprint(i)\nbad = blocks(-2)[0]\nassert abs(F(-2,100000)) < F(1,20000) and slack(*bad)<0\nprint(float(slack(*bad)))\nqmin = sum(moment(n,0,r-5)[2] for n,b,r in rows[:2])-moment(1889,0,8395)[2]\nassert qmin>5*F(328,1000)**2\nprint(float(qmin),sqrt(float(qmin/5)))\n```",
+    "evidence": [
+      "A. Uchiyama 等，Atmospheric Measurement Techniques 12, 6465–6488，https://amt.copernicus.org/articles/12/6465/2019/ §4.2、§6.1 图7–8。筑波 JMA/MRI，2018年1月1日至5月31日，POM-02 每分钟观测。光电流经日光或月光辐照标定、透射反演和分子及气体消光订正得到 AOD。由 500、675 nm 按 τ∝λ^(−α) 插到 532 nm，与相距约 800 m 的 NIES/HSRL 都取 15 分钟平均。未从平均长度推定逐箱边界。",
+      "HSRL 用 500 m 处消光系数补算下方整层。例如若该值高于层平均 0.08 km⁻¹，则该层积分偏高 0.5×0.08=0.04，足以在昼夜都产生同量级正差；这是合成尺度对照，尚无逐层观测证实。",
+      "§6.3 图14、表9检验晨昏连续性。月测在日出前或日落后太阳高度 −15° 至 −10°，月相角<100°、月高度>10°；日测在日出后或日落前太阳高度 10° 至 15°。取窗均值，筛选标准差/均值<0.1 或标准差<0.02。以日测为横轴、月测为纵轴，500 nm 共30对，刊出 Bias +0.0068、RMSE 0.0295；340 nm 仅7对，−0.0527、0.0663。940 nm 为可降水量。两窗有时间差，不能拿这些配对填补表4。",
+      "指定对读 ref-e5dbafe0748e，https://amt.copernicus.org/articles/12/3209/2019/ §2.1–2.2。VIIRS DNB 用城市灯光顶层辐亮度的空间标准差及漫射修正，波段 0.5–0.9 μm、峰值约 0.7 μm。复用配对统计前须另对齐有效波长、过境时间、空间覆盖与筛选；灯光空间对比度不能代替月光直射信号。"
+    ],
+    "limitations": [
+      "只验证表4的样本数、差值均值和均方根，未联合重建回归系数、相关系数或原始观测。需带光源标签的逐箱时间戳、两仪器 AOD、质量标记、权重及合并规则，才能区分重复、筛选变化和重新平均。未重做仪器标定。"
+    ]
+  }
+}
