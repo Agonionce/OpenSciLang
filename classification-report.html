@@ -125,6 +125,15 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <p class="math-line">9,950 / 9,999 ≈ 0.99510<br>9,949 / 9,999 ≈ 0.9949995</p>
         <p data-zh="两类各错 49 次时，精确率、召回率、F1 和准确率仍能显示 1.00。减少任一类的错误数，所有指标都不会变差。所以 50 × 50 种分配全部可行。">With 49 errors in each class, precision, recall, F1 and accuracy still print as 1.00. Correcting any error cannot decrease a score. All 50 × 50 assignments work.</p>
         <p><a href="./metrics.html" data-zh="换一篇真实论文 · 99.02% 与 0.97 能同时成立吗？ →">Try a published table · Can 99.02% and 0.97 both hold? →</a></p>
+        <h2 id="python" data-zh="在 Python 里复算示例">Reproduce the example in Python</h2>
+        <p data-zh="在 Python 3.11 或更高版本的虚拟环境里，从本站安装并运行合成示例。预期有 2,500 张相容矩阵，错误数从 0 到 98。">In a Python 3.11+ virtual environment, install from this site and run the synthetic example. Expect 2,500 compatible matrices and 0 to 98 errors.</p>
+        <pre class="math-line"><code id="python-demo">python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0
+python -m openscilang reconstruct --demo</code></pre>
+        <div class="report-buttons">
+          <button class="btn" type="button" id="copy-python" hidden data-zh="复制两条命令">Copy both commands</button>
+          <a href="https://ephemeral6.github.io/OpenSciLang/simple/openscilang/0.5.0.txt" download="0.5.0.txt" data-zh="下载带 SHA-256 的依赖文件">Download requirements with SHA-256</a>
+        </div>
+        <span role="status" id="python-note"></span>
       </div>
     </section>
   </main>

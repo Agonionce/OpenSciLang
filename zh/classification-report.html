@@ -126,6 +126,15 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <p class="math-line">9,950 / 9,999 ≈ 0.99510<br>9,949 / 9,999 ≈ 0.9949995</p>
         <p>两类各错 49 次时，精确率、召回率、F1 和准确率仍能显示 1.00。减少任一类的错误数，所有指标都不会变差。所以 50 × 50 种分配全部可行。</p>
         <p><a href="./metrics.html">换一篇真实论文 · 99.02% 与 0.97 能同时成立吗？ →</a></p>
+        <h2 id="python">在 Python 里复算示例</h2>
+        <p>在 Python 3.11 或更高版本的虚拟环境里，从本站安装并运行合成示例。预期有 2,500 张相容矩阵，错误数从 0 到 98。</p>
+        <pre class="math-line"><code id="python-demo">python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0
+python -m openscilang reconstruct --demo</code></pre>
+        <div class="report-buttons">
+          <button class="btn" type="button" id="copy-python" hidden>复制两条命令</button>
+          <a href="https://ephemeral6.github.io/OpenSciLang/simple/openscilang/0.5.0.txt" download="0.5.0.txt">下载带 SHA-256 的依赖文件</a>
+        </div>
+        <span role="status" id="python-note"></span>
       </div>
     </section>
   </main>

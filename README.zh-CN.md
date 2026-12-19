@@ -75,6 +75,12 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 <details>
 <summary>舍入后的分数能隐藏多少错误？</summary>
 
+用 [uvx](https://docs.astral.sh/uv/guides/tools/) 复算两类各 9,999 个样本的合成报告。所有分数都显示 1.00，仍有 2,500 张相容矩阵，错误数从 0 到 98。[用 pip 安装](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html#python)
+
+```sh
+uvx --default-index https://ephemeral6.github.io/OpenSciLang/simple openscilang@0.5.0 reconstruct --demo
+```
+
 - **只有精确率和召回率？** [复现手写数字识别的 12 个误判](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html#digits) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [交给 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=digits#skill)
   - [反推混淆矩阵和准确率](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html)。100 个样本，两项分数都显示 0.80，准确率可以是 67%，却不可能是 69%。[让 Agent 证明一般情形](prompts/precision-recall-zh.txt) · [在模型卡中附上复算链接](docs/precision-recall.md#中文)
 - **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[反推三分类误判方向](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html)，或[复算 5,978 份合成报告](https://ephemeral6.github.io/OpenSciLang/zh/rounding.html)。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)

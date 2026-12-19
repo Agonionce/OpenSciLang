@@ -6,11 +6,16 @@
 
 ## Install and try
 
-Install the versioned wheel from [GitHub Releases](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.5.0) in a virtual environment. In a notebook use `%pip` instead of `python -m pip`. From a local checkout you can also run `python -m pip install .`.
+In a Python 3.11+ virtual environment, install from the [project index](https://ephemeral6.github.io/OpenSciLang/simple/openscilang/) and reproduce the synthetic example. The index serves the original [GitHub Release](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.5.0) wheels and their SHA-256 hashes. The `-i` flag applies to this command only. In a notebook use `%pip` instead of `python -m pip`.
 
 ```sh
-python -m pip install https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-0.5.0-py3-none-any.whl
+python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0
+python -m openscilang reconstruct --demo
 ```
+
+Expect 2,500 compatible matrices and 0 to 98 errors. To pin the exact wheel for a replication, save the [versioned requirements file](https://ephemeral6.github.io/OpenSciLang/simple/openscilang/0.5.0.txt) alongside your experiment, verify the hash against [SHA256SUMS.txt](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/SHA256SUMS.txt) and run `python -m pip install --no-index --require-hashes -r 0.5.0.txt`. From a source checkout use `python -m pip install .`.
+
+## Reconstruct a report
 
 ```python
 from openscilang import reconstruct
@@ -131,7 +136,7 @@ Read a UTF-8 file or stdin, at most 16 KiB. Add `--link` only for public data. I
 Use the same commands with `python -m openscilang` or the [standalone archive](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang.pyz). With [uvx](https://docs.astral.sh/uv/guides/tools/), run a single command without installing in your project.
 
 ```sh
-uvx --from https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-0.5.0-py3-none-any.whl openscilang reconstruct --demo
+uvx --default-index https://ephemeral6.github.io/OpenSciLang/simple openscilang@0.5.0 reconstruct --demo
 ```
 
 For a known table and two reported metrics use `openscilang audit --demo`. For a paper without a suggested answer use `openscilang source`. The [offline guide](https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md) covers the agent skill and the three warm-ups.
@@ -144,11 +149,20 @@ Class sizes are limited to one billion each and scores to nine decimal places. I
 
 ## 中文
 
+在 Python 3.11 及以上版本的虚拟环境里，从[项目官网](https://ephemeral6.github.io/OpenSciLang/simple/openscilang/)安装并复算合成示例。安装命令只在本次使用该索引。预期得到 2,500 张相容矩阵，错误总数最少 0 个，最多 98 个。
+
+```sh
+python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0
+python -m openscilang reconstruct --demo
+```
+
+复现实验时，可保存[固定版本和校验值的依赖文件](https://ephemeral6.github.io/OpenSciLang/simple/openscilang/0.5.0.txt)，对照[发布清单](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/SHA256SUMS.txt)核对 SHA-256 后，运行 `python -m pip install --no-index --require-hashes -r 0.5.0.txt`。
+
 只有正类精确率、召回率和测试集大小时，使用 `from_precision_recall(899, "0.94", "0.92", mode="python")`。保留显示的小数位。手写数字示例有 21,259 张相容矩阵、117 种正确数。默认模式允许两端中点，另有 98 张表相容。用 `actual=88` 补充正类总数后只剩一张。用 `is_possible(886)` 检查某个正确数，用 `witness(887)` 构造可达示例。仅适用于同一阈值下的一次无权重二分类，要求两类均有真实样本。最多 100 万例，分数最多六位小数。没有预测为正时精确率按零处理。[在浏览器中复算](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html#pr1/python/899/0.94/0.92/-/-)
 
 [GitHub Action](https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report#中文) 可直接在发布前检查报告精度，要求错误总数或整张混淆矩阵能被唯一确定。
 
-在虚拟环境中使用上方安装命令，需要 Python 3.11 或更高版本。包发布在 GitHub Releases，运行时不依赖第三方库。已有 scikit-learn 的用户可把 `classification_report(..., digits=2, zero_division=0)` 返回的文本直接交给 `reconstruct`。请保留原文小数位，避免使用浮点数字典。
+包发布在 GitHub Releases，运行时不依赖第三方库。已有 scikit-learn 的用户可把 `classification_report(..., digits=2, zero_division=0)` 返回的文本直接交给 `reconstruct`。请保留原文小数位，避免使用浮点数字典。
 
 ```sh
 python -m openscilang reconstruct --demo --lang zh
