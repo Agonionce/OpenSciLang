@@ -1,0 +1,81 @@
+//! Exact rational parallel-resistor & series-spring harmonic-sum kernel
+//! (Featured Tasks #19 spring-compose & #20 parallel-model).
+//!
+//! Primary sources:
+//!   - OpenStax, University Physics Vol. 2 (2016), §10.2 Equation 10.3:
+//!     R_p = (1/R1 + 1/R2)^(-1) under equal branch voltage and I = I1 + I2.
+//!   - R. Hooke, Lectures de Potentia Restitutiva (1678), pp. [1]-[4]:
+//!     linear force-extension law; modern series spring composition satisfies
+//!     the isomorphic harmonic-sum stiffness law 1/k_eq = 1/k1 + 1/k2
+//!     (equivalently additive compliance c_eq = c1 + c2).
+//!
+//! Inputs:
+//!   - r1, r2 in u8: ideal non-negative resistances (Ohm) or spring stiffnesses
+//!     (N/m). Both zero (0, 0) is rejected as None (double short / undefined 0/0).
+//!   - current in u8: prescribed finite total current I (A) for terminal voltage
+//!     V = I * R_p.
+//!
+//! Physical applicability (steady-state DC ohmic linearity, zero-resistance
+//! connecting leads ensuring equal branch potential drop, or massless collinear
+//! linear springs below the proportional limit, plus caller-tracked units) is
+//! a caller assumption outside the integer contract.
+
+/// Decides whether the rational harmonic composition domain holds (r1 + r2 > 0),
+/// excluding the indeterminate double short (0, 0).
+#[total]
+pub fn parallel_defined(r1: u8, r2: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.ParallelDefined r1 r2 }
+{
+    true
+}
+
+/// Computes the exact rational equivalent parallel resistance (or series spring
+/// stiffness) as an unreduced pair (num, den) = (r1 * r2, r1 + r2) with den > 0
+/// iff r1 + r2 > 0; returns None on double short (0, 0).
+///
+/// Widening u8 -> u16 prevents overflow across all 65,536 pairs:
+///   num = r1 * r2 <= 255 * 255 = 65,025 <= 65,535 = u16::MAX,
+///   den = r1 + r2 <= 255 + 255 = 510 <= 65,535 = u16::MAX.
+#[total]
+pub fn parallel_exact(r1: u8, r2: u8) -> Option<(u16, u16)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.ParallelRatPair r1 r2 q.0 q.1
+          | None ↦ ¬ specs.ParallelDefined r1 r2
+        ]
+    }
+{
+    if parallel_defined(r1, r2) {
+        let num: u16 = (r1 as u16) * (r2 as u16);
+        let den: u16 = (r1 as u16) + (r2 as u16);
+        Some((num, den))
+    } else {
+        None
+    }
+}
+
+/// Computes the exact rational terminal voltage V = I * R_p = (I * r1 * r2) / (r1 + r2)
+/// under prescribed finite total current I as (num: u32, den: u16) with den > 0
+/// iff r1 + r2 > 0; returns None on double short (0, 0).
+///
+/// Widening the numerator product to u32 is necessary and sufficient on u8^3:
+///   I * r1 * r2 <= 255^3 = 16,581,375 < 2^24 < 2^32,
+/// whereas u16 overflows on 15,243,854 positive-resistor triples (first (2, 129, 255)).
+#[total]
+pub fn parallel_voltage_exact(current: u8, r1: u8, r2: u8) -> Option<(u32, u16)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.ParallelVoltagePair current r1 r2 q.0 q.1
+          | None ↦ ¬ specs.ParallelDefined r1 r2
+        ]
+    }
+{
+    if parallel_defined(r1, r2) {
+        let prod: u32 = (r1 as u32) * (r2 as u32);
+        let num: u32 = (current as u32) * prod;
+        let den: u16 = (r1 as u16) + (r2 as u16);
+        Some((num, den))
+    } else {
+        None
+    }
+}

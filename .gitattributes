@@ -24,3 +24,6 @@ kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/index.json text eol=lf
 .well-known/agent-skills/*.zip binary
+kernel/parallel/BUILD.bazel text eol=lf
+kernel/parallel/verify_parallel.py text eol=lf
+kernel/parallel/negative_control_parallel.py text eol=lf

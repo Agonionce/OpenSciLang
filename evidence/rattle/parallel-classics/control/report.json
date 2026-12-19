@@ -1,0 +1,148 @@
+{
+  "all_mutants": [
+    "truncate_int_div",
+    "series_sum_confusion",
+    "allow_zero_denominator",
+    "narrow_u16_voltage"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_denominator": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_parallel.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "parallel_defined return goal ParallelDefined (falsely admits double short (0, 0) with zero denominator r1 + r2 = 0)",
+      "inputs_sha256": {
+        "BUILD.bazel": "f8df1e65f3748d3271507f646369318280b547150ed2bc2c2a2787b3bd488833",
+        "proofs/Lib.antt": "e6bf7434c983798233617cf5d7e9d55649142d182c9b0004769924c152b2bbe9",
+        "specs/Lib.antt": "58101fed1a2585b6b4c3b10a2dc78771f4d6d0cc120a9425ec7f8af2d8f4f9bc",
+        "src/lib.rt": "22cce7a6112ed5b4f547ca6184bfb727d8015ef3f0db7839765769ffea996196"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_denominator.stderr": "ebe42a84935ab88bb719b0a8d7761c5e1b3c4d5c44f5f4f9cb5cab8472d746cb",
+        "mutant_allow_zero_denominator.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        0,
+        0
+      ]
+    },
+    "narrow_u16_voltage": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_parallel.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "parallel_voltage_exact overflow_mul obligation ((current * (r1 * r2)) < 2^16 fails on 15,243,854 positive-resistor triples, first (2, 129, 255) -> 65,790)",
+      "inputs_sha256": {
+        "BUILD.bazel": "f8df1e65f3748d3271507f646369318280b547150ed2bc2c2a2787b3bd488833",
+        "proofs/Lib.antt": "e6bf7434c983798233617cf5d7e9d55649142d182c9b0004769924c152b2bbe9",
+        "specs/Lib.antt": "58101fed1a2585b6b4c3b10a2dc78771f4d6d0cc120a9425ec7f8af2d8f4f9bc",
+        "src/lib.rt": "20981d4332deda912277067688b327b8d3615edb8e4668595172be8df2c5f882"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u16_voltage.stderr": "7103706e8eef1f5a2d4eb60f8274aebd5e7405241a9af1bd0d36b2a9bcc8660a",
+        "mutant_narrow_u16_voltage.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        2,
+        129,
+        255
+      ]
+    },
+    "series_sum_confusion": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_parallel.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "parallel_exact return goal ParallelRatPair (returns series sum R1+R2 / k1+k2, violating both reciprocal law and strict monotonicity on all 65,025 positive pairs, e.g. (3, 6) -> 9 != 2 and (100, 250) -> 350 != 500/7)",
+      "inputs_sha256": {
+        "BUILD.bazel": "f8df1e65f3748d3271507f646369318280b547150ed2bc2c2a2787b3bd488833",
+        "proofs/Lib.antt": "e6bf7434c983798233617cf5d7e9d55649142d182c9b0004769924c152b2bbe9",
+        "specs/Lib.antt": "58101fed1a2585b6b4c3b10a2dc78771f4d6d0cc120a9425ec7f8af2d8f4f9bc",
+        "src/lib.rt": "258ccfb33402c0e8390bdd685188eb7470e35b6bf2c5666505b830fe8a7137dc"
+      },
+      "logs_sha256": {
+        "mutant_series_sum_confusion.stderr": "76a6ad8af549250817ee3c32ce31def80c5c935ffe4d04844f5f1d7f366d8973",
+        "mutant_series_sum_confusion.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        3,
+        6
+      ]
+    },
+    "truncate_int_div": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_parallel.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "parallel_exact return goal ParallelRatPair (truncates 64,494 positive pairs, collapsing 509 pairs to 0/1, e.g. (1, 1) -> 0/1 != 1/2 and (1, 255) -> 0/1 != 255/256)",
+      "inputs_sha256": {
+        "BUILD.bazel": "f8df1e65f3748d3271507f646369318280b547150ed2bc2c2a2787b3bd488833",
+        "proofs/Lib.antt": "e6bf7434c983798233617cf5d7e9d55649142d182c9b0004769924c152b2bbe9",
+        "specs/Lib.antt": "58101fed1a2585b6b4c3b10a2dc78771f4d6d0cc120a9425ec7f8af2d8f4f9bc",
+        "src/lib.rt": "0c41cff4d55f7814f60b3677aef6b0b6e03605f1b5710c40668a8cbbf8882f74"
+      },
+      "logs_sha256": {
+        "mutant_truncate_int_div.stderr": "4b353da4f4c5215c42bd51a16d5cebe60f0cc8ea36a5f9d9a14d4427dea1da05",
+        "mutant_truncate_int_div.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        1,
+        1
+      ]
+    }
+  },
+  "mutants_requested": [
+    "truncate_int_div",
+    "series_sum_confusion",
+    "allow_zero_denominator",
+    "narrow_u16_voltage"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_parallel.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "f8df1e65f3748d3271507f646369318280b547150ed2bc2c2a2787b3bd488833",
+      "proofs/Lib.antt": "e6bf7434c983798233617cf5d7e9d55649142d182c9b0004769924c152b2bbe9",
+      "specs/Lib.antt": "58101fed1a2585b6b4c3b10a2dc78771f4d6d0cc120a9425ec7f8af2d8f4f9bc",
+      "src/lib.rt": "02f16e63ff270825afe33a8fa02bac9956c860832438c78f3063e9e7fff6e5bd"
+    },
+    "logs_sha256": {
+      "positive.stderr": "2c10f62bf07c3207dce61c10585460fe0d422d6afe8fa08097b4b2f574fafa75",
+      "positive.stdout": "b1c1e05b439493bbf44b22745fcbcfa95ffa0637e6274d2572eb9f97a0d84286"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "b2dd64bb81a3e36a994bde1700cf14e91ef6a7374c3cc278504eee03eff29572",
+  "status": "review_required",
+  "target": "openscilang_parallel",
+  "verifier_sha256": "23a4bb224765eb01d35fd0cfe4a8e9336dfefb0fc0ad825ca1620297174aa239"
+}
