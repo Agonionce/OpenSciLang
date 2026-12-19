@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two GW170817 strain releases from LIGO. Switch windows to see how spectral leakage changes a glitch diagnostic, then test a second detector." data-zh-content="对齐 LIGO 两版 GW170817 公开应变数据，切换窗函数，检验频谱泄漏如何影响仪器瞬态的判断，再换一座探测器复核。">
+  <title data-zh="窗函数能藏起仪器干扰吗？GW170817 · OpenSciLang">Can a window hide a glitch? GW170817 · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/gw170817.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/gw170817.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/gw170817.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Can a window hide a glitch? GW170817 · OpenSciLang">
+  <meta property="og:description" content="Compare two GW170817 strain releases from LIGO. Switch windows to see how spectral leakage changes a glitch diagnostic, then test a second detector.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/gw170817.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/gw170817-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="GW170817, a glitch and seven short slices of LIGO data">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./gw170817.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./gw170817-model.js"></script>
+  <script defer src="./gw170817.js"></script>
+</head>
+<body id="top" class="gw-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/gw170817.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="gw-head">
+      <div>
+        <p class="eyebrow"><span class="seal"></span>GW170817　/　LIGO</p>
+        <h1><span data-zh="窗函数能藏起">Can a window </span><em data-zh="仪器干扰吗？">hide a glitch?</em></h1>
+      </div>
+      <div>
+        <p data-zh="两颗中子星并合前约一秒，利文斯顿探测器出现了短暂干扰。比较降噪前后的两版数据，干扰所在的 0.25 秒一定变化最大吗？">About a second before two neutron stars merged, a glitch hit LIGO Livingston. Compare the data before and after noise subtraction. Does the quarter-second around the glitch show the biggest change?</p>
+        <a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/prompts/gw170817-en.txt" data-zh-href="https://ephemeral6.github.io/OpenSciLang/prompts/gw170817-zh.txt" data-zh="L5 · 只给 Agent 论文和数据入口 ↗">L5 · Give an agent just the paper and data sources ↗</a>
+      </div>
+    </section>
+    <p id="gw-loading" role="status" hidden data-zh="正在读取公开数据片段…">Loading strain samples…</p>
+    <noscript><p data-zh="启用 JavaScript 切换窗函数，或直接查看下方复算方法。">Enable JavaScript to change windows, or use the replay below.</p></noscript>
+    <section id="gw-lab" hidden aria-label="Detector comparison" data-zh-aria-label="比较探测器">
+      <div class="gw-controls">
+        <fieldset>
+          <legend data-zh="选择探测器">Detector</legend>
+          <div class="gw-options">
+            <label><input type="radio" name="site" value="L1" checked><span data-zh="L1 · 利文斯顿">L1 · Livingston</span></label>
+            <label><input type="radio" name="site" value="H1"><span data-zh="H1 · 汉福德">H1 · Hanford</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-zh="调整每段两端的权重">Weight the ends of each slice</legend>
+          <div class="gw-options curves">
+            <label><input type="radio" name="taper" value="0" checked><span><svg aria-hidden="true" viewBox="0 0 84 30"><path d="M3 27V4H81V27"/></svg><b data-zh="矩形窗">Flat</b></span></label>
+            <label><input type="radio" name="taper" value="2"><span><svg aria-hidden="true" viewBox="0 0 84 30"><path d="M3 27C20 27 25 4 42 4S64 27 81 27"/></svg><b>sin²</b></span></label>
+            <label><input type="radio" name="taper" value="4"><span><svg aria-hidden="true" viewBox="0 0 84 30"><path d="M3 27C32 27 28 4 42 4S52 27 81 27"/></svg><b>sin⁴</b></span></label>
+          </div>
+        </fieldset>
+        <p class="gw-hint" data-zh="试试从矩形窗切到 sin⁴，降低边缘权重，保留同一批样本。">Switch from flat to sin⁴. Keep all the same samples and give the edges less weight.</p>
+        <label class="gw-check"><input type="checkbox" id="gw-bridge"><span data-zh="先减去首尾样本之间的直线">First subtract the line joining the endpoints</span></label>
+        <div class="gw-tools">
+          <button class="btn" type="button" id="gw-share" data-zh="复制实验链接">Copy experiment link</button>
+          <button class="jump" type="button" id="gw-reset" data-zh="重置">Reset</button>
+        </div>
+        <input id="gw-url" aria-label="Experiment URL" data-zh-aria-label="实验网址" readonly hidden>
+      </div>
+      <figure class="gw-chart">
+        <div class="gw-result" aria-live="polite" aria-atomic="true">
+          <div><p data-zh="中心窗 / 最强错时对照">Center / strongest control</p><strong id="gw-ratio"></strong></div>
+          <p id="gw-outcome"></p>
+        </div>
+        <div id="gw-plot" aria-hidden="true"></div>
+        <figcaption><p data-zh="横轴为相对干扰中心的秒数。纵轴为两版应变之差在 80 至 160 Hz（不含 160）的均方，对数刻度。">Seconds from the glitch. Vertical axis shows the mean square of the strain difference from 80 Hz up to, but excluding, 160 Hz on a log scale.</p>
+        <p data-zh="橙色菱形为中心窗，浅色圆点为六个错时对照。">Orange diamond marks the center. Light dots mark six time shifts.</p></figcaption>
+      </figure>
+      <details class="gw-numbers">
+        <summary data-zh="查看七个数值和数据质量标记">Inspect all seven measurements and data quality flags</summary>
+        <table><thead><tr><th data-zh="错时 / 秒">Offset / s</th><th data-zh="均方 / 应变²">Mean square / strain²</th><th>v1 DQ</th><th>v2 DQ</th></tr></thead><tbody id="gw-table"></tbody></table>
+        <p data-zh="质量掩码 31 的 CBC_CAT2 位通过，BURST_CAT2 位未通过。127 两项均通过。L1 中心片段只用于研究仪器干扰。">Quality mask 31 passes CBC_CAT2 and fails BURST_CAT2. Mask 127 passes both. Use the L1 center only for an instrumental diagnostic.</p>
+      </details>
+    </section>
+    <section class="gw-learn">
+      <div>
+        <p class="eyebrow" data-zh="01　检验边界">01　TEST THE EDGES</p>
+        <h2 data-zh="哪一段发生了变化？">Which slice changed?</h2>
+        <p data-zh="没有任何样本被替换。离散傅里叶变换把短片段视作周期重复的信号。末端和开头若接不上，跳变就会让其他频率的功率泄漏进测量频带。">Every sample stays in place. The discrete Fourier transform treats a short slice as if it repeats. A jump at the join can spread power from other frequencies into the measured band.</p>
+        <p data-zh="切回 L1 的矩形窗，试着减去端点连线。再到汉福德重复。哪个结论只在一个台站成立？">Return to the flat L1 window and subtract the line between its endpoints. Repeat at Hanford. Which conclusion holds at only one detector?</p>
+        <details><summary data-zh="对照你的结果">Compare results</summary>
+          <p data-zh="L1 采用矩形窗时，提前 4 秒的对照更强，比值为 0.745。减去连线后比值升至 30.15。保留连线但改用 sin⁴ 窗时，比值约为 252,765。H1 的六种设置中比值均小于 1。">With flat weights at L1 the −4 s control wins and the ratio is 0.745. Subtracting the line raises it to 30.15. Keeping the line and using sin⁴ gives about 252,765. At H1 all six settings give ratios below one.</p>
+          <p data-zh="减去连线也会改变片段内部，窗函数会改变时间权重和频谱响应。这个对照证明排序依赖处理方法，无法分离出纯干扰。">Subtracting a line also changes the interior. A taper changes time weights and frequency response. The ranking depends on the method. The comparison cannot isolate a pure glitch.</p>
+        </details>
+      </div>
+      <div>
+        <p class="eyebrow" data-zh="02　检验解释">02　TEST THE INTERPRETATION</p>
+        <h2 data-zh="清理等于置零吗？">Did cleaning mean zeroing?</h2>
+        <p data-zh="论文图 2 区分了搜索时的门控和估计参数时的小波扣除。如果清理版只是把搜索门函数乘到原始发布数据上，那么干扰中心前后各 0.1 秒内，每个样本都该恰好为零。">Figure 2 distinguishes gating during the search from wavelet subtraction for parameter estimation. If the cleaned release were simply the earlier release multiplied by the search gate, every sample within 0.1 s of the glitch would be exactly zero.</p>
+        <details><summary data-zh="检查未加窗的 L1 清理版样本">Test the unwindowed L1 samples in v2</summary>
+          <p id="gw-gate" data-zh="门芯里的 819 个样本全部非零。只要一个非零点就能否定等同关系。">All 819 samples in the gate core are nonzero. One would suffice to rule out equality.</p>
+          <p data-zh="两个台站还进行了其他降噪处理。六个错时窗不能代表独立噪声总体。这里无法评估探测显著性、啁啾保真度或原论文结论的真伪。">Other noise sources were also subtracted at both sites. Six shifted slices do not establish a noise distribution. This test cannot measure detection significance or chirp fidelity, or decide whether the paper’s conclusions hold.</p>
+        </details>
+      </div>
+    </section>
+    <section class="gw-sources">
+      <h2 data-zh="从原始数据复算">Reproduce it from the source</h2>
+      <p data-zh="按 GPS 1187008881.389 对齐两版数据。每段以最近采样点为中心，取 1,024 点，采样率为 4,096 Hz。两版起点相差 206 秒。求 v1 与 v2 之差，可选减去端点连线，再减均值、加窗，累加第 20 到 39 个正频格的归一化功率。">Align both releases at GPS 1187008881.389. Take 1,024 samples at 4,096 Hz around the nearest sample. The files start 206 seconds apart. Subtract v2 from v1, optionally remove the line through the endpoints, subtract the mean, apply the window and sum normalized power in positive bins 20 through 39.</p>
+      <p><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/gw170817" data-zh="Python 复算、公式与文件校验">Python replay, formula and checksums</a> · <a href="./audits/gw170817/slices.json" download data-zh="下载样本 JSON">Download samples as JSON</a> · <a href="https://github.com/Ephemeral6/OpenSciLang/pull/406" data-zh="@UknownPerson 的原始复核 #406">Original diagnostic by @UknownPerson #406</a></p>
+      <p><a href="https://arxiv.org/pdf/1710.05832#page=3" data-zh="Abbott 等，2017，图 2">Abbott et al. (2017), Fig. 2</a> · <a href="https://gwosc.org/events/GW170817/" data-zh="GWOSC 处理说明">GWOSC processing notes</a> · <a href="https://doi.org/10.7935/K5B8566F">GW170817</a> · <a href="https://gwosc.org/techdetails/" data-zh="质量位">Data quality</a></p>
+      <p><span data-zh="本实验选取并重排了 LIGO 与 Virgo 通过 GWOSC 发布的应变样本和质量掩码。">Strain and quality masks from LIGO and Virgo via GWOSC, excerpted and rearranged for this experiment.</span> <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/gw170817#credits" data-zh="数据致谢">Data credits</a> · <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/LICENSE" data-zh="软件 Apache-2.0">Software under Apache-2.0</a></p>
+    </section>
+  </main>
+</body>
+</html>

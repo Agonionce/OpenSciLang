@@ -1,6 +1,7 @@
 audits/layer/*.txt text eol=lf
 audits/layer/*.md text eol=lf
 audits/layer/SHA256SUMS text eol=lf
+audits/gw170817/slices.json text eol=lf linguist-generated=true
 evals/*.jsonl text eol=lf
 casebook/* text eol=lf
 evals/paired/** text eol=lf

@@ -1,5 +1,24 @@
 [
   {
+    "path": "gw170817.html",
+    "updated": "2026-12-19T22:14:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/406",
+    "en": {
+      "topic": "Gravitational waves",
+      "title": "Can a window hide a glitch?",
+      "question": "Which quarter-second of GW170817 changed most between two LIGO releases?",
+      "check": "Change only the weight at the edges of seven slices. At Livingston the center loses to a control with flat weights and wins with a taper. Try the same test at Hanford.",
+      "credit": "Detector comparison by @UknownPerson · #406"
+    },
+    "zh": {
+      "topic": "引力波",
+      "title": "窗函数能藏起仪器干扰吗？",
+      "question": "对齐两版 GW170817 数据，哪段四分之一秒的记录变化最大？",
+      "check": "只改变七个片段的边缘权重。利文斯顿中心窗在平权时弱于一个对照，降低边缘权重后却超过全部对照。换到汉福德再试一次。",
+      "credit": "@UknownPerson 的台站对照 · #406"
+    }
+  },
+  {
     "path": "precision-recall.html",
     "updated": "2026-12-19T20:37:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/precision-recall.md",
