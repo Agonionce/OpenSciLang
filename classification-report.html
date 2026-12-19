@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="./classification-report.css">
   <script defer src="./lang.js"></script>
   <script defer src="./report-core.js"></script>
+  <script defer src="./model-card.js"></script>
   <script defer src="./classification-report.js"></script>
 </head>
 <body id="top">
@@ -56,6 +57,7 @@
       <p class="eyebrow"><span class="seal"></span><span data-zh="分类报告　/　反推混淆矩阵">CLASSIFICATION REPORT　/　CONFUSION MATRIX</span></p>
       <h1><span data-zh="满屏的 ">How many mistakes can </span><em>1.00</em><span data-zh=" 能藏住多少错误？"> hide?</span></h1>
       <p data-zh="粘贴 scikit-learn 二分类报告，查看哪些整数混淆矩阵能产生这些舍入后的分数。计算只在浏览器内进行。">Paste a binary scikit-learn report. Reconstruct confusion matrices and bound the number of mistakes. The calculation runs in your browser.</p>
+      <a class="guide" href="./precision-recall.html" data-zh="只有精确率、召回率和总样本数？反推准确率 →">Only precision, recall and test size? Find possible accuracies →</a>
       <a class="guide" href="./three-classes.html#audit" data-zh="有三个类别？查看每种误判的次数范围 →">Three classes? Bound each type of mistake →</a>
     </div>
     <section id="workbench" aria-label="Classification report checker" data-zh-aria-label="分类报告复核工具">
@@ -97,6 +99,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
       <div class="report-buttons">
         <button class="btn" id="copy-task" type="button" data-zh="复制无答案题面">Copy agent challenge</button>
         <button class="btn" id="copy-proof" type="button" data-zh="复制 Markdown 复核记录">Copy Markdown evidence</button>
+        <button class="btn" id="copy-card" type="button" disabled hidden data-zh="复制模型卡摘要">Copy model card line</button>
         <button class="btn" id="copy-link" type="button" data-zh="复制含数值的复算链接">Copy numeric replay link</button>
         <a href="https://github.com/Ephemeral6/OpenSciLang" class="guide" data-zh="在 GitHub 查看项目 ↗">View on GitHub ↗</a>
       </div>

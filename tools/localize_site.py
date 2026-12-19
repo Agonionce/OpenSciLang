@@ -14,6 +14,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "precision-recall": ("Both scores read 0.80. Can accuracy be 67%? What about 69%?", "精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？"),
     "tides": ("A 12.42-hour wave and a 14.79-day wave agree at midnight. When would you sample?", "周期 12.42 小时与 14.79 天的两条波在每日零点重合。你会何时测量？"),
     "paper": ("Turn a DOI or arXiv ID into a paper challenge", "输入 DOI 或 arXiv 编号，创建论文复核挑战"),
     "rounding": ("Two different error patterns share every score in a three-class report", "两种不同的错误流向，三分类报告中的每一项分数都相同"),

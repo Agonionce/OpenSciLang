@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="../classification-report.css">
   <script defer src="../lang.js"></script>
   <script defer src="../report-core.js"></script>
+  <script defer src="../model-card.js"></script>
   <script defer src="../classification-report.js"></script>
 </head>
 <body id="top">
@@ -57,6 +58,7 @@
       <p class="eyebrow"><span class="seal"></span><span>分类报告　/　反推混淆矩阵</span></p>
       <h1><span>满屏的 </span><em>1.00</em><span> 能藏住多少错误？</span></h1>
       <p>粘贴 scikit-learn 二分类报告，查看哪些整数混淆矩阵能产生这些舍入后的分数。计算只在浏览器内进行。</p>
+      <a class="guide" href="./precision-recall.html">只有精确率、召回率和总样本数？反推准确率 →</a>
       <a class="guide" href="./three-classes.html#audit">有三个类别？查看每种误判的次数范围 →</a>
     </div>
     <section id="workbench" aria-label="分类报告复核工具">
@@ -98,6 +100,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
       <div class="report-buttons">
         <button class="btn" id="copy-task" type="button">复制无答案题面</button>
         <button class="btn" id="copy-proof" type="button">复制 Markdown 复核记录</button>
+        <button class="btn" id="copy-card" type="button" disabled hidden>复制模型卡摘要</button>
         <button class="btn" id="copy-link" type="button">复制含数值的复算链接</button>
         <a href="https://github.com/Ephemeral6/OpenSciLang" class="guide">在 GitHub 查看项目 ↗</a>
       </div>

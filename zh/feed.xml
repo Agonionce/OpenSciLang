@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-19T20:21:00Z</updated>
+  <updated>2026-12-19T20:37:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html</id>
+    <title>已知精确率和召回率，能反推准确率吗？</title>
+    <updated>2026-12-19T20:37:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html" type="text/html" />
+    <category term="机器学习" />
+    <summary>100 个样本，精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？</summary>
+    <content type="html">&lt;p&gt;100 个样本，精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;这个合成示例有 37 张相容矩阵。准确率可以是 67%，但不能是 69%。补充实际正类样本数可以缩小范围。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/precision-recall.md"&gt;计数证明和算例&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/tides.html</id>
     <title>半天还是半个月？</title>

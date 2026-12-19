@@ -1,5 +1,24 @@
 [
   {
+    "path": "precision-recall.html",
+    "updated": "2026-12-19T20:37:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/precision-recall.md",
+    "en": {
+      "topic": "Machine learning",
+      "title": "Can you recover accuracy from precision and recall?",
+      "question": "100 examples. Precision and recall both read 0.80. Could accuracy be 67%? What about 69%?",
+      "check": "In this synthetic test, 37 confusion matrices fit. Accuracy can reach 67% but skips 69%. Knowing the actual number of positives can narrow the answer.",
+      "credit": "Proof and worked examples"
+    },
+    "zh": {
+      "topic": "机器学习",
+      "title": "已知精确率和召回率，能反推准确率吗？",
+      "question": "100 个样本，精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？",
+      "check": "这个合成示例有 37 张相容矩阵。准确率可以是 67%，但不能是 69%。补充实际正类样本数可以缩小范围。",
+      "credit": "计数证明和算例"
+    }
+  },
+  {
     "path": "tides.html",
     "updated": "2026-12-19T20:21:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/353",

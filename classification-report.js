@@ -90,6 +90,7 @@ weighted avg       0.88    0.88      0.87       40`;
 
   function reset() {
     current = null;
+    $("copy-card").disabled = $("copy-card").hidden = true;
     $("exports").hidden = true;
     $("fallback").hidden = true;
     $("fallback").value = "";
@@ -120,6 +121,7 @@ weighted avg       0.88    0.88      0.87       40`;
         return;
       }
       const low = errors(z.best), high = errors(z.worst);
+      $("copy-card").disabled = $("copy-card").hidden = false;
       const range = low === high ? fmt(low) : fmt(low) + t(" to "," 至 ") + fmt(high);
       $("verdict").textContent = range + t(high === 1 && low === 1 ? " error" : " errors", " 个错误");
       $("summary").textContent = z.count === 1n ? t("Exactly one integer matrix fits every displayed score.", "只有一张整数矩阵符合全部显示值。") :
@@ -180,6 +182,7 @@ weighted avg       0.88    0.88      0.87       40`;
     const {r, z} = current;
     const url = base + encode(r);
     if (kind === "link") return url;
+    if (kind === "card") return ModelCard.binary(z, url, window.OSL.lang);
     const rules = t("One unweighted binary test. Use both class rows and every supplied summary. Undefined precision is zero. Include both nearest rounding ties independently at each printed decimal precision.",
       "同一次无权重二分类测试。核验两类和所有给出的汇总行。无预测时该类精确率为零。按各分数的显示小数位取最近舍入，允许每项独立包含两个中点。");
     const table = "\n\n```text\n" + normalized(r) + "\n```\n\n";
@@ -197,14 +200,17 @@ weighted avg       0.88    0.88      0.87       40`;
                "[" + t("Reproduce with OpenSciLang","用 OpenSciLang 复算") + "](" + url + ")");
     return lines.join("\n\n");
   }
-  for (const kind of ["link","proof","task"]) {
+  for (const kind of ["link","proof","task","card"]) {
     $("copy-" + kind).onclick = async () => {
       if (!current) return;
       const state = current, text = content(kind);
+      if (!text) return;
       $("fallback").hidden = true;
       try {
         await navigator.clipboard.writeText(text);
-        if (current === state) $("copy-note").textContent = t("Copied.", "已复制。");
+        if (current === state) $("copy-note").textContent = kind === "card" ?
+          t("Model card line copied. Paste the Markdown into your README.", "已复制模型卡摘要。可将这行 Markdown 粘贴到 README。") :
+          t("Copied.", "已复制。");
       } catch {
         if (current !== state) return;
         $("copy-note").textContent = t("Copy the selected text below.", "请手动复制下方已选中的文字。");
