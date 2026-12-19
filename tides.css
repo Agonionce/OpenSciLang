@@ -59,7 +59,7 @@
 .study summary {grid-template-columns:1fr 28px;font-weight:600;color:var(--accent);padding:12px 0}
 .turn {background:var(--faint);padding:22px;margin:20px 0;border-radius:8px;font-size:16px}
 .turn .actions {margin-bottom:0}
-.bar {display:grid;grid-template-columns:3em 1fr 6em;align-items:center;gap:8px;margin:12px 0}
+.bar {display:grid;grid-template-columns:3em 1fr max-content;align-items:center;gap:8px;margin:12px 0}
 .bar div {background:#dae1d5}
 .bar i {display:block;height:14px;background:var(--accent)}
 #msf {width:87.5%;background:var(--ink)}
@@ -87,7 +87,7 @@
   .verdict strong {font-size:19px}
   .verdict p {font-size:13px}
   .tide-page .eyebrow {font-size:12px}
-  .bar {gap:5px;grid-template-columns:2.5em 1fr 5em}
+  .bar {gap:5px;grid-template-columns:2.5em 1fr max-content}
   .plan-controls {font-size:15px}
   .verdict {margin-bottom:10px;padding:9px 12px}
   .tide-page input[type="range"] {margin-bottom:7px}

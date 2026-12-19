@@ -100,7 +100,7 @@
           <label for="h2"><span>第二次加测</span><output id="out-h2" for="h2">18:00</output></label>
           <input id="h2" type="range" min="1" max="23" value="18">
         </div>
-        <label for="phase"><span>快波的初相</span><output id="out-phase" for="phase">60°</output></label>
+        <label for="phase"><span>快波的零点相位</span><output id="out-phase" for="phase">60°</output></label>
         <input id="phase" type="range" min="0" max="360" step="any" value="60">
         <div class="actions">
           <button class="btn primary" type="button" id="worst">试试最不利的初相</button>
@@ -126,7 +126,8 @@
         <p>两相角之和是 4πt。每隔半天，和恰为整周，两次余弦值完全相同。即使有无限多天的数据也分不开。若 φ = 60°，第 17.25 天的瞬时读数却分别为 24.9 °C 和 25.1 °C。</p>
         <h3>加试 · 最少加测几次？</h3>
         <a class="jump" id="tide-task" href="../prompts/tides-zh.txt" target="_blank" rel="noopener">给 Agent 的独立题面 · 包含误差界问题 ↗</a>
-        <p>仪器无噪声。两个候选频率已知，各自的常数均值、非零振幅和相位均未知。已安排连续三个零点的测量。在看到任何数据前，能否预定一个加测时刻，对所有相位都能区分模型？看过三个读数后再选呢？给出证明。</p>
+        <p>图中的零点对应独立题面的 t = 2 天。快波在这两天内转过 800/207 周。把题面初相换算为度数，减去 28 × 360° / 207（约 48.696°），再按 360° 取模，就得到滑块的相位。最坏情况下的温差不随时间原点改变。</p>
+        <p>仪器无噪声。两个候选频率已知，各自的常数均值、正振幅和相位均未知。已安排连续三个零点的测量。在看到任何数据前，能否预定一个加测时刻，对所有相位都能区分模型？看过三个读数后再选呢？给出证明。</p>
         <details>
           <summary>展开全相位证明与加测方案</summary>
           <p>在整日格点，两个模型都能写成常数加上同频正弦和余弦的线性组合。前三点的相位在单位圆上互异，三点不共线，三个系数唯一。因此若三次读数一致，两模型均值和振幅必须相同，初相互为相反数。</p>
@@ -147,8 +148,8 @@
         <div class="turn">
           <label for="theta"><span>K₁ 与 O₁ 的夹角</span><output id="angle" for="theta">0°</output></label>
           <input type="range" id="theta" min="0" max="90" value="0">
-          <div class="bar"><b>Mf</b><div><i id="mf"></i></div><output id="mf-out" for="theta">0.0600 K</output></div>
-          <div class="bar"><b>MSf</b><div><i id="msf"></i></div><output>0.0525 K</output></div>
+          <div class="bar"><b>Mf</b><div><i id="mf"></i></div><output id="mf-out" for="theta">0.06000 K</output></div>
+          <div class="bar"><b>MSf</b><div><i id="msf"></i></div><output>0.05250 K</output></div>
           <div class="actions"><button type="button" id="rotate" class="btn">转到 60°</button><strong id="order" role="status"></strong></div>
         </div>
         <p>展开向量模平方，差频项带有方向的点积。Mf 振幅为 0.060 |cos θ| K，MSf 振幅保持 0.0525 K。转过约 28.96°，排序翻转。这里额外假设了瞬时温度响应和固定流向的分潮。</p>

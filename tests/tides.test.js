@@ -87,6 +87,18 @@ test("all one-point and two-point schedules attain the independent worst-case bo
   close(design(8, 15).gap, 0.10186409871336426);
 });
 
+test("slider phases reproduce the standalone task on its third day", () => {
+  const shift = 28 * 360 / 207;
+  for (let hour = 1; hour < 24; hour++) {
+    for (const local of [0, 60, design(hour, null).phase, design(hour, 9).phase]) {
+      const graph = pair(hour, local);
+      const task = pair(48 + hour, local + shift);
+      close(graph.fast, task.fast);
+      close(graph.slow, task.slow);
+    }
+  }
+});
+
 test("changing direction alone reverses which difference-frequency amplitude is larger", () => {
   assert.deepEqual(direction(0), {mf: 0.060, msf: 0.0525});
   assert.deepEqual(direction(90), {mf: 0, msf: 0.0525});
@@ -95,6 +107,11 @@ test("changing direction alone reverses which difference-frequency amplitude is 
   assert.ok(direction(crossing - 0.001).mf > 0.0525);
   assert.ok(direction(crossing + 0.001).mf < 0.0525);
   close(direction(60).mf, 0.030);
+  // Five decimal places preserve the ordering on the whole-degree slider, including 29°.
+  for (let theta = 0; theta <= 90; theta++) {
+    const {mf, msf} = direction(theta);
+    assert.equal(Math.sign(Number(mf.toFixed(5)) - Number(msf.toFixed(5))), Math.sign(mf - msf));
+  }
 });
 
 test("reject invalid numbers, coercion, invalid hour schedules and invalid directions", () => {
