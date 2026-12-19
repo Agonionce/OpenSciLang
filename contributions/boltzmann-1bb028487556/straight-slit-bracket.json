@@ -1,0 +1,18 @@
+{
+  "task": "boltzmann-1bb028487556",
+  "source": "ref-1bb028487556",
+  "kind": "proposal",
+  "draft": {
+    "summary": "用精确有理数包络复核等间隙水平直狭缝的两相黏性前缘模型，弥补直接根式在相等黏度和填满边界的接口缺口。",
+    "artifact": "源 §2.1 Eqs. (6)–(8)：水平、开口二维、等间隙直狭缝；H 为全间隙 (m)，L 为可填充长度 (m)，l(t) 为润湿前缘长度。假设充分发展、准稳态黏性流、忽略惯性、有效余弦为正且接触角不随时间/位置变，无外加压差或体力项，两相黏度 μw、μn 为 Pa·s，表面张力 σ 为 N/m，cosθ 无量纲，t 为 s 且 l(0)=0。定义 x=l/L、λ=μw/μn>0、τ=σH cosθ·t/(6 μn L²)。积分 Eq. (6) 得 F(x)=x(1−x/2)+λx²/2=τ。F′(x)=1−x+λx>0 在 [0,1] 严格成立，因此 0≤τ≤(1+λ)/2 时只有一个解；相等黏度 λ=1 直接 x=τ，避免把 Eq. (7) 外观上的除零误作无解，与 Eq. (8) 相符。τ=0 或填满端点给精确 x=0/1（t=0 仅是积分后的黏性模型边界，不是惯性起动预测），超过填满拒绝，不继续外推。\n\nPython 标准库参考工具 tools/capillary_imbibition.py：SlitState 接受 H_m、L_m、sigma_N_per_m、cos_theta、mu_w_Pa_s、mu_n_Pa_s、t_s，必须显式确认 horizontal_constant_gap、steady_viscous 和 fixed_contact_angle；拒绝 floats/bools、非正长度/张力/黏度、cosθ 不在 (0,1]、负时间或缺少假设。front_bracket 返回无量纲 x_lo/x_hi、米制 length_lo_m/length_hi_m 及 τ、λ、τfill；bisection bits=1..256，宽≤2^-bits，保证仅对该代数模型成立。运行 python -B -m tools.capillary_imbibition；测试用 python -B -m unittest discover -s tests -p test_capillary_imbibition.py。\n\n较窄的 Rattle ABI 候选 front_grid(a:u16,b:u16,c:u16,d:u16,bits:u8) -> Reject | Ok(klo:u32,khi:u32,N:u32)：输入已通过 SI adapter 验证的无量纲 λ=a/b、τ=c/d（a,b,d∈[1,1024]，c∈[0,1024]），再给 bits∈[1,16]；输出 Reject 或 (klo:u32,khi:u32,N:u32)。N=2^bits、k∈[0,N]；进入核心前须校验正分母、范围和 τ≤τfill。在 u64 先拓宽再乘，比较 A(k)=d·[b·k·(2N−k)+a·k²] 与 B=2·b·c·N²；无需浮点或有符号黏度差。k≤N 保证减法无下溢，且 k(2N−k)≤N²，两边 ≤2^53。Rattle 算术片段候选（未编译）：\n#[total]\npub fn grid_square(k: u32) -> u64\n    ensures { result ≡ specs.grid_square k }\n{\n    (k as u64) * (k as u64)\n}\nAnTT 词汇：\nfrom Prim.Native.Nat use ℕ, ◌*◌\nabbrev pub grid_square : ℕ → ℕ\ngrid_square k = k * k\n\nAnTT postcondition 草案：成功 iff 域成立，0≤klo≤khi≤N、khi−klo≤1、A(klo)≤B≤A(khi)。数学定义候选 natural numbers：left(a,b,d,k,kbar)=d·[b·k·kbar+a·k²]，其中 k+kbar=2N；right(b,c,N)=2bcN²。二分维持端点夹逼，每步缩短整数区间直至宽1，或精确命中时宽0。ABI 是有界接口方案，并非 Python 所有输入域；未编译、未生成 AnTT 证明。",
+    "evidence": [
+      "主源 https://doi.org/10.3390/pr13113527 ，§2.1 Eq. (6) 是等间隙无惯性形式，Eq. (7) 是两相不等黏度的闭式，Eq. (8) 是等黏度线性极限。使用 Eq. (6) 的全间隙 H 与它的符号约定，不拿变截面 Eq. (5) 外推。",
+      "合成正例：H=1 mm、L=0.1 m、σ=0.06 N/m、cosθ=0.5、μw=0.003 Pa·s、μn=0.001 Pa·s、t=0.5 s；λ=3、τ=1/4，8 位二分得到 x 在 [53/256,54/256]，乘 0.1 m 得长度界。相同参数 t=4 s 正好填满，若 t>4 s 则拒绝；非正黏度、非定接触角也拒绝。这些不是实验点。",
+      "任务建议检查 D2Q9 碰撞前后零/一阶矩，但 §2.2 Eq. (9) 另含旋移和力源（Eq. (18) 含组分力），并非 §2.1 选取的标量连续介质模型。本文以严格单调、等黏度极限和填满域检查替代，不把符号推导冒充碰撞/迁移守恒验证。"
+    ],
+    "limitations": [
+      "仅复算理想开口直狭缝的黏性极限；不含早期惯性、动态接触角、变截面、真实端部变化或二维/三维 CFD。包络是已声明方程的数值区间，不代表物理预测误差。 未将原论文 Table 1 或 LBM 输出当作实测前缘轨迹。",
+      "仅标准库参考，不声称运行过 Rattle、AnTT 或论文仿真。"
+    ]
+  }
+}
