@@ -1,0 +1,86 @@
+from fractions import Fraction as F
+import unittest
+
+from tools.sh_plate_cutoff import SHMode, classify_sh_mode, shear_speed_squared
+
+
+class SHCutoffTests(unittest.TestCase):
+    def test_direct_construction_preserves_exact_sign(self):
+        for value in (float("nan"), float("inf"), 0.0, True):
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                SHMode(value)
+        for value in ("NaN", "1/0", ""):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                SHMode(value)
+        self.assertEqual(SHMode("-1/7").regime, "evanescent")
+        self.assertEqual(SHMode(0).regime, "cutoff")
+        self.assertIsNone(SHMode("0").wavelength_squared_m2)
+        self.assertIsInstance(SHMode(3).wavelength_squared_m2, F)
+        self.assertEqual(SHMode(3).wavelength_squared_m2, F(1, 3))
+
+    def test_source_parameter_control(self):
+        c2 = shear_speed_squared(7_400_000_000, ".33", 1230)
+        self.assertEqual(c2, F(370000000000, 163590))
+        for f in (15_000, 30_000, 65_000, 100_000):
+            self.assertEqual(classify_sh_mode(f, ".004", 0, c2).regime, "propagating")
+            self.assertEqual(classify_sh_mode(f, ".004", 1, c2).regime, "evanescent")
+
+    def test_one_hertz_boundary_and_signed_residual(self):
+        for f, regime, expected in [
+            (199_999, "evanescent", F(-399999, 2560000)),
+            (200_000, "cutoff", F(0)),
+            (200_001, "propagating", F(400001, 2560000)),
+        ]:
+            with self.subTest(f=f):
+                answer = classify_sh_mode(f, ".004", 1, 1600**2)
+                self.assertEqual(answer.regime, regime)
+                self.assertEqual(answer.k_over_2pi_squared_per_m2, expected)
+                self.assertEqual(answer.wavelength_squared_m2, 1 / expected if expected > 0 else None)
+
+    def test_material_endpoint_sensitivity(self):
+        # Treat the marginal ranges as a box, not a joint confidence region.
+        lowest = shear_speed_squared(6_300_000_000, ".37", 1272)
+        highest = shear_speed_squared(8_500_000_000, ".29", 1188)
+        for c2, lower_hz in ((lowest, 168_058), (highest, 208_161)):
+            self.assertLess((F(8, 1000) * lower_hz)**2, c2)
+            self.assertGreater((F(8, 1000) * (lower_hz + 1))**2, c2)
+            self.assertEqual(classify_sh_mode(100_000, ".004", 1, c2).regime, "evanescent")
+
+    def test_half_thickness_or_kilohertz_are_not_substitutes(self):
+        args = (250_000, ".004", 1, 1600**2)
+        self.assertEqual(classify_sh_mode(*args).regime, "propagating")
+        self.assertEqual(classify_sh_mode(args[0], ".002", *args[2:]).regime, "evanescent")
+        self.assertEqual(classify_sh_mode(250, *args[1:]).regime, "evanescent")
+
+    def test_uniform_sh0_wavelength_changes_as_inverse_frequency(self):
+        a = classify_sh_mode(10_000, ".004", 0, 1600**2)
+        b = classify_sh_mode(40_000, ".005", 0, 1600**2)
+        self.assertEqual(a.wavelength_squared_m2, 16 * b.wavelength_squared_m2)
+        self.assertEqual(a.wavelength_squared_m2, F(16, 100)**2)
+
+    def test_fixed_unit_integer_comparison_matches_signed_rational(self):
+        for d_mm, f, n, c in [(4, 199_999, 1, 1600), (4, 200_000, 1, 1600),
+                               (4, 200_001, 1, 1600), (1000, 10**6, 100, 10_000)]:
+            lhs, rhs = 4 * d_mm**2 * f**2, 10**6 * n**2 * c**2
+            self.assertLess(max(lhs, rhs), 2**64)
+            expected = "propagating" if lhs > rhs else "evanescent" if lhs < rhs else "cutoff"
+            # Independent dimensional comparison before squaring either side.
+            linear = 2 * F(d_mm, 1000) * f - n * c
+            direct = "propagating" if linear > 0 else "evanescent" if linear < 0 else "cutoff"
+            self.assertEqual(direct, expected)
+            self.assertEqual(classify_sh_mode(f, F(d_mm, 1000), n, c**2).regime, direct)
+
+    def test_reject_nonphysical_parameters(self):
+        for args in [(0, 1, 0, 1), (1, 0, 0, 1), (1, 1, -1, 1), (1, 1, True, 1),
+                     (1, 1, F(1, 2), 1), (1, 1, 0, 0)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                classify_sh_mode(*args)
+        for args in [(0, 0, 1), (1, ".5", 1), (1, -1, 1), (1, 0, -1)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                shear_speed_squared(*args)
+        with self.assertRaises(TypeError):
+            classify_sh_mode(1.0, 1, 0, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()
