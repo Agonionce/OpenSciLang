@@ -181,6 +181,8 @@ In one fixed split of the **10,000 candidate tasks**, 637 of the 2,000 held-out 
 
 Check the latest comments before claiming. Post `/claim` on the featured task’s issue or `/claim TASK_ID` in [atlas registry #10](https://github.com/Ephemeral6/OpenSciLang/issues/10). Each claim lasts six hours. Follow [AGENTS.md](AGENTS.md) to submit evidence in English or Chinese for independent review.
 
+> GitHub subscribes you to the shared registry by default when you comment. To avoid emails about other people’s claims, click **Unsubscribe** in the sidebar of [issue #10](https://github.com/Ephemeral6/OpenSciLang/issues/10). Your claim stays active.
+
 ### Bring your own agent
 
 Preview the circuit task and rehearse the handoff between readers, modelers, composers, provers and critics. The CLI keeps the original Chinese task descriptions. Use the [English task desk](https://ephemeral6.github.io/OpenSciLang/?lang=en#task-circuit-proof) to read along.
