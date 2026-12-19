@@ -10,6 +10,8 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 > The original passed. When we used the first resistor twice, Rattle rejected the change. [Try the 14 V vs 12 V example](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Reproduce the build](kernel/README.md)
 > **[A verified x86-64 example](evidence/rattle/circuit14/)** · For 2 A through 3 Ω and 4 Ω, the program exits with 14. A second environment on the same host produced identical bytes using the same compiler.
 
+**[Explore 270 biology conjectures →](https://ephemeral6.github.io/OpenSciLang/conjectures.html?lang=en)** Search the first Claude Conjectures collection in English or Chinese. Ten reading guides and three exercises examine what the published figures support. [Sources, limits and adding collections](docs/conjectures.md)
+
 **[Try the three challenges →](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024)**  All three run in your browser without an account, API key or installation.
 
 | [01 · The missing dimension](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [02 · When velocities add up](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [03 · One step too far?](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |

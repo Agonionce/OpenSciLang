@@ -11,7 +11,7 @@ import time
 import unicodedata
 import uuid
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from graphlib import TopologicalSorter
 from pathlib import Path
 from threading import Thread
@@ -63,8 +63,17 @@ def index(rows):
 
 def require_text(row, *fields):
     for field in fields:
-        if not isinstance(row.get(field), str) or not row[field].strip():
-            raise ValueError(f'{row["id"]}: missing {field}')
+        if not isinstance(row, dict) or not isinstance(row.get(field), str) or not row[field].strip():
+            name = row.get("id", row.get("key", "catalog entry")) if isinstance(row, dict) else "entry"
+            raise ValueError(f"{name}: missing {field}")
+
+
+def conjecture_host(url):
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+            or any(c.isspace() or c == "\\" for c in url)):
+        raise ValueError("expected HTTPS conjecture URL")
+    return parsed.netloc.lower()
 
 
 def merge_atlas(path, tasks, sources):
@@ -111,6 +120,64 @@ def merge_atlas(path, tasks, sources):
     sources.update(references)
 
 
+def group_id(task):
+    return task.get("collection", task.get("track", "featured"))
+
+
+def merge_conjectures(path, tasks, sources):
+    """Expose catalog entries as local reading tasks, outside the DOI atlas."""
+    if path.is_symlink():
+        raise ValueError("unexpected conjectures symlink")
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    if type(data["schema"]) is not int or data["schema"] != 1 or not data["collections"]:
+        raise ValueError("unsupported or empty conjecture catalog")
+    groups = {group_id(t) for t in tasks.values()} | {"featured"}
+    seen = set()
+    for collection, meta in index(data["collections"]).items():
+        if collection in groups or not meta["entries"]:
+            raise ValueError(f"empty or conflicting collection {collection}")
+        require_text(meta, "name", "publisher", "model", "url", "published", "accessed", "field")
+        field = data["fields"][meta["field"]]
+        require_text(field, "en", "zh")
+        published = date.fromisoformat(meta["published"])
+        if date.fromisoformat(meta["accessed"]) < published:
+            raise ValueError("snapshot precedes publication")
+        origin = conjecture_host(meta["url"])
+        if "announcement" in meta:
+            conjecture_host(meta["announcement"])
+        info = dict(id=collection, title=meta["name"], field=field["zh"])
+        for entry in meta["entries"]:
+            require_text(entry, "key", "url", "en", "zh", "topic")
+            if set(entry) - {"key", "url", "en", "zh", "topic", "sourceReport", "guide"}:
+                raise ValueError("unsupported conjecture field")
+            topic = data["topics"][entry["topic"]]
+            require_text(topic, "en", "zh")
+            key = f'{collection}-{entry["key"]}'
+            ref = "src-" + key
+            if (not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", entry["key"]) or len(ref) > 80
+                    or key in tasks or ref in sources or entry["url"] in seen):
+                raise ValueError(f"invalid or duplicate conjecture {key}")
+            if conjecture_host(entry["url"]) != origin:
+                raise ValueError(f"{key}: expected a link on the collection host")
+            seen.add(entry["url"])
+            guide = entry.get("guide", {})
+            if "guide" in entry:
+                require_text(guide, "locator", "en", "zh")
+                if "exercise" in guide and guide["exercise"] not in ("share", "baseline", "independence"):
+                    raise ValueError(f"{key}: unknown exercise")
+            if entry.get("sourceReport", "") not in ("", "support", "against", "inconclusive"):
+                raise ValueError(f"{key}: unknown publisher report")
+            sources[ref] = dict(id=ref, title=entry["en"], url=entry["url"], year=published.year,
+                                locator=f'{meta["name"]} #{entry["key"]} · {guide.get("locator", "Title")}',
+                                publisher=meta["publisher"], model=meta["model"], accessed=meta["accessed"],
+                                published=meta["published"], collection=collection, external_id=entry["key"],
+                                collection_url=meta["url"], topic=topic, field=field,
+                                source_report=entry.get("sourceReport"), review="unreviewed")
+            tasks[key] = dict(id=key, title=entry["zh"], collection=collection, track_info=info,
+                              role="reader", source=ref, depends=[],
+                              brief=guide.get("zh", "核对原始表述、证据来源与适用范围，记录尚未解决的疑问。"))
+
+
 def load_catalog(path):
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     sources, tasks = index(data["sources"]), index(data["tasks"])
@@ -122,12 +189,20 @@ def load_catalog(path):
         if any("track" in task for task in tasks.values()):
             raise ValueError("featured entries cannot override atlas tracks")
         merge_atlas(path.with_name("atlas.json"), tasks, sources)
+    if any("collection" in t for t in tasks.values()):
+        raise ValueError("collection is reserved for conjectures")
+    if "conjectures" in data:
+        if data["conjectures"] != "conjectures.json":
+            raise ValueError("expected sibling conjectures.json")
+        merge_conjectures(path.with_name("conjectures.json"), tasks, sources)
     for key, task in tasks.items():
         if task["source"] not in sources or task["role"] not in ROLES:
             raise ValueError(f"{key}: unknown source or role")
         deps = task["depends"]
         if not isinstance(deps, list) or any(d not in tasks for d in deps) or len(set(deps)) != len(deps):
             raise ValueError(f"{key}: invalid dependencies")
+        if any("collection" in tasks[d] for d in deps):
+            raise ValueError(f"{key}: cannot depend on a conjecture")
         if "track" not in task and any("track" in tasks[d] for d in deps):
             raise ValueError(f"{key}: featured tasks must run independently of the atlas")
     # Detect cycles even if a particular run selects only part of the graph.
@@ -136,7 +211,7 @@ def load_catalog(path):
 
 
 def select(tasks, targets):
-    pending = list(targets) if targets is not None else [k for k, t in tasks.items() if "track" not in t]
+    pending = list(targets) if targets is not None else [k for k, t in tasks.items() if group_id(t) == "featured"]
     selected = set()
     while pending:
         key = pending.pop()
@@ -179,7 +254,13 @@ def brief(task, sources, inputs):
             "limitations": ["nonempty list of unresolved issues or assumptions"],
         },
     }
-    if "track" in task:
+    if "collection" in task:
+        result["instruction"] += (
+            " This is an unreviewed conjecture. Check the publisher's wording and date. "
+            "Distinguish observations, inferences and publisher reports from independent evidence. "
+            "Give a bibliographic review only. Record missing sources and do not post a claim."
+        )
+    elif "track" in task:
         if "compare" in task:
             result["comparison_source"] = sources[task["compare"]]
         result["coordination"] = {
@@ -370,7 +451,7 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
 def tracks_for(tasks):
     groups = {}
     for task in tasks.values():
-        key = task.get("track", "featured")
+        key = group_id(task)
         if key not in groups:
             info = task.get("track_info", {"id": key, "field": "精选", "title": "原始协作任务"})
             groups[key] = {**info, "count": 0}
@@ -392,7 +473,7 @@ def list_page(tasks, sources, args):
     matches = 0
     page = []
     for task in tasks.values():
-        track = task.get("track", "featured")
+        track = group_id(task)
         if (args.track and track != args.track) or (args.role and task["role"] != args.role):
             continue
         source = sources[task["source"]]
@@ -402,6 +483,9 @@ def list_page(tasks, sources, args):
                       group.get("field", ""), group.get("title", ""), group.get("question", ""),
                       source["id"], source["title"], str(source.get("year", "")), source["locator"],
                       source["url"], unquote(source["url"]), str(source.get("doi") or "")]
+            if "collection" in task:
+                fields.extend([source["publisher"], source["model"], *source["topic"].values(),
+                               *source["field"].values()])
             haystack = normalized(" ".join(fields))
             if not all(w in haystack for w in words):
                 continue
@@ -431,7 +515,7 @@ def main(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="action", required=True)
     listing = commands.add_parser("list", help="browse the research catalog without launching workers")
-    listing.add_argument("--track", help="track ID, or featured for the original tasks")
+    listing.add_argument("--track", help="atlas track ID, conjecture collection ID or featured")
     listing.add_argument("--role", choices=ROLES)
     listing.add_argument("--search", "-q", default="", help="words in the task or source metadata")
     listing.add_argument("--page", type=int, default=1, help="1-based page number")

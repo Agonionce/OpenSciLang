@@ -59,10 +59,11 @@ def export(path, name, kind, tasks):
 
 
 def audit(tasks, sources):
-    if any(type(t.get("issue")) is not int or t["issue"] < 1 for t in tasks.values()):
+    coordinated = [t for t in tasks.values() if "collection" not in t]
+    if any(type(t.get("issue")) is not int or t["issue"] < 1 for t in coordinated):
         raise ValueError("need positive GitHub issue numbers")
-    featured = [t["issue"] for t in tasks.values() if "track" not in t]
-    shared = {t["issue"] for t in tasks.values() if "track" in t}
+    featured = [t["issue"] for t in coordinated if "track" not in t]
+    shared = {t["issue"] for t in coordinated if "track" in t}
     if len(set(featured)) != len(featured) or shared.intersection(featured):
         raise ValueError("featured issues must be unique and separate from atlas issues")
     for s in sources.values():
@@ -92,7 +93,8 @@ def audit(tasks, sources):
         count += 1
     if examples:
         raise ValueError("missing catalog example(s) under contributions/: " + ", ".join(sorted(examples)))
-    print(f"Format only: {len(tasks)} tasks ({len(featured)} featured, {len(tasks)-len(featured)} atlas), "
+    print(f"Format only: {len(tasks)} tasks ({len(featured)} featured, {len(coordinated)-len(featured)} atlas, "
+          f"{len(tasks)-len(coordinated)} conjectures), "
           f"{len(sources)} sources, {count} submissions.")
 
 
