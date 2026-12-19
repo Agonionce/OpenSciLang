@@ -6,6 +6,8 @@
 
 **[Check Figure 9 yourself →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)** Move the errors between classes and test whether rounding can explain the scores. No install or sign-in. [Read the derivation](audits/transit-metrics/)
 
+**Teach it in 20 minutes.** [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide and rubric](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [Printable copies](lesson/)
+
 **[Get the independent audit prompt →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked text into a fresh chat. The agent must choose a claim, identify an assumption, build a model and try to overturn its conclusion. The prompt names no figure and assumes no error.
 
 [![Paper audit. Can 99.02% accuracy and a true skill statistic of 0.97 both be right? Click to test the four counts in Figure 9.](art/social/metrics-en.png)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en)
