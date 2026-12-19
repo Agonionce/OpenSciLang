@@ -1,0 +1,53 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_coulomb_fv3ln_mk:openscilang_coulomb (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_coulomb_fv3ln_mk:openscilang_coulomb (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_coulomb_fv3ln_mk:openscilang_coulomb (1 packages loaded, 5 targets configured).
+[7 / 9] Checking the theorem of //openscilang_coulomb_fv3ln_mk:openscilang_coulomb; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/openscilang_coulomb_fv3ln_mk/BUILD.bazel:3:15: Checking the theorem of //openscilang_coulomb_fv3ln_mk:openscilang_coulomb failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_coulomb_fv3ln_mk:openscilang_coulomb) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_coulomb --output bazel-out/k8-fastbuild/bin/openscilang_coulomb_fv3ln_mk/openscilang_coulomb.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `coulomb_exact_match` has goals that its tactic doesn't prove
+  --> openscilang_coulomb_fv3ln_mk/src/lib.rt:46:1
+   |
+46 | pub fn coulomb_exact_match(tau1: u16, d1: u16, tau2: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { tau1 : ℕ; d1 : ℕ; tau2 : ℕ; d2 : ℕ; }
+      ranges : { tau1 : args.tau1 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); tau2 : args.tau2 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      after-if-tau1-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-tau1-eq0-2 : { branch :
+        | inl way
+          if-tau1-eq0 : { is : args.tau1 ≡ 0; }
+        | inr way
+          if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+          if-tau2-eq0 : { is : args.tau2 ≡ 0; }
+        }
+        value-is : after-if-tau1-eq0.value ≡ false
+      | inr way
+        if-tau1-eq0 : { is : ¬ (args.tau1 ≡ 0); }
+        if-tau2-eq0 : { is : ¬ (args.tau2 ≡ 0); }
+        coulomb_product_u64 : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = args.tau1, d = args.d1, result = coulomb_product_u64.result; }; range : coulomb_product_u64.result < (2 ^ 64); }
+        coulomb_product_u64-else-tau2-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = args.tau2, d = args.d2, result = coulomb_product_u64-else-tau2-eq0.result; }; range : coulomb_product_u64-else-tau2-eq0.result < (2 ^ 64); }
+        value-is : after-if-tau1-eq0.value ≡ eqb coulomb_product_u64.result coulomb_product_u64-else-tau2-eq0.result
+      }
+    goal returns, line 53 : ⟦(result ≡ true) ↔ specs.CoulombExactRat tau1 d1 tau2 d2⟧ where tau1 = args.tau1, d1 = args.d1, tau2 = args.tau2, d2 = args.d2, result = after-if-tau1-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_coulomb.crate.needs use coulomb_exact_match-returns-goal
+      pub coulomb_exact_match-returns {𝓁} : coulomb_exact_match-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      coulomb_exact_match-returns known = grind_qf
+
+found 1 error
+Target //openscilang_coulomb_fv3ln_mk:openscilang_coulomb failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.784s, Critical Path: 2.65s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Coulomb kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_coulomb_fv3ln_mk:openscilang_coulomb']' returned non-zero exit status 1.

@@ -22,6 +22,9 @@ kernel/negative_control.py text eol=lf
 kernel/verify_runtime.py text eol=lf
 kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
+kernel/coulomb/BUILD.bazel text eol=lf
+kernel/coulomb/verify_coulomb.py text eol=lf
+kernel/coulomb/negative_control_coulomb.py text eol=lf
 .well-known/agent-skills/index.json text eol=lf
 .well-known/agent-skills/*.zip binary
 rounding/*.jsonl text eol=lf
