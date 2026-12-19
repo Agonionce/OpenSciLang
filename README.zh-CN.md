@@ -24,6 +24,7 @@
 
 ## Agent 能证明什么？
 
+- **只给 Agent 原文。** 试试[土壤降温](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[重力流](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)。保存首答后，用交互实验复核社区投稿中的一项判断。[从命令行获取六份题面](docs/research.md#open-ended-l5-investigations--开放式论文审计)
 - [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
 - **通过 MCP 在编辑器里解题**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
 
