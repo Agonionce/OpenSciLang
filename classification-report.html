@@ -109,6 +109,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <p data-zh="假定每个样本只有一个类别，两个类别都有真实样本，所有分数来自同一次无权重测试。某类没有任何预测时，精确率按零处理。跨折均值和加权样本需要另建模型。">Use one unweighted test set with exactly two observed classes and one label per sample. Precision is zero for a class with no predictions. Fold averages and sample weights require a different model.</p>
         <p data-zh="每类最多十亿个样本。若只靠边界无法得出结论，且两类错误数的候选区间宽度之和超过十万，页面会提示暂未判定。">Supports may reach one billion per class. If the error ranges span more than 100,000 steps combined and the corners do not settle the result, the check returns unresolved.</p>
         <p data-zh="按保留的小数位取最近舍入，两个中点逐项独立计入。可能存在只在中点处理不统一时才符合的解。这里检查的是显示精度下的相容性，无法据此确认原始计数或判断差异成因。">Each printed value admits both nearest rounding ties independently. Some solutions may require different tie choices. The result checks decimal compatibility. It cannot establish the original table or diagnose a discrepancy.</p>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md" data-zh="Python 安装与用法 ↗">Install for Python ↗</a> · <a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb" data-zh="在 Colab 比较两到四位小数 ↗">Compare rounding in Colab ↗</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md" data-zh="算法证明、输入上限与测试 ↗">Proof, input limits and tests ↗</a></p>
       </div>
       <div>

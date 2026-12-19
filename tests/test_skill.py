@@ -35,6 +35,12 @@ class SkillTests(unittest.TestCase):
             for lang in ("en", "zh"):
                 self.assertEqual(run("prompt", "--lang", lang, "--seed", "42").stdout.strip(),
                                  ask(questions(42), lang))
+            self.assertIn("2500", run("reconstruct","--demo","--lang","zh").stdout)
+            conflict = "night 1.00 1.00 1.00 20\nday 1.00 1.00 1.00 20\naccuracy 0.50 40"
+            bad = run("reconstruct","-","--check","--json",answer=conflict,status=1)
+            self.assertEqual(json.loads(bad.stdout)["status"],"incompatible")
+            invalid = run("reconstruct","-",answer=conflict.replace("1.00","9.00"),status=2)
+            self.assertNotIn("night",invalid.stderr)
             self.assertIn("R. Boyle", run("source", "boyle", "--lang", "zh").stdout)
             self.assertIn("不符", run("audit", "--demo", "--lang", "zh").stdout)
             table = '{"tn":8,"fp":2,"fn":1,"tp":9,"accuracy_pct":"85.0","tss":"0.70"}'

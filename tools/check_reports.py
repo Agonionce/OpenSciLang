@@ -9,6 +9,7 @@ from pathlib import Path
 from random import Random
 import re
 import subprocess
+import sys
 
 import sklearn
 from sklearn.metrics import classification_report
@@ -130,13 +131,25 @@ def main():
 
     data = list(known.values())
     assert len(data) == sum(kinds.values()) >= 100
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from openscilang import reconstruct
+    for row in data:
+        result = reconstruct(row["text"])
+        assert (result.count, result.min_errors, result.max_errors) == (row["count"], row["min"], row["max"])
+        row["link"] = result.replay_url().split("#", 1)[1]
     # Feed synthetic reports directly to the same module loaded by the browser.
     check = """
     const audit = require('./report-core.js');
     const data = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
     const errors = m => m && m[0][1] + m[1][0];
     for (const row of data) {
-        const z = audit.solve(audit.parse(row.text));
+        const report = audit.parse(row.text);
+        const link = "#" + row.link;
+        if (audit.encode(report) !== link || audit.decode(link) !== audit.normalized(report)) {
+            throw new Error("Replay link differs from the source report");
+        }
+        const z = audit.solve(report);
         if (z.count !== BigInt(row.count) || errors(z.best) !== row.min || errors(z.worst) !== row.max) {
             console.error(row, z);
             process.exit(1);

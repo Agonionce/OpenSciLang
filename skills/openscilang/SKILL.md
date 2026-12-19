@@ -1,6 +1,6 @@
 ---
 name: openscilang
-description: Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, check a binary confusion matrix, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.
+description: Audit a scientific paper, reported metric, equation, numerical shortcut or implementation. Use when asked to reproduce a claim from a PDF, reconstruct a scikit-learn classification report, check a binary confusion matrix, challenge a modeling assumption, find a counterexample, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.
 ---
 
 # OpenSciLang
@@ -10,6 +10,10 @@ description: Audit a scientific paper, reported metric, equation, numerical shor
 - If the user supplies a paper, table, excerpt or claim, start there. Read [the audit protocol](references/audit.md) for evidence, controls and the exact accuracy/TSS checker. Report what remains unresolved. Never assume the source contains a mistake.
 - To set a source-only challenge, run `python -I "<skill-dir>/scripts/lab.py" source` with Python 3.11+. This selects one of 79 public sources. Add a source ID after `source` to repeat it, `--lang zh` for Chinese, or `--json` to record the ID. Give the solver just the plain prompt. It contains a citation and instructions. No paper is downloaded.
 - When solving a blind task, keep prior submissions, demonstrations, script internals and answer keys closed. Work from the primary source and save the independent result before comparing it with any example. Never score an open review with the exercise grader.
+
+## Reconstruct a printed classification report
+
+For two observed classes use the [binary report procedure](references/audit.md#printed-reports). Preserve every displayed digit. Distinguish arithmetic compatibility, inconsistent scores, invalid inputs and unresolved checks. Never invent extra precision or expose private scores in a link.
 
 ## Check a claim
 

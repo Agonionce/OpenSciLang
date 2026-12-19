@@ -35,7 +35,7 @@ def outputs():
     prompts = catalog()
     yield ROOT / "openscilang/sources.py", prompts
     sources.append(prompts.rstrip())
-    for module in ("__init__", "problems", "audit", "cli", "__main__"):
+    for module in ("__init__", "problems", "audit", "reconstruction", "cli", "__main__"):
         lines = read(f"openscilang/{module}.py").splitlines()
         sources.append("\n".join(line for line in lines if not line.startswith("from .")).strip())
     yield SKILL / "scripts/lab.py", "\n\n".join(sources) + "\n"

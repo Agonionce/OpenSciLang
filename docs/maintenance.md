@@ -2,6 +2,18 @@
 
 我们的核心指标是能被独立复现、还能拦住已知错误的科学模型数量。分别记录工具链构建、库证明检查、独立复现、错误对照、可执行文件与实验数据。某一栏通过不能代替其余各栏。
 
+## Python 离线工具发布
+
+从经过审查的干净提交构建。用 Python 3.11+ 和自带兼容构建后端的 uv（本次验证使用 0.13.12），目标目录需为新目录。构建脚本只生成文件，不上传，也不会修改现有安装。
+
+```sh
+python tools/sync_skill.py --check
+python tools/build_python_release.py dist
+python dist/openscilang.pyz reconstruct --demo --json
+```
+
+构建结果包含 wheel、源码分发包、Python 单文件、独立 Skill、两份图表数据和 SHA-256 清单。在全新虚拟环境中用 `python -m pip install --no-index --no-deps` 安装具体的 wheel 路径，离开仓库再运行 `openscilang reconstruct --demo --json`，避免当前目录的源码遮蔽安装结果。核对应有 2,500 张相容矩阵，错误数范围为 0 到 98。在装有 scikit-learn 的开发环境另跑 `python tools/check_reports.py` 比对 Python、网页和独立穷举结果。发布后从公开地址下载，逐项核对摘要，并复测安装命令。
+
 ## 每次变更
 
 [项目检查](../.github/workflows/checks.yml)在主分支推送、拉取请求和人工触发时运行。使用独立的 GitHub 托管 Linux 和 Windows 环境，仓库权限限制为只读。测试不需要私人模型、写入令牌或本地构建缓存。不要将社区提交送到存有私人凭据的机器执行。

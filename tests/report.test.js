@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {parse, solve, encode, decode, normalized} = require("../report-core.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
-const demo = read("classification-report.html").match(/<textarea id="report"[^>]*>([^<]+)/)[1];
+const reportText = name => read(name).match(/<textarea id="report"[^>]*>([^<]+)/)[1];
+const demo = reportText("classification-report.html");
 const one = "A 0.86 0.90 0.88 20\nB 0.89 0.85 0.87 20\naccuracy 0.88 40\n" +
             "macro avg 0.88 0.88 0.87 40\nweighted avg 0.88 0.88 0.87 40";
 
@@ -15,7 +16,8 @@ test("both locales display the same 2,500-solution puzzle and proof", () => {
   assert.deepEqual(x.best, [[9999,0],[0,9999]]);
   assert.deepEqual(x.worst, [[9950,49],[49,9950]]);
   for (const name of ["classification-report.html","zh/classification-report.html"]) {
-    assert.ok(read(name).includes(demo));
+    assert.equal(reportText(name).replaceAll("\r\n","\n"), demo.replaceAll("\r\n","\n"));
+    assert.deepEqual(solve(parse(reportText(name))), x);
     assert.ok(read(name).includes("9,949 / 9,999"));
   }
   for (const file of ["README.md","README.zh-CN.md","index.html","zh/index.html","metrics.html","zh/metrics.html"]) {

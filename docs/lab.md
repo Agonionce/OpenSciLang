@@ -14,6 +14,18 @@ The offline lab uses Python 3.11 or later and its standard library. It never cal
 
 离线版只需 Python 3.11 或更新版本。练习程序不调用模型，不下载论文，不向 GitHub 发帖，也不会执行答案中的代码。将题目交给其他服务时，请自行确认其费用和数据处理方式。
 
+## Reconstruct a classification report · 反推混淆矩阵
+
+Use the printed text from a binary test. Preserve displayed precision. The [Python guide](python.md) includes the wheel, notebook, exit codes and assumptions. A check using only the two class rows may yield more solutions than a full report including averages.
+
+输入二分类报告的文本，保留小数位。工具会核验所有提供的分数，包括汇总行。参见 [Python 版说明](python.md#中文)及[推导](classification-report.md#中文)。
+
+```sh
+python openscilang.pyz reconstruct --demo
+python openscilang.pyz reconstruct report.txt --lang zh
+python openscilang.pyz reconstruct report.txt --check --json
+```
+
 <a id="paper"></a>
 ## Review a paper · 论文复核
 
