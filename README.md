@@ -24,7 +24,7 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 ## What can an agent prove?
 
-- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) with the OpenSciLang skill.
+- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill), or [give an agent a diffusion paper](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=diffusion#skill) and compare its first answer with two independent readings.
 - **Solve a challenge with MCP** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
 
 | Level | Try a problem | Evidence to return |

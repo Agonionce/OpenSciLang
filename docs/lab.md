@@ -81,6 +81,10 @@ Try the bundled example from the project root. The expected range is 0 through 9
 python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json
 ```
 
+**Try a published paper.** Give a fresh agent [this prompt](../audits/diffusion/open.txt). Save its answer before you [compare two independent readings and rerun the calculation](../audits/diffusion/).
+
+**实测一篇论文。** 把[这份题面](../audits/diffusion/open.zh.txt)交给新会话。保存回答后，再[对照两份独立首答和精确复算](../audits/diffusion/zh.md)。
+
 > Use $openscilang to audit one claim in the attached paper. Locate the evidence, build the smallest model that can test it, and try to overturn your result. Report a control and any missing evidence.
 
 > 用 $openscilang 复核附件中的论文。自行选择一个可检验的主张，定位原文，建立最小模型，尝试推翻自己的判断。给出对照和仍然缺失的证据。

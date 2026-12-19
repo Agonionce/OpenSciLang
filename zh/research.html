@@ -151,11 +151,13 @@
           <label for="skill-task">2　新开对话，选择复核任务</label>
           <select id="skill-task" disabled>
             <option value="report">复算一份满分报告 · 合成示例</option>
+            <option value="diffusion">独立审读 · 一篇扩散方程论文</option>
             <option value="paper">复核自己提供的论文</option>
             <option value="draw">从 79 份来源中抽一道独立审读题</option>
           </select>
           <pre id="skill-example">使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。</pre>
           <button class="btn" type="button" id="copy-skill-example" hidden>复制题面</button>
+          <p id="skill-review" hidden><a class="jump" href="https://www.mdpi.com/2227-7390/14/2/285">打开论文 ↗</a> · <a class="jump" id="skill-comparison" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/README.md">保存首答后，对照两份独立审读与复算 ↗</a></p>
           <p id="skill-check"><a class="jump" href="./classification-report.html">保留首答后，在浏览器中复核 →</a></p>
           <p>脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。</p>
         </div>
