@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments)
 
 **AI 能验证三百年的科学吗？** OpenSciLang 把科学命题变成可以复算的实验。先试一篇真实论文。研究者用 30 万条模拟光变曲线测试行星凌日识别模型。论文报告的两项指标能从同一组计数得出吗？
 

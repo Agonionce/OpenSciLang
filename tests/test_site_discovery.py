@@ -1,4 +1,5 @@
 """Check the rendered files that are actually published from main."""
+from datetime import datetime
 from html.parser import HTMLParser
 import re
 import struct
@@ -15,6 +16,7 @@ class Page(HTMLParser):
         self.resources = []
         self.ids = []
         self.alternates = {}
+        self.feeds = []
         self.meta = {}
         self.feed(html)
         self.close()
@@ -29,7 +31,10 @@ class Page(HTMLParser):
             if attrs["rel"] == "canonical":
                 self.canonical = attrs["href"]
             if attrs["rel"] == "alternate":
-                self.alternates[attrs["hreflang"]] = attrs["href"]
+                if attrs.get("type") == "application/atom+xml":
+                    self.feeds.append(attrs["href"])
+                else:
+                    self.alternates[attrs["hreflang"]] = attrs["href"]
         if attrs.get("id") == "language":
             self.switch = attrs["href"]
         if tag == "meta":
@@ -61,6 +66,7 @@ class DiscoveryTests(unittest.TestCase):
                 zh = relative.startswith("zh/")
                 self.assertEqual(data.language, "zh-CN" if zh else "en")
                 self.assertEqual(data.canonical, url)
+                self.assertEqual(data.feeds, [address("index", zh) + "feed.xml"])
                 self.assertEqual(data.meta["og:url"], url)
                 self.assertEqual(data.meta["og:description"], data.meta["description"])
                 self.assertEqual(data.meta["og:locale"], "zh_CN" if zh else "en_US")
@@ -85,6 +91,48 @@ class DiscoveryTests(unittest.TestCase):
                     local = urlsplit(target.removeprefix(ORIGIN)).path
                     self.assertTrue((ROOT / (local or "index.html")).exists(), ref)
         self.assertEqual(len(images), len(links))
+
+    def test_experiments_are_readable_in_both_feeds(self):
+        ns = {"a": "http://www.w3.org/2005/Atom"}
+        editions = []
+        for zh in (False, True):
+            folder = ROOT / "zh" if zh else ROOT
+            home = address("index", zh)
+            html = (folder / "index.html").read_text(encoding="utf-8")
+            listing = html.split("<!-- experiments:start -->")[1].split("<!-- experiments:end -->")[0]
+            feed = ElementTree.parse(folder / "feed.xml").getroot()
+            self.assertEqual(feed.get("{http://www.w3.org/XML/1998/namespace}lang"), "zh-CN" if zh else "en")
+            self.assertEqual(feed.find('a:link[@rel="self"]', ns).get("href"), home + "feed.xml")
+            outline = ElementTree.parse(folder / "experiments.opml").find("body/outline")
+            self.assertEqual(outline.get("xmlUrl"), home + "feed.xml")
+            self.assertEqual(outline.get("htmlUrl"), feed.find('a:link[@rel="alternate"]', ns).get("href"))
+            paths, dates = [], []
+            for entry in feed.findall("a:entry", ns):
+                path = entry.findtext("a:id", namespaces=ns).removeprefix(home)
+                self.assertIn(f'href="./{path}"', listing)
+                paths.append(path)
+                date = entry.findtext("a:updated", namespaces=ns)
+                datetime.strptime(date, "%Y-%m-%dT%H:%M:%SZ")
+                dates.append(date)
+                target = entry.find("a:link", ns).get("href")
+                self.assertEqual(target.replace("?lang=en", ""), home + path)
+                page, _, anchor = path.partition("#")
+                self.assertIn(page.removesuffix(".html"), PAGES)
+                if anchor:
+                    self.assertIn(anchor, Page((folder / page).read_text(encoding="utf-8")).ids)
+                body = entry.findtext("a:content", namespaces=ns)
+                self.assertIn(f'href="{target}"', body)
+                self.assertIn('href="https://github.com/Ephemeral6/OpenSciLang/', body)
+                for tag in ("title", "summary", "content"):
+                    value = entry.findtext("a:" + tag, namespaces=ns)
+                    self.assertTrue(value.strip())
+                    self.assertEqual(bool(re.search(r"[\u4e00-\u9fff]", value)), zh)
+            self.assertEqual(len(set(paths)), len(paths))
+            self.assertGreaterEqual(len(paths), 5)
+            self.assertEqual(dates, sorted(dates, reverse=True))
+            self.assertEqual(feed.findtext("a:updated", namespaces=ns), dates[0])
+            editions.append((paths, dates))
+        self.assertEqual(*editions)
 
     def test_localization_preserves_inline_svg_and_script_order(self):
         for page in PAGES:

@@ -10,6 +10,7 @@
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/">
   <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/">
   <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang 科学实验" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="OpenSciLang · AI 能验证三百年的科学吗？">
@@ -334,6 +335,53 @@ https://doi.org/10.3390/axioms12040348
       </div>
     </section>
 
+    <section class="section" id="experiments" aria-labelledby="experiment-heading">
+      <div class="section-title">
+        <h2 id="experiment-heading">实验选读</h2>
+        <a class="follow-link" href="#follow">订阅新实验 ↓</a>
+      </div>
+      <ul class="experiment-list">
+        <!-- experiments:start -->
+        <li>
+          <span>天文学</span>
+          <a href="./metrics.html#one-sample">行星检测能同时报出 99.02% 和 0.97 吗？</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/pull/246">@Monkeypox966 的独立复核 · #246</a>
+        </li>
+        <li>
+          <span>机器学习</span>
+          <a href="./classification-report.html">满分分类报告能藏下多少次错误？</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md">推导与测试</a>
+        </li>
+        <li>
+          <span>热力学</span>
+          <a href="./one-degree.html">只升温一度，从几度开始测？</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/pull/193">@UknownPerson 的原始算例 · #193</a>
+        </li>
+        <li>
+          <span>反问题</span>
+          <a href="./afterglow.html">四次亮度读数能确定第五次吗？</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js">精确计算模型</a>
+        </li>
+        <li>
+          <span>力学</span>
+          <a href="./rods.html">圆杆扭振频率相同，哪根更硬？</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/pull/82">@UknownPerson 的提案 · #82</a>
+        </li>
+        <!-- experiments:end -->
+      </ul>
+      <div id="follow">
+        <div>
+          <h3>用 RSS 阅读器订阅</h3>
+          <p>将中文订阅地址粘贴到阅读器，或导入 OPML。每期包含问题、复算思路和原始出处。</p>
+        </div>
+        <div class="follow-actions">
+          <button class="btn" id="copy-feed" type="button" hidden>复制订阅地址</button>
+          <a href="./feed.xml" id="feed-url">中文 Atom</a>
+          <a href="./experiments.opml" id="feed-opml" download="OpenSciLang.opml">下载 OPML ↓</a>
+        </div>
+        <p id="feed-status" role="status"></p>
+      </div>
+    </section>
     <section class="section" id="notes" aria-labelledby="records">
       <div class="section-title">
         <h2 id="records">研究手记</h2>
@@ -358,6 +406,7 @@ https://doi.org/10.3390/axioms12040348
     </main>
   <footer class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments">订阅实验</a>
     <a href="./#notes">研究手记</a>
     <a href="./#sources">文献索引</a>
     <a href="https://github.com/Ephemeral6/OpenSciLang/issues">议题</a>

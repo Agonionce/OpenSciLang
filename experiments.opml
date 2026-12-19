@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>OpenSciLang experiments</title>
+  </head>
+  <body>
+    <outline type="rss" text="OpenSciLang experiments" title="OpenSciLang experiments" xmlUrl="https://ephemeral6.github.io/OpenSciLang/feed.xml" htmlUrl="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" />
+  </body>
+</opml>
