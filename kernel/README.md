@@ -1,6 +1,6 @@
 # Rattle kernel · 直流串联电路
 
-**The library and a fixed program passed local checks on 19 December 2026.** The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover the 14 V example in two environments sharing a host and compiler. Reproduction on another host and experimental measurements are open.
+**The library and a fixed program passed local checks on 19 December 2026.** The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover three checks of the fixed 14 V example on one host. The first repeat reused the compiler. The [third run](../evidence/rattle/circuit14/cold/) bootstrapped Rattle again from source in a separate environment. The two compilers and all three ELF files matched within their respective groups. Reproduction on another host and experimental measurements are open.
 
 ## Scope
 

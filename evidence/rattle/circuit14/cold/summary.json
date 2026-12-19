@@ -1,0 +1,115 @@
+{
+  "scope": "One host, two compiler bootstraps and three checks of the fixed circuit(2, 3, 4) program. Unsigned local records. No cross-host or experimental claim.",
+  "upstream": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "library_baseline": "4a5de7821f07e80e93ef281d03ebe2722ab236f7",
+  "kernel_source_for_comparison": "8cc52c7d2d11ff80914279750ed4c103fdcb1cc2",
+  "architecture": "x86_64 Linux (WSL2)",
+  "compiler_comparison": [
+    {
+      "file": "build/stage1/bootstrap",
+      "first_sha256": "afa2ab2610a69e38f57c0628b600283de3cd6e138a14242dfe8e93715982b764",
+      "rebuild_sha256": "afa2ab2610a69e38f57c0628b600283de3cd6e138a14242dfe8e93715982b764",
+      "equal_bytes": true,
+      "size": 110821376
+    },
+    {
+      "file": "build/stage1/bootstrap.work/stubs",
+      "first_sha256": "2911abad015f7c10f7ad98d9b8c987e5473f2fc6dd1da4af35ccec586f5d73a5",
+      "rebuild_sha256": "2911abad015f7c10f7ad98d9b8c987e5473f2fc6dd1da4af35ccec586f5d73a5",
+      "equal_bytes": true,
+      "size": 417
+    },
+    {
+      "file": "build/stage2/rattle",
+      "first_sha256": "3afba12bb911d5190573d1c0f68495464d0339aaf7f8f4f2093ca90cd20c286c",
+      "rebuild_sha256": "3afba12bb911d5190573d1c0f68495464d0339aaf7f8f4f2093ca90cd20c286c",
+      "equal_bytes": true,
+      "size": 133769472
+    },
+    {
+      "file": "build/stage3/rattle",
+      "first_sha256": "3766975e477db29a75ae4b765d91fe4ec3094f4bcc62986fa131cce1e2accda5",
+      "rebuild_sha256": "3766975e477db29a75ae4b765d91fe4ec3094f4bcc62986fa131cce1e2accda5",
+      "equal_bytes": true,
+      "size": 108797104
+    },
+    {
+      "file": "build/stage4/rattle",
+      "first_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "rebuild_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "equal_bytes": true,
+      "size": 111869920
+    },
+    {
+      "file": "build/stage5/rattle",
+      "first_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "rebuild_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "equal_bytes": true,
+      "size": 111869920
+    },
+    {
+      "file": "build/rattle",
+      "first_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "rebuild_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "equal_bytes": true,
+      "size": 111869920
+    }
+  ],
+  "elf_files_byte_identical": true,
+  "cold_bootstrap": {
+    "started_utc": "2026-12-19T11:53:37Z",
+    "bootstrap_log_original_sha256": "04b4aebd83d5013258d790f8031e1c2f26161bd3d386857230ee8f6b20607540",
+    "verify_log_original_sha256": "983ce18bec62c78656e6a5531273188b577f190f2a68bc5eb524fe2d94a9e942",
+    "exit_code": 0,
+    "stage1_warning": "11 functions not compiled. The log warns of overflow if called.",
+    "preloaded_dependency_archives": 240,
+    "control_report_status": "review_required"
+  },
+  "runs": [
+    {
+      "run": "first build",
+      "receipt": "../first/receipt.json",
+      "finished_utc": "2026-12-19T11:46:01.176456+00:00",
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "theorem_sha256": "47ee1c9702ccd5cddac56f2d1e18964304049d3dd5d750b2089d378b85c20a08",
+      "elf_sha256": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+      "elf_bytes": 78976,
+      "entry": "0x3010",
+      "exit_status": 14,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "changed_resistor_bazel_exit": 1,
+      "changed_guarantee_bazel_exit": 1
+    },
+    {
+      "run": "isolated repeat with first compiler",
+      "receipt": "../replay/receipt.json",
+      "finished_utc": "2026-12-19T11:46:46.942662+00:00",
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "theorem_sha256": "47ee1c9702ccd5cddac56f2d1e18964304049d3dd5d750b2089d378b85c20a08",
+      "elf_sha256": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+      "elf_bytes": 78976,
+      "entry": "0x3010",
+      "exit_status": 14,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "changed_resistor_bazel_exit": 1,
+      "changed_guarantee_bazel_exit": 1
+    },
+    {
+      "run": "isolated rebuild from source",
+      "receipt": "program/receipt.json",
+      "finished_utc": "2026-12-19T15:10:05.639578+00:00",
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "theorem_sha256": "47ee1c9702ccd5cddac56f2d1e18964304049d3dd5d750b2089d378b85c20a08",
+      "elf_sha256": "66b3dba128e587279519d0b173aca4ba14071961f731ae22ba9e927d2f82c3f2",
+      "elf_bytes": 78976,
+      "entry": "0x3010",
+      "exit_status": 14,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "changed_resistor_bazel_exit": 1,
+      "changed_guarantee_bazel_exit": 1
+    }
+  ]
+}

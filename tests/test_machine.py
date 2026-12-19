@@ -8,7 +8,7 @@ from kernel import audit, verify, verify_machine as machine
 
 
 ROOT = Path(__file__).resolve().parents[1] / "evidence" / "rattle" / "circuit14"
-RUNS = (ROOT / "first", ROOT / "replay")
+RUNS = (ROOT / "first", ROOT / "replay", ROOT / "cold/program")
 
 
 def read(path):
@@ -23,7 +23,7 @@ class MachineEvidence(unittest.TestCase):
     def test_manifest_and_inputs(self):
         listed = (ROOT / "SHA256SUMS").read_text("ascii").splitlines()
         actual = [f"{verify.sha256(p)}  {p.relative_to(ROOT).as_posix()}"
-                  for p in ROOT.rglob("*") if p.is_file() and p.name not in ("README.md", "SHA256SUMS")]
+                  for p in ROOT.rglob("*") if p.is_file() and p not in (ROOT / "README.md", ROOT / "SHA256SUMS")]
         self.assertEqual(sorted(listed), sorted(actual))
         library = read(ROOT / "library/receipt.json")
         self.assertEqual(library["inputs_sha256"], audit.inputs())
@@ -53,6 +53,46 @@ class MachineEvidence(unittest.TestCase):
                     stage = machine.replace_one(stage, *machine.CONTROLS[case])
                 self.assertEqual(record["staged_sha256"],
                                  hashes({k: stage[k] for k in machine.PROGRAM}))
+
+    def test_rebuilt_compiler_and_receipts(self):
+        cold = ROOT / "cold"
+        summary = read(cold / "summary.json")
+        library = read(cold / "library/receipt.json")
+        self.assertEqual(library, read(ROOT / "library/receipt.json"))
+        compiler = library["compiler_sha256"]
+        stages = ("build/stage4/rattle", "build/stage5/rattle", "build/rattle")
+        self.assertEqual((cold / "stages.sha256").read_text("ascii").splitlines(),
+                         [f"{compiler}  {name}" for name in stages])
+        bootstrap = (cold / "bootstrap.public.txt").read_text("utf-8")
+        self.assertIn("Stages 4 and 5 are equal.", bootstrap)
+        self.assertEqual(summary["upstream"], verify.PIN)
+        outputs = summary["compiler_comparison"]
+        self.assertEqual([row["file"] for row in outputs[-3:]], list(stages))
+        for row in outputs:
+            self.assertIs(row["equal_bytes"], True)
+            self.assertEqual(row["first_sha256"], row["rebuild_sha256"])
+        for row in outputs[-3:]:
+            self.assertEqual(row["rebuild_sha256"], compiler)
+        self.assertEqual(len(summary["runs"]), len(RUNS))
+        for item, run in zip(summary["runs"], RUNS):
+            receipt = read(run / "receipt.json")
+            self.assertEqual((cold / item["receipt"]).resolve(), run / "receipt.json")
+            for key in ("compiler_sha256", "finished_utc"):
+                self.assertEqual(item[key], receipt[key])
+            for key in ("elf_sha256", "elf_bytes", "theorem_sha256", "entry",
+                        "exit_status", "stdout_bytes", "stderr_bytes"):
+                self.assertEqual(item[key], receipt["positive"][key])
+            self.assertEqual(item["changed_resistor_bazel_exit"], receipt["call"]["bazel_exit"])
+            self.assertEqual(item["changed_guarantee_bazel_exit"], receipt["claim"]["bazel_exit"])
+        pair = read(cold / "library/report.json")
+        self.assertEqual(pair["status"], "review_required")
+        self.assertEqual(pair["positive"]["exit_code"], 0)
+        self.assertEqual(pair["negative"]["exit_code"], 1)
+        for case in ("positive", "negative"):
+            self.assertEqual(pair[case]["compiler_sha256"], compiler)
+        failure = (cold / "library/negative.stderr.txt").read_text("utf-8")
+        for marker in ("r2 = args.r1", "goal returns, line 25", "result ≡ specs.circuit"):
+            self.assertIn(marker, failure)
 
     def test_fresh_actions_and_matching_outputs(self):
         first = read(RUNS[0] / "receipt.json")["positive"]

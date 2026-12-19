@@ -159,16 +159,17 @@
 
     <section id="rattle" class="section experiments" aria-labelledby="lab-title">
       <div>
-        <p class="eyebrow" data-zh="Rattle · 首次本地构建通过">Rattle · First local build passed</p>
+        <p class="eyebrow" data-zh="Rattle · 同机隔离环境从源码复现">Rattle · Rebuilt from source on the same host</p>
         <h2 id="lab-title" data-zh="改一个数字，为什么就少了 2 V？">How one digit lost two volts</h2>
-        <p data-zh="2 A 电流流过 3 Ω 和 4 Ω 两个串联电阻，压降应为 14 V。把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。">At 2 A, resistors of 3 Ω and 4 Ω in series give a 14 V drop. Typing r1 instead of r2 counts the 3 Ω resistor twice and gives 12 V. Rattle rejected the return value on line 25.</p>
+        <p data-zh="2 A 电流流过串联的 3 Ω 和 4 Ω 电阻，压降为 14 V。调用 series 时把第二个参数 r2 写成 r1，程序就会重复使用 3 Ω，算出 12 V。Rattle 在第 25 行发现返回值不符合契约。">At 2 A, resistors of 3 Ω and 4 Ω in series give a 14 V drop. Passing r1 instead of r2 to series counts the 3 Ω resistor twice and gives 12 V. Rattle rejected the return value on line 25.</p>
         <div class="build-links">
-          <button id="replay-circuit" type="button" class="btn primary" data-zh="试算 14 V 与 12 V">Try 14 V vs 12 V</button>
-          <a href="./evidence/rattle/20261219T083506Z/receipt.json" data-zh="原始回执">Receipt</a>
-          <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/20261219T083506Z" data-zh="证据与复现">Evidence and reproduction</a>
+          <button id="replay-circuit" type="button" class="btn primary" data-zh="复原 14 V 与 12 V">Replay 14 V vs 12 V</button>
+          <a href="./evidence/rattle/20261219T083506Z/receipt.json" data-zh="首轮库回执">First library receipt</a>
+          <a href="./evidence/rattle/circuit14/cold/program/receipt.json" data-zh="机器码回执">Program receipt</a>
+          <a href="./evidence/rattle/circuit14/cold/summary.json" data-zh="三轮摘要对照">Compare three runs</a>
         </div>
-        <p class="scope-note" data-zh="固定算例已通过 x86-64 程序验证。2 A、3 Ω、4 Ω 时，程序返回 14。同机隔离复验生成了相同字节。下方交互由浏览器计算，跨主机复现和电路实测仍待完成。">The checked x86-64 program returns 14 for 2 A, 3 Ω and 4 Ω. A separate environment on the same host produced identical bytes. The browser computes the interactive example. Replication on another host and physical measurements remain open.</p>
-        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span data-zh="查看程序回执和两项负对照">Inspect the program receipts and both controls</span> →</a>
+        <p class="scope-note" data-zh="在同一台电脑的隔离环境中，从源码重建的 Rattle 编译器与首轮逐字节相同。三轮验证都生成了相同的 78,976 字节 x86-64 程序，运行时返回 14。程序只验证了这组固定输入。滑块由浏览器计算，跨主机复现和实测仍待完成。">We rebuilt Rattle from source in isolation on the same host. The compiler matched byte for byte. All three runs produced the same 78,976-byte x86-64 program, which exited with 14. The proof covers this fixed example. The sliders run in your browser. Replication on another host and physical measurements remain open.</p>
+        <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/circuit14"><span data-zh="查看原始回执与三种错误的失败位置">Inspect the receipts and three rejected changes</span> →</a>
         <a class="side-link" href="./x024.html"><span data-zh="复现 X024 的映射错误">Replay the X024 mapping error</span> →</a>
         <a class="side-link" href="./domains.html"><span data-zh="探索速度合成的误差边界">Map the limits of classical velocity addition</span> →</a>
         <a class="side-link" href="./one-degree.html"><span data-zh="储热实验 · 只升温一度，在哪测？">Heat lab · Which degree tells two models apart?</span> →</a>
@@ -193,8 +194,8 @@
             <path d="M17 90h10m-5-5v10m-5 22h10" stroke-width="1.6"/>
           </g>
           <g fill="#f8d29b" text-anchor="middle" font-size="17">
-            <text x="174" y="35" id="r1-label">R₁ = 12 Ω</text>
-            <text x="349" y="35" id="r2-label">R₂ = 18 Ω</text>
+            <text x="174" y="35" id="r1-label">R₁ = 3 Ω</text>
+            <text x="349" y="35" id="r2-label">R₂ = 4 Ω</text>
             <text x="258" y="178" id="i-label">I = 2 A</text>
             <path d="M250 55l14 7-14 7Z" id="arrow"/>
           </g>
@@ -208,18 +209,18 @@
         <div class="adjust">
           <label><span data-zh="电流 I">I</span> <span><output for="i" id="i-val">2</output> A</span>
             <input type="range" id="i" min="0" max="255" value="2" aria-label="Current in amperes" data-zh-aria-label="电流 I，安培"></label>
-          <label><span data-zh="电阻 R₁">R₁</span> <span><output for="r1" id="r1-val">12</output> Ω</span>
-            <input type="range" id="r1" min="0" max="255" value="12" aria-label="R1 in ohms" data-zh-aria-label="电阻 R1，欧姆"></label>
-          <label><span data-zh="电阻 R₂">R₂</span> <span><output for="r2" id="r2-val">18</output> Ω</span>
-            <input type="range" id="r2" min="0" max="255" value="18" aria-label="R2 in ohms" data-zh-aria-label="电阻 R2，欧姆"></label>
+          <label><span data-zh="电阻 R₁">R₁</span> <span><output for="r1" id="r1-val">3</output> Ω</span>
+            <input type="range" id="r1" min="0" max="255" value="3" aria-label="R1 in ohms" data-zh-aria-label="电阻 R1，欧姆"></label>
+          <label><span data-zh="电阻 R₂">R₂</span> <span><output for="r2" id="r2-val">4</output> Ω</span>
+            <input type="range" id="r2" min="0" max="255" value="4" aria-label="R2 in ohms" data-zh-aria-label="电阻 R2，欧姆"></label>
         </div>
         <div class="result">
-          <span><span data-zh="总电阻">Total resistance</span> <output for="r1 r2" id="resistance">30 Ω</output></span>
-          <span><span data-zh="电压">Voltage</span> <output for="i r1 r2" id="voltage">60 V</output></span>
+          <span><span data-zh="总电阻">Total resistance</span> <output for="r1 r2" id="resistance">7 Ω</output></span>
+          <span><span data-zh="电压">Voltage</span> <output for="i r1 r2" id="voltage">14 V</output></span>
         </div>
         <div class="control-reading">
           <span data-zh="误用两次 R₁">Using R₁ twice</span>
-          <output id="wrong-voltage" for="i r1">48 V</output>
+          <output id="wrong-voltage" for="i r1">12 V</output>
           <span id="control-hint" data-zh="试试把两个电阻调成相同值。">Try setting both resistances equal.</span>
         </div>
         <div class="lab-note"><span data-zh="浏览器算术演示">Browser arithmetic</span> <a href="./evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt"><span data-zh="查看失败的证明目标">Inspect the failed goal</span> <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></div>
