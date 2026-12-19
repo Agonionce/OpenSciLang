@@ -134,17 +134,24 @@
     toggle.hash = location.hash;
     get("language").href = toggle;
     const editing = location.hash === "#organize";
+    const importing = location.hash === "#ris";
+    document.body.classList.toggle("importing", importing);
+    if (importing) document.body.classList.remove("shared");
+    // A bibliography link opens on the file picker, with the instructions
+    // beside it. Keep manual entry first when opening any other paper.
+    const next = get(importing ? "draw-paper" : "organize");
+    if (get("ris").nextElementSibling !== next) next.before(get("ris"));
     group = P.readList(location.hash);
     get("reading").hidden = !group;
     get("pick").replaceChildren();
-    if (location.hash === "#ris") {
+    if (importing) {
       get("ris").open = true;
       get("organize").open = false;
       input.removeAttribute("aria-invalid");
       input.value = "";
       get("input-note").textContent = neutral;
       show(null);
-      get("ris").scrollIntoView({block:"start",behavior:"instant"});
+      scrollTo({top:0,behavior:"instant"});
       return;
     }
     if (group) {
@@ -205,9 +212,10 @@
 
   // Compare identifiers with the embedded bibliography. Only an explicit
   // choice writes the selected IDs to the URL, never the file or a search.
-  function setupRIS() {
+  function setupBibliography() {
     const panel = get("ris"), file = get("ris-file"), status = get("ris-status");
     const form = get("ris-form"), results = get("ris-results"), filter = get("ris-filter");
+    const pasted = get("bib-text"), paste = get("bib-paste"), toggle = get("bib-toggle");
     const use = get("ris-use"), error = get("ris-error"), selected = new Set();
     let ids = [], ordered = [], filtered = [], offset = 0, generation = 0;
     const title = id => pool.titles[identifiers.get(id.toLowerCase())] || "";
@@ -268,8 +276,15 @@
       results.scrollTop = offset = 0;
       more();
     }
-    function reset() {
+    function showPaste(open) {
+      paste.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+      if (open) pasted.focus();
+      else pasted.value = "";
+    }
+    function reset(keepPaste = false) {
       generation++;
+      if (!keepPaste) showPaste(false);
       ids = ordered = filtered = [];
       selected.clear();
       results.replaceChildren();
@@ -277,9 +292,9 @@
       form.hidden = get("ris-clear").hidden = true;
       update();
     }
-    async function readFile(source) {
+    async function readFile(source, fromPaste = false) {
       if (!source) return;
-      reset();
+      reset(fromPaste);
       const currentRead = generation;
       if (source.size > P.risBytes) {
         status.textContent = t("File exceeds 2 MiB. Export fewer items.", "文件超过 2 MiB，请减少导出条数。");
@@ -287,31 +302,52 @@
       }
       get("ris-clear").hidden = false;
       status.textContent = t("Reading locally…","正在本地读取…");
+      const bib = /\.bib(?:tex)?$/i.test(source.name || "") || source.type === "application/x-bibtex";
       let parsed;
       try {
         const bytes = await source.arrayBuffer();
         if (currentRead !== generation) return;
-        parsed = P.readRIS(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+        const text = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+        parsed = bib ? P.readBibTeX(text) : P.readRIS(text);
       } catch {
         if (currentRead !== generation) return;
       }
       if (!parsed?.ids.length) {
-        status.textContent = t("No supported DOI found. Check the UTF-8 RIS export for complete records with a DO field.",
+        status.textContent = bib ? t("No supported IDs found. Check for complete UTF-8 entries with a literal doi or an arXiv eprint.",
+          "未找到可用编号。请检查 UTF-8 条目是否完整，是否直接填写了 doi 或标明 arXiv 的 eprint。") :
+          t("No supported DOI found. Check the UTF-8 RIS export for complete records with a DO field.",
           "没有找到可用的 DOI。请检查 UTF-8 编码的 RIS 文件，确认记录完整且含 DO 字段。");
         return;
       }
       ids = parsed.ids;
       const matches = ids.filter(title);
       ordered = matches.concat(ids.filter(id => !title(id)));
-      status.textContent = t("Unique DOIs " + ids.length + " · With submissions " + matches.length +
+      status.textContent = t("Unique IDs " + ids.length + " · With submissions " + matches.length +
         " · Duplicates " + parsed.duplicates + " · Skipped " + parsed.skipped,
-        "有效 DOI " + ids.length + " · 有投稿 " + matches.length + " · 重复 " + parsed.duplicates + " · 跳过 " + parsed.skipped);
+        "有效编号 " + ids.length + " · 有投稿 " + matches.length + " · 重复 " + parsed.duplicates + " · 跳过 " + parsed.skipped);
       form.hidden = false;
       render();
+      if (fromPaste) {
+        showPaste(false);
+        filter.focus();
+      }
     }
+    toggle.onclick = () => showPaste(paste.hidden);
+    paste.onsubmit = event => {
+      event.preventDefault();
+      readFile(new Blob([pasted.value],{type:"application/x-bibtex"}), true);
+    };
     file.onchange = () => readFile(file.files[0]);
+    const example = document.querySelector('#organize a[href^="#set/"]').hash;
+    get("import-example").href = example;
+    get("import-example").onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      panel.open = false;
+      startClub(get("import-example").href);
+    };
     get("ris-sample").onclick = () => {
-      const sample = P.readList(document.querySelector('#organize a[href^="#set/"]').hash);
+      const sample = P.readList(example);
       readFile(new Blob(sample.items.map(item => "TY  - JOUR\nDO  - " + item.id + "\nER  -\n")));
     };
     get("ris-clear").onclick = () => { reset(); file.focus(); };
@@ -341,7 +377,7 @@
     };
     panel.hidden = false;
   }
-  setupRIS();
+  setupBibliography();
 
   get("organize").hidden = false;
   get("list-form").onsubmit = event => {
@@ -361,6 +397,7 @@
   get("copy-list").onclick = () => copy(P.listLink(group.items,lang),
     t("Reading list copied. Everyone starts at paper 1.", "已复制整组链接。打开时默认显示第 1 篇。"));
   get("save-list").onclick = () => save("journal-club-" + lang + ".md", P.readingSheet(group.items,lang), "text/markdown");
+  get("save-prompts").onclick = () => save("prompts-" + lang + ".jsonl", P.promptJSONL(group.items,template), "application/x-ndjson");
 
   const draw = get("draw-paper");
   draw.hidden = pool.eligible.length < 2;

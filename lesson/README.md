@@ -12,6 +12,30 @@ Give each group a number. Share the same link or project the QR code. Ask studen
 
 To reprint the editable sheets, keep `club.css` in the same folder. Print at 100% on A4 with background graphics on and browser headers off. The QR encodes the same URL as the link around it. If the selection changes, update both.
 
+### BibTeX and RIS
+
+[Import your references](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) · [导入参考文献](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris) · [BibTeX](club.bib) · [RIS](club.ris)
+
+1. Drop in a UTF-8 file up to 2 MiB or paste BibTeX. The three sample papers match the handout. The browser reads the file locally. Only identifiers you select go into the share link, in file order.
+2. Check the editions. RIS uses `DO`. BibTeX accepts a literal `doi` in braces or quotes. If absent, it accepts `eprint` with `archivePrefix` or `eprinttype` set to `arXiv`. A journal DOI takes precedence. An export can omit the arXiv version. To fix an edition, enter an ID such as `astro-ph/0206228v1` directly. The reader skips unsupported records and does not expand macros. An unclosed field may hide later entries.
+3. Pick 2–20 papers and create a list. **All prompts · JSONL** saves one task per line, without responses, submission links or grading keys. For one paper use the plain text download. Keep the frozen prompts with the run, assign one fresh session per paper and record any source access failures. These are open research questions for independent review.
+
+1. 拖入不超过 2 MiB 的 UTF-8 文件或粘贴 BibTeX。两份示例文件与讲义使用相同的三篇论文。文件在本机读取，分享链接只含按原文件顺序排列的所选编号。
+2. 核对版本。RIS 读取 `DO`。BibTeX 优先读取花括号或双引号内的 `doi`。若没有该字段，可读取 `archivePrefix` 或 `eprinttype` 明确标明 `arXiv` 的 `eprint`。导出时可能丢失版本号。要固定预印本版本，直接输入 `astro-ph/0206228v1` 这样的编号。工具跳过不支持的记录，不展开宏。未闭合的字段可能导致后续条目被跳过。
+3. 选 2 到 20 篇生成清单，点 **下载整组题面 · JSONL**。每行一题，不含首答、投稿链接或评分答案。单篇任务可下载纯文本。请保留实际使用的题面，每篇新开会话，记录原文访问失败的情况。结论需独立复核。
+
+Read the exported file with [Inspect AI](https://inspect.aisi.org.uk/datasets.html). This only loads the prompts locally. Use `zh` for the Chinese download.
+
+用 Inspect AI 在本地读入题面。中文文件名将 `en` 换成 `zh`。这一步不会调用模型。
+
+```python
+from inspect_ai.dataset import json_dataset
+
+papers = json_dataset("openscilang-prompts-en.jsonl")
+for paper in papers:
+    print(paper.id, paper.input.splitlines()[0])
+```
+
 ## A 20-minute paper audit
 
 [Open the student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Open the teacher guide](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [中文](#中文)

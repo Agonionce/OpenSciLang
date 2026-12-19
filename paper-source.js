@@ -75,6 +75,124 @@
     return {ids, skipped, duplicates};
   }
 
+  // A literal-only subset. Consume whole values, including nested braces, so
+  // text inside a note, URL or TeX command can never become a new field.
+  function readBibTeX(text) {
+    if (typeof text !== "string" || text.length > risBytes || text.includes("\0") ||
+        new TextEncoder().encode(text).length > risBytes) return null;
+    const ids = [], seen = new Set();
+    const header = /@([a-z][a-z0-9_-]*)\s*([{(])/iy;
+    const word = /[^\s{}()",=#%]+/y;
+    let i = 0, skipped = 0, duplicates = 0;
+    function nextLine() {
+      while (i < text.length && text[i] !== "\n" && text[i] !== "\r") i++;
+    }
+    function space() {
+      while (i < text.length) {
+        if (text[i] === "%") nextLine();
+        else if (/\s/.test(text[i])) i++;
+        else break;
+      }
+    }
+    function readWord() {
+      word.lastIndex = i;
+      const name = word.exec(text)?.[0];
+      if (name) i = word.lastIndex;
+      return name;
+    }
+    function literal(close) {
+      const start = i;
+      let depth = 0;
+      while (i < text.length) {
+        const c = text[i++];
+        if (c === "\\") i++;
+        else if (c === close && !depth) return text.slice(start,i-1).trim();
+        else if (c === "{") depth++;
+        else if (c === "}" && depth) depth--;
+      }
+      return null;
+    }
+    // Skip directives and invalid records without reinterpreting their contents.
+    function skipRecord(end) {
+      let depth = 0;
+      while (i < text.length) {
+        space();
+        const c = text[i++];
+        if (c === end && !depth) break;
+        if (c === "\\") i++;
+        else if (c === "{" || c === '"') literal(c === "{" ? "}" : '"');
+        else if (end === ")" && c === "(") depth++;
+        else if (depth && c === ")") depth--;
+      }
+      return null;
+    }
+    function record(end) {
+      const fields = new Map();
+      space();
+      if (!readWord()) return skipRecord(end); // citation key
+      space();
+      while (text[i] === ",") {
+        i++;
+        space();
+        if (text[i] === end) break;
+        const name = readWord();
+        space();
+        if (!name || text[i] !== "=") return skipRecord(end);
+        i++;
+        // Other fields may contain macros or concatenation. Consume those
+        // expressions for synchronization but never resolve or use them.
+        let value = null, parts = 0;
+        for (;;) {
+          space();
+          const c = text[i];
+          if (c === "{" || c === '"') {
+            i++;
+            value = literal(c === "{" ? "}" : '"');
+          } else if (!readWord()) return skipRecord(end);
+          parts++;
+          space();
+          if (text[i] !== "#") break;
+          i++;
+        }
+        if (/^(doi|archiveprefix|eprinttype|eprint)$/i.test(name)) {
+          const field = name.toLowerCase();
+          if (fields.has(field)) return skipRecord(end);
+          fields.set(field, parts === 1 ? value : null);
+        }
+      }
+      if (text[i] !== end) return skipRecord(end);
+      i++;
+      if (fields.has("doi")) {
+        const doi = source(fields.get("doi"));
+        return doi?.kind === "doi" ? doi.id : null;
+      }
+      const types = ["archiveprefix","eprinttype"].filter(k => fields.has(k));
+      if (!types.length || !types.every(k => /^arxiv$/i.test(fields.get(k)))) return null;
+      const eprint = source(fields.get("eprint"));
+      return eprint?.kind === "arxiv" ? eprint.id : null;
+    }
+    while (i < text.length) {
+      space();
+      header.lastIndex = i;
+      const match = header.exec(text);
+      if (!match) { nextLine(); continue; }
+      i = header.lastIndex;
+      const end = match[2] === "{" ? "}" : ")";
+      if (/^(comment|preamble|string)$/i.test(match[1])) {
+        skipRecord(end);
+        continue;
+      }
+      const id = record(end);
+      if (!id) skipped++;
+      else if (seen.has(id.toLowerCase())) duplicates++;
+      else {
+        seen.add(id.toLowerCase());
+        ids.push(id);
+      }
+    }
+    return {ids, skipped, duplicates};
+  }
+
   function fromHash(hash) {
     if (!hash) return source(example);
     if (hash.startsWith("#set/")) {
@@ -174,6 +292,12 @@
     ].join("\n\n");
   }
 
+  function promptJSONL(items, template) {
+    return items.map((item,i) => JSON.stringify({
+      id:"paper-" + String(i+1).padStart(2,"0"), input:task(item,template)
+    }) + "\n").join("");
+  }
+
   // Sampling is for assigning readings, never a benchmark or a scientific verdict.
   function eligible(records, flags) {
     return records.filter(r => r.paper && !flags.has(r.task.source));
@@ -193,8 +317,8 @@
     return copy.slice(0,count);
   }
 
-  const api = {example, source, fromHash, link, badge, task, review, readRIS, risBytes,
-    limit, listOf, listLink, readList, readingSheet, eligible, drawOne, draw};
+  const api = {example, source, fromHash, link, badge, task, review, readRIS, readBibTeX, risBytes,
+    limit, listOf, listLink, readList, readingSheet, promptJSONL, eligible, drawOne, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;
 })(globalThis);

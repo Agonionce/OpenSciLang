@@ -3,7 +3,7 @@
 .reading p,.reading label,#organize .jump {font-size:14px}
 .reading label {min-width:0}
 .reading select {display:block;max-width:100%;width:100%;font:15px var(--mono);background:var(--paper);color:inherit;text-overflow:ellipsis;margin-top:6px;padding:10px;border-radius:4px;border:1px solid #a0ad9f}
-.reading .actions {margin:0}
+.reading .actions {margin:0;max-width:310px;flex-wrap:wrap;gap:6px 16px;font-size:14px}
 .reading .btn,#organize .btn {padding:8px 14px;font-size:14px}
 #ris {border-top:1px solid var(--edge);margin-top:18px}
 #ris label,#ris .jump,#ris .btn {font-size:14px}
@@ -14,6 +14,7 @@
 #ris-file {position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 #ris-file::file-selector-button {cursor:pointer}
 #ris .quiet {margin:6px 0 12px}
+#bib-text {font:16px/1.5 var(--mono)}
 #ris-status:not(:empty) {background:var(--faint);color:var(--ink);padding:10px 13px;border-radius:5px}
 #ris-error {color:#9d3616}
 #ris-results {max-height:17rem;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--edge)}
@@ -90,6 +91,14 @@ textarea {display:block;margin:10px 0;resize:vertical}
 .sheet-top {color:#ffd19a;font:600 14px var(--mono);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sheet h2 {font-weight:400;line-height:1.2;margin:22px 0;text-wrap:balance}
 .sheet #source {font:16px/1.7 var(--mono);color:#ffcf92;overflow-wrap:anywhere}
+#import-guide,.importing #no-task>p,.importing .lead {display:none}
+.importing #ris {scroll-margin-top:100vh}
+.importing #import-guide {display:block}
+#import-guide h3 {margin:22px 0 6px;padding-top:16px;border-top:1px solid #ffffff45;font-size:22px}
+#import-guide a {display:inline-block;color:#ffd298;margin-top:20px}
+@media(min-width:821px) and (min-height:650px) {
+  .importing .sheet {position:sticky;top:24px}
+}
 .sheet a:hover,.share button:hover {color:white}
 .sheet :focus-visible {outline-color:#ffcb8c}
 .sheet .actions {margin:22px 0 12px}
