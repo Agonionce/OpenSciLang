@@ -12,19 +12,23 @@ A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a mode
 
 Assume one threshold, equal weights and rounding only at the end. Even putting all 2,955 allowed errors in the smaller class keeps TSS above 0.975. Change the class balance and both scores can fit. [See the assumptions and proof](audits/transit-metrics/)
 
-**[Give an agent the paper →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked prompt into a fresh chat. The agent chooses a claim, identifies an assumption, builds a model and tries to overturn its own conclusion.
+[![Audit this paper with OpenSciLang](art/audit-en.svg)](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Faxioms12040348)
+
+**[Turn your own paper into a challenge →](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en)** Paste a DOI or arXiv ID. Share the task or add the badge to your README. Give an agent only the [example prompt](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt) to try the planet study without hints.
 
 ## What can you try next?
 
-- **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [For three classes, find where each mistake could go](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en). [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+- **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Track three-class errors](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en) or [explore 5,978 synthetic reports](https://ephemeral6.github.io/OpenSciLang/rounding.html?lang=en). [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
 - **Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 - **Prove a bound.** In [Afterglow](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en), four readings are 512, 192, 80 and 36. What could the fifth be? [Ask an agent to prove the full range](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof).
 - **Review an agent’s first answer.** Can a pendulum start at equilibrium and still give a nonzero numerical error? [Review the three-paper trial](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c) · [Replay the calculations](casebook/pilot/) · [Run your agent on a selection of 79 sources](casebook/RUN.md)
+- **Run a journal club.** [Send one link for three papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455), [print the one-page worksheet](lesson/club-en.pdf) or [draw 2–20 papers by topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#club). Each group tests a claim and exchanges its evidence with another group.
 - **Teach it in 20 minutes.** [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide and rubric](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [Printable copies](lesson/)
 
 ## What can an agent prove?
 
-- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) with the OpenSciLang skill.
+- **Give an agent only the source.** Try [soil cooling](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-5) or [gravity currents](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-6). Save the first answer, then test a contributor’s reasoning with the interactive controls. [Get the six prompts from the CLI](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill), or [give an agent a diffusion paper](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=diffusion#skill) and compare its first answer with two independent readings.
 - **Solve a challenge with MCP** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
 
 | Level | Try a problem | Evidence to return |
@@ -113,7 +117,7 @@ python openscilang.pyz grade answers.json
 To check your own formulas, add the [OpenSciLang skill](skills/openscilang/SKILL.md) to a Codex project.
 
 ```sh
-npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
 
 [See an example, answer format and reproducibility guide](docs/lab.md)

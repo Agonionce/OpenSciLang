@@ -29,6 +29,20 @@ dl div:first-child dd {color:var(--accent)}
   .dataset-tools {gap:10px 16px}
   .dataset-tools .btn {width:100%}
 }
+#club {border-block:1px solid var(--edge);margin:0 0 24px;background:var(--faint);padding:0 clamp(12px,2vw,24px)}
+#club[open] {padding-bottom:16px}
+#club summary {display:flex;gap:12px;justify-content:space-between;padding:14px 0;font-size:16px;font-weight:600;color:#16463b}
+#club p {font-size:14px;line-height:1.65;max-width:84ch}
+#pool-size {font-weight:600;color:var(--accent);margin:0 0 4px}
+#draw-form,#club .actions,.detail .independent-reading {display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:14px 0 0;font-size:14px}
+#draw-form input {background:white;border:1px solid #86988a;padding:7px 10px;border-radius:4px;font-size:16px;width:78px}
+#club .btn {padding:8px 14px;font-size:14px}
+#club button:disabled {opacity:.6;cursor:default}
+#club .jump,.independent-reading .jump {text-decoration:underline;text-underline-offset:4px}
+#picked {padding-left:26px;overflow-wrap:anywhere;font-size:15px}
+#picked li {margin:6px 0}
+.detail .independent-reading {color:var(--muted);margin-bottom:12px}
+.independent-reading .jump {font-size:15px;font-weight:600}
 .review-flag {color:#923b1d;font-weight:600;font-size:14px}
 .detail .review-flag {padding:12px 16px;border-left:3px solid #b54422;background:#f5ebdf}
 .review-flag a {margin-left:8px;color:inherit}

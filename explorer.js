@@ -2,6 +2,7 @@
 (() => {
   const {t: tr, zh, lang, locale, root, pageURL} = window.OSL;
   const $ = id => document.getElementById(id);
+  const P = window.PaperSource;
   const repo = "https://github.com/Ephemeral6/OpenSciLang";
   const protocol = "https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/main/AGENTS.md";
   const roles = {
@@ -71,7 +72,7 @@
       const track = tracks.get(task.track);
       const text = [task.id, task.title, task.role, roles[task.role], track.id, track.field, track.fieldLabel, track.title, track.originalTitle,
         source.title, source.year, source.url, source.doi, source.locator].join(" ");
-      records.push({task, source, track, compare:sources.get(task.compare), index:normalize(text)});
+      records.push({task, source, track, paper:P.source(source.url), compare:sources.get(task.compare), index:normalize(text)});
       fields.set(track.field,(fields.get(track.field) || 0) + 1);
       track.count++;
       if (Number.isInteger(source.year)) {
@@ -126,12 +127,42 @@
       const direction = sort === "old" ? 1 : -1;
       matches.sort((a,b)=>direction*(a.source.year-b.source.year));
     }
+    refreshPool();
     $("topic").hidden = !track;
     if (track) {
       const t = tracks.get(track);
       $("topic").replaceChildren(el("strong", (t.fieldLabel || t.field) + " · " + t.title), document.createTextNode(t.question));
     }
   }
+  function refreshPool() {
+    $("selection").hidden = true;
+    $("picked").replaceChildren();
+    $("open-list").removeAttribute("href");
+    const pool = P.eligible(matches,flags);
+    const n = pool.length;
+    $("pool-size").textContent = tr(
+      count(n) + " of " + count(matches.length) + " results available for sampling.",
+      "当前 " + count(matches.length) + " 项结果中，可抽取 " + count(n) + " 篇。");
+    const size = $("club-count");
+    size.max = String(Math.max(2,Math.min(n,P.limit)));
+    if (Number(size.value) > Number(size.max)) size.value = size.max;
+    size.disabled = $("draw-list").disabled = n < 2;
+    $("draw-form").onsubmit = event => {
+      event.preventDefault();
+      const selected = P.draw(pool,Number(size.value));
+      if (!selected.length) return;
+      const url = P.listLink(selected.map(r=>r.paper),lang);
+      if (!url) return;
+      $("picked").replaceChildren(...selected.map(({source,paper}) => {
+        const row = el("li","");
+        row.append(link(P.link(paper,lang),source.title + " (" + source.year + ") ↗","jump"));
+        return row;
+      }));
+      $("open-list").href = url;
+      $("selection").hidden = false;
+    };
+  }
+
   function caution(task) {
     if (flags.get(task.source)?.flag === "topic_mismatch") {
       return tr("The paper concerns solar and wind energy. The solar wind question appears unrelated. Check the mismatch first.",
@@ -173,7 +204,7 @@
     }
   }
 
-  function makeRow({task,track,source,compare}) {
+  function makeRow({task,track,source,compare,paper}) {
     const id = task.id;
     const row = el("details","","task");
     row.id = "task-" + id;
@@ -221,6 +252,13 @@
     body.append(el("h3",tr("Research question", "研究问题")),el("p",task.question || track.question),el("h3",tr("Task and acceptance criteria", "任务与验收")),
       el("p",task.brief,"brief"),el("h3",tr("Source", "文献定位")),el("p",source.locator,"context"),
       link(source.url,source.url + " ↗","source-title"));
+    if (paper) {
+      const reading = el("p","","independent-reading");
+      reading.append(link(P.link(paper,lang),
+        tr("Give an agent just this paper ↗","只给 Agent 这篇论文 ↗"),"jump"),
+        document.createTextNode(tr("No task hints or claim required.", "不包含本题提示，无需认领。")));
+      body.append(reading);
+    }
     if(compare) body.append(el("h3",tr("Companion paper · Title match, relevance unconfirmed", "对读论文 · 题名匹配，相关性待核对")),
       link(compare.url,compare.title+" ("+compare.year+") ↗","source-title"));
     body.append(submissions);
@@ -279,6 +317,12 @@
     setFilters(params);
     search();
     if (id==="dataset") $("methods").open = true;
+    if (id==="club") {
+      $("club").open = true;
+      render(1);
+      $("club").scrollIntoView({block:"center",behavior:"instant"});
+      return;
+    }
     if (id && id!=="top" && id!=="results" && id!=="dataset") {
       let at = matches.findIndex(r => r.task.id===id);
       if (at<0 && records.some(r=>r.task.id===id)) {
@@ -300,7 +344,12 @@
     render(1);
   }
   function bind() {
+    $("send-list").onclick = () => copy($("open-list").href,
+      tr("Reading list copied. Give each group a number.", "已复制整组链接，可为各组指定编号。"));
+    $("club-count").oninput = () => { $("selection").hidden = true; };
     $("query").addEventListener("input",()=>{
+      $("selection").hidden = true;
+      $("draw-list").disabled = true;
       clearTimeout(queryTimer);
       queryTimer = setTimeout(filter,110);
     });

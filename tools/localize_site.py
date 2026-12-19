@@ -7,13 +7,15 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import casebook, experiment_feed
+    from . import casebook, experiment_feed, rounding_plot
 else:
-    import casebook, experiment_feed
+    import casebook, experiment_feed, rounding_plot
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "paper": ("Turn a DOI or arXiv ID into a paper challenge", "输入 DOI 或 arXiv 编号，创建论文复核挑战"),
+    "rounding": ("Two different error patterns share every score in a three-class report", "两种不同的错误流向，三分类报告中的每一项分数都相同"),
     "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
     "casebook": ("Research casebook, 108 submissions on 79 sources", "科学复核案例库，108 份投稿与 79 份来源"),
     "afterglow": ("Brightness readings 512, 192, 80, 36. Do they fix the fifth?", "亮度读数为 512、192、80、36，能确定第五次读数吗？"),
@@ -99,6 +101,12 @@ def metadata(page, html, zh):
     tags.append('<meta name="twitter:card" content="summary_large_image">')
     if page == "explorer":
         tags.extend(atlas_metadata(html, url, zh))
+    if page == "rounding":
+        data = json.loads((ROOT / "rounding/croissant.json").read_text(encoding="utf-8"))
+        for attrs, content in (('type="application/ld+json"', data),
+                               ('id="plot-data" type="application/json"', rounding_plot.plot())):
+            payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+            tags.append(f'<script {attrs}>{payload}</script>')
     if page == "casebook":
         data = {"@context": "https://schema.org", "@type": "Dataset",
                 "name": unescape(title), "url": url, "description": unescape(description),
@@ -159,7 +167,7 @@ class ChinesePage(HTMLParser):
                 raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
         raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
         # All HTML documents are paired. Both locales share assets and data.
-        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith(("./evidence/", "./casebook/")):
+        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith(("./evidence/", "./casebook/", "./rounding/")):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))
@@ -204,19 +212,22 @@ def outputs():
             source = source_list(source)
         if page == "index":
             source = experiment_feed.experiment_list(source, entries)
+        if page in {"index", "paper"}:
             # Keep the task identical to the casebook, including on the first
             # click offline or with JavaScript disabled (plain text links).
             prompts = []
             for lang in ("en", "zh"):
                 corpus = ROOT / "casebook" / f"sources-{lang}.jsonl"
-                entries = map(json.loads, corpus.read_text(encoding="utf-8").splitlines())
-                prompt, = (e["input"] for e in entries if e["id"] == "ref-c4f1b6670ac4")
-                yield f"prompts/paper-{lang}.txt", prompt + "\n"
+                records = map(json.loads, corpus.read_text(encoding="utf-8").splitlines())
+                prompt, = (e["input"] for e in records if e["id"] == "ref-c4f1b6670ac4")
+                if page == "index":
+                    yield f"prompts/paper-{lang}.txt", prompt + "\n"
                 prompts.append(f'        <pre id="paper-{lang}" hidden>{escape(prompt, quote=False)}</pre>')
             start = source.index("<!-- paper:start -->") + len("<!-- paper:start -->")
             end = source.index("        <!-- paper:end -->", start)
             source = source[:start] + "\n" + "\n".join(prompts) + "\n" + source[end:]
 
+        if page == "index":
             # Keep the question playable on the homepage without a second request.
             lab = (ROOT / "afterglow.html").read_text(encoding="utf-8")
             start, end = "<!-- afterglow:start -->", "<!-- afterglow:end -->"

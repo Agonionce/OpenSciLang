@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-19T17:08:14Z</updated>
+  <updated>2026-12-19T18:11:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/rounding.html</id>
+    <title>分数完全相同，误判方向能全部反过来吗？</title>
+    <updated>2026-12-19T18:11:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/rounding.html" type="text/html" />
+    <category term="模型评估" />
+    <summary>三个类别，每类四个样本。即使分数完全不舍入，两张矩阵最少要错几次，才能得到完全相同的报告？</summary>
+    <content type="html">&lt;p&gt;三个类别，每类四个样本。即使分数完全不舍入，两张矩阵最少要错几次，才能得到完全相同的报告？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/rounding.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;错三次的 56 张矩阵中，恰有两张报告相同。把三次误判沿环路反向就能得到另一张。在这个有限实验里，错两次或更少时，每张矩阵的精确报告都是唯一的。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/rounding"&gt;数据下载与复算代码&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html</id>
     <title>30 次误判，究竟错在哪？</title>
