@@ -1,0 +1,38 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_kepler_oe2kyzy7:openscilang_kepler (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_kepler_oe2kyzy7:openscilang_kepler (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_kepler_oe2kyzy7:openscilang_kepler (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_kepler_oe2kyzy7/BUILD.bazel:3:15: Checking the theorem of //openscilang_kepler_oe2kyzy7:openscilang_kepler failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_kepler_oe2kyzy7:openscilang_kepler) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kepler --output bazel-out/k8-fastbuild/bin/openscilang_kepler_oe2kyzy7/openscilang_kepler.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `kepler_exact_match` has goals that its tactic doesn't prove
+  --> openscilang_kepler_oe2kyzy7/src/lib.rt:38:1
+   |
+38 | pub fn kepler_exact_match(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { t1 : ℕ; a1 : ℕ; t2 : ℕ; a2 : ℕ; }
+      requires : ⟦(t1 ≤ specs.T_MAX) × (a1 ≤ specs.A_MAX) × (t2 ≤ specs.T_MAX) × (a2 ≤ specs.A_MAX)⟧ where t1 = args.t1, a1 = args.a1, t2 = args.t2, a2 = args.a2
+      ranges : { t1 : args.t1 < (2 ^ 32); a1 : args.a1 < (2 ^ 16); t2 : args.t2 < (2 ^ 32); a2 : args.a2 < (2 ^ 16); }
+      kepler_cross_term : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * (a * a * a)⟧ where t = args.t1, a = args.a2, result = kepler_cross_term.result; }; range : kepler_cross_term.result < (2 ^ 64); }
+      kepler_cross_term-2 : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * (a * a * a)⟧ where t = args.t2, a = args.a1, result = kepler_cross_term-2.result; }; range : kepler_cross_term-2.result < (2 ^ 64); }
+    goal returns, line 45 : ⟦(result ≡ true) ↔ specs.KeplerExactRat t1 a1 t2 a2⟧ where t1 = args.t1, a1 = args.a1, t2 = args.t2, a2 = args.a2, result = eqb kepler_cross_term.result kepler_cross_term-2.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kepler.crate.needs use kepler_exact_match-returns-goal
+      pub kepler_exact_match-returns {𝓁} : kepler_exact_match-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      kepler_exact_match-returns known = grind_qf
+
+found 1 error
+Target //openscilang_kepler_oe2kyzy7:openscilang_kepler failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.438s, Critical Path: 1.31s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Kepler kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_kepler_oe2kyzy7:openscilang_kepler']' returned non-zero exit status 1.

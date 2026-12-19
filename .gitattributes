@@ -24,3 +24,6 @@ kernel/replay_runtime.py text eol=lf
 kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/index.json text eol=lf
 .well-known/agent-skills/*.zip binary
+kernel/kepler/BUILD.bazel text eol=lf
+kernel/kepler/verify_kepler.py text eol=lf
+kernel/kepler/negative_control_kepler.py text eol=lf

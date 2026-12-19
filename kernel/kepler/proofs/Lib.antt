@@ -1,0 +1,539 @@
+-- Proofs for Kepler's Harmonic Third Law (Featured Task #26).
+--
+-- Proves with zero axioms:
+--   1. Equivalence between anti-cheating rational Kepler's 3rd law
+--      (`KeplerExactRat`: `T1^2 / a1^3 = T2^2 / a2^3` in `native.Rat`) and
+--      cleared-denominator cross-multiplication `T1^2 * a2^3 = T2^2 * a1^3`.
+--   2. Two-sided `abs` equivalence between anti-cheating `KeplerWithinTolRat`
+--      (`|K2 - K1| <= K1 / 200` in `native.Rat`) and cleared-denominator
+--      `KeplerWithinTolNat` (`199*(T1^2*a2^3) <= 200*(T2^2*a1^3) <= 201*(T1^2*a2^3)`).
+--   3. Elimination of zero-input vacuity (`(0, 0, t2, a2)` and `a = 0` rejected).
+--   4. Strict monotonicity (`a1 < a2 <-> T1 < T2`, `a1 <= a2 <-> T1 <= T2`,
+--      `a1 = a2 <-> T1 = T2`) for bodies obeying Kepler's third law.
+--   5. Symmetry and 3-planet transitivity around the same central body.
+--   6. Exact safe `u64` bounds (`T <= 3300, a <= 1900 => 201 * T^2 * a^3 < 2^64`)
+--      paired with formal `u64` wraparound witnesses (75-bit Uranus-Neptune in
+--      `(days, mAU)` and scaled overflow just outside the box at `(3700, 1900)`).
+--   7. Primary Kepler (1619) Item XI (`27, 9, 8, 4`), terrestrial planet
+--      (Earth-Mars), outer planet (Jupiter-Neptune), Galilean moon (Io-Callisto),
+--      and cross-central-body Moon rejection witnesses.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_kepler.specs use
+    A_MAX, KeplerExactRat, KeplerWithinTolNat, KeplerWithinTolRat, SafeKeplerCrossPair,
+    SafeKeplerU64, TOL_DEN, T_MAX, ValidKeplerPair, kepler_ratio
+from native.Nat use
+    le_dest, le_of_mul-le-mul_left, le_of_mul-le-mul_right, mul-le-mul, mul-le-mul_left,
+    mul-le-mul_right, suc-pred-eq_of_pos, zero-lt-suc
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_of_Below, abs, field_computes, inv, max-eq_left, max-eq_right, mk,
+    mul-inv, mul-one, mul_assoc, mul_comm, nat, neg, sound, zero-lt-one, zero-mul as qzero-mul,
+    ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Exact safe u64 overflow bounds (T <= 3300, a <= 1900, tol = 1/200) ----
+
+pub t_sq_bound : (t : ℕ) → t ≤ T_MAX → t * t ≤ T_MAX * T_MAX
+t_sq_bound t ht = mul-le-mul ht ht
+
+pub a_sq_bound : (a : ℕ) → a ≤ A_MAX → a * a ≤ A_MAX * A_MAX
+a_sq_bound a ha = mul-le-mul ha ha
+
+pub a_cube_bound : (a : ℕ) → a ≤ A_MAX → (a * a) * a ≤ (A_MAX * A_MAX) * A_MAX
+a_cube_bound a ha = mul-le-mul (mul-le-mul ha ha) ha
+
+-- T^2 * a^3 <= 3300^2 * 1900^3 = 74,694,510,000,000,000 < 2^57 < 2^64.
+pub kepler_cross_bound_u64 :
+    (t a : ℕ) → t ≤ T_MAX → a ≤ A_MAX → (t * t) * ((a * a) * a) ≤ (T_MAX * T_MAX) * ((A_MAX * A_MAX) * A_MAX)
+kepler_cross_bound_u64 t a ht ha = mul-le-mul (t_sq_bound t ht) (a_cube_bound a ha)
+
+-- 201 * (T^2 * a^3) <= 15,013,596,510,000,000,000 < 18,446,744,073,709,551,615 = 2^64 - 1.
+pub kepler_scaled_bound_u64 :
+    (c p : ℕ)
+    → c ≤ 201
+    → p ≤ (T_MAX * T_MAX) * ((A_MAX * A_MAX) * A_MAX)
+    → c * p ≤ 201 * ((T_MAX * T_MAX) * ((A_MAX * A_MAX) * A_MAX))
+kepler_scaled_bound_u64 c p hc hp = mul-le-mul hc hp
+
+-- Explicit u64 wraparound witnesses (proving where u64 overflows outside the safe box):
+-- (1) Uranus-Neptune in (days, mAU): 60190^2 * 19189^3 = 25,597,981,167,156,455,710,900 (75 bits > 2^64).
+pub witness_u64_wrap_uranus_neptune :
+    18446744073709551615 < (60190 * 60190) * ((19189 * 19189) * 19189)
+witness_u64_wrap_uranus_neptune = omega
+
+-- (2) Scaled tolerance overflow just outside T_MAX = 3300 at (3700, 1900):
+--     201 * 3700^2 * 1900^3 = 18,873,841,710,000,000,000 > 2^64 - 1.
+pub witness_u64_scaled_wrap_outside_box :
+    18446744073709551615 < 201 * ((3700 * 3700) * ((1900 * 1900) * 1900))
+witness_u64_scaled_wrap_outside_box = omega
+
+-- ---- Positivity & natural-number helpers ----
+
+mul_pos_nat : (x y : ℕ) → 0 < x → 0 < y → 0 < x * y
+mul_pos_nat zero y hx hy = absurd omega
+mul_pos_nat (suc x') zero hx hy = absurd omega
+mul_pos_nat (suc x') (suc y') hx hy = omega
+
+pub sq_pos : (x : ℕ) → 0 < x → 0 < x * x
+sq_pos x hx = mul_pos_nat x x hx hx
+
+pub cube_pos : (x : ℕ) → 0 < x → 0 < (x * x) * x
+cube_pos x hx = mul_pos_nat (x * x) x (sq_pos x hx) hx
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+-- ---- Abstract native.Rat fraction equivalence & two-sided 1/200 tolerance ----
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+mul_nat_200_inv : nat 200 *ℚ mk (frac 1 0 199) ≡ 𝟙
+unfolding field_computes
+mul_nat_200_inv = sound refl
+
+inv_200 : inv (nat 200) ≡ mk (frac 1 0 199)
+inv_200 = inv_eq_of_mul (nat 200) (mk (frac 1 0 199)) mul_nat_200_inv
+
+-- Abstract fraction equality: p1 / (k1+1) = p2 / (k2+1) <=> p1 * (k2+1) = p2 * (k1+1).
+frac_eq_iff_cross :
+    (p1 p2 k1 k2 : ℕ)
+    → (p1 // suc k1 ≡ p2 // suc k2) ↔ (p1 * suc k2 ≡ p2 * suc k1)
+unfolding ◌//◌
+frac_eq_iff_cross p1 p2 k1 k2 = (
+  λ eq.
+    let h1 : mk (frac p1 0 k1) ≤ℚ mk (frac p2 0 k2) =
+      subst (λ (t : ℚ). mk (frac p1 0 k1) ≤ℚ t) eq (≤_of_Below (frac p1 0 k1) (frac p1 0 k1) omega) in
+    let h2 : mk (frac p2 0 k2) ≤ℚ mk (frac p1 0 k1) =
+      subst (λ (t : ℚ). t ≤ℚ mk (frac p1 0 k1)) eq (≤_of_Below (frac p1 0 k1) (frac p1 0 k1) omega) in
+    omega (
+      Below-of_≤ (frac p1 0 k1) (frac p2 0 k2) h1,
+      Below-of_≤ (frac p2 0 k2) (frac p1 0 k1) h2
+    ),
+  λ eq_n. sound (omega eq_n)
+)
+
+slash_eq_iff_cross :
+    (p1 d1 p2 d2 : ℕ) → 0 < d1 → 0 < d2 → (p1 // d1 ≡ p2 // d2) ↔ (p1 * d2 ≡ p2 * d1)
+slash_eq_iff_cross p1 d1 p2 d2 hd1 hd2 =
+    let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos hd1 in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hd2 in
+    let base = frac_eq_iff_cross p1 p2 (pred d1) (pred d2) in
+    (
+      λ h.
+        let h1 = subst (λ (z : ℕ). p1 // z ≡ p2 // d2) (sym e1) h in
+        let h2 = subst (λ (z : ℕ). p1 // suc (pred d1) ≡ p2 // z) (sym e2) h1 in
+        let eq = base.0 h2 in
+        let eq1 = subst (λ (z : ℕ). p1 * z ≡ p2 * suc (pred d1)) e2 eq in
+        subst (λ (z : ℕ). p1 * d2 ≡ p2 * z) e1 eq1,
+      λ h.
+        let h1 = subst (λ (z : ℕ). p1 * z ≡ p2 * d1) (sym e2) h in
+        let h2 = subst (λ (z : ℕ). p1 * suc (pred d2) ≡ p2 * z) (sym e1) h1 in
+        let eq = base.1 h2 in
+        let eq1 = subst (λ (z : ℕ). p1 // z ≡ p2 // suc (pred d2)) e1 eq in
+        subst (λ (z : ℕ). p1 // d1 ≡ p2 // z) e2 eq1
+    )
+
+-- Two-sided abs tolerance 1/200 on abstract fractions p2 / suc k2 vs p1 / suc k1.
+diff_two_fracs :
+    (p1 p2 k1 k2 : ℕ)
+    → (p2 // suc k2) -ℚ (p1 // suc k1)
+      ≡ mk (frac (p2 * suc k1) (p1 * suc k2) (k1 + suc k1 * k2))
+unfolding field_computes
+diff_two_fracs p1 p2 k1 k2 = sound omega
+
+rhs_div_200_frac :
+    (p1 k1 k2 : ℕ)
+    → (p1 // suc k1) *ℚ mk (frac 1 0 199)
+      ≡ mk (frac (p1 * suc k2) 0 (199 + 200 * (k1 + suc k1 * k2)))
+unfolding field_computes
+rhs_div_200_frac p1 k1 k2 = sound omega
+
+abs_frac_ge : (a b d : ℕ) → b ≤ a → abs (mk (frac a b d)) ≡ mk (frac a b d)
+unfolding field_computes
+abs_frac_ge a b d hle =
+    max-eq_left (mk (frac a b d)) (neg (mk (frac a b d)))
+      (≤_of_Below (Frac.neg (frac a b d)) (frac a b d) (omega (mul-le-mul_right (suc d) hle)))
+
+abs_frac_lt : (a b d : ℕ) → a ≤ b → abs (mk (frac a b d)) ≡ mk (frac b a d)
+unfolding field_computes
+abs_frac_lt a b d hle =
+    max-eq_right (mk (frac a b d)) (neg (mk (frac a b d)))
+      (≤_of_Below (frac a b d) (Frac.neg (frac a b d)) (omega (mul-le-mul_right (suc d) hle)))
+
+upper_200_iff :
+    (a b d : ℕ) → (mk (frac a b d) ≤ℚ mk (frac b 0 (199 + 200 * d))) ↔ (200 * a ≤ 201 * b)
+upper_200_iff a b d = (
+  λ h.
+    let hb = Below-of_≤ (frac a b d) (frac b 0 (199 + 200 * d)) h in
+    let hmul : (200 * a) * suc d ≤ (201 * b) * suc d = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc d),
+  λ h.
+    let hmul : (200 * a) * suc d ≤ (201 * b) * suc d = mul-le-mul_right (suc d) h in
+    ≤_of_Below (frac a b d) (frac b 0 (199 + 200 * d)) (omega hmul)
+)
+
+lower_200_iff :
+    (a b d : ℕ) → (mk (frac b a d) ≤ℚ mk (frac b 0 (199 + 200 * d))) ↔ (199 * b ≤ 200 * a)
+lower_200_iff a b d = (
+  λ h.
+    let hb = Below-of_≤ (frac b a d) (frac b 0 (199 + 200 * d)) h in
+    let hmul : (199 * b) * suc d ≤ (200 * a) * suc d = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc d),
+  λ h.
+    let hmul : (199 * b) * suc d ≤ (200 * a) * suc d = mul-le-mul_right (suc d) h in
+    ≤_of_Below (frac b a d) (frac b 0 (199 + 200 * d)) (omega hmul)
+)
+
+abs_diff_le_200_iff :
+    (a b d : ℕ)
+    → (abs (mk (frac a b d)) ≤ℚ mk (frac b 0 (199 + 200 * d)))
+      ↔ ((199 * b ≤ 200 * a) × (200 * a ≤ 201 * b))
+abs_diff_le_200_iff a b d =
+    elim (nat_le_dec b a) [
+      | inl hba ↦
+          let e = abs_frac_ge a b d hba in
+          let step = upper_200_iff a b d in
+          (
+            λ h.
+              let h1 = subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (199 + 200 * d))) e h in
+              (omega hba, step.0 h1),
+            λ h.
+              subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (199 + 200 * d))) (sym e) (step.1 h.1)
+          )
+      | inr hab ↦
+          let hle : a ≤ b = omega hab in
+          let e = abs_frac_lt a b d hle in
+          let step = lower_200_iff a b d in
+          (
+            λ h.
+              let h1 = subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (199 + 200 * d))) e h in
+              (step.0 h1, omega hle),
+            λ h.
+              subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (199 + 200 * d))) (sym e) (step.1 h.0)
+          )
+    ]
+
+frac_tol_200_iff :
+    (p1 p2 k1 k2 : ℕ)
+    → (abs ((p2 // suc k2) -ℚ (p1 // suc k1)) ≤ℚ (p1 // suc k1) /ℚ nat TOL_DEN)
+      ↔ ((199 * (p1 * suc k2) ≤ 200 * (p2 * suc k1))
+         × (200 * (p2 * suc k1) ≤ 201 * (p1 * suc k2)))
+frac_tol_200_iff p1 p2 k1 k2 =
+    let d = k1 + suc k1 * k2 in
+    let lhs_eq = diff_two_fracs p1 p2 k1 k2 in
+    let rhs_eq : (p1 // suc k1) /ℚ nat TOL_DEN ≡ mk (frac (p1 * suc k2) 0 (199 + 200 * d)) =
+      ap (λ (t : ℚ). (p1 // suc k1) *ℚ t) inv_200 ∙ rhs_div_200_frac p1 k1 k2 in
+    let step = abs_diff_le_200_iff (p2 * suc k1) (p1 * suc k2) d in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). abs t ≤ℚ (p1 // suc k1) /ℚ nat TOL_DEN) lhs_eq h in
+        let h2 = subst (λ (t : ℚ). abs (mk (frac (p2 * suc k1) (p1 * suc k2) d)) ≤ℚ t) rhs_eq h1 in
+        step.0 h2,
+      λ h.
+        let h2 = step.1 h in
+        let h1 = subst (λ (t : ℚ). abs (mk (frac (p2 * suc k1) (p1 * suc k2) d)) ≤ℚ t) (sym rhs_eq) h2 in
+        subst (λ (t : ℚ). abs t ≤ℚ (p1 // suc k1) /ℚ nat TOL_DEN) (sym lhs_eq) h1
+    )
+
+slash_tol_200_iff :
+    (p1 d1 p2 d2 : ℕ)
+    → 0 < d1
+    → 0 < d2
+    → (abs ((p2 // d2) -ℚ (p1 // d1)) ≤ℚ (p1 // d1) /ℚ nat TOL_DEN)
+      ↔ ((199 * (p1 * d2) ≤ 200 * (p2 * d1)) × (200 * (p2 * d1) ≤ 201 * (p1 * d2)))
+slash_tol_200_iff p1 d1 p2 d2 hd1 hd2 =
+    let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos hd1 in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hd2 in
+    let base = frac_tol_200_iff p1 p2 (pred d1) (pred d2) in
+    (
+      λ h.
+        let h1 = subst (λ (z : ℕ). abs ((p2 // d2) -ℚ (p1 // z)) ≤ℚ (p1 // z) /ℚ nat TOL_DEN) (sym e1) h in
+        let h2 = subst (λ (z : ℕ). abs ((p2 // z) -ℚ (p1 // suc (pred d1))) ≤ℚ (p1 // suc (pred d1)) /ℚ nat TOL_DEN) (sym e2) h1 in
+        let r = base.0 h2 in
+        let r1 = subst (λ (z : ℕ). (199 * (p1 * z) ≤ 200 * (p2 * suc (pred d1))) × (200 * (p2 * suc (pred d1)) ≤ 201 * (p1 * z))) e2 r in
+        subst (λ (z : ℕ). (199 * (p1 * d2) ≤ 200 * (p2 * z)) × (200 * (p2 * z) ≤ 201 * (p1 * d2))) e1 r1,
+      λ h.
+        let h1 = subst (λ (z : ℕ). (199 * (p1 * z) ≤ 200 * (p2 * d1)) × (200 * (p2 * d1) ≤ 201 * (p1 * z))) (sym e2) h in
+        let h2 = subst (λ (z : ℕ). (199 * (p1 * suc (pred d2)) ≤ 200 * (p2 * z)) × (200 * (p2 * z) ≤ 201 * (p1 * suc (pred d2)))) (sym e1) h1 in
+        let r = base.1 h2 in
+        let r1 = subst (λ (z : ℕ). abs ((p2 // suc (pred d2)) -ℚ (p1 // z)) ≤ℚ (p1 // z) /ℚ nat TOL_DEN) e1 r in
+        subst (λ (z : ℕ). abs ((p2 // z) -ℚ (p1 // d1)) ≤ℚ (p1 // d1) /ℚ nat TOL_DEN) e2 r1
+    )
+
+-- ---- Core Kepler exact & tolerance equivalences ----
+
+pub kepler_exact_iff_nat :
+    (t1 a1 t2 a2 : ℕ)
+    → KeplerExactRat t1 a1 t2 a2
+      ↔ (ValidKeplerPair t1 a1 t2 a2 × ((t1 * t1) * ((a2 * a2) * a2) ≡ (t2 * t2) * ((a1 * a1) * a1)))
+unfolding KeplerExactRat
+kepler_exact_iff_nat t1 a1 t2 a2 = (
+  λ h.
+    let eq = (slash_eq_iff_cross (t1 * t1) ((a1 * a1) * a1) (t2 * t2) ((a2 * a2) * a2)
+                (cube_pos a1 h.0.1) (cube_pos a2 h.0.3)).0 h.1 in
+    (h.0, eq),
+  λ h.
+    let eq = (slash_eq_iff_cross (t1 * t1) ((a1 * a1) * a1) (t2 * t2) ((a2 * a2) * a2)
+                (cube_pos a1 h.0.1) (cube_pos a2 h.0.3)).1 h.1 in
+    (h.0, eq)
+)
+
+pub kepler_exact_iff_fields :
+    (t1 a1 t2 a2 : ℕ)
+    → KeplerExactRat t1 a1 t2 a2
+      ↔ ((0 < t1) × (0 < a1) × (0 < t2) × (0 < a2)
+         × ((t1 * t1) * ((a2 * a2) * a2) ≡ (t2 * t2) * ((a1 * a1) * a1)))
+kepler_exact_iff_fields t1 a1 t2 a2 = (
+  λ h.
+    let hn = (kepler_exact_iff_nat t1 a1 t2 a2).0 h in
+    (hn.0.0, hn.0.1, hn.0.2, hn.0.3, hn.1),
+  λ h.
+    (kepler_exact_iff_nat t1 a1 t2 a2).1 ((h.0, h.1, h.2, h.3), h.4)
+)
+
+pub kepler_within_tol_iff_nat :
+    (t1 a1 t2 a2 : ℕ) → KeplerWithinTolRat t1 a1 t2 a2 ↔ KeplerWithinTolNat t1 a1 t2 a2
+unfolding KeplerWithinTolRat KeplerWithinTolNat
+kepler_within_tol_iff_nat t1 a1 t2 a2 = (
+  λ h.
+    let b = (slash_tol_200_iff (t1 * t1) ((a1 * a1) * a1) (t2 * t2) ((a2 * a2) * a2)
+               (cube_pos a1 h.0.1) (cube_pos a2 h.0.3)).0 h.1 in
+    (h.0, b.0, b.1),
+  λ h.
+    let b = (slash_tol_200_iff (t1 * t1) ((a1 * a1) * a1) (t2 * t2) ((a2 * a2) * a2)
+               (cube_pos a1 h.0.1) (cube_pos a2 h.0.3)).1 (h.1, h.2) in
+    (h.0, b)
+)
+
+pub kepler_tol_nat_iff_fields :
+    (t1 a1 t2 a2 : ℕ)
+    → KeplerWithinTolNat t1 a1 t2 a2
+      ↔ ((0 < t1) × (0 < a1) × (0 < t2) × (0 < a2)
+         × (199 * ((t1 * t1) * ((a2 * a2) * a2)) ≤ 200 * ((t2 * t2) * ((a1 * a1) * a1)))
+         × (200 * ((t2 * t2) * ((a1 * a1) * a1)) ≤ 201 * ((t1 * t1) * ((a2 * a2) * a2))))
+unfolding KeplerWithinTolNat
+kepler_tol_nat_iff_fields t1 a1 t2 a2 = (
+  λ h. (h.0.0, h.0.1, h.0.2, h.0.3, h.1, h.2),
+  λ h. ((h.0, h.1, h.2, h.3), h.4, h.5)
+)
+
+pub kepler_tol_rat_iff_fields :
+    (t1 a1 t2 a2 : ℕ)
+    → KeplerWithinTolRat t1 a1 t2 a2
+      ↔ ((0 < t1) × (0 < a1) × (0 < t2) × (0 < a2)
+         × (199 * ((t1 * t1) * ((a2 * a2) * a2)) ≤ 200 * ((t2 * t2) * ((a1 * a1) * a1)))
+         × (200 * ((t2 * t2) * ((a1 * a1) * a1)) ≤ 201 * ((t1 * t1) * ((a2 * a2) * a2))))
+kepler_tol_rat_iff_fields t1 a1 t2 a2 = (
+  λ h. (kepler_tol_nat_iff_fields t1 a1 t2 a2).0 ((kepler_within_tol_iff_nat t1 a1 t2 a2).0 h),
+  λ h. (kepler_within_tol_iff_nat t1 a1 t2 a2).1 ((kepler_tol_nat_iff_fields t1 a1 t2 a2).1 h)
+)
+
+pub kepler_exact_implies_within_tol :
+    (t1 a1 t2 a2 : ℕ) → KeplerExactRat t1 a1 t2 a2 → KeplerWithinTolRat t1 a1 t2 a2
+kepler_exact_implies_within_tol t1 a1 t2 a2 hk =
+    let f = (kepler_exact_iff_fields t1 a1 t2 a2).0 hk in
+    (kepler_tol_rat_iff_fields t1 a1 t2 a2).1 (f.0, f.1, f.2, f.3, omega f.4, omega f.4)
+
+pub safe_kepler_u64_iff :
+    (t1 a1 t2 a2 : ℕ)
+    → SafeKeplerU64 t1 a1 t2 a2
+      ↔ ((0 < t1) × (0 < a1) × (0 < t2) × (0 < a2)
+         × (t1 ≤ T_MAX) × (a1 ≤ A_MAX) × (t2 ≤ T_MAX) × (a2 ≤ A_MAX))
+unfolding SafeKeplerU64
+safe_kepler_u64_iff t1 a1 t2 a2 = (
+  λ h. (h.0.0, h.0.1, h.0.2, h.0.3, h.1, h.2, h.3, h.4),
+  λ h. ((h.0, h.1, h.2, h.3), h.4, h.5, h.6, h.7)
+)
+
+pub safe_kepler_cross_of_bounds :
+    (t1 a1 t2 a2 : ℕ)
+    → 0 < t1 → 0 < a1 → 0 < t2 → 0 < a2
+    → t1 ≤ T_MAX → a1 ≤ A_MAX → t2 ≤ T_MAX → a2 ≤ A_MAX
+    → SafeKeplerCrossPair t1 a1 t2 a2 ((t1 * t1) * ((a2 * a2) * a2)) ((t2 * t2) * ((a1 * a1) * a1))
+unfolding SafeKeplerCrossPair
+safe_kepler_cross_of_bounds t1 a1 t2 a2 ht1 ha1 ht2 ha2 bt1 ba1 bt2 ba2 = (
+  (safe_kepler_u64_iff t1 a1 t2 a2).1 (ht1, ha1, ht2, ha2, bt1, ba1, bt2, ba2),
+  refl,
+  refl
+)
+
+-- ---- Symmetry, 3-planet transitivity, zero-vacuity elimination & strict monotonicity ----
+
+pub kepler_exact_sym :
+    (t1 a1 t2 a2 : ℕ) → KeplerExactRat t1 a1 t2 a2 → KeplerExactRat t2 a2 t1 a1
+unfolding KeplerExactRat
+kepler_exact_sym t1 a1 t2 a2 h = ((h.0.2, h.0.3, h.0.0, h.0.1), sym h.1)
+
+-- 3-planet transitivity around the same central body.
+pub kepler_exact_trans :
+    (t1 a1 t2 a2 t3 a3 : ℕ)
+    → KeplerExactRat t1 a1 t2 a2
+    → KeplerExactRat t2 a2 t3 a3
+    → KeplerExactRat t1 a1 t3 a3
+unfolding KeplerExactRat
+kepler_exact_trans t1 a1 t2 a2 t3 a3 h12 h23 =
+    ((h12.0.0, h12.0.1, h23.0.2, h23.0.3), h12.1 ∙ h23.1)
+
+-- Explicit zero-input vacuity elimination.
+pub zero_pair_excluded : (t2 a2 : ℕ) → ¬ KeplerExactRat 0 0 t2 a2
+zero_pair_excluded t2 a2 h = omega ((kepler_exact_iff_fields 0 0 t2 a2).0 h).0
+
+pub zero_semi_major_excluded : (t1 t2 a2 : ℕ) → ¬ KeplerExactRat t1 0 t2 a2
+zero_semi_major_excluded t1 t2 a2 h = omega ((kepler_exact_iff_fields t1 0 t2 a2).0 h).1
+
+-- Power monotonicity lemmas on N.
+sq_lt_of_lt : (x y : ℕ) → x < y → x * x < y * y
+sq_lt_of_lt x y hlt =
+    let (d, eq) = le_dest hlt in
+    let h_exp : x * x < (suc x + d) * (suc x + d) = omega in
+    subst (λ (z : ℕ). x * x < z * z) eq h_exp
+
+sq_le_iff : (x y : ℕ) → (x ≤ y) ↔ (x * x ≤ y * y)
+sq_le_iff x y = (
+  λ h. mul-le-mul h h,
+  λ h.
+    elim (nat_le_dec x y) [
+      | inl hle ↦ hle
+      | inr hgt ↦ absurd (omega (h, sq_lt_of_lt y x hgt))
+    ]
+)
+
+cube_lt_of_lt : (x y : ℕ) → x < y → (x * x) * x < (y * y) * y
+cube_lt_of_lt x y hlt =
+    let hsq : x * x < y * y = sq_lt_of_lt x y hlt in
+    let h1 : (x * x) * x ≤ (x * x) * y = mul-le-mul_left (x * x) (omega hlt) in
+    let hy : 0 < y = omega hlt in
+    let h2 : (x * x) * y < (y * y) * y = mul_lt_right (x * x) (y * y) y hsq hy in
+    omega (h1, h2)
+  where
+    mul_lt_right : (u v w : ℕ) → u < v → 0 < w → u * w < v * w
+    mul_lt_right u v zero huv hw = absurd omega
+    mul_lt_right u v (suc w') huv hw =
+        let h_suc : suc u ≤ v = omega huv in
+        omega (mul-le-mul_right w' h_suc, huv)
+
+cube_le_iff : (x y : ℕ) → (x ≤ y) ↔ ((x * x) * x ≤ (y * y) * y)
+cube_le_iff x y = (
+  λ h. mul-le-mul (mul-le-mul h h) h,
+  λ h.
+    elim (nat_le_dec x y) [
+      | inl hle ↦ hle
+      | inr hgt ↦ absurd (omega (h, cube_lt_of_lt y x hgt))
+    ]
+)
+
+-- Strict monotonicity of Kepler's 3rd law: larger semi-major axis <=> longer period.
+pub kepler_mono_le :
+    (t1 a1 t2 a2 : ℕ) → KeplerExactRat t1 a1 t2 a2 → (a1 ≤ a2) ↔ (t1 ≤ t2)
+kepler_mono_le t1 a1 t2 a2 hk =
+    let f = (kepler_exact_iff_fields t1 a1 t2 a2).0 hk in
+    let ht2sq : 0 < t2 * t2 = sq_pos t2 f.2 in
+    let ha2cb : 0 < (a2 * a2) * a2 = cube_pos a2 f.3 in
+    let eq_cr : (t1 * t1) * ((a2 * a2) * a2) ≡ (t2 * t2) * ((a1 * a1) * a1) = f.4 in
+    (
+      λ ha.
+        let hcb : (a1 * a1) * a1 ≤ (a2 * a2) * a2 = (cube_le_iff a1 a2).0 ha in
+        let hmul : (t1 * t1) * ((a2 * a2) * a2) ≤ (t2 * t2) * ((a2 * a2) * a2) =
+          subst (λ (z : ℕ). z ≤ (t2 * t2) * ((a2 * a2) * a2)) (sym eq_cr)
+            (mul-le-mul_left (t2 * t2) hcb) in
+        (sq_le_iff t1 t2).1 (le_of_mul-le-mul_right hmul ha2cb),
+      λ ht.
+        let hsq : t1 * t1 ≤ t2 * t2 = (sq_le_iff t1 t2).0 ht in
+        let hmul : (t2 * t2) * ((a1 * a1) * a1) ≤ (t2 * t2) * ((a2 * a2) * a2) =
+          subst (λ (z : ℕ). z ≤ (t2 * t2) * ((a2 * a2) * a2)) eq_cr
+            (mul-le-mul_right ((a2 * a2) * a2) hsq) in
+        (cube_le_iff a1 a2).1 (le_of_mul-le-mul_left hmul ht2sq)
+    )
+
+pub kepler_mono_strict :
+    (t1 a1 t2 a2 : ℕ) → KeplerExactRat t1 a1 t2 a2 → (a1 < a2) ↔ (t1 < t2)
+kepler_mono_strict t1 a1 t2 a2 hk =
+    let h_rev = kepler_mono_le t2 a2 t1 a1 (kepler_exact_sym t1 a1 t2 a2 hk) in
+    (
+      λ ha.
+        let not_le : ¬ (t2 ≤ t1) = λ ht. omega (ha, h_rev.1 ht) in
+        omega not_le,
+      λ ht.
+        let not_le : ¬ (a2 ≤ a1) = λ ha. omega (ht, h_rev.0 ha) in
+        omega not_le
+    )
+
+pub kepler_equal_a_iff_t :
+    (t1 a1 t2 a2 : ℕ) → KeplerExactRat t1 a1 t2 a2 → (a1 ≡ a2) ↔ (t1 ≡ t2)
+kepler_equal_a_iff_t t1 a1 t2 a2 hk =
+    let fwd = kepler_mono_le t1 a1 t2 a2 hk in
+    let bwd = kepler_mono_le t2 a2 t1 a1 (kepler_exact_sym t1 a1 t2 a2 hk) in
+    (
+      λ ea. omega (fwd.0 (omega ea), bwd.0 (omega ea)),
+      λ et. omega (fwd.1 (omega et), bwd.1 (omega et))
+    )
+
+-- ---- Primary Kepler (1619) & Solar-System / Galilean benchmarks ----
+
+-- Kepler (1619) Lib. V Cap. III Item XI: T1=27, a1=9 vs T2=8, a2=4 (exact 46,656).
+pub witness_kepler_1619_item_xi : KeplerExactRat 27 9 8 4
+witness_kepler_1619_item_xi =
+    (kepler_exact_iff_fields 27 9 8 4).1 (omega, omega, omega, omega, refl)
+
+-- Terrestrial planets in (0.25 d, mAU): Earth-Moon Barycenter (1461, 1000) vs Mars (2748, 1524).
+pub witness_earth_mars_within_tol : KeplerWithinTolRat 1461 1000 2748 1524
+witness_earth_mars_within_tol =
+    (kepler_tol_rat_iff_fields 1461 1000 2748 1524).1 (omega, omega, omega, omega, omega, omega)
+
+-- Outer giant planets in (0.05 yr, 0.02 AU): Jupiter (237, 260) vs Neptune (3296, 1503).
+pub witness_jupiter_neptune_within_tol : KeplerWithinTolRat 237 260 3296 1503
+witness_jupiter_neptune_within_tol =
+    (kepler_tol_rat_iff_fields 237 260 3296 1503).1 (omega, omega, omega, omega, omega, omega)
+
+-- Galilean moons of Jupiter in (0.01 d, 10^3 km): Io (177, 422) vs Callisto (1669, 1883).
+pub witness_io_callisto_within_tol : KeplerWithinTolRat 177 422 1669 1883
+witness_io_callisto_within_tol =
+    (kepler_tol_rat_iff_fields 177 422 1669 1883).1 (omega, omega, omega, omega, omega, omega)
+
+-- Cross-central-body failure (Earth-Sun vs Moon-Earth in (0.25 d, mAU)):
+-- Earth (1461, 1000) vs Moon (109, 3) is rejected cleanly.
+pub witness_cross_body_moon_rejected : ¬ KeplerWithinTolRat 1461 1000 109 3
+witness_cross_body_moon_rejected h =
+    omega ((kepler_tol_rat_iff_fields 1461 1000 109 3).0 h).5
+
+-- Zero-input vacuity rejection: (0, 0, 1461, 1000).
+pub witness_zero_vacuity_rejected : ¬ KeplerWithinTolRat 0 0 1461 1000
+witness_zero_vacuity_rejected h =
+    omega ((kepler_tol_rat_iff_fields 0 0 1461 1000).0 h).0
+
+-- Discharge casts, overflow checks, and postconditions at the generated goals.
+pub ruleset default_tactic = (
+  auto,
+  t_sq_bound,
+  a_sq_bound,
+  a_cube_bound,
+  kepler_cross_bound_u64,
+  kepler_scaled_bound_u64,
+  kepler_exact_iff_fields,
+  kepler_tol_rat_iff_fields,
+  kepler_tol_nat_iff_fields,
+  safe_kepler_u64_iff,
+  safe_kepler_cross_of_bounds
+)

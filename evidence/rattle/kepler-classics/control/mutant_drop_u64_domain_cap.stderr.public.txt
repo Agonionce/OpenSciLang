@@ -1,0 +1,85 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_kepler_oznxcfwm:openscilang_kepler (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_kepler_oznxcfwm:openscilang_kepler (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_kepler_oznxcfwm:openscilang_kepler (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_kepler_oznxcfwm/BUILD.bazel:3:15: Checking the theorem of //openscilang_kepler_oznxcfwm:openscilang_kepler failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_kepler_oznxcfwm:openscilang_kepler) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kepler --output bazel-out/k8-fastbuild/bin/openscilang_kepler_oznxcfwm/openscilang_kepler.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `kepler_checked_cross_u64` has goals that its tactic doesn't prove
+  --> openscilang_kepler_oznxcfwm/src/lib.rt:80:1
+   |
+80 | pub fn kepler_checked_cross_u64(t1: u32, a1: u16, t2: u32, a2: u16) -> Option<(u64, u64)>
+   | ^
+      this-call : ThisCall
+      args : { t1 : ℕ; a1 : ℕ; t2 : ℕ; a2 : ℕ; }
+      ranges : { t1 : args.t1 < (2 ^ 32); a1 : args.a1 < (2 ^ 16); t2 : args.t2 < (2 ^ 32); a2 : args.a2 < (2 ^ 16); }
+      if-t1-eq0 : { is : ¬ (args.t1 ≡ 0); }
+      if-a1-eq0 : { is : ¬ (args.a1 ≡ 0); }
+      if-t2-eq0 : { is : ¬ (args.t2 ≡ 0); }
+      if-a2-eq0 : { is : ¬ (args.a2 ≡ 0); }
+    goal kepler_cross_term-requires, line 92 : ⟦(t ≤ specs.T_MAX) × (a ≤ specs.A_MAX)⟧ where t = args.t1, a = args.a2
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.t1 Rattle.openscilang_kepler.specs.T_MAX`, at `known.args.t1` = `3301`, `known.args.a2` = `1`
+      -- `known.args.t2` = `1`, `known.args.a1` = `1`
+      kepler_cross_term : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * (a * a * a)⟧ where t = args.t1, a = args.a2, result = kepler_cross_term.result; }; range : kepler_cross_term.result < (2 ^ 64); }
+    goal kepler_cross_term-else-a2-eq0-requires, line 92 : ⟦(t ≤ specs.T_MAX) × (a ≤ specs.A_MAX)⟧ where t = args.t2, a = args.a1
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.t2 Rattle.openscilang_kepler.specs.T_MAX`, at `known.args.t2` = `3301`
+      -- `known.kepler_cross_term.result` = `1`, `known.args.a2` = `1`, `known.args.t1` = `1`, `known.args.a1` = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.args.t1 known.args.t1) (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.args.a2 known.args.a2) known.args.a2)`
+      -- = `1`, `Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ (Prim.Native.Nat.◌*◌ known.args.a2 known.args.a2) known.args.a2) known.args.t1) known.args.t1` = `1`
+      -- no longer known: if-t1-eq0, if-a1-eq0, if-t2-eq0, if-a2-eq0, kepler_cross_term
+      after-if-t1-eq0 : { value : option-Option-Value (TupleOf (cons ℕ (cons ℕ nil))); branch :
+      | inl way
+        after-if-t1-eq0-2 : { branch :
+        | inl way
+          after-if-t1-eq0-3 : { branch :
+          | inl way
+            after-if-t1-eq0-4 : { branch :
+            | inl way
+              if-t1-eq0 : { is : args.t1 ≡ 0; }
+            | inr way
+              if-t1-eq0 : { is : ¬ (args.t1 ≡ 0); }
+              if-a1-eq0 : { is : args.a1 ≡ 0; }
+            }
+          | inr way
+            if-t1-eq0 : { is : ¬ (args.t1 ≡ 0); }
+            if-a1-eq0 : { is : ¬ (args.a1 ≡ 0); }
+            if-t2-eq0 : { is : args.t2 ≡ 0; }
+          }
+        | inr way
+          if-t1-eq0 : { is : ¬ (args.t1 ≡ 0); }
+          if-a1-eq0 : { is : ¬ (args.a1 ≡ 0); }
+          if-t2-eq0 : { is : ¬ (args.t2 ≡ 0); }
+          if-a2-eq0 : { is : args.a2 ≡ 0; }
+        }
+        value-is : after-if-t1-eq0.value ≡ option-Option-make-None (TupleOf (cons ℕ (cons ℕ nil)))
+      | inr way
+        if-t1-eq0 : { is : ¬ (args.t1 ≡ 0); }
+        if-a1-eq0 : { is : ¬ (args.a1 ≡ 0); }
+        if-t2-eq0 : { is : ¬ (args.t2 ≡ 0); }
+        if-a2-eq0 : { is : ¬ (args.a2 ≡ 0); }
+        kepler_cross_term : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * (a * a * a)⟧ where t = args.t1, a = args.a2, result = kepler_cross_term.result; }; range : kepler_cross_term.result < (2 ^ 64); }
+        kepler_cross_term-else-a2-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * (a * a * a)⟧ where t = args.t2, a = args.a1, result = kepler_cross_term-else-a2-eq0.result; }; range : kepler_cross_term-else-a2-eq0.result < (2 ^ 64); }
+        value-is : after-if-t1-eq0.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) (kepler_cross_term.result, kepler_cross_term-else-a2-eq0.result)
+      }
+      ranges-after-if-t1-eq0 : { value-variants : { Some : (this-field-0 : TupleOf (cons ℕ (cons ℕ nil))) → (after-if-t1-eq0.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) this-field-0) → BothFacts (this-field-0.0 < (2 ^ 64)) (this-field-0.1 < (2 ^ 64)); }; }
+    goal returns, line 93 : ⟦elim result [ | Some pair ↦ specs.SafeKeplerCrossPair t1 a1 t2 a2 pair.0 pair.1 | None ↦ ¬ specs.SafeKeplerU64 t1 a1 t2 a2 ]⟧ where t1 = args.t1, a1 = args.a1, t2 = args.t2, a2 = args.a2, result = after-if-t1-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kepler.crate.needs use kepler_checked_cross_u64-kepler_cross_term-requires-goal
+      pub kepler_checked_cross_u64-kepler_cross_term-requires {𝓁} : kepler_checked_cross_u64-kepler_cross_term-requires-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      kepler_checked_cross_u64-kepler_cross_term-requires known = grind_qf
+
+found 1 error
+Target //openscilang_kepler_oznxcfwm:openscilang_kepler failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.217s, Critical Path: 1.10s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Kepler kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_kepler_oznxcfwm:openscilang_kepler']' returned non-zero exit status 1.

@@ -1,0 +1,90 @@
+-- Specifications for Kepler's Harmonic Third Law (Featured Task #26).
+--
+-- Primary source: J. Kepler, Harmonices Mundi Libri V (Linz, 1619), Lib. V,
+-- Cap. III, Item VIII (pp. 189-190, scan n280-n281: "proportio quae est inter
+-- binorum quorumcunque Planetarum tempora periodica, sit praecise sesquialtera
+-- proportionis mediarum distantiarum") & Item XI (exact integer ratio
+-- T1 = 27, T2 = 8, a1 = 9, a2 = 4 => 27^2 * 4^3 = 8^2 * 9^3 = 46,656).
+--
+-- Modeling choices (Featured Task #26, kepler-model):
+--   - Scale-invariant positive integer coordinates (t1, a1), (t2, a2): periods
+--     in a common time unit and semi-major axes in a common length unit around
+--     the SAME central body with negligible orbital-body mass (m << M).
+--   - Strict positivity domain: ValidKeplerPair requires 0 < t1, 0 < a1,
+--     0 < t2, 0 < a2, explicitly eliminating the zero-input vacuity (0, 0, t2, a2).
+--   - Safe u64 box: T_MAX = 3300, A_MAX = 1900 with relative tolerance
+--     1 / 200 (= 0.50%), ensuring:
+--       T^2 * a^3 <= 3300^2 * 1900^3 = 74,694,510,000,000,000 < 2^57 < 2^64,
+--       201 * (T^2 * a^3) <= 15,013,596,510,000,000,000 < 2^64 - 1.
+--     This box accommodates Kepler (1619) Item XI, all 4 inner planets in
+--     (0.25 d, mAU), all 4 outer giant planets in (0.05 yr, 0.02 AU), all 4
+--     Galilean moons in (0.01 d, 10^3 km), and the Earth-Moon cross-body
+--     counterexample, while rejecting inputs that risk u64 wraparound (such as
+--     75-bit Uranus-Neptune in (days, mAU)).
+--
+-- Anti-cheating invariant:
+--   - KeplerExactRat states T1^2 / a1^3 = T2^2 / a2^3 directly in native.Rat (Q)
+--     without pre-writing the cross-multiplied form T1^2 * a2^3 = T2^2 * a1^3.
+--   - KeplerWithinTolRat states |K2 - K1| <= K1 / 200 directly in native.Rat (Q)
+--     without writing the cleared-denominator constants 199 or 201.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Rat use
+    abs, nat, ℚ, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+from std.Path use ◌≡◌
+
+-- Safe u64 domain caps and relative-tolerance denominator (1 / 200 = 0.50%).
+abbrev pub T_MAX : ℕ
+T_MAX = 3300
+
+abbrev pub A_MAX : ℕ
+A_MAX = 1900
+
+abbrev pub TOL_DEN : ℕ
+TOL_DEN = 200
+
+-- ---- Valid strict-positivity and safe u64 domains ----
+
+abbrev pub ValidKeplerPair : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidKeplerPair t1 a1 t2 a2 = (0 < t1) × (0 < a1) × (0 < t2) × (0 < a2)
+
+unfoldable pub SafeKeplerU64 : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerU64 t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2
+    × (t1 ≤ T_MAX) × (a1 ≤ A_MAX) × (t2 ≤ T_MAX) × (a2 ≤ A_MAX)
+
+-- ---- Exact rational Kepler harmonic third law (native.Rat) ----
+
+-- Orbital harmonic constant K = T^2 / a^3 in Q.
+abbrev pub kepler_ratio : ℕ → ℕ → ℚ
+kepler_ratio t a = (t * t) // (a * a * a)
+
+-- Anti-cheating exact Kepler third law in Q: positive bodies with K1 = K2.
+unfoldable pub KeplerExactRat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerExactRat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2 × (kepler_ratio t1 a1 ≡ kepler_ratio t2 a2)
+
+-- Anti-cheating relative-tolerance specification in Q:
+--   |T2^2 / a2^3 - T1^2 / a1^3| <= (T1^2 / a1^3) / 200.
+unfoldable pub KeplerWithinTolRat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerWithinTolRat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2
+    × (abs (kepler_ratio t2 a2 -ℚ kepler_ratio t1 a1)
+       ≤ℚ kepler_ratio t1 a1 /ℚ nat TOL_DEN)
+
+-- Cleared-denominator natural-number tolerance specification (no division or truncated sub):
+--   199 * (t1^2 * a2^3) <= 200 * (t2^2 * a1^3) <= 201 * (t1^2 * a2^3).
+unfoldable pub KeplerWithinTolNat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerWithinTolNat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2
+    × ((TOL_DEN - 1) * ((t1 * t1) * (a2 * a2 * a2))
+       ≤ TOL_DEN * ((t2 * t2) * (a1 * a1 * a1)))
+    × (TOL_DEN * ((t2 * t2) * (a1 * a1 * a1))
+       ≤ (TOL_DEN + 1) * ((t1 * t1) * (a2 * a2 * a2)))
+
+-- Output contract for runtime-checked u64 cross-product pair (t1^2 * a2^3, t2^2 * a1^3).
+unfoldable pub SafeKeplerCrossPair : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerCrossPair t1 a1 t2 a2 c1 c2 =
+    SafeKeplerU64 t1 a1 t2 a2
+    × (c1 ≡ (t1 * t1) * (a2 * a2 * a2))
+    × (c2 ≡ (t2 * t2) * (a1 * a1 * a1))
