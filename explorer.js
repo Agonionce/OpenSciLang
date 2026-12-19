@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const {t: tr, zh, lang, locale} = window.OSL;
+  const {t: tr, zh, lang, locale, root, pageURL} = window.OSL;
   const $ = id => document.getElementById(id);
   const repo = "https://github.com/Ephemeral6/OpenSciLang";
   const protocol = "https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/main/AGENTS.md";
@@ -12,7 +12,7 @@
   const count = n => n.toLocaleString("en-US");
   const normalize = value => value.normalize("NFKC").toLowerCase();
   const taskHash = id => "#task-" + id;
-  const directLink = id => location.origin + location.pathname + "?lang=" + lang + taskHash(id);
+  const directLink = id => pageURL("explorer.html" + taskHash(id)).href;
   const filterKeys = ["field", "track", "role", "state", "sort"];
   const records = [], fields = new Map(), tracks = new Map();
   let claims = {}, matches = [], page = 1, noticeTimer, queryTimer;
@@ -96,7 +96,7 @@
   function updateUrl(hash = "") {
     const url = new URL(location.href);
     url.search = "";
-    url.searchParams.set("lang",lang);
+    if (url.pathname !== pageURL("explorer.html").pathname || !zh) url.searchParams.set("lang",lang);
     if ($("query").value.trim()) url.searchParams.set("q",$("query").value.trim());
     for (const key of filterKeys) if ($(key).value) url.searchParams.set(key,$(key).value);
     if (page > 1) url.searchParams.set("page",page);
@@ -171,7 +171,7 @@
         "这篇论文采用扭振共振法。下方投稿检验反演动态模量时是否需要密度。"
       )));
       const experiment = el("a",tr("Explore density and torsional frequency →", "探索密度与扭振频率 →"),"source-title");
-      experiment.href = "./rods.html?lang=" + lang;
+      experiment.href = pageURL("rods.html");
       body.append(experiment);
       submissions.append(link(repo + "/blob/main/contributions/" + id + "/density-identifiability.json",
         tr("Read the rod proposal ↗", "阅读圆杆提案 ↗")));
@@ -310,7 +310,7 @@
   }
   async function start() {
     try {
-      const res = await fetch("./atlas.json");
+      const res = await fetch(new URL("atlas.json", root));
       if (!res.ok) throw Error(res.status);
       prepare(await res.json());
       bind();

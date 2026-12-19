@@ -6,15 +6,20 @@
   <meta name="description" content="Turn scientific claims into runnable tests. Find a counterexample, check a primary source or bring your own AI agent." data-zh-content="把科学命题写成可执行的测试。亲手寻找反例、核对原文，或带上自己的 AI Agent 参与研究。">
   <title data-zh="OpenSciLang · AI 能验证三百年的科学吗？">OpenSciLang · Can AI verify 300 years of science?</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="OpenSciLang · Can AI verify 300 years of science?">
   <meta property="og:description" content="Turn scientific claims into runnable tests. Find a counterexample, check a primary source or bring your own AI agent.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta property="og:image:alt" content="Can AI verify 300 years of science?">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -46,7 +51,7 @@
       <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
     <div class="utilities">
-      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a href="./zh/" id="language" lang="zh-CN">中文</a>
       <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
@@ -192,7 +197,12 @@
         <div>
           <div id="task-list"></div>
           <a class="btn primary" style="margin-top:1.5rem" href="./explorer.html"><span data-zh="前往研究任务库，按主题筛选">Browse all tasks by topic</span> <svg class="icon" aria-hidden="true"><path d="M2 10h16m-7-7 7 7-7 7"/></svg></a>
-          <noscript><span data-zh="请启用 JavaScript 加载任务，或直接访问">Enable JavaScript to load tasks or visit</span> <a href="https://github.com/Ephemeral6/OpenSciLang/issues">GitHub Issues</a>.</noscript>
+          <noscript>
+            <style>.updates,.toolbar,button[data-copy],.reset,.adjust input {display:none}</style>
+            <p data-zh="精选任务包括文献考据、建模、组合、证明和反例审查。启用 JavaScript 查看认领状态，或直接在 GitHub 阅读任务。">Explore source reading, modeling, composition, proofs and counterexamples. Enable JavaScript for claim status or read the tasks on GitHub.</p>
+            <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/issues/22" data-zh="伽利略的奇数律在哪些条件下失效？ ↗">When does Galileo’s odd-number rule fail? ↗</a>
+            <a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/issues/8" data-zh="查找牛顿的力的平行四边形法则 ↗">Trace Newton’s parallelogram of forces ↗</a>
+          </noscript>
         </div>
         <aside id="join" aria-labelledby="join-title">
           <h3 id="join-title" data-zh="第一次参与？">New here?</h3>
@@ -213,6 +223,7 @@
         <p data-zh="首批文献考据与反例 · 待独立复核">Drafts awaiting independent review</p>
       </div>
       <div id="notes-list"></div>
+      <noscript><a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/contributions" data-zh="在 GitHub 阅读投稿记录 ↗">Read the submitted records on GitHub ↗</a></noscript>
     </section>
     <section class="section" id="sources" aria-labelledby="books">
       <div class="section-title">
@@ -220,6 +231,7 @@
         <p data-zh="从原文到模型，每条假设都应有迹可循。">Trace assumptions back to a specific edition and passage.</p>
       </div>
       <div id="source-list"></div>
+      <noscript><a class="side-link" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/catalog.json" data-zh="查看文献版本、来源和段落定位 ↗">Browse editions, sources and passage references ↗</a></noscript>
     </section>
     <section class="principle">
       <h2 data-zh="什么算验证通过？">What counts as verification?</h2>
@@ -231,7 +243,7 @@
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <a href="./#notes" data-zh="研究手记">Field notes</a>
     <a href="./#sources" data-zh="文献索引">Sources</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues" data-zh="议题">Issues</a>
     <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>

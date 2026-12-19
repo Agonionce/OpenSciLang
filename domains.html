@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare two velocity laws under a one-in-a-thousand error budget." data-zh-content="调整两个共线速度，检验经典加法的误差何时不超过千分之一。">
-  <title data-zh="速度何时可以直接相加？ · OpenSciLang">When can we add velocities? · OpenSciLang</title>
+  <meta name="description" content="Set the speeds of a spaceship and a probe. Compare classical addition with Einstein’s formula and find the 0.1% error boundary." data-zh-content="调整飞船和探测器的速度，对比经典加法与爱因斯坦速度合成公式，找出相对误差为千分之一的边界。">
+  <title data-zh="经典与相对论速度合成实验 · OpenSciLang">Classical and relativistic velocity addition · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/domains.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/domains.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/domains.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/domains.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="When can we add velocities? · OpenSciLang">
-  <meta property="og:description" content="Compare two velocity laws under a one-in-a-thousand error budget.">
+  <meta property="og:title" content="Classical and relativistic velocity addition · OpenSciLang">
+  <meta property="og:description" content="Set the speeds of a spaceship and a probe. Compare classical addition with Einstein’s formula and find the 0.1% error boundary.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/domains.html">
-  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/domains-en.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta property="og:image:alt" content="Compare classical and relativistic velocity addition">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -44,7 +49,7 @@
       <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
     <div class="utilities">
-      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a href="./zh/domains.html" id="language" lang="zh-CN">中文</a>
       <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
@@ -54,7 +59,10 @@
       <h1><span data-zh="速度何时可以">When can we </span><span><span data-zh="直接相加">add velocities</span></span><span data-zh="？">?</span></h1>
       <p><span data-zh="飞船相对地面以">A ship moves at a fraction </span> <i>a</i> <span data-zh="倍光速前进，又沿同一直线向前发射探测器。探测器相对飞船的速度为"> of light speed relative to Earth. It launches a probe moving in the same direction at a fraction </span> <i>b</i> <span data-zh="倍光速。从地面看，直接用"> of light speed relative to the ship. Can an Earth observer use </span> <i>a + b</i> <span data-zh="估计探测器的速度，误差能控制在千分之一以内吗？"> to estimate the probe’s speed to within 0.1%?</span></p>
     </section>
-    <noscript data-zh="请启用 JavaScript 运行交互实验，或查阅下方推导和 Python 对照程序。">Enable JavaScript for the controls or read the derivation and Python reference below.</noscript>
+    <noscript>
+      <style>#experiment .lab, #experiment input, .presets {display:none}</style>
+      <p data-zh="以下为 p = q = 8 的计算结果。启用 JavaScript 即可改变速度，也可直接阅读下方推导。">Here is the calculation for p = q = 8. Enable JavaScript to change the speeds or read the derivation below.</p>
+    </noscript>
     <section id="experiment" aria-label="Velocity addition experiment" data-zh-aria-label="速度合成实验">
       <div class="controls">
         <div class="presets" role="group" aria-label="Examples" data-zh-aria-label="试验预设">
@@ -67,12 +75,12 @@
         <label for="q"><span data-zh="探测器相对飞船">Probe relative to ship</span> <span>b = <output id="qv" for="q">8</output>/256</span></label>
         <input id="q" type="range" min="0" max="255" step="1" value="8">
         <dl>
-          <div><dt><span data-zh="经典加法">Classical</span> <i>G</i></dt><dd id="classical">—</dd></div>
-          <div><dt><span data-zh="相对论合成">Relativistic</span> <i>E</i></dt><dd id="einstein">—</dd></div>
-          <div><dt data-zh="相对误差">Relative error</dt><dd id="error">—</dd></div>
+          <div><dt><span data-zh="经典加法">Classical</span> <i>G</i></dt><dd id="classical">0.062500 c</dd></div>
+          <div><dt><span data-zh="相对论合成">Relativistic</span> <i>E</i></dt><dd id="einstein">0.062439 c</dd></div>
+          <div><dt data-zh="相对误差">Relative error</dt><dd id="error">0.09766%</dd></div>
         </dl>
         <div class="verdict" role="status">
-          <strong id="decision" data-zh="正在计算…">Computing…</strong><span id="comparison"></span>
+          <strong id="decision" data-zh="满足千分之一条件">Within 0.1%</strong><span id="comparison">pq = 64 ≤ 65</span>
         </div>
         <p class="caption" id="why"></p>
       </div>
@@ -114,7 +122,7 @@
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <a href="./#notes" data-zh="研究手记">Field notes</a>
     <a href="./#sources" data-zh="文献索引">Sources</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues" data-zh="议题">Issues</a>
     <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>

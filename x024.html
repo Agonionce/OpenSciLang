@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Reproduce the split that dropped one integration variable in X024." data-zh-content="移动第 11 个积分变量，复现 X024 的参数映射错误。">
-  <title data-zh="总和对了，分法就对吗？ · OpenSciLang">The missing dimension · OpenSciLang</title>
+  <meta name="description" content="Reproduce the parameter split that dropped one integration variable in a calculation of the electron’s magnetic moment. See why checking the sum missed the error." data-zh-content="移动第 11 个积分变量，复现电子反常磁矩计算中 X024 的参数分配错误，观察为什么只检查总和会漏掉错误。">
+  <title data-zh="X024 的映射错误与消失的积分变量 · OpenSciLang">The X024 mapping error in electron g−2 · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/x024.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/x024.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/x024.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/x024.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="The missing dimension · OpenSciLang">
-  <meta property="og:description" content="Reproduce the split that dropped one integration variable in X024.">
+  <meta property="og:title" content="The X024 mapping error in electron g−2 · OpenSciLang">
+  <meta property="og:description" content="Reproduce the parameter split that dropped one integration variable in a calculation of the electron’s magnetic moment. See why checking the sum missed the error.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/x024.html">
-  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/x024-en.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta property="og:image:alt" content="A variable lost in a parameter split in X024">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
@@ -44,7 +49,7 @@
       <a href="./#join" data-zh="参与研究">Contribute</a>
     </nav>
     <div class="utilities">
-      <button type="button" id="language" lang="zh-CN">中文</button>
+      <a href="./zh/x024.html" id="language" lang="zh-CN">中文</a>
       <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
@@ -55,6 +60,7 @@
       <p data-zh="在计算电子反常磁矩时，研究者发现积分 X024 的程序把两个参数一律平分了。拖动第 11 个积分变量，看看这处错误如何通过总和检查。">In a calculation of the electron’s anomalous magnetic moment, the X024 code always halved a pair of parameters. Move the 11th integration variable to see why the sum check missed it.</p>
     </section>
     <noscript data-zh="当前显示 q(11) = 1/4 的静态反例。启用 JavaScript 即可改变输入。">This static example uses q(11) = 1/4. Enable JavaScript to change the input.</noscript>
+    <noscript><style>.lab input,.lab button {display:none}</style></noscript>
     <div class="experiment">
       <section class="lab" aria-labelledby="figure-title">
         <div class="lab-title">
@@ -119,7 +125,7 @@
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <a href="./#notes" data-zh="研究手记">Field notes</a>
     <a href="./#sources" data-zh="文献索引">Sources</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang/issues">Issues</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/issues" data-zh="议题">Issues</a>
     <a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a>
   </footer>
   <div id="notice" role="status"></div>

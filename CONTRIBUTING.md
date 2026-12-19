@@ -40,3 +40,9 @@ node --test
 Keep secrets and restricted texts out of submissions. Read proposed code before running it in an isolated environment. Test results, checked proofs and physical evidence answer different questions.
 
 请勿上传密钥、受限全文或个人信息。先审查他人提交的代码，再在隔离环境中运行。分别标明数值检验、形式证明和实验证据。
+
+## Website translations · 官网翻译
+
+Edit the root HTML pages. Use `data-zh` on leaf text and `data-zh-aria-label` or `data-zh-alt` for accessibility text. Run `python tools/localize_site.py` and commit the resulting pages and sitemap with your edits. The site tests check both languages. The file `indexnow.txt` is the public [IndexNow site ownership file](https://www.indexnow.org/documentation) for this project path.
+
+网页中英文文案都在根目录 HTML 里。改完运行 `python tools/localize_site.py`，一并提交更新的页面和站点地图。`zh/` 是生成目录。只提交研究记录时无需重新生成网站。

@@ -1,0 +1,143 @@
+"""Build the static Chinese pages and both sets of discovery metadata."""
+import argparse
+from html import escape, unescape
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
+PAGES = {
+    "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
+    "challenges": ("Three browser challenges about scientific counterexamples", "三道交互式科学反例挑战"),
+    "explorer": ("Explore 10,000 candidate research tasks", "探索 10,000 项候选研究任务"),
+    "x024": ("A variable lost in a parameter split in X024", "X024 参数分配中消失的积分变量"),
+    "domains": ("Compare classical and relativistic velocity addition", "对比经典与相对论速度合成公式"),
+    "rods": ("Two rods vibrate at 1,000 Hz. Which material is stiffer?", "两根圆杆的扭振频率都是 1,000 Hz，哪种材料的杨氏模量更大？"),
+}
+
+
+def address(page, zh):
+    return ORIGIN + ("zh/" if zh else "") + ("" if page == "index" else page + ".html")
+
+
+def metadata(page, html, zh):
+    title = re.search(r"<title[^>]*>([^<]+)</title>", html)[1]
+    description = re.search(r'<meta name="description" content="([^"]+)"', html)[1]
+    url = address(page, zh)
+    locale, other = ("zh_CN", "en_US") if zh else ("en_US", "zh_CN")
+    image = f"social/{page}-{'zh' if zh else 'en'}.png"
+    if not zh:
+        image = {"index": "share.png", "rods": "rods.png"}.get(page, image)
+    tags = [
+        f'<link rel="canonical" href="{url}">',
+        f'<link rel="alternate" hreflang="en" href="{address(page, False)}">',
+        f'<link rel="alternate" hreflang="zh-CN" href="{address(page, True)}">',
+        f'<link rel="alternate" hreflang="x-default" href="{address(page, False)}">',
+    ]
+    fields = {"type": "website", "site_name": "OpenSciLang", "title": unescape(title),
+              "description": unescape(description), "url": url, "locale": locale,
+              "locale:alternate": other, "image": ORIGIN + "art/" + image,
+              "image:width": "1280", "image:height": "640", "image:alt": PAGES[page][zh]}
+    tags.extend(f'<meta property="og:{k}" content="{escape(v)}">' for k, v in fields.items())
+    tags.append('<meta name="twitter:card" content="summary_large_image">')
+    start = html.index('<link rel="canonical"')
+    end = html.index('<link rel="icon"', start)
+    return html[:start] + "\n  ".join(tags) + "\n  " + html[end:]
+
+
+class ChinesePage(HTMLParser):
+    """Replace marked leaf text and attributes without reserializing inline SVG."""
+
+    def __init__(self, html):
+        super().__init__(convert_charrefs=False)
+        self.source = html
+        self.offsets = [0] + [m.end() for m in re.finditer("\n", html)]
+        self.edits = []
+        self.leaf = None
+        self.feed(html)
+        self.close()
+        if self.leaf:
+            raise ValueError(f"Unclosed translated element {self.leaf[0]}")
+        for start, end, value in reversed(self.edits):
+            html = html[:start] + value + html[end:]
+        self.output = html
+
+    def position(self):
+        line, col = self.getpos()
+        return self.offsets[line - 1] + col
+
+    def handle_starttag(self, tag, attrs):
+        if self.leaf:
+            raise ValueError(f"Use data-zh on leaf text only, found <{tag}> inside {self.leaf[0]}")
+        attrs = dict(attrs)
+        raw = self.get_starttag_text()
+        start = self.position()
+        before = start + len(raw)
+        if "data-zh" in attrs:
+            self.leaf = (tag, before, escape(attrs["data-zh"], quote=False))
+        if tag == "html":
+            raw = raw.replace('lang="en"', 'lang="zh-CN"')
+        if attrs.get("id") == "language":
+            raw = raw.replace('href="./zh/', 'href="../').replace('lang="zh-CN"', 'lang="en"')
+            self.leaf = (tag, before, "English")
+        for name, value in attrs.items():
+            if name.startswith("data-zh-"):
+                key = name[8:]
+                if key not in attrs:
+                    raise ValueError(f"Missing {key} for {name}")
+                raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
+        raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
+        # All six HTML documents are paired. Both locales share assets and data.
+        if tag in ("img", "script", "link") or attrs.get("href") == "./atlas.json":
+            raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
+        if raw != self.get_starttag_text():
+            self.edits.append((start, before, raw))
+
+    def handle_endtag(self, tag):
+        if self.leaf:
+            name, before, text = self.leaf
+            if tag != name:
+                raise ValueError(f"Expected </{name}> at {self.getpos()}")
+            self.edits.append((before, self.position(), text))
+            self.leaf = None
+
+
+def outputs():
+    urls = []
+    for page in PAGES:
+        name = page + ".html"
+        source = (ROOT / name).read_text(encoding="utf-8")
+        yield name, metadata(page, source, False)
+        translated = ChinesePage(source).output
+        note = f"<!-- Generated by tools/localize_site.py from /{name}. Edit the source page. -->"
+        translated = translated.replace("<!doctype html>", "<!doctype html>\n" + note, 1)
+        yield "zh/" + name, metadata(page, translated, True)
+        urls.extend(address(page, zh) for zh in (False, True))
+    yield "sitemap.xml", "\n".join([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        *(f'  <url><loc>{url}</loc></url>' for url in urls), "</urlset>", ""])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="report stale files without writing")
+    args = parser.parse_args()
+    stale = []
+    for name, result in outputs():
+        path = ROOT / name
+        if path.exists() and path.read_text(encoding="utf-8") == result:
+            continue
+        if args.check:
+            stale.append(name)
+        else:
+            path.parent.mkdir(exist_ok=True)
+            path.write_text(result, encoding="utf-8", newline="\n")
+            print(name)
+    if stale:
+        raise SystemExit("Run python tools/localize_site.py to refresh " + ", ".join(stale))
+
+
+if __name__ == "__main__":
+    main()
