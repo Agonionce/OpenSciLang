@@ -1,0 +1,22 @@
+{
+  "task": "snell-model",
+  "source": "descartes",
+  "kind": "proposal",
+  "draft": {
+    "summary": "Descartes 衡量折射用的是同一个圆上的半弦 AH、IG，不用角度。建议形式化时也只比较长度，写成 n1·h1 = n2·h2，并把 n1·h1 ≤ n2·R 作为有解前提。光从玻璃射向空气、入射角 45° 时，这个前提不成立，属于全反射。浮点 asin 在临界角报错是数值问题，两者要分开记录。",
+    "artifact": "一、原文（Cousin 1824 年版，Wikisource）\n1. 第 25 页（djvu/29）：倾斜程度按 CB、AH 与 EB、IG 等线段的长度计量，不按 ABH、GBI 等角度计量。角度之比随入射方向变化，AH 与 IG 之比对同一对介质不变。AH、IG 是以 B 为圆心的同一个圆上，两条光线到法线的垂距，相当于现代的 R·sinθ。原文没有 sinus 一词，也没有 n。\n2. 同一页给出比例：进入一侧与离开一侧的“容易程度”之比等于 CB:BE。换成现代记号，“容易程度”正比于 n。Descartes 由此认为光在水和玻璃中更容易通过（第 27–28 页），这个机理后来被否定，但比例律本身不受影响。形式化只取这个比值，不把它解释成速度。\n3. 第 23 页（djvu/27）讨论球：入射过斜时，FE 线与圆不相交，球不穿透，从 B 弹回。这就是“无解”的几何判据。对光来说，对应从容易通过的介质射向不容易通过的介质，即 n1 > n2。\n\n二、表示（建模约定）\n取公共半径 R，h1 = AH，h2 = IG，单位为长度，0 ≤ h ≤ R。n1、n2 是正整数比，例如空气对水 3:4，玻璃对空气 3:2。关系式为 n1·h1 = n2·h2。有解前提为 n1·h1 ≤ n2·R。这样不需要 sin 和 asin，只用乘法和比较。h2 = n1·h1/n2 一般不是整数，应返回分子和分母，或把规格写成关系式，不做整数除法。以下情形不在接口内：n = 0、h1 > R、晶体双折射、色散、非均匀介质。\n\n三、正例：空气射入水\nn1:n2 = 3:4，R = 100，h1 = 87（约为 100·sin60°）。261 ≤ 400，有解，h2 = 261/4 = 65.25。若做整数除法得 65，4·65 = 260 ≠ 261，关系式不再成立。浮点复算：θ2 = 40.51°，残差为 0.0。h1 从 0 到 100 共 101 个取值，全部有解。\n\n四、失效例 A：物理前提失效（全反射）\n玻璃射向空气，n1:n2 = 3:2，θ1 = 45°，需要 sinθ2 = 1.0607 > 1。整数形式下 h1 = 71，3·71 = 213 > 2·100 = 200，前提拦下这个输入。临界角为 41.81°。h1 取 0 到 100 时，只有 0 到 66 共 67 个值有解，其余 34 个值没有折射光线。问题出在“必有折射光线”这个物理假设，不在算术。\n\n五、失效例 B：数值问题\n先算 θc = asin(n2/n1)，再算 n1·sin(θc)/n2。取 0.13 与 0.11，结果为 1.0000000000000002，此时 math.asin 报 domain error。在 79401 对 n1 = a/100 > n2 = b/100（a < 400）中，有 3272 对出现这种情况。用有理数精确计算时，n1·h1 = n2·R 成立，结果是掠射，合法。\n\n六、为什么不用角度\nn = 3/2 时，θ1 取 10°、30°、60°、80°，角度比依次为 1.504、1.541、1.701、1.950，正弦比恒为 1.500。这印证了第 25 页的说法：取角度比为常数的模型是错的。\n\n七、契约草案（构建待跑）\nspecs 定义 transmits n1 n2 h1 R = n1*h1 ≤ n2*R，以及关系 snell n1 n2 h1 h2 = (n1*h1 ≡ n2*h2)。Rattle 输入为 u8，乘积不超过 255·255 = 65025，用 u16 可以装下。",
+    "evidence": [
+      "Descartes, La Dioptrique, Discours second, Œuvres de Descartes éd. Cousin t. V (Paris, Levrault, 1824), 印刷第 25 页: https://fr.wikisource.org/wiki/Page:Œuvres_de_Descartes,_éd._Cousin,_tome_V.djvu/29 (2026-12-19 用 WebFetch 和 MediaWiki API 抓取，页眉 DISCOURS SECOND. 25, 校对等级 4)。原文: \"celle qui est entre les lignes AH et IG, ou semblables, demeure la même en toutes les réfractions\"",
+      "同一版本第 23 页 djvu/27: 若 FE 线 \"ne coupe point le cercle AD, cette balle ne doit aucunement la pénétrer, mais rejaillir\"; 第 26–27 页 djvu/30–31 讲 KM:LN = AH:IG; 第 28 页 djvu/32 讲可逆性。都通过 API 原文核实。",
+      "1637 年莱顿初版扫描存于 Wikisource Livre:Descartes - Discours de la méthode, éd. 1637.djvu, Gallica ark btv1b86069594。La Dioptrique 第 1 页对应 djvu/85，但 djvu/95–112 未转录 (API 返回 missing)，Gallica 返回 403。",
+      "命令: python -I -X utf8 snell.py。输出: A sin t2 = 0.649519052838329, t2 = 40.5053503274186°, 残差 0.0; B h2 = 261/4, 101 个值全部有解; C sin t2 = 1.0606601717798214, math domain error, 临界角 41.810314895778596°, 213 > 200, 有解范围 0..66 共 67 个, 34 个失败; D 79401 对中 3272 对, 首例 (13,11) 得 1.0000000000000002; 精确有理数计算为 True; E 角度比 1.5043/1.5407/1.7014/1.9495, 正弦比 1.5000",
+      "命令: python -I -c 's=0.13*math.sin(math.asin(0.11/0.13))/0.11' 输出 1.0000000000000002, math.asin 报 domain error"
+    ],
+    "limitations": [
+      "构建待跑: transmits/snell 草案没有经过 Rattle 或 AnTT 构建和证明，语法也未在上游核实。",
+      "页码按 Cousin 1824 年版，与 1637 年初版及 Adam-Tannery 第六卷的页码不同，没有逐页对照。",
+      "Snell 的未发表手稿没有找到公开出处。",
+      "n 是整数比，h 是离散长度，因此 h1 = 87 只是 sin60° 的近似。双折射、色散和反射强度都不在模型内。"
+    ]
+  }
+}
