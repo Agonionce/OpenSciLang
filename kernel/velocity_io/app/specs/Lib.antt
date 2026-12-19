@@ -1,0 +1,98 @@
+-- Specifications for Stage 3: streaming verified velocity-addition ELF (`velocity_io`).
+--
+-- Anti-cheating invariant: `einstein_within_budget_b` evaluates Einstein (1905/1920 §5)'s
+-- unsimplified collinear velocity addition inequality |G - E| <= E / 1000 directly in
+-- `native.Rat` (Q). Neither the derived threshold 65 nor 66 appears anywhere in specs.
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌≤◌
+from Rattle.openscilang_velocity_core.specs use
+    BUDGET_DEN, EinsteinRatWithinBudget, einstein_rat, galilean_rat, grid_speed
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.List use length
+from native.Rat use abs as rat_abs, leb as rat_leb, nat, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Exact decidable Einstein §5 relative-error check in Q: |G - E| <= E / 1000.
+abbrev pub einstein_within_budget_b : ℕ → ℕ → Bool
+einstein_within_budget_b p q =
+    let a = grid_speed p in
+    let b = grid_speed q in
+    let g = galilean_rat a b in
+    let e = einstein_rat a b in
+    rat_leb (rat_abs (g -ℚ e)) (e /ℚ nat BUDGET_DEN)
+
+abbrev pub pair_flag : ℕ → ℕ → ℕ
+pair_flag p q = cond (einstein_within_budget_b p q) 1 0
+
+abbrev pub pair_sum : ℕ → ℕ → ℕ
+pair_sum p q = cond (einstein_within_budget_b p q) (p + q) 0
+
+-- Exact stream transformation: pairs (p, q) -> [flag, sum]; any single dangling byte
+-- at the end of a partial prefix is held until its partner arrives (or rejected at EOF).
+abbrev pub encode_pairs : List ℕ → List ℕ
+encode_pairs [] = []
+encode_pairs (_ ∷ []) = []
+encode_pairs (p ∷ q ∷ rest) = pair_flag p q ∷ pair_sum p q ∷ encode_pairs rest
+
+-- Unpaired trailing byte of a byte list ([] if even length, [b] if odd length).
+abbrev pub odd_tail : List ℕ → List ℕ
+odd_tail [] = []
+odd_tail (x ∷ []) = [ x ]
+odd_tail (_ ∷ _ ∷ rest) = odd_tail rest
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- All stdout bytes written so far plus `waiting` match Einstein §5's exact encoding
+-- of all complete input pairs read from stdin so far.
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_pairs (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 4096.
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 4096)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, even total byte count, every pair written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (odd_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated odd-length input (exit 1): EOF reached with 1 dangling byte, all prior pairs written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × ((b : ℕ) × (odd_tail (bytes_in 0 calls) ≡ [ b ]))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)

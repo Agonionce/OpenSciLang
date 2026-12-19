@@ -1,0 +1,343 @@
+-- Stream-I/O and pair-encoding lemmas for `velocity_io`.
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.openscilang_velocity_core.specs use EinsteinRatWithinBudget
+from Rattle.velocity_io.specs use
+    AtEof, Behind, IsDone, Lags, ReadFailed, Streaming, Truncated, WriteFailed,
+    einstein_within_budget_b, encode_pairs, has_succeeded, is_io, odd_tail, pair_flag, pair_sum
+from Rattle.std.specs.System.Io use
+    Exchange, Reads, StartsWith, Writes, bytes_in, bytes_out, bytes_read, count_of, decode,
+    is_transfer
+from Rattle.std.specs.Lemmas.Io use
+    all_and_one_more, append_assoc, append_nothing, count_is, is_a_read, is_a_write, or_true,
+    read_adds_input, read_adds_no_output, take-drop, write_adds_no_input, write_adds_output
+from Rattle.std.types use io-Errno
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from RattleLanguage.Options use all
+from native.List use
+    drop, get_or, length, length-append, length-drop, length-eq-zero_iff, length-take_of_le, take,
+    take-add, take-append-drop, take-append_of_le, take-suc, take_left, take_of_length-le
+from native.Rat use leb→≤, ≤→leb
+from native.Rat.Dec use T
+from std.Bool use Bool, cond, false, false≢true, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Exact Einstein §5 rational decision bridge ----
+
+T_iff_true : (b : Bool) → T b ↔ (b ≡ true)
+T_iff_true true = (λ _. refl, λ _. tt)
+T_iff_true false = (λ h. absurd h, λ e. absurd (false≢true e))
+
+pub einstein_b_iff : (p q : ℕ) → (einstein_within_budget_b p q ≡ true) ↔ EinsteinRatWithinBudget p q
+unfolding EinsteinRatWithinBudget
+einstein_b_iff p q = (
+  λ h. leb→≤ _ _ ((T_iff_true (einstein_within_budget_b p q)).1 h),
+  λ h. (T_iff_true (einstein_within_budget_b p q)).0 (≤→leb _ _ h)
+)
+
+pub einstein_b_true : (p q : ℕ) → EinsteinRatWithinBudget p q → einstein_within_budget_b p q ≡ true
+einstein_b_true p q h = (einstein_b_iff p q).1 h
+
+einstein_b_false_go : (b : Bool) → ¬ (b ≡ true) → b ≡ false
+einstein_b_false_go true h = absurd (h refl)
+einstein_b_false_go false h = refl
+
+pub einstein_b_false : (p q : ℕ) → ¬ EinsteinRatWithinBudget p q → einstein_within_budget_b p q ≡ false
+einstein_b_false p q h = einstein_b_false_go (einstein_within_budget_b p q) λ e. h ((einstein_b_iff p q).0 e)
+
+pub pair_flag_of_true : (p q : ℕ) → EinsteinRatWithinBudget p q → pair_flag p q ≡ 1
+pair_flag_of_true p q h = ap (λ (b : Bool). cond b 1 0) (einstein_b_true p q h)
+
+pub pair_sum_of_true : (p q : ℕ) → EinsteinRatWithinBudget p q → pair_sum p q ≡ p + q
+pair_sum_of_true p q h = ap (λ (b : Bool). cond b (p + q) 0) (einstein_b_true p q h)
+
+pub pair_flag_of_false : (p q : ℕ) → ¬ EinsteinRatWithinBudget p q → pair_flag p q ≡ 0
+pair_flag_of_false p q h = ap (λ (b : Bool). cond b 1 0) (einstein_b_false p q h)
+
+pub pair_sum_of_false : (p q : ℕ) → ¬ EinsteinRatWithinBudget p q → pair_sum p q ≡ 0
+pair_sum_of_false p q h = ap (λ (b : Bool). cond b (p + q) 0) (einstein_b_false p q h)
+
+-- ---- List & pair-encoding lemmas ----
+
+pub drop_shortens : (count : ℕ) (bytes : List ℕ) → length (drop count bytes) ≤ length bytes
+drop_shortens zero _ = omega
+drop_shortens (suc _) [] = omega
+drop_shortens (suc count) (_ ∷ rest) = omega (drop_shortens count rest)
+
+pub encode_pairs_append_odd : (xs ys : List ℕ)
+    → encode_pairs (xs ++ ys) ≡ encode_pairs xs ++ encode_pairs (odd_tail xs ++ ys)
+encode_pairs_append_odd [] ys = refl
+encode_pairs_append_odd (_ ∷ []) ys = refl
+encode_pairs_append_odd (p ∷ q ∷ rest) ys =
+    ap (λ r. pair_flag p q ∷ pair_sum p q ∷ r) (encode_pairs_append_odd rest ys)
+
+pub odd_tail_append_odd : (xs ys : List ℕ)
+    → odd_tail (xs ++ ys) ≡ odd_tail (odd_tail xs ++ ys)
+odd_tail_append_odd [] ys = refl
+odd_tail_append_odd (_ ∷ []) ys = refl
+odd_tail_append_odd (_ ∷ _ ∷ rest) ys = odd_tail_append_odd rest ys
+
+pub odd_tail_even : (xs : List ℕ) (n : ℕ) → length xs ≡ 2 * n → odd_tail xs ≡ []
+odd_tail_even [] zero _ = refl
+odd_tail_even [] (suc _) h = absurd omega
+odd_tail_even (_ ∷ []) _ h = absurd omega
+odd_tail_even (_ ∷ _ ∷ _) zero h = absurd omega
+odd_tail_even (_ ∷ _ ∷ rest) (suc n) h = odd_tail_even rest n omega
+
+pub encode_pairs_short : (xs : List ℕ) → length xs ≤ 1 → encode_pairs xs ≡ []
+encode_pairs_short [] _ = refl
+encode_pairs_short (_ ∷ []) _ = refl
+encode_pairs_short (_ ∷ _ ∷ _) h = absurd omega
+
+pub odd_tail_short : (xs : List ℕ) → length xs ≤ 1 → odd_tail xs ≡ xs
+odd_tail_short [] _ = refl
+odd_tail_short (_ ∷ []) _ = refl
+odd_tail_short (_ ∷ _ ∷ _) h = absurd omega
+
+pub length_encode_pairs : (xs : List ℕ) → length (encode_pairs xs) ≤ length xs
+length_encode_pairs [] = omega
+length_encode_pairs (_ ∷ []) = omega
+length_encode_pairs (_ ∷ _ ∷ rest) = omega (length_encode_pairs rest)
+
+pub encode_pairs_split_even : (w : List ℕ) (pairs : ℕ)
+    → 2 * pairs ≤ length w → length w ≤ 2 * pairs + 1
+    → encode_pairs w ≡ encode_pairs (take (2 * pairs) w)
+encode_pairs_split_even w pairs hlo hhi =
+    let split : take (2 * pairs) w ++ drop (2 * pairs) w ≡ w = take-append-drop (2 * pairs) w in
+    let hlen_l : length (take (2 * pairs) w) ≡ 2 * pairs = length-take_of_le (2 * pairs) w hlo in
+    let hlen_r : length (drop (2 * pairs) w) ≤ 1 = omega (length-drop (2 * pairs) w, hhi) in
+    let htail : odd_tail (take (2 * pairs) w) ≡ [] = odd_tail_even (take (2 * pairs) w) pairs hlen_l in
+    ap encode_pairs (sym split)
+    ∙ encode_pairs_append_odd (take (2 * pairs) w) (drop (2 * pairs) w)
+    ∙ ap (λ t. encode_pairs (take (2 * pairs) w) ++ encode_pairs (t ++ drop (2 * pairs) w)) htail
+    ∙ ap (λ r. encode_pairs (take (2 * pairs) w) ++ r) (encode_pairs_short (drop (2 * pairs) w) hlen_r)
+    ∙ append_nothing (encode_pairs (take (2 * pairs) w))
+
+pub odd_tail_split_even : (w : List ℕ) (pairs : ℕ)
+    → 2 * pairs ≤ length w → length w ≤ 2 * pairs + 1
+    → odd_tail w ≡ drop (2 * pairs) w
+odd_tail_split_even w pairs hlo hhi =
+    let split : take (2 * pairs) w ++ drop (2 * pairs) w ≡ w = take-append-drop (2 * pairs) w in
+    let hlen_l : length (take (2 * pairs) w) ≡ 2 * pairs = length-take_of_le (2 * pairs) w hlo in
+    let hlen_r : length (drop (2 * pairs) w) ≤ 1 = omega (length-drop (2 * pairs) w, hhi) in
+    let htail : odd_tail (take (2 * pairs) w) ≡ [] = odd_tail_even (take (2 * pairs) w) pairs hlen_l in
+    ap odd_tail (sym split)
+    ∙ odd_tail_append_odd (take (2 * pairs) w) (drop (2 * pairs) w)
+    ∙ ap (λ t. odd_tail (t ++ drop (2 * pairs) w)) htail
+    ∙ odd_tail_short (drop (2 * pairs) w) hlen_r
+
+get_or_cons2 : (a b : ℕ) (xs : List ℕ) (i : ℕ) → get_or (a ∷ b ∷ xs) (suc (suc i)) 0 ≡ get_or xs i 0
+get_or_cons2 _ _ _ _ = refl
+
+pub pairs_eq_encode_pairs : (n : ℕ) (src dst : List ℕ)
+    → length src ≡ 2 * n → length dst ≡ 2 * n
+    → ((k : ℕ) → k < n
+        → (get_or dst (2 * k) 0 ≡ pair_flag (get_or src (2 * k) 0) (get_or src (2 * k + 1) 0))
+          × (get_or dst (2 * k + 1) 0 ≡ pair_sum (get_or src (2 * k) 0) (get_or src (2 * k + 1) 0)))
+    → dst ≡ encode_pairs src
+pairs_eq_encode_pairs zero [] [] _ _ _ = refl
+pairs_eq_encode_pairs zero [] (_ ∷ _) _ hd _ = absurd omega
+pairs_eq_encode_pairs zero (_ ∷ _) _ hs _ _ = absurd omega
+pairs_eq_encode_pairs (suc n) [] _ hs _ _ = absurd omega
+pairs_eq_encode_pairs (suc n) (_ ∷ []) _ hs _ _ = absurd omega
+pairs_eq_encode_pairs (suc n) (_ ∷ _ ∷ _) [] _ hd _ = absurd omega
+pairs_eq_encode_pairs (suc n) (_ ∷ _ ∷ _) (_ ∷ []) _ hd _ = absurd omega
+pairs_eq_encode_pairs (suc n) (p ∷ q ∷ srest) (f ∷ s ∷ drest) hs hd h =
+    let h0 = h zero omega in
+    let hrest : drest ≡ encode_pairs srest =
+      pairs_eq_encode_pairs n srest drest omega omega λ k hk.
+        let hk' = h (suc k) omega in
+        let e0 : 2 * suc k ≡ suc (suc (2 * k)) = omega in
+        let e1 : 2 * suc k + 1 ≡ suc (suc (2 * k + 1)) = omega in
+        let d0 : get_or (f ∷ s ∷ drest) (2 * suc k) 0 ≡ get_or drest (2 * k) 0 =
+          ap (λ i. get_or (f ∷ s ∷ drest) i 0) e0 ∙ get_or_cons2 f s drest (2 * k) in
+        let d1 : get_or (f ∷ s ∷ drest) (2 * suc k + 1) 0 ≡ get_or drest (2 * k + 1) 0 =
+          ap (λ i. get_or (f ∷ s ∷ drest) i 0) e1 ∙ get_or_cons2 f s drest (2 * k + 1) in
+        let s0 : get_or (p ∷ q ∷ srest) (2 * suc k) 0 ≡ get_or srest (2 * k) 0 =
+          ap (λ i. get_or (p ∷ q ∷ srest) i 0) e0 ∙ get_or_cons2 p q srest (2 * k) in
+        let s1 : get_or (p ∷ q ∷ srest) (2 * suc k + 1) 0 ≡ get_or srest (2 * k + 1) 0 =
+          ap (λ i. get_or (p ∷ q ∷ srest) i 0) e1 ∙ get_or_cons2 p q srest (2 * k + 1) in
+        (sym d0 ∙ hk'.0 ∙ ap₂ pair_flag s0 s1, sym d1 ∙ hk'.1 ∙ ap₂ pair_sum s0 s1) in
+    ap₂ (λ a b. a ∷ b) h0.0 (ap₂ (λ a b. a ∷ b) h0.1 hrest)
+
+pub take_one_eq : (l : List ℕ) → 1 ≤ length l → take 1 l ≡ [ get_or l 0 0 ]
+take_one_eq [] h = absurd omega
+take_one_eq (_ ∷ _) _ = refl
+
+pub drop_one_of_len : (l : List ℕ) (e : ℕ) → length l ≡ suc e → drop e l ≡ [ get_or l e 0 ]
+drop_one_of_len [] _ h = absurd omega
+drop_one_of_len (x ∷ xs) zero h =
+    let hnil : xs ≡ [] = (length-eq-zero_iff xs).0 omega in
+    ap (λ r. x ∷ r) hnil
+drop_one_of_len (_ ∷ xs) (suc e) h = drop_one_of_len xs e omega
+
+pub take_window_concat : (carry count : ℕ) (front tail_new : List ℕ)
+    → length front ≡ carry → count ≤ length tail_new
+    → take (carry + count) (front ++ tail_new) ≡ front ++ take count tail_new
+take_window_concat carry count front tail_new hlen hcnt =
+    take-add carry count (front ++ tail_new)
+    ∙ ap₂ ◌++◌
+        (ap (λ n. take n (front ++ tail_new)) (sym hlen) ∙ take_left front tail_new)
+        (ap (λ n. take count (drop n (front ++ tail_new))) (sym hlen)
+         ∙ ap (take count) (drop_left_eq front tail_new))
+  where
+    drop_left_eq : (s t : List ℕ) → drop (length s) (s ++ t) ≡ t
+    drop_left_eq [] t = refl
+    drop_left_eq (_ ∷ xs) t = drop_left_eq xs t
+
+pub empty_if_no_length : (l : List ℕ) → length l ≡ 0 → l ≡ []
+empty_if_no_length l h = (length-eq-zero_iff l).0 h
+
+-- ---- I/O transition lemmas (adapted from rattle/tests/programs/cat/proofs/Events.antt) ----
+
+abbrev pub as_error : ℕ → Result ℕ io-Errno
+as_error error = Err (record { field-0 = error })
+
+mod _ (io after : List Exchange) where
+  still_io : (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → is_io call ≡ true
+      → all is_io after ≡ all is_io io
+  still_io call is_next ok =
+      ap (all is_io) (sym is_next) ∙ all_and_one_more is_io io call ok
+
+  still_succeeding : {count : ℕ} (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → call.result ≡ pos count
+      → all has_succeeded after ≡ all has_succeeded io
+  still_succeeding call is_next answered =
+      ap (all has_succeeded) (sym is_next)
+      ∙ all_and_one_more has_succeeded io call
+          λ i. has_succeeded (record call { result = answered i })
+
+  reading_is_io : {size : ℕ} (it : Reads 0 size io after) → is_io it.call ≡ true
+  reading_is_io it = ap (◌|| is_transfer "write" 1 it.call) (is_a_read it)
+
+  writing_is_io : {bytes : List ℕ} (it : Writes 1 bytes io after) → is_io it.call ≡ true
+  writing_is_io it = ap (is_transfer "read" 0 it.call ||◌) (is_a_write it) ∙ or_true _
+
+  after_read :
+      {size : ℕ} (it : Reads 0 size io after)
+      → Lags io []
+      → Lags after (encode_pairs (odd_tail (bytes_in 0 io) ++ bytes_read it.call))
+  after_read it before =
+      let w = encode_pairs (odd_tail (bytes_in 0 io) ++ bytes_read it.call) in
+      let h_out : bytes_out 1 after ++ w ≡ encode_pairs (bytes_in 0 io) ++ w =
+        ap (◌++ w) (read_adds_no_output it 1 ∙ before.1) in
+      let h_in : encode_pairs (bytes_in 0 io) ++ w ≡ encode_pairs (bytes_in 0 after) =
+        sym (encode_pairs_append_odd (bytes_in 0 io) (bytes_read it.call))
+        ∙ ap encode_pairs (sym (read_adds_input it)) in
+      (still_io it.call it.is_next (reading_is_io it) ∙ before.0, h_out ∙ h_in)
+
+  after_write : {waiting : List ℕ} (it : Writes 1 waiting io after)
+      → Lags io waiting
+      → Lags after (drop (count_of it.call) waiting)
+  after_write {waiting} it before =
+      let count = count_of it.call in
+      (still_io it.call it.is_next (writing_is_io it) ∙ before.0,
+        ap (◌++ drop count waiting) (write_adds_output it)
+          ∙ append_assoc (bytes_out 1 io) _ _
+          ∙ ap (bytes_out 1 io ++◌) (take-drop count waiting)
+          ∙ before.1
+          ∙ ap encode_pairs (sym (write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io))))
+
+  pub read_streams :
+      (size : ℕ) → Behind io [] × (size + length (odd_tail (bytes_in 0 io)) ≤ 4096)
+      → Reads 0 size io after → Streaming after
+  read_streams size (behind, bound) it =
+      let w = encode_pairs (odd_tail (bytes_in 0 io) ++ bytes_read it.call) in
+      let hlen : length w ≤ 4096 =
+        omega (length_encode_pairs (odd_tail (bytes_in 0 io) ++ bytes_read it.call),
+               length-append (odd_tail (bytes_in 0 io)) (bytes_read it.call),
+               it.has_bytes, it.at_most, bound) in
+      (w, after_read it behind.0, hlen)
+
+  pub write_streams : (waiting : List ℕ)
+      → Behind io waiting × (length waiting ≤ 4096)
+      → Writes 1 waiting io after
+      → Streaming after
+  write_streams waiting (behind, few) it =
+      let count = count_of it.call in
+      (drop count waiting, after_write it behind.0, omega only (drop_shortens count waiting, few))
+
+  mod _ (result : Result ℕ io-Errno) where
+    abbrev pub ReadOutcome : (IfOk : ℕ → Type 0) → Type 0
+    ReadOutcome IfOk =
+        ((count : ℕ) × (result ≡ Ok count) × IfOk count)
+        ⊎ ((error : io-Errno) × (result ≡ Err error) × ReadFailed after)
+
+    abbrev pub WriteOutcome : (IfOk : ℕ → Type 0) → Type 0
+    WriteOutcome IfOk =
+        ((count : ℕ) × (result ≡ Ok count) × IfOk count)
+        ⊎ ((error : io-Errno) × (result ≡ Err error) × WriteFailed after)
+
+    pub was_read : (size : ℕ) (buffer : List ℕ)
+        → Behind io []
+        → (it : Reads 0 size io after) × StartsWith buffer it.call
+          × (result ≡ decode Ok as_error it.call.result)
+        → ReadOutcome λ count.
+            Behind after (encode_pairs (odd_tail (bytes_in 0 io) ++ take count buffer))
+            × (odd_tail (bytes_in 0 after) ≡ odd_tail (odd_tail (bytes_in 0 io) ++ take count buffer))
+            × (count ≤ size)
+            × (count ≡ 0 → AtEof after)
+    was_read size buffer before (it, starts, is) = go it.call.result refl
+      where
+        go : (ans : ℤ) → it.call.result ≡ ans → ReadOutcome λ count.
+            Behind after (encode_pairs (odd_tail (bytes_in 0 io) ++ take count buffer))
+            × (odd_tail (bytes_in 0 after) ≡ odd_tail (odd_tail (bytes_in 0 io) ++ take count buffer))
+            × (count ≤ size)
+            × (count ≡ 0 → AtEof after)
+        go (pos count) answered =
+            let eq_read : bytes_read it.call ≡ take count buffer =
+              sym starts ∙ ap (λ n. take n buffer) (count_is it.call count answered) in
+            let behind : Behind after (encode_pairs (odd_tail (bytes_in 0 io) ++ take count buffer)) =
+              (subst (λ b. Lags after (encode_pairs (odd_tail (bytes_in 0 io) ++ b))) eq_read
+                (after_read it before.0),
+               still_succeeding it.call it.is_next answered ∙ before.1) in
+            let h_tail : odd_tail (bytes_in 0 after)
+                         ≡ odd_tail (odd_tail (bytes_in 0 io) ++ take count buffer) =
+              ap odd_tail (read_adds_input it)
+              ∙ odd_tail_append_odd (bytes_in 0 io) (bytes_read it.call)
+              ∙ ap (λ b. odd_tail (odd_tail (bytes_in 0 io) ++ b)) eq_read in
+            let h_le : count ≤ size =
+              omega (count_is it.call count answered, it.has_bytes, it.at_most) in
+            inl (count, is ∙ ap (decode Ok as_error) answered,
+                 (behind, h_tail, h_le,
+                  λ is_zero.
+                    let e_nil : odd_tail (bytes_in 0 io) ++ take count buffer
+                                ≡ odd_tail (bytes_in 0 io) =
+                      ap (λ n. odd_tail (bytes_in 0 io) ++ take n buffer) is_zero
+                      ∙ append_nothing (odd_tail (bytes_in 0 io)) in
+                    let h_short : length (odd_tail (bytes_in 0 io)) ≤ 1 = odd_tail_len (bytes_in 0 io) in
+                    let e_enc : encode_pairs (odd_tail (bytes_in 0 io) ++ take count buffer) ≡ [] =
+                      ap encode_pairs e_nil ∙ encode_pairs_short (odd_tail (bytes_in 0 io)) h_short in
+                    ((io, it.call, it.is_next, (is_a_read it, answered ∙ ap pos is_zero)),
+                     subst (Behind after) e_enc behind)))
+          where
+            odd_tail_len : (xs : List ℕ) → length (odd_tail xs) ≤ 1
+            odd_tail_len [] = omega
+            odd_tail_len (_ ∷ []) = omega
+            odd_tail_len (_ ∷ _ ∷ rs) = odd_tail_len rs
+        go (negsuc error) answered =
+            inr (record { field-0 = suc error }, is ∙ ap (decode Ok as_error) answered,
+                 (io, it.call, it.is_next, (is_a_read it, error, answered)))
+
+    pub was_written : (waiting : List ℕ)
+        → Behind io waiting
+        → (it : Writes 1 waiting io after) × (result ≡ decode Ok as_error it.call.result)
+        → WriteOutcome λ count. Behind after (drop count waiting) × (bytes_in 0 after ≡ bytes_in 0 io)
+    was_written waiting before (it, is) = go it.call.result refl
+      where
+        go : (ans : ℤ) → it.call.result ≡ ans
+            → WriteOutcome λ count. Behind after (drop count waiting) × (bytes_in 0 after ≡ bytes_in 0 io)
+        go (pos count) answered =
+            inl (count, is ∙ ap (decode Ok as_error) answered,
+                 ((subst (λ n. Lags after (drop n waiting)) (count_is it.call count answered)
+                    (after_write it before.0),
+                   still_succeeding it.call it.is_next answered ∙ before.1),
+                  write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io)))
+        go (negsuc error) answered =
+            inr (record { field-0 = suc error }, is ∙ ap (decode Ok as_error) answered,
+                 (io, it.call, it.is_next, (is_a_write it, error, answered)))

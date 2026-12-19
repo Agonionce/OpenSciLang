@@ -1,0 +1,61 @@
+{
+  "arch": "x86_64",
+  "benchmark": {
+    "c_o2_f64_stream": {
+      "max_ms": 19.036,
+      "median_million_pairs_per_sec": 195.09,
+      "median_ms": 16.796,
+      "median_ns_per_pair": 5.13,
+      "min_ms": 16.699,
+      "pairs_per_trial": 3276800,
+      "trials": 5
+    },
+    "c_o2_integer_stream": {
+      "max_ms": 15.038,
+      "median_million_pairs_per_sec": 269.08,
+      "median_ms": 12.178,
+      "median_ns_per_pair": 3.72,
+      "min_ms": 11.939,
+      "pairs_per_trial": 3276800,
+      "trials": 5
+    },
+    "elf_sha256": "c87549c52fff7773fc163a2ded3330a6f605434a6269ada7998524909c379c38",
+    "machine": "x86_64",
+    "methodology": "Streaming binary measurements (verified Rattle ELF and optional C -O2 references) include process startup and full stdin/stdout pipe I/O over identical 4096-byte chunk framing (repeats * 65,536 pairs per trial, 1 warmup + N timed trials, env={}). Python float and exact Fraction timings run in-process over 65,536 pairs with no IPC.",
+    "platform_release": "7.0.0-48-generic",
+    "python_f64_in_process": {
+      "median_million_pairs_per_sec": 4.799,
+      "median_ms": 13.656,
+      "median_ns_per_pair": 208.38,
+      "pairs_per_trial": 65536,
+      "trials": 5
+    },
+    "python_fraction_in_process": {
+      "median_million_pairs_per_sec": 0.12958,
+      "median_ms": 505.74,
+      "median_ns_per_pair": 7716.99,
+      "pairs_per_trial": 65536,
+      "trials": 3
+    },
+    "verified_rattle_elf": {
+      "max_ms": 21.94,
+      "median_million_pairs_per_sec": 218.15,
+      "median_ms": 15.021,
+      "median_ns_per_pair": 4.58,
+      "min_ms": 12.043,
+      "pairs_per_trial": 3276800,
+      "trials": 5
+    }
+  },
+  "kernel_release": "7.0.0-48-generic",
+  "replay": {
+    "all_pairs_accepted": 795,
+    "all_pairs_count": 65536,
+    "all_pairs_output_sha256": "488a1a721d2697ce493a728f0a797f460adf43e877b62b0ff4d02bf106da9e5c",
+    "elf_sha256": "c87549c52fff7773fc163a2ded3330a6f605434a6269ada7998524909c379c38",
+    "odd_pipe_pairs": 10000,
+    "single_and_edge_cases": 10,
+    "transcript_sha256": "6c47a2f78bf05494edf3736111cbc60ee27fccb9240aa0309045e0bc8f85e661",
+    "write_error_cases": 1
+  }
+}

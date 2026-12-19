@@ -1,0 +1,363 @@
+-- Proofs for Stage 1: Classical vs. Relativistic Collinear Velocity Addition.
+--
+-- Derives the integer acceptance rule (p = 0) ∨ (q = 0) ∨ (p * q <= 65)
+-- (equivalently p * q <= 65 on N x N) from the unsimplified Einstein §5
+-- specifications in both native.Rat (Q) and cleared-denominator N, proves
+-- all intermediate casts/products/sums overflow-free on u8 x u8, proves
+-- Einstein §5 subluminality E < c and G - E = E * a * b, and provides
+-- non-vacuity boundary witnesses with zero axioms.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_velocity_core.specs use
+    BUDGET_DEN, EinsteinRatWithinBudget, GRID_SQ, Subluminal, SubluminalRat, WithinBudget,
+    WithinBudgetDiff, common_den, einstein_num, einstein_rat, galilean_num, galilean_rat,
+    grid_speed
+from native.Nat use
+    eq-zero-or-pos, le_dest, le_of_mul-le-mul_left, le_of_mul-le-mul_right, mul-le-mul,
+    mul-le-mul_left, mul-le-mul_right, mul-zero, zero-lt-suc, zero-mul
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_of_Below, abs, field_computes, inv, max-eq_left, mk, mul-inv,
+    mul-one, mul_assoc, mul_comm, nat, neg, sound, zero-lt-one, zero-mul as qzero-mul, ℚ, 𝟘, 𝟙,
+    ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Overflow safety bounds on u8 x u8 ----
+
+-- Widened u8 * u8 fits in u16 (max 255 * 255 = 65,025 <= 65,535 = u16::MAX).
+pub product_bound : (p q : ℕ) → p ≤ 255 → q ≤ 255 → p * q ≤ 255 * 255
+product_bound p q hp hq = mul-le-mul hp hq
+
+-- Within the 1/1000 budget (p * q <= 65) on u8 x u8, classical sum p + q <= 255
+-- (so p + q fits in u8 without overflow and G = (p + q) / 256 < c).
+pub sum_bound_of_product : (p q : ℕ) → p ≤ 255 → q ≤ 255 → p * q ≤ 65 → p + q ≤ 255
+sum_bound_of_product zero q hp hq h = omega
+sum_bound_of_product (suc p') zero hp hq h = omega
+sum_bound_of_product (suc p') (suc q') hp hq h = omega
+
+-- Sharp interior sum bound: when both speeds are nonzero and p * q <= 65, p + q <= 66.
+pub interior_sum_bound : (p q : ℕ) → 0 < p → 0 < q → p * q ≤ 65 → p + q ≤ 66
+interior_sum_bound zero q hp hq h = absurd omega
+interior_sum_bound (suc p') zero hp hq h = absurd omega
+interior_sum_bound (suc p') (suc q') hp hq h = omega
+
+pub mul_zero_left : (p q : ℕ) → p ≡ 0 → p * q ≡ 0
+mul_zero_left p q hp = ap (λ (z : ℕ). z * q) hp ∙ zero-mul q
+
+pub mul_zero_right : (p q : ℕ) → q ≡ 0 → p * q ≡ 0
+mul_zero_right p q hq = ap (λ (z : ℕ). p * z) hq ∙ mul-zero p
+
+-- ---- Cleared-denominator natural-number derivation ----
+
+-- Classical sum never underestimates Einstein's rule on [0, c)^2: E_num <= G_num.
+pub einstein_le_galilean : (p q : ℕ) → einstein_num p q ≤ galilean_num p q
+einstein_le_galilean p q = omega
+
+-- Cleared-denominator difference: G_num - E_num = (p + q) * (p * q).
+pub diff_num_eq : (p q : ℕ) → galilean_num p q - einstein_num p q ≡ (p + q) * (p * q)
+diff_num_eq p q = omega
+
+-- Cleared-denominator identity (G_num - E_num) * 65536 = E_num * (p * q),
+-- i.e. G - E = E * (p/256) * (q/256) = E * a * b.
+pub diff_num_einstein_ab :
+    (p q : ℕ) → (galilean_num p q - einstein_num p q) * GRID_SQ ≡ einstein_num p q * (p * q)
+diff_num_einstein_ab p q = ap (λ (z : ℕ). z * GRID_SQ) (diff_num_eq p q) ∙ omega
+
+-- Two-sided cleared-denominator budget (no truncated subtraction) equals the
+-- direct difference inequality 1000 * (G_num - E_num) <= E_num.
+pub within_budget_iff_diff : (p q : ℕ) → WithinBudget p q ↔ WithinBudgetDiff p q
+unfolding WithinBudget
+within_budget_iff_diff p q = (
+  λ h. omega (h.1, diff_num_eq p q),
+  λ h. (omega, omega (h, diff_num_eq p q))
+)
+
+cancel_sum_le : (s m : ℕ) → 0 < s → 1000 * (s * m) ≤ 65536 * s → m ≤ 65
+cancel_sum_le s m hs h =
+    let step : s * (1000 * m) ≤ s * 65536 = omega h in
+    let bound : 1000 * m ≤ 65536 = le_of_mul-le-mul_left step hs in
+    omega bound
+
+scale_sum_le : (s m : ℕ) → m ≤ 65 → 1000 * (s * m) ≤ 65536 * s
+scale_sum_le s m h =
+    let bound : 1000 * m ≤ 65536 = omega h in
+    omega (mul-le-mul_left s bound)
+
+scaled_from_wb : (s m : ℕ)
+    → (999 * (s * 65536) ≤ 1000 * (s * (65536 + m)))
+      × (1000 * (s * (65536 + m)) ≤ 1001 * (s * 65536))
+    → 1000 * (s * m) ≤ 65536 * s
+scaled_from_wb s m h = omega h.1
+
+wb_from_scaled : (s m : ℕ)
+    → 1000 * (s * m) ≤ 65536 * s
+    → (999 * (s * 65536) ≤ 1000 * (s * (65536 + m)))
+      × (1000 * (s * (65536 + m)) ≤ 1001 * (s * 65536))
+wb_from_scaled s m h = (omega, omega h)
+
+-- Core derivation: cleared-denominator Einstein §5 budget <=> p * q <= 65.
+-- Origin (p + q = 0) is handled cleanly without division; for p + q > 0 we
+-- cancel the positive factor (p + q) to obtain 1000 * (p * q) <= 65536 <=> p * q <= 65.
+pub within_budget_iff_product : (p q : ℕ) → WithinBudget p q ↔ (p * q ≤ 65)
+unfolding WithinBudget
+within_budget_iff_product p q = (
+  λ h. elim (eq-zero-or-pos (p + q)) [
+    | inl hz ↦
+        let hp : p ≡ 0 = omega hz in
+        omega (mul_zero_left p q hp)
+    | inr hpos ↦ cancel_sum_le (p + q) (p * q) hpos (scaled_from_wb (p + q) (p * q) h)
+  ],
+  λ h. wb_from_scaled (p + q) (p * q) (scale_sum_le (p + q) (p * q) h)
+)
+
+-- Equivalence with explicit axis/origin disjunction (p = 0) ∨ (q = 0) ∨ (p * q <= 65).
+pub criterion_iff_product : (p q : ℕ) → ((p ≡ 0) ⊎ ((q ≡ 0) ⊎ (p * q ≤ 65))) ↔ (p * q ≤ 65)
+criterion_iff_product p q = (
+  λ h. elim h [
+    | inl hp ↦ omega (mul_zero_left p q hp)
+    | inr h' ↦ elim h' [
+      | inl hq ↦ omega (mul_zero_right p q hq)
+      | inr hle ↦ hle
+    ]
+  ],
+  λ h. inr (inr h)
+)
+
+pub within_budget_iff_criterion :
+    (p q : ℕ) → WithinBudget p q ↔ ((p ≡ 0) ⊎ ((q ≡ 0) ⊎ (p * q ≤ 65)))
+within_budget_iff_criterion p q = (
+  λ h. (criterion_iff_product p q).1 ((within_budget_iff_product p q).0 h),
+  λ h. (within_budget_iff_product p q).1 ((criterion_iff_product p q).0 h)
+)
+
+-- ---- Exact rational Einstein §5 bridge (native.Rat) ----
+
+-- If x * y = 1 in Q, then x != 0 and inv x = y (pure field laws, no unfolding of inv).
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+abbrev den_pred : ℕ → ℕ → ℕ
+den_pred p q = 65535 + p * q
+
+galilean_rat_mk : (p q : ℕ) → galilean_rat (grid_speed p) (grid_speed q) ≡ mk (frac (p + q) 0 255)
+unfolding field_computes
+galilean_rat_mk p q = sound omega
+
+one_plus_ab_mk : (p q : ℕ)
+    → (𝟙 +ℚ grid_speed p *ℚ grid_speed q) ≡ mk (frac (suc (den_pred p q)) 0 65535)
+unfolding field_computes
+one_plus_ab_mk p q = sound omega
+
+mul_one_frac : (u : ℕ) → mk (frac (suc u) 0 65535) *ℚ mk (frac 65536 0 u) ≡ 𝟙
+unfolding field_computes
+mul_one_frac u = sound omega
+
+inv_den_mk : (u : ℕ) → inv (mk (frac (suc u) 0 65535)) ≡ mk (frac 65536 0 u)
+inv_den_mk u = inv_eq_of_mul (mk (frac (suc u) 0 65535)) (mk (frac 65536 0 u)) (mul_one_frac u)
+
+einstein_mul_mk : (s u : ℕ) → mk (frac s 0 255) *ℚ mk (frac 65536 0 u) ≡ mk (frac (256 * s) 0 u)
+unfolding field_computes
+einstein_mul_mk s u = sound omega
+
+pub einstein_rat_mk :
+    (p q : ℕ) → einstein_rat (grid_speed p) (grid_speed q) ≡ mk (frac (256 * (p + q)) 0 (den_pred p q))
+einstein_rat_mk p q =
+    ap₂ ◌*ℚ◌ (galilean_rat_mk p q) (ap inv (one_plus_ab_mk p q) ∙ inv_den_mk (den_pred p q))
+    ∙ einstein_mul_mk (p + q) (den_pred p q)
+
+diff_frac_mk : (s m u : ℕ)
+    → suc u ≡ 65536 + m
+    → mk (frac s 0 255) -ℚ mk (frac (256 * s) 0 u) ≡ mk (frac (s * m) 0 (255 + 256 * u))
+unfolding field_computes
+diff_frac_mk s m u e = sound (omega (ap (λ (z : ℕ). s * z * (256 * suc u)) e))
+
+pub diff_rat_mk : (p q : ℕ)
+    → galilean_rat (grid_speed p) (grid_speed q) -ℚ einstein_rat (grid_speed p) (grid_speed q)
+      ≡ mk (frac ((p + q) * (p * q)) 0 (255 + 256 * den_pred p q))
+diff_rat_mk p q =
+    ap₂ ◌-ℚ◌ (galilean_rat_mk p q) (einstein_rat_mk p q)
+    ∙ diff_frac_mk (p + q) (p * q) (den_pred p q) omega
+
+einstein_ab_mk : (s p q u : ℕ)
+    → mk (frac (256 * s) 0 u) *ℚ (grid_speed p *ℚ grid_speed q)
+      ≡ mk (frac (s * (p * q)) 0 (255 + 256 * u))
+unfolding field_computes
+einstein_ab_mk s p q u = sound omega
+
+-- Exact Einstein §5 identity in Q: G - E = E * (a * b).
+pub diff_eq_einstein_ab : (p q : ℕ)
+    → galilean_rat (grid_speed p) (grid_speed q) -ℚ einstein_rat (grid_speed p) (grid_speed q)
+      ≡ einstein_rat (grid_speed p) (grid_speed q) *ℚ (grid_speed p *ℚ grid_speed q)
+diff_eq_einstein_ab p q =
+    diff_rat_mk p q
+    ∙ sym (ap (λ (t : ℚ). t *ℚ (grid_speed p *ℚ grid_speed q)) (einstein_rat_mk p q)
+           ∙ einstein_ab_mk (p + q) p q (den_pred p q))
+
+neg_frac_le : (n d : ℕ) → neg (mk (frac n 0 d)) ≤ℚ mk (frac n 0 d)
+unfolding field_computes
+neg_frac_le n d = ≤_of_Below (Frac.neg (frac n 0 d)) (frac n 0 d) omega
+
+abs_nonneg_frac : (n d : ℕ) → abs (mk (frac n 0 d)) ≡ mk (frac n 0 d)
+abs_nonneg_frac n d = max-eq_left (mk (frac n 0 d)) (neg (mk (frac n 0 d))) (neg_frac_le n d)
+
+mul_one_1000 : nat 1000 *ℚ mk (frac 1 0 999) ≡ 𝟙
+unfolding field_computes
+mul_one_1000 = sound refl
+
+inv_1000 : inv (nat 1000) ≡ mk (frac 1 0 999)
+inv_1000 = inv_eq_of_mul (nat 1000) (mk (frac 1 0 999)) mul_one_1000
+
+mul_1000_frac : (s u : ℕ)
+    → mk (frac (256 * s) 0 u) *ℚ mk (frac 1 0 999) ≡ mk (frac (256 * s) 0 (999 + 1000 * u))
+unfolding field_computes
+mul_1000_frac s u = sound omega
+
+div_1000_mk : (s u : ℕ)
+    → mk (frac (256 * s) 0 u) /ℚ nat 1000 ≡ mk (frac (256 * s) 0 (999 + 1000 * u))
+div_1000_mk s u = ap (λ (t : ℚ). mk (frac (256 * s) 0 u) *ℚ t) inv_1000 ∙ mul_1000_frac s u
+
+rat_frac_iff_scaled : (s m u : ℕ)
+    → (mk (frac (s * m) 0 (255 + 256 * u)) ≤ℚ mk (frac (256 * s) 0 (999 + 1000 * u)))
+      ↔ (1000 * (s * m) ≤ 65536 * s)
+rat_frac_iff_scaled s m u = (
+  λ h.
+    let hb : Below (frac (s * m) 0 (255 + 256 * u)) (frac (256 * s) 0 (999 + 1000 * u)) =
+      Below-of_≤ (frac (s * m) 0 (255 + 256 * u)) (frac (256 * s) 0 (999 + 1000 * u)) h in
+    let hmul : (1000 * (s * m)) * suc u ≤ (65536 * s) * suc u = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc u),
+  λ h.
+    let hmul : (1000 * (s * m)) * suc u ≤ (65536 * s) * suc u = mul-le-mul_right (suc u) h in
+    ≤_of_Below (frac (s * m) 0 (255 + 256 * u)) (frac (256 * s) 0 (999 + 1000 * u)) (omega hmul)
+)
+
+-- Exact rational Einstein §5 budget in Q <=> cleared-denominator budget in N.
+pub einstein_rat_iff_nat : (p q : ℕ) → EinsteinRatWithinBudget p q ↔ WithinBudget p q
+unfolding EinsteinRatWithinBudget WithinBudget
+einstein_rat_iff_nat p q =
+    let lhs_eq :
+        abs (galilean_rat (grid_speed p) (grid_speed q) -ℚ einstein_rat (grid_speed p) (grid_speed q))
+        ≡ mk (frac ((p + q) * (p * q)) 0 (255 + 256 * den_pred p q)) =
+      ap abs (diff_rat_mk p q) ∙ abs_nonneg_frac ((p + q) * (p * q)) (255 + 256 * den_pred p q) in
+    let rhs_eq :
+        einstein_rat (grid_speed p) (grid_speed q) /ℚ nat BUDGET_DEN
+        ≡ mk (frac (256 * (p + q)) 0 (999 + 1000 * den_pred p q)) =
+      ap (λ (t : ℚ). t /ℚ nat BUDGET_DEN) (einstein_rat_mk p q)
+      ∙ div_1000_mk (p + q) (den_pred p q) in
+    let step = rat_frac_iff_scaled (p + q) (p * q) (den_pred p q) in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ einstein_rat (grid_speed p) (grid_speed q) /ℚ nat BUDGET_DEN) lhs_eq h in
+        let h2 = subst (λ (t : ℚ). mk (frac ((p + q) * (p * q)) 0 (255 + 256 * den_pred p q)) ≤ℚ t) rhs_eq h1 in
+        wb_from_scaled (p + q) (p * q) (step.0 h2),
+      λ h.
+        let h2 = step.1 (scaled_from_wb (p + q) (p * q) h) in
+        let h1 = subst (λ (t : ℚ). mk (frac ((p + q) * (p * q)) 0 (255 + 256 * den_pred p q)) ≤ℚ t) (sym rhs_eq) h2 in
+        subst (λ (t : ℚ). t ≤ℚ einstein_rat (grid_speed p) (grid_speed q) /ℚ nat BUDGET_DEN) (sym lhs_eq) h1
+    )
+
+-- End-to-end equivalence: exact rational Einstein §5 budget <=> p * q <= 65.
+pub einstein_rat_iff_product : (p q : ℕ) → EinsteinRatWithinBudget p q ↔ (p * q ≤ 65)
+einstein_rat_iff_product p q = (
+  λ h. (within_budget_iff_product p q).0 ((einstein_rat_iff_nat p q).0 h),
+  λ h. (einstein_rat_iff_nat p q).1 ((within_budget_iff_product p q).1 h)
+)
+
+pub einstein_rat_iff_criterion :
+    (p q : ℕ) → EinsteinRatWithinBudget p q ↔ ((p ≡ 0) ⊎ ((q ≡ 0) ⊎ (p * q ≤ 65)))
+einstein_rat_iff_criterion p q = (
+  λ h. (within_budget_iff_criterion p q).0 ((einstein_rat_iff_nat p q).0 h),
+  λ h. (einstein_rat_iff_nat p q).1 ((within_budget_iff_criterion p q).1 h)
+)
+
+pub sum_bound_of_rat_budget :
+    (p q : ℕ) → p ≤ 255 → q ≤ 255 → EinsteinRatWithinBudget p q → p + q ≤ 255
+sum_bound_of_rat_budget p q hp hq h =
+    sum_bound_of_product p q hp hq ((einstein_rat_iff_product p q).0 h)
+
+-- ---- Physical properties & non-vacuity witnesses ----
+
+-- Einstein §5 subluminality (v = c - chi, w = c - lambda => U < c):
+-- for u = 256 - p >= 1 and v = 256 - q >= 1, 65536 + p * q = 256 * (p + q) + u * v > 256 * (p + q).
+subluminal_helper : (p q u v : ℕ)
+    → p + suc u ≡ 256
+    → q + suc v ≡ 256
+    → (p + q) * 65536 < 256 * (65536 + p * q)
+subluminal_helper p q u v ep eq =
+    let e_sq : (p + suc u) * (q + suc v) ≡ 65536 = ap₂ ◌*◌ ep eq in
+    let e_p : (q + suc v) * p ≡ 256 * p = ap (λ (z : ℕ). z * p) eq in
+    let e_q : (p + suc u) * q ≡ 256 * q = ap (λ (z : ℕ). z * q) ep in
+    omega (e_sq, e_p, e_q)
+
+pub subluminal_nat : (p q : ℕ) → p < 256 → q < 256 → Subluminal p q
+subluminal_nat p q hp hq =
+    let (u, ep) = le_dest hp in
+    let (v, eq) = le_dest hq in
+    subluminal_helper p q u v (omega ep) (omega eq)
+
+pub einstein_subluminal_rat : (p q : ℕ) → p < 256 → q < 256 → SubluminalRat p q
+unfolding ◌//◌
+einstein_subluminal_rat p q hp hq hle =
+    let h1 : 𝟙 ≤ℚ mk (frac (256 * (p + q)) 0 (den_pred p q)) =
+      subst (λ (t : ℚ). 𝟙 ≤ℚ t) (einstein_rat_mk p q) hle in
+    let hb : Below (frac 1 0 0) (frac (256 * (p + q)) 0 (den_pred p q)) =
+      Below-of_≤ (frac 1 0 0) (frac (256 * (p + q)) 0 (den_pred p q)) h1 in
+    omega (hb, subluminal_nat p q hp hq)
+
+-- Symmetry of the acceptance criterion (Einstein §5: v and w enter symmetrically).
+pub within_budget_comm : (p q : ℕ) → EinsteinRatWithinBudget p q → EinsteinRatWithinBudget q p
+within_budget_comm p q h =
+    (einstein_rat_iff_product q p).1 (omega ((einstein_rat_iff_product p q).0 h))
+
+-- Non-vacuity boundary witnesses from docs/flagship.md (Table of test pairs).
+pub origin_within_budget : EinsteinRatWithinBudget 0 0
+origin_within_budget = (einstein_rat_iff_product 0 0).1 omega
+
+pub boundary_pass_5_13 : EinsteinRatWithinBudget 5 13
+boundary_pass_5_13 = (einstein_rat_iff_product 5 13).1 omega
+
+pub boundary_pass_1_65 : EinsteinRatWithinBudget 1 65
+boundary_pass_1_65 = (einstein_rat_iff_product 1 65).1 omega
+
+pub boundary_fail_6_11 : ¬ EinsteinRatWithinBudget 6 11
+boundary_fail_6_11 h = omega ((einstein_rat_iff_product 6 11).0 h)
+
+pub boundary_fail_1_66 : ¬ EinsteinRatWithinBudget 1 66
+boundary_fail_1_66 h = omega ((einstein_rat_iff_product 1 66).0 h)
+
+pub boundary_fail_192_192 : ¬ EinsteinRatWithinBudget 192 192
+boundary_fail_192_192 h = omega ((einstein_rat_iff_product 192 192).0 h)
+
+-- At (192, 192): G = 1.5c > c while E = 0.96c < c.
+pub superluminal_classical_192_192 :
+    (common_den 192 192 < galilean_num 192 192) × Subluminal 192 192
+superluminal_classical_192_192 = (omega, omega)
+
+-- Discharge casts, overflow checks, and postconditions at the generated goals.
+pub ruleset default_tactic = (
+  auto,
+  product_bound,
+  sum_bound_of_product,
+  sum_bound_of_rat_budget,
+  within_budget_iff_product,
+  within_budget_iff_criterion,
+  einstein_rat_iff_product,
+  einstein_rat_iff_criterion,
+  mul_zero_left,
+  mul_zero_right,
+  zero-mul,
+  mul-zero
+)
