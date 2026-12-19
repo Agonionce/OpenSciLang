@@ -1,6 +1,13 @@
 {
-  "revision": "162a7e993a83634925cd721c8f0c20290c463ee4",
+  "revision": "0b6e3cb65aab8c0436aaf0505227b2fdaba768ee",
   "papers": {
+    "10.3390/app152011132": [
+      {
+        "path": "contributions/acoustic-556d44424d9e/load-to-time.json",
+        "kind": "replication",
+        "summary": "25CrMo4 钢拉伸试验中，10–40 kN 对应 100–400 MPa 隐含截面 100 mm²；若全宽承载，印刷尺寸给出 250 mm²。以相同弹性模量模拟，较大截面重新标定声弹系数后，四档传播时间与前者最多相差不到 0.05 ns。仅凭同组拟合难以核定标距截面。"
+      }
+    ],
     "10.3390/cryst14110997": [
       {
         "path": "contributions/acoustic-59d9276c060f/air-aluminum-flux-split.json",
@@ -8,11 +15,32 @@
         "summary": "原文（Fu & Ma, Crystals 2024, 14(11), 997）不计算入射、反射、透射能流：§2 明言因固-气阻抗失配而忽略声-结构耦合，弹性波与声波分开求解；§3、§4 的透射曲线是检测点位移或压力按最大值归一化，并配 PML 吸收，不能据此做能流守恒检验。本稿把建议检验改为独立的无耗界面对照（恢复固气耦合）：空气→铝法向入射平面波，能流反射率 R=(Z1−Z2)²/(Z1+Z2)²、透射率 T=4Z1Z2/(Z1+Z2)²，用原文 §2 材料参数算得 T≈9.92×10⁻⁵、R+T=1（速度根号用十进制近似，再对这对阻抗作精确有理检验），在法向入射体波特例下量化“忽略耦合”所依据的阻抗失配（不覆盖共振与表面波耦合）。另给出声线归一化换算（图 2 纵轴为 fa/c_t、fa/c_a，X 点声线 1/2）与几何前置条件；原文正文字面 r1（内半径）=0.4a、r2（外半径）=0.3a，内半径大于外半径，前置条件应拒绝；据投稿人读图，图 1c 中 r1 箭头指外圆、r2 指内圆，支持正文标签与图互换，取 r_outer=r1=0.4a、r_inner=r2=0.3a 可自洽（维护者核对 HTML，未复读原图）。"
       }
     ],
+    "10.3390/s23177329": [
+      {
+        "path": "contributions/acoustic-752356913b69/contact-length.json",
+        "kind": "replication",
+        "summary": "20 °C 下，表 2 的 11 个模式中，甘油相对水的插损增量以 #4 最大，除以液体接触长度后则以 #9 最大。固定表列长度，即使各增量允许 ±0.2 dB，两项首位仍不变。图 8 的黏度标定斜率需另测。"
+      }
+    ],
+    "10.3390/met10010038": [
+      {
+        "path": "contributions/acoustic-77113acaf8cd/aging-response.json",
+        "kind": "replication",
+        "summary": "表 2 三种收发方式的相对变化在 20 min、2 h、100 h 都有局部谷值，但首个内峰并不同步。表 1 两强度均值最低、断后伸长率均值最高在 40 min，与 PZT→PZT 首峰同档，全激光首峰则在 1 h。"
+      }
+    ],
     "10.3847/2041-8213/ae2ac7": [
       {
         "path": "contributions/acoustic-9d4a8c6c2e37/doppler-k-two-pi.json",
         "kind": "counterexample",
         "summary": "Shi, An & Angelopoulos (ApJL 996:L8, doi:10.3847/2041-8213/ae2ac7) 的周期模拟没有指定散射界面，改查观测到模拟的尺度映射。条件反例：若忽略等离子体系本征频率并要求模拟容纳两个观测波长，§2 的 f_sc/(V cosθkv) 给出 0.05813 cycle/d_i，即 0.36527 rad/d_i。§3 的 4π/Lx≈0.05027 rad/d_i 对应 125 d_i，约为推得波长 17.20 d_i 的 7.267 倍。不能由此判定作者误用单位或否定能量转移机制。在线性理想 MHD 慢波近垂直近似下，83.3° 的密度、平行速度系数相对精确线性分支分别差约 0.211%、0.122%。论文振幅 0.5 超出小扰动域。图 2 相位和密度振幅为投稿读图疑点，未核原图。维护者补核整型前置、截断与场分量。Rattle 为草稿，未构建。"
+      }
+    ],
+    "10.3390/sym15020361": [
+      {
+        "path": "contributions/acoustic-a552bf4ade14/mkdv-zk-poisson-maxwell-and-plots-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of Alabedalhadi et al. (Symmetry 2023, 15, 361). The literal limit in Eq. (5) gives t^(2−η)u′/Γ(α+1) for i≥1, whereas Eq. (10) uses t^(1−η). The reduction with Eq. (11) assumes the latter. Under that reading Eq. (36) still leaves a PDE residual of +8.140855 at a smooth test point. Independent spatial differentiation corrects the parity and signs in Poisson expressions (33) and (38). A gradient field determines ∂B/∂t=0 on smooth regions, leaving static magnetic data undetermined. Eight published trough locations disagree with Eq. (11) under the stated slice assumption. A linear-in-time candidate fits them to within 0.001, without identifying any plotting code. The homogeneous plasma scaling test and a separate lossless impedance-interface example are accompanied by an uncompiled Rattle/AnTT sketch."
       }
     ],
     "10.3390/act8030064": [
@@ -34,6 +62,20 @@
         "path": "contributions/aerosol-2f0f61aeec15/critical-albedo.json",
         "kind": "counterexample",
         "summary": "反演有唯一解，能否保证 AOD 绝对误差不超过 0.01？只把表面反照率从 1/5 改到 8/25，最坏误差就从 1/560 升到 5/268，两次反演都可逆。"
+      }
+    ],
+    "10.5194/amt-15-1373-2022": [
+      {
+        "path": "contributions/aerosol-975e24a71b27/column-support.json",
+        "kind": "proposal",
+        "summary": "飞机上方与云顶上方的气溶胶光学厚度，只有在波长、上下边界和背景处理一致时才能直接比较。Norgren 等式 (11) 在 500 nm 不作扣除。一个无云合成谱在原文拟合网格上有零残差解，顶层气溶胶贡献 0.04 落入灰色云项。"
+      }
+    ],
+    "10.5194/amt-16-4667-2023": [
+      {
+        "path": "contributions/aerosol-a6e8546bd7f5/spectral-pairing.json",
+        "kind": "proposal",
+        "summary": "Izaña 太阳光谱仪标称 1640 nm 的 QASUME-IR 和 BTS 产品实际在 1560 nm 附近取平均。120 秒窗下，正常配准和故意错用 1020 nm 时间戳都得到 292 对。错配全部超窗，共有 286 行的平均 AOD 差却只改变约 0.000051。"
       }
     ],
     "10.5194/acp-18-3885-2018": [
@@ -76,6 +118,11 @@
         "path": "contributions/bifurcation-01baa3d6b138/asymmetric-impact-energy.json",
         "kind": "counterexample",
         "summary": "Sun 等（J. Phys.: Conf. Ser. 3370 012009，2026）的碰撞振子。依投稿者转录的式 (1)–(17)，碰撞律 y⁺=−(1−ερ)y⁻，y=ẋ。每周期左右各一次碰撞且 ρ>0 时，一阶能量变化的碰撞项 −ρ(yL²+yR²) 仅在边界等势时等于 −2ρyR²。取 h=1/2、ρ=9/5，右井较深的例子有 yL²=9/8、yR²=3/2，差为 27/40。改取 α4=1/9 时差为 −9/200。两例按单侧速度与双侧速度算得的简单零点阈值分别为 2.152829 对 1.936920 和 1.653891 对 1.668072。按右端碰撞为时间原点、I3 取后半程绝对时间的约定，I2=−2 sin(ωt0) I3。相位符号不会改变绝对阈值。有限扰动下的打靶与能量扫描为数值证据，不判定轨道稳定性或不存在性。维护者已核对出版社摘要、对读论文与独立分段积分，未取得主文 PDF 复读公式，不能确认原文是否另有等势或相位约定。AnTT/Rattle 草稿未构建。"
+      },
+      {
+        "path": "contributions/bifurcation-01baa3d6b138/pdf-verification-and-eq15-reversal.json",
+        "kind": "counterexample",
+        "summary": "Contributor audit of the IOP PDF of Sun, Li, Jiang, and Cui (J. Phys.: Conf. Ser. 3370 (2026) 012009, doi:10.1088/1742-6596/3370/1/012009), addressing baseline asymmetric-impact-energy.json Limitation #9 (unverified official PDF) and Section 7 (unexecuted revised script), with four reported issues. The contributor’s high-resolution visual inspection of printed pp. 1-6 (PDF pp. 2-7) confirms published Eq. (8) literally prints -2*rho*y_0^2 with no equipotential hypothesis V_5(-x_3*)=V_1(x_1*), and pinpoints a double substitution error in published Eq. (10) (inserting -T/2 inside cos without shifting y(t) or transforming sin(omega*t)), causing Eq. (11) and Eq. (16)'s spurious (-1)^{n+1} factor for odd n. Crucially, published Eq. (15) (printed p. 5) flips all five inner integral limits from int_x^{x_i} to int_{x_{i-1}}^x while keeping t_i - (...), evaluating t_eq15(x) = t_{i-1} + t_i - t_true(x) backwards in time with strictly positive jump discontinuities t_{i+1} - t_{i-1} at all four switching manifolds (-x_a, x_a, x_b, x_c). Eq. (15) fails even on an exact rational midpoint-symmetric equal-well control where Eq. (8) holds with zero gap (+0.117%, +0.935%, +1.380% on n=1,3,5), shifts right-deeper thresholds by +9.25% (n=2; +21.43% with Eq. (8)) and +14.39% (n=4; +27.14% with Eq. (8)), and on baseline left-deeper at n=2 flips the sign of I_3 (I3_true=+0.00117323 vs I3_eq15=-0.00473971, -503.988% error, 4.040x magnitude error), collapsing f_c from 2255.9199 to 558.4131 (553.6660 with Eq. (8)). Contributor-reported switching-aligned RK4 ODE integrations match both f=0 first-order limits to 1.8e-7, the n=2 left-deeper opposite phase slope (-0.4695 vs Eq. (15)'s +1.8959 at f=100), and the n=2 right-deeper false-negative verdict at f=88.6 (+0.2801 > 0 simple zeros of the first-order sinusoid vs Eq. (15)'s -0.2561 < 0). We also prove an unstated even-subharmonic vanishing singularity (I_3 === 0, Eq. (17) singular for all even n=2k on midpoint-symmetric potentials, confirmed in ODE to < 5e-8), document the Fig. 2(b)/Eq. (12)/Eq. (15) time-index shift and Fig. 1(b) y-axis mislabeling, and supply a compiler-aligned AnTT sketch (rattle_build_executed: false). AI assistance (code generation and verification drafting) was used. Maintainer arithmetic checks are conditional on the displayed transcription."
       }
     ],
     "10.3390/math11214468": [
@@ -86,6 +133,11 @@
       }
     ],
     "10.3390/math11112573": [
+      {
+        "path": "contributions/bifurcation-d338bd9fc0a0/pdf-psf-and-kernel-power-audit.json",
+        "kind": "counterexample",
+        "summary": "Independent published-PDF audit of Wang and Zhu (Mathematics 2023, 11(11), 2573, doi:10.3390/math11112573), resolving all three primary open limitations of baseline spatial-clustering-confound.json while uncovering two unaddressed mathematical/confound defects and settling the paper's explicit higher-dimensional open question. (1) Published PDF visual verification (all 10 pp.) confirms p. 3 literally prints the wrong frequency omega = sqrt(alpha*(alpha+1)), while Fig. 2's plotted periods (e.g., T = 44.32 at alpha = 0.01) use the true omega = sqrt(alpha*(alpha+2)) (printed formula gives 62.52, off Fig. 2's [0,50] axis). (2) We derive the exact closed-form analytical PSF of Eq. (1) for all alpha > 0 in both time and space (Z_phi(theta) = (1 + alpha - cos(theta))/omega, Z_r(theta) = -1/(2*omega) + 2*(1+alpha)/(omega*(omega^2+4))*cos(theta) - (1+alpha)/(omega^2+4)*sin(theta); Z.F - omega === 0 and dZ/dt + J^T Z === 0 verified symbolically and numerically to < 2.4e-15 / 6.5e-9), producing exact alpha = 1/4 rational nullcline values including radial components ((14/219, 1/3), (-3/5, -18/73), (102/73, -3), (3/5, -6/73)) and checking the phase-reduced predictions against Figs. 3, 4, 8, and 9. This proves p. 4's printed asymptotic limit A*sin^2(theta) / K*(1-cos(2*theta)) has double the true frequency: the exact alpha -> 0+ limit is omega*Z_x(theta) -> (1-cos(theta))/2 = sin^2(theta/2) and omega*Z_y(theta) -> -(1-cos(theta)) = -2*sin^2(theta/2) (period 2*pi, single peak at theta = pi where the printed formula vanishes identically). (3) Section 4 Kernel-Power Confound (Figs. 8-9): on the unit-circle limit cycle x^2 + y^2 = 1, G_3(X) = exp(-(x^2+y^2))*diag(1,1) === exp(-1)*diag(1,1) is strictly spatially uniform, so U_{G3}(phi; D1, D2) === U_{G1}(phi; exp(-2)*D1, D2) identically (max diff <= 3.89e-16). Thus the reduced model's G3 change is entirely explained by a 7.389x common-noise power reduction on the cycle. Under equal circle-L^2 power normalization (<w^2>_phi = 1), G_3^norm === G_1 identically, while G_2^norm (4.831x stronger variance than unnormalized G_2) surges to 2.14x-2.22x the peak of G_1 (U(0) = 2.2802 vs 1.0654 at alpha=0.2), cleanly separating genuine spatial selectivity (G_2 vs G_4, which share identical <w^2>_phi = exp(-4)*I_0(4) = 0.207002) from power attenuation. At alpha = 0.01 with G_4, noisy phase coherence is near zero (U(0) = 0.160059 vs uniform 0.159155, large-ensemble R_theta_rms = 0.05294) despite geometric spatial order R_phi^0 = 0.868226 (16.40x larger). (4) We supply a rigorous Jordan-curve proof of p. 6's 2D Type-II theorem with explicit preconditions and settle p. 6's higher-dimensional open question in the negative via the smooth polynomial 3D limit-cycle oscillator x'=x(1-r^2)-y(1+z), y'=y(1-r^2)+x(1+z), z'=-z (Floquet multipliers {1, exp(-4*pi), exp(-2*pi)}, exact phase Theta=phi+z, exact Z_z(theta) === +1 > 0 everywhere and strictly positive across the 45-degree cone c > sqrt(a^2+b^2), confirmed by 3D RK4). Includes a compiler-aligned AnTT sketch (rattle_build_executed: false) and a 0.87s pure-stdlib -O-safe verification script. AI assistance was used for drafting and code generation and independently verified against the published PDF, SymPy, and exact stdlib checks."
+      },
       {
         "path": "contributions/bifurcation-d338bd9fc0a0/spatial-clustering-confound.json",
         "kind": "counterexample",
@@ -104,6 +156,13 @@
         "path": "contributions/blackhole-460a93333574/horizon-redshift-units.json",
         "kind": "proposal",
         "summary": "检查 Moffat 2025 式 (64)、(76)–(82)。限定 R_r=r_s、ξ>0，仅定义实标量 z=|α|^(−1/2)−1，得到 (1+z)⁴=1+(r_s/ξ)²。式 (79) 所列实部与式 (64) 不符，式 (80) 第二步指数有差异，式 (78)、(82) 的字面式依赖长度单位。此标量一般不等于复总红移的模。"
+      }
+    ],
+    "10.1007/jhep06(2020)038": [
+      {
+        "path": "contributions/blackhole-463fb71c4d4b/qc-btz-stress-tensor-audit.json",
+        "kind": "counterexample",
+        "summary": "核对 Emparan & Tomašević (JHEP 06(2020)038，CC BY 4.0 出版版 PDF 9 页及 arXiv:2002.02083)，以纯标准库精确二阶 Taylor Jet（fractions.Fraction）并另用 SymPy 独立复核 3D 爱因斯坦方程 Eq. (3.1) 与量子修正 BTZ 度规 Eq. (3.2)（G₃ = 1/8），发现正文 p. 4（PDF 第 5 页）印刷式 Eq. (3.3) 存在确凿的混合指标互换错误：非对角项误印为 +[3Jα/(4π r⁵)] δ^μ_t δ^φ_ν（即 T^t_φ ≠ 0, T^φ_t = 0），而 Eq. (3.1)–(3.2) 推出的真实分量恰为其转置 +[3Jα/(4π r⁵)] δ^μ_φ δ^t_ν（即 T^φ_t = 3Jα/(4π r⁵), T^t_φ = 0）。静态特例 J = 0 或经典极限 α = 0 下该项为零；在本稿所取旋转分支（J ≠ 0, α > 0，ℓ₃>0，r>0），字面印刷式 Eq. (3.3) 触发五项交叉验证的失效诊断：(1) 直接违背 Eq. (3.1)（在 ℓ₃=2, M=5, J=4, α=2, r=2 处真实 πT^φ_t = 3/16, πT^t_φ = 0）；(2) 量纲不自洽（(2+1)D 中 [G₃]=c²/M，坐标基下 [T^t_φ]/[T^φ_t] = T²［几何单位 L²］，系数 3Jα/(4π r⁵) 量纲 L⁻³ 仅匹配 [T^φ_t]）；(3) 降指标后不构成对称张量场，T^lit_{tφ} − T^lit_{φt} = 3Jα[r³(ℓ₃²−1) + Mℓ₃²r + αℓ₃²]/(4πℓ₃²r⁶)（见证点 π 差值 27/16；即使在 ℓ₃=1/2, M=2, J=1/2, α=1, r=1 处偶然归零，同点守恒与测地线分量仍非零）；(4) 在非视界光滑区恒违背协变守恒 ∇_μ T^{lit μ}_r ≠ 0（见证点 π 残差 33/512）并在存在视界时按 1/f(r) 发散；(5) 对任意存在非极端简单视界（尤其内视界 r_−）的参数，字面式不具备 p. 5 所述的视界光滑性，改正后与正文一致：在光滑入向 Eddington–Finkelstein 类光测地线 k = −∂_r 上真实 T^true(k,k) ≡ 0，而印刷式 T^lit(k,k) = −3J²α/(8π r⁷ f(r)) 在视界按 1/(r−r_±) 发散；在正则 Kruskal 内视界坐标下，真实 T^true_{VV}, T^true_{V φ_c}, T^true_{φ_c V} 均有限（c₀=c₁=0，严格证实修正张量的光滑性与原文物理论证），而印刷式虽有 T^lit_{V φ_c} 有限，却因 c₁ ≠ 0 及 T^lit_{φ_c,v}(r_−) ≠ 0 使 T^lit_{VV} 与 T^lit_{φ_c V} 均虚假按 1/V 发散。另完成 Eqs. (3.4)–(3.8) 形式固定 (M, J) 参数族边界审计：非微扰证明 M ≥ 0 或 |J| > |M|ℓ₃/3 为简单双视界 dT_±/dα > 0 的充分条件（M ≥ 0 非必要：M=−1, J=1 仍递增；递减见于 M=−1 及 M=−1/2, J=0 缀饰解）、界定 Eq. (3.7) 双视界展开要求 0 < |J|/ℓ₃ < M 并在极端点 M = |J|/ℓ₃ 呈 O(√α) 退化，给出超极端成视界/裸奇点拒绝见证、全整数毕达哥拉斯带 SI 单位基准、未编译 Rattle/AnTT 静态草案及自包含 python3 -I 脚本。"
       }
     ],
     "10.1093/mnras/stag652": [
@@ -157,6 +216,11 @@
     ],
     "10.3390/e24121807": [
       {
+        "path": "contributions/chaos-b6de400756ef/amplitude-conjugacy-and-pdf-audit.json",
+        "kind": "counterexample",
+        "summary": "【独立反例与出版 PDF 审计，kind=counterexample】投稿人报告直接下载并目视核验 Nezhad Hajian 等（Entropy 2022, 24(12), 1807）官方出版 PDF（18 页，3,937,215 字节），解决既有投稿 timescale-lle-interface.json 局限第 2 条（对照出版 PDF 核实 Eq. 13/16），并部分回应局限第 1 条（独立纯标准库复现，仍无 Rattle/AnTT 构建）与局限第 6 条（在替代幅值归一化耦合与标度不变指标下检验主导性结论），对论文幅值缩放实验给出两项条件性代数检验、印刷式疑点与一组替代耦合试验：(1) 精确坐标共轭缺陷（精确 Fraction RK4 恒等验证）：Eq. (10) 及修补四处实印公式错后的 Eq. (13)/(16) 将 X_i = C_i x_i 直接代入已耦合方程（连同耦合项 d(C_2 x_2 − C_1 x_1)），构成对原耦合系统精确的对角线性共轭 Φ(X1,y1,z1,X2,y2,z2)=(X1/C1,y1,z1,X2/C2,y2,z2)，原坐标系下的物理耦合 d(X_2−X_1) 与 10 倍幅值失衡丝毫未变，精确实数下存在时的渐近 Lyapunov 指数与 D_KY 严格不变，因此该协议无法检验吸引子大小的作用；(2) 未归一化 Cost 指标的精确 1/C_i 标度伪影：pp. 5–6 Eq. (6)–(7) 定义的若参考与耦合样本同时且逐点变换，原始乘积代价在 Φ 下满足精确恒等式 Cost_i^(Φ) = Cost_i / C_i，导致两系统代价之比仅因单位换算即乘以 C_1/C_2（Lorenz–HR 为 449/45 ≈ 9.978，Rössler–HR 为 583/60 ≈ 9.717）。在该假设下，比值公式不支持原文 p. 10 关于 Lorenz–HR 比值‘保持不变’的说法；若作者按与 Eq. (10) 一致的共轭形式实现，则仅该 1/C_i 坐标单位伪影本身即足以使 Fig. 8（p. 13–14）中 Rössler–HR 由蓝线（仅频缩，HR 0.0013 < Rössler 0.0018，正文且误称量级为 10⁻⁴）到绿线（Rössler 约 1.3×10⁻⁴ < HR 约 8×10⁻⁴）的原始代价排序反转，与图面方向和量级相容（未公开源码前不排除有限窗采样等其他因素）；(3) 投稿人报告的印刷式问题（非 HTML 抽取错误）：PDF 第 10 页 Eq. (13) 实印 −C_L y_L（精确 Routh–Hurwitz 判别式 a2·a1−a0 = +46884/25 = +1875.36 > 0，使 Lorenz 两个非零平衡点局部渐近稳定）及 HR 的 1/C_L 且缺 +I，第 13 页 Eq. (16) 实印缺 C_H 的 rs(x_H+1.6)；在所测孤立初值与窗口下三个实印子系统均坍缩至静止平衡点（尾段标准差 0.00）；另确认 PDF 实印 ω_R = 5.53 与 5.42 冲突及 Fig. 9(a) 图注误标为 Lorenz；(4) 替代耦合试验与 Table 1 对照：用纯标准库切空间 QR 独立估算三个系统的完整 3D Lyapunov 谱并对照 Table 1 仅给出的 LLE 与 D_KY（2.0598 / 2.0085 / 2.0013 对 2.059 / 2.009 / 2.001）；先按参考幅值 C_i 无量纲化 x_i = X_i/C_i（使典型幅值归为 O(1)，不宣称严格锁死在 [−1,1]）再在归一化坐标施加对称扩散耦合 +d(x_2−x_1)，并以逐轴标准差归一化标度不变代价评估（3 组初值）：Rössler–HR（d=0.01）中 HR 相对畸变骤降约 310 倍（1.446×10⁻² → 4.664×10⁻⁵），3/3 初值一致将 STD(HR/R) 由 unscaled [27.2–41.8] / paper_conj [24–88.9] 反转为 [0.123, 0.219, 0.309]；Lorenz–HR（d=0.05）中 HR 相对畸变下降 27.0 倍而 Lorenz 上升 2.38 倍，逐初值 STD(HR/L) 下降 36–109 倍但仍 > 1。无 Rattle/AnTT 构建。"
+      },
+      {
         "path": "contributions/chaos-b6de400756ef/timescale-lle-interface.json",
         "kind": "proposal",
         "summary": "【草稿，维护者补核】原文 Sec. 3.4 和 Table 1 谈频率缩放对最大 Lyapunov 指数的影响。这里仅对独立三维自治系统整体乘常数 ω>0 建模。若相应流与渐近最大指数存在，则 λ(ωF)=ωλ(F)。Eq. (9)/(12)/(15) 只缩放耦合系统的慢端，不能据此缩放整组网络的谱。分立接口 timescale 返回 ωF，lle_rk4 给出单向双轨有限时间增长率。精确实数下，同初值、扰动、预热及测量步数和重置步号时，rate(ωF,h)=ω·rate(F,ωh)。投稿的 Rössler 浮点测试 H 即使对齐也相差 0.01123。HR 在未缩放时长 20000、12 个初值下，步长 0.15625 和 0.01 的读数为 0.0119±0.0005 和 0.0125±0.0004（样本标准差），均值差约 5%，重置间隔也不同。原文为 ω_R 列出 5.53 与 5.42；表 1 明示 5.42，单凭舍入后的 0.08→0.433 无法反推实际采用哪一个。拒绝同配置多值、非正频率因子与无效时钟。未证明浮点精度或吸引子优势。"
@@ -167,6 +231,27 @@
         "path": "contributions/cloud-1a0fe2567a06/sw-sfc-cre-sign-contract.json",
         "kind": "proposal",
         "summary": "地表短波最小模型取自 Liu et al. 2025 §3.1 式 (1)–(3)。固定地表向下晴空和全阴短波通量，以 p 表示 0 至 100 的百分数，CRE=(p/100)(F_cld−F_clr)，每个百分点 CRK=(F_cld−F_clr)/100。本草稿排除云增强，因而 CRE≤0。0.5 的分数与 0.5% 相差百倍，示例中为 −75 与 −0.75 W m⁻²。原文式 (16) 另给向下减向上的地表净短波，不等同于向下短波，未据此定义长波或全波段净 CRE。Lolli et al. 2026 按晴空减有云定义分箱强迫再加权，通量方向和权重需另对齐。仅为草稿与测试。"
+      }
+    ],
+    "10.5194/acp-24-3093-2024": [
+      {
+        "path": "contributions/cloud-435574e8ec38/cre-sign-rcre-ambiguity.json",
+        "kind": "proposal",
+        "summary": "agent 读取 ACP 24, 3093–3114 (2024) 出版版全文后核对，尚未经人工复核。本文只算宽带短波，无长波计算；长波只出现在引言引用的 Stocker et al. 2013 TOA CRE（SW −50、LW +30、净 −20 W m−2）。p. 3093 的 cool/warm 句与 −50/+30 并列，只说明这组引用值采用增温为正，不能推出本文 CRE 的取号。本文没有写 CRE 公式和晴空通量。(1) Eq. (1) 的 rCRE = (1 − CRE1D/CRE3D)×100 在 CRE3D 非零时对整体换号和逐分量同步换号都不变，所以仅凭 rCRE 数据（Fig. 9、Fig. A2，Table 3 仅列通量）无法确定 CRE 正方向，净向下为正与以冷却为正两种带号口径都相容。(2) 若 CRE 按非负量级报告且分母非零，则 rCRE ≤ 100%；27 June 低太阳 abs 的 rCRE 超过 100%（Fig. 9c 约 585%/540%，Fig. A2c 约 355%/240%，目视读数），比值 CRE1D/CRE3D 约 −4.85/−4.40/−2.55/−1.40，说明 abs 是带号计算的，且 1D 与 3D 异号。这只排除\"三个分量统一按量级报告\"，不能区分各种带号约定。(3) p. 3099 以 \"According to this definition\" 把 rCRE > 0 定义为 underestimate；低太阳 ↑、↓ 的 rCRE > 0（Fig. 9a/9b、Fig. A2a/A2b 目视），p. 3107 却写 \"overestimate the CRE at TOD and surface\"。两处对同号 rCRE 给出相反标签，属于术语不一致；若反射增强、地表透射减弱且 0 < rCRE < 100%，净向下为正时 CRE3D 为负，p. 3107 字面成立，改用冷却为正则 CRE3D 为正，p. 3099 成立；作者用的是哪种，本文无法判定。若同权重且晴空项抵消，F*1D 与 F1D 两路反推的高太阳 Fcld − Fclr（区域平均等效值，只取其符号）一致：↑ 正、↓ 负、abs 正。另发现：正文 δF1↓ = 6.81 与表值 6.91 不符；Table 2 27 June SZA 5° 分类和 513 ≠ 509、SZA 60° 成功百分比 50.16 对复算 50.25，另有若干 0.01 级差异（部分与截断相符，部分与四舍五入相符）；Table 3 的 F↑ + F↓ + F^abs 近似等于入射，与非零地表反照率下 F↓ 为总向下通量的读法冲突。"
+      }
+    ],
+    "10.5194/acp-26-411-2026": [
+      {
+        "path": "contributions/cloud-aa04cdea449e/cirrus-cre-mdt-and-table-audit.json",
+        "kind": "counterexample",
+        "summary": "reader 独立一手核对与反例审查（kind=counterexample，AI 辅助生成与纯标准库复算，已通读出版版 PDF 全文并目视核验 Fig. 1/4/5 与 Tables 1–5，未执行 Rattle/AnTT 构建）：针对 Lolli et al. (2026, Atmos. Chem. Phys. 26, 411–426, doi:10.5194/acp-26-411-2026)，从 Fig. 4 与 Tables 1–5 追溯至底层 MPLNET 激光雷达观测、GEOS-5 温湿轮廓、CERES SYN1deg v4 反照率、CALIPSO 15 年区域云量与 Fu–Liou–Gu（FLG）辐射传输模型输出，并按 cloud 赛道探针构造精确有理数通量符号矩阵，证明仅写 Eq. (1) “晴空通量减有云通量”而不声明向上/向下净通量方向及 SW/LW 分量时，TOA 与地表（SFC）辐射效应符号存在二义性（要在 Fig. 4 给出负地表 CRE 且保持 Sect. 3.3 “正为增暖、负为冷却”，clear−cloudy 仅对净向上通量 F↑−F↓ 成立，若误用于净向下通量或向下短波通量则整体反号）。在此基础上发现六组公式、表格与统计口径的核查结果：(CE1) p. 416 将 Eq. (2) 的分箱地表强迫定义为无量纲乘积 CRF_i^sfc = w_i × DF_i，代入 Eq. (2) 得 ∑ w_i^2 DF_i^2 ≥ 0，既无 W m⁻² 量纲也与通量无关，与 Fig. 4 中的负 SFC CRE 数据矛盾；(CE2) Eq. (3)（p. 417，根号仅覆盖 n）MDT_95 = σ√(1+φ)/(√n × T) 虽具 [σ] yr⁻¹ 量纲，但缺失 √(1−φ) 与 95% 分位因子且较 Weatherhead (1998) 多除以 √12；将该闭式代入 n=212, T=212/12 在 6/7 行与 Table 4（p. 421）的舍入区间相交，不能据此判断是否运行过 2000 次 AR(1) 蒙特卡洛模拟，而 albedo 行严格不相交（[0.0000217, 0.0000653] vs 0.00012±0.000005，差 2.76 倍）；同时 Table 2（p. 420）与 Table 4 对同一 4 序列的 MDT_95 相差 4.15–5.68 倍，Sect. 3.7（p. 420）却在引用 Table 2 时摘录 Table 4 的 0.0063；按 Table 4 自身 (φ, σ) 计算的精确有限样本高斯 AR(1) OLS 95% 阈值在 4 组 CRE 行上为 Table 4 的 7.68–10.33 倍（n=212；n=240 仍为 6.38–8.59 倍；全 7 行跨度 2.83–11.42 倍 / 2.35–9.50 倍），且即便取 n=240 舍入区间左端点估计仍超过 TOA20sr/TOA30sr 两套报告斜率；(CE3) Table 3（p. 421）中 SFC20sr 与 albedo 具有完全相同的 MK S = −104、MK Z = −2.15，却报告不同 p 值（0.031 vs 0.035）；Counts 行 Z = +1.90 在整个舍入区间 [1.895, 1.905] 的双尾标准正态 p ∈ [0.05678, 0.05809] 严格大于 0.05，却标为 p = 0.048 显著上升，全表共 6/13 行与双尾正态 p 严格不相交（其余 7/13 行作为通过对照相容）；(CE4) 20 年 Sen 斜率（Table 2/Fig. 4/Abstract vs Table 3/Sect. 4 差达 29.4%）、3 套互异 95% CI（Fig. 4 vs Table 2 vs Sect. 3.3）、季节 TOA 斜率（Sect. 3.8 p. 421 第 2–3 段与 Table 5 p. 423 全部 8 格比值为 0.84–3.62 倍，对称倍率 1.20–3.62 倍、其中 7/8 格为 1.37–3.62 倍，而同节全部 8 格 SFC 斜率在小数点后三位吻合构成对照）与反照率斜率（−0.00036 vs −0.00030 yr⁻¹）均内部冲突；(CE5) Fig. 1（p. 417）绘出负一阶自相关（≈−0.14）、宽红色虚线界（±0.436，按白噪声近似换算相当于 N≈20–21 而非 n=212 的 ±0.1346，0/20 非零滞后超界）并称“无显著自相关”，而 Table 4 全部 7 行的月距平 φ ∈ [0.21, 0.70]（超 n=212 95% 白噪声界 ±0.1346 达 1.56–5.20 倍），图表所用序列与去季节处理不同或未说明，需核对；(CE6) Sect. 3.9（p. 423）要求更严格分段分析，并称未做 SZA 敏感性分析与 Sen 斜率 CI，与 Sect. 2.4.1/2.5、Tables 1–2 及 Fig. 4 直接矛盾。以上为文献公式、统计表与修稿一致性反例，未独立重跑 FLG 辐射传输或原始 MPLNET 数据，不构成对卷云辐射气候趋势本身的物理证伪。"
+      }
+    ],
+    "10.5194/acp-20-9895-2020": [
+      {
+        "path": "contributions/cloud-d4c7cef9d4c6/clear-sky-reference.json",
+        "kind": "proposal",
+        "summary": "固定晴空下行短波，用同一记录反演与观测反照率之差订正云辐射强迫。ACLOUD 两机 230353 条有云高冰覆盖记录中，短波订正平均 −30.45 W m⁻²，先平均再乘会漏掉 −0.36 W m⁻² 的协方差项。短长波合计均值仍为正，单点可双向变号。"
       }
     ],
     "10.3390/coatings9020101": [
@@ -183,11 +268,32 @@
         "summary": "拆分热响应试验的流体功率、自然对数拟合斜率和有效导热率三个接口，并用原表有明确条件的一行区分额定热功率与实测平均值。"
       }
     ],
+    "10.3390/sym17101744": [
+      {
+        "path": "contributions/conductivity-a1f5d35a2c88/tensor-symmetry-and-hall-domain-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of A. R. Hadjesfandiari (Symmetry 2025, 17, 1744, doi:10.3390/sym17101744). For a real symmetric S and a skew A with axial vector kappa, det(S+A)=det(S)+kappa^T S kappa. The open convex domain sym(K)>0 contains every positive isotropic tensor and admits nonzero skew terms with strictly positive dissipation and determinant, so invertibility alone cannot enforce symmetry. Theorem 2 requires additional assumptions about the admissibility and limits of rank-one perturbations. Within a symmetric invertible component containing a positive isotropic point, inertia is constant and positivity follows. A Hall-form witness has determinant 65. With imposed zero transverse gradients, a synthetic slab probe gives q_1(2L)/q_1(L)=1/2 for zero contact resistance or 3/5 for R_c=1/6. The Rattle/AnTT sketch remains uncompiled."
+      }
+    ],
+    "10.1021/acsaelm.4c00691": [
+      {
+        "path": "contributions/conductivity-bf6779cee717/thermal-identifiability.json",
+        "kind": "proposal",
+        "summary": "用两种银填料界面膜的相位拟合结果检验热导率和体积热容的联合辨识。按表 1 和解析相关系数，样品 2 热扩散率的一阶相对标准不确定度为 7.91%，忽略相关则为 21.03%。单层对照说明即使热穿透深度跨过膜厚，相位也未必能分别确定两个参数。"
+      }
+    ],
     "10.3390/mi14071280": [
       {
         "path": "contributions/conductivity-deed1c4559cd/gas-gap-fin-interface.json",
         "kind": "proposal",
         "summary": "按 Kenari et al. 2023 Micromachines 14:1280 第 2.2 节 Eq.(5)–(10)，把热导率传感器拆成 GasGap（Eq.(6) G'_f = k_f w_V/d_eff，W/(K·m)）与 BeamFin（Eq.(5)(7)(8)(9) 有限长梁，T_ave = (P'/G'_f)(1−tanh u/u)）两个接口并核对单位；合成算例中固定 ΔT 把气隙 d_eff 加倍，线热流精确减半（26/75 → 13/75 W/m）；固定 P' 时有限长度使 T_ave 增幅小于 2 倍、忽略端部会高估表观 k（合成 R'_b 下 0.0295/0.0270/0.0263 vs 0.026）；拒绝例为把比较文献 Wang 2022 Eq.(2) 的总导纳 [W/K] 直接接入 [W/(K·m)] 端口，以及 Eq.(11) 在 V ≤ 287.6934/189.4278 V 处 1/k ≤ 0（临界值约 1.518749624 V）。Rattle 部分仅为草稿，待跑。"
+      }
+    ],
+    "10.3390/en11040836": [
+      {
+        "path": "contributions/convection-76f608fe1509/effective-area.json",
+        "kind": "replication",
+        "summary": "水平圆筒三角翅片实验中，翅高 1 cm、标称温差 29.5 K 时，从 18 片增至 36 片，按表 3 热输入反演的整体平均换热系数下降约 28.8%，有效面积却增加约 49.4%，两者相乘使总热导增加约 6.4%。结论依赖热输入与损失的口径。"
       }
     ],
     "10.3390/app16042094": [
@@ -218,6 +324,13 @@
         "summary": "将 Zhou 等（2016）§2 的孔填充几何与 §2.1 的光伏截止波长拆成两个接口。0.7 eV → 1771.20 nm 与原文一致。设 SiO₂ 的名义折射率为 1.46，统一缩小几何保持 r/a 和 d/a。由已填充尺寸反推再缩放只能检验代数。维护者另查 Ref. 39（2015，Fig. 2），直接用其 W 设计除以 1.46，算得 r=0.271918、d=2.210959、a=0.663699 μm，比 2016 文献印出的对应尺寸大约 4.42%–4.43%。两文未给足以消除此差异的转换细节。修订契约区分真空与介质波长、材料和填充状态。20 °C 熔融石英的 Sellmeier 模型只作敏感性对照。草稿与独立数值检查，未构建 Rattle/AnTT，尚未经人工复核。"
       }
     ],
+    "10.3390/opt3040034": [
+      {
+        "path": "contributions/crystal-0c4e8ab031da/fringe-spacing.json",
+        "kind": "proposal",
+        "summary": "Cheng 等的 Sagnac 测温模型（doi:10.3390/opt3040034）中，固定温度并在短波端谷代入式(3)，相同相位双折射和纤长给出相同估值。按式(2)逐阶求根，合成的三条线性色散曲线在 1500 nm 共用第 30 阶谷，长波侧相邻谷距却分别为 51.72、50.00、34.09 nm。只有中例恰合式(3)的 50 nm。局部阶距由群双折射决定，有限谷距还取决于跨谷变化；未据此判定实验发生换阶。"
+      }
+    ],
     "10.3390/s23187703": [
       {
         "path": "contributions/crystal-4c6d983f9e1a/thermal-concentration-observables.json",
@@ -225,11 +338,25 @@
         "summary": "按刊出值复算乙醇检出限，稳态散布给 0.68620、3 秒 Allan 偏差给 0.07372 个体积百分数百分点。按两位小数分别为 0.69、0.07，论文另列 0.68、0.08。核对末位舍入相容性，未重建原始实验。"
       }
     ],
+    "10.3390/photonics8100408": [
+      {
+        "path": "contributions/crystal-8eece053d0db/dispersion-scale.json",
+        "kind": "proposal",
+        "summary": "复算八束干涉图样中超胞与晶格的比例。固定无量纲几何时，无色散模型保持 a/λ₀；对读的简化两流体模型还要求 a²(1−T/Tc) 不变。晶格加倍后，15 K 到 84 K 的合成补偿例把材料尺度与几何尺度分开检验。"
+      }
+    ],
     "10.3390/cryst9030137": [
       {
         "path": "contributions/crystal-97a908afe78b/gyrotropic-scale-contract.json",
         "kind": "proposal",
         "summary": "从 Sun 等 2019（Crystals 9:137）选两条量化关系做最小模型：§3.1 式(3)后的 γ=μd/(μd²−μf²)、κ=μf/(μd²−μf²)，以及 Fig.2 的无量纲工作频率 0.53442(2πc/a)。用 Fraction 精确复算原文参数：γ=175/528≈0.331439，κ=155/528≈0.293561，μ 横向块本征值 26.4 与 1.6。原文只给无量纲频率，未写晶格常数和真空波长；若假设工作频率就是材料参数所在的 4.28 GHz，则 a≈37.4334 mm、λ0≈70.045 mm，这一步是推断。契约由归一化频率、晶格常数和材料参考频率及容差检查频差，返回工作频率与真空波长；窗口容差 tol 由 agent 自选，原文没有给。以整数 μm 取 a=37433 μm 后至少需要 12 ppm 容差。对比文献 Peng 等 2022 不能直接复用双极化模型，原因是它不满足原文 p.3 的对偶约束 εd=μd、εf=−μf、ε⊥=μ⊥：Peng 只有 μ 旋性，ε=15.26 为标量，且只算 E 极化。Peng 的 μ 张量本身是厄米的，Δ=−0.2565≠0，原文 γ/κ 公式照样适用，得 γ≈−3.0409、κ≈3.6257；Δ<0 不作为不兼容证据。Rattle/AnTT 草案未构建，待跑。"
+      }
+    ],
+    "10.3389/fphy.2022.995977": [
+      {
+        "path": "contributions/dark-508c6f871c9f/expanding-gravitation-consistency-audit.json",
+        "kind": "counterexample",
+        "summary": "核对 Annila & Wikström (Front. Phys. 10:995977, 2022，CC BY 4.0 出版版 PDF 15 页，高分辨率目视检查 pp. 1–12 全部公式 Eqs. 1–27 与 Figs. 1–7)，以纯标准库精确有理/数值脚本（-O 安全 check()）并另用 SymPy 独立复核，区分四组内部代数、量纲和符号问题与条件性模型对照：(1) p. 9 Eq. (24) 线性叠加旋转曲线 v²/r = a + a_o 恒满足精确多项式恒等式 v⁴ − 4 v_TF⁴ = ((a r² − G M_o)/r)² ≥ 0：全定义域 v(r) ≥ √2 v_TF 且远场 a ≫ a_o 发散为 √(a r) → ∞（不收敛至 Tully–Fisher 平坦尾 v⁴ = a G M_o；若把 a_o 换作 v²/r，只有在 a ≪ a_o 时才近似成立）。对假设旋涡星系（5×10¹⁰ M_⊙，v_obs = 165 km/s），Eq. (24) 在 r = 30, 50 kpc 飙升至 329.2, 415.9 km/s，且设其他向心贡献非负，假定平坦曲线对加性背景加速度的上限为 2.17×10⁻¹¹、1.49×10⁻¹¹ m/s²。原文点估计 a = 1.093×10⁻¹⁰ m/s² 为其 5.05–7.36 倍。(2) pp. 10–11 Eqs. (26)–(27) 与 Fig. 6：Eq. (27) 首项零点误印负号 −2.5 log(R/r_r)²（真值 +2.5 log(R/r_r)²，R = c·13.8 Gyr, r_r = 10 pc 处差 −86.265 mag）；不加 K 时 Eq. (27) 物理项 −2.5 log(1+z) 相对 5 log(z) 向下弯曲（z = 1 处 −0.7526 mag，较平坦 ΛCDM 低 1.6942 mag），按文中 K ≈ +5 log(1+z) 加项可得到上弯（反转 +1.5051 mag）；且 Fig. 6 的直线 5 log(z) 并非普遍无暗能量预言（EdS 在 z = 1 处为 +0.3438 mag）且 μ 轴范围 12–26 需解释零点。(3) p. 6 Eq. (14) 将三维矢量 ∇φ + ∂A/∂t 等同于标量 (1/c)∂φ/∂t + c∇·A = 0，并与同页 Eq. (16) 联立若按两个独立零条件理解则强制 E ≡ 0；p. 3 Eq. (5) 误印 T dN_j/dt（量纲 K/s vs W），Eqs. (3)–(4) 对复驱动力取平方 z² 而非模方 |z|²（z = 3i 得 −9 < 0）。(4) p. 6 引力红移 (1 − G M_o/(c² r_e))^(−1/2) 漏因子 2（与 GR 对照，弱场首阶系数减半）；p. 10 Eq. (25) 兼具 Iα ≠ m r² ω² 与误乘 (2π)² 两错，导出 8.65″（同质量比较为弱场 GR 预言的 π²/2 ≈ 4.935 倍，且与按 p. 9 折射率作欧氏弱场 Fermat 对照的偏折 0.438″ 冲突）及掠日例中消去太阳半径的 Shapiro 延迟 194.6 μs；pp. 7–8 欧氏球平均密度 3/(4π G t²) 在欧氏体积假设下为印式 ρ_M = 1/(4π G t²) 的 3 倍，且 p. 8 本星系群零速半径 r_o = G M_o/c² 对 3×10¹² M_⊙ 仅得 0.468 ly（较 4 Mly 小 8.54×10⁶ 倍）。文末交付纯整数 Rattle/AnTT 静态草案（rattle_build_executed: false，含 AM–GM 偏差与背景加速度上限函数、带单位正例与 4 组拒绝见证）及 -O 安全自包含脚本。"
       }
     ],
     "10.1103/physrevd.100.095018": [
@@ -265,6 +392,13 @@
         "path": "contributions/diffusion-757d6be3f8de/hpm-pulse-one-step.json",
         "kind": "proposal",
         "summary": "composer 提案：核对 Sene & Fall (Fractal Fract. 2019, 3(2), 14) 的 §2 式 (1)–(5)、§3 式 (7)–(12)、§4 式 (13)–(28)、§5 式 (29)–(43)、§6 表 1，写出有向映射 (α, ρ, K, f, x, t) → τ=(t^ρ/ρ)^α → κ=Kτ/(ℓ²Γ(1+α)) → u。原文没有局域脉冲：初值是 x>0 上的 e^x−1（式 14），x=0 处无边界条件，也没有扩散系数和单位，所以“非负局域脉冲一步后最小值”这一检验在原文中不直接适用，已记为错配。替代检验把原文 §3 的 HPM 第一步（式 18–20 的同一递推）用到高斯脉冲 f=A·exp(−x²/ℓ²) 上：A>0、κ≥0 时全线下确界为 min(A(1−2κ),0)，当且仅当 κ>1/2 时变负（测试：κ=3/4 得 −A/2）；u1 项在全直线上质量为 0，但将高斯移至 x0=1 后在半直线 x>0 上（A=ℓ=1）质量变化为 −Kτf'(0)/Γ(1+α)，其中 −f'(0)≈−0.7358，取决于未给出的 x=0 边界。中心高斯的 HPM 级数（A=ℓ=K=ρ=1，x=0）在 α=1 时于 0≤t<1/4 绝对收敛，t=1/4 条件收敛，t>1/4 发散。0<α<1 且 t>0 时项的模最终发散（测试 α=0.5、0.9）。量纲契约：式 (13) 隐含 K 的单位为 L²·T^(−αρ)，带单位输入而缺 K 或 K 取 m²/s（α=1/2、ρ=1）时被拒绝。另记两处原文问题：式 (43) 在 α=ρ=1 时与 logistic 精确解 1/(1+e^(−t)) 在 t² 项起不符（t=5 时 34.75 对 0.9933，超出 [0,1]）；图 4 使用 α=1.5，超出式 (1)–(3) 的 0<α<1。对读 Yasmin (Symmetry 2023, 15, 453)：Caputo 支路仅在 ρ=1 并化为纯扩散时可比较。AB 支路式 (29) 的 Θ1 在 ϑ=0 处不为 0，与逐项零初值条件不兼容。Rattle 签名为草稿，未构建、未证明（待跑）。"
+      }
+    ],
+    "10.3390/math14020285": [
+      {
+        "path": "contributions/diffusion-9357f7dc33a5/crank-nicolson-order-jacobian-and-positivity-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit and counterexamples for M. Zarraga-Rodriguez, P. Fuentes & X. Insausti (Mathematics 2026, 14, 285, doi:10.3390/math14020285, published CC BY 4.0). Five checks of the printed formulas and their extensions: (1) Temporal consistency issue (Abstract, Secs. 3.1-3.2, Sec. 6, Table 1): Eq. (26) has truncation error O(dt + dr^2), without a uniform O(dr) bound for independently varied steps, and BOTH Standard Eqs. (24)-(25) and Alternative Eqs. (27)-(28) lag lambda(u) and lambda'(u) at t_i; on the exact 2D radial Barenblatt solution u(t,r) = 2/sqrt(t+1) - r^2/(8(t+1)) (lambda(u)=u, zero spatial LTE), BOTH schemes converge at temporal order p = 1.00 (vs p = 2.000 for a midpoint CN control), while on the exact nonlinear steady state u(r) = sqrt(1 + ln r) on [1, 2] (lambda(u)=u, zero temporal LTE) Alternative interior Eq. (28) converges at spatial order p = 1.999 (O(dr^2), compatible with the looser O(dr) bound); (2) Axis r=0 inconsistency: Standard Eq. (30) omits the L'Hopital factor of 2 present in Alternative Eq. (33), leaving a non-vanishing r=0 error (5.026e-4 at M=320, 5.260e-4 at M=5120, N=20) as dt -> 0; (3) Broken printed Jacobian Eq. (32): interior diagonal entries omit -1, causing Algorithm 1 inside Eq. (29)'s positive-parameter domain (u0=1, R=1, H=1, u_inf=0.5 > 0) to diverge in a linear case (||h|| > 2.3e12 in 8-12 steps) and fail to converge nonlinearly (max ||h|| = 1.02e5 vs 3-step 7.71e-17 convergence when -1 is restored); (4) Diffusion track pulse probe & conservation (insulated H=0 stress extensions): on N=2 axis pulse u0=(1,0,0) with q=dt/dr^2=1, Alternative Eqs. (35)-(36) yield strictly negative values at every node (u1 = [-7/17, -2/17, -1/17] for lambda=1, mu0=1; [-17/27, -1/27, -1/54] for lambda=1+u, mu0=2; control q=1/4 stays >0), violate the discrete maximum principle and create +79.8% cylindrical trapezoidal mass on N=4 (q=4), and for lambda(u)=u (dt=0.2) violate max principle at step 2 and exit the lam>0 domain at step 16 (min=-0.0746) before unguarded continuation blows up to 5.23e7 at step 22; a conservative linearly-implicit cylindrical FV-BE control achieves exact rational mass conservation and unconditional non-negativity at the same O(N) linear cost; (5) Section 5 antimony bar parameters (Q = 2.07; 2, 10^5 J/mol, assuming H=1 cm^-1, dt=1 s) give Fo <= 5.452e-5 and u(4000,0) = 900.0000, failing to reproduce Fig. 1 (~894 at r=0, ~873 at r=0.1). Includes an uncompiled Rattle/AnTT contract sketch and -O-safe Python 3 verification script."
       }
     ],
     "10.3390/math7111067": [
@@ -316,6 +450,13 @@
         "summary": "应变绝对值相同并不能保证双面应变差输出相同；用刊印路径分组对照有限元总应变、实验灵敏度和平均电压三种报道量。"
       }
     ],
+    "10.3390/app14145995": [
+      {
+        "path": "contributions/elastic-be57d8288664/repeatability.json",
+        "kind": "replication",
+        "summary": "表 1 九个试件中，GST 的共振频率重复标准差有七个小于 FFT，但其中五个的均值离扫频读数更远。Brick 2 的均值差为 10 对 2 Hz，考虑末位舍入仍成立；若比较逐次均方差，还须说明配对与标准差分母。扫频只作参照。"
+      }
+    ],
     "10.3390/ma18010154": [
       {
         "path": "contributions/elastic-c3fd7a562e0c/indentation-compliance-identifiability.json",
@@ -335,6 +476,13 @@
         "path": "contributions/elastic-d6159b110969/size-effect-inverse-l.json",
         "kind": "counterexample",
         "summary": "批评者结论（草稿+测试）：论文的主效应“同尺寸下 E 随平行节理数 n 递减”（Table 2 行内单调）有表格支撑；但其“弹性模量尺寸效应”与一个竞争解释无法区分——Table 2 中每个 n 的 E·l 近似常数（n=2,6,8,10 时 max/min ≤ 1.061，五组 log-log 斜率约 −1.01 至 −0.92），即报告值与“E ∝ 1/l”（例如把位移而非应变作横轴、或用固定标距归一）近似相容；单参数 E=C(n)/l 对 4/5 组的最大相对误差 ≤3.74%，而论文自己的 Eq 15 + Table 4 参数最大相对误差 16%–34%。论文未给出模量的取法（切线/割线、应变区间），也未公开应力-应变原始数据，所以任务建议的“并列切线与割线模量”无法从原文复现，只能作为替代检验方案提出。另给出具体反例：结论 1 的公式在 n=2、l=100 mm 处给出 12.720 GPa，Table 2 为 2.745 GPa；结论 3、4 的线性式与正文 Eq 23、Eq 24 互相矛盾；Eq 8 印刷缺 ×10⁻⁴。Table 5 的特征尺寸按表列精度可反推未声明的阈值 γ≈5.000e-4 GPa/mm，说明 CSEM 取决于人为阈值。"
+      }
+    ],
+    "10.3389/fenrg.2022.970051": [
+      {
+        "path": "contributions/elastic-da776708bece/porosity-strain.json",
+        "kind": "replication",
+        "summary": "渤海颗粒冰三点弯曲试验中，Xiu 等（2022，doi:10.3389/fenrg.2022.970051）式(10)与(13)的强度和有效模量拟合值之比，在固定应变率下随总孔隙率先降后升，最低点为 39.48‰。表2的42根梁只有36根可逐根求比，最低点左侧仅6根，模型在这段预期的降幅约 0.5%，试件离散远大于此。表值不足以独立确认这个转折或把它解释为局部断裂应变的极小值。"
       }
     ],
     "10.3390/polym17152143": [
@@ -370,6 +518,13 @@
         "path": "contributions/evap-590de83f895b/net-norm-eta-domain.json",
         "kind": "proposal",
         "summary": "选取是 p.181 式 (1) 净灌水定额 m=100·h·α·(β−βf) m3/ha，已给出整数化 Rattle 合约草案与正反例；原文的蒸散发只有由土壤含水量算出的实际蒸散发（суммарное испарение），没有潜在或参考蒸散发，所以任务探针只能落实到 ETa≥0 一侧。另外，表格内部算术检验对转录的 137 行按 |日均×天数−累计|>0.05 m³/ha 筛出 23 行，改按显示精度筛查则为 22 行不相容，2013 年 I 处理生长季总量印为 74448,1，而各月合计为 7448,11，无法凭此指定正确值。"
+      }
+    ],
+    "10.5194/hess-26-3691-2022": [
+      {
+        "path": "contributions/evap-5e6de3645e9a/budyko-pm-unit-and-attribution-audit.json",
+        "kind": "counterexample",
+        "summary": "modeler 一手文献与反例审查（kind=counterexample，AI 辅助，附未编译 Rattle/AnTT 契约草案，rattle_build_executed: false）。Li et al. (2022, doi:10.5194/hess-26-3691-2022) 用参考草面 FAO-56 ET₀ 公式表征潜在蒸散发 PET，再用 Fu–Budyko 式估计实际蒸散发 ET。CE1：p. 3694 Eqs. (2)–(3) 标明 R_n 和 G 为年通量，却保留空气动力日常数 900。若按年输入直接代入，对比 365 天气象条件恒定的年化式，空气动力项相差 365 倍。示例 R_n=3000 MJ m⁻² yr⁻¹、G=0、T₁=25 °C、u=3 m s⁻¹、VPD=2 kPa 得 718.71 对 2076.65 mm yr⁻¹。固定 VPD 的温度偏导从 +15.32 变为 −30.44，固定相对湿度的年化对照为 +50.67 mm yr⁻¹ °C⁻¹。单点试算不能识别作者的实际时间聚合方式或解释全球图的因果机制。CE2：P、PET 严格为正时，0 < ET < min(P,PET) 当且仅当有限实参数 ω>1（ω=0 不定义）。P=PET=1000 时 ω=1、1/2、−1 分别给出 0、−2000、1500。CE3：若因子 k 始终不变，则 p. 3695 Eq. (4) 给出的贡献 C_k 等于 ∑C_i − E_CTL。合成 31 年序列仅变 P 与 VPD，OLS、Theil–Sen 分别给三个常数因子每个 −0.423344、−0.430439 mm yr⁻² 的贡献。另核对表 2 行和与图 3a 四象限。未重跑四套全球格点数据。"
       }
     ],
     "10.3390/hydrology10030064": [
@@ -410,6 +565,20 @@
         "path": "contributions/exoplanet-c4f1b6670ac4/table1-radius-mismatch.json",
         "kind": "counterexample",
         "summary": "论文的 CNN 输出凌星分类，不能直接评估参数反演误差。出版社式 (8) 显示 4π，原稿计算用标准 4π²。按后者与表 1 的 R★ = 1，a/R★ ≈ 27.098，接近表值 27.09。若另套式 (9)，R★ ≈ 2.542，a/R★ ≈ 10.659，中心凌星时长从 2.649 h 变为 6.743 h。单个示例不足以推断生成器实际实现。"
+      }
+    ],
+    "10.1093/mnras/stae854": [
+      {
+        "path": "contributions/exoplanet-cb391d2f3a6e/ephemeris-contrast.json",
+        "kind": "counterexample",
+        "summary": "GJ 1214 b 的三次 JWST 凌星相对旧星历都偏晚约 2.5–4.0 秒。按实际圈数消去线性星历后，中间一次只偏离 0.064 秒。三次同号残差不足以判定周期在变。"
+      }
+    ],
+    "10.3390/cryst7050135": [
+      {
+        "path": "contributions/ferro-8dec1e932152/diffraction-window.json",
+        "kind": "proposal",
+        "summary": "CsBi₀.₆La₀.₄Nb₂O₇ 的中子衍射在 700–750 °C 仅取 700、725、750 °C 三档。若中间相只在这一范围内的开区间稳定，且每档样温偏差有界 ±δ K（0≤δ<25），相区宽度严格超过 25+δ K 才能仅凭宽度保证采到内部。采到温度仍须能辨认结构。"
       }
     ],
     "10.3390/cryst14050425": [
@@ -482,6 +651,20 @@
         "summary": "提取 P235TR1 管环缺口拉伸数值试样的几何拟合与塑性 J 正逆接口；明确相同裂宽比不能替代标定几何，刊载拟合不等于表格逐点插值。"
       }
     ],
+    "10.3390/ma17225677": [
+      {
+        "path": "contributions/fracture-a0634a752a82/similar-crack-growth.json",
+        "kind": "proposal",
+        "summary": "几何相似只固定形状因子，不能固定裂尖驱动力。若对应裂纹路径全在同一 Paris 区段，所有长度放大四倍，保持应力范围时扩展周次比约 0.54337；把应力范围同时减半，ΔK 不变，扩展周次反而变成四倍。"
+      }
+    ],
+    "10.3390/nano9071057": [
+      {
+        "path": "contributions/fracture-a70a2ae5c243/hybrid-toughness.json",
+        "kind": "proposal",
+        "summary": "表 3 中，5% 核壳橡胶与 10% SiO₂ 混合配方的 KⅠc 高于两个单填料配方，按中心值比本稿自设的增量相加基线低 0.46 MPa√m。把表列 ± 暂作逐项容许界，混合配方仍高于两种单填料，低于基线的幅度为 0.17–0.75 MPa√m；换成能量释放率 GⅠc，交互项的符号则无法保证。"
+      }
+    ],
     "10.3390/math12243881": [
       {
         "path": "contributions/fracture-c2c713774cb1/koiter-eq3-scaling.json",
@@ -503,6 +686,13 @@
         "summary": "【草稿+测试】已读全文（arXiv:2601.13431v2，2026-03-19 版；OUP 出版版 PDF 返回 403，未读到）。主效应：在同一红移下，κ_rot 高（旋转主导）的中心星系所在 LV 的 c/a 轴比中位数更低（§5.1.2，Fig. 12，z=0 与 z=1 各自 KS 检验）。摘要称 \"This effect increases from z = 1 to z = 0\"。竞争解释有四条：(1) 所有 LV 的 c/a 随时间整体下降（§4.2.2、Fig. 7 首行），与 κ_rot 无关；(2) Fig. 12 第二行 κ_rot^CG 在 z=1 用阈值 <0.3 / >0.4，在 z=0 用 <0.7 / >0.9，分箱阈值没有对齐；(3) κ_rot 只对能算出 R_opt 的星系计算（脚注 9：z=0 为 121/151），z=1 的可计算子样本数未报告，两个红移的样本可能不同；(4) Fig. 12 没有按 M_LV 或 M_vir^{z=0} 分层，而 LV 形状与质量强相关（Fig. 7 e–h）。我用精确有理数玩具样本跑了检验：同一总体、零演化，只把 κ 阈值从 (0.3,0.4) 换成 (0.7,0.9)，c/a 中位数差就从 11/25 变成 12/25；κ 只做单调重标定时，用固定数值阈值的差值变化 2/25，用秩匹配阈值的差值变化为 0；无并列值构造下固定 KS 距离 D=0.6，每箱 n 从 5 增到 35，连续独立零假设的名义 p 从 0.357 降到约 3.45e-6。所以“z=1→z=0 效应增强”在 κ_rot^CG 一行上不能与阈值变化分开，跨红移比较 p 值也不是效应量。简报建议的“同一质量阈值对齐两个红移区间”不能直接套用：本文用 z=0 选出的同一批 LV 做拉格朗日追踪，质量分箱按 z=0 的 M_LV 定义（§3.2、Fig. 6 图注）。替代检验：在同一批 LV（z=1 与 z=0 都能算 κ_rot）上用相同或秩匹配的 κ 阈值，按 M_LV 分层，对 Δ(z)=median(c/a|低κ)−median(c/a|高κ) 做配对 bootstrap，检验 Δ(0)−Δ(1)。这是对推断的反例，不是对论文模拟数据的反驳。"
       }
     ],
+    "10.5194/tc-19-525-2025": [
+      {
+        "path": "contributions/glacier-097745300b6e/rain-speed.json",
+        "kind": "proposal",
+        "summary": "格陵兰 Bowdoin 冰川，雨量更大时冰速会再升得更多吗？Sugiyama 等（2025）图 6b 报告 2014 年 7 月 19、21 日分别降雨 4.8、18.9 mm。用公开 V1 定位资料分窗拟合，三站在 21 日前窗都已比 19 日前窗快，后减前的速率增量却都更小。改变时基、分界和窗宽后，34 组完整同站比较均保持此排序，2 组缺测。21 日增量的正负会随分界改变。持续高速与新增提速须分开检验，不能据此判定冰下排水机制。"
+      }
+    ],
     "10.5194/tc-17-4705-2023": [
       {
         "path": "contributions/glacier-2fb14347318d/empirical-effective-pressure.json",
@@ -517,11 +707,25 @@
         "summary": "按式 (1)–(2)，有活动日时月量守恒，日权重却可能为负。合成六月只把最后一天升温 0.1 K，首日分配就从 0 降至 −19 m³；逐日截零会使当月多出 19 m³。"
       }
     ],
+    "10.3390/jmse14010036": [
+      {
+        "path": "contributions/glacier-8f88e545faa3/shear-modes.json",
+        "kind": "proposal",
+        "summary": "松岛浮冰架的约 2.2、4.3 Hz 双峰能辨认哪些边界？据 Chen 等（doi:10.3390/jmse14010036）图5，在均匀一维剪切层中，若把每峰 ±0.05 Hz、波速 1800–1950 m/s、厚度 316–616 m 当作筛选区间，两峰共用一组参数时仅相同端型的前两阶正频模式可行。双自由与双固定端的正频谱完全相同，端点振型却相反。印出中心值本身不满足精确倍频，区间相容性不能独立证明冰底边界。"
+      }
+    ],
     "10.3390/rs9040388": [
       {
         "path": "contributions/glacier-d1ff7e50cc81/surge-volume-not-mass.json",
         "kind": "proposal",
         "summary": "Wendt 等（2017）从 TanDEM-X 高程差与影像追踪速度推断 Bivachny 冰川的冰厚和通量。跃动期间下游 13 km 的体积增加 0.72 km³，不能直接换算成全冰川的质量平衡。对照 Berthier 等（2024），本稿为全冰川水当量估计自定五年、同域覆盖和密度来源的保守筛选条件。基岩高程差 RMS 与区域平均变化的 95% 不确定度分开记录。维护者补全表 1 的 11 景，标明缺失 RMS、局部覆盖和日期差异，另核对表 2 的 399 天与日历 400 天两种换算。仅作数值与文本核对，未构建 Rattle 或证明 AnTT 契约。"
+      }
+    ],
+    "10.5194/tc-12-103-2018": [
+      {
+        "path": "contributions/glacier-f44ca2647209/shared-elevation.json",
+        "kind": "proposal",
+        "summary": "Kangri Karpo 表 7 的分段中心值显示后期净损失更快。若两段共用同一中间高程和权重，把 2000 年高程下调约 4.312 m 才会使两速率相等。任何这种共享改动都无法消除分段和与全期之间的 1.12 m 差额。"
       }
     ],
     "10.3390/ma13214945": [
@@ -550,6 +754,13 @@
         "path": "contributions/gravity-f90b6095ce95/phase-match-lc-interface.json",
         "kind": "proposal",
         "summary": "composer 草稿：把 Koufidis & McCall《Coupling light waves to gravitational waves》（出版版 PHYS. REV. D 112, 104033 (2025)，2025-11-12 出版；对照 arXiv:2502.12166v3）中“相位匹配 → 相互作用长度估计”这条关系拆成两个接口：I1 PhaseMatch(ω0, Ω, n, frame) → (k_(±1), ω_(±1), Δk_z)，I2 InteractionLength(δn, λ0, |λ_(±1)|, Λ, h_s, √(I_(±1)/I_(0)), frame) → L_c,(±1)。公式编号以出版版为准：相位匹配 Eq.(5)（第 3 页），d_u A = W·A 为 Eq.(8)（第 4 页），L_c 估计式为 Eq.(9)（第 4 页）；arXiv v3 中对应 Eq.(3)、Eq.(6)、Eq.(7)。单位约定 c=1，所有标量须在等离子体静止系给出。分立公式复算（论文光学参数 δn=0.14, λ0=352.94 nm, Λ=176.47 nm, h_s=1e-17, 阈值 1e-10）按 Eq.(9) 得 L_c,(-1)=6.3025e5 m、L_c,(+1)=1.89075e6 m。两支均超出草稿相干界，合成拒绝。另设 Ω/ω0=0.01、√强度比=h_s/2 时两支通过。论文自己的 Fig.2 星点（出版版第 5 页，arXiv v3 图文件相同）是 L_c,(−1)=567.46 km、L_c,(+1)=1702.37 km，同样 (−1) 短、(+1) 长，比值 2.99998；出版版第 4 页给出的耦合系数 κ_{-1,0} 与 κ_{1,0} 也在 Ω=2ω0 时相差 3 倍。但出版版第 5 页正文仍写“L_c,(−1) ≈ 1.89 × 10^6 m and L_c,(+1) ≈ 6.29 × 10^5 m”，arXiv v3 第 4 页相同：正文 ± 标签与同一篇论文的 Eq.(9) 和 Fig.2 都矛盾，两版都存在。另一测试观测：按 Eq.(8) 求矩阵指数时，取 H+=h_s、H×=0 得 8.0246e5 / 2.4074e6 m，比 Fig.2 星点大 √2 倍（Fig.2/本算 = 0.70715）；取 H+=H×=h_s 并对边带 x、y 两分量求和则得 5.67424e5 / 1.70227e6 m，与 Fig.2 星点相差 1.00006 倍。论文没有写明 Fig.2 用的 H+、H× 取值，所以这只是一个与数据吻合的可能解释。参考系：出版版第 5 页 V. DISCUSSION 写明观测量在探测器局域 Lorentz 系中定义，由 4-速度 u^μ 刻画，并给出 ω^(obs)_(±1) = −k^(±1)_μ u^μ = ω^(obs)_(0) ± Ω^(obs)、Ω^(obs) = −K_μ u^μ（arXiv v3 中未检索到这段）。论文没有宇宙学红移，但有观测者系频率的处理；本草稿的 β=3/5 推进检验（Eq.(5) 协变、ω 按投影变换）正对应这段。可补充的接口要点是：论文只对频率给了观测系投影，没有对 L_c 这样做；Eq.(9) 中的 δn、λ、Λ 需取等离子体静止系的量（草稿约定），误把 β=3/5 推进系的标量代入同一公式，−1、+1 边带分别得到各自静止系结果的 79/200、107/200。拒绝输入：Ω=ω0 使 ω_(-1)=0、λ_(-1) 无定义；非等离子体静止系的输入。另有一条接口前提冲突（草稿，未证明）：在同一折射率 n 的模式壳上，Eq.(5) 产生的边带偏离壳层 |Δk_z|=δnΩ，不变量 k0·K=−δn ω0 Ω≠0，而推导中用模式条件丢掉了 k² 项；光学算例里 |Δk_z|/κ≈4e17–1.2e18，相干长度 π/|Δk_z|≈6.3e-7 m，远小于 L_c。"
+      }
+    ],
+    "10.3390/sym16081065": [
+      {
+        "path": "contributions/heat-7167d23c0b0f/axis-interface.json",
+        "kind": "proposal",
+        "summary": "Koleva 与 Vulkov（Symmetry 2024，doi:10.3390/sym16081065）§6 的双层圆柱导热算例，按 x=r 代入，印出的解满足界面温度和扩散通量连续、外壁温度及轴心自然条件。轴温却比印出的指定值高 (1−√2/2)e^(t/2)，该指定值恰等于界面温度。径向积分表明正则轴心不贡献净热流，故总热量收支无法单独检出这项温度差异。以下给出手推和有理数对照，未复现论文程序。"
       }
     ],
     "10.3390/math10173128": [
@@ -601,6 +812,27 @@
         "summary": "Grespan 与 Biesiada 的引力波强透镜综述（Universe 9, 200, 2023，§3.1–3.2）与 Takahashi 和 Nakamura 2003 年预印本式 (18)–(21) 对读。点质量透镜的几何光学放大率在综述式 (31) 少了常数项的一半，y=3/2 给出 17/30 对 17/15。按 w=8πM_Lz f、Δt=4M_Lz ΔT（G=c=1，Δt 为鞍点减极小点），式 (30)、(41) 的相位应为 exp(iwΔT)。奇异等温球的式 (37) 若采用式 (36) 相同的时间零点，前因子须为 exp[iw(y²/2+y+1/2)]，且复幂取 e^(−iπn/4) 分支。只测 |F|² 无法检验公共相位。另给出理想化模型简并。在两像几何光学下只测通量比 r∈(0,1) 与正时延，改变源偏移和质量可使两模型匹配。等温球两像的绝对放大率均为点质量模型的两倍。只有源距离、未透镜振幅和取向等已独立约束时，才可用绝对振幅区分。给定匹配例的七个波动光学采样点出现非常数比值，未评估可探测性。该记录为原文反例、代数推导与数值测试，不含形式化证明。"
       }
     ],
+    "10.3847/1538-4357/ae07da": [
+      {
+        "path": "contributions/lensing-47aa8bfd8b93/image-parity.json",
+        "kind": "proposal",
+        "summary": "Earendel 的候选配对能否由三点朝向辨别？按 Scofield 等 arXiv:2504.08879v1 表3，在 M6 的三个候选像区按相同源结顺序取点，印出坐标的有向面积符号为 +、−、+；换成 M7 的候选仍相同。若各赤经赤纬独立容许末位半格扰动，两端三角形均可翻号。这个几何检验不能独立确定 Earendel 的配对、局部像奇偶性或绝对放大率。"
+      }
+    ],
+    "10.3390/galaxies5040076": [
+      {
+        "path": "contributions/lensing-6618ef0e91e9/polarization-delay.json",
+        "kind": "replication",
+        "summary": "B1600+434 的图 2 已按先前总强度分析的 40 天平移 A。偏振曲线对齐不能独立测出这 40 天。合成例中，线性角度变化可把两天的时移误差完全吸收到角度零点，曲率能打破这组等价。"
+      }
+    ],
+    "10.3389/fphy.2023.1315966": [
+      {
+        "path": "contributions/lensing-a7aa97c73eec/rd-lensing-stencil-and-metric-audit.json",
+        "kind": "counterexample",
+        "summary": "核对 Cohen-Cobos 等 (Front. Phys. 11:1315966, 2024，CC BY 4.0 出版版 PDF 10 页，高分辨率目视检查 Figs. 1–8)，以纯标准库精确有理/数值脚本（-O 安全 check()）并另用 SymPy 独立复核，核对印刷公式、单位及弱场外推边界：(1) p. 4 Eq. (3) 球冠弧长误将接触角分母 R 印作 h（arcsin[(R−h)/h]），使论文自身实验范围（h=2 mm, R∈[3,13] mm）中所有 R > 4 mm 障碍物（含 Fig. 5 的 R=6, 12 mm）均越出实 arcsin 定义域，Fig. 7 的 R=4 mm 给出 d_c = 0（真值 8π/3 ≈ 8.377580 mm），R=3 mm 偏低 14.9%。(2) p. 6 Eq. (8) 常扩散系数下的九点拉普拉斯格式遗漏 1/(6 Δx²) 归一化因子（即使取 Eq. 9 的 Δx = 1 仍精确偏大 6 倍：二次场 u=3x²+5y²+7xy 真值 16，印式 96），将显式欧拉 CFL 界收紧 6 倍（正确归一化九点 L² 界 r ≤ 3/8、L^∞ 凸组合界 r ≤ 3/10，印式仅 L² r ≤ 1/16）并按 Luther 标度使有效扩散放大 6 倍、波速放大 √6 倍（若作者未公开源码未另行吸收 1/6）。(3) pp. 7–8 Eqs. (13)–(16) 与 Fig. 8B：Eq. (12) 给出欧氏空间线元。原文明示 Eq. (16) 仅用至弱场一阶。若外推 D = (1−2R_s/r)D_u，r = 2R_s 时 D = 0 仍在声明域内，只有 0 < r < 2R_s 时 D < 0 越界。由 n₁₆ = (1−2R_s/r)^{−1/2} 算得精确程函光子球 r_ph = 3R_s 与临界碰撞参数 b_crit = 3√3 R_s ≈ 5.196 R_s ，仅临界碰撞参数可直接比较，为 GR 值 2.598 R_s 的 2 倍，2PN 系数 2π 相比 GR 真值 15π/16 精确偏大 32/15 倍（b=8R_s 偏折 25.481° vs GR 17.760°，与 Fig. 8B 近场蓝点跃升至 GR exact 上方的趋势一致），而精确各向同性对照 D_iso(r̄) 在 r̄ > R_s/4 恒正且全阶匹配 GR；另证 Fig. 8A 有限盒 |y| ≤ 25R_s 对弱场积分产生精确衰减因子 Y/√(b²+Y²)（b=50R_s 时仅剩 44.72%，1.025° vs 2.292°），与 Fig. 8B 远场蓝点下移趋势一致。(4) p. 5 §3.3 超纯水电阻率误印为 18.2 MΩ m（应为 18.2 MΩ·cm = 0.182 MΩ·m，偏大 100 倍）；p. 8 Θ(N³) 复杂度适用于固定 Δx、Δt 扩域，固定物理域加密在显式步长取 CFL 上界的固定比例、固定物理时长下为 Θ(N⁴)。文末交付修正归一化九点扩散步的 Rattle/AnTT 静态草案（rattle_build_executed: false，显式 L^∞ 界 10p ≤ 3q、半入舍入与 u32 界 q ≤ 10922，含手算二次场见证）及自包含 -O 安全脚本。"
+      }
+    ],
     "10.3390/geosciences8080302": [
       {
         "path": "contributions/magnetic-6b1ee5c456cc/normalized-tensor-premise.json",
@@ -622,11 +854,25 @@
         "summary": "Zhao 与 Liu (2015) 式 (11)–(14) 的周期网格模型中，边平均后的 Yee 散度等于节点中心差分。电流同源时，精确算术保持跨半步的高斯残差，单侧滤波可能引入漂移。独立复算 30 步最大偏差为 20899/1680。介质例守恒的是加权散度，未证明完整求解器稳定。"
       }
     ],
+    "10.3390/sym14081641": [
+      {
+        "path": "contributions/maxwell-42c9eb5f7486/frame-constitutive.json",
+        "kind": "proposal",
+        "summary": "把实验室系 E、B 变换到介质共动系，施加线性本构关系后变回 D、H。保留独立的零阶与一阶系数，用式 (46) 检查两条通路。横向算例能识别量纲相容却用错参考系的静止介质公式。"
+      }
+    ],
     "10.3390/math14214081": [
       {
         "path": "contributions/maxwell-e3763479a481/source-free-pt-parity.json",
         "kind": "proposal",
         "summary": "【prover】Shi、Liu、Sun（Mathematics 2026, 14(21), 4081）研究 1+1 维非局域 Maxwell–Bloch 方程，未设置电磁介质界面。按式 (2) 的同时反演 (t,x)→(−t,−x)，固定实 λ 且不取共轭，η_t 为偶函数。双端衰减推出 η 为奇函数，若同时施加文中偶对称性则 η≡0，进而 μ≡0。式 (19) 在无奇点时满足 u_t+u_x=0，搭配 μ=η=0 即得衰减特例。另给出不满足衰减的单模解检查奇偶性。对式 (3) 作单位点质量的代数测试时，两个输运分量在此约化下要求加权源本身为零，仅设 Ω=0 不足。给出有条件的 Bloch 不变量、单孤子非奇异条件 a1â1=1 及未编译的 AnTT/Rattle 草案。"
+      }
+    ],
+    "10.3389/fphy.2024.1388397": [
+      {
+        "path": "contributions/maxwell-e764a00f9f6d/temporal-fields-audit.json",
+        "kind": "counterexample",
+        "summary": "核对 Reggia (Front. Phys. 12:1388397, 2024) 出版版全文 15 页 PDF（CC BY 4.0），严格区分三维时间位置矢量 𝐭（∇_𝐭）与一维时钟时间 t（∂_t），核查四组内部一致性及条件性反例（投稿者用原版纯标准库 Fraction 脚本核查样例并另用 SymPy 独立复核；SI 量纲核查同时确认 Eqs. 2.11b/2.13b/5.2/5.3 本身量纲自洽）：(1) §5.2 均匀无源介质（n > 1）中，Eq. (5.8) 的 v_t = c/n < c 若与 Eq. (3.13) 的表观速率同义，将与 v_t ≡ c 矛盾，p. 12 又将 v_t = c/n 改为固有时速率 v_τ = c/n 代入 Eq. (3.17) 得 Eq. (5.10) v_x = c√(1−1/n²)，与同页 Eq. (5.6a)/(5.8) 的 v_x = c/n 若均指介质中 r-space 波的传播速度，则在除 n = √2 外的一切介质（含全部有理折射率 n = p/q > 1）冲突（玻璃 n = 3/2 时 (v_x/c)² 为 4/9 对 5/9，差 1/9）；且 Eqs. (5.4)–(5.7) 中 (E_x, B_x) 与 (E_t, B_t) 严格解耦，纯 𝐭-space 介质波（E_x = B_x ≡ 0）逐分量满足全部方程而无任何向 r-space 的“溢出”机制。(2) §2.2 对偶变换 Eq. (2.8) 只要 ρ ≠ 0 或 J ≠ 0 即越出 p. 4 实源物理域（ρ ≠ 0 时生出与实源域不相容的磁散度 ∇_x·B'_x = −cμ₀ρ ≠ 0；稳恒电流见证 ρ = 0, J ≠ 0 时 ∇_x·B'_x 仍为 0，但 J' = iJ 越出实源域且诱发 ∇_x×E'_x = cμ₀J ≠ 0；仅严格无源真空保持物理域，跨域对偶 Eq. 2.14 则在实源下正确映射全部四条 Eqs. 2.12 → 2.13）；另对 Eq. (2.1b)/(2.13b) 取散度强制隐含第二连续性方程 (1/c)∇_𝐭·J + ∂_t ρ = 0，使满足 ∇_𝐭·J = 0 但 ∂_tρ 不恒为零的实源无解（显式依赖 𝐭 的实源对照可同时满足两式）。(3) §4 平面波 Eq. (4.4)–(4.8) 在独立偏导变量 (x, 𝐭, t) 下有 c⁻²∂_t² E ≡ 0 ≠ −k²E；若固定单一方向 ∂𝐭/∂t = û，则偏角 |ω̂·û| < 1 的平面波（如 cos θ = 3/5 给比值 9/25）不再是解，故单一固定方向的一阶导数无法覆盖非共线平面波。(4) §5.1 静止电荷时间膨胀预言（v_x = 0 而 v_τ < c）违背 Eq. (3.17)，而 Eq. (3.13) 另约束表观速率。另附结构边界核查：约化算符 Eqs. (2.4)–(2.6) 为 ℝ-线性（非 ℂ-线性）；Eq. (3.7) 为实线性变换（Eq. 3.10 保持 ds²，但横向/斜向 𝐭-space 钟表破坏普适 dt = γdτ 与 v_x = βc）；p. 13 玻璃 4% 反射率可由局域正入射、非磁性边界 μ = μ₀ 推出（ε_r = 16/9, μ_r = 81/64 得 n = 3/2 而 R = 25/3481 ≈ 0.7182%）。文末给出无源非磁性介质界面特例（n = (q+d)/q）的未编译 Rattle/AnTT 静态草案及自包含 python3 -I 脚本。"
       }
     ],
     "10.3390/app9142899": [
@@ -706,6 +952,13 @@
         "summary": "O'Carroll et al. (2019) 是 OceanObs'19 综述白皮书，正文没有任何气候基准期或以基准期为参照的 SST 距平图表，brief 建议的『同一观测换两个基准期』无法在本文执行；文中唯一明确定义的 anomaly 是 δSST（日间逐时 SST 减前一夜 foundation 温度，p.10，Fig.6）。本记录给出各图可追溯观测量的定位，并以精确有理数合成检验说明：换基准期只让距平整体平移、趋势不变但阈值计数改变；在各格点距平相同的构造下，缺测时绝对温度均值受气候态空间格局影响而距平均值不变（一般情况下距平只去除气候态格局造成的偏差，仍可能有偏差）；δSST≥1 K 计数依赖参照定义。"
       }
     ],
+    "10.3390/rs11010005": [
+      {
+        "path": "contributions/ocean-fffa0725e8b6/tidal-alias.json",
+        "kind": "proposal",
+        "summary": "每日同一时刻瞬时采样，可使 M₂ 频率的温度振荡与 M₂、S₂ 平方交叉项的差频信号逐点相同。改为每 12 小时一次仍重合，改为每 2 小时一次可分辨。此例检验采样条件，不判定香港 MUR 海温峰的来源。"
+      }
+    ],
     "10.1088/2632-072x/ae669b": [
       {
         "path": "contributions/oscillator-0d35531ed3f2/oa-collective-period.json",
@@ -755,11 +1008,25 @@
         "summary": "保留非零旋转项与有限幅度，重建保守旋摆的 Jacobi cn 精确特例；区分有理多项式消项、所需实分析引理和独立周期复算。"
       }
     ],
+    "10.3390/e24081163": [
+      {
+        "path": "contributions/oscillator-ec5ca100de0d/coherent-entropy.json",
+        "kind": "proposal",
+        "summary": "无势垒、定频的一维谐振子中，共同位移的 0、3 态等权同相叠加时，动量 Shannon 熵严格随 |sin(3ωt)| 增大而下降，随后恢复。保留两项权重而去掉相干项，熵恒定。两者的全态 von Neumann 熵各自不变。"
+      }
+    ],
     "10.3390/math12193040": [
       {
         "path": "contributions/oscillator-f43b3bf8f2c5/equal-period.json",
         "kind": "proposal",
         "summary": "表 2 的等周期幅值符合哪种计算？α=1 时任意正幅值都可。五个非线性阶数中，式(12)只与 α=3 相容；固定表 1 的印刷系数反解，α=2、3 相容；直接用式(9)计算，α=3、4 相容。"
+      }
+    ],
+    "10.3390/ma15093229": [
+      {
+        "path": "contributions/perovskite-7109734d66f0/continuity-pce-doping-and-units-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of Sabbah (Materials 2022, 15, 3229) against Ali et al. (Crystals 2025, 15, 171). Under the usual field convention the printed hole drift term leaves residual +8 for a normalized zero-flux test. At 100 mW/cm² the reported optimal values 1.22 V, 28.18 or 28.19 mA/cm² and 89.52% cannot yield 30.98% under simultaneous nearest rounding. Minimum gaps are approximately 0.0650 and 0.0541 percentage points. Table 1 and §3.2 give absorber doping values a factor 100 apart. Table 3 capture cross-section units yield cm⁴·s in Eq. (5). Degeneracy, lifetime asymmetry and cross-paper parameter substitutions are conditional sensitivity tests. The comparison article passes both efficiency rounding checks. Neither device simulation was reproduced."
       }
     ],
     "10.3390/cryst14100862": [
@@ -774,6 +1041,13 @@
         "path": "contributions/perovskite-b2b0ce69328d/perovskite-pce-interface.json",
         "kind": "negative-result",
         "summary": "负结果。主文献 Wang & Xu, Crystals 2021, 11(10), 1171 是一篇两页的特刊社论（Editorial），全文没有任何公式、表格、J-V 数据、有效面积、扫描方向或稳态功率，只给出 PCE「more than 25%」与「initial PCE of 3.8% a decade ago」两个效率数字，因此无法从主文献拆出可对齐单位与前提的耦合关系。替代检验改用对读文献 Materials 2018, 11(6), 1008 第 4.1 节给出的四组 (Voc, Jsc, FF, PCE)：把 PCE = Voc·Jsc·FF/P_in 拆成接口 A（J-V 摘要，要求声明辐照、扫描方向或稳态、面积）和接口 B（P_in = 100 mW/cm2 下的算术组合）。四组均缺少可核对的有效面积，不能完成 A→B 组合。单独按 B 计算，以报告区间与预测区间相交为自洽标准，[51] 与 [52] 两组通过；[47] SCAPS 模拟组（1.0413 V, 25.67 mA/cm2, 78.14% → 20.887%）与所报 24.82% 不符，[32] 实验组（→8.354%，舍入区间 [8.260, 8.449]）与所报 8.12% 不符。这些是数值测试观察，不是证明；Rattle/AnTT 契约只是草稿，未构建、未证明（待跑）。"
+      }
+    ],
+    "10.3390/condmat5040079": [
+      {
+        "path": "contributions/phonon-191545d1da3f/debye-waller.json",
+        "kind": "proposal",
+        "summary": "在镜面氦散射的高温线性近似下，给定功函数、晶胞面积与法向波矢，强度对数温度斜率约束的是有效层数 nₛ 与电子–声子耦合 λ 的乘积。1T-TaS₂ 三相共用层数时可比较 λ 的比值；若允许层数随相改变，单凭斜率连排序也未必确定。"
       }
     ],
     "10.1021/acs.jpcc.3c03850": [
@@ -818,6 +1092,13 @@
         "summary": "critic 结论（草稿+测试，尚未经人工复核）：该文（Energies 16(15):5649）预测的是县域 27 个 DPV 系统合计出力经 Eq.(23) Max-Min 归一化后的 15 min 序列，误差指标 Eq.(13)(14) 是对归一化功率逐点求 nMAE/nRMSE；全文未给装机容量、功率单位、x_max/x_min 取值范围、夜间样本是否计入、以及电量（积分）指标。因此论文支持的可检验预测只是“域内（2021-05-01..09-30，同一 27 站、同一归一化基）归一化采样功率误差，瞬时或时段平均未说明”，不支持外推到电量误差、新增装机或其他区域。给出三个精确反例：(1) 两条预测 nMAE 完全相同（1/20 或 1/10），一条日电量误差为 0，另一条为 -20%；(2) Eq.(18)(21)(22) 修正链在 e_p∈[0,1] 内仍可给出 p_m=3/2>1，或在 p_p=0（如夜间）时给出 p_m=2/5，论文未写裁剪；(3) 数据起点 2021-01-07 使 TSCP=180 在 153 个测试日中有 66 日缺少完整的此前历史、TSCP=120 有 6 日历史不足，未确定作者如何补齐或截断。另核对 Table 1 权重与 Eq.(15) 在两位小数舍入内一致，摘要的 2.86%/5.51%/3.05%/3.05% 为百分点差（相对降幅 25.4%/33.15%/30.65%/24.32%）。与对读文献 Electronics 14(5):917 比较：后者 Eq.(10) 明确定义时段平均功率 P_{i,t}=∫p dt/T0，Eq.(23) 用容量 S_i 加权得到的是加权平均而非合计；一个可比的特例是“输出为 15 min 时段平均、以容量为归一化基”，把加权平均乘以总容量得到合计，现有原文不足以确认该条件。"
       }
     ],
+    "10.3390/su11051324": [
+      {
+        "path": "contributions/photovoltaic-ed494dff8cb7/curtailment-window.json",
+        "kind": "proposal",
+        "summary": "历史并网功率恒为 300 kW，当前光伏可发 500 kW，电池已达充电上限。仅把超级电容步首 SOC 从 98% 改为 99%，按文中一分钟并网约束，最低限发功率从 0 变为 2.6 kW。"
+      }
+    ],
     "10.3389/fphy.2019.00225": [
       {
         "path": "contributions/porous-1ab3b1dae579/biviscous-arrangement.json",
@@ -853,11 +1134,25 @@
         "summary": "读者复核：以 arXiv:2512.01288v3（CC BY 4.0，2026-03-04，与 MNRAS DOI 10.1093/mnras/stag444 同题；出版版页面 403 未读到）为底本，把图 5 的观测量（宽带 TOA 与 DM 的测量不确定度）回溯到 §2 式(1)-(7)、式(11)/(20) 和附录 C 式(25)-(32)。单位链：相位 φ 以周（cycle）计（式(5) 的 exp[-2πikφ] 要求），F̄ 为观测历元的站心脉冲频率 [Hz]，t_arr = t_obs + F̄^{-1}φ0 [s]（式(3)），D 为 DM [pc cm^-3]，κ D F̄ ν^-2 为无量纲周数。σ_tarr = σ_φ0/F̄（式(32)）和 σ_D 都是在高 S/N 高斯近似下由 Hessian 推出的模型量，不是直接读数。周期/频率：论文只给 P_s∼4.93 ms（§4），计时模型用 F0、F1（自转频率及其一阶导数）；F̄ 与 F0 含义不同（站心历元值 vs 计时模型参数），正文未给出 F1 数值；星历见补充材料与 Rana et al. (2025)，本次均未读取。测试（非证明）发现符号约定不一致：式(2) 及式(4) 后 φ_α 的定义取 φ=φ0−κDF̄(ν^-2−ν_ref^-2)，与式(26b) ∂φ_α/∂D=+κF̄(ν_α^{-2}−ν_ref^{-2}) 不一致（signconv.py：式(2) 给出 ∂φ/∂D=−2000/2169，式(26b) 为 +2000/2169），若 D>0 表示未扣除的冷等离子体色散且相位随时间递增，亦与预期延迟方向相反。按式(1)/(4) 的 T(φ−φ(ν)) 与式(3)，低频延迟到达应使 φ(ν) 随 ν 降低而增大；400 MHz 相对 750 MHz 的冷等离子体延迟为 +0.0027835 s，即 +0.27835 周，式(2) 给出 −0.27835 周。图 2 图注（ν^2）和脚注 2（ν 一次方）本身有幂次错误，修复后的符号随修复方式而定，不能区分两种约定：只把幂次改成 −2、保留原符号和顺序时，两处与相反约定 φ=φ0+κDF̄(ν^-2−ν_ref^-2) 一致（signconv.py 残差严格为 0）；按字面（正幂次）只看偏移方向时，两处与式(2) 同号（literal_sign.py：(ν_inj,ν̄)=(750,700)、(750,800)、(500,900) 三组都与式(2) 同号）。因此式(26b) 与式(2) 不能同时成立。前人 Pennucci et al. (2014) 式(5)/(8) 给出正号参照，未查本篇代码。仅在保持各频道相位与曲率的同一解上，色散坐标反号不改变 ν̄_ref 和对角方差。自建合成画像的局部 Hessian 给出 ν̄_ref 处相关系数约为 0、换参考频率时 det(Ξ) 不变、式(20) 与式(24) 的方差比为 N_bin/(N_bin−1)。"
       }
     ],
+    "10.3390/universe11110358": [
+      {
+        "path": "contributions/pulsar-89983e3da5f2/proper-motion.json",
+        "kind": "proposal",
+        "summary": "Song 等（2025）表 1 的 J0437−4715 与 Gaia DR3 4789864076732331648 能否通过 §2 自行筛选？固定表中 ATNF 值，按括号末位 1σ、独立误差平方和开方，赤纬差为 8.951σ。仅换用 ESA DR3 的自行标准误即降至 1.181σ，连同中心值换入为 1.186σ，两轴均通过。此差异限制了从出版表重建筛选的能力，不能据此否定伴星身份。另以 J1036−4353、J0337+1715 检查误差刻度与二维协方差的影响。"
+      }
+    ],
     "10.3847/2041-8213/add7d2": [
       {
         "path": "contributions/pulsar-a3972f4a25b1/tmsp-spin-freq-compose.json",
         "kind": "proposal",
         "summary": "组合草案。Baglio 等 2025（ApJL 987 L19，§3.1、附录 B 和图 B1）给出 J1023+0038 的 IXPE 自转频率 592.42146705(9) Hz 和同历元外推 J16 预测 592.421466890(3) Hz。A 保留原频率、误差和元数据，计算 P=1/ν 及其一阶误差，若有 ν̇ 则算 Ṗ=−ν̇/ν²。B 只比较同一脉冲星、同历元及同时间基准的频率，要求误差非负、合成方差正且独立。用有理数比较 Δν²≤k²(σm²+σp²)，不依赖 z 的显示精度。复算 J16 差 160 nHz、σ≈90.05 nHz、z≈1.777，B20 差 8 nHz、z≈0.089，均在 3σ 内。Sarkar 等 2026 的 J1227−4853 巨脉冲增强期事件率 124 hr⁻¹ 和 1.69 ms 周期均不能直接充当自转频率输入。两文可共用周期与频率的倒数关系，缺少同星、同历元等条件，无法跨文组合 B。Rattle/AnTT 未构建、未证明。"
+      }
+    ],
+    "10.3390/app112311152": [
+      {
+        "path": "contributions/quake-2e6e6a232826/duration-controls.json",
+        "kind": "counterexample",
+        "summary": "表 4 的 A、B 两条地震记录在谱调整前后，超过各自峰值 10% 的首末跨度和 5%–95% 累计平方积分时长均改变。若时间轴、窗口和指标定义不变，仅将整条加速度乘同一非零常数不可能产生这些变化。等长记录只重排样值即可同时改变两项，不能由表值反推调整程序或桩基响应的单一成因。"
       }
     ],
     "10.5194/essd-18-7403-2026": [
@@ -895,6 +1190,13 @@
         "summary": "草稿：从 Climate 2026, 14(12), 259 的 Table 3 抽取最小模型——单个日历年逐日降水 (mm/day) → ETCCDI 指数向量，核心关系 SDII = PRCPTOT / R1mm（湿日阈值 PRCP ≥ 1 mm）。给出 Rattle 函数与 requires/ensures 草案（未构建，待跑）、带单位正例和拒绝输入。测试：同为 100 mm 年累计、持续 1/2/5/10/100 天的序列 PRCPTOT 全同，SDII 从 100 降到 1 mm/day，Rx1day/Rx5day/R*mm/CWD 区分持续时间；200 天×0.5 mm 的年 PRCPTOT=0、SDII 未定义；反例表明 Rx5day ≤ PRCPTOT 不能作后置条件。对读 ref-46ff7a793ef2：其湿日写作 'exceeds 1 mm'（字面严格 >）且产品为月尺度，须核对阈值与总量定义才能复用年统计；若月量为湿日总量且有兼容湿日数，还能汇算 SDII。"
       }
     ],
+    "10.5194/essd-18-7455-2026": [
+      {
+        "path": "contributions/rain-e79cd4737107/hourly-concentration.json",
+        "kind": "proposal",
+        "summary": "同一雨量站的小时总量和有雨格数都相同，小时内的雨量分配仍可能不同。OpenSat4Weather V1 的 CAP CAMARAT 站有两个小时均为 17.8 mm，十个 6 min 段全有雨。按雨量份额平方和的倒数定义有效雨时，分别为 47.60、42.38 min，逐格扰动半个记录刻度仍保持排序。该指标描述集中程度，不能测出连续降雨时长。113 站中有 110 站出现同总量、同正值格数而有效雨时不同的记录。"
+      }
+    ],
     "10.1088/1742-6596/3027/1/012028": [
       {
         "path": "contributions/schrodinger-15f3952b1adb/sech-norm-budget.json",
@@ -921,11 +1223,25 @@
         "summary": "原文式 (56)、(85) 的归一化讨论没有给出耗散对照。对指定高斯初值，P0–P2 在数值精度内保持平方范数，加入虚势或损耗后的 P3、P4 随时间下降。P5 的高斯可积条件在 t = 1.9603 至 1.9604 间失效。复势和损耗均为本文扩展，这组算例不证明一般自伴性或其必要性。"
       }
     ],
+    "10.3390/math7100908": [
+      {
+        "path": "contributions/schrodinger-b6735e9e92c6/soliton-structural-and-reality-audit.json",
+        "kind": "counterexample",
+        "summary": "对 Benia、Ruggieri 与 Scapellato（Mathematics 2019, 7(10), 908）中修正非线性薛定谔方程（式 (1)）的全部四类刊出精确解进行符号（SymPy）与精确有理（Fraction）复核。先验证正文实虚分拆式 (2)–(3)、约化 I 式 (12)–(17)、周期波解式 (18)–(20) 及约化 II 标度对称式 (11)/(24)–(26) 在各自前提下均精确成立，并证式 (1) 对全体实参数满足严格局域 L² 守恒律 ∂_t(|w|²)+∂_x J=0。主要反例有三：（1）第 4 页孤子解式 (21)–(23) 声称在结构条件 k2=k1−3 下成立，实算给出精确残差 R_16=R_17=2ε(k1+k2−3)sech³(z)tanh(z)；对 ε≠0 该解当且仅当 k1+k2=3 时成立，在原文条件 k2=k1−3 上残差为 4ε(k1−3)sech³(z)tanh(z)，仅于唯一交点 (k1,k2)=(3,0)（Hirota 点）成立，在 Fig.2 参数 (1,−2) 与 Sasa–Satsuma 点 (9/2,3/2) 均非零，且无啁啾缩放松弛 φ=ψ=A sech(Bz) 无法补救，对原文直线上 k1>3/2 且 k1≠3 的情形可引入载波波数 κ=1/(3ε) 构造对照解；（2）第 5–6 页有理解 φ=ψ=H/z、H=±√(3/(3−2k1)) 仅声明 k1≠3/2 而遗漏实值条件 k1<3/2 及约化坐标的定义域 t>0、z≠0；在 k1>3/2（如 Hirota k1=3、Sasa–Satsuma k1=9/2）时 H 纯虚，违背第 2 页实函数假设且代入复方程 (1) 因 |H|²=−H² 产生精确非零残差 R_Eq1=−12iε(1+i)H z⁻⁴ e^{iθ} t⁻⁴/³；（3）第 5 页 k1=3/2 的 Bessel 解式 (27) 积分分母恒为常数 3εW=−9√3ε/(2π)，但对 ε>0, z>0 基函数 J_{±1/3}(iy)=e^{±iπ/6}I_{±1/3}(y) 严格非实，取 h1=0 且 h2,h3 均为非零实数（如 h2=h3=1）不仅破坏实值性，更因 φ*φ'−φ(φ')*=+i·9h2h3/(2π) 致复方程 (1) 产生非零残差 −(27/(2π))εh2h3(1+i)φ e^{iθ} t⁻⁴/³；改用实基 I_{±1/3} 或转至 ε<0 分支即可恢复零残差。另附范数预算实势/耗散扩展对照及未构建的 Rattle/AnTT 契约草案（rattle_build_executed: false）。"
+      }
+    ],
     "10.3390/w13081124": [
       {
         "path": "contributions/sea-05ddfa9d8611/no-vlm-baseline.json",
         "kind": "negative-result",
         "summary": "Stoltz 等对佛罗里达三个渔业社区做了 44 人访谈。§2.2 说明淹没范围采用 MHHW，未据此确定升幅的起算年、参考框架或垂直地面运动。解释地图所用的半英寸每年等于 12.7 mm/yr。该情景与 Melet 等的 1986–2005 基准、RCP2.6 全球投影不能直接换算。"
+      }
+    ],
+    "10.3390/rs10010040": [
+      {
+        "path": "contributions/sea-26434c290684/los-subsidence.json",
+        "kind": "proposal",
+        "summary": "嘉义海岸单轨雷达能否独立确定相对海平面变化？按 Hung 等（doi:10.3390/rs10010040）式(5)–(7)，即使已知同期同基准的绝对海面速率，水平运动投影未知时，同一视线速率仍可对应不同沉降。合成对照中视线均为 −16 mm/年，相对海面分别上升 22 和 25 mm/年。论文用水准差值校正雷达场，原校正点的吻合不能单独验证未观测地点的精度。"
       }
     ],
     "10.5194/os-17-181-2021": [
@@ -970,6 +1286,13 @@
         "summary": "Mahdi 2025 式 (62)、(63)、(74) 的 V>1 在正向流动的矩形 Manning 断面化为 F>3/2+3h/B。本文给出整数判据草案。正水深冻结系数下可对联合状态得到波数一致的能量估计，该估计不等同于原式 (22) 的逐分量界，也不能回答离散格式能否保持静水平衡和非负水深。"
       }
     ],
+    "10.3390/w16101394": [
+      {
+        "path": "contributions/shallow-90387a107df8/shoreline-force.json",
+        "kind": "proposal",
+        "summary": "斜底水槽两侧岸线等高，水平合力就一定为零吗？沿用 Khanpour 等（Water 2024，doi:10.3390/w16101394）图15的尺寸，在逐柱静水压力近似下构造同水量、两岸高程均为 58 mm 的镜像初态。图17c 的单点规则两次均给零净力，沿湿坡积分和全槽动量收支却同得一正一负的 2.8449 N/m。差异来自坡上自由面形状，未据此判断原文受迫实验中的误差。"
+      }
+    ],
     "10.3390/w13243598": [
       {
         "path": "contributions/shallow-c83f79a2fad4/editorial-no-update-rule.json",
@@ -991,11 +1314,32 @@
         "summary": "WIND 3 s 数据的动压幅时初筛草案（Rattle/AnTT 未构建）。按 Ruan 等（2021）§2–3，|Δp|>1 nPa、0<dt<300 s 的候选仍需核验观测位置及上下游各 180 s 的孤立性和稳定性。N=5→10 cm^-3、V=400 km/s、dt=120 s 得 1.33809752→2.67619504 nPa，相对跳幅 2/3；仅通过初筛。采用整数代理 S=NV² 时比较 |ΔS|≥597864，保留 Δp 符号，双零相对跳幅未定义。比较源以磁层顶到达为计时原点，须另给传播模型。独立核表 2，按 0.002 h 容差，36 个列明时长中有 11 个与起止差不符。"
       }
     ],
+    "10.3389/fspas.2022.990789": [
+      {
+        "path": "contributions/solar-39c0221e8b94/clock-angle-order.json",
+        "kind": "proposal",
+        "summary": "2006 年 1 月 OMNI 五分钟数据共 721 个完整小时。先平均 GSM 横向磁场再算 sin(θ/2)，与先逐格求因子再平均相比，均值仅差 0.00275，但因子≤0.10 的小时由后者的 7 增至 25，≥0.90 的由 99 增至 134。最大差值来自近相消的 Geotail 观测。"
+      }
+    ],
     "10.3847/2041-8213/adeb54": [
       {
         "path": "contributions/solar-5d4c40b2d7b5/alfvenic-pulse-energy-contract.json",
         "kind": "proposal",
         "summary": "Lee 等（2025，ApJL 988:L16）§3.3 式 (1) 的单极性恒定场近似。明确取速率 V_A=|B_z|/√(4πρ)，等分假设下 V_A=u；有符号标量 E_⊥=uB_z/c 与 φ_z=B_z A 同时反号，E=cτE_⊥φ_z/(8π) 不变。B_z=±300 G、u=1 km/s、A=10^15 cm²、τ=120 s 时 8πE=1.08×10^27 erg，局部 F≈3.581×10^5 W/m²。与论文所述约 5 kW/m² 比较须先统一空间和时间平均。40 s 为采样间隔，可作寿命刻度，不能据此识别 40 s 周期。Rattle/AnTT 均为未构建草案。"
+      }
+    ],
+    "10.5194/angeo-41-327-2023": [
+      {
+        "path": "contributions/solar-bb1045772ac5/normal-velocity.json",
+        "kind": "proposal",
+        "summary": "Cluster 四星定时能否分辨磁洞相对太阳风的运动？按 Trollvik 等（2023）表 A1 的 69 个保留事件、图 3 的 50° 分界，表列等离子体系法向速度中位数为线性组 7.4、旋转组 25.3 km/s。用表中风速和夹角回代式 (8) 得 7.14、25.43 km/s。逐行并非都能由一位小数舍入解释，但残差均小于各行所列速度误差的 5%。结果与随流输运相容，不能证明每个磁洞都与等离子体严格同速。"
+      }
+    ],
+    "10.5194/angeo-39-811-2021": [
+      {
+        "path": "contributions/solar-de4bbfac628f/venus-disk.json",
+        "kind": "proposal",
+        "summary": "BepiColombo 首次飞越金星时，BERM 的银河宇宙线代理量在近遇期间下降约 12%（Volwerk 等，doi:10.5194/angeo-39-811-2021，图13b）。若按直线完全遮挡、全天等权及稳定未遮挡基线计算，最近点最多损失 3.3684%。单靠遮挡达到 12% 要求盘内方向平均计数权重至少为盘外的 3.912 倍（约值）。非均匀入射、仪器方向响应和积分窗均能改变检验结果，不能把差额直接归给日冕物质抛射。"
       }
     ],
     "10.1093/mnras/staf937": [
@@ -1010,6 +1354,13 @@
         "path": "contributions/stellar-c99ce3cd7960/helium-prior-band.json",
         "kind": "proposal",
         "summary": "建模者草稿（proposal）。从 DSEE 论文（ApJ 1003:8, 2026）Sec 2.1 Eq. (1) 取初始氦丰度更新式 Y = Yprim + (ΔY/ΔZ)Z，按 Table 1 第 4、5 行与 Sec 2.1 文本把定义域写成 Yprim∈[0.2440,0.2490]、ΔY/ΔZ∈[1.75,2.50]、Z≥0，另加本稿自设的 X=1−Y−Z>0，用精确有理数写成 Rattle 函数草案与 requires/ensures 契约（未构建，待跑）。手算核对：Yprim=0.2465、ΔY/ΔZ=2、Z=0.01 给 Y=533/2000=0.2665。按任务探针固定初始成分（Z=0.001、Yprim=0.2465、ΔY/ΔZ=2）对照 M=1.0 与 2.0 Msun：Eq. (1) 不含质量，两者 Y 都是 497/2000。将 §3.2.1 的近似百分比视作精确权重，分段均匀示例给质量密度比 p(1.0)/p(2.0)=1595/536≈2.976。维护者修订后把参数矩形给出的代数区间与 X>0 的可行集分开。旧 DSED 标准式 Y=0.245+1.6Z 在 Z>1/150 时低于代数下沿。固定 Y=0.40 时可行 Z∈[151/2500,78/875]，Y=0.33 时 Z∈[81/2500,43/875]。这些是固定 Z 的代数检查，未判断 §4.2 太阳模型是否外推。"
+      }
+    ],
+    "10.3390/en18236331": [
+      {
+        "path": "contributions/storage-26968e26d0f6/dsc-enthalpy.json",
+        "kind": "proposal",
+        "summary": "将 DSC 表列焓值的 ± 暂作逐项容许界，三种石蜡、两档速率中，仅 RT35HC 在 0.5 °C/min 下的吸热峰总量必大于放热峰总量，差至少 4.3 J/g。该界只约束表列峰面积，不能解释为循环不可逆损失。"
       }
     ],
     "10.3390/su10010191": [
@@ -1047,11 +1398,25 @@
         "summary": "Li 等 (2022) 对 ZrRuAs 常压 Tc 给出 7.74 与 7.44 K，13.69 T 的 Pauli 极限与后者舍入相符。原文未给出可逐点复现的电阻判据。式 (1) 在 T/Tc=1/2 时给出 3/5，式 (2) 按所列中心值有 5.03401 和 369.46 nm 两个数学根。对读文献明确区分零电阻与半高，跨文献比较需注明判据。"
       }
     ],
+    "10.3389/fphy.2020.00002": [
+      {
+        "path": "contributions/superconductivity-9338d8f4ea26/twogap-anisotropy-and-tc-audit.json",
+        "kind": "counterexample",
+        "summary": "审计 Gupta 等（Front. Phys. 8:2, 2020）两能隙模型的数值自洽性。把文中拟合权重与零温值视作固定输入，式(9)、(14)给出 γλ≥1323/425≈3.11294，与文中约 1.8 的临界值不同。用式(8)在印刷参数下解得 T_c≈32.588 K，两个零温能隙约 5.195、3.514 meV，临界左极限 γλ≈3.2370。分别讨论原文 30.6 K 的磁化起始点、报告的 33.7 K 和模型估计。将截断能及耦合一同放宽至印数半末位后，不能只靠温度排除 33.7 K。区分实验点、图读数和模型，列出磁场展开、态密度记号与单位疑点。附可复算草案，Rattle/AnTT 未机证。"
+      }
+    ],
     "10.3390/condmat11010004": [
       {
         "path": "contributions/superconductivity-9896ea659ee9/coulomb-bec-energy-map.json",
         "kind": "proposal",
         "summary": "【草稿】Egami (2026) 第 5 节给出一条可核对的跨尺度映射：空穴浓度 x=0.2 → 二维六角格子 Cooper 对间距 13.25 Å → 六近邻点电荷 Coulomb 能 0.13 eV（ε=50ε0）→ 间距变化 10% 时 −13 meV = −151 K，并称其“与 Tc 量级可比”。本组合件把这条链写成带单位与定义域的有向映射 x[per Cu], a[Å] → d[Å] → E6[eV] → ΔE[eV] → T_E=ΔE/k_B[K]，并与对读文献 Yanagisawa (2019) 的 E_cond/N[meV/site] 对接。【测试】自写脚本复现：d=13.25 Å 需要原文未给出的 CuO2 晶格常数 a≈3.899 Å；用未均摊六邻居和解释 0.13 eV 时，所需 |q|≈1e（q=2e 得 0.52 eV）；−13 meV 是线性近似，按 d→1.1d 精确计算为 −11.86 meV = −137.6 K。关于赛道探针（起始/半高/零电阻/热力学 Tc）：原文不适用——全文从未定义 Tc 的测量判据，151 K 是 ΔE/k_B 换算出的能量尺度，不是任何判据下的转变温度；因此组合件必须拒绝把 T_E 当作 Tc_onset/Tc_mid/Tc_zero 输入下游。与对读文献：x（每 Cu 空穴数）与 U（~10 eV vs U/t=18, t=0.5 eV 即 9 eV）可复用同一契约；但 本稿将 Egami 的数值解作“中心对与六个邻居的未均摊总和”，Yanagisawa 的 E_cond 是“每格点/每 Cu、T=0 基态能差”，按每条键由两端分摊一次，再乘每 Cu 对密度 x/2 才能比较（得 −0.59 meV/Cu 对 0.2 meV/site，量级相同但物理量不同），这是一项不兼容证据而非一致性证据。"
+      }
+    ],
+    "10.3390/electronics13142683": [
+      {
+        "path": "contributions/thermoelectric-24b4bc46c59c/matched-load.json",
+        "kind": "replication",
+        "summary": "Test 1 四片串联在 10.61 Ω 取得扫描最高功率。若把它当作精确匹配点，固定戴维南模型在高阻端预测 0.570 mW，文中报告 0.210 mW。两点反演还可用扫描低阻端检验。单片得到四分之一功率有明确的负载和温差前提。"
       }
     ],
     "10.3390/e24121812": [
@@ -1101,6 +1466,20 @@
         "path": "contributions/turbine-69c06cf3b1d0/fit-vs-extrapolation-delay-metric.json",
         "kind": "proposal",
         "summary": "Moomkesh 等（2026，J. Phys.: Conf. Ser. 3224 052029）的 NREL 5-MW 仿真覆盖 5–25 m/s、Class B。测试相对训练集属于同档新种子、档间内插还是边界外推，须知道具体划分。70/15/15 与每档 14/3/3 种子相容，无法唯一推出该划分。Table 2 仅有 5–21 m/s 九档，EKF 与 LSTM 平均延迟为 2267.8 和 663.3 ms，逐档降幅均值约 69.2%，均值之比给 70.7%。输入窗 20 步、10 Hz，真值为转子盘面空间平均。运行时按 GenSpeed 1115 rpm 切换，单点风速跨阈概率不等于模型切换率。归一化互相关对正仿射变换不敏感，合成例的峰值延迟同为 0.6 s，RMSE 却从 0.509 升至 1.870 m/s。应结合 RMSE 解读，正如原文 §2.7 所述。脚本只搜索非负滞后，不能把符号约束归因于因果性。OU 来流和一阶低通为示意模型。与 Routray 等（2023）在真值、机型与采样上不兼容，未作现场或跨机型验证。"
+      }
+    ],
+    "10.3390/smartcities9010011": [
+      {
+        "path": "contributions/turbine-854c86140401/gust-background.json",
+        "kind": "counterexample",
+        "summary": "用表 7 的 Ayanz 阵风配置构造等时三角风、恒功率系数基准。背景风从 4.84 增至 6.06 m/s 时，固定峰值 6.63 m/s，扣背景能量下降；固定增量 1.79 m/s 则上升。后一终点为合成输入，方向反转只针对模型，未复算风洞实测能量。"
+      }
+    ],
+    "10.3390/en13051078": [
+      {
+        "path": "contributions/turbine-b36098664f95/betz-momentum-wake-and-shape-factor-audit.json",
+        "kind": "counterexample",
+        "summary": "West & Lele (2020), with Wang & Yang (2023) as a comparison. For a normalized 1D streamtube at C_T′=2, the momentum term of Eq. (10) yields 4/9 versus 8/9 and its pressure term changes by −8/3 under unit pressure shift. Substitution in Eq. (14) gives a factor 2 on mean g absent in Eq. (15). In a synthetic forward-flow case this changes 4/25 to 1/4. The leading quadratic scaling survives. β<1 conflicts with Eq. (8) for any nonzero mean using the same positive weights, whereas the α test assumes nonnegative streamwise velocity. The quoted 3.5% bound remains conservative under these assumptions. A common signed force convention exposes inconsistent signs, and a volume integral lacks a length factor in prose. All 32 appendix residuals are individually consistent with nearest rounding. The papers share a local disk thrust relation but their farm and inflow normalizations differ."
       }
     ],
     "10.3390/en14113255": [
@@ -1157,6 +1536,13 @@
         "path": "contributions/wave-06b1e978e6c8/spherical-impedance-sign-check.json",
         "kind": "proposal",
         "summary": "Bschorr 与 Raida (2021) 的式 (24)–(26) 给出球面波常规阻抗。若 kr=p/q>0，可精确输出幅值平方 p²/(p²+q²)，相位正切为 q/p。r/λ=1 时图注与复算的近似值相符，但略大于 3 时仍可超过图注给出的严格上界。按同一正波速且 ω=ck，将式 (15) 代入式 (14) 得归一化残差 2iω。独立补充的 Lax–Wendroff 检验在网格加密一倍后相位误差约缩小四倍。拟议接口未构建。"
+      }
+    ],
+    "10.3390/math14173124": [
+      {
+        "path": "contributions/wave-5000d702a817/lsdyna-damping-and-dispersion-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of M. S. Pesic et al. (Mathematics 2026, 14, 3124, doi:10.3390/math14173124, published CC BY 4.0). While Tables 1-2 (Benchmark 1) and PAK-Multiphysics in Table 4 (Benchmark 2) are replicated (Table 1 u to all 8 printed decimals and E_N to 5 sig figs; Table 2 p to all 4 decimals and E_N/E_{2N} to 4 decimals except a one-last-printed-digit 4.0002 vs 4.0001 rounding diff at N=40/80; PAK Table 4 E_RMS to all 6 decimals, E_RMS,rel to all 4, and E_max to 5-6 decimals [<=1.1%]) by exact closed-form discrete central-difference formulas (including our newly derived Benchmark 2 exact solution u^n_i = (V_0*dt/sin(theta_N))*sin(n*theta_N)*sin(pi*i/N) with amplitude overshoot (1+3*r^2)/24*(pi/N)^2), we examine two numerical effects and execute the wave-track dispersion probe: (1) Table 4 LS-DYNA shows approximately first-order error reduction on these four meshes across all four metrics (p(E_max) = 0.955 -> 0.974 -> 0.986; p(E_RMS) = 0.957 -> 0.987; p(E_A) = 0.863 -> 0.969; 37.9x larger E_max and 39.9x larger E_RMS than PAK at N=160); the contributor reads Fig. 4 (p. 16) as showing small error at zero crossings and peaking opposite in sign to sin(500*pi*t) near t = 0.019 s, matching exponential linear-viscosity damping u = A_CD*exp(-alpha_N*t)*sin(n*theta_N) with fitted Q_eff = 2*alpha_N*N/(omega_1*pi) = 0.0500 across N=40..160 (predicting Table 4 N=160 E_RMS=0.006231 vs 0.006230 and E_A=0.1513% vs 0.1510%). Interpreting the maximum displacement error as a 1.45% amplitude loss would give a ~2.88% squared-amplitude decrease, a different observable from Fig. 5's total-energy variation. Neither the damping mechanism nor the energy accounting can be uniquely inferred; (2) Fixed-Courant (r=0.5) refinement obscures that at fixed wavenumber k=pi/10 and mesh N=20, halving dt (r=0.5 -> 0.25) worsens phase lag by +24.94% (+33.24% as r -> 0+), whereas r=1 eliminates phase drift identically (exact d'Alembert identity) while retaining 0.4124% Benchmark 2 initialization amplitude overshoot. Includes an uncompiled AnTT/Rattle prover draft and -O-safe Python 3 script."
       }
     ],
     "10.3390/math8060874": [

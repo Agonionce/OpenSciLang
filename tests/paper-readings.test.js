@@ -16,7 +16,12 @@ const pool = file => JSON.parse(read(file).match(/<script id="paper-pool" type="
 
 test("draw metadata matches every pinned primary DOI without carrying submission content", () => {
   assert.match(revision,/^[a-f0-9]{40}$/);
-  assert.deepEqual([Object.keys(papers).length,rows.length],[167,169]);
+  const docs = read("docs/atlas-data.md");
+  const total = Object.keys(papers).length;
+  assert.ok(docs.includes("/tree/"+revision+"/contributions"));
+  assert.ok(docs.includes(rows.length+" public submissions"));
+  assert.ok(docs.includes(total+" primary DOIs"));
+  assert.ok(docs.includes(total+" 篇论文的 "+rows.length+" 份投稿"));
   const titles = {}, eligible = [];
   for (const [doi,notes] of Object.entries(papers)) {
     assert.ok(notes.length);
@@ -32,8 +37,14 @@ test("draw metadata matches every pinned primary DOI without carrying submission
     if (!flags[notes[0].path.split("/")[1]]) eligible.push(doi);
   }
   assert.equal(new Set(rows.map(r=>r.path)).size,rows.length);
-  assert.equal(new Set(eligible.map(doi=>doi.toLowerCase())).size,162);
-  assert.equal(eligible.flatMap(doi=>papers[doi]).length,164);
+  assert.equal(new Set(eligible.map(doi=>doi.toLowerCase())).size,eligible.length);
+  const submissions = eligible.flatMap(doi=>papers[doi]).length;
+  assert.ok(docs.includes(eligible.length+" papers with "+submissions+" submissions"));
+  assert.ok(docs.includes("可抽 "+eligible.length+" 篇，对应 "+submissions+" 份投稿"));
+  assert.equal(total - eligible.length,5);
+  assert.ok(eligible.includes("10.3390/rs11010005"));
+  assert.ok(eligible.includes("10.5194/amt-15-1373-2022"));
+  assert.equal(papers["10.3390/math11112573"].length,2);
   assert.equal(papers[P.example].length,2);
   for (const prefix of ["","zh/"]) {
     const draw = pool(prefix+"paper.html"), filter = pool(prefix+"explorer.html");

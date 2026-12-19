@@ -43,6 +43,38 @@
     return {kind:"arxiv", id:s, url:"https://arxiv.org/abs/" + s, label:"arXiv:" + s};
   }
 
+  // Accept only explicit DO fields inside complete RIS records. Never scan
+  // notes, titles or links for possible identifiers. Keep the first spelling.
+  const risBytes = 2 * 1024 * 1024;
+  function readRIS(text) {
+    if (typeof text !== "string" || text.length > risBytes || text.includes("\0")) return null;
+    const seen = new Set(), ids = [];
+    let row = null, skipped = 0, duplicates = 0;
+    for (const line of text.replace(/^\uFEFF/,"").split(/\r\n?|\n/)) {
+      const field = /^(TY|DO|ER) {2}-(?:[ \t](.*)|$)/.exec(line);
+      if (!field) continue;
+      const [,tag,value=""] = field;
+      if (tag === "TY") {
+        if (row) skipped++;
+        row = {valid:!!value.trim(), id:null};
+      } else if (row && tag === "DO") {
+        const ref = source(value);
+        if (ref?.kind !== "doi" || (row.id && row.id.toLowerCase() !== ref.id.toLowerCase())) row.valid = false;
+        else row.id ??= ref.id;
+      } else if (row && tag === "ER") {
+        if (!row.valid || !row.id || value.trim()) skipped++;
+        else if (seen.has(row.id.toLowerCase())) duplicates++;
+        else {
+          seen.add(row.id.toLowerCase());
+          ids.push(row.id);
+        }
+        row = null;
+      }
+    }
+    if (row) skipped++;
+    return {ids, skipped, duplicates};
+  }
+
   function fromHash(hash) {
     if (!hash) return source(example);
     if (hash.startsWith("#set/")) {
@@ -161,7 +193,7 @@
     return copy.slice(0,count);
   }
 
-  const api = {example, source, fromHash, link, badge, task, review,
+  const api = {example, source, fromHash, link, badge, task, review, readRIS, risBytes,
     limit, listOf, listLink, readList, readingSheet, eligible, drawOne, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;

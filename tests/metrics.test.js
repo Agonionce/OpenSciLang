@@ -85,6 +85,12 @@ test("both README charts and replay links reproduce the three interactive preset
   const chart = require("../tools/readme-chart.cjs");
   for (const zh of [false,true]) {
     const doc = read(zh ? "README.zh-CN.md" : "README.md");
+    const intro = doc.split("<details>")[0];
+    const counts = [...intro.matchAll(/\| \*{0,2}(\d{1,3}(?:,\d{3})?)\*{0,2} (?=\|)/g)].map(m=>Number(m[1].replace(",","")));
+    const {tn,fp,fn,tp} = table(2938,2475,150227).counts;
+    assert.deepEqual(counts,[tn,fp,fn,tp]);
+    assert.ok(!intro.includes("0.980434"));
+    assert.ok(intro.includes("prompts/paper-") && intro.includes("#m1/nearest/2938/2475/150227"));
     const html = read((zh ? "zh/" : "") + "metrics.html");
     const file = "art/transit-" + (zh ? "zh" : "en") + ".svg";
     const svg = read(file).replace(/\r\n/g, "\n");

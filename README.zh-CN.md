@@ -1,39 +1,40 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 挑战](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [首次贡献](https://ephemeral6.github.io/OpenSciLang/zh/first.html) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments)
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/)
 
 **OpenSciLang 把论文中的科学命题变成可复算的实验。** 你可以在浏览器里亲手验证，也可以只给 Agent 原文，再审查它的推导。
 
 一篇[系外行星检测论文](https://doi.org/10.3390/axioms12040348)用 30 万条模拟光变曲线测试模型。**99.02% 的准确率和 0.97 的真技能统计量（TSS）能从同一张表算出来吗？**
 
+| 图 9 | 预测无凌星 | 预测有凌星 |
+| --- | ---: | ---: |
+| 实际无凌星 | 149,310 | **463** |
+| 实际有凌星 | **2,475** | 147,752 |
+
+假设判定阈值相同、每条样本等权。用命中率减去误报率得到 TSS，最后再舍入。
+
+**[在浏览器复算图 9](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227)**　·　**[只给 Agent 原文和任务](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**
+
+<details>
+<summary>查看复算、下界证明与对照实验</summary>
+
+假设两项指标使用同一阈值、每条样本等权，最后才舍入。即使把允许的最多 2,955 个错误全放进较小的类别，TSS 仍高于 0.975。改变类别比例后，两项指标就能同时成立。[查看假设与证明](audits/transit-metrics/zh.md)
+
 [![图 9 的 TSS 约为 0.980434。固定两类样本数时，最低也有 0.980270。改变类别比例后，可以达到 0.97。](art/transit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#test)
 
 [在浏览器里复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227) · [固定两类样本数，求最低 TSS](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2955/0/150227) · [改变类别比例的合成对照](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2940/2940/98000)
 
-假设两项指标使用同一阈值、每条样本等权，最后才舍入。即使把允许的最多 2,955 个错误全放进较小的类别，TSS 仍高于 0.975。改变类别比例后，两项指标就能同时成立。[查看假设与证明](audits/transit-metrics/zh.md)
+**复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 
-[![用 OpenSciLang 复核这篇论文](art/audit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Faxioms12040348)
+</details>
 
-**[给 Agent 盲抽一篇论文 →](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw)** 只发题面。保存首答后打开同篇投稿，看看双方检验的是不是同一个命题。也可以试试[行星论文题面](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)，或[输入自己的 DOI 或 arXiv 编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)，生成可分享的挑战徽章。
+## 复核你正在读的论文
 
-## 接下来可以试什么？
+[从 Zotero 导入 RIS 文件](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris) · [输入 DOI 或 arXiv 编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) · [盲抽一篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw)
 
-- **只有精确率和召回率？** [复现手写数字识别的 12 个误判](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html#digits) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [交给 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=digits#skill)
-  - [反推混淆矩阵和准确率](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html)。100 个样本，两项分数都显示 0.80，准确率可以是 67%，却不可能是 69%。[让 Agent 证明一般情形](prompts/precision-recall-zh.txt) · [在模型卡中附上复算链接](docs/precision-recall.md#中文)
-- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[反推三分类误判方向](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html)，或[复算 5,978 份合成报告](https://ephemeral6.github.io/OpenSciLang/zh/rounding.html)。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
-- **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
-- **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
-- **复核 Agent 首答。** 摆从平衡点静止出发，数值误差还能大于零吗？[评审三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c) · [复算三组结果](casebook/pilot/#中文) · [从 79 份来源中抽题，批量测试自己的 Agent](casebook/RUN.md#中文)
-- **开一次论文读书会。** [一个链接分发三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455)，也可以[下载单页讲义](lesson/club-zh.pdf)或[按主题抽取 2 到 20 篇](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club)。各组选一个命题，再交换证据复核。
-- **20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
+浏览器在本地匹配 DOI。把题面发给新会话中的 Agent。保存首答后再打开同篇投稿，看看双方检验的是不是同一个命题。
 
-## Agent 能证明什么？
-
-- **一个点能让曲率变号吗？** 同一篇论文，投稿者审查热量收支，Agent 另选了一步换导。[独立试答](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Ffractalfract6060292)或[复算正负两种结果和对照](notebooks/corner.ipynb)。
-- **让 Agent 自己选出值得核查的主张。** 只发给它[第 07 篇的纯文本题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt)。在[评审页](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-7)保存首答后，再[对照两种解读](https://ephemeral6.github.io/OpenSciLang/zh/tides.html)。[七份双语题面](prompts/discovery/) · [命令行用法](docs/research.md#open-ended-l5-investigations--开放式论文审计)
-- **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与五个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。
-- [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
-- **单独配置 MCP**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
+## 五级科学挑战
 
 | 等级 | 选题 | 需要提交的证据 |
 | --- | --- | --- |
@@ -43,10 +44,48 @@
 | L4 | [变刚度弹簧](https://ephemeral6.github.io/OpenSciLang/zh/research.html#switched-oscillator) · [周期网格](https://ephemeral6.github.io/OpenSciLang/zh/research.html#entropy-flux) | 提交精确证书，证明整个无穷域上的最优性 |
 | L5 | [行星凌星](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [OPERA 计时](https://ephemeral6.github.io/OpenSciLang/zh/research.html#opera) · [脉冲星轨道衰减](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulsar) | 定位原文、建立模型、尝试证伪、提供对照和可独立复算的数据 |
 
-[评审协议](docs/research.md)将证书核验和文字推导分开。两位读者可以独立评审同一份材料，再比较分歧。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+[打开 Agent 挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [评审协议](docs/research.md)
+
+两位读者可以独立核对同一份回答，再比较推导。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+
+## 动手实验
+
+[反推 scikit-learn 分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [Python](docs/python.md#中文) · [接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)
+
+<details>
+<summary>舍入后的分数能隐藏多少错误？</summary>
+
+- **只有精确率和召回率？** [复现手写数字识别的 12 个误判](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html#digits) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [交给 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=digits#skill)
+  - [反推混淆矩阵和准确率](https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html)。100 个样本，两项分数都显示 0.80，准确率可以是 67%，却不可能是 69%。[让 Agent 证明一般情形](prompts/precision-recall-zh.txt) · [在模型卡中附上复算链接](docs/precision-recall.md#中文)
+- **用自己的数据。** [粘贴 scikit-learn 二分类报告](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)，反推显示为 1.00 的分数可能掩盖多少错误。[反推三分类误判方向](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html)，或[复算 5,978 份合成报告](https://ephemeral6.github.io/OpenSciLang/zh/rounding.html)。[Python 与 CLI](docs/python.md#中文) · [GitHub Action](actions/classification-report/#中文) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+
+</details>
+
+<details>
+<summary>组织一次读书会或 20 分钟的课堂实验</summary>
+
+- **开一次论文读书会。** [一个链接分发三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455)，也可以[下载单页讲义](lesson/club-zh.pdf)或[按主题抽取 2 到 20 篇](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#club)。各组选一个命题，再交换证据复核。
+- **20 分钟课堂练习**　[学生卷](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义与评分标准](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html) · [打印版](lesson/#中文)
+
+[![用 OpenSciLang 复核这篇论文](art/audit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Faxioms12040348)
+
+</details>
+
+<details>
+<summary>对照独立审读结果，挑战数学证明</summary>
+
+- **挑战全域证明。** [余辉实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)里，前四次亮度为 512、192、80、36。第五次有哪些可能？[让 Agent 证明精确范围](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。
+- **复核 Agent 首答。** 摆从平衡点静止出发，数值误差还能大于零吗？[评审三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c) · [复算三组结果](casebook/pilot/#中文) · [从 79 份来源中抽题，批量测试自己的 Agent](casebook/RUN.md#中文)
+
+- **一个点能让曲率变号吗？** 同一篇论文，投稿者审查热量收支，Agent 另选了一步换导。[独立试答](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Ffractalfract6060292)或[复算正负两种结果和对照](notebooks/corner.ipynb)。
+- **让 Agent 自己选出值得核查的主张。** 只发给它[第 07 篇的纯文本题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt)。在[评审页](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-7)保存首答后，再[对照两种解读](https://ephemeral6.github.io/OpenSciLang/zh/tides.html)。[七份双语题面](prompts/discovery/) · [命令行用法](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+
+</details>
 
 <details>
 <summary>安装插件 · Claude Code 和 Codex CLI</summary>
+
+- **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与五个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。
 
 需要 Node.js 20+。用 Git 安装时，在下方选一组命令。也可[下载固定版本 0.1.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip)，按[校验与本地安装说明](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.1.0)操作。
 
@@ -69,6 +108,9 @@ codex plugin add openscilang@ephemeral6
 
 <details>
 <summary>本地运行与 Agent 接入 · Python、Skill、MCP、Claude Desktop</summary>
+
+- [用 Codex 或 Claude Code 复核自己的论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)，也可以[让 Agent 独立审读一篇扩散方程论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=diffusion#skill)，保存首答后再与两份审读记录对照。
+- **单独配置 MCP**　[VS Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=cursor&example=probe#mcp) · [让 Agent 证明 L4 周期网格题](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex&example=proof#mcp) · [接入指南](mcp/#中文)
 
 [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，用 Python 3.11 及以上版本运行，或[安装 Agent Skill](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)。可以从 79 份原文中抽题，复算论文图表，或[换成自己的计数](docs/lab.md#paper)。
 
@@ -247,6 +289,6 @@ node --test
 
 </details>
 
-[维护手册](docs/maintenance.md) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
+[维护手册](docs/maintenance.md) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
 项目自有源代码采用 [Apache License 2.0](LICENSE)。第三方论文、引文、数据和元数据各自遵循原始来源的许可条款。

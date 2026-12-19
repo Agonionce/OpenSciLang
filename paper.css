@@ -5,7 +5,33 @@
 .reading select {display:block;max-width:100%;width:100%;font:15px var(--mono);background:var(--paper);color:inherit;text-overflow:ellipsis;margin-top:6px;padding:10px;border-radius:4px;border:1px solid #a0ad9f}
 .reading .actions {margin:0}
 .reading .btn,#organize .btn {padding:8px 14px;font-size:14px}
-#organize {border-block:1px solid var(--edge);margin-top:18px}
+#ris {border-top:1px solid var(--edge);margin-top:18px}
+#ris label,#ris .jump,#ris .btn {font-size:14px}
+#ris input:not([type=checkbox]) {min-width:0;max-width:100%;margin:4px 0}
+.ris-picker {display:flex;align-items:center;justify-content:center;gap:14px;position:relative;border:1px dashed #66867c;border-radius:7px;padding:16px 10px;background:#f1f6ee;line-height:1.5}
+.ris-picker:is(:hover,:focus-within) {background:#e0ede4;outline:2px solid #317661;outline-offset:2px}
+.ris-picker small {display:block;color:var(--muted);font-size:13px;font-weight:400}
+#ris-file {position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+#ris-file::file-selector-button {cursor:pointer}
+#ris .quiet {margin:6px 0 12px}
+#ris-status:not(:empty) {background:var(--faint);color:var(--ink);padding:10px 13px;border-radius:5px}
+#ris-error {color:#9d3616}
+#ris-results {max-height:17rem;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--edge)}
+#ris-results label {display:flex;gap:10px;align-items:flex-start;padding:10px 6px;cursor:pointer;overflow-wrap:anywhere;line-height:1.4}
+#ris-results label:has(:checked) {background:var(--faint)}
+#ris-results input {width:18px;height:18px;flex:none;accent-color:var(--ink)}
+#ris-results small {display:block;color:var(--muted);font:13px/1.55 var(--mono)}
+#ris-results label+label {border-top:1px solid var(--edge)}
+#ris-results span {min-width:0}
+#ris-chosen {display:flex;flex-wrap:wrap;gap:4px}
+#ris-chosen button {background:#e0ede4;color:#184236;display:flex;gap:8px;align-items:center;font:13px/1.35 var(--mono);padding:6px 9px;border-radius:4px;text-align:left;overflow-wrap:anywhere}
+#ris-chosen button::after {content:"×";font-size:17px}
+#ris-chosen button:hover {background:#f9e2d6}
+#ris .ris-tools {display:flex;gap:6px 17px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+#ris .btn {padding:9px 14px}
+#ris .btn:disabled {opacity:.6;cursor:default}
+#ris .jump {padding:5px 0}
+#organize {border-block:1px solid var(--edge)}
 #organize .actions {margin:8px 0}
 #organize>a {display:inline-block;margin:6px 14px 12px 0}
 #list-error {color:#9d3616}

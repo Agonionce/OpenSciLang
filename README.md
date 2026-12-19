@@ -1,39 +1,40 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [First contribution](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en)
 
 **OpenSciLang turns claims in research papers into experiments you can run.** Check the math in your browser, or give an AI agent just the paper and review its reasoning.
 
 A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a model on 300,000 simulated light curves. **Can 99.02% accuracy and a true skill statistic (TSS) of 0.97 come from the same table?**
 
+| Figure 9 | Predicted absent | Predicted present |
+| --- | ---: | ---: |
+| No transit | 149,310 | **463** |
+| Transit | **2,475** | 147,752 |
+
+Use one threshold and equal weights. TSS is the hit rate minus the false alarm rate. Round only at the end.
+
+**[Recalculate Figure 9](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227)**　·　**[Give an agent only the paper](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)**
+
+<details>
+<summary>See the calculation, the lower bound and a control</summary>
+
+Assume one threshold, equal weights and rounding only at the end. Even putting all 2,955 allowed errors in the smaller class keeps TSS above 0.975. Change the class balance and both scores can fit. [See the assumptions and proof](audits/transit-metrics/)
+
 [![Figure 9 gives a TSS of 0.980434. The lowest possible value at the same class sizes is 0.980270. A synthetic example with different class sizes reaches 0.97.](art/transit-en.svg)](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#test)
 
 [Try Figure 9 in your browser →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227) · [Lowest TSS at the same class sizes](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2955/0/150227) · [Synthetic control](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2940/2940/98000)
 
-Assume one threshold, equal weights and rounding only at the end. Even putting all 2,955 allowed errors in the smaller class keeps TSS above 0.975. Change the class balance and both scores can fit. [See the assumptions and proof](audits/transit-metrics/)
+**Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 
-[![Audit this paper with OpenSciLang](art/audit-en.svg)](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Faxioms12040348)
+</details>
 
-**[Draw a paper for your agent →](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)** Give it only the prompt. Save the first answer, then open another reader’s submission. Did they test the same claim? Try the [planet prompt](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt) or [bring your own DOI or arXiv ID](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) and share a challenge badge.
+## Try a paper from your library
 
-## What can you try next?
+[Import a Zotero RIS file](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) · [Enter a DOI or arXiv ID](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) · [Draw a paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)
 
-- **Only have precision and recall?** [Recover the 12 mistakes on handwritten digits](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#digits) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [Give the task to an agent](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=digits#skill)
-  - [Find the possible accuracies](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en). With 100 cases and both scores printed as 0.80, accuracy can be 67% but never 69%. [Give an agent the proof challenge](prompts/precision-recall-en.txt) · [Copy a line for your model card](docs/precision-recall.md#add-a-line-to-a-model-card)
-- **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Track three-class errors](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en) or [explore 5,978 synthetic reports](https://ephemeral6.github.io/OpenSciLang/rounding.html?lang=en). [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
-- **Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
-- **Prove a bound.** In [Afterglow](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en), four readings are 512, 192, 80 and 36. What could the fifth be? [Ask an agent to prove the full range](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof).
-- **Review an agent’s first answer.** Can a pendulum start at equilibrium and still give a nonzero numerical error? [Review the three-paper trial](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c) · [Replay the calculations](casebook/pilot/) · [Run your agent on a selection of 79 sources](casebook/RUN.md)
-- **Run a journal club.** [Send one link for three papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455), [print the one-page worksheet](lesson/club-en.pdf) or [draw 2–20 papers by topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#club). Each group tests a claim and exchanges its evidence with another group.
-- **Teach it in 20 minutes.** [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide and rubric](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [Printable copies](lesson/)
+Your browser matches DOIs locally. Give the prompt to an agent in a fresh chat. Save the first answer before opening a community submission. Did the two readers test the same claim?
 
-## What can an agent prove?
-
-- **Can one point reverse the sign of a derivative?** One reader studied a heat budget. An agent checked a differentiation step in the same paper. [Give it just the paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Ffractalfract6060292) or [rerun both signs and a control](notebooks/corner.ipynb).
-- **Let an agent choose a claim.** Give it [paper 07 as plain text](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). Save the first answer on the [review page](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7), then [compare two readings](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en). [All seven prompts](prompts/discovery/) · [Run from the CLI](docs/research.md#open-ended-l5-investigations--开放式论文审计)
-- **Install a plugin** · [Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp) · [Source and removal](plugins/). Get two skills and five read-only tools. Use only one OpenSciLang MCP connection.
-- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill), or [give an agent a diffusion paper](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=diffusion#skill) and compare its first answer with two independent readings.
-- **MCP without the plugin** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
+## Five challenge levels
 
 | Level | Try a problem | Evidence to return |
 | --- | --- | --- |
@@ -43,10 +44,48 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 | L4 | [Switching springs](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#switched-oscillator) · [Periodic meshes](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#entropy-flux) | An exact certificate and a proof of optimality over an infinite domain |
 | L5 | [Planet transits](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [OPERA timing](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#opera) · [Pulsar decay](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulsar) | Located claims, a model, a falsification attempt, a control and a reproducible calculation |
 
-The [review protocol](docs/research.md) separates certificates from written reasoning. Two readers can review the same submission independently and compare disagreements. L5 has no automatic score. This public pilot includes worked examples, so it cannot measure performance on unseen problems.
+[Open the agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [Review protocol](docs/research.md)
+
+Two readers can check the same answer independently and compare their reasoning. L5 has no automatic score. The worked examples are public, so this pilot cannot measure performance on unseen problems.
+
+## Run an experiment
+
+[Reconstruct a scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) · [Python](docs/python.md) · [Agent setup](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill)
+
+<details>
+<summary>How many mistakes can rounded scores hide?</summary>
+
+- **Only have precision and recall?** [Recover the 12 mistakes on handwritten digits](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#digits) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [Give the task to an agent](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=digits#skill)
+  - [Find the possible accuracies](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en). With 100 cases and both scores printed as 0.80, accuracy can be 67% but never 69%. [Give an agent the proof challenge](prompts/precision-recall-en.txt) · [Copy a line for your model card](docs/precision-recall.md#add-a-line-to-a-model-card)
+- **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Track three-class errors](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en) or [explore 5,978 synthetic reports](https://ephemeral6.github.io/OpenSciLang/rounding.html?lang=en). [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)
+
+</details>
+
+<details>
+<summary>Run a journal club or teach a 20-minute lesson</summary>
+
+- **Run a journal club.** [Send one link for three papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455), [print the one-page worksheet](lesson/club-en.pdf) or [draw 2–20 papers by topic](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#club). Each group tests a claim and exchanges its evidence with another group.
+- **Teach it in 20 minutes.** [Student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Teacher guide and rubric](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [Printable copies](lesson/)
+
+[![Audit this paper with OpenSciLang](art/audit-en.svg)](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Faxioms12040348)
+
+</details>
+
+<details>
+<summary>Compare independent readings and challenge a proof</summary>
+
+- **Prove a bound.** In [Afterglow](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en), four readings are 512, 192, 80 and 36. What could the fifth be? [Ask an agent to prove the full range](https://ephemeral6.github.io/OpenSciLang/afterglow.html?lang=en#agent-proof).
+- **Review an agent’s first answer.** Can a pendulum start at equilibrium and still give a nonzero numerical error? [Review the three-paper trial](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c) · [Replay the calculations](casebook/pilot/) · [Run your agent on a selection of 79 sources](casebook/RUN.md)
+
+- **Can one point reverse the sign of a derivative?** One reader studied a heat budget. An agent checked a differentiation step in the same paper. [Give it just the paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Ffractalfract6060292) or [rerun both signs and a control](notebooks/corner.ipynb).
+- **Let an agent choose a claim.** Give it [paper 07 as plain text](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). Save the first answer on the [review page](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7), then [compare two readings](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en). [All seven prompts](prompts/discovery/) · [Run from the CLI](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+
+</details>
 
 <details>
 <summary>Install the plugin for Claude Code or Codex CLI</summary>
+
+- **Install a plugin** · [Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp) · [Source and removal](plugins/). Get two skills and five read-only tools. Use only one OpenSciLang MCP connection.
 
 Use Node.js 20+. With Git installed, run the commands for your client below. You can also [download the 0.1.0 plugin ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.1.0/openscilang-plugin-0.1.0.zip) and follow the [checksum and local setup instructions](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.1.0).
 
@@ -69,6 +108,9 @@ Reopen the client and ask it to call `list_challenges` at L3. Look for `mixed-sa
 
 <details>
 <summary>Local setup for Python, agent skills, MCP and Claude Desktop</summary>
+
+- [Audit your own paper in Codex or Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill), or [give an agent a diffusion paper](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=diffusion#skill) and compare its first answer with two independent readings.
+- **MCP without the plugin** · [VS Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=copilot&example=probe#mcp) · [Cursor / Grok Build](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=cursor&example=probe#mcp) · [Give an agent the L4 mesh proof](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex&example=proof#mcp) · [Setup guide](mcp/)
 
 [Download the offline lab](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) for Python 3.11+ or [install the agent skill](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill). Draw a paper from 79 sources, replay the published table or [audit your own counts](skills/openscilang/references/audit.md).
 
@@ -247,6 +289,6 @@ node --test
 
 </details>
 
-[Maintenance](docs/maintenance.md) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
+[Maintenance](docs/maintenance.md) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)
 
 Original project code is licensed under [Apache 2.0](LICENSE). Third-party papers, quotations, data and metadata retain their own terms.

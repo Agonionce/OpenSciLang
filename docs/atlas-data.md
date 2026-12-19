@@ -6,11 +6,21 @@
 
 [Draw one paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw) · [Draw a group with submissions](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en&notes=1#club) · [盲抽一篇](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw) · [抽一组有投稿的论文](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html?notes=1#club)
 
-The [snapshot](../paper-readings.json) pairs 169 public submissions at [162a7e9](https://github.com/Ephemeral6/OpenSciLang/tree/162a7e993a83634925cd721c8f0c20290c463ee4/contributions) with 167 primary DOIs. Excluding five flagged editorials leaves 162 papers with 164 submissions. Each eligible DOI gets one chance per draw. A new draw skips the current paper. Sharing the resulting link preserves the DOI. Save the first response before opening the submissions. The page then requests the whole snapshot without sending the selected DOI or your response. The full evidence links open individual GitHub files.
+The [snapshot](../paper-readings.json) pairs 225 public submissions at [0b6e3cb](https://github.com/Ephemeral6/OpenSciLang/tree/0b6e3cb65aab8c0436aaf0505227b2fdaba768ee/contributions) with 220 primary DOIs. Excluding five flagged editorials leaves 215 papers with 220 submissions. Each eligible DOI gets one chance per draw. A new draw skips the current paper. Sharing the resulting link preserves the DOI. Save the first response before opening the submissions. The page then requests the whole snapshot without sending the selected DOI or your response. The full evidence links open individual GitHub files.
 
 Compare the edition, claim, assumptions, control and limitations. A submission can refer to a preprint or test an extension. A negative result can be valuable. Public, contributor-selected papers cannot establish a model's success rate on unseen work.
 
-这份[快照](../paper-readings.json)按主 DOI 对齐 167 篇论文的 169 份投稿。排除其中 5 篇已标注的社论后，可抽 162 篇，对应 164 份投稿。每篇等概率，再抽时跳过当前篇目。分享抽题后的链接即可固定同一篇。保存首答后再展开投稿，此时浏览器请求完整摘要集，不附上所选 DOI 或作答。点击证据链接会访问 GitHub 上的具体文件。
+这份[快照](../paper-readings.json)按主 DOI 对齐 220 篇论文的 225 份投稿。排除其中 5 篇已标注的社论后，可抽 215 篇，对应 220 份投稿。每篇等概率，再抽时跳过当前篇目。分享抽题后的链接即可固定同一篇。保存首答后再展开投稿，此时浏览器请求完整摘要集，不附上所选 DOI 或作答。点击证据链接会访问 GitHub 上的具体文件。
+
+### Find a paper in your library · 用自己的文献组题
+
+[Select items in Zotero and export them](https://www.zotero.org/support/kb/exporting) as UTF-8 RIS. [Open the local matcher](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) and choose the file (up to 2 MiB). Try the [three-paper sample](../lesson/club.ris). Select one paper for an independent review or 2–20 to share a journal club list.
+
+The browser reads explicit `DO` fields between `TY` and `ER`. It skips incomplete, missing, conflicting or unsupported identifiers and keeps the first occurrence of each DOI, ignoring case. A match means the snapshot has a submission for that DOI. A paper without a match can still be assigned. Titles come from the atlas. No paper, author name, local path, note or response is uploaded during matching. Only selected DOIs enter the address and browser history when you create a task or list. Check those identifiers before sharing. Opening a DOI or an evidence link takes you to an external site.
+
+在 Zotero 中选中文献，右键导出为 UTF-8 编码的 RIS 文件。在[本地匹配页](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris)选择文件，最大 2 MiB。可以先试[三篇论文的示例文件](../lesson/club.ris)。选一篇生成独立题面，选 2 到 20 篇创建读书会清单。
+
+浏览器只取 `TY` 到 `ER` 之间的 `DO` 字段。记录不完整、缺少 DOI、编号冲突或格式不支持时跳过。按出现顺序去重，忽略大小写。匹配表示该 DOI 在快照中有投稿，未匹配的论文也可以组题。标题来自任务库。匹配过程不上传文件、作者、路径、笔记或回答。生成题面或清单后，所选 DOI 会进入地址栏和浏览器历史记录，分享前请核对。点击 DOI 或证据链接会访问外部网站。
 
 先核对版本和命题，再比较假设、对照与局限。投稿可能依据预印本或检验外推条件，负结果也有价值。这批公开论文由贡献者自选，无法用来估计模型对未见论文的成功率。
 
