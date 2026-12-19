@@ -1,0 +1,158 @@
+{
+  "all_mutants": [
+    "relax_cfl",
+    "allow_zero_dx",
+    "stencil_wrong_neighbor",
+    "break_dirichlet_bc"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_dx": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_heat.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "cfl_stable return goal at zero spacing (0, 0, 0) violating 0 < dx and enabling division by r_den = 0 in ftcs_interior_step",
+      "inputs_sha256": {
+        "BUILD.bazel": "7bacceb46b4e2f6feaa87d23fccb7ab7c1659eba67e01d9e455d2f1f93d0c3c2",
+        "proofs/Lib.antt": "a677aaf44450da1907103c37c8f370dcc770a6bdb0980ecef73f8d70dd756355",
+        "specs/Lib.antt": "9d5a95bfde4455a5287327e97a41c1e5059219b87d2991f7233be8e32ef27529",
+        "src/lib.rt": "3a5e0115efb83deedad3a7055f63528029c0e240c76348c79c14195f200f7610"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_dx.stderr": "c8bdc1e659f5892478a4364a0ee9f617fb63387733a3da85f512d7829bc3e9d3",
+        "mutant_allow_zero_dx.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": {
+        "alpha": 0,
+        "dt": 0,
+        "dx": 0
+      }
+    },
+    "break_dirichlet_bc": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_heat.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "step_dirichlet_node return goal (cond is_boundary (next = 0) ...) broken when boundary node has nonzero u_center, e.g. u_center = 100",
+      "inputs_sha256": {
+        "BUILD.bazel": "7bacceb46b4e2f6feaa87d23fccb7ab7c1659eba67e01d9e455d2f1f93d0c3c2",
+        "proofs/Lib.antt": "a677aaf44450da1907103c37c8f370dcc770a6bdb0980ecef73f8d70dd756355",
+        "specs/Lib.antt": "9d5a95bfde4455a5287327e97a41c1e5059219b87d2991f7233be8e32ef27529",
+        "src/lib.rt": "82a72c7f70399ddd3ed67d61a9241d9166abddca4939d74ba609c522a7f09f66"
+      },
+      "logs_sha256": {
+        "mutant_break_dirichlet_bc.stderr": "b0f1defcd2e9f18111b9f0514e19234a4ec529ce8c7bf05922f2f6f0834d9f1e",
+        "mutant_break_dirichlet_bc.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": {
+        "alpha": 1,
+        "dt": 1,
+        "dx": 2,
+        "is_boundary": true,
+        "u_center": 100,
+        "u_left": 0,
+        "u_right": 0
+      }
+    },
+    "relax_cfl": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_heat.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "cfl_stable return goal (accepts unstable r in (1/2, 1], e.g. (3, 1, 2) with r = 3/4)",
+      "inputs_sha256": {
+        "BUILD.bazel": "7bacceb46b4e2f6feaa87d23fccb7ab7c1659eba67e01d9e455d2f1f93d0c3c2",
+        "proofs/Lib.antt": "a677aaf44450da1907103c37c8f370dcc770a6bdb0980ecef73f8d70dd756355",
+        "specs/Lib.antt": "9d5a95bfde4455a5287327e97a41c1e5059219b87d2991f7233be8e32ef27529",
+        "src/lib.rt": "23869de6cbecdff28db06fd1fea73fedf511177924425daddc7f88c9a8200060"
+      },
+      "logs_sha256": {
+        "mutant_relax_cfl.stderr": "804eff55f722e1e9ac0799c67ed55601cdfb08f37c788d2b3ba622223d800f34",
+        "mutant_relax_cfl.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": {
+        "alpha": 3,
+        "dt": 1,
+        "dx": 2
+      }
+    },
+    "stencil_wrong_neighbor": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_heat.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "ftcs_interior_step return goal (HalfUlpClose and ftcs_round_step equality) broken on asymmetric stencils, e.g. (alpha=1, dt=1, dx=2, ul=0, uc=0, ur=100)",
+      "inputs_sha256": {
+        "BUILD.bazel": "7bacceb46b4e2f6feaa87d23fccb7ab7c1659eba67e01d9e455d2f1f93d0c3c2",
+        "proofs/Lib.antt": "a677aaf44450da1907103c37c8f370dcc770a6bdb0980ecef73f8d70dd756355",
+        "specs/Lib.antt": "9d5a95bfde4455a5287327e97a41c1e5059219b87d2991f7233be8e32ef27529",
+        "src/lib.rt": "aeb5465d64b87f48dc522e66fca6e4f09efe3c1012bf10cd8c40d1e2d22572c8"
+      },
+      "logs_sha256": {
+        "mutant_stencil_wrong_neighbor.stderr": "02287427caff887177acccbe9c739c2bcb02ec3ba8db5c60fc6cb08a2d670208",
+        "mutant_stencil_wrong_neighbor.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": {
+        "alpha": 1,
+        "dt": 1,
+        "dx": 2,
+        "u_center": 0,
+        "u_left": 0,
+        "u_right": 100
+      }
+    }
+  },
+  "mutants_requested": [
+    "relax_cfl",
+    "allow_zero_dx",
+    "stencil_wrong_neighbor",
+    "break_dirichlet_bc"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_heat.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "7bacceb46b4e2f6feaa87d23fccb7ab7c1659eba67e01d9e455d2f1f93d0c3c2",
+      "proofs/Lib.antt": "a677aaf44450da1907103c37c8f370dcc770a6bdb0980ecef73f8d70dd756355",
+      "specs/Lib.antt": "9d5a95bfde4455a5287327e97a41c1e5059219b87d2991f7233be8e32ef27529",
+      "src/lib.rt": "98f880ead9cdbedf52ed9711d3530a675ecf594c050696d8a49ce2fadd0a98e7"
+    },
+    "logs_sha256": {
+      "positive.stderr": "8b8deb128fd2a4f7bcf68668abc2a9e8005577e790dc2ad2fa77531e3ebf709d",
+      "positive.stdout": "8d276f9996977365d204f177bc93395bead233ae74191964c7c880903923fdad"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "365a4115e1f196be93cfff104764c7811a0e3315e2c6c8183efea0569b8060db",
+  "status": "review_required",
+  "target": "openscilang_heat",
+  "verifier_sha256": "a49f753395a964a250994be2e1da1a1fade275c65d2f593efbcd96c29181287d"
+}

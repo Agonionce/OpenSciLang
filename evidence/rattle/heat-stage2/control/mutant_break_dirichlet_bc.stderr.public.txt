@@ -1,0 +1,55 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_heat_vvnoqogy:openscilang_heat (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_heat_vvnoqogy:openscilang_heat (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_heat_vvnoqogy:openscilang_heat (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_heat_vvnoqogy/BUILD.bazel:3:15: Checking the theorem of //openscilang_heat_vvnoqogy:openscilang_heat failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_heat_vvnoqogy:openscilang_heat) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_heat --output bazel-out/k8-fastbuild/bin/openscilang_heat_vvnoqogy/openscilang_heat.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `step_dirichlet_node` has goals that its tactic doesn't prove
+  --> openscilang_heat_vvnoqogy/src/lib.rt:89:1
+   |
+89 | pub fn step_dirichlet_node(
+   | ^
+      this-call : ThisCall
+      args : { is_boundary : Bool; alpha : ℕ; dt : ℕ; dx : ℕ; u_left : ℕ; u_center : ℕ; u_right : ℕ; }
+      ranges : { alpha : args.alpha < (2 ^ 8); dt : args.dt < (2 ^ 8); dx : args.dx < (2 ^ 8); u_left : args.u_left < (2 ^ 16); u_center : args.u_center < (2 ^ 16); u_right : args.u_right < (2 ^ 16); }
+      cfl_stable : { result : Bool; ensures : ⟦value : (result ≡ true) ↔ specs.CflStableRat alpha dt dx; cleared : (result ≡ true) ↔ specs.CflStableNat alpha dt dx⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, result = cfl_stable.result; }
+      if-not-cfl_stable : { value : option-Option-Value ℕ; branch :
+      | inl way
+        if-not-cfl_stable : { is : cfl_stable.result ≡ false; }
+        value-is : if-not-cfl_stable.value ≡ option-Option-make-None ℕ
+      | inr way
+        if-not-cfl_stable : { is : cfl_stable.result ≡ true; }
+        if-is_boundary : { value : option-Option-Value ℕ; branch :
+        | inl way
+          if-is_boundary : { is : args.is_boundary ≡ true; }
+          value-is : if-is_boundary.value ≡ option-Option-make-Some ℕ args.u_center
+        | inr way
+          if-is_boundary : { is : args.is_boundary ≡ false; }
+          ftcs_interior_step : { result : option-Option-Value ℕ; ensures : { value : ⟦elim result [ | Some next ↦ specs.CflStableRat alpha dt dx × specs.HalfUlpClose (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) next × (next ≡ specs.ftcs_round_step alpha dt dx u_left u_center u_right) × (min u_left (min u_center u_right) ≤ next) × (next ≤ max u_left (max u_center u_right)) | None ↦ ¬ specs.CflStableRat alpha dt dx ]⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, u_left = args.u_left, u_center = args.u_center, u_right = args.u_right, result = ftcs_interior_step.result; }; range-variants : { Some : (this-field-0 : ℕ) → (ftcs_interior_step.result ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 16); }; }
+          value-is : if-is_boundary.value ≡ ftcs_interior_step.result
+        }
+        ranges-if-is_boundary : { value-variants : { Some : (this-field-0 : ℕ) → (if-is_boundary.value ≡ option-Option-make-Some ℕ this-field-0) → this-field-0 < (2 ^ 16); }; }
+        value-is : if-not-cfl_stable.value ≡ if-is_boundary.value
+      }
+      ranges-if-not-cfl_stable : { value-variants; }
+    goal returns, line 118 : ⟦elim result [ | Some next ↦ specs.CflStableRat alpha dt dx × cond is_boundary (next ≡ 0) (specs.HalfUlpClose (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) next × (next ≡ specs.ftcs_round_step alpha dt dx u_left u_center u_right) × (min u_left (min u_center u_right) ≤ next) × (next ≤ max u_left (max u_center u_right))) | None ↦ ¬ specs.CflStableRat alpha dt dx ]⟧ where is_boundary = args.is_boundary, alpha = args.alpha, dt = args.dt, dx = args.dx, u_left = args.u_left, u_center = args.u_center, u_right = args.u_right, result = if-not-cfl_stable.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_heat.crate.needs use step_dirichlet_node-returns-goal
+      pub step_dirichlet_node-returns {𝓁} : step_dirichlet_node-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      step_dirichlet_node-returns known = grind_qf
+
+found 1 error
+Target //openscilang_heat_vvnoqogy:openscilang_heat failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.126s, Critical Path: 1.01s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Heat kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_heat_vvnoqogy:openscilang_heat']' returned non-zero exit status 1.
