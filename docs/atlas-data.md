@@ -14,6 +14,8 @@ Compare the edition, claim, assumptions, control and limitations. A submission c
 
 ### Find a paper in your library · 用自己的文献组题
 
+[Paste Zotero Quick Copy](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#zotero) · [从 Zotero 快速复制](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#zotero) · [Locate menu setup · 添加定位菜单](../zotero/)
+
 [Select items in Zotero and export them](https://www.zotero.org/support/kb/exporting) as UTF-8 RIS. [Open the local matcher](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) and choose the file (up to 2 MiB). Try the [three-paper sample](../lesson/club.ris). Select one paper for an independent review or 2–20 to share a journal club list.
 
 The browser reads explicit `DO` fields between `TY` and `ER`. It skips incomplete, missing, conflicting or unsupported identifiers and keeps the first occurrence of each DOI, ignoring case. A match means the snapshot has a submission for that DOI. A paper without a match can still be assigned. Titles come from the atlas. No paper, author name, local path, note or response is uploaded during matching. Only selected DOIs enter the address and browser history when you create a task or list. Check those identifiers before sharing. Opening a DOI or an evidence link takes you to an external site.

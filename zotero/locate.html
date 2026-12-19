@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>OpenSciLang · Zotero Locate</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#182f2b;background:#f8f7f1;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1000px;padding:0 26px 36px;margin:auto}
+header,footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid #cbd3c8}
+footer{border-top:1px solid #cbd3c8;border-bottom:0;margin-top:34px;font-size:14px}
+header a{font:700 22px Georgia,serif;text-decoration:none}
+a,summary{color:#075d50;text-underline-offset:4px}
+h1{font:500 clamp(34px,5vw,54px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:32px 0 14px;text-wrap:balance}
+.lead{max-width:65ch;font-size:17px;margin:0 0 26px}
+section{border-top:1px solid #cbd3c8;padding:20px 0}
+h2{font-size:19px;line-height:1.3;margin:0 0 10px}
+h2 span:first-child{font:600 15px monospace;color:#ac441e;margin-right:12px}
+p{margin:8px 0}
+code,pre{font:14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+code{background:#e9ecdf;padding:2px 4px;border-radius:3px}
+pre{font-size:13px;white-space:pre-wrap;background:#103831;padding:15px;color:white;border-radius:5px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px;align-items:start}
+aside{padding:22px;background:#e3ece4;border-radius:8px;border-top:4px solid #1c6453}
+summary,label{cursor:pointer;font-weight:600}
+input{width:100%;margin:12px 0;font:inherit;font-size:14px}
+input::file-selector-button,button{border:1px solid #52766b;background:transparent;padding:9px 13px;border-radius:5px;font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #bd4f1d;outline-offset:3px}
+#save{color:white;background:#103831;border:0;width:100%;font-weight:600;padding:13px 12px}
+#save:disabled{color:#4f645e;background:#d0ddd4;cursor:default}
+#info{margin:8px 0 16px;font-size:15px;font-weight:600}
+#info[data-error]{color:#893516}
+small{display:block;font-size:14px;color:#445e55;line-height:1.55;margin:14px 0}
+#switch{padding:5px 12px;font-size:15px}
+@media(max-width:720px){.grid{grid-template-columns:1fr;gap:8px}main{padding-inline:17px}h1{margin-top:24px}aside{padding:16px}section{padding:15px 0}.steps{display:contents}aside{grid-row:2}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://ephemeral6.github.io/OpenSciLang/">OpenSciLang</a><button id="switch" lang="zh-CN" type="button">中文</button></header>
+<h1 data-zh="从 Zotero 打开论文复核">Audit a paper from Zotero</h1>
+<p class="lead" data-zh="在桌面版 Zotero 的定位菜单里添加 OpenSciLang。选中有 DOI 的文献，用浏览器生成一份独立审读题。">Add OpenSciLang to the Locate menu in Zotero desktop. Select an item with a DOI to open an independent review task in your browser.</p>
+<noscript>The file helper needs JavaScript. You can also use the manual entry below. / 文件工具需要 JavaScript，也可手动添加下方条目。</noscript>
+<div class="grid">
+<div class="steps">
+<section>
+<h2><span>01</span><span data-zh="找到配置，留一份备份">Find and back up your settings</span></h2>
+<p data-zh="打开 Zotero 的「设置 → 高级 → 显示数据目录」，然后完全退出 Zotero。打开数据目录中的 locate 文件夹，把 engines.json 备份到别处。">In Zotero, choose Settings → Advanced → Show Data Directory. Quit Zotero completely. Open the locate folder in that directory and back up engines.json elsewhere.</p>
+<p><a id="quick" href="https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#zotero" data-zh="没有这个文件？用快速复制导入 →">No file? Use Quick Copy →</a></p>
+</section>
+<section>
+<h2><span>03</span><span data-zh="核对新副本，再放入定位目录">Review the copy and install it</span></h2>
+<p data-zh="核对原条目全部保留、末尾仅多出一个 OpenSciLang。保持 Zotero 关闭，把核对后的新文件放入原目录，文件名改为下方名称。保留单独的原件备份。">Check that every existing entry remains and only OpenSciLang was appended. With Zotero closed, install the reviewed copy at the path below, keeping the separate backup.</p>
+<p><code>locate/engines.json</code></p>
+<p data-zh="重新启动 Zotero。选中一篇有 DOI 的文献主条目，打开右侧栏顶部的定位箭头，选择 OpenSciLang。移除时在「管理查找引擎」中删除该项。">Restart Zotero. Select one parent item with a DOI. Open the Locate arrow at the top of the right pane and choose OpenSciLang. To remove it, use Manage Lookup Engines.</p>
+<p><a id="demo" href="https://ephemeral6.github.io/OpenSciLang/paper.html#p/10.3390%2Fs20051490" data-zh="预览一篇示例论文的复核页 →">Preview a sample paper →</a></p>
+</section>
+</div>
+<aside>
+<h2><span>02</span><span data-zh="在本地生成新副本">Make a local copy</span></h2>
+<label for="config" data-zh="选择原来的 engines.json">Choose your current engines.json</label>
+<input type="file" id="config" accept=".json,application/json" autocomplete="off" aria-describedby="size">
+<small id="size" data-zh="只选择定位菜单配置。请勿选择文献库、附件或账号文件。支持 UTF-8，最大 2 MiB。本页离线可用，不上传文件，也不改写原件。">Choose only the lookup settings. Keep library, attachment and account files out. UTF-8, up to 2 MiB. Works offline. The file stays local and the original stays untouched.</small>
+<p id="info" role="status"></p>
+<button type="button" id="save" disabled data-zh="下载 engines-openscilang.json">Download engines-openscilang.json</button>
+<small data-zh="使用菜单时，DOI 放在 # 后，可能保存在浏览器历史里。只在 DOI 字段有效且可以公开时使用。">The menu puts the DOI after # in the URL. Browser history may retain it. Use it only with a valid, public DOI.</small>
+<details><summary data-zh="查看新增条目或手动追加">Inspect or append the entry manually</summary>
+<p data-zh="手工操作时，只将这个对象添加到原有 JSON 数组末尾。非空数组需要先加逗号。">For manual setup, append this object inside the existing JSON array. Add a comma after the previous entry if the array is nonempty.</p>
+<pre id="entry">{
+  "name": "OpenSciLang",
+  "description": "Open a paper audit by DOI",
+  "hidden": false,
+  "_method": "GET",
+  "_urlTemplate": "https://ephemeral6.github.io/OpenSciLang/paper.html#p/{z:DOI}",
+  "_urlParams": [],
+  "_urlNamespaces": {
+    "z": "http://www.zotero.org/namespaces/openSearch#"
+  }
+}</pre>
+</details>
+</aside>
+</div>
+<footer>
+<a href="https://www.zotero.org/support/locate" data-zh="Zotero 定位菜单说明">Zotero Locate documentation</a>
+<a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/zotero" data-zh="在 GitHub 查看源码 ↗">View source on GitHub ↗</a>
+</footer>
+</main>
+<script id="compose">
+"use strict";
+function appendEngine(raw,entry) {
+  const parsed = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new TypeError();
+  for (const e of parsed) {
+    const name = e?.name ?? e?._name;
+    if (typeof name !== "string" || !name.trim() || typeof e._urlTemplate !== "string" ||
+        !e._urlTemplate.trim() || Array.isArray(e)) throw new TypeError();
+    if ([e.name,e._name].some(n=>typeof n === "string" && n.trim().toLowerCase() === "openscilang") ||
+        e._urlTemplate === entry._urlTemplate) return null;
+  }
+  // Leave the original object text intact, including unknown fields and number precision.
+  const before = raw.slice(0,raw.lastIndexOf("]")).trimEnd();
+  const addition = JSON.stringify(entry,null,2).split("\n").map(line=>"  "+line).join("\n");
+  const json = before+(parsed.length ? "," : "")+"\n"+addition+"\n]\n";
+  return {count:parsed.length,json};
+}
+</script>
+<script>
+"use strict";
+const $ = id=>document.getElementById(id);
+const format = new URL(location.href).searchParams.get("lang");
+let zh = format === "zh" || (format !== "en" && navigator.language.toLowerCase().startsWith("zh"));
+const t = (en,cn)=>zh ? cn : en;
+const entry = JSON.parse($("entry").textContent);
+let result, status = "", version = 0;
+function message(state) {
+  status = state;
+  const count = result?.count;
+  const messages = {
+    "":"",
+    reading:t("Reading locally…","正在本地读取…"),
+    size:t("Select a JSON settings file up to 2 MiB.","请选择 2 MiB 以内的 JSON 配置文件。"),
+    invalid:t("Expected a UTF-8 Zotero engines array. Check the file.","未识别出 Zotero 查找引擎数组，请核对文件和 UTF-8 编码。"),
+    duplicate:t("OpenSciLang already exists. Check Manage Lookup Engines.","已有 OpenSciLang 条目，请在管理查找引擎中核对。"),
+    ready:t(count+" existing entries + OpenSciLang", "保留原有 "+count+" 项，新增 OpenSciLang")
+  };
+  $("info").textContent = messages[state];
+  $("info").toggleAttribute("data-error",["invalid","duplicate","size"].includes(state));
+  $("save").disabled = state !== "ready";
+}
+function localize() {
+  document.documentElement.lang = t("en","zh-CN");
+  for (const element of document.querySelectorAll("[data-zh]")) {
+    element.dataset.en ??= element.textContent;
+    element.textContent = t(element.dataset.en,element.dataset.zh);
+  }
+  $("switch").textContent = t("中文","English");
+  $("switch").lang = t("zh-CN","en");
+  $("quick").href = "https://ephemeral6.github.io/OpenSciLang/"+t("paper.html?lang=en","zh/paper.html")+"#zotero";
+  $("demo").href = $("quick").href.split("#")[0]+"#p/10.3390%2Fs20051490";
+  message(status);
+}
+$("switch").onclick = ()=>{ zh = !zh; localize(); };
+$("config").onchange = async () => {
+  const file = $("config").files[0], read = ++version;
+  result = null;
+  if (!file) return message("");
+  if (file.size>2*1024*1024 || !/\.json$/i.test(file.name)) return message("size");
+  message("reading");
+  try {
+    const bytes = await file.arrayBuffer();
+    if (read !== version) return;
+    const raw = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+    result = appendEngine(raw,entry);
+    message(result ? "ready" : "duplicate");
+  } catch {
+    if (read === version) message("invalid");
+  }
+};
+$("save").onclick = () => {
+  if (!result) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([result.json],{type:"application/json"}));
+  a.download = "engines-openscilang.json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+localize();
+</script>
+</body>
+</html>

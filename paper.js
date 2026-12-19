@@ -4,6 +4,7 @@
   const P = window.PaperSource;
   const get = id => document.getElementById(id);
   const template = get("paper-" + lang).textContent;
+  get("locate-link").href = new URL("zotero/locate.html?lang=" + lang,window.OSL.root);
   const input = get("identifier"), answer = get("response");
   const neutral = get("input-note").textContent;
   const drafts = new Map();
@@ -16,6 +17,7 @@
     ["10.5194/acp-19-5005-2019","research.html#discovery-5"],
     ["10.3390/math10142455","research.html#discovery-6"],
     ["10.3390/rs11010005","tides.html"],
+    ["10.3390/s20051490","research.html#sensor"],
     ["astro-ph/0206228v1","research.html#transit"]
   ]);
   let current, prompt, noticeTimer, group;
@@ -99,9 +101,9 @@
     }
     get("source").href = item.url;
     get("source").textContent = item.label + " ↗";
-    get("edition").textContent = item.kind === "arxiv" && !/v\d+$/.test(item.id)
-      ? t("This points to the latest version. Add a version such as v1 to fix the edition.",
-          "链接指向最新版本。可添加 v1 等版本号来固定版本。")
+    get("edition").textContent = P.needsEdition(item)
+      ? t("This may open the latest version. Enter the arXiv ID with a version such as v1 to fix the edition.",
+          "这可能指向最新版。要固定版本，请直接输入带 v1 等后缀的 arXiv 编号。")
       : item.id === P.example ? template.split("\n")[0] : pool.titles[doiFor(item)] || "";
     const id = doiFor(item) || item.id;
     get("compare").hidden = !comparisons.has(id) && id !== corner;
@@ -134,7 +136,8 @@
     toggle.hash = location.hash;
     get("language").href = toggle;
     const editing = location.hash === "#organize";
-    const importing = location.hash === "#ris";
+    const quick = location.hash === "#zotero";
+    const importing = location.hash === "#ris" || quick;
     document.body.classList.toggle("importing", importing);
     if (importing) document.body.classList.remove("shared");
     // A bibliography link opens on the file picker, with the instructions
@@ -146,6 +149,7 @@
     get("pick").replaceChildren();
     if (importing) {
       get("ris").open = true;
+      if (quick) openQuickCopy();
       get("organize").open = false;
       input.removeAttribute("aria-invalid");
       input.value = "";
@@ -276,11 +280,11 @@
       results.scrollTop = offset = 0;
       more();
     }
-    function showPaste(open) {
+    function showPaste(open, focus = true) {
       paste.hidden = !open;
       toggle.setAttribute("aria-expanded", String(open));
-      if (open) pasted.focus();
-      else pasted.value = "";
+      if (open && focus) pasted.focus();
+      if (!open) pasted.value = "";
     }
     function reset(keepPaste = false) {
       generation++;
@@ -308,11 +312,16 @@
         const bytes = await source.arrayBuffer();
         if (currentRead !== generation) return;
         const text = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-        parsed = bib ? P.readBibTeX(text) : P.readRIS(text);
+        parsed = fromPaste ? P.quickCopy(text) : bib ? P.readBibTeX(text) : P.readRIS(text);
       } catch {
         if (currentRead !== generation) return;
       }
       if (!parsed?.ids.length) {
+        if (fromPaste) {
+          status.textContent = t("No IDs found. Set Quick Copy to RIS or BibTeX, then copy again. Check for a DOI or an arXiv eprint in BibTeX.",
+            "未读到编号。请将快速复制格式设为 RIS 或 BibTeX 后重新复制。检查是否有 DOI 或 BibTeX 的 arXiv eprint。");
+          return;
+        }
         status.textContent = bib ? t("No supported IDs found. Check for complete UTF-8 entries with a literal doi or an arXiv eprint.",
           "未找到可用编号。请检查 UTF-8 条目是否完整，是否直接填写了 doi 或标明 arXiv 的 eprint。") :
           t("No supported DOI found. Check the UTF-8 RIS export for complete records with a DO field.",
@@ -333,9 +342,14 @@
       }
     }
     toggle.onclick = () => showPaste(paste.hidden);
+    get("paste-cancel").onclick = () => {
+      if (form.hidden) reset();
+      else showPaste(false);
+      toggle.focus();
+    };
     paste.onsubmit = event => {
       event.preventDefault();
-      readFile(new Blob([pasted.value],{type:"application/x-bibtex"}), true);
+      readFile(new Blob([pasted.value],{type:"text/plain"}), true);
     };
     file.onchange = () => readFile(file.files[0]);
     const example = document.querySelector('#organize a[href^="#set/"]').hash;
@@ -376,8 +390,12 @@
       startClub(url);
     };
     panel.hidden = false;
+    return () => {
+      get("ris-help").before(paste,status);
+      showPaste(true,false);
+    };
   }
-  setupBibliography();
+  const openQuickCopy = setupBibliography();
 
   get("organize").hidden = false;
   get("list-form").onsubmit = event => {

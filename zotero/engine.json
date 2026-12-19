@@ -1,0 +1,11 @@
+{
+  "name": "OpenSciLang",
+  "description": "Open a paper audit by DOI",
+  "hidden": false,
+  "_method": "GET",
+  "_urlTemplate": "https://ephemeral6.github.io/OpenSciLang/paper.html#p/{z:DOI}",
+  "_urlParams": [],
+  "_urlNamespaces": {
+    "z": "http://www.zotero.org/namespaces/openSearch#"
+  }
+}

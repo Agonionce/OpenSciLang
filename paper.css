@@ -15,6 +15,8 @@
 #ris-file::file-selector-button {cursor:pointer}
 #ris .quiet {margin:6px 0 12px}
 #bib-text {font:16px/1.5 var(--mono)}
+#bib-paste {margin:0 0 16px}
+#import-guide #locate-link {margin:0 0 15px;line-height:1.45;text-decoration:underline;text-underline-offset:4px}
 #ris-status:not(:empty) {background:var(--faint);color:var(--ink);padding:10px 13px;border-radius:5px}
 #ris-error {color:#9d3616}
 #ris-results {max-height:17rem;overflow:auto;overscroll-behavior:contain;border-block:1px solid var(--edge)}

@@ -88,7 +88,7 @@
           </div>
         </form>
         <details id="ris" hidden>
-          <summary data-zh="从参考文献选题 · BibTeX 或 Zotero RIS">Choose from BibTeX or Zotero RIS</summary>
+          <summary data-zh="从 Zotero、BibTeX 或 RIS 选题">Choose from Zotero, BibTeX or RIS</summary>
           <p class="quiet" id="ris-help" data-zh="拖入 LaTeX 项目的 .bib 文件，或在 Zotero 选中文献，右键导出为 RIS。文件只在本机读取。">Drop your LaTeX project's .bib file here, or right-click selected items in Zotero and export as RIS. Your file stays on your device.</p>
           <label for="ris-file" class="ris-picker">
             <svg aria-hidden="true" width="31" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
@@ -98,16 +98,20 @@
             <input type="file" accept=".bib,.bibtex,.ris,application/x-bibtex,application/x-research-info-systems" id="ris-file" aria-describedby="ris-help ris-fields">
           </label>
           <div class="ris-tools">
-            <button class="jump" id="bib-toggle" type="button" aria-controls="bib-paste" aria-expanded="false" data-zh="粘贴 BibTeX">Paste BibTeX</button>
+            <button class="jump" id="bib-toggle" type="button" aria-controls="bib-paste" aria-expanded="false" data-zh="粘贴 BibTeX 或 RIS">Paste BibTeX or RIS</button>
             <button class="jump" id="ris-sample" type="button" data-zh="试用三篇示例论文">Try three papers</button>
             <a class="jump" href="./lesson/club.bib" data-zh-href="../lesson/club.bib" download data-zh="示例 BibTeX ↓">Sample BibTeX ↓</a>
             <a class="jump" href="./lesson/club.ris" data-zh-href="../lesson/club.ris" download data-zh="下载示例 RIS ↓">Sample RIS ↓</a>
             <button class="jump" id="ris-clear" type="button" hidden data-zh="清空导入">Clear import</button>
           </div>
           <form id="bib-paste" hidden>
-            <label for="bib-text" data-zh="粘贴一条或多条 BibTeX 记录">Paste one or more BibTeX entries</label>
+            <p class="quiet" data-zh="在 Zotero 的「设置 → 导出」中把快速复制格式设为 RIS 或 BibTeX。选中文献，按 Ctrl + Shift + C（Mac 用 ⌘ + Shift + C），粘贴到下方。">In Zotero, open Settings → Export and set Quick Copy to RIS or BibTeX. Select papers, press Ctrl + Shift + C (⌘ + Shift + C on Mac) and paste below.</p>
+            <label for="bib-text" data-zh="粘贴 BibTeX 或 RIS · 仅在本地读取">Paste BibTeX or RIS · Read locally</label>
             <textarea id="bib-text" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="@article{Zhang2019, doi={10.5194/acp-19-5005-2019}}"></textarea>
-            <button type="submit" class="btn" data-zh="读取编号">Read identifiers</button>
+            <div class="ris-tools">
+              <button type="submit" class="btn" data-zh="读取编号">Read identifiers</button>
+              <button type="button" class="jump" id="paste-cancel" data-zh="清空并收起">Clear and close</button>
+            </div>
           </form>
           <p class="quiet" id="ris-fields" data-zh="RIS 读取 DO 字段。BibTeX 优先读取 doi，其次读取标明 arXiv 的 eprint。导出时可能丢失预印本版本号。要指定版本，请直接输入带 v1 等后缀的 arXiv 编号。">RIS uses the DO field. BibTeX prefers doi over an eprint marked as arXiv. Exports can omit the preprint version. For a specific edition, enter the arXiv ID directly with its version suffix, such as v1.</p>
           <p class="quiet" id="ris-status" role="status"></p>
@@ -169,6 +173,7 @@
         <div id="no-task">
           <p data-zh="用一个公开编号生成题面，或选择示例论文。">Enter a public identifier or select an example to prepare the task.</p>
           <div id="import-guide">
+            <a id="locate-link" href="https://ephemeral6.github.io/OpenSciLang/zotero/locate.html?lang=en" data-zh-href="https://ephemeral6.github.io/OpenSciLang/zotero/locate.html?lang=zh" data-zh="单篇复核 · 在 Zotero 定位菜单中添加 OpenSciLang →">One paper at a time? Add OpenSciLang to Zotero’s Locate menu →</a>
             <p data-zh="先选一篇。让 Agent 自己找出关键假设，用原文数据验算，再只改变一个条件。保存首答后再看社区投稿。">Choose one paper. Ask the agent to find a key assumption, reproduce a result and change just one condition. Save its first answer before comparing submissions.</p>
             <h3 data-zh="多人怎么分工？">Reading together?</h3>
             <p data-zh="选 2 到 20 篇，大家共用一个链接，按编号独立审读，再交换证据。也可以下载 JSONL，每行是一篇论文的题面，不附答案。">Pick 2–20 papers. Share one link, assign each reader a number and exchange evidence. Or download JSONL with one prompt per paper and no answers.</p>
