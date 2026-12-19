@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const {spawnSync} = require("node:child_process");
+const {runPython} = require("./python.cjs");
 const {prompt, grade} = require("../agent-check.js");
 const root = path.join(__dirname, "..");
 const correct = '{"x024":[64],"velocity":[6,11],"threshold":null}';
@@ -74,7 +74,7 @@ test("match prompts and grading reports from the offline Python CLI", () => {
     const flags = ["--lang", lang];
     if (seed !== null) flags.push("--seed", String(seed));
     const run = (args, input) => {
-      const r = spawnSync("python", ["-B", "-m", "openscilang", ...args, ...flags],
+      const r = runPython(["-B", "-m", "openscilang", ...args, ...flags],
         {cwd: root, input, encoding: "utf8", timeout: 15000});
       assert.ok(r.status === 0 || (input && r.status === 1), String(r.error || r.stderr));
       return r.stdout.replace(/\r\n/g, "\n");
