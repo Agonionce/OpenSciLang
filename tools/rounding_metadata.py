@@ -1,62 +1,18 @@
 """Build Croissant 1.0 metadata for the two downloadable study record sets."""
 import argparse
-from hashlib import sha256
 import json
 from pathlib import Path
+
+if __package__:
+    from .croissant_jsonl import CONTEXT, field, record_set, resource
+else:
+    from croissant_jsonl import CONTEXT, field, record_set, resource
 
 DATA = Path(__file__).resolve().parents[1] / "rounding"
 SITE = "https://ephemeral6.github.io/OpenSciLang/"
 REPO = "https://github.com/Ephemeral6/OpenSciLang"
 PAGE = SITE + "rounding.html"
 TITLE = "Rounded classification reports and compatible confusion matrices"
-# Standard context shared by Croissant 1.0 readers and embedded JSON-LD.
-CONTEXT = {
-    "@language": "en", "@vocab": "https://schema.org/",
-    "sc": "https://schema.org/", "cr": "http://mlcommons.org/croissant/",
-    "dct": "http://purl.org/dc/terms/", "conformsTo": "dct:conformsTo",
-    "dataType": {"@id": "cr:dataType", "@type": "@vocab"},
-    "rai": "http://mlcommons.org/croissant/RAI/",
-    "data": {"@id": "cr:data", "@type": "@json"},
-    "examples": {"@id": "cr:examples", "@type": "@json"},
-    **{name: "cr:" + name for name in (
-        "citeAs", "column", "extract", "field", "fileObject", "jsonPath",
-        "key", "recordSet", "references", "source", "transform", "repeated", "subField",
-        "isLiveDataset", "path", "includes", "fileSet", "format", "parentField",
-        "equivalentProperty", "md5", "fileProperty", "replace", "samplingRate", "separator", "regex",
-    )},
-}
-
-
-def resource(name):
-    path = DATA / (name + ".jsonl")
-    # Use the exact bytes served by Pages, including the final newline.
-    payload = path.read_bytes()
-    return {
-        "@type": "cr:FileObject", "@id": path.name, "name": path.name,
-        "contentUrl": SITE + "rounding/" + path.name,
-        "encodingFormat": "application/jsonlines",
-        "contentSize": f"{len(payload)} B", "sha256": sha256(payload).hexdigest(),
-    }
-
-
-def field(group, column, dtype, description, part=None):
-    # JSON Lines readers expose top-level keys as columns. Nested answer
-    # objects need a JSONPath transform after their column is selected.
-    source = {"fileObject": {"@id": group + ".jsonl"}, "extract": {"column": column}}
-    name = column
-    if part:
-        name += "_" + part
-        source["transform"] = {"jsonPath": "$." + part}
-    item = {"@type": "cr:Field", "@id": group + "/" + name, "name": name,
-            "description": description, "dataType": "sc:" + dtype, "source": source}
-    if group == "answers" and column == "id":
-        item["references"] = {"field": {"@id": "reports/id"}}
-    return item
-
-
-def record_set(name, description, fields):
-    return {"@type": "cr:RecordSet", "@id": name, "name": name, "description": description,
-            "key": {"@id": name + "/id"}, "field": fields}
 
 
 def metadata():
@@ -67,7 +23,7 @@ def metadata():
         field("reports", "report", "Text", "Complete report with precision, recall, F1, support, "
               "accuracy, macro averages and weighted averages. Preserve trailing zeros."),
     ]
-    answers = [field("answers", "id", "Text", "ID of the corresponding report.")]
+    answers = [field("answers", "id", "Text", "ID of the corresponding report.", references="reports/id")]
     for rule, condition in (("half_even", "rounding midpoint ties to even"),
                             ("both_ties", "allowing either direction at each midpoint")):
         for part, label in (("count", "Number of compatible matrices"),
@@ -91,7 +47,8 @@ def metadata():
             "Reports round ties to even. The keys also count tables allowing either midpoint "
             "choice independently. Frequencies describe this finite design only."
         ),
-        "distribution": [resource(name) for name in ("reports", "answers")],
+        "distribution": [resource(DATA / (name + ".jsonl"), SITE + "rounding/")
+                         for name in ("reports", "answers")],
         "recordSet": [
             record_set("reports", "One row per distinct printed report at each precision.", reports),
             record_set("answers", "Exact counts and attainable error bounds by report ID.", answers),

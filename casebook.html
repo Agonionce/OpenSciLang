@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Try a source-only audit or browse 108 public submissions on 79 sources. Trace a counterexample, a replication or a negative result to the original text." data-zh-content="从 79 份来源中抽一份独立审读，或检索 108 份公开投稿。对照原文复核反例、复现记录和负结果。">
-  <title data-zh="科学复核案例库 · OpenSciLang">Research casebook · OpenSciLang</title>
+  <meta name="description" content="Download English and Chinese audit prompts for 79 scientific sources. Save a first answer, then compare it with 108 public submissions. Each claim needs independent review." data-zh-content="下载 79 个科学文献来源的中英文独立审读题面，保存首答后再检索 108 份公开投稿。对照原文核查反例、复现记录和负结果，投稿结论仍需独立验证。">
+  <title data-zh="科学复核案例库第一辑 · OpenSciLang">Research Casebook 01 · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/casebook.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/casebook.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/casebook.html">
@@ -12,8 +12,8 @@
   <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="Research casebook · OpenSciLang">
-  <meta property="og:description" content="Try a source-only audit or browse 108 public submissions on 79 sources. Trace a counterexample, a replication or a negative result to the original text.">
+  <meta property="og:title" content="Research Casebook 01 · OpenSciLang">
+  <meta property="og:description" content="Download English and Chinese audit prompts for 79 scientific sources. Save a first answer, then compare it with 108 public submissions. Each claim needs independent review.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/casebook.html">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
@@ -22,7 +22,7 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Research casebook, 108 submissions on 79 sources">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","name":"Research casebook · OpenSciLang","url":"https://ephemeral6.github.io/OpenSciLang/casebook.html","description":"Try a source-only audit or browse 108 public submissions on 79 sources. Trace a counterexample, a replication or a negative result to the original text.","version":"01","inLanguage":["en","zh-CN"],"creator":{"@type":"Organization","name":"OpenSciLang contributors","url":"https://github.com/Ephemeral6/OpenSciLang"},"distribution":[{"@type":"DataDownload","encodingFormat":"application/jsonl","contentUrl":"https://ephemeral6.github.io/OpenSciLang/casebook/records.jsonl"},{"@type":"DataDownload","encodingFormat":"application/jsonl","contentUrl":"https://ephemeral6.github.io/OpenSciLang/casebook/sources-en.jsonl"},{"@type":"DataDownload","encodingFormat":"application/jsonl","contentUrl":"https://ephemeral6.github.io/OpenSciLang/casebook/sources-zh.jsonl"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Dataset","@id":"https://github.com/Ephemeral6/OpenSciLang/releases/tag/casebook-01#dataset","identifier":"https://github.com/Ephemeral6/OpenSciLang/releases/tag/casebook-01","sameAs":"https://github.com/Ephemeral6/OpenSciLang/releases/tag/casebook-01","url":"https://ephemeral6.github.io/OpenSciLang/casebook.html","name":"OpenSciLang Research Casebook 01","description":"Download English and Chinese audit prompts for 79 scientific sources. Save a first answer, then compare it with 108 public submissions. Each claim needs independent review.","version":"01","datePublished":"2026-12-19","inLanguage":["en","zh-CN"],"creator":{"@type":"Organization","name":"OpenSciLang contributors","url":"https://github.com/Ephemeral6/OpenSciLang"},"isBasedOn":"https://github.com/Ephemeral6/OpenSciLang/tree/4fa1d15483de1f87835064f65a3fb8f47d6ee095/contributions","keywords":["scientific reproducibility","research papers","AI agents","independent review"],"distribution":[{"@type":"DataDownload","name":"English prompts","encodingFormat":"application/jsonl","contentUrl":"https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/a8588d6ace3670e6d8b74677a0f1fce1e3d57eb6/casebook/sources-en.jsonl"},{"@type":"DataDownload","name":"中文题面","encodingFormat":"application/jsonl","contentUrl":"https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/a8588d6ace3670e6d8b74677a0f1fce1e3d57eb6/casebook/sources-zh.jsonl"},{"@type":"DataDownload","name":"Submission index · 投稿索引","encodingFormat":"application/jsonl","contentUrl":"https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/a8588d6ace3670e6d8b74677a0f1fce1e3d57eb6/casebook/records.jsonl"}]}</script>
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./casebook.css">
@@ -65,6 +65,25 @@
           <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/METHOD.md" data-zh="选材与局限 ↗">Methods and limits ↗</a>
           <a href="./casebook/records.jsonl" download data-zh="下载投稿索引 ↓">Download index ↓</a>
         </div>
+        <details id="dataset">
+          <summary data-zh="在 Python 中读取题面 · 数据引用">Load the prompts in Python · Cite the dataset</summary>
+          <p data-zh="安装 mlcroissant 后运行下方代码。每种语言都有相同的 79 个来源。只把 input 交给 Agent。先保存首答，再用 id 对应投稿索引的 source 字段。">Install mlcroissant and run this example. Both languages cover the same 79 sources. Send only the input to the agent. Save its first answer, then match id to source in the submission index.</p>
+          <pre tabindex="0" aria-label="Python" id="prompt-example"><code>import mlcroissant as mlc
+
+url = "https://ephemeral6.github.io/OpenSciLang/casebook/croissant.json"
+data = mlc.Dataset(url)
+<span data-zh="group = &quot;sources-zh&quot;">group = "sources-en"</span>
+row = next(iter(data.records(record_set=group)))
+text = row[group + "/input"]
+print(text.decode("utf-8") if isinstance(text, bytes) else text)</code></pre>
+          <div class="links">
+            <button type="button" id="copy-python" hidden data-zh="复制代码">Copy code</button>
+            <a href="./casebook/croissant.json" download data-zh="纯题面 Croissant ↓">Prompts only · Croissant ↓</a>
+            <a data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/DATA.md" data-zh-href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/DATA.md#中文" data-zh="Python 与 Hugging Face Datasets ↗">Python and Hugging Face Datasets ↗</a>
+          </div>
+          <p class="cite">OpenSciLang contributors (2026). <a href="https://github.com/Ephemeral6/OpenSciLang/releases/tag/casebook-01">OpenSciLang Research Casebook 01</a>. <a href="./casebook/casebook-01.bib" download>BibTeX ↓</a></p>
+          <p data-zh="请另引所读原文和使用的投稿。各来源保留自己的许可条款。公开案例不能用于评估未见题表现。">Cite the original sources and submissions you use separately. Each source keeps its own terms. Public exercises cannot measure performance on unseen tasks.</p>
+        </details>
       </div>
       <div class="draw">
         <svg aria-hidden="true" viewBox="0 0 140 154" fill="none" stroke-width="1.4">
@@ -78,6 +97,7 @@
         <div class="links">
           <a data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c" data-zh-href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c" data-zh="试评三份首答 →">Review three first answers →</a>
           <a data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md" data-zh-href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文" data-zh="运行批量实验 ↗">Run a batch ↗</a>
+          <a href="./research.html?client=codex&amp;example=paper#mcp" data-zh="通过 MCP 抽题 →">Draw with MCP →</a>
           <a href="./casebook/sources-en.jsonl" download data-zh="英文题面 ↓">English prompts ↓</a>
           <a href="./casebook/sources-zh.jsonl" download data-zh="中文题面 ↓">中文题面 ↓</a>
         </div>

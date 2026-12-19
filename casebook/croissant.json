@@ -1,0 +1,171 @@
+{
+  "@context": {
+    "@language": "en",
+    "@vocab": "https://schema.org/",
+    "sc": "https://schema.org/",
+    "cr": "http://mlcommons.org/croissant/",
+    "dct": "http://purl.org/dc/terms/",
+    "conformsTo": "dct:conformsTo",
+    "dataType": {
+      "@id": "cr:dataType",
+      "@type": "@vocab"
+    },
+    "rai": "http://mlcommons.org/croissant/RAI/",
+    "data": {
+      "@id": "cr:data",
+      "@type": "@json"
+    },
+    "examples": {
+      "@id": "cr:examples",
+      "@type": "@json"
+    },
+    "citeAs": "cr:citeAs",
+    "column": "cr:column",
+    "extract": "cr:extract",
+    "field": "cr:field",
+    "fileObject": "cr:fileObject",
+    "jsonPath": "cr:jsonPath",
+    "key": "cr:key",
+    "recordSet": "cr:recordSet",
+    "references": "cr:references",
+    "source": "cr:source",
+    "transform": "cr:transform",
+    "repeated": "cr:repeated",
+    "subField": "cr:subField",
+    "isLiveDataset": "cr:isLiveDataset",
+    "path": "cr:path",
+    "includes": "cr:includes",
+    "fileSet": "cr:fileSet",
+    "format": "cr:format",
+    "parentField": "cr:parentField",
+    "equivalentProperty": "cr:equivalentProperty",
+    "md5": "cr:md5",
+    "fileProperty": "cr:fileProperty",
+    "replace": "cr:replace",
+    "samplingRate": "cr:samplingRate",
+    "separator": "cr:separator",
+    "regex": "cr:regex"
+  },
+  "@type": "sc:Dataset",
+  "@id": "https://github.com/Ephemeral6/OpenSciLang/releases/tag/casebook-01#prompts",
+  "name": "OpenSciLang Research Casebook 01 (prompts only)",
+  "url": "https://ephemeral6.github.io/OpenSciLang/casebook.html",
+  "version": "01",
+  "datePublished": "2026-12-19",
+  "inLanguage": [
+    "en",
+    "zh-CN"
+  ],
+  "conformsTo": "http://mlcommons.org/croissant/1.0",
+  "creator": {
+    "@type": "sc:Organization",
+    "name": "OpenSciLang contributors",
+    "url": "https://github.com/Ephemeral6/OpenSciLang"
+  },
+  "citeAs": "OpenSciLang contributors (2026). OpenSciLang Research Casebook 01. https://github.com/Ephemeral6/OpenSciLang/releases/tag/casebook-01",
+  "description": "Two parallel collections of prompts for independent scientific audits, one in English and one in Chinese. Both refer to the same 79 sources. Give only the input text to a solver with access to the source. These public examples support replication and teaching. They cannot measure generalization to unseen problems. Original sources retain their own terms.",
+  "distribution": [
+    {
+      "@type": "cr:FileObject",
+      "@id": "sources-en.jsonl",
+      "name": "sources-en.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/a8588d6ace3670e6d8b74677a0f1fce1e3d57eb6/casebook/sources-en.jsonl",
+      "encodingFormat": "application/jsonlines",
+      "contentSize": "108528 B",
+      "sha256": "0120d6f7cd52f6571182804e55231e7b3cf49d88479716693ded2d51ee6de5ff"
+    },
+    {
+      "@type": "cr:FileObject",
+      "@id": "sources-zh.jsonl",
+      "name": "sources-zh.jsonl",
+      "contentUrl": "https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/a8588d6ace3670e6d8b74677a0f1fce1e3d57eb6/casebook/sources-zh.jsonl",
+      "encodingFormat": "application/jsonlines",
+      "contentSize": "91938 B",
+      "sha256": "ab1777fb50a944981ecc0e7b912423b1fe6d81d3b7e26528c5c34e11edfb0be9"
+    }
+  ],
+  "recordSet": [
+    {
+      "@type": "cr:RecordSet",
+      "@id": "sources-en",
+      "name": "sources-en",
+      "description": "79 independent audit prompts in English.",
+      "key": {
+        "@id": "sources-en/id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "sources-en/id",
+          "name": "id",
+          "description": "Source identifier shared across both languages.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sources-en.jsonl"
+            },
+            "extract": {
+              "column": "id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sources-en/input",
+          "name": "input",
+          "description": "Citation, source URL and instructions to give the solver.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sources-en.jsonl"
+            },
+            "extract": {
+              "column": "input"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "@type": "cr:RecordSet",
+      "@id": "sources-zh",
+      "name": "sources-zh",
+      "description": "79 independent audit prompts in Chinese.",
+      "key": {
+        "@id": "sources-zh/id"
+      },
+      "field": [
+        {
+          "@type": "cr:Field",
+          "@id": "sources-zh/id",
+          "name": "id",
+          "description": "Source identifier shared across both languages.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sources-zh.jsonl"
+            },
+            "extract": {
+              "column": "id"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "sources-zh/input",
+          "name": "input",
+          "description": "Citation, source URL and instructions to give the solver.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "sources-zh.jsonl"
+            },
+            "extract": {
+              "column": "input"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

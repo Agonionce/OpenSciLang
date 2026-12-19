@@ -198,6 +198,11 @@
     if (source) return audit(source[0]);
     if (record) return report(record);
     if (reader.open) reader.close();
+    if (key === "dataset") {
+      $("dataset").open = true;
+      $("dataset").scrollIntoView({block:"start"});
+      return;
+    }
     if (key) notice(t("Source or record unavailable in this edition.","本辑中没有对应的来源或投稿。"));
   }
   function close() {
@@ -249,5 +254,8 @@
     }
     route();
   }
+  $("copy-python").onclick = () => copy($("prompt-example").textContent);
+  $("copy-python").hidden = false;
+  if (location.hash === "#dataset") $("dataset").open = true;
   init().catch(()=>{ $("fallback").hidden = false; });
 })();

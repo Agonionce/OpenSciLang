@@ -7,9 +7,9 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import casebook, experiment_feed, rounding_plot
+    from . import casebook, casebook_metadata, experiment_feed, rounding_plot
 else:
-    import casebook, experiment_feed, rounding_plot
+    import casebook, casebook_metadata, experiment_feed, rounding_plot
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
@@ -135,14 +135,7 @@ def metadata(page, html, zh):
             payload = json.dumps(content, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
             tags.append(f'<script {attrs}>{payload}</script>')
     if page == "casebook":
-        data = {"@context": "https://schema.org", "@type": "Dataset",
-                "name": unescape(title), "url": url, "description": unescape(description),
-                "version": "01", "inLanguage": ["en", "zh-CN"],
-                "creator": {"@type": "Organization", "name": "OpenSciLang contributors",
-                            "url": "https://github.com/Ephemeral6/OpenSciLang"},
-                "distribution": [{"@type": "DataDownload", "encodingFormat": "application/jsonl",
-                                  "contentUrl": ORIGIN + "casebook/" + file + ".jsonl"}
-                                 for file in ("records", "sources-en", "sources-zh")]}
+        data = casebook_metadata.edition(url, unescape(description), zh)
         tags.append('<script type="application/ld+json">' +
                     json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") +
                     '</script>')
@@ -228,6 +221,7 @@ def source_list(html):
 
 
 def outputs():
+    yield from casebook_metadata.outputs()
     entries = experiment_feed.experiments()
     for zh in (False, True):
         yield from experiment_feed.feed_files(address("index", zh), zh, entries)

@@ -2,6 +2,18 @@
 .shelf h1 {font-size:clamp(44px,4.7vw,68px);margin:12px 0 14px;line-height:1.1;font-weight:400}
 .shelf h1:lang(zh) {font-weight:bold}
 .shelf>div:first-child p:not(.eyebrow) {font-size:17px;line-height:1.7;color:var(--muted);max-width:56ch}
+.shelf:has(#dataset[open]) {align-items:start}
+#dataset {margin-top:18px;border-top:1px solid var(--edge)}
+#dataset summary {grid-template-columns:minmax(0,1fr) auto;padding:12px 0;gap:10px;font-weight:600}
+#dataset summary:hover {color:var(--accent)}
+#dataset p:not(.eyebrow) {font-size:15px;line-height:1.55;margin-block:6px}
+#dataset pre {max-width:100%;overflow:auto;background:#11352f;color:var(--paper);font:14px/1.6 var(--mono);padding:14px 18px;border-radius:7px}
+#dataset pre span {color:#ffe0a3}
+#dataset .links {margin-top:10px}
+#copy-python {font-weight:600;text-decoration:underline;text-underline-offset:4px;padding:4px 0}
+#copy-python:hover {color:var(--accent)}
+#dataset .cite {padding-top:12px;border-top:1px solid var(--edge);margin-top:16px}
+#dataset .cite a {text-decoration:underline;text-underline-offset:3px}
 .links,.tools,.byline,.tally,#pager,#query,.find,.reader-bar {display:flex;align-items:center}
 .links,.tools {flex-wrap:wrap;gap:8px 19px;margin-top:18px;font-size:14px}
 .links a,.subtle,#fallback a,#share,#query button,#citation a,.related a,.draft>a {text-decoration:underline;text-underline-offset:4px;text-decoration-color:#96aa9b;font-weight:550}
@@ -73,7 +85,7 @@ body:has(dialog[open]) {overflow:hidden}
   .draw {padding:23px}
 }
 @media(max-width:800px) {
-  .shelf {grid-template-columns:1fr;gap:24px;padding:30px 0 24px}
+  .shelf {grid-template-columns:minmax(0,1fr);gap:24px;padding:30px 0 24px}
   #query {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) auto;gap:9px}
   .find {grid-column:1/-1}
   #query select {font-size:14px;width:100%;padding:0 6px}
