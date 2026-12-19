@@ -1,0 +1,18 @@
+{
+  "task": "elastic-c3fd7a562e0c",
+  "source": "ref-c3fd7a562e0c",
+  "kind": "proposal",
+  "draft": {
+    "summary": "用精确有理数刻画薄膜压痕式 (6) 的可识别条件：已知基底权重可还原薄膜柔量；一个测量在权重未知时不能同时辨出薄膜柔量与权重。",
+    "artifact": "【关系与观测】主文 §2 式 (1) 用 Berkovich 压痕初始卸载切线 S=dP/dh（N/m）与投影接触面积 A（m²）计算缩减模量 E_r；β 无量纲。§4 式 (6) 写成 C_m=1/E_r−C_i=(1−X)C_f+X C_s，C_j=(1−ν_j²)/E_j，各 E 用 GPa、各 C 用 GPa⁻¹，X∈[0,1] 为模型中的基底权重，不是占比测量、不等于深厚比，也不是声称对模量本身做线性混合。实现只计算式 (6)，不拟合压痕曲线或面积。式 (1) 的 S 是卸载曲线起始点的荷载–位移切线，不是材料应力–应变切线。曲线任一段的割线 ΔP/Δh 也为 N/m，但区间匹配与局部线性未经证明，不能代入式 (1) 当 S；改验同一 E_r 和独立权重能否反解，不从图像反算未公开曲线。\n\n【条件逆解与反例】已知 0≤X<1，C_f=(C_m−X C_s)/(1−X)，要求 C_f>0；给已知 X、C_s 和闭区间 [l,u]，可对端点精确映射，宽度变 (u−l)/(1−X)。若整个区间不能映入正域，接口拒绝而不截断；这不是 E 的线性误差倍数，换回 E=(1−ν_f²)/C_f 时还要倒数换序。X=1 且 C_m=C_s 时任何正 C_f 相容，否则无解。反解 X 时若 C_f=C_s 且 C_m=C_f，则所有 X 相容，否则无解；不同端点时按比例求 X，越区间即拒绝、不裁剪。未知 X 的完整可行集合（C_m,C_s>0）：当 C_m<C_s，X∈[0,C_m/C_s)，上端为零柔量而排除；当 C_m>C_s，X∈[0,1)，X=1 无解；当 C_m=C_s，X∈[0,1]，X<1 时 C_f=C_s，X=1 时任意 C_f>0。其余情况下按上述反解式唯一给出每个可行 X 对应的 C_f。Python feasible_substrate_weight_interval 返回精确的 (下端点,上端点,上端点是否闭合)，下端恒为闭；测试覆盖三类区间及紧邻边界。因此“单一缩减模量唯一确定 E_f 和 X”不成立；独立测权重/独立已知 E_f 或额外观测连同可验证的跨观测权重关系才补信息，并非只多测一个深度就必然可辨。\n\n【独立数字控制】用论文表 1 的 Al 70.4、Cu 130、PI 3.61 GPa、共同 ν=.30，以及 §3 压头 1140 GPa、ν=.07 作输入，不把 FE 参数当实测值。合成 Al/PI 权重 1/4 时，C_m=739193/10165760 GPa⁻¹，E_r=6353600000/467541649 GPa≈13.58937757436；已知权重反解 70.4 GPa。另以 Cu 的已知模量造 X=795277/2965952，代回给完全相同的 E_r；这不是实测 Cu/PI 权重。独立简化原值 C_s=1/4，(X,C_f)=(0,1/20),(1/6,1/100),(9/49,1/200) 均给 C_m=1/20 GPa⁻¹。另外在 C_m=2±.001、C_s=2 GPa⁻¹ 的合成扰动下，X=0 时柔量半宽 .001，X=.99 时为 .1；X=1 相容时无唯一估计，不继续返回很大的有限误差。负例 C_m=1、C_s=4 GPa⁻¹、X=.5 会给负柔量，拒绝。\n\n【候选 Rattle/AnTT；未实现集成或编译】拟放 kernel/src/indentation_compliance.rt，式 (6) 只实现已给定权重和共尺度柔量的正向整数内核。输入 cf、cs 为单位 10⁻⁶ GPa⁻¹ 的正整数计数，k 为百万分权重；输出 N 为 u64，表示 C_m=N×10⁻¹² GPa⁻¹（不做中间截断）。真实小数不适配时明确保留 Python 有理数路径，不暗中量化。\n\n```rattle\n#[total]\npub fn mix_num(cf: u32, cs: u32, k: u32) -> u64\n    requires { specs.admissible cf cs k }\n    ensures { result ≡ specs.mix_num cf cs k }\n{\n    let w = k as u64;\n    (1000000 - w) * (cf as u64) + w * (cs as u64)\n}\n```\n\n拟在 kernel/specs/IndentationCompliance.antt 定义 Nat 中 S=10⁶、admissible := 1≤cf,cs≤S ∧ k≤S；mix_num := (S−k)cf+k cs。义务为减法不下溢、拓宽后 N≤10¹²、S·min(cf,cs)≤N≤S·max(cf,cs)，并且 k=0 和 k=S 时分别回到薄膜/基底端点。正例 cf=10000、cs=100000、k=250000，则柔量 .01、.1 GPa⁻¹ 混合成 .0325 GPa⁻¹（N=32500000000），等值 3.25×10⁻¹¹ Pa⁻¹；k=1000001 或 cf=0 禁止进入，Python 对相同意义的非法权重/不正柔量抛错。Rattle requires 排除非法调用，不声称已实现运行时守卫。拟定整数约束不证明测量、由 S 换算 E_r 或实数物理。\n\n【对读与复现】指定对读是平头压头高接触宽厚比的层压缩实验（LCT），研究屈服前平均应力（载荷/近似恒定接触面积）对有效真实应变的斜率，即受限模量；其接触宽厚比、相对刚度和基底位移校正有各自定义。即使两者最后同用 GPa，也不能把其应力–应变加载斜率输入本论文 Berkovich 的卸载 N/m 接口，不能把受限模量当 Eq. (6) 的 E_r。仓库根运行 python -B tools/indentation_compliance.py，及 python -B -m unittest discover -s tests -p test_indentation_compliance.py -v。",
+    "evidence": [
+      "Lee、Ham、Kim，Materials 18(1),154 (2025)，https://doi.org/10.3390/ma18010154，§2 式 (1)(2)、§3 的压头与 72 GPa 熔融石英仪器检查、表 1 的 FE 输入、§4 式 (6) 及 Fig. 10–11。石英是仪器的正控，不是式 (6) 的外部验证。",
+      "§4 Fig. 2 同为约 1 µm 压入时 PI 与 Si 存在约 5 mN 与 240 mN 的峰载差；这些峰值不是初始卸载斜率。Fig. 10–11 是文内校准叙述；本文不给出重新拟合或独立检验其百分误差的结论。",
+      "Sinnott、Brazil、Cross，Frontiers in Materials (2022)，https://doi.org/10.3389/fmats.2022.906204，Introduction、式 (3)、Fig. 2 的屈服前模拟和 Fig. 5B 的 aPS/Si 实验对照。"
+    ],
+    "limitations": [
+      "只在所述仿射柔量模型和给定参数下论可识别性；无新的压痕测量、未恢复原始曲线与权重观测、不复现 FE。",
+      "Rattle/AnTT 是候选；仅 Python 数学与输入守卫被执行。输入区间是调用者给定的条件量，不构成统计置信区间。"
+    ]
+  }
+}
