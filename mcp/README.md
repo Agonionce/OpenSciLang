@@ -8,7 +8,9 @@ Give your agent a detector with four unknown event counts. Two calibration sched
 
 **Codex CLI or Claude Code** · [Install the native plugin](../plugins/) to get five tools and two skills together. It starts with Node.js 20+ from the installed files, with no package download on first launch. If you already configured this server, keep just one connection.
 
-For the commands below use Node.js 20+ and npm with npx. The first launch fetches a versioned package from GitHub. The archive contains the server, its runtime libraries, their licenses and two source-only input files. To work without the package manager at runtime, use the [offline setup](#offline-setup).
+Already have Docker? [Run the tools in a container](#docker) without installing Node.js on the host.
+
+For npx setups use Node.js 20+ and npm with npx. The first launch fetches a versioned package from GitHub. The archive contains the server, its runtime libraries, their licenses and two source-only input files. To work without the package manager at runtime, use the [offline setup](#offline-setup).
 
 ### In your editor
 
@@ -67,6 +69,22 @@ ebfec5e6abe889bdbbd5367b12844a62c7d2c7bbc84ffc60e9b04380e0687463  openscilang-0.
   }
 }
 ```
+
+### Docker
+
+[Copy the build command and client JSON](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=docker&example=probe#mcp) · [Dockerfile](https://github.com/Ephemeral6/OpenSciLang/blob/24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11/Dockerfile) · [Client file](clients/docker.json)
+
+With Docker running Linux containers, build once on the machine that will run your MCP client. Docker fetches a pinned public Git revision and Node base image. The image includes the released server, both prompt files and licenses. It needs no package install.
+
+```sh
+docker build --network=none -t openscilang-mcp:0.1.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+```
+
+Merge the `openscilang` entry in [docker.json](clients/docker.json) under `mcpServers`. Your client must be able to start Docker with access to that local image. Keep `-i` for stdio and leave the TTY off. The command disables image pulls, external networking and root filesystem writes. It passes no host files or API keys. The model client runs separately and may still send prompts to its provider.
+
+Restart the client and ask for `list_challenges` at level 3. Expect `mixed-samples` and `tank-order`. To uninstall, remove that entry, exit the client and run `docker image rm openscilang-mcp:0.1.0` if no other clients use it.
+
+To check a local change, build with `docker build --network=none -t openscilang-mcp:0.1.0 .` at the repository root. With the test dependencies installed via `npm ci --prefix mcp --ignore-scripts`, run `node mcp/verify.cjs --docker`. The [container test](../.github/workflows/mcp-container.yml) checks the checkout and the public build independently.
 
 ## Try two conversations
 
@@ -140,6 +158,20 @@ To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/ver
 [按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/SHA256SUMS) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 
 **Codex CLI 或 Claude Code** 可以[安装插件](../plugins/#中文)，同时接入五个工具和两个技能。插件从本机文件启动，需要 Node.js 20+，首次运行无需下载服务包。已有服务时请选择一种接入方式。
+
+### Docker 本地运行
+
+[复制构建命令和客户端配置](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=docker&example=probe#mcp) · [查看 Dockerfile](https://github.com/Ephemeral6/OpenSciLang/blob/24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11/Dockerfile) · [配置文件](clients/docker.json)
+
+在运行 MCP 客户端的电脑上启动 Docker，选择 Linux 容器。首次构建需要联网拉取固定版本的公开仓库和 Node 基础镜像。本机无需另装 Node.js。
+
+```sh
+docker build --network=none -t openscilang-mcp:0.1.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+```
+
+构建成功后，将 [docker.json](clients/docker.json) 中的 `openscilang` 项合并到客户端的 `mcpServers` 中。客户端需要能启动 Docker 并找到这个本地镜像。保留 `-i`，不要加 `-t`。工具容器使用只读根文件系统，禁用外网和自动拉取镜像，未挂载本机目录或传入密钥。模型客户端仍可能将对话发给服务商。
+
+重启客户端，请它调用 `list_challenges` 查询 L3，应返回 `mixed-samples` 和 `tank-order`。卸载时删除该配置项并退出客户端。确认其他客户端不再使用这个镜像后，可运行 `docker image rm openscilang-mcp:0.1.0`。
 
 ### 在编辑器里接入
 

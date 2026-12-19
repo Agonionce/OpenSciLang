@@ -29,6 +29,26 @@ test("each setup format names the same pinned local server", () => {
   }
 });
 
+test("Docker setup builds a pinned commit and reuses the exact restricted stdio client tested in CI", () => {
+  const setup = config("docker");
+  const flags = ["run","--rm","-i","--pull=never","--network=none","--read-only",
+    "--cap-drop=ALL","--security-opt=no-new-privileges=true","openscilang-mcp:" + version];
+  assert.deepEqual(JSON.parse(setup.text),{mcpServers:{openscilang:{command:"docker",args:flags}}});
+  assert.deepEqual(JSON.parse(read("mcp/clients/docker.json")),JSON.parse(setup.text));
+  const prefix = "docker build --network=none -t openscilang-mcp:" + version + " https://github.com/Ephemeral6/OpenSciLang.git#";
+  assert.ok(setup.build.startsWith(prefix));
+  const revision = setup.build.slice(prefix.length);
+  assert.match(revision,/^[a-f0-9]{40}$/);
+  assert.ok(read(".github/workflows/mcp-container.yml").includes(setup.build));
+  assert.equal(read("mcp/README.md").split(setup.build).length,3);
+  for (const dir of ["","zh/"]) {
+    const html = read(dir+"research.html");
+    assert.ok(html.includes('value="docker"') && html.includes('/blob/'+revision+'/Dockerfile'));
+  }
+  assert.equal(setup.url,undefined);
+  assert.deepEqual(config("docker","zip"),setup);
+});
+
 test("editor URLs carry just the server, with a fixed handler and no automatically supplied arguments", () => {
   const vs = config("vscode").url;
   assert.ok(vs.startsWith("vscode:mcp/install?"));
