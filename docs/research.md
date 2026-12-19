@@ -38,6 +38,12 @@ After saving the first answer, open the comparison below the prompt for [paper 0
 
 保存首答后，展开[第 05 篇](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-5)或[第 06 篇](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-6)题面下方的对照实验。我们根据 @UknownPerson 的[复算记录](https://github.com/Ephemeral6/OpenSciLang/pull/309)和[数学提案](https://github.com/Ephemeral6/OpenSciLang/pull/305)独立实现了这两组检验。每组只代表一种选题。若 Agent 核查了另一个命题，应按其证据评审。
 
+**[Two first readings · 两次独立首答的复算](https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/first-readings.ipynb)** · [Run in Colab · 在线运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/first-readings.ipynb)
+
+Two fresh AI sessions each saw one numbered prompt, with access to the specified paper. Session 05 chose a hail estimate and session 06 chose a similarity exponent. The bilingual notebook independently reconstructs their arguments with exact arithmetic. It includes a counterexample and a control for each interpretation. It is an edited follow-up, so use the separate prompts for independent attempts.
+
+两个新会话分别拿到一份编号题面和查阅原文的权限，自行选择了融雹量估算和重力流相似指数。双语笔记用精确分数独立复算，并列出反例和对照。笔记已经编辑，独立试答时只发单份题面。
+
 **[Batch review](../casebook/RUN.md) · [批量复核](../casebook/RUN.md#中文)**
 
 For a repeatable selection from 79 sources, use the local paper runner. It keeps missing responses and source failures visible and compares the reasons of two independent reviewers. [Try the three-paper review](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c).
