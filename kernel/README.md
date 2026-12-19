@@ -1,6 +1,8 @@
 # Rattle kernel · 直流串联电路
 
-**The library and a fixed program passed local checks on 19 December 2026.** The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover three checks of the fixed 14 V example on one host. The first repeat reused the compiler. The [third run](../evidence/rattle/circuit14/cold/) bootstrapped Rattle again from source in a separate environment. The two compilers and all three ELF files matched within their respective groups. Reproduction on another host and experimental measurements are open.
+**19 December 2026 · The [runtime circuit](../evidence/rattle/circuit-io/) now checks every three-byte frame, with a separate [hosted execution](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553).**
+
+The [first receipt](../evidence/rattle/20261219T083506Z/receipt.json) covers the integer library at [4a5de78](https://github.com/Ephemeral6/OpenSciLang/tree/4a5de7821f07e80e93ef281d03ebe2722ab236f7/kernel). The [program receipts](../evidence/rattle/circuit14/) cover three checks of the fixed 14 V example on one host. The first repeat reused the compiler. The [third run](../evidence/rattle/circuit14/cold/) bootstrapped Rattle again from source in a separate environment. The two compilers and all three ELF files matched within their respective groups. A fresh proof build on another host and physical measurements remain open.
 
 ## Scope
 
@@ -42,6 +44,18 @@ python3 kernel/verify.py ../rattle
 For an existing bootstrap, use only the last command with the path to the **repository root**. The [runner](verify.py) checks the upstream commit and tracked edits, stages the four files in a temporary package inside upstream's Bazel workspace, and requests a full library build. It uses upstream's own toolchain registration. On success it prints a local JSON receipt with file digests, compiler digest and Bazel version. On failure it returns nonzero. It never publishes results.
 
 For review, include the OpenSciLang commit, the complete build log with warnings and the receipt if available. An independent reviewer should rerun the same revision in a clean environment. Reviewers must inspect the model assumptions, contracts and build rules separately. A successful build alone cannot show that the chosen model describes a particular physical circuit.
+
+## Check runtime inputs
+
+Follow the Linux setup above. With a trusted checkout and a fresh output path, run
+
+```sh
+python3 -I kernel/verify_runtime.py ../rattle --output ../runtime-evidence
+```
+
+The [source](runtime/src/main.rt) reads one three-byte frame. The [specification](runtime/specs/Lib.antt) constrains the bytes requested on stdout, the read and write counts, and the exit status. Successful output encodes the voltage as a four-byte little-endian unsigned integer. This holds for all byte triples, including 255 × (255 + 255) = 130,050. A read can block and a write can be partial. A nonzero exit means the output must be discarded.
+
+The driver checks a fresh verdict and runs known-answer tests and three rejection builds. [Evidence and limits](../evidence/rattle/circuit-io/) · [Hosted replay](../evidence/rattle/circuit-io/hosted-replay.json). The fixed program below has a separate, narrower contract.
 
 ## Check the fixed program
 

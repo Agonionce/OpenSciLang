@@ -56,7 +56,13 @@
       return n;
     });
     byId("resistance").value = (a + b) + " Ω";
-    byId("voltage").value = i * (a + b) + " V";
+    const volts = i * (a + b);
+    byId("voltage").value = volts + " V";
+    const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2, "0")).join(" ");
+    const word = new Uint8Array(4);
+    new DataView(word.buffer).setUint32(0, volts, true);
+    byId("frame-input").value = hex([i, a, b]);
+    byId("frame-output").value = hex(word);
     byId("wrong-voltage").value = 2 * i * a + " V";
     byId("control-hint").textContent = !i
       ? tr("At zero current both give zero.", "电流为零，两者都得到零。")

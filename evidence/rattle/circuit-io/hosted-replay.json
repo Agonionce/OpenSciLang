@@ -1,0 +1,18 @@
+{
+  "arch": "x86_64",
+  "attempt": "1",
+  "commit": "e23d6055891cc30c98f437165310731ebf8266f1",
+  "elf_sha256": "aa471c24047afca65a3753cd2d6354b27fc5801a517128165719fd80065ca068",
+  "full_frames": 1488,
+  "kernel": "7.0.0-1020-azure",
+  "run": "50505908560",
+  "short_frames": 3,
+  "trailing_byte": 1,
+  "transcript_sha256": "f4725c46e53d450545c469b1d38986cdad3b0a5218ee6e7c235f706109407954",
+  "write_error": 1,
+  "job": "155839284553",
+  "url": "https://github.com/Ephemeral6/OpenSciLang/actions/runs/50505908560/job/155839284553",
+  "pr_head": "42c782e16d272fdae2f83ef1d9260f7cedaf7a03",
+  "base": "d36ff1b53424a1de42e9263ed2a3849b36391bfb",
+  "scope": "Hosted x86-64 Linux execution of the pinned ELF only. Compiler bootstrap and proof generation were local."
+}
