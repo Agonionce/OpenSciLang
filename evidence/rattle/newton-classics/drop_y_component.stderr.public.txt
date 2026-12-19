@@ -1,0 +1,42 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_newton_8d__eeyh:openscilang_newton (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_newton_8d__eeyh:openscilang_newton (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_newton_8d__eeyh:openscilang_newton (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/openscilang_newton_8d__eeyh/BUILD.bazel:3:15: Checking the theorem of //openscilang_newton_8d__eeyh:openscilang_newton failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_newton_8d__eeyh:openscilang_newton) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton --output bazel-out/k8-fastbuild/bin/openscilang_newton_8d__eeyh/openscilang_newton.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `norm_sq` has goals that its tactic doesn't prove
+  --> openscilang_newton_8d__eeyh/src/lib.rt:32:1
+   |
+32 | pub fn norm_sq(x: i16, y: i16) -> i64
+   | ^
+      this-call : ThisCall
+      args : { x : ℤ; y : ℤ; }
+      ranges : { x : InRange (int_sort i16) args.x; y : InRange (int_sort i16) args.y; }
+      x64 : { result : ℤ; is : x64.result ≡ args.x; range : InRange (int_sort i64) x64.result; }
+      y64 : { result : ℤ; is : y64.result ≡ args.y; range : InRange (int_sort i64) y64.result; }
+    goal returns, line 37 : ⟦result ≡ specs.norm_sq x y⟧ where x = args.x, y = args.y, result = x64.result *ℤ x64.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.openscilang_newton.contracts.norm_sq-ensures-as-written {𝓁} record {} known.this-call known.args.x known.args.y (RattleIntegers.Integer.◌*ℤ◌ known.x64.result known.x64.result)`
+      -- at `Rattle.openscilang_newton.specs.norm_sq known.args.x known.args.y` = `RattleIntegers.Integer.pos 1`, `RattleIntegers.Integer.◌*ℤ◌ known.x64.result known.x64.result`
+      -- = `RattleIntegers.Integer.pos 0`, `known.x64.result` = `RattleIntegers.Integer.pos 0`, `known.args.x` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.◌*ℤ◌ known.args.x known.args.x` = `RattleIntegers.Integer.pos 0`, `known.args.y` = `RattleIntegers.Integer.pos 1`, `RattleIntegers.Integer.◌*ℤ◌ known.args.y known.args.y` = `RattleIntegers.Integer.pos 1`, `known.y64.result` =
+      -- `RattleIntegers.Integer.pos 1`, `RattleIntegers.Integer.positive_part known.y64.result` = `1`, `RattleIntegers.Integer.positive_part known.args.y` = `1`, `RattleIntegers.Integer.negative_part known.y64.result` = `0`, `RattleIntegers.Integer.negative_part known.x64.result` = `0`, and 4 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton.crate.needs use norm_sq-returns-goal
+      pub norm_sq-returns {𝓁} : norm_sq-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      norm_sq-returns known = grind_qf
+
+found 1 error
+Target //openscilang_newton_8d__eeyh:openscilang_newton failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.258s, Critical Path: 1.14s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
+Newton kernel build failed: Command '['bazel', '--ignore_all_rc_files', 'build', '--define=checked=off', '--@rules_rust//rust/toolchain/channel=nightly', '--incompatible_strict_action_env', '--sandbox_default_allow_network=false', '//openscilang_newton_8d__eeyh:openscilang_newton']' returned non-zero exit status 1.

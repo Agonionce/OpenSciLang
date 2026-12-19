@@ -1,0 +1,66 @@
+-- First-principles 2D signed vector composition specifications for Newton's
+-- Principia, Book I, Axioms, or Laws of Motion, Corollary I (parallelogram of
+-- displacements / forces; Latin 1687/1713/1726 ABDC vertex order D = B + C - A,
+-- Motte 1729 Vol. 1 p. 21, Pl. I, Fig. I).
+--
+-- Anti-cheating design: resultant_norm_sq is defined directly as the squared
+-- Euclidean norm of the componentwise resultant (vx + wx, vy + wy) in signed Z,
+-- WITHOUT expanding the law-of-cosines cross term 2 * dot(v, w). All geometric
+-- identities (law of cosines, parallelogram law, Pythagorean biconditional,
+-- Lagrange / Cauchy-Schwarz, strict scalar-addition failure for non-collinear
+-- vectors, and initial-rest drift gap) are proved in proofs/Lib.antt.
+
+from RattleIntegers.Integer use pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from std.Path use ◌≡◌
+
+-- Componentwise 2D vector resultant v + w = (vx + wx, vy + wy).
+abbrev pub resultant_x : ℤ → ℤ → ℤ
+resultant_x vx wx = vx +ℤ wx
+
+abbrev pub resultant_y : ℤ → ℤ → ℤ
+resultant_y vy wy = vy +ℤ wy
+
+-- Componentwise 2D vector difference v - w = (vx - wx, vy - wy).
+abbrev pub diff_x : ℤ → ℤ → ℤ
+diff_x vx wx = vx -ℤ wx
+
+abbrev pub diff_y : ℤ → ℤ → ℤ
+diff_y vy wy = vy -ℤ wy
+
+-- Latin 1687/1713/1726 parallelogram ABDC fourth vertex: D = B + C - A.
+abbrev pub parallelogram_vertex_x : ℤ → ℤ → ℤ → ℤ
+parallelogram_vertex_x ax bx cx = bx +ℤ cx -ℤ ax
+
+abbrev pub parallelogram_vertex_y : ℤ → ℤ → ℤ → ℤ
+parallelogram_vertex_y ay by cy = by +ℤ cy -ℤ ay
+
+-- Exact squared Euclidean norm |v|^2 = x^2 + y^2 in signed Z.
+abbrev pub norm_sq : ℤ → ℤ → ℤ
+norm_sq x y = x *ℤ x +ℤ y *ℤ y
+
+-- Exact 2D dot product v . w = vx * wx + vy * wy.
+abbrev pub dot : ℤ → ℤ → ℤ → ℤ → ℤ
+dot vx vy wx wy = vx *ℤ wx +ℤ vy *ℤ wy
+
+-- Exact 2D oriented cross determinant v x w = vx * wy - vy * wx.
+abbrev pub cross : ℤ → ℤ → ℤ → ℤ → ℤ
+cross vx vy wx wy = vx *ℤ wy -ℤ vy *ℤ wx
+
+-- Resultant squared norm defined directly from the resultant components.
+abbrev pub resultant_norm_sq : ℤ → ℤ → ℤ → ℤ → ℤ
+resultant_norm_sq vx vy wx wy = norm_sq (resultant_x vx wx) (resultant_y vy wy)
+
+-- Single-axis inertial displacement under initial velocity u and impulse delta
+-- velocity a over observation duration t: side = t * (u + a), joint = t * (u + a + b).
+abbrev pub side_disp : ℤ → ℤ → ℤ → ℤ
+side_disp u a t = t *ℤ (u +ℤ a)
+
+abbrev pub joint_disp : ℤ → ℤ → ℤ → ℤ → ℤ
+joint_disp u a b t = t *ℤ (u +ℤ a +ℤ b)
+
+-- Geometric predicates.
+abbrev pub orthogonal : ℤ → ℤ → ℤ → ℤ → Type 0
+orthogonal vx vy wx wy = dot vx vy wx wy ≡ pos 0
+
+abbrev pub collinear : ℤ → ℤ → ℤ → ℤ → Type 0
+collinear vx vy wx wy = cross vx vy wx wy ≡ pos 0
