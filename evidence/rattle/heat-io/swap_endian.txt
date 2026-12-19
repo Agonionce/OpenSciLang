@@ -1,0 +1,45 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_io_zswer8_h/app:heat_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_io_zswer8_h/app:heat_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_io_zswer8_h/app:heat_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_heat_io_zswer8_h/app:heat_io; 0s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_heat_io_zswer8_h/app:heat_io; 2s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/rattle/osc_heat_io_zswer8_h/app/BUILD.bazel:3:14: Checking the theorem of //osc_heat_io_zswer8_h/app:heat_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_heat_io_zswer8_h/app:heat_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name heat_io --output bazel-out/k8-fastbuild/bin/osc_heat_io_zswer8_h/app/heat_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> osc_heat_io_zswer8_h/app/proofs/Lib.antt:135:13
+    |
+135 |             grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h_lo),
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `leb`, `◌//◌`, `get_or known.args.src.now (10 * k) 0 * get_or known.args.src.now (10 * k + 1) 0 * (get_or known.args.src.now (10 * k + 4) 0 + 256 * get_or known.args.src.now (10 * k + 5) 0)`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or known.match-step_dirichlet_node.dst (3 * k + 1) 0 ≡ cond (cond (nat_pos_b (get_or known.args.src.now (10 * k + 2) 0)) (leb ((get_or known.args.src.now (10 * k) 0 * get_or known.args.src.now (10 * k + 1) 0) // (get_or known.args.src.now (10 * k
+        + 2) 0 * get_or known.args.src.now (10 * k + 2) 0)) (1 // 2)) false) (cond (nat_pos_b (get_or known.args.src.now (10 * k + 3) 0)) 0 ((get_or known.…`
+      at `get_or known.match-step_dirichlet_node.dst (3 * k + 1) 0` = `1`, `k` = `0`, `known.args.frames` = `1`, `known.element-src-3.value` = `1`, `known.element-src-5.value` = `3`, `known.element-src-7.value` = `151`, `known.element-src-8.value` = `27`, `known.element-src-9.value` = `136`, `known.element-src-10.value` = `31`, `nat_pos_b known.element-src-3.value` = `true`,
+        `nat_pos_b known.element-src-4.value` = `false`, `way.hi.result` = `1`, and 117 more terms
+      the first search took no instance of `known.ranges-match-step_dirichlet_node.dst-items`, `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from Rattle.heat_io.specs use nat_pos_b; from RattleGenerated.Prelude use cond, false, true; from native.Rat use leb, ◌//◌)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> osc_heat_io_zswer8_h/app/proofs/Lib.antt:136:13
+    |
+136 |             grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h_hi))
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `leb`, `◌//◌`, `get_or known.args.src.now (10 * k) 0 * get_or known.args.src.now (10 * k + 1) 0 * (get_or known.args.src.now (10 * k + 4) 0 + 256 * get_or known.args.src.now (10 * k + 5) 0)`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or known.match-step_dirichlet_node.dst (3 * k + 2) 0 ≡ cond (cond (nat_pos_b (get_or known.args.src.now (10 * k + 2) 0)) (leb ((get_or known.args.src.now (10 * k) 0 * get_or known.args.src.now (10 * k + 1) 0) // (get_or known.args.src.now (10 * k
+        + 2) 0 * get_or known.args.src.now (10 * k + 2) 0)) (1 // 2)) false) (cond (nat_pos_b (get_or known.args.src.now (10 * k + 3) 0)) 0 ((get_or known.…`
+      at `get_or known.match-step_dirichlet_node.dst (3 * k + 2) 0` = `3`, `k` = `0`, `known.args.frames` = `1`, `known.element-src-3.value` = `1`, `known.element-src-5.value` = `3`, `known.element-src-7.value` = `166`, `known.element-src-8.value` = `23`, `known.element-src-9.value` = `151`, `known.element-src-10.value` = `27`, `nat_pos_b known.element-src-3.value` = `true`,
+        `nat_pos_b known.element-src-4.value` = `false`, `way.lo.result` = `3`, and 117 more terms
+      the first search took no instance of `known.ranges-match-step_dirichlet_node.dst-items`, `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from Rattle.heat_io.specs use nat_pos_b; from RattleGenerated.Prelude use cond, false, true; from native.Rat use leb, ◌//◌)
+
+found 2 errors
+[13 / 16] checking cached actions
+Target //osc_heat_io_zswer8_h/app:heat_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.055s, Critical Path: 4.92s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

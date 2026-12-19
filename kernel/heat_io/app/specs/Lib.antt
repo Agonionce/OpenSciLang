@@ -1,0 +1,139 @@
+-- Specifications for Stage 3B: streaming verified 1D FTCS heat-diffusion ELF (`heat_io`).
+--
+-- Anti-cheating invariant: `cfl_stable_b` evaluates the unsimplified rational Fourier-number
+-- CFL condition `dx > 0` and `fourier_rat alpha dt dx <= 1/2` directly in `native.Rat` (Q),
+-- without writing the cleared-denominator inequality `2 * alpha * dt <= dx^2`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≤◌
+from Rattle.openscilang_heat_core.specs use fourier_rat, ftcs_round_step
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.List use length
+from native.Rat use leb as rat_leb, ◌//◌
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Decidable positivity helper on N (true iff n > 0).
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+-- Exact decidable rational CFL check in Q: dx > 0 and (alpha * dt) / (dx * dx) <= 1/2.
+abbrev pub cfl_stable_b : ℕ → ℕ → ℕ → Bool
+cfl_stable_b alpha dt dx =
+    cond (nat_pos_b dx) (rat_leb (fourier_rat alpha dt dx) (1 // 2)) false
+
+-- Little-endian 16-bit integer decoding and byte splitting.
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le lo hi = lo + 256 * hi
+
+abbrev pub hi_byte : ℕ → ℕ
+hi_byte v = v / 256
+
+abbrev pub lo_byte : ℕ → ℕ
+lo_byte v = v - 256 * (v / 256)
+
+abbrev pub frame_status : ℕ → ℕ → ℕ → ℕ
+frame_status alpha dt dx = cond (cfl_stable_b alpha dt dx) 1 0
+
+abbrev pub frame_val : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+frame_val alpha dt dx bnd ul uc ur =
+    cond (cfl_stable_b alpha dt dx)
+        (cond (nat_pos_b bnd) 0 (ftcs_round_step alpha dt dx ul uc ur))
+        0
+
+abbrev pub frame_lo : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+frame_lo alpha dt dx bnd ul0 ul1 uc0 uc1 ur0 ur1 =
+    lo_byte (frame_val alpha dt dx bnd (u16_le ul0 ul1) (u16_le uc0 uc1) (u16_le ur0 ur1))
+
+abbrev pub frame_hi : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+frame_hi alpha dt dx bnd ul0 ul1 uc0 uc1 ur0 ur1 =
+    hi_byte (frame_val alpha dt dx bnd (u16_le ul0 ul1) (u16_le uc0 uc1) (u16_le ur0 ur1))
+
+-- Exact stream transformation: 10-byte frames -> 3-byte outputs [status, lo, hi];
+-- any trailing 1..9 bytes at the end of a partial prefix are carried until complete (or rejected at EOF).
+abbrev pub encode_frames : List ℕ → List ℕ
+encode_frames [] = []
+encode_frames [ _ ] = []
+encode_frames [ _, _ ] = []
+encode_frames [ _, _, _ ] = []
+encode_frames [ _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _, _, _, _, _ ] = []
+encode_frames (a ∷ dt ∷ dx ∷ bnd ∷ ul0 ∷ ul1 ∷ uc0 ∷ uc1 ∷ ur0 ∷ ur1 ∷ rest) =
+    frame_status a dt dx
+    ∷ frame_lo a dt dx bnd ul0 ul1 uc0 uc1 ur0 ur1
+    ∷ frame_hi a dt dx bnd ul0 ul1 uc0 uc1 ur0 ur1
+    ∷ encode_frames rest
+
+-- Trailing unpaired bytes modulo 10 (length 0..9).
+abbrev pub rem_tail : List ℕ → List ℕ
+rem_tail [] = []
+rem_tail (b0 ∷ []) = [ b0 ]
+rem_tail (b0 ∷ b1 ∷ []) = [ b0, b1 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ []) = [ b0, b1, b2 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ []) = [ b0, b1, b2, b3 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ []) = [ b0, b1, b2, b3, b4 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ b5 ∷ []) = [ b0, b1, b2, b3, b4, b5 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ b5 ∷ b6 ∷ []) = [ b0, b1, b2, b3, b4, b5, b6 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ b5 ∷ b6 ∷ b7 ∷ []) = [ b0, b1, b2, b3, b4, b5, b6, b7 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ b5 ∷ b6 ∷ b7 ∷ b8 ∷ []) = [ b0, b1, b2, b3, b4, b5, b6, b7, b8 ]
+rem_tail (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ rest) = rem_tail rest
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- All stdout bytes written so far plus `waiting` match exact FTCS frame encoding
+-- of all complete 10-byte frames read from stdin so far.
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_frames (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 1227.
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 1227)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, total stdin bytes a multiple of 10, every frame written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (rem_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated non-multiple-of-10 input (exit 1): EOF reached with 1..9 dangling bytes, all prior frames written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × (1 ≤ length (rem_tail (bytes_in 0 calls)))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)

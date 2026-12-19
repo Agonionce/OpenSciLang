@@ -26,3 +26,7 @@ kernel/runtime/BUILD.bazel text eol=lf
 .well-known/agent-skills/*.zip binary
 rounding/*.jsonl text eol=lf
 rounding/*.json text eol=lf
+kernel/heat_io/core/BUILD.bazel text eol=lf
+kernel/heat_io/app/BUILD.bazel text eol=lf
+kernel/heat_io/verify_heat_io.py text eol=lf
+kernel/heat_io/replay_heat_io.py text eol=lf

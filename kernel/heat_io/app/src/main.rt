@@ -1,0 +1,154 @@
+//! Streaming verified 1D homogeneous rod heat-diffusion (explicit FTCS) executable.
+//!
+//! Reads a binary stream of 10-byte frames on stdin (fd 0):
+//!   [alpha: u8, dt: u8, dx: u8, is_boundary: u8, ul: u16 LE, uc: u16 LE, ur: u16 LE]
+//! For each complete 10-byte frame, writes a 3-byte response on stdout (fd 1):
+//!   [1, u_next_lo, u_next_hi] iff dx > 0 and (alpha * dt) / dx^2 <= 1/2 in Q
+//!     (with u_next = 0 if is_boundary != 0, else rounded FTCS update HalfUlpClose
+//!     to the exact rational stencil and obeying the discrete min/max principle);
+//!   [0, 0, 0] otherwise (unstable CFL or dx == 0).
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 10; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..9 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Encodes `frames` consecutive 10-byte input frames from `src` into 3-byte outputs in `dst`.
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 10 * frames) × (length dst.old ≡ 3 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < frames {
+        let in_pos = 10 * index;
+        let out_pos = 3 * index;
+        let alpha = src[in_pos];
+        let dt = src[in_pos + 1];
+        let dx = src[in_pos + 2];
+        let is_boundary = src[in_pos + 3] != 0;
+        let ul: u16 = (src[in_pos + 4] as u16) + 256u16 * (src[in_pos + 5] as u16);
+        let uc: u16 = (src[in_pos + 6] as u16) + 256u16 * (src[in_pos + 7] as u16);
+        let ur: u16 = (src[in_pos + 8] as u16) + 256u16 * (src[in_pos + 9] as u16);
+        match openscilang_heat_core::step_dirichlet_node(is_boundary, alpha, dt, dx, ul, uc, ur) {
+            Some(next) => {
+                let hi: u16 = next / 256u16;
+                let lo: u16 = next - 256u16 * hi;
+                dst[out_pos] = 1;
+                dst[out_pos + 1] = lo as u8;
+                dst[out_pos + 2] = hi as u8;
+            }
+            None => {
+                dst[out_pos] = 0;
+                dst[out_pos + 1] = 0;
+                dst[out_pos + 2] = 0;
+            }
+        }
+        index += 1;
+    }
+}
+
+/// Copies `rem` trailing bytes from `buf[consumed .. consumed + rem]` down to `buf[0 .. rem]`.
+/// Requires `rem < consumed` so source and destination ranges are disjoint.
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+/// Flushes an entire output chunk to stdout, handling short writes.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 1227) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4090-byte chunks (409 frames), carrying 0..9 trailing bytes across reads.
+fn stream_heat() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4090];
+    let mut out_buf = [0u8; 1227];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 10;
+        let consumed = 10 * frames;
+        let out_len = 3 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(out_len).0, frames);
+            match write_all(out_buf.split_at(out_len).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_heat() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

@@ -1,0 +1,803 @@
+-- Proofs for Stage 2: 1D Homogeneous Rod Heat Diffusion (FTCS).
+--
+-- Proves without axioms (checked statically against anthropics/rattle@3237c149):
+--   1. Exact equivalence between rational CFL stability (r <= 1/2 in Q) and
+--      cleared-denominator stability (dx > 0 and 2 * alpha * dt <= dx^2 in N).
+--   2. Exact equality between the rational FTCS stencil r*u_l + (1-2r)*u_c + r*u_r
+--      and the integer fraction ftcs_num / ftcs_den under CFL.
+--   3. Discrete maximum and minimum principle (monotonicity, constant preservation,
+--      spatial symmetry) in both N and Q, and for the rounded integer update.
+--   4. Exact nearest-integer rounding error bound <= 1/2 ULP in Q, two-trajectory
+--      single-stencil non-expansiveness and rounded-step error propagation
+--      (<= eps + 1/2 ULP), triangle-inequality separation of discretization vs.
+--      rounding error, and conditional M-step accumulation induction.
+--   5. Von Neumann sine-mode stability |1 - 4*r*s| <= 1 for 0 <= r <= 1/2, 0 <= s <= 1,
+--      and Nyquist-limit blow-up |1 - 4*r| > 1 for every r > 1/2.
+--   6. Overflow safety of all u32 intermediates (exact attainable max 4,261,445,887
+--      < 2^32) and u16 output casts on u8^3 x u16^3.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use max, min, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_heat_core.specs use
+    CflStableNat, CflStableRat, HalfUlpClose, fourier_rat, ftcs_den, ftcs_num, ftcs_round_step,
+    ftcs_step_rat, mode_amp_rat
+from native.Nat use
+    div-lt_iff_lt-mul, div-mul-le_self, le-div_iff_mul-le, le-max_left, le-max_right, le_dest,
+    lt-div-mul-add, min-le_left, min-le_right, mul-le-mul, mul-le-mul_left, mul-le-mul_right,
+    mul-pos, zero-lt-suc
+from native.Rat use
+    //_nonneg, Below-of_≤, ≤_dec, ≤_of_Below, ≤_prop, ≤_refl, ≤_trans, abs, add-neg, add-zero,
+    add_assoc, add_comm, add_mono, field_computes, ind, ind₂, ind₃, max-eq_left, max-eq_right, mk,
+    mul-add, mul-one, mul_assoc, mul_comm, mul_nonneg, nat, nat-suc, nat_mono, neg, sound, total,
+    zero-mul as qzero-mul, ℚ, ℚ_set, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌,
+    ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.HLevel use ¬_prop, →_prop
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Basic natural-number and overflow helpers ----
+
+pos_eq_suc : (n : ℕ) → 0 < n → (k : ℕ) × (n ≡ suc k)
+pos_eq_suc zero h = absurd omega
+pos_eq_suc (suc k) h = (k, refl)
+
+pub sq_pos : (d : ℕ) → 0 < d → 0 < d * d
+sq_pos d hd = mul-pos hd hd
+
+pub u8_mul_bound : (a b : ℕ) → a ≤ 255 → b ≤ 255 → a * b ≤ 255 * 255
+u8_mul_bound a b ha hb = mul-le-mul ha hb
+
+pub u16_weight_mul_bound : (w u : ℕ) → w ≤ 65025 → u ≤ 65535 → w * u ≤ 65025 * 65535
+u16_weight_mul_bound w u hw hu = mul-le-mul hw hu
+
+pub weighted_pair_bound : (a b x y d : ℕ)
+    → a + b ≤ d → d ≤ 65025 → x ≤ 65535 → y ≤ 65535
+    → a * x + b * y ≤ 65025 * 65535
+weighted_pair_bound a b x y d hab hd hx hy =
+    let h1 : a * x ≤ a * 65535 = mul-le-mul_left a hx in
+    let h2 : b * y ≤ b * 65535 = mul-le-mul_left b hy in
+    let h3_base : a + b ≤ 65025 = omega (hab, hd) in
+    let h3 : (a + b) * 65535 ≤ 65025 * 65535 = mul-le-mul_right 65535 h3_base in
+    omega (h1, h2, h3)
+
+pub weighted_triple_bound : (rn wc ul uc ur d : ℕ)
+    → 2 * rn + wc ≡ d → d ≤ 65025 → ul ≤ 65535 → uc ≤ 65535 → ur ≤ 65535
+    → rn * ul + wc * uc + rn * ur ≤ 65025 * 65535
+weighted_triple_bound rn wc ul uc ur d hsum hd hul huc hur =
+    let h1 : rn * ul ≤ rn * 65535 = mul-le-mul_left rn hul in
+    let h2 : wc * uc ≤ wc * 65535 = mul-le-mul_left wc huc in
+    let h3 : rn * ur ≤ rn * 65535 = mul-le-mul_left rn hur in
+    let h4_base : 2 * rn + wc ≤ 65025 = omega (hsum, hd) in
+    let h4 : (2 * rn + wc) * 65535 ≤ 65025 * 65535 = mul-le-mul_right 65535 h4_base in
+    omega (h1, h2, h3, h4)
+
+-- Tight u32 bound matching the exact attainable maximum on u8^3 x u16^3:
+-- dx = 255 -> d = 65025, d / 2 = 32512, num + d / 2 <= 4,261,445,887 < 2^32.
+pub weighted_round_num_bound : (rn wc ul uc ur d : ℕ)
+    → 2 * rn + wc ≡ d → d ≤ 65025 → ul ≤ 65535 → uc ≤ 65535 → ur ≤ 65535
+    → rn * ul + wc * uc + rn * ur + d / 2 ≤ 65025 * 65535 + 32512
+weighted_round_num_bound rn wc ul uc ur d hsum hd hul huc hur =
+    let hnum : rn * ul + wc * uc + rn * ur ≤ 65025 * 65535 =
+      weighted_triple_bound rn wc ul uc ur d hsum hd hul huc hur in
+    let hhalf_lt : d / 2 < 32513 = (div-lt_iff_lt-mul (zero-lt-suc 1)).1 (omega hd) in
+    omega (hnum, hhalf_lt)
+
+-- Direct parameter-indexed u32 overflow bounds (no free denominator variable in hypotheses).
+pub ftcs_pair_u32_bound : (alpha dt dx ul uc : ℕ)
+    → CflStableNat alpha dt dx
+    → dx ≤ 255 → ul ≤ 65535 → uc ≤ 65535
+    → (alpha * dt) * ul + (dx * dx - 2 * (alpha * dt)) * uc ≤ 65025 * 65535
+unfolding CflStableNat
+ftcs_pair_u32_bound alpha dt dx ul uc hcfl hdx hul huc =
+    let (wc, ewc) = le_dest hcfl.1 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let hd : dx * dx ≤ 65025 = omega (u8_mul_bound dx dx hdx hdx) in
+    let h : (alpha * dt) * ul + wc * uc ≤ 65025 * 65535 =
+      weighted_pair_bound (alpha * dt) wc ul uc (dx * dx) (omega ewc) hd hul huc in
+    subst (λ (z : ℕ). (alpha * dt) * ul + z * uc ≤ 65025 * 65535) (sym e_sub) h
+
+pub ftcs_num_u32_bound : (alpha dt dx ul uc ur : ℕ)
+    → CflStableNat alpha dt dx
+    → dx ≤ 255 → ul ≤ 65535 → uc ≤ 65535 → ur ≤ 65535
+    → ftcs_num alpha dt dx ul uc ur ≤ 65025 * 65535
+unfolding CflStableNat
+ftcs_num_u32_bound alpha dt dx ul uc ur hcfl hdx hul huc hur =
+    let (wc, ewc) = le_dest hcfl.1 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let hd : dx * dx ≤ 65025 = omega (u8_mul_bound dx dx hdx hdx) in
+    let h : (alpha * dt) * ul + wc * uc + (alpha * dt) * ur ≤ 65025 * 65535 =
+      weighted_triple_bound (alpha * dt) wc ul uc ur (dx * dx) ewc hd hul huc hur in
+    subst (λ (z : ℕ). (alpha * dt) * ul + z * uc + (alpha * dt) * ur ≤ 65025 * 65535) (sym e_sub) h
+
+pub ftcs_round_num_u32_bound : (alpha dt dx ul uc ur : ℕ)
+    → CflStableNat alpha dt dx
+    → dx ≤ 255 → ul ≤ 65535 → uc ≤ 65535 → ur ≤ 65535
+    → ftcs_num alpha dt dx ul uc ur + ftcs_den dx / 2 ≤ 65025 * 65535 + 32512
+unfolding CflStableNat
+ftcs_round_num_u32_bound alpha dt dx ul uc ur hcfl hdx hul huc hur =
+    let hnum : ftcs_num alpha dt dx ul uc ur ≤ 65025 * 65535 =
+      ftcs_num_u32_bound alpha dt dx ul uc ur hcfl hdx hul huc hur in
+    let hd : dx * dx ≤ 65025 = omega (u8_mul_bound dx dx hdx hdx) in
+    let hhalf_lt : (dx * dx) / 2 < 32513 = (div-lt_iff_lt-mul (zero-lt-suc 1)).1 (omega hd) in
+    omega (hnum, hhalf_lt)
+
+-- ---- Rational order & absolute-value helpers (native.Rat) ----
+
+neg_le_neg : (a b : ℚ) → a ≤ℚ b → neg b ≤ℚ neg a
+unfolding neg
+neg_le_neg =
+    ind₂ (λ a b. →_prop (≤_prop _ _))
+      λ a b h. ≤_of_Below (Frac.neg b) (Frac.neg a) (omega (Below-of_≤ a b h))
+
+neg_neg : (x : ℚ) → neg (neg x) ≡ x
+unfolding neg
+neg_neg = ind (λ x. ℚ_set _ _) λ a. sound omega
+
+neg_zero : neg 𝟘 ≡ 𝟘
+unfolding field_computes
+neg_zero = sound refl
+
+neg_add : (x y : ℚ) → neg (x +ℚ y) ≡ neg x +ℚ neg y
+unfolding field_computes
+neg_add = ind₂ (λ x y. ℚ_set _ _) λ a b. sound omega
+
+add_le_add_rat : (a b c d : ℚ) → a ≤ℚ b → c ≤ℚ d → a +ℚ c ≤ℚ b +ℚ d
+add_le_add_rat a b c d hab hcd =
+    let h1 : a +ℚ c ≤ℚ b +ℚ c = add_mono a b c hab in
+    let h2 : c +ℚ b ≤ℚ d +ℚ b = add_mono c d b hcd in
+    let h2' : b +ℚ c ≤ℚ b +ℚ d =
+      subst (λ (t : ℚ). t ≤ℚ b +ℚ d) (add_comm c b)
+        (subst (λ (t : ℚ). c +ℚ b ≤ℚ t) (add_comm d b) h2) in
+    ≤_trans (a +ℚ c) (b +ℚ c) (b +ℚ d) h1 h2'
+
+pub abs_le_of_bounds : (x y : ℚ) → neg y ≤ℚ x → x ≤ℚ y → abs x ≤ℚ y
+abs_le_of_bounds x y hlo hhi = elim (≤_dec (neg x) x) [
+  | inl h ↦ subst (λ (t : ℚ). t ≤ℚ y) (sym (max-eq_left x (neg x) h)) hhi
+  | inr h ↦
+      let hle : x ≤ℚ neg x = total (neg x) x h in
+      let hnx : neg x ≤ℚ y =
+        subst (λ (t : ℚ). neg x ≤ℚ t) (neg_neg y) (neg_le_neg (neg y) x hlo) in
+      subst (λ (t : ℚ). t ≤ℚ y) (sym (max-eq_right x (neg x) hle)) hnx
+]
+
+le_abs : (x : ℚ) → x ≤ℚ abs x
+le_abs x = elim (≤_dec (neg x) x) [
+  | inl h ↦ subst (λ (t : ℚ). x ≤ℚ t) (sym (max-eq_left x (neg x) h)) (≤_refl x)
+  | inr h ↦
+      let hle : x ≤ℚ neg x = total (neg x) x h in
+      subst (λ (t : ℚ). x ≤ℚ t) (sym (max-eq_right x (neg x) hle)) hle
+]
+
+neg_le_abs : (x : ℚ) → neg x ≤ℚ abs x
+neg_le_abs x = elim (≤_dec (neg x) x) [
+  | inl h ↦ subst (λ (t : ℚ). neg x ≤ℚ t) (sym (max-eq_left x (neg x) h)) h
+  | inr h ↦
+      let hle : x ≤ℚ neg x = total (neg x) x h in
+      subst (λ (t : ℚ). neg x ≤ℚ t) (sym (max-eq_right x (neg x) hle)) (≤_refl (neg x))
+]
+
+mul_neg_right : (x y : ℚ) → x *ℚ neg y ≡ neg (x *ℚ y)
+mul_neg_right x y =
+    let h0 : x *ℚ y +ℚ x *ℚ neg y ≡ 𝟘 =
+      sym (mul-add x y (neg y)) ∙ ap (λ (t : ℚ). x *ℚ t) (add-neg y)
+      ∙ mul_comm x 𝟘 ∙ qzero-mul x in
+    sym (add-zero (x *ℚ neg y))
+    ∙ add_comm (x *ℚ neg y) 𝟘
+    ∙ ap (λ (t : ℚ). t +ℚ x *ℚ neg y) (sym (add-neg (x *ℚ y)))
+    ∙ ap (λ (t : ℚ). t +ℚ x *ℚ neg y) (add_comm (x *ℚ y) (neg (x *ℚ y)))
+    ∙ add_assoc (neg (x *ℚ y)) (x *ℚ y) (x *ℚ neg y)
+    ∙ ap (λ (t : ℚ). neg (x *ℚ y) +ℚ t) h0
+    ∙ add-zero (neg (x *ℚ y))
+
+mul_le_mul_nonneg_left : (k a b : ℚ) → 𝟘 ≤ℚ k → a ≤ℚ b → k *ℚ a ≤ℚ k *ℚ b
+mul_le_mul_nonneg_left k a b hk hab =
+    let hdiff : 𝟘 ≤ℚ b -ℚ a =
+      subst (λ (t : ℚ). t ≤ℚ b +ℚ neg a) (add-neg a) (add_mono a b (neg a) hab) in
+    let hmul : 𝟘 ≤ℚ k *ℚ (b -ℚ a) = mul_nonneg k (b -ℚ a) hk hdiff in
+    let hdist : k *ℚ (b -ℚ a) ≡ k *ℚ b +ℚ neg (k *ℚ a) =
+      mul-add k b (neg a) ∙ ap (λ (t : ℚ). k *ℚ b +ℚ t) (mul_neg_right k a) in
+    let hstep : 𝟘 +ℚ k *ℚ a ≤ℚ (k *ℚ b +ℚ neg (k *ℚ a)) +ℚ k *ℚ a =
+      add_mono 𝟘 (k *ℚ b +ℚ neg (k *ℚ a)) (k *ℚ a) (subst (λ (t : ℚ). 𝟘 ≤ℚ t) hdist hmul) in
+    let hlhs : 𝟘 +ℚ k *ℚ a ≡ k *ℚ a = add_comm 𝟘 (k *ℚ a) ∙ add-zero (k *ℚ a) in
+    let hrhs : (k *ℚ b +ℚ neg (k *ℚ a)) +ℚ k *ℚ a ≡ k *ℚ b =
+      add_assoc (k *ℚ b) (neg (k *ℚ a)) (k *ℚ a)
+      ∙ ap (λ (t : ℚ). k *ℚ b +ℚ t) (add_comm (neg (k *ℚ a)) (k *ℚ a) ∙ add-neg (k *ℚ a))
+      ∙ add-zero (k *ℚ b) in
+    subst (λ (t : ℚ). t ≤ℚ k *ℚ b) hlhs (subst (λ (t : ℚ). 𝟘 +ℚ k *ℚ a ≤ℚ t) hrhs hstep)
+
+-- ---- Pillar 1: Exact Rational CFL Stability <=> Cleared-Denominator CFL Stability ----
+
+cfl_frac_iff : (num d' : ℕ) → (num // suc d' ≤ℚ (1 // 2)) ↔ (2 * num ≤ suc d')
+unfolding ◌//◌
+cfl_frac_iff num d' = (
+  λ h. omega (Below-of_≤ (frac num 0 d') (frac 1 0 1) h),
+  λ h. ≤_of_Below (frac num 0 d') (frac 1 0 1) omega
+)
+
+pub cfl_rat_iff_nat : (alpha dt dx : ℕ) → CflStableRat alpha dt dx ↔ CflStableNat alpha dt dx
+unfolding CflStableRat CflStableNat
+cfl_rat_iff_nat alpha dt dx = (
+  λ h.
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx h.0) in
+    let h1 : (alpha * dt) // suc d' ≤ℚ (1 // 2) =
+      subst (λ (z : ℕ). (alpha * dt) // z ≤ℚ (1 // 2)) ed h.1 in
+    let h2 : 2 * (alpha * dt) ≤ suc d' = (cfl_frac_iff (alpha * dt) d').0 h1 in
+    (h.0, subst (λ (z : ℕ). 2 * (alpha * dt) ≤ z) (sym ed) h2),
+  λ h.
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx h.0) in
+    let h1 : 2 * (alpha * dt) ≤ suc d' =
+      subst (λ (z : ℕ). 2 * (alpha * dt) ≤ z) ed h.1 in
+    let h2 : (alpha * dt) // suc d' ≤ℚ (1 // 2) = (cfl_frac_iff (alpha * dt) d').1 h1 in
+    (h.0, subst (λ (z : ℕ). (alpha * dt) // z ≤ℚ (1 // 2)) (sym ed) h2)
+)
+
+-- ---- Pillar 2: Exact Rational FTCS Stencil <=> Integer Fraction & Discrete Max/Min Principle ----
+
+mul_nat_frac : (a b d' : ℕ) → (a // suc d') *ℚ nat b ≡ (a * b) // suc d'
+unfolding field_computes
+mul_nat_frac a b d' = sound omega
+
+one_sub_two_r : (rn wc d' : ℕ) → 2 * rn + wc ≡ suc d' → (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) ≡ wc // suc d'
+unfolding field_computes
+one_sub_two_r rn wc d' e = sound (omega (ap (λ (z : ℕ). z * suc d') e))
+
+add_same_den : (a b d' : ℕ) → (a // suc d') +ℚ (b // suc d') ≡ (a + b) // suc d'
+unfolding field_computes
+add_same_den a b d' = sound omega
+
+ftcs_rat_frac_eq : (rn d' wc ul uc ur : ℕ)
+    → 2 * rn + wc ≡ suc d'
+    → ((rn // suc d') *ℚ nat ul
+       +ℚ (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) *ℚ nat uc
+       +ℚ (rn // suc d') *ℚ nat ur)
+      ≡ (rn * ul + wc * uc + rn * ur) // suc d'
+ftcs_rat_frac_eq rn d' wc ul uc ur e =
+    let t1 : (rn // suc d') *ℚ nat ul ≡ (rn * ul) // suc d' = mul_nat_frac rn ul d' in
+    let t2 : (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) *ℚ nat uc ≡ (wc * uc) // suc d' =
+      ap (λ (t : ℚ). t *ℚ nat uc) (one_sub_two_r rn wc d' e) ∙ mul_nat_frac wc uc d' in
+    let t3 : (rn // suc d') *ℚ nat ur ≡ (rn * ur) // suc d' = mul_nat_frac rn ur d' in
+    let s12 : (rn // suc d') *ℚ nat ul +ℚ (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) *ℚ nat uc
+              ≡ (rn * ul + wc * uc) // suc d' =
+      ap₂ ◌+ℚ◌ t1 t2 ∙ add_same_den (rn * ul) (wc * uc) d' in
+    ap₂ ◌+ℚ◌ s12 t3 ∙ add_same_den (rn * ul + wc * uc) (rn * ur) d'
+
+pub ftcs_step_rat_eq_frac : (alpha dt dx ul uc ur : ℕ)
+    → CflStableNat alpha dt dx
+    → ftcs_step_rat alpha dt dx ul uc ur ≡ ftcs_num alpha dt dx ul uc ur // ftcs_den dx
+unfolding CflStableNat
+ftcs_step_rat_eq_frac alpha dt dx ul uc ur hcfl =
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx hcfl.0) in
+    let (wc, ewc) = le_dest hcfl.1 in
+    let e_sum : 2 * (alpha * dt) + wc ≡ suc d' = ewc ∙ ed in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let step :
+        ((alpha * dt) // suc d' *ℚ nat ul
+         +ℚ (𝟙 -ℚ nat 2 *ℚ ((alpha * dt) // suc d')) *ℚ nat uc
+         +ℚ (alpha * dt) // suc d' *ℚ nat ur)
+        ≡ ((alpha * dt) * ul + wc * uc + (alpha * dt) * ur) // suc d' =
+      ftcs_rat_frac_eq (alpha * dt) d' wc ul uc ur e_sum in
+    let back_lhs :
+        ftcs_step_rat alpha dt dx ul uc ur
+        ≡ ((alpha * dt) // suc d' *ℚ nat ul
+           +ℚ (𝟙 -ℚ nat 2 *ℚ ((alpha * dt) // suc d')) *ℚ nat uc
+           +ℚ (alpha * dt) // suc d' *ℚ nat ur) =
+      ap (λ (z : ℕ).
+            let r = (alpha * dt) // z in
+            r *ℚ nat ul +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ nat uc +ℚ r *ℚ nat ur)
+         ed in
+    let back_rhs :
+        ((alpha * dt) * ul + wc * uc + (alpha * dt) * ur) // suc d'
+        ≡ ftcs_num alpha dt dx ul uc ur // ftcs_den dx =
+      ap₂ ◌//◌ (ap (λ (z : ℕ). (alpha * dt) * ul + z * uc + (alpha * dt) * ur) (sym e_sub)) (sym ed) in
+    back_lhs ∙ step ∙ back_rhs
+
+-- Discrete Maximum Principle (numerator form): under CFL, ftcs_num <= dx^2 * hi.
+pub ftcs_num_le_max : (alpha dt dx ul uc ur hi : ℕ)
+    → CflStableNat alpha dt dx
+    → ul ≤ hi → uc ≤ hi → ur ≤ hi
+    → ftcs_num alpha dt dx ul uc ur ≤ ftcs_den dx * hi
+unfolding CflStableNat
+ftcs_num_le_max alpha dt dx ul uc ur hi hcfl hul huc hur =
+    let (wc, ewc) = le_dest hcfl.1 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let h1 : (alpha * dt) * ul ≤ (alpha * dt) * hi = mul-le-mul_left (alpha * dt) hul in
+    let h2 : wc * uc ≤ wc * hi = mul-le-mul_left wc huc in
+    let h3 : (alpha * dt) * ur ≤ (alpha * dt) * hi = mul-le-mul_left (alpha * dt) hur in
+    let e_hi : (2 * (alpha * dt) + wc) * hi ≡ (dx * dx) * hi = ap (λ (z : ℕ). z * hi) ewc in
+    omega (h1, h2, h3, e_hi, ap (λ (z : ℕ). z * uc) e_sub)
+
+-- Discrete Minimum Principle (numerator form): under CFL, dx^2 * lo <= ftcs_num.
+pub ftcs_num_ge_min : (alpha dt dx ul uc ur lo : ℕ)
+    → CflStableNat alpha dt dx
+    → lo ≤ ul → lo ≤ uc → lo ≤ ur
+    → ftcs_den dx * lo ≤ ftcs_num alpha dt dx ul uc ur
+unfolding CflStableNat
+ftcs_num_ge_min alpha dt dx ul uc ur lo hcfl hul huc hur =
+    let (wc, ewc) = le_dest hcfl.1 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let h1 : (alpha * dt) * lo ≤ (alpha * dt) * ul = mul-le-mul_left (alpha * dt) hul in
+    let h2 : wc * lo ≤ wc * uc = mul-le-mul_left wc huc in
+    let h3 : (alpha * dt) * lo ≤ (alpha * dt) * ur = mul-le-mul_left (alpha * dt) hur in
+    let e_lo : (2 * (alpha * dt) + wc) * lo ≡ (dx * dx) * lo = ap (λ (z : ℕ). z * lo) ewc in
+    omega (h1, h2, h3, e_lo, ap (λ (z : ℕ). z * uc) e_sub)
+
+-- Exact spatial symmetry of the FTCS stencil.
+pub ftcs_step_symm : (alpha dt dx ul uc ur : ℕ)
+    → ftcs_num alpha dt dx ul uc ur ≡ ftcs_num alpha dt dx ur uc ul
+ftcs_step_symm alpha dt dx ul uc ur = omega
+
+-- Constant equilibrium preservation in Q: uniform rod u = c stays at c.
+frac_mul_cancel : (c d' : ℕ) → (suc d' * c) // suc d' ≡ nat c
+unfolding field_computes
+frac_mul_cancel c d' = sound omega
+
+pub ftcs_preserves_const : (alpha dt dx c : ℕ)
+    → CflStableNat alpha dt dx
+    → ftcs_step_rat alpha dt dx c c c ≡ nat c
+unfolding CflStableNat
+ftcs_preserves_const alpha dt dx c hcfl =
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx hcfl.0) in
+    let hle : ftcs_num alpha dt dx c c c ≤ ftcs_den dx * c =
+      ftcs_num_le_max alpha dt dx c c c c hcfl omega omega omega in
+    let hge : ftcs_den dx * c ≤ ftcs_num alpha dt dx c c c =
+      ftcs_num_ge_min alpha dt dx c c c c hcfl omega omega omega in
+    let heq : ftcs_num alpha dt dx c c c ≡ suc d' * c = omega (hle, hge, ap (λ (z : ℕ). z * c) ed) in
+    ftcs_step_rat_eq_frac alpha dt dx c c c hcfl
+    ∙ ap₂ ◌//◌ heq ed
+    ∙ frac_mul_cancel c d'
+
+-- Discrete Maximum & Minimum Principle directly in Q.
+nat_le_frac : (lo num d' : ℕ) → suc d' * lo ≤ num → nat lo ≤ℚ num // suc d'
+unfolding ◌//◌
+nat_le_frac lo num d' h = ≤_of_Below (frac lo 0 0) (frac num 0 d') omega
+
+frac_le_nat : (num hi d' : ℕ) → num ≤ suc d' * hi → num // suc d' ≤ℚ nat hi
+unfolding ◌//◌
+frac_le_nat num hi d' h = ≤_of_Below (frac num 0 d') (frac hi 0 0) omega
+
+pub ftcs_rat_bounds : (alpha dt dx ul uc ur lo hi : ℕ)
+    → CflStableNat alpha dt dx
+    → lo ≤ ul → lo ≤ uc → lo ≤ ur
+    → ul ≤ hi → uc ≤ hi → ur ≤ hi
+    → (nat lo ≤ℚ ftcs_step_rat alpha dt dx ul uc ur)
+      × (ftcs_step_rat alpha dt dx ul uc ur ≤ℚ nat hi)
+unfolding CflStableNat
+ftcs_rat_bounds alpha dt dx ul uc ur lo hi hcfl hl1 hl2 hl3 hh1 hh2 hh3 =
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx hcfl.0) in
+    let eq_rat : ftcs_step_rat alpha dt dx ul uc ur ≡ ftcs_num alpha dt dx ul uc ur // suc d' =
+      ftcs_step_rat_eq_frac alpha dt dx ul uc ur hcfl
+      ∙ ap (λ (z : ℕ). ftcs_num alpha dt dx ul uc ur // z) ed in
+    let hge : suc d' * lo ≤ ftcs_num alpha dt dx ul uc ur =
+      subst (λ (z : ℕ). z * lo ≤ ftcs_num alpha dt dx ul uc ur) ed
+        (ftcs_num_ge_min alpha dt dx ul uc ur lo hcfl hl1 hl2 hl3) in
+    let hle : ftcs_num alpha dt dx ul uc ur ≤ suc d' * hi =
+      subst (λ (z : ℕ). ftcs_num alpha dt dx ul uc ur ≤ z * hi) ed
+        (ftcs_num_le_max alpha dt dx ul uc ur hi hcfl hh1 hh2 hh3) in
+    (
+      subst (λ (t : ℚ). nat lo ≤ℚ t) (sym eq_rat) (nat_le_frac lo (ftcs_num alpha dt dx ul uc ur) d' hge),
+      subst (λ (t : ℚ). t ≤ℚ nat hi) (sym eq_rat) (frac_le_nat (ftcs_num alpha dt dx ul uc ur) hi d' hle)
+    )
+
+-- ---- Pillar 3: Nearest-Integer Rounding Error (<= 1/2 ULP) & Rounded Bounds ----
+
+round_frac_upper : (num d' : ℕ) → (num // suc d') -ℚ nat ((num + suc d' / 2) / suc d') ≤ℚ (1 // 2)
+unfolding field_computes
+round_frac_upper num d' =
+    let hlt : num + suc d' / 2 < (num + suc d' / 2) / suc d' * suc d' + suc d' =
+      lt-div-mul-add {a = num + suc d' / 2} (zero-lt-suc d') in
+    let hhalf : suc d' < suc d' / 2 * 2 + 2 =
+      lt-div-mul-add {a = suc d'} (zero-lt-suc 1) in
+    ≤_of_Below
+      (Frac.add (frac num 0 d') (Frac.neg (frac ((num + suc d' / 2) / suc d') 0 0)))
+      (frac 1 0 1)
+      (omega (hlt, hhalf))
+
+round_frac_lower : (num d' : ℕ) → neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat ((num + suc d' / 2) / suc d')
+unfolding field_computes
+round_frac_lower num d' =
+    let hle : (num + suc d' / 2) / suc d' * suc d' ≤ num + suc d' / 2 =
+      div-mul-le_self (num + suc d' / 2) (suc d') in
+    let hhalf : suc d' / 2 * 2 ≤ suc d' =
+      div-mul-le_self (suc d') 2 in
+    ≤_of_Below
+      (Frac.neg (frac 1 0 1))
+      (Frac.add (frac num 0 d') (Frac.neg (frac ((num + suc d' / 2) / suc d') 0 0)))
+      (omega (hle, hhalf))
+
+pub round_half_ulp : (num d : ℕ) → 0 < d → HalfUlpClose (num // d) ((num + d / 2) / d)
+unfolding HalfUlpClose
+round_half_ulp num d hd =
+    let (d', ed) = pos_eq_suc d hd in
+    let h : abs ((num // suc d') -ℚ nat ((num + suc d' / 2) / suc d')) ≤ℚ (1 // 2) =
+      abs_le_of_bounds ((num // suc d') -ℚ nat ((num + suc d' / 2) / suc d')) (1 // 2)
+        (round_frac_lower num d') (round_frac_upper num d') in
+    subst (λ (z : ℕ). abs ((num // z) -ℚ nat ((num + z / 2) / z)) ≤ℚ (1 // 2)) (sym ed) h
+
+pub ftcs_round_half_ulp : (alpha dt dx ul uc ur : ℕ)
+    → CflStableNat alpha dt dx
+    → HalfUlpClose (ftcs_step_rat alpha dt dx ul uc ur) (ftcs_round_step alpha dt dx ul uc ur)
+unfolding CflStableNat
+ftcs_round_half_ulp alpha dt dx ul uc ur hcfl =
+    let h : HalfUlpClose (ftcs_num alpha dt dx ul uc ur // ftcs_den dx)
+                         (ftcs_round_step alpha dt dx ul uc ur) =
+      round_half_ulp (ftcs_num alpha dt dx ul uc ur) (ftcs_den dx) (sq_pos dx hcfl.0) in
+    subst (λ (t : ℚ). HalfUlpClose t (ftcs_round_step alpha dt dx ul uc ur))
+      (sym (ftcs_step_rat_eq_frac alpha dt dx ul uc ur hcfl)) h
+
+pub ftcs_round_half_ulp_rat : (alpha dt dx ul uc ur : ℕ)
+    → CflStableRat alpha dt dx
+    → HalfUlpClose (ftcs_step_rat alpha dt dx ul uc ur) (ftcs_round_step alpha dt dx ul uc ur)
+ftcs_round_half_ulp_rat alpha dt dx ul uc ur hrat =
+    ftcs_round_half_ulp alpha dt dx ul uc ur ((cfl_rat_iff_nat alpha dt dx).0 hrat)
+
+-- Rounded integer update preserves discrete minimum & maximum bounds [lo, hi].
+pub ftcs_round_preserves_bounds : (alpha dt dx ul uc ur lo hi : ℕ)
+    → CflStableNat alpha dt dx
+    → lo ≤ ul → lo ≤ uc → lo ≤ ur
+    → ul ≤ hi → uc ≤ hi → ur ≤ hi
+    → (lo ≤ ftcs_round_step alpha dt dx ul uc ur) × (ftcs_round_step alpha dt dx ul uc ur ≤ hi)
+unfolding CflStableNat
+ftcs_round_preserves_bounds alpha dt dx ul uc ur lo hi hcfl hl1 hl2 hl3 hh1 hh2 hh3 =
+    let hden : 0 < ftcs_den dx = sq_pos dx hcfl.0 in
+    let hge : ftcs_den dx * lo ≤ ftcs_num alpha dt dx ul uc ur =
+      ftcs_num_ge_min alpha dt dx ul uc ur lo hcfl hl1 hl2 hl3 in
+    let hle : ftcs_num alpha dt dx ul uc ur ≤ ftcs_den dx * hi =
+      ftcs_num_le_max alpha dt dx ul uc ur hi hcfl hh1 hh2 hh3 in
+    let lo_ok : lo ≤ ftcs_round_step alpha dt dx ul uc ur =
+      (le-div_iff_mul-le hden).1 (omega hge) in
+    let hhalf : ftcs_den dx / 2 * 2 ≤ ftcs_den dx = div-mul-le_self (ftcs_den dx) 2 in
+    let hi_lt : ftcs_round_step alpha dt dx ul uc ur < suc hi =
+      (div-lt_iff_lt-mul hden).1 (omega (hle, hden, hhalf)) in
+    (lo_ok, omega hi_lt)
+
+pub ftcs_round_u16_bound : (alpha dt dx ul uc ur : ℕ)
+    → CflStableRat alpha dt dx
+    → ul ≤ 65535 → uc ≤ 65535 → ur ≤ 65535
+    → ftcs_round_step alpha dt dx ul uc ur ≤ 65535
+ftcs_round_u16_bound alpha dt dx ul uc ur hrat hul huc hur =
+    (ftcs_round_preserves_bounds alpha dt dx ul uc ur 0 65535
+      ((cfl_rat_iff_nat alpha dt dx).0 hrat) omega omega omega hul huc hur).1
+
+pub ftcs_round_min_max : (alpha dt dx ul uc ur : ℕ)
+    → CflStableRat alpha dt dx
+    → (min ul (min uc ur) ≤ ftcs_round_step alpha dt dx ul uc ur)
+      × (ftcs_round_step alpha dt dx ul uc ur ≤ max ul (max uc ur))
+ftcs_round_min_max alpha dt dx ul uc ur hrat =
+    let hcfl : CflStableNat alpha dt dx = (cfl_rat_iff_nat alpha dt dx).0 hrat in
+    let lo = min ul (min uc ur) in
+    let hi = max ul (max uc ur) in
+    ftcs_round_preserves_bounds alpha dt dx ul uc ur lo hi hcfl
+      (min-le_left ul (min uc ur))
+      (omega (min-le_right ul (min uc ur), min-le_left uc ur))
+      (omega (min-le_right ul (min uc ur), min-le_right uc ur))
+      (le-max_left ul (max uc ur))
+      (omega (le-max_right ul (max uc ur), le-max_left uc ur))
+      (omega (le-max_right ul (max uc ur), le-max_right uc ur))
+
+-- ---- Pillar 4: Von Neumann Stability & Error Decomposition Theorems (native.Rat) ----
+
+four_times_half : nat 4 *ℚ (1 // 2) ≡ nat 2
+unfolding field_computes
+four_times_half = sound refl
+
+one_sub_two : 𝟙 +ℚ neg (nat 2) ≡ neg 𝟙
+unfolding field_computes
+one_sub_two = sound refl
+
+-- Von Neumann stability: for 0 <= r <= 1/2 and 0 <= s <= 1, |1 - 4*r*s| <= 1.
+pub von_neumann_stable : (r s : ℚ)
+    → 𝟘 ≤ℚ r → r ≤ℚ (1 // 2) → 𝟘 ≤ℚ s → s ≤ℚ 𝟙
+    → abs (mode_amp_rat r s) ≤ℚ 𝟙
+von_neumann_stable r s hr0 hr1 hs0 hs1 =
+    let h4 : 𝟘 ≤ℚ nat 4 = nat_mono 0 4 omega in
+    let hhalf : 𝟘 ≤ℚ (1 // 2) = ≤_trans 𝟘 r (1 // 2) hr0 hr1 in
+    let hrs0 : 𝟘 ≤ℚ r *ℚ s = mul_nonneg r s hr0 hs0 in
+    let h4rs0 : 𝟘 ≤ℚ nat 4 *ℚ r *ℚ s =
+      subst (λ (t : ℚ). 𝟘 ≤ℚ t) (sym (mul_assoc (nat 4) r s)) (mul_nonneg (nat 4) (r *ℚ s) h4 hrs0) in
+    let upper : 𝟙 -ℚ nat 4 *ℚ r *ℚ s ≤ℚ 𝟙 =
+      let hneg : neg (nat 4 *ℚ r *ℚ s) ≤ℚ 𝟘 =
+        subst (λ (t : ℚ). neg (nat 4 *ℚ r *ℚ s) ≤ℚ t) neg_zero (neg_le_neg 𝟘 (nat 4 *ℚ r *ℚ s) h4rs0) in
+      let hadd : neg (nat 4 *ℚ r *ℚ s) +ℚ 𝟙 ≤ℚ 𝟘 +ℚ 𝟙 = add_mono (neg (nat 4 *ℚ r *ℚ s)) 𝟘 𝟙 hneg in
+      subst (λ (t : ℚ). t ≤ℚ 𝟙) (add_comm (neg (nat 4 *ℚ r *ℚ s)) 𝟙)
+        (subst (λ (t : ℚ). neg (nat 4 *ℚ r *ℚ s) +ℚ 𝟙 ≤ℚ t) (add_comm 𝟘 𝟙 ∙ add-zero 𝟙) hadd) in
+    let hrs_le_r : r *ℚ s ≤ℚ r =
+      subst (λ (t : ℚ). r *ℚ s ≤ℚ t) (mul-one r) (mul_le_mul_nonneg_left r s 𝟙 hr0 hs1) in
+    let hrs_le_half : r *ℚ s ≤ℚ (1 // 2) = ≤_trans (r *ℚ s) r (1 // 2) hrs_le_r hr1 in
+    let h4rs_le_2 : nat 4 *ℚ r *ℚ s ≤ℚ nat 2 =
+      subst (λ (t : ℚ). t ≤ℚ nat 2) (sym (mul_assoc (nat 4) r s))
+        (subst (λ (t : ℚ). nat 4 *ℚ (r *ℚ s) ≤ℚ t) four_times_half
+          (mul_le_mul_nonneg_left (nat 4) (r *ℚ s) (1 // 2) h4 hrs_le_half)) in
+    let lower : neg 𝟙 ≤ℚ 𝟙 -ℚ nat 4 *ℚ r *ℚ s =
+      let hneg : neg (nat 2) ≤ℚ neg (nat 4 *ℚ r *ℚ s) = neg_le_neg (nat 4 *ℚ r *ℚ s) (nat 2) h4rs_le_2 in
+      let hadd : neg (nat 2) +ℚ 𝟙 ≤ℚ neg (nat 4 *ℚ r *ℚ s) +ℚ 𝟙 =
+        add_mono (neg (nat 2)) (neg (nat 4 *ℚ r *ℚ s)) 𝟙 hneg in
+      subst (λ (t : ℚ). t ≤ℚ 𝟙 -ℚ nat 4 *ℚ r *ℚ s) (add_comm (neg (nat 2)) 𝟙 ∙ one_sub_two)
+        (subst (λ (t : ℚ). neg (nat 2) +ℚ 𝟙 ≤ℚ t) (add_comm (neg (nat 4 *ℚ r *ℚ s)) 𝟙) hadd) in
+    abs_le_of_bounds (mode_amp_rat r s) 𝟙 lower upper
+
+-- CFL violation blow-up theorem (Nyquist limit s = 1): for EVERY r > 1/2,
+-- |1 - 4*r| > 1. Note: on a finite N-interval Dirichlet mesh, the highest
+-- discrete mode has s_max = sin^2((N-1)*pi/(2*N)) = cos^2(pi/(2*N)) < 1
+-- (approaching s = 1 as N -> inf).
+cfl_violation_neg : (r : ℚ) → (1 // 2) <ℚ r → 𝟙 <ℚ neg (mode_amp_rat r 𝟙)
+unfolding field_computes
+cfl_violation_neg =
+    ind (λ r. →_prop ¬_prop)
+      λ a hr hle.
+        let neg_amp =
+          Frac.neg (Frac.add (frac 1 0 0)
+            (Frac.neg (Frac.mul (Frac.mul (frac 4 0 0) a) (frac 1 0 0)))) in
+        let hb : Below neg_amp (frac 1 0 0) =
+          Below-of_≤ neg_amp (frac 1 0 0) hle in
+        hr (≤_of_Below a (frac 1 0 1) (omega hb))
+
+pub cfl_violation_amplifies : (r : ℚ) → (1 // 2) <ℚ r → 𝟙 <ℚ abs (mode_amp_rat r 𝟙)
+cfl_violation_amplifies r hr hle =
+    cfl_violation_neg r hr (≤_trans (neg (mode_amp_rat r 𝟙)) (abs (mode_amp_rat r 𝟙)) 𝟙
+      (neg_le_abs (mode_amp_rat r 𝟙)) hle)
+
+-- Error decomposition: triangle inequality separates discretization error from rounding error.
+sub_split : (a b c : ℚ) → a -ℚ c ≡ (a -ℚ b) +ℚ (b -ℚ c)
+unfolding field_computes
+sub_split = ind₃ (λ a b c. ℚ_set _ _) λ a b c. sound omega
+
+pub error_triangle_bound : (u_exact u_ftcs u_num eps_disc eps_round : ℚ)
+    → abs (u_ftcs -ℚ u_exact) ≤ℚ eps_disc
+    → abs (u_num -ℚ u_ftcs) ≤ℚ eps_round
+    → abs (u_num -ℚ u_exact) ≤ℚ eps_disc +ℚ eps_round
+error_triangle_bound u_exact u_ftcs u_num eps_disc eps_round hd hr =
+    let h1_hi : u_ftcs -ℚ u_exact ≤ℚ eps_disc =
+      ≤_trans (u_ftcs -ℚ u_exact) (abs (u_ftcs -ℚ u_exact)) eps_disc (le_abs (u_ftcs -ℚ u_exact)) hd in
+    let h2_hi : u_num -ℚ u_ftcs ≤ℚ eps_round =
+      ≤_trans (u_num -ℚ u_ftcs) (abs (u_num -ℚ u_ftcs)) eps_round (le_abs (u_num -ℚ u_ftcs)) hr in
+    let hi : (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact) ≤ℚ eps_disc +ℚ eps_round =
+      subst (λ (t : ℚ). (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact) ≤ℚ t) (add_comm eps_round eps_disc)
+        (add_le_add_rat (u_num -ℚ u_ftcs) eps_round (u_ftcs -ℚ u_exact) eps_disc h2_hi h1_hi) in
+    let h1_lo : neg eps_disc ≤ℚ u_ftcs -ℚ u_exact =
+      subst (λ (t : ℚ). neg eps_disc ≤ℚ t) (neg_neg (u_ftcs -ℚ u_exact))
+        (neg_le_neg (neg (u_ftcs -ℚ u_exact)) eps_disc
+          (≤_trans (neg (u_ftcs -ℚ u_exact)) (abs (u_ftcs -ℚ u_exact)) eps_disc
+            (neg_le_abs (u_ftcs -ℚ u_exact)) hd)) in
+    let h2_lo : neg eps_round ≤ℚ u_num -ℚ u_ftcs =
+      subst (λ (t : ℚ). neg eps_round ≤ℚ t) (neg_neg (u_num -ℚ u_ftcs))
+        (neg_le_neg (neg (u_num -ℚ u_ftcs)) eps_round
+          (≤_trans (neg (u_num -ℚ u_ftcs)) (abs (u_num -ℚ u_ftcs)) eps_round
+            (neg_le_abs (u_num -ℚ u_ftcs)) hr)) in
+    let lo : neg (eps_disc +ℚ eps_round) ≤ℚ (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact) =
+      subst (λ (t : ℚ). t ≤ℚ (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact))
+        (add_comm (neg eps_round) (neg eps_disc) ∙ sym (neg_add eps_disc eps_round))
+        (add_le_add_rat (neg eps_round) (u_num -ℚ u_ftcs) (neg eps_disc) (u_ftcs -ℚ u_exact) h2_lo h1_lo) in
+    subst (λ (t : ℚ). abs t ≤ℚ eps_disc +ℚ eps_round) (sym (sub_split u_num u_ftcs u_exact))
+      (abs_le_of_bounds ((u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact)) (eps_disc +ℚ eps_round) lo hi)
+
+-- ---- Pillar 4b: Two-Trajectory Single-Stencil Non-Expansiveness & Rounded Step Bridge ----
+
+mul_sub : (k a b : ℚ) → k *ℚ a -ℚ k *ℚ b ≡ k *ℚ (a -ℚ b)
+mul_sub k a b =
+    ap (λ (t : ℚ). k *ℚ a +ℚ t) (sym (mul_neg_right k b))
+    ∙ sym (mul-add k a (neg b))
+
+sub_add_sub : (a b c d : ℚ) → (a +ℚ b) -ℚ (c +ℚ d) ≡ (a -ℚ c) +ℚ (b -ℚ d)
+sub_add_sub a b c d =
+    ap (λ (t : ℚ). (a +ℚ b) +ℚ t) (neg_add c d)
+    ∙ add_assoc a b (neg c +ℚ neg d)
+    ∙ ap (λ (t : ℚ). a +ℚ t) (sym (add_assoc b (neg c) (neg d)))
+    ∙ ap (λ (t : ℚ). a +ℚ (t +ℚ neg d)) (add_comm b (neg c))
+    ∙ ap (λ (t : ℚ). a +ℚ t) (add_assoc (neg c) b (neg d))
+    ∙ sym (add_assoc a (neg c) (b +ℚ neg d))
+
+weighted3_diff : (w1 w2 w3 u1 u2 u3 v1 v2 v3 : ℚ)
+    → (w1 *ℚ u1 +ℚ w2 *ℚ u2 +ℚ w3 *ℚ u3) -ℚ (w1 *ℚ v1 +ℚ w2 *ℚ v2 +ℚ w3 *ℚ v3)
+      ≡ w1 *ℚ (u1 -ℚ v1) +ℚ w2 *ℚ (u2 -ℚ v2) +ℚ w3 *ℚ (u3 -ℚ v3)
+weighted3_diff w1 w2 w3 u1 u2 u3 v1 v2 v3 =
+    sub_add_sub (w1 *ℚ u1 +ℚ w2 *ℚ u2) (w3 *ℚ u3) (w1 *ℚ v1 +ℚ w2 *ℚ v2) (w3 *ℚ v3)
+    ∙ ap₂ ◌+ℚ◌ (sub_add_sub (w1 *ℚ u1) (w2 *ℚ u2) (w1 *ℚ v1) (w2 *ℚ v2)) (mul_sub w3 u3 v3)
+    ∙ ap (λ (t : ℚ). t +ℚ w3 *ℚ (u3 -ℚ v3)) (ap₂ ◌+ℚ◌ (mul_sub w1 u1 v1) (mul_sub w2 u2 v2))
+
+weighted3_const : (w1 w2 w3 c : ℚ) → w1 +ℚ w2 +ℚ w3 ≡ 𝟙 → w1 *ℚ c +ℚ w2 *ℚ c +ℚ w3 *ℚ c ≡ c
+weighted3_const w1 w2 w3 c hsum =
+    ap (λ (t : ℚ). t +ℚ w3 *ℚ c)
+      (ap₂ ◌+ℚ◌ (mul_comm w1 c) (mul_comm w2 c) ∙ sym (mul-add c w1 w2))
+    ∙ ap (λ (t : ℚ). c *ℚ (w1 +ℚ w2) +ℚ t) (mul_comm w3 c)
+    ∙ sym (mul-add c (w1 +ℚ w2) w3)
+    ∙ ap (λ (t : ℚ). c *ℚ t) hsum
+    ∙ mul-one c
+
+one_sub_two_r_nonneg : (r : ℚ) → r ≤ℚ (1 // 2) → 𝟘 ≤ℚ (𝟙 -ℚ nat 2 *ℚ r)
+unfolding field_computes
+one_sub_two_r_nonneg =
+    ind (λ r. →_prop (≤_prop 𝟘 (𝟙 -ℚ nat 2 *ℚ r)))
+      λ a h.
+        let hb : Below a (frac 1 0 1) = Below-of_≤ a (frac 1 0 1) h in
+        ≤_of_Below (frac 0 0 0)
+          (Frac.add (frac 1 0 0) (Frac.neg (Frac.mul (frac 2 0 0) a)))
+          (omega hb)
+
+weights_sum_one : (r : ℚ) → r +ℚ (𝟙 -ℚ nat 2 *ℚ r) +ℚ r ≡ 𝟙
+unfolding field_computes
+weights_sum_one = ind (λ r. ℚ_set _ _) λ a. sound omega
+
+convex_combo_bound : (w1 w2 w3 d1 d2 d3 eps : ℚ)
+    → 𝟘 ≤ℚ w1 → 𝟘 ≤ℚ w2 → 𝟘 ≤ℚ w3 → w1 +ℚ w2 +ℚ w3 ≡ 𝟙
+    → abs d1 ≤ℚ eps → abs d2 ≤ℚ eps → abs d3 ≤ℚ eps
+    → abs (w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3) ≤ℚ eps
+convex_combo_bound w1 w2 w3 d1 d2 d3 eps hw1 hw2 hw3 hsum hd1 hd2 hd3 =
+    let u1 : w1 *ℚ d1 ≤ℚ w1 *ℚ eps =
+      mul_le_mul_nonneg_left w1 d1 eps hw1 (≤_trans d1 (abs d1) eps (le_abs d1) hd1) in
+    let u2 : w2 *ℚ d2 ≤ℚ w2 *ℚ eps =
+      mul_le_mul_nonneg_left w2 d2 eps hw2 (≤_trans d2 (abs d2) eps (le_abs d2) hd2) in
+    let u3 : w3 *ℚ d3 ≤ℚ w3 *ℚ eps =
+      mul_le_mul_nonneg_left w3 d3 eps hw3 (≤_trans d3 (abs d3) eps (le_abs d3) hd3) in
+    let hi : w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3 ≤ℚ eps =
+      subst (λ (t : ℚ). w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3 ≤ℚ t)
+        (weighted3_const w1 w2 w3 eps hsum)
+        (add_le_add_rat (w1 *ℚ d1 +ℚ w2 *ℚ d2) (w1 *ℚ eps +ℚ w2 *ℚ eps) (w3 *ℚ d3) (w3 *ℚ eps)
+          (add_le_add_rat (w1 *ℚ d1) (w1 *ℚ eps) (w2 *ℚ d2) (w2 *ℚ eps) u1 u2) u3) in
+    let l1 : w1 *ℚ neg eps ≤ℚ w1 *ℚ d1 =
+      mul_le_mul_nonneg_left w1 (neg eps) d1 hw1
+        (subst (λ (t : ℚ). neg eps ≤ℚ t) (neg_neg d1)
+          (neg_le_neg (neg d1) eps (≤_trans (neg d1) (abs d1) eps (neg_le_abs d1) hd1))) in
+    let l2 : w2 *ℚ neg eps ≤ℚ w2 *ℚ d2 =
+      mul_le_mul_nonneg_left w2 (neg eps) d2 hw2
+        (subst (λ (t : ℚ). neg eps ≤ℚ t) (neg_neg d2)
+          (neg_le_neg (neg d2) eps (≤_trans (neg d2) (abs d2) eps (neg_le_abs d2) hd2))) in
+    let l3 : w3 *ℚ neg eps ≤ℚ w3 *ℚ d3 =
+      mul_le_mul_nonneg_left w3 (neg eps) d3 hw3
+        (subst (λ (t : ℚ). neg eps ≤ℚ t) (neg_neg d3)
+          (neg_le_neg (neg d3) eps (≤_trans (neg d3) (abs d3) eps (neg_le_abs d3) hd3))) in
+    let lo : neg eps ≤ℚ w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3 =
+      subst (λ (t : ℚ). t ≤ℚ w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3)
+        (weighted3_const w1 w2 w3 (neg eps) hsum)
+        (add_le_add_rat (w1 *ℚ neg eps +ℚ w2 *ℚ neg eps) (w1 *ℚ d1 +ℚ w2 *ℚ d2) (w3 *ℚ neg eps) (w3 *ℚ d3)
+          (add_le_add_rat (w1 *ℚ neg eps) (w1 *ℚ d1) (w2 *ℚ neg eps) (w2 *ℚ d2) l1 l2) l3) in
+    abs_le_of_bounds (w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3) eps lo hi
+
+neg_sub : (a b : ℚ) → neg (a -ℚ b) ≡ b -ℚ a
+neg_sub a b = neg_add a (neg b) ∙ ap (λ (t : ℚ). neg a +ℚ t) (neg_neg b) ∙ add_comm (neg a) b
+
+abs_sub_le_symm : (a b y : ℚ) → abs (a -ℚ b) ≤ℚ y → abs (b -ℚ a) ≤ℚ y
+abs_sub_le_symm a b y h =
+    let hi : b -ℚ a ≤ℚ y =
+      subst (λ (t : ℚ). t ≤ℚ y) (neg_sub a b)
+        (≤_trans (neg (a -ℚ b)) (abs (a -ℚ b)) y (neg_le_abs (a -ℚ b)) h) in
+    let lo : neg y ≤ℚ b -ℚ a =
+      subst (λ (t : ℚ). neg y ≤ℚ t) (neg_sub a b)
+        (neg_le_neg (a -ℚ b) y (≤_trans (a -ℚ b) (abs (a -ℚ b)) y (le_abs (a -ℚ b)) h)) in
+    abs_le_of_bounds (b -ℚ a) y lo hi
+
+abbrev pub ftcs_rat_eval : ℚ → ℚ → ℚ → ℚ → ℚ
+ftcs_rat_eval r ul uc ur = r *ℚ ul +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ uc +ℚ r *ℚ ur
+
+-- Two-trajectory single-stencil non-expansiveness (L_inf contraction):
+-- under 0 <= r <= 1/2, max(|ul1-ul2|, |uc1-uc2|, |ur1-ur2|) <= eps implies
+-- |ftcs(u1) - ftcs(u2)| <= eps.
+pub ftcs_stencil_nonexpansive : (r ul1 uc1 ur1 ul2 uc2 ur2 eps : ℚ)
+    → 𝟘 ≤ℚ r → r ≤ℚ (1 // 2)
+    → abs (ul1 -ℚ ul2) ≤ℚ eps → abs (uc1 -ℚ uc2) ≤ℚ eps → abs (ur1 -ℚ ur2) ≤ℚ eps
+    → abs (ftcs_rat_eval r ul1 uc1 ur1 -ℚ ftcs_rat_eval r ul2 uc2 ur2) ≤ℚ eps
+ftcs_stencil_nonexpansive r ul1 uc1 ur1 ul2 uc2 ur2 eps hr0 hr1 hl hc hr =
+    let hlin :
+        ftcs_rat_eval r ul1 uc1 ur1 -ℚ ftcs_rat_eval r ul2 uc2 ur2
+        ≡ r *ℚ (ul1 -ℚ ul2) +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ (uc1 -ℚ uc2) +ℚ r *ℚ (ur1 -ℚ ur2) =
+      weighted3_diff r (𝟙 -ℚ nat 2 *ℚ r) r ul1 uc1 ur1 ul2 uc2 ur2 in
+    let hb : abs (r *ℚ (ul1 -ℚ ul2) +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ (uc1 -ℚ uc2) +ℚ r *ℚ (ur1 -ℚ ur2)) ≤ℚ eps =
+      convex_combo_bound r (𝟙 -ℚ nat 2 *ℚ r) r (ul1 -ℚ ul2) (uc1 -ℚ uc2) (ur1 -ℚ ur2) eps
+        hr0 (one_sub_two_r_nonneg r hr1) hr0 (weights_sum_one r) hl hc hr in
+    subst (λ (t : ℚ). abs t ≤ℚ eps) (sym hlin) hb
+
+-- Single-node rounded error bridge: combines non-expansiveness with HalfUlpClose
+-- and error_triangle_bound to prove per-step error grows by at most 1/2 grid unit.
+pub ftcs_round_step_err_step : (alpha dt dx ul uc ur : ℕ) (ul_ex uc_ex ur_ex eps : ℚ)
+    → CflStableRat alpha dt dx
+    → abs (nat ul -ℚ ul_ex) ≤ℚ eps
+    → abs (nat uc -ℚ uc_ex) ≤ℚ eps
+    → abs (nat ur -ℚ ur_ex) ≤ℚ eps
+    → abs (nat (ftcs_round_step alpha dt dx ul uc ur)
+           -ℚ ftcs_rat_eval (fourier_rat alpha dt dx) ul_ex uc_ex ur_ex)
+      ≤ℚ eps +ℚ (1 // 2)
+unfolding CflStableRat HalfUlpClose
+ftcs_round_step_err_step alpha dt dx ul uc ur ul_ex uc_ex ur_ex eps hrat hl hc hr =
+    let hprop : abs (ftcs_step_rat alpha dt dx ul uc ur
+                     -ℚ ftcs_rat_eval (fourier_rat alpha dt dx) ul_ex uc_ex ur_ex) ≤ℚ eps =
+      ftcs_stencil_nonexpansive (fourier_rat alpha dt dx)
+        (nat ul) (nat uc) (nat ur) ul_ex uc_ex ur_ex eps
+        (//_nonneg (alpha * dt) (dx * dx)) hrat.1 hl hc hr in
+    let hround : abs (nat (ftcs_round_step alpha dt dx ul uc ur)
+                      -ℚ ftcs_step_rat alpha dt dx ul uc ur) ≤ℚ (1 // 2) =
+      abs_sub_le_symm (ftcs_step_rat alpha dt dx ul uc ur)
+        (nat (ftcs_round_step alpha dt dx ul uc ur)) (1 // 2)
+        (ftcs_round_half_ulp_rat alpha dt dx ul uc ur hrat) in
+    error_triangle_bound
+      (ftcs_rat_eval (fourier_rat alpha dt dx) ul_ex uc_ex ur_ex)
+      (ftcs_step_rat alpha dt dx ul uc ur)
+      (nat (ftcs_round_step alpha dt dx ul uc ur))
+      eps (1 // 2) hprop hround
+
+-- Conditional M-step rounding accumulation induction:
+-- given any L_inf error sequence satisfying e(0) <= 0 and e(n + 1) <= e(n) + delta
+-- (justified node-by-node for interior nodes by ftcs_round_step_err_step and exact
+-- zero Dirichlet boundaries), e(M) <= nat M * delta.
+nat_suc_mul : (n : ℕ) (delta : ℚ) → nat n *ℚ delta +ℚ delta ≡ nat (suc n) *ℚ delta
+nat_suc_mul n delta =
+    ap (λ (t : ℚ). nat n *ℚ delta +ℚ t) (sym (mul-one delta))
+    ∙ ap (λ (t : ℚ). t +ℚ delta *ℚ 𝟙) (mul_comm (nat n) delta)
+    ∙ sym (mul-add delta (nat n) 𝟙)
+    ∙ mul_comm delta (nat n +ℚ 𝟙)
+    ∙ ap (λ (t : ℚ). t *ℚ delta) (add_comm (nat n) 𝟙 ∙ sym (nat-suc n))
+
+pub multistep_round_accum : (e : ℕ → ℚ) (delta : ℚ)
+    → e 0 ≤ℚ 𝟘
+    → ((n : ℕ) → e (suc n) ≤ℚ e n +ℚ delta)
+    → (m : ℕ) → e m ≤ℚ nat m *ℚ delta
+multistep_round_accum e delta h0 hstep zero =
+    subst (λ (t : ℚ). e 0 ≤ℚ t) (sym (qzero-mul delta)) h0
+multistep_round_accum e delta h0 hstep (suc n) =
+    let ih : e n ≤ℚ nat n *ℚ delta = multistep_round_accum e delta h0 hstep n in
+    let s1 : e (suc n) ≤ℚ nat n *ℚ delta +ℚ delta =
+      ≤_trans (e (suc n)) (e n +ℚ delta) (nat n *ℚ delta +ℚ delta)
+        (hstep n) (add_mono (e n) (nat n *ℚ delta) delta ih) in
+    subst (λ (t : ℚ). e (suc n) ≤ℚ t) (nat_suc_mul n delta) s1
+
+pub multistep_half_ulp_bound : (e : ℕ → ℚ)
+    → e 0 ≤ℚ 𝟘
+    → ((n : ℕ) → e (suc n) ≤ℚ e n +ℚ (1 // 2))
+    → (m : ℕ) → e m ≤ℚ nat m *ℚ (1 // 2)
+multistep_half_ulp_bound e h0 hstep m = multistep_round_accum e (1 // 2) h0 hstep m
+
+-- ---- Non-vacuity boundary witnesses ----
+
+pub cfl_pass_half : CflStableRat 1 2 2
+unfolding CflStableNat
+cfl_pass_half = (cfl_rat_iff_nat 1 2 2).1 (omega, omega)
+
+pub cfl_pass_quarter : CflStableRat 1 1 2
+unfolding CflStableNat
+cfl_pass_quarter = (cfl_rat_iff_nat 1 1 2).1 (omega, omega)
+
+pub cfl_fail_three_quarters : ¬ CflStableRat 3 1 2
+unfolding CflStableNat
+cfl_fail_three_quarters h =
+    let hn : CflStableNat 3 1 2 = (cfl_rat_iff_nat 3 1 2).0 h in
+    omega hn.1
+
+pub cfl_fail_zero_dx : ¬ CflStableRat 0 0 0
+unfolding CflStableNat
+cfl_fail_zero_dx h =
+    let hn : CflStableNat 0 0 0 = (cfl_rat_iff_nat 0 0 0).0 h in
+    omega hn.0
+
+-- Unfolded CFL equivalence helper for default_tactic matching on CflStableNat.
+pub cfl_nat_iff_arith : (alpha dt dx : ℕ) → CflStableNat alpha dt dx ↔ ((0 < dx) × (2 * (alpha * dt) ≤ dx * dx))
+unfolding CflStableNat
+cfl_nat_iff_arith alpha dt dx = (λ h. h, λ h. h)
+
+pub cfl_rat_iff_arith : (alpha dt dx : ℕ) → CflStableRat alpha dt dx ↔ ((0 < dx) × (2 * (alpha * dt) ≤ dx * dx))
+cfl_rat_iff_arith alpha dt dx = (
+  λ h. (cfl_nat_iff_arith alpha dt dx).0 ((cfl_rat_iff_nat alpha dt dx).0 h),
+  λ h. (cfl_rat_iff_nat alpha dt dx).1 ((cfl_nat_iff_arith alpha dt dx).1 h)
+)
+
+-- Discharge casts, overflow/underflow/nonzero-div checks, and postconditions.
+pub ruleset default_tactic = (
+  auto,
+  sq_pos,
+  u8_mul_bound,
+  u16_weight_mul_bound,
+  weighted_pair_bound,
+  weighted_triple_bound,
+  weighted_round_num_bound,
+  ftcs_pair_u32_bound,
+  ftcs_num_u32_bound,
+  ftcs_round_num_u32_bound,
+  cfl_rat_iff_nat,
+  cfl_nat_iff_arith,
+  cfl_rat_iff_arith,
+  ftcs_round_half_ulp_rat,
+  ftcs_round_min_max,
+  ftcs_round_u16_bound
+)

@@ -1,0 +1,49 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_io_do9nk5a3/app:heat_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_io_do9nk5a3/app:heat_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_io_do9nk5a3/app:heat_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/rattle/osc_heat_io_do9nk5a3/core/BUILD.bazel:3:15: Checking the theorem of //osc_heat_io_do9nk5a3/core:openscilang_heat_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_heat_io_do9nk5a3/core:openscilang_heat_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_heat_core --output bazel-out/k8-fastbuild/bin/osc_heat_io_do9nk5a3/core/openscilang_heat_core.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cfl_stable` has goals that its tactic doesn't prove
+  --> osc_heat_io_do9nk5a3/core/src/lib.rt:28:1
+   |
+28 | pub fn cfl_stable(alpha: u8, dt: u8, dx: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { alpha : ℕ; dt : ℕ; dx : ℕ; }
+      ranges : { alpha : args.alpha < (2 ^ 8); dt : args.dt < (2 ^ 8); dx : args.dx < (2 ^ 8); }
+      if-dx-eq0 : { is : ¬ (args.dx ≡ 0); }
+      r_num : { result : ℕ; is : r_num.result ≡ args.alpha * args.dt; range : r_num.result < (2 ^ 32); }
+      r_den : { result : ℕ; is : r_den.result ≡ args.dx * args.dx; range : r_den.result < (2 ^ 32); }
+      -- no longer known: if-dx-eq0, r_num, r_den
+      if-dx-eq0 : { value : Bool; branch :
+      | inl way
+        if-dx-eq0 : { is : args.dx ≡ 0; }
+        value-is : if-dx-eq0.value ≡ false
+      | inr way
+        if-dx-eq0 : { is : ¬ (args.dx ≡ 0); }
+        r_num : { result : ℕ; is : r_num.result ≡ args.alpha * args.dt; range : r_num.result < (2 ^ 32); }
+        r_den : { result : ℕ; is : r_den.result ≡ args.dx * args.dx; range : r_den.result < (2 ^ 32); }
+        value-is : if-dx-eq0.value ≡ leb (2 * r_num.result) (r_den.result + 1)
+      }
+    goal returns, line 38 : ⟦(result ≡ true) ↔ specs.CflStableRat alpha dt dx⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, result = if-dx-eq0.value
+    goal returns-clause-cleared, line 38 : ⟦(result ≡ true) ↔ specs.CflStableNat alpha dt dx⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, result = if-dx-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_heat_core.crate.needs use cfl_stable-returns-goal
+      pub cfl_stable-returns {𝓁} : cfl_stable-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cfl_stable-returns known = grind_qf
+
+found 1 error
+Target //osc_heat_io_do9nk5a3/app:heat_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.373s, Critical Path: 1.23s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
