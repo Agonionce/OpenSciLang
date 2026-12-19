@@ -1,0 +1,68 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌+◌, ◌*◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang.specs use circuit, series, voltage
+from native.Nat use add-mul, mul-add, mul-le-mul, mul-one, mul_comm, one-mul, suc-mul, zero-mul
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+-- Existing baseline lemmas.
+pub product_bound : (i r : ℕ) → i ≤ 255 → r ≤ 65535 → i * r ≤ 255 * 65535
+product_bound i r hi hr = mul-le-mul hi hr
+
+pub split_voltage : (i r1 r2 : ℕ) → circuit i r1 r2 ≡ voltage i r1 + voltage i r2
+split_voltage i r1 r2 = mul-add i r1 r2
+
+-- Three uniqueness laws pinning voltage on ℕ × ℕ.
+pub voltage_unit : voltage 1 1 ≡ 1
+voltage_unit = refl
+
+pub voltage_add_current : (i j r : ℕ) → voltage (i + j) r ≡ voltage i r + voltage j r
+voltage_add_current i j r = add-mul i j r
+
+pub voltage_add_resistance : (i r1 r2 : ℕ) → voltage i (r1 + r2) ≡ voltage i r1 + voltage i r2
+voltage_add_resistance i r1 r2 = mul-add i r1 r2
+
+-- Zero-axiom meta-theorem: any bi-additive f : ℕ → ℕ → ℕ with f 1 1 ≡ 1 equals multiplication.
+additive_linear : (g : ℕ → ℕ) → ((a b : ℕ) → g (a + b) ≡ g a + g b) → (n : ℕ) → g n ≡ n * g 1
+additive_linear g h zero =
+    let h0 : g 0 ≡ g 0 + g 0 = h 0 0 in
+    let gz : g 0 ≡ 0 = omega only h0 in
+    gz ∙ sym (zero-mul (g 1))
+additive_linear g h (suc n) =
+    let s1 : suc n ≡ n + 1 = omega in
+    let step : g (suc n) ≡ g n + g 1 = ap g s1 ∙ h n 1 in
+    let ih : g n ≡ n * g 1 = additive_linear g h n in
+    step ∙ ap (λ t. t + g 1) ih ∙ sym (suc-mul n (g 1))
+
+pub bilinear_unique : (f : ℕ → ℕ → ℕ)
+    → f 1 1 ≡ 1
+    → ((i j r : ℕ) → f (i + j) r ≡ f i r + f j r)
+    → ((i r1 r2 : ℕ) → f i (r1 + r2) ≡ f i r1 + f i r2)
+    → (i r : ℕ) → f i r ≡ i * r
+bilinear_unique f h_unit h_add_i h_add_r i r =
+    let hr : f i r ≡ r * f i 1 = additive_linear (λ x. f i x) (λ a b. h_add_r i a b) r in
+    let hi : f i 1 ≡ i * f 1 1 = additive_linear (λ x. f x 1) (λ a b. h_add_i a b 1) i in
+    let hi1 : f i 1 ≡ i = hi ∙ ap (λ t. i * t) h_unit ∙ mul-one i in
+    hr ∙ ap (λ t. r * t) hi1 ∙ mul_comm r i
+
+-- Consequences: all three specifications are uniquely pinned on all of ℕ.
+pub voltage_is_mul : (i r : ℕ) → voltage i r ≡ i * r
+voltage_is_mul = bilinear_unique voltage voltage_unit voltage_add_current voltage_add_resistance
+
+pub series_is_add : (r1 r2 : ℕ) → series r1 r2 ≡ r1 + r2
+series_is_add r1 r2 =
+    let c1 : 1 * series r1 r2 ≡ voltage 1 (series r1 r2) = sym (voltage_is_mul 1 (series r1 r2)) in
+    let s1 : voltage 1 (series r1 r2) ≡ voltage 1 r1 + voltage 1 r2 = split_voltage 1 r1 r2 in
+    let v1 : voltage 1 r1 ≡ r1 = voltage_is_mul 1 r1 ∙ one-mul r1 in
+    let v2 : voltage 1 r2 ≡ r2 = voltage_is_mul 1 r2 ∙ one-mul r2 in
+    sym (one-mul (series r1 r2)) ∙ c1 ∙ s1 ∙ ap (λ t. t + voltage 1 r2) v1 ∙ ap (λ t. r1 + t) v2
+
+pub circuit_is_spec : (i r1 r2 : ℕ) → circuit i r1 r2 ≡ i * (r1 + r2)
+circuit_is_spec i r1 r2 =
+    let h1 : voltage i r1 ≡ i * r1 = voltage_is_mul i r1 in
+    let h2 : voltage i r2 ≡ i * r2 = voltage_is_mul i r2 in
+    split_voltage i r1 r2 ∙ ap (λ t. t + voltage i r2) h1 ∙ ap (λ t. i * r1 + t) h2 ∙ sym (mul-add i r1 r2)
+
+pub ruleset default_tactic = (auto, product_bound)

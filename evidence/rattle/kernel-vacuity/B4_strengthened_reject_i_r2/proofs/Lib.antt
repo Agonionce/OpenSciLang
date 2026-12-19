@@ -1,0 +1,26 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌+◌, ◌*◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang.specs use voltage
+from native.Nat use add-mul, mul-le-mul
+from std.Path use refl, ◌≡◌
+
+pub square_bound : (r : ℕ) → r ≤ 65535 → r * r ≤ 65535 * 65535
+square_bound r hr = mul-le-mul hr hr
+
+pub cube_bound : (i r : ℕ) → i ≤ 255 → r ≤ 65535 → i * (r * r) ≤ 255 * (65535 * 65535)
+cube_bound i r hi hr = mul-le-mul hi (mul-le-mul hr hr)
+
+pub voltage_unit : voltage 1 1 ≡ 1
+voltage_unit = refl
+
+pub voltage_add_current : (i j r : ℕ) → voltage (i + j) r ≡ voltage i r + voltage j r
+voltage_add_current i j r = add-mul i j (r * r)
+
+-- Must fail cleanly (sole error): for voltage i r = i * (r * r), at (1, 1, 1) this asks 4 ≡ 2.
+pub voltage_add_resistance : (i r1 r2 : ℕ) → voltage i (r1 + r2) ≡ voltage i r1 + voltage i r2
+voltage_add_resistance i r1 r2 = omega
+
+pub ruleset default_tactic = (auto, square_bound, cube_bound)

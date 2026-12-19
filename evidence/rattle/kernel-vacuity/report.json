@@ -1,0 +1,173 @@
+{
+  "bazel": "bazel 9.3.1",
+  "cases": {
+    "A0_baseline_true": {
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+        "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+        "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+      },
+      "log_sha256": "324a9fc7fc216d4773ab6808feff1b9d9c201467ac12feb3071560ccbb1d9b7e",
+      "matched_expectation": true,
+      "package": "osc_vac_A0_basel_1ktcbp01"
+    },
+    "A1_ignore_i_unchanged_proof": {
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "74d5b277964d0a149ae8aaff3fe1f137af3eabb88125f25586f8f5fbaccb36e8",
+        "specs/Lib.antt": "a311f874c48391aee2979bb68bedf853d9aca7bb1cd0ce57c93627f714178b43",
+        "src/lib.rt": "205772cf111ce2131d26de3178bf46557174df4653939cad4ffaa38fc25430db"
+      },
+      "log_sha256": "2986b07cd5fe6bc5affa52ca31f3558156df672697437ca2c450c39ef7895da6",
+      "matched_expectation": true,
+      "package": "osc_vac_A1_ignor_9q_r8xmy"
+    },
+    "A2_vacuous_ignore_i_refl": {
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "be022bf7f67b554263276e5ed764bf72d515f22bd5e6babfd28e40ebd26decb7",
+        "specs/Lib.antt": "a311f874c48391aee2979bb68bedf853d9aca7bb1cd0ce57c93627f714178b43",
+        "src/lib.rt": "205772cf111ce2131d26de3178bf46557174df4653939cad4ffaa38fc25430db"
+      },
+      "log_sha256": "d551114cbb9002d1efcc7a9ea4212e39d0667e542e1e6e3159cce43c6cf318e9",
+      "matched_expectation": true,
+      "package": "osc_vac_A2_vacuo_rcvuccnp"
+    },
+    "A3_vacuous_zero_refl": {
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "be022bf7f67b554263276e5ed764bf72d515f22bd5e6babfd28e40ebd26decb7",
+        "specs/Lib.antt": "e95b9fb278d0541679f6fb2d32857979c160487931bff5c8eeb57d92748530e7",
+        "src/lib.rt": "da9cc290774007beaa4ed4f48c37150f939abfb259db84665165069dc46e685e"
+      },
+      "log_sha256": "de92ec5a719d9abd49becd64ac3fb3598504577678ec21434a8a770cb6ded85a",
+      "matched_expectation": true,
+      "package": "osc_vac_A3_vacuo_4a8hetro"
+    },
+    "A4_vacuous_double_mul": {
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "aced74e2b693d88c3a9f980cd77c481b9ec0525984e274389f84ffe99bf24787",
+        "specs/Lib.antt": "f0667a9114b1157ae7d633f7cbd0bb2ca74dacba7309466bf8dcd0c152392276",
+        "src/lib.rt": "0bc961bbfc37e44873ebd821fde33924c23cb89ac050033b689f8da849b396c1"
+      },
+      "log_sha256": "8e0932e470c19f8c06cf14d1d3026fd95ee799fc657753bee2fd332aa241e7b0",
+      "matched_expectation": true,
+      "package": "osc_vac_A4_vacuo_li9c5eda"
+    },
+    "B0_strengthened_true": {
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "4594ad5f39a7c9cc64a918359421615ba03f01e09241d0e61452ce35a78bc2fe",
+        "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+        "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+      },
+      "log_sha256": "a684d81b63611c2f4c148cd2f66e624b1f3aa63062a1119bc4fb41c6f009a682",
+      "matched_expectation": true,
+      "package": "osc_vac_B0_stren_8gl7amz_"
+    },
+    "B1_strengthened_reject_ignore_i": {
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "ec36df5d4dabe25acf65c6a0f8ac0fc5cd9d0a8361274e12408394d944b8694a",
+        "specs/Lib.antt": "a311f874c48391aee2979bb68bedf853d9aca7bb1cd0ce57c93627f714178b43",
+        "src/lib.rt": "205772cf111ce2131d26de3178bf46557174df4653939cad4ffaa38fc25430db"
+      },
+      "log_sha256": "96a48e774e637e8eb5d581cab7a83e6b42b3b199d9079280754e1121868fca3f",
+      "matched_expectation": true,
+      "package": "osc_vac_B1_stren_yarn4x5e"
+    },
+    "B2_strengthened_reject_zero": {
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "8942c98091bc8046c0707d49337a4f808caa37a43fd141a4e359ab60f83eabe6",
+        "specs/Lib.antt": "e95b9fb278d0541679f6fb2d32857979c160487931bff5c8eeb57d92748530e7",
+        "src/lib.rt": "da9cc290774007beaa4ed4f48c37150f939abfb259db84665165069dc46e685e"
+      },
+      "log_sha256": "9ca9d7e70629af718d5fbe489dcb018c43965cd0b1bb1eafcc19a9d3cc65ed55",
+      "matched_expectation": true,
+      "package": "osc_vac_B2_stren_d0ow49pq"
+    },
+    "B3_strengthened_reject_double": {
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "115490ed431d98f786480ecfa481d7d5be2f65ea0c6ab2ee0d1d11768b569d76",
+        "specs/Lib.antt": "f0667a9114b1157ae7d633f7cbd0bb2ca74dacba7309466bf8dcd0c152392276",
+        "src/lib.rt": "0bc961bbfc37e44873ebd821fde33924c23cb89ac050033b689f8da849b396c1"
+      },
+      "log_sha256": "264bd339fad3e6cadd04cffd603bdb7c7e1f75c58eccc0fbed7ce44b299db7d0",
+      "matched_expectation": true,
+      "package": "osc_vac_B3_stren_9072ptfo"
+    },
+    "B4_strengthened_reject_i_r2": {
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "8e580755073d3b159a4e528a60da05a94dece92c403f7b58a494f5588d7526a0",
+        "specs/Lib.antt": "494b2e4be5e72c39e534bbc9743ce2af549c12508f929eecf0fc9887faca61b4",
+        "src/lib.rt": "8eb7c484a56d2a5397e51f4fdbf7c2ce678d05d9675ada032249894e2ad1b5fb"
+      },
+      "log_sha256": "276de743f691d76460a1428da34dd78e51ed986a98f3d51dfe100c28edd51be7",
+      "matched_expectation": true,
+      "package": "osc_vac_B4_stren_t1kphtl2"
+    },
+    "B5_strengthened_reject_bad_series": {
+      "actual_exit": 1,
+      "expected_exit": 1,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "0100094db6b2de29133a3ced380d703c0cbb527c489d0f633f71e9190fb993a7",
+        "specs/Lib.antt": "f8435bdd2272fca81303c7ff8e181ed8aae672141b289369208c2260bfbdf420",
+        "src/lib.rt": "613f795ece9ba29b31ae773fd0cc0914e6f1bc3dbd3ff44bdcd70c3dd946568b"
+      },
+      "log_sha256": "0bb75408227d24aec7f8e7a13816cf55aab9135bf90687ce40fb33076f8ede3a",
+      "matched_expectation": true,
+      "package": "osc_vac_B5_stren_baur57e_"
+    },
+    "B6_antt_refutations": {
+      "actual_exit": 0,
+      "expected_exit": 0,
+      "inputs_sha256": {
+        "BUILD.bazel": "cacc0576dc42609d4d76a9a02c4e761f85eef669614897f3f90fac7b928a7855",
+        "proofs/Lib.antt": "a67425f872e3e6dacc202808e6c24bd47785dff4861085c12ccce3fa0e13b23c",
+        "specs/Lib.antt": "805708ce5b9df086a9c15ea424ecbcecf0d92f73de6eb08c56776dfce9683c58",
+        "src/lib.rt": "846fc29b8534a4889ab7d8784dfd9b2135a921cc5dfcf7e20dbb2b03f808d4a8"
+      },
+      "log_sha256": "9fb8481cbb3cc900fe632748dfd499107162aa8ec05984436a482fba16aa2ff5",
+      "matched_expectation": true,
+      "package": "osc_vac_B6_antt__xgl88im7"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "event": "kernel_vacuity_empirical_matrix",
+  "finished_utc": "2026-12-19T17:07:57.658557+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false"
+  ],
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+}
