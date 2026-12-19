@@ -29,6 +29,15 @@ class FrictionEnvelopeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             envelope_m(pure,envelope_zero_s(pure)+1)
 
+    def test_pure_coulomb_one_float_before_zero(self):
+        model=FreeOscillator(1,1,0,.0037,.3)
+        zero=envelope_zero_s(model)
+        before=nextafter(zero,0.)
+        self.assertGreater(envelope_m(model,before),0.)
+        self.assertEqual(envelope_m(model,zero),0.)
+        with self.assertRaises(ValueError):
+            envelope_m(model,nextafter(zero,float("inf")))
+
     def test_tiny_coulomb_approaches_viscous_without_finite_zero_at_limit(self):
         model=FreeOscillator(1,1,.1,1e-14,1)
         self.assertAlmostEqual(envelope_m(model,10),exp(-.5),places=12)

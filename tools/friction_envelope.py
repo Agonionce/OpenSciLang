@@ -65,12 +65,14 @@ def envelope_m(model,time_s):
             raise ValueError("averaged model ends at its zero; no stick model")
         if t==zero:
             return 0.0
-    if a==0:
-        return max(0.,x0-b*t)
     if zero is not None and t>=zero/2:
+        # Use time remaining even in the pure Coulomb limit. Near the
+        # returned zero, b*t can round to x0 one float too early.
         remaining=zero-t
         z_remaining=a*remaining
         return b*remaining*(expm1(z_remaining)/z_remaining if z_remaining else 1.)
+    if a==0:
+        return max(0.,x0-b*t)
     z=a*t
     if z==0:
         return x0
