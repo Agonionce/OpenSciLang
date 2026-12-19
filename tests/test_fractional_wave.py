@@ -104,6 +104,48 @@ class FractionalWaveTests(unittest.TestCase):
         self.assertEqual(zero_all["abs_error"], 0.0)
         self.assertTrue(zero_all["bound_holds"])
 
+    def test_caputo_extreme_scale_recovers_underflowed_weight_product(self):
+        tiny = math.ulp(0.0)
+        h = 1e300
+        # Half-order analytic identity: b_1 = 1/(sqrt(2)+1).
+        expected = ((2 / math.sqrt(math.pi)) * math.sqrt(h) * tiny) / (math.sqrt(2)+1)
+        result = full_and_truncated([tiny, 0.0], 1.5, h, 1)
+        self.assertGreater(result["full"], 0.0)
+        self.assertTrue(math.isclose(result["full"], expected, rel_tol=2e-15))
+        self.assertEqual(result["full"], result["truncation_error"])
+        self.assertEqual(result["truncated"], 0.0)
+        self.assertEqual(result["relative_error"], 1.0)
+        self.assertTrue(result["bound_holds"])
+
+    def test_caputo_extreme_scale_recovers_large_sum_and_bound(self):
+        # Four equal histories telescope to sqrt(4) in the half-order case.
+        expected = (4 / math.sqrt(math.pi)) * (math.sqrt(1e-300) * 1e308)
+        result = full_and_truncated([1e308] * 4, 1.5, 1e-300, 4)
+        self.assertTrue(math.isclose(result["full"], expected, rel_tol=2e-15))
+        self.assertEqual(result["full"], result["truncated"])
+        self.assertEqual(result["error_bound"], 0.0)
+        # This unit can also fail in the independent bound product if c*max
+        # is evaluated before applying the small lag-weight sum.
+        expected_bound = (2 / math.sqrt(math.pi)) * (2 / (math.sqrt(2)+1)) * 1e308
+        result = full_and_truncated([2e158, 0.0], 1.5, 1e300, 1)
+        self.assertTrue(math.isclose(result["error_bound"], expected_bound, rel_tol=2e-15))
+        self.assertTrue(result["bound_holds"])
+
+    def test_caputo_extreme_rescaling_and_unrepresentable_outputs(self):
+        # Doubling every input and quartering h preserves this half-order sum.
+        original = full_and_truncated([1e308, -5e307, 1e307], 1.5, 1e-300, 2)
+        scaled = full_and_truncated([1e308 / 2, -5e307 / 2, 1e307 / 2], 1.5, 4e-300, 2)
+        for field in ("full", "truncated", "truncation_error", "error_bound", "relative_error"):
+            self.assertTrue(math.isclose(original[field], scaled[field], rel_tol=2e-15), field)
+        zero = full_and_truncated([0.0, 0.0], 1.5, 1e300, 1)
+        self.assertEqual(zero["full"], 0.0)
+        self.assertIsNone(zero["relative_error"])
+        self.assertTrue(zero["bound_holds"])
+        with self.assertRaisesRegex(ArithmeticError, "underflow to zero"):
+            full_and_truncated([math.ulp(0.0), 0.0], 1.5, 1e-300, 1)
+        with self.assertRaisesRegex(OverflowError, "overflow"):
+            full_and_truncated([1e308], 1.5, 1e300, 1)
+
     def test_c2_dropped_impulse(self):
         res = full_and_truncated([1.0, 0.0, 0.0, 0.0, 0.0], nu=1.5, h=1.0, window=4)
         self.assertEqual(res["truncated"], 0.0)
