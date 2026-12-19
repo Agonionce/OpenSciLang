@@ -33,6 +33,7 @@
   <script defer src="./research-l5.js"></script>
   <script defer src="./research-core.js"></script>
   <script defer src="./research-replication.js"></script>
+  <script defer src="./research-layer.js"></script>
   <script defer src="./research.js"></script>
 </head>
 <body id="top">
@@ -110,7 +111,42 @@
             <ul id="rubric"></ul>
           </details>
         </article>
-        <aside>
+        <aside id="layer-lab" hidden>
+          <p class="eyebrow" data-zh="论文审计　/　01">PAPER AUDIT　/　01</p>
+          <h2 data-zh="先做预测">Make a prediction</h2>
+          <p class="small" data-zh="先用题目和原始论文独立作答。以下实验公开参考解，选择后再看。">Give your agent only the prompt and original paper. The experiment below reveals the reference solution after you choose.</p>
+          <p class="layer-query" data-zh="对所有满足内部精确解条件的材料，是否存在至少一种能在某个有限正频率下完全消除反射的分布？">Can any profile that gives the exact interior field eliminate all reflected power at a finite positive frequency?</p>
+          <div class="actions" id="predict">
+            <button type="button" class="btn" aria-pressed="false" data-zh="可以">Yes</button>
+            <button type="button" class="btn" aria-pressed="false" data-zh="不可以">No</button>
+            <button type="button" class="jump" aria-pressed="false" data-zh="查看推导">Show me</button>
+          </div>
+          <div id="layer-solution" hidden>
+            <strong id="finding" role="status"></strong>
+            <p class="small" data-zh="对照模型给出的唯一分布是 E = 2ˣ、ρ = 2³ˣ。两端的材料参数连续，但匹配位移和轴力仍需要反射波。">The comparison model selects E = 2ˣ and ρ = 2³ˣ. Material values meet continuously, yet matching displacement and axial force still requires a reflected wave.</p>
+            <div class="layer-plot">
+              <span data-zh="反射功率占比 · 百万分之一">Reflected power · ppm</span>
+              <output id="fraction" for="frequency control"></output>
+              <svg viewBox="0 0 364 172" role="img" aria-label="Reflected power in parts per million by nondimensional frequency" data-zh-aria-label="不同无量纲频率下的反射功率占比，单位为百万分之一">
+                <path class="axes" d="M42 14H348M42 80H348M42 146H348M42 14V146M195 14V146M348 14V146"/>
+                <text x="5" y="19">0.8</text><text x="5" y="85">0.4</text><text x="5" y="149">0.0</text>
+                <text x="42" y="166" text-anchor="middle">99.5</text><text x="195" y="166" text-anchor="middle">100</text><text x="348" y="166" text-anchor="middle">100.5</text>
+                <path id="spectrum"/>
+                <circle id="probe" r="5"/>
+              </svg>
+              <label for="frequency">ω / (2π) = <output for="frequency" id="cycles"></output></label>
+              <input id="frequency" type="range" min="99.5" max="100.5" value="100" step="0.001">
+              <label><input id="control" type="checkbox"> <span data-zh="对照 · 整根杆均匀">Control · uniform bar</span></label>
+            </div>
+            <button class="jump" type="button" id="restore-layer" data-zh="还原题设">Restore the original test</button>
+            <p class="small" data-zh="图中只画了一个窄频带。全频率结论来自解析证明。均匀杆对照放宽了 E(1) = 2 的条件。">The plot shows a narrow band. The proof covers all positive frequencies. The uniform control relaxes E(1) = 2.</p>
+          </div>
+          <div class="layer-links">
+            <a class="jump" href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb" target="_blank" rel="noopener" data-zh="在 Colab 中复算（含答案） ↗">Reproduce in Colab (spoilers) ↗</a>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer" target="_blank" rel="noopener" data-zh="四份首答与评审记录 ↗">Read four first attempts and reviews ↗</a>
+          </div>
+        </aside>
+        <aside id="ordinary-lab">
           <div class="switch">
             <button type="button" id="author" aria-pressed="true" data-zh="提交作答">Answer</button>
             <button type="button" id="reviewer" aria-pressed="false" data-zh="独立复核">Review a packet</button>

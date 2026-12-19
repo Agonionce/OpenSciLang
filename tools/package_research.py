@@ -10,7 +10,7 @@ ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 KIT = [
     "LICENSE", "research.html", "zh/research.html", "art/mark.svg", "site.css",
     "research.css", "lang.js", "agent-check.js", "rules.js", "agent-data.js",
-    "research-core.js", "research-replication.js", "research.js", "research.cjs",
+    "research-core.js", "research-replication.js", "research-layer.js", "research.js", "research.cjs",
     "docs/research.md",
 ]
 for group in ("l23", "l4", "l5"):

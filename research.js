@@ -9,7 +9,10 @@
     if (cls) node.className = cls;
     return node;
   };
-  const find = id => R.cases.find(c => c.id === id);
+  const layer = window.LayerAudit.item;
+  const allTasks = [...R.cases, layer];
+  const find = id => allTasks.find(c => c.id === id);
+  const prompt = () => item === layer ? layer.prompt[lang] : R.prompt(item.id,lang);
   const drafts = new Map();
   let item, incoming, readNumber = 0, timer;
 
@@ -32,9 +35,9 @@
       $("selection").select();
     }
   }
-  $("copy").onclick = () => copy(R.prompt(item.id, lang));
+  $("copy").onclick = () => copy(prompt());
   $("copy-template").onclick = () => copy(R.template(item, lang));
-  $("download").onclick = () => save(item.id + "-" + lang + ".txt", R.prompt(item.id, lang), "text/plain");
+  $("download").onclick = () => save(item.id + "-" + lang + ".txt", prompt(), "text/plain");
   $("share").onclick = () => {
     const url = pageURL("research.html#" + item.id);
     if (url.protocol === "file:") {
@@ -93,10 +96,10 @@
 
   const file = document.querySelector('input[name="packet"]');
   function render(next, reviewing = false) {
-    if (item) drafts.set(item.id, [$("reply").value, $("proof").value]);
+    if (item && item !== layer) drafts.set(item.id, [$("reply").value, $("proof").value]);
     item = next;
     const {id, level} = item, paper = level === 5, starter = level === 1;
-    const group = R.cases.filter(c => c.level === level);
+    const group = allTasks.filter(c => c.level === level);
     for (const link of $("levels").children) {
       if (Number(link.dataset.level) === level) {
         link.setAttribute("aria-current", "step");
@@ -118,7 +121,8 @@
       t("Primary literature", "原始文献")][level] + "   /   " + id;
     $("case-title").textContent = item.title[lang];
     $("abstract").textContent = item.summary[lang];
-    $("question").textContent = item.prompt[lang];
+    $("question").textContent = item === layer ?
+      item.prompt[lang].split("\n\n").slice(2).join("\n\n") : item.prompt[lang];
     $("sources").replaceChildren();
     for (const source of item.sources || []) {
       const a = make("a", source.label);
@@ -127,9 +131,18 @@
       a.rel = "noopener noreferrer";
       $("sources").append(a);
     }
-    $("criteria").hidden = starter;
+    $("layer-lab").hidden = item !== layer;
+    $("ordinary-lab").hidden = item === layer;
+    $("criteria").hidden = starter || item === layer;
     $("criteria").open = false;
     $("starter-practice").hidden = !starter;
+    if (item === layer) {
+      ++readNumber;
+      file.value = "";
+      incoming = undefined;
+      $("desk").hidden = false;
+      return;
+    }
     $("rubric").replaceChildren(...R.rubric(id, lang).map(d => make("li", d.question)));
     $("reply-title").textContent = paper ? t("Research report", "研究报告") :
       starter ? t("Agent reply", "Agent 作答") : t("Proof certificate", "数学证书");
@@ -253,6 +266,37 @@
     R.readReview(record);
     save(incoming.id + "-review.json", record);
   };
+
+  const dial = $("frequency"), uniform = $("control");
+  function drawPower() {
+    const f = dial.valueAsNumber;
+    const ppm = x => window.LayerAudit.power(x,uniform.checked)*1e6;
+    const y = x => 146 - 165*ppm(x);
+    const data = Array.from({length:401}, (_, i) =>
+      (i === 0 ? "M" : "L") + (42 + 306*i/400) + " " + y(99.5 + i/400));
+    $("spectrum").setAttribute("d",data.join(""));
+    $("probe").setAttribute("cx",42 + 306*(f-99.5));
+    $("probe").setAttribute("cy",y(f));
+    $("cycles").value = f.toFixed(3);
+    $("fraction").value = ppm(f).toFixed(7) + " ppm";
+  }
+  dial.oninput = uniform.onchange = drawPower;
+  $("restore-layer").onclick = () => {
+    dial.value = 100;
+    uniform.checked = false;
+    drawPower();
+  };
+  [...$("predict").children].forEach((btn,i) => {
+    btn.onclick = () => {
+      for (const other of $("predict").children) other.setAttribute("aria-pressed",String(btn === other));
+      $("finding").textContent = [
+        t("Even a tiny reflection matters here.", "这里需要区分极小反射与严格为零。"),
+        t("Correct. Reflection is always positive.", "正确。反射功率占比始终为正。"),
+        t("There is no exact match.", "没有严格零反射的频率。")][i];
+      $("layer-solution").hidden = false;
+      $("restore-layer").click();
+    };
+  });
 
   function route() {
     const next = find(location.hash.slice(1)) || find("transit");

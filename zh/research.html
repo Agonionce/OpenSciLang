@@ -34,6 +34,7 @@
   <script defer src="../research-l5.js"></script>
   <script defer src="../research-core.js"></script>
   <script defer src="../research-replication.js"></script>
+  <script defer src="../research-layer.js"></script>
   <script defer src="../research.js"></script>
 </head>
 <body id="top">
@@ -111,7 +112,42 @@
             <ul id="rubric"></ul>
           </details>
         </article>
-        <aside>
+        <aside id="layer-lab" hidden>
+          <p class="eyebrow">论文审计　/　01</p>
+          <h2>先做预测</h2>
+          <p class="small">先用题目和原始论文独立作答。以下实验公开参考解，选择后再看。</p>
+          <p class="layer-query">对所有满足内部精确解条件的材料，是否存在至少一种能在某个有限正频率下完全消除反射的分布？</p>
+          <div class="actions" id="predict">
+            <button type="button" class="btn" aria-pressed="false">可以</button>
+            <button type="button" class="btn" aria-pressed="false">不可以</button>
+            <button type="button" class="jump" aria-pressed="false">查看推导</button>
+          </div>
+          <div id="layer-solution" hidden>
+            <strong id="finding" role="status"></strong>
+            <p class="small">对照模型给出的唯一分布是 E = 2ˣ、ρ = 2³ˣ。两端的材料参数连续，但匹配位移和轴力仍需要反射波。</p>
+            <div class="layer-plot">
+              <span>反射功率占比 · 百万分之一</span>
+              <output id="fraction" for="frequency control"></output>
+              <svg viewBox="0 0 364 172" role="img" aria-label="不同无量纲频率下的反射功率占比，单位为百万分之一">
+                <path class="axes" d="M42 14H348M42 80H348M42 146H348M42 14V146M195 14V146M348 14V146"/>
+                <text x="5" y="19">0.8</text><text x="5" y="85">0.4</text><text x="5" y="149">0.0</text>
+                <text x="42" y="166" text-anchor="middle">99.5</text><text x="195" y="166" text-anchor="middle">100</text><text x="348" y="166" text-anchor="middle">100.5</text>
+                <path id="spectrum"/>
+                <circle id="probe" r="5"/>
+              </svg>
+              <label for="frequency">ω / (2π) = <output for="frequency" id="cycles"></output></label>
+              <input id="frequency" type="range" min="99.5" max="100.5" value="100" step="0.001">
+              <label><input id="control" type="checkbox"> <span>对照 · 整根杆均匀</span></label>
+            </div>
+            <button class="jump" type="button" id="restore-layer">还原题设</button>
+            <p class="small">图中只画了一个窄频带。全频率结论来自解析证明。均匀杆对照放宽了 E(1) = 2 的条件。</p>
+          </div>
+          <div class="layer-links">
+            <a class="jump" href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/layer.ipynb" target="_blank" rel="noopener">在 Colab 中复算（含答案） ↗</a>
+            <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/layer" target="_blank" rel="noopener">四份首答与评审记录 ↗</a>
+          </div>
+        </aside>
+        <aside id="ordinary-lab">
           <div class="switch">
             <button type="button" id="author" aria-pressed="true">提交作答</button>
             <button type="button" id="reviewer" aria-pressed="false">独立复核</button>
