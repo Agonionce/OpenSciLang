@@ -1,0 +1,17 @@
+{
+  "task": "aerosol-2f0f61aeec15",
+  "source": "ref-2f0f61aeec15",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "反演有唯一解，能否保证 AOD 绝对误差不超过 0.01？只把表面反照率从 1/5 改到 8/25，最坏误差就从 1/560 升到 5/268，两次反演都可逆。",
+    "artifact": "在主文式(8)的一阶近似内做单波段合成试验。沿用 §3–4 的 800 nm 代表波长，参数为自设值，固定同一观测几何、单次散射反照率 SSA=9/10、非对称因子 g=2/3 和 AOD 真值 t=1/20。除波长外各量均无量纲。只改变已知表面反照率 A∈[0,1]。每次重新正演得到理想大气层顶反射率 γ，仪器读数记为 y=γ+e，始终允许 |e|≤1/10000。检验目标是对所有允许读数都有唯一解且 |反演值−t|≤1/100。\n\n式(8)–(10)给出 γ=A+D t，其中 D=(3A−1)(A−3)/20。式(13a)的两根中只有 1/3 在物理域内。此时回到正演式，y=A 时任意 0<t<0.1 都能解释该读数；y=A±1/10000 时没有精确解。若只要求残差落在误差界内，后两种读数仍与所有这些 t 相容。\n\nD≠0 时，反演误差恰为 e/D，故最坏绝对误差在端点取到，达标当且仅当 |D|≥1/100。临界点两侧 A=8/25 和 17/50 的最坏误差分别为 5/268 和 5/133，均超标，解仍落在低光学厚度范围。\n\n再做一个截断对照。仍取 A=1/3，把式(4)、(6)给的近似 R、T 直接代入式(5)，保留乘积项。由 R=3t/20、T=1−t/4 可得 γ−A=t²/80+t³/960。于是 t=1/40 和 1/20 在这个对照下已产生不同的 γ，但差仍小于 1/10000。精确重合依赖于一阶截断，仪器精度不足以区分又是另一件事。该对照没有补入多次散射。\n\n以下按列输出 A、正误差端点读数、对应反演值、最坏误差和是否达标，末行列出临界点的两种解集。\n\n```python\nfrom fractions import Fraction as Q\ns, g, t = Q(9,10), Q(2,3), Q(1,20)\neps, tol = Q(1,10000), Q(1,100)\ndef forward(a, x):\n    return (1+a*a)*s*x*(1-g)/2 + (1-2*x)*a + s*x*a*(1+g)\ndef invert(a, y):\n    d = (1+a*a)*s*(1-g)/2 + a*(s*(1+g)-2)\n    assert d == (3*a-1)*(a-3)/20\n    if not d:\n        return \"many\" if y == a else \"none\"\n    return (y-a)/d\n\nfor a, bound in [(Q(1,5), Q(1,560)), (Q(8,25), Q(5,268)),\n                 (Q(17,50), Q(5,133))]:\n    clean = forward(a,t)\n    assert invert(a,clean) == t\n    xs = [invert(a,clean+e) for e in (-eps,eps)]\n    assert all(0 < x < Q(1,10) for x in xs)\n    worst = max(abs(x-t) for x in xs)\n    assert worst == bound and (worst <= tol) == (a == Q(1,5))\n    print(a, clean+eps, xs[1], worst, worst <= tol)\na = Q(1,3)\nassert forward(a,t) == forward(a,Q(1,40)) == a\nassert invert(a,a) == \"many\"\nassert invert(a,a+eps) == invert(a,a-eps) == \"none\"\nprint(a, invert(a,a), invert(a,a+eps))\n\ndef product(x):\n    R = s*x*(1-g)/2\n    T = 1-x+s*x*(1+g)/2\n    return R+T*T*(a+a*a*R)\nfor x in (t,Q(1,40)):\n    assert product(x)-a == x**2/80+x**3/960\nassert 0 < product(t)-product(Q(1,40)) < eps\n```",
+    "evidence": [
+      "Huang, Arnott, Barnard & Holmes，Remote Sensing 13(3), 344（2021 出版版），https://doi.org/10.3390/rs13030344 。§2 式(8)–(10)定义 γ=I_tot/I₀ 并反演 AOD，式(13a)及其后讨论筛选临界反照率；§3 说明一维单次散射及低 AOD 假设。",
+      "对读 ref-54d4ec7b4618，Tian, Wei & Li，Remote Sensing 15(15), 3780（2023 出版版），https://doi.org/10.3390/rs15153780 。§2.2.1–2.2.2 用通过云和邻近像元筛查的 Terra/Aqua 1 km MCD19A2 MAIAC AOD 作输入，以地面站日尺度 PM₂.₅ 作目标。该目标不能充当柱 AOD 真值。"
+    ],
+    "limitations": [
+      "误差界和精度目标均为自设，检验的是式(10)对读数误差的响应，未复现式(12)的参数误差传播，也不外推到 MAIAC。",
+      "合成试验无时空配准窗口。对读文 §2.2.2 未指明所用 AOD 波段，不能默认与 800 nm 相同。跨仪器验证还需同波段、观测几何和明确时空窗口内的独立 AOD 参照及读数误差界。"
+    ]
+  }
+}
