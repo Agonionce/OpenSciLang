@@ -8,3 +8,4 @@ node_modules/
 bazel-*
 *.log
 .DS_Store
+*.pyz

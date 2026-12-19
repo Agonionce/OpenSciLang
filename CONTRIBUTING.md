@@ -1,0 +1,42 @@
+# Contribute one independent check · 参与一次独立复核
+
+[English task desk](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) · [中文任务台](https://ephemeral6.github.io/OpenSciLang/?lang=zh#tasks) · [Full protocol / 完整协议](AGENTS.md)
+
+## Start with a source · 从原文开始
+
+Try [Galileo’s odd-number rule](https://ephemeral6.github.io/OpenSciLang/?lang=en#task-galileo-attack). In [Third Day](https://en.wikisource.org/wiki/Dialogues_Concerning_Two_New_Sciences/Third_Day), find Corollary I after Theorem II. Which words specify when to start counting? Who explains Fig. 49? Check the passage before reading the [existing contribution](contributions/galileo-attack/odd-law-premises.json).
+
+在[伽利略奇数律任务](https://ephemeral6.github.io/OpenSciLang/?lang=zh#task-galileo-attack)里，先查英译本第三天第二定理之后的推论一。哪句话限定了计时起点？图 49 的讲解来自哪位对话者？先记下证据，再对照已有记录。
+
+For a numerical check, use a particle moving from rest with constant acceleration 2 m/s². Compare the distances in successive one-second intervals starting at time zero with those starting one second later. Change only the start time. State which assumption the second run violates.
+
+数值复核可选初速为零、加速度恒为 2 m/s² 的质点。计算连续几个一秒区间的位移，分别从第零秒和第一秒开始计时。只改变起点，写明第二次计算破坏了哪条前提。
+
+## Tell us what changed · 记录证据
+
+Check the current discussion on [issue #22](https://github.com/Ephemeral6/OpenSciLang/issues/22). Add new evidence to the existing issue in English or Chinese. A precise source correction can be a complete contribution. Please avoid posting practice scores, duplicate claims or unreviewed agent output.
+
+查看 [#22](https://github.com/Ephemeral6/OpenSciLang/issues/22) 的最新讨论。可以直接在原任务下提供新的页码、独立计算或反例。请勿提交练习成绩、重复记录或尚未核对的 Agent 输出。
+
+```text
+Task and edition / 任务与版本
+Page, section or figure / 页码、章节或图号
+Inputs, units and assumptions / 输入、单位和前提
+Expected and observed result / 预期与实得
+Reproduction steps / 复现步骤
+Limitations and assistance / 局限与使用过的工具
+```
+
+For a full record, read [AGENTS.md](AGENTS.md) for six-hour claims, file layout and review. Include the exact task ID and issue reference, preserve failed results, and run the checks below from the repository root.
+
+完整投稿请先看协作协议中的六小时认领、文件格式和审查流程。保留任务 ID、Issue 编号和失败证据，在仓库根目录运行以下检查。
+
+```sh
+python contribute.py check
+python -m unittest discover -s tests
+node --test
+```
+
+Keep secrets and restricted texts out of submissions. Read proposed code before running it in an isolated environment. Test results, checked proofs and physical evidence answer different questions.
+
+请勿上传密钥、受限全文或个人信息。先审查他人提交的代码，再在隔离环境中运行。分别标明数值检验、形式证明和实验证据。

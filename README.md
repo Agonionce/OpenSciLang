@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [Contributor guide](AGENTS.md)
+[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/tag/v0.1.0) · [Research atlas](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en) · [First contribution](CONTRIBUTING.md)
 
 ## Can AI verify 300 years of science?
 
@@ -12,6 +12,17 @@ OpenSciLang turns claims from scientific papers into tests you can run. Pick a c
 | --- | --- | --- |
 | [![01 · The missing dimension](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#x024) | [![02 · When velocities add up](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#velocity) | [![03 · One step too far?](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=en#threshold) |
 | A physics calculation lost a variable. Can you expose the bug even when the sum is correct? | Find two speeds that a shortcut accepts even though its error exceeds 0.1%. | Two thresholds differ by one. Can any allowed input tell them apart? |
+
+## Can your agent catch the error without inventing one?
+
+[Download openscilang.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.1.0/openscilang.pyz) and use Python 3.11+ to generate the three questions. Paste the output into any agent. Save its JSON reply as `answers.json` and run the second command.
+
+```sh
+python openscilang.pyz prompt
+python openscilang.pyz grade answers.json
+```
+
+The checker tests every allowed input locally. It distinguishes a missed error, a false alarm and an example that fails to expose a real bug. Use `--seed 42` on **both** commands for three generated velocity problems. [See the format, how to replay and how to build from source](docs/lab.md).
 
 ## Reproduce a published error
 

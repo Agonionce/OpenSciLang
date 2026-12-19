@@ -5,11 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Three science challenges. Submit a failing input or decide whether a counterexample exists." data-zh-content="挑战三道科学问题，提交让程序出错的输入，或判断反例是否存在。">
   <title data-zh="反例挑战 · OpenSciLang">Counterexample lab · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/challenges.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Counterexample lab · OpenSciLang">
+  <meta property="og:description" content="Three science challenges. Submit a failing input or decide whether a counterexample exists.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/challenges.html">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/share.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="OpenSciLang. Can AI verify 300 years of science? Browser challenges and an offline Python lab.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./challenges.css">
   <script defer src="./lang.js"></script>
   <script defer src="./rules.js"></script>
+  <script defer src="./practice-card.js"></script>
   <script defer src="./challenges.js"></script>
 </head>
 <body id="top">
@@ -44,12 +56,16 @@
       <a href="#velocity"><b>02</b><span data-zh="速度合成">Velocity addition</span></a>
       <a href="#threshold"><b>03</b><span data-zh="整数边界">Integer limits</span></a>
     </nav>
-    <noscript>Enable JavaScript to submit answers. 请启用 JavaScript 作答。</noscript>
+    <noscript>
+      <style>.bench, #answers, .explain {display:none}</style>
+      Enable JavaScript to submit answers. 请启用 JavaScript 作答。
+      <a class="jump" href="./x024.html">Read the worked example</a>
+    </noscript>
     <section class="challenge" aria-labelledby="question">
       <div class="heading">
         <p class="eyebrow"><span class="seal"></span><span id="case-label"></span></p>
-        <h1 id="question" tabindex="-1"></h1>
-        <p id="description"></p>
+        <h1 id="question" tabindex="-1">The sum is right. Is the split?</h1>
+        <p id="description">Find a counterexample to a faulty parameter split in X024, then test two shortcuts for adding velocities.</p>
       </div>
       <div class="bench">
         <section class="inputs">
@@ -82,9 +98,16 @@
       </div>
       <div id="feedback" role="status" hidden></div>
       <div class="actions" id="progress" hidden>
-        <button id="advance" class="btn primary"></button>
-        <button id="share" class="btn" data-zh="复制成绩和挑战链接">Copy score and challenge link</button>
-        <button id="restart" class="jump" data-zh="重新开始">Start over</button>
+        <img id="card-preview" alt="" width="1200" height="630" hidden>
+        <div class="progress-controls">
+          <a id="download-card" class="btn primary" hidden>
+            <svg class="icon" aria-hidden="true"><path d="M10 2v11m-5-5 5 5 5-5M3 13v4h14v-4"/></svg>
+            <span data-zh="下载练习成绩卡 PNG">Download practice card (PNG)</span>
+          </a>
+          <button id="advance" class="btn primary"></button>
+          <button id="share" class="btn" data-zh="复制成绩和挑战链接">Copy score and challenge link</button>
+          <button id="restart" class="jump" data-zh="重新开始">Start over</button>
+        </div>
       </div>
       <details class="explain">
         <summary data-zh="来源与推导">Source and derivation</summary>

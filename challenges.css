@@ -36,13 +36,25 @@
 .copy {margin-left:auto}
 #feedback {padding:16px 20px;background:#e2eddf;border-left:3px solid #256354;margin-top:20px}
 #feedback.retry {background:#f9e7d8;border-color:var(--accent)}
-#feedback strong {display:block;font-size:18px;margin-bottom:5px}
+#feedback strong {display:flex;justify-content:space-between;gap:4px 15px;flex-wrap:wrap;font-size:18px;margin-bottom:5px}
+#feedback strong span {white-space:nowrap;color:#28594e}
+#feedback .jump {display:block;width:fit-content;margin-top:8px;font-weight:600}
+.progress-controls {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#progress.with-card {display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(20px,4vw,48px)}
+#card-preview {display:block;width:100%;height:auto;border-radius:7px}
+.with-card .progress-controls {display:grid;grid-template-columns:1fr auto;gap:14px 18px}
+.with-card .btn {grid-column:1/-1}
+.with-card .jump {grid-column:auto;text-align:left;min-height:40px}
+.with-card #restart {color:var(--muted)}
 .explain {margin:32px 0 14px;border-block:1px solid var(--edge);padding-bottom:18px}
 .explain summary {display:flex;justify-content:space-between;font-weight:600;padding:18px 0 0}
 .explain p {margin:14px 0}
 .explain a {display:inline-block;margin-right:20px}
 .scope {font-size:14px;color:var(--muted)}
 @media(max-width:800px) {
+  #progress.with-card {grid-template-columns:1fr;gap:15px}
+  .with-card .progress-controls {gap:9px 12px}
+  .progress-controls .jump {padding:6px 0}
   .bench {grid-template-columns:minmax(0,1fr)}
   .bench .lab {border-radius:0 0 7px 7px}
   .cases {gap:10px;margin:14px 0 22px}
