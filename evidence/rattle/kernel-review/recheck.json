@@ -1,0 +1,280 @@
+{
+  "scope": "Local WSL2 rebuild with existing compiler. Hardware, physical assumptions and compiler correctness are outside this comparison.",
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "bazel": "bazel 9.3.1",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=5",
+    "--keep_going"
+  ],
+  "kernels": [
+    {
+      "pr": 286,
+      "kernel": "velocity",
+      "receipt": "evidence/rattle/velocity-stage1/receipt.json",
+      "theorem_sha256": "2cdcc7e455bce7463f51188778471bd7ec97c651004259a973fa8752a7408e93",
+      "rejected_by_theorem": [
+        "mutant_break_symmetry",
+        "mutant_narrow_u8_mul",
+        "mutant_reject_origin",
+        "mutant_threshold_66"
+      ]
+    },
+    {
+      "pr": 288,
+      "kernel": "heat",
+      "receipt": "evidence/rattle/heat-stage2/receipt.json",
+      "theorem_sha256": "0a74f6b0192781316d9fa5247643397e96d63d389e0dcbdc221b02c097777d56",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_dx",
+        "mutant_break_dirichlet_bc",
+        "mutant_relax_cfl",
+        "mutant_stencil_wrong_neighbor"
+      ]
+    },
+    {
+      "pr": 301,
+      "kernel": "velocity_io",
+      "receipt": "evidence/rattle/velocity-io/receipt.json",
+      "theorem_sha256": "9f5f0850e4f42ff4b12733381e52d1284ed2e844bb4b9426c00f65e3995f25a3",
+      "rejected_by_theorem": [
+        "threshold_66",
+        "swap_output",
+        "status_truncated",
+        "claim"
+      ],
+      "execution": {
+        "pr": 301,
+        "elf": "c87549c52fff7773fc163a2ded3330a6f605434a6269ada7998524909c379c38",
+        "frames": 65536,
+        "request_sha256": "281f79f89f0121c31db2bea5d7151db246349b25f5901c114505c18bfaa50ba1",
+        "reply_sha256": "488a1a721d2697ce493a728f0a797f460adf43e877b62b0ff4d02bf106da9e5c",
+        "theorem_sha256": "9f5f0850e4f42ff4b12733381e52d1284ed2e844bb4b9426c00f65e3995f25a3",
+        "frame_bytes": 2,
+        "truncated_suffix_lengths": [
+          1
+        ],
+        "accepted": 795
+      }
+    },
+    {
+      "pr": 302,
+      "kernel": "snell",
+      "receipt": "evidence/rattle/snell-classics/receipt.json",
+      "theorem_sha256": "4626dc1f0607759d2c6f3ad92689b596f981ea0feb43933b826f59c02a5ef6c6",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_n2",
+        "mutant_narrow_u8_mul",
+        "mutant_relax_tir_bound",
+        "mutant_swap_indices",
+        "mutant_truncate_int_div"
+      ]
+    },
+    {
+      "pr": 304,
+      "kernel": "parallel",
+      "receipt": "evidence/rattle/parallel-classics/receipt.json",
+      "theorem_sha256": "1df0718076290a799392ad46570038949c5ed841ce612b475684f481de01933d",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_denominator",
+        "mutant_narrow_u16_voltage",
+        "mutant_series_sum_confusion",
+        "mutant_truncate_int_div"
+      ]
+    },
+    {
+      "pr": 308,
+      "kernel": "galileo",
+      "receipt": "evidence/rattle/galileo-classics/receipt.json",
+      "theorem_sha256": "75626d30ea6e721c9b093cfd8ff3768a238d810ec3487ed99ed9a3951da5b6a9",
+      "rejected_by_theorem": [
+        "allow_nonzero_v0",
+        "drop_v0_term",
+        "left_euler_drift",
+        "u32_overflow_narrow",
+        "wrong_odd_factor"
+      ]
+    },
+    {
+      "pr": 310,
+      "kernel": "boyle",
+      "receipt": "evidence/rattle/boyle-classics/receipt.json",
+      "theorem_sha256": "2fba402d5cf0740b0e3e65502bc8611e8d9dd1ad0b439827f25fca1785c72920",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_volume",
+        "mutant_invert_monotonicity",
+        "mutant_narrow_u32_tol_mul",
+        "mutant_relax_tolerance_bound",
+        "mutant_truncate_int_div"
+      ]
+    },
+    {
+      "pr": 312,
+      "kernel": "newton",
+      "receipt": "evidence/rattle/newton-classics/receipt.json",
+      "theorem_sha256": "b406a3e1d4f769fd55dd5856cd575a37fa65483f292be871bf33790a6678c85c",
+      "rejected_by_theorem": [
+        "drop_cross_term",
+        "drop_y_component",
+        "i32_overflow_narrow",
+        "scalar_sum_conflation",
+        "wrong_dot_sign"
+      ]
+    },
+    {
+      "pr": 316,
+      "kernel": "kepler",
+      "receipt": "evidence/rattle/kepler-classics/receipt.json",
+      "theorem_sha256": "2e9ca293fafc9155aa9641c3a16bee9ac3e0bfb6c5a11a36bba7b892312a9648",
+      "rejected_by_theorem": [
+        "mutant_drop_positivity_guard",
+        "mutant_drop_u64_domain_cap",
+        "mutant_narrow_u32_cross",
+        "mutant_relax_tolerance_bound",
+        "mutant_swap_exponents"
+      ]
+    },
+    {
+      "pr": 326,
+      "kernel": "heat_io",
+      "receipt": "evidence/rattle/heat-io/receipt.json",
+      "theorem_sha256": "dadb3e8343c26fe2ae39dfe17addc3801c673d7c72a2e8233d7829d518bfec55",
+      "rejected_by_theorem": [
+        "relax_cfl",
+        "stencil_wrong_neighbor",
+        "swap_endian",
+        "status_truncated",
+        "claim"
+      ],
+      "execution": {
+        "pr": 326,
+        "elf": "90499293158c07c4287f922cb3747f802c0941ba5f69ee29ae57ac10b3b083b0",
+        "frames": 67072,
+        "request_sha256": "3c1b7da87d4c5591f66981d04757048ca00e68469887aacf6ee5d41c1f2b565b",
+        "reply_sha256": "8f09bff7e559a7b89e963b33d68ba70cdb212cd0c79c57dbc99eee4e00bd3639",
+        "theorem_sha256": "dadb3e8343c26fe2ae39dfe17addc3801c673d7c72a2e8233d7829d518bfec55",
+        "frame_bytes": 10,
+        "truncated_suffix_lengths": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "accepted": 26431
+      }
+    },
+    {
+      "pr": 334,
+      "kernel": "coulomb",
+      "receipt": "evidence/rattle/coulomb-classics/receipt.json",
+      "theorem_sha256": "f31ad444daf1ac4ca4f55be1424da15ca32628ff17a8eaceb63930104561aa74",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_distance",
+        "mutant_invert_monotonicity",
+        "mutant_linear_instead_of_square",
+        "mutant_narrow_overflow",
+        "mutant_relax_tolerance"
+      ]
+    },
+    {
+      "pr": 340,
+      "kernel": "kirchhoff",
+      "receipt": "evidence/rattle/kirchhoff-classics/receipt.json",
+      "theorem_sha256": "73a8cfe24ee4f1d59930360ad60a24fb4947a17cb3effbf136ce8c7bd29c0cf8",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_resistor",
+        "mutant_drop_kcl_branch",
+        "mutant_narrow_kvl_overflow",
+        "mutant_wrong_bridge_cross_product",
+        "mutant_wrong_kvl_galv_sign"
+      ]
+    },
+    {
+      "pr": 341,
+      "kernel": "cooling",
+      "receipt": "evidence/rattle/cooling-classics/receipt.json",
+      "theorem_sha256": "e6f2e1c7efd0bc20ec14e663f59535460abbc3d4e2e14b215ce9b5e5f40f8279",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_temp",
+        "mutant_conflate_linear_with_geometric",
+        "mutant_drop_strict_decreasing",
+        "mutant_flip_radiative_ineq",
+        "mutant_forget_ambient_subtraction",
+        "mutant_narrow_u16_mul"
+      ]
+    },
+    {
+      "pr": 346,
+      "kernel": "hooke",
+      "receipt": "evidence/rattle/hooke-classics/receipt.json",
+      "theorem_sha256": "f4b9c5dbce221d0e0dcce3610c87daffaa29f988c3502c267e0658bb3b5b789a",
+      "rejected_by_theorem": [
+        "mutant_allow_zero_extension",
+        "mutant_drop_half_in_energy",
+        "mutant_forget_baseline_subtraction",
+        "mutant_ignore_yield_limit",
+        "mutant_narrow_u16_energy",
+        "mutant_wrong_cross_ratio"
+      ]
+    }
+  ],
+  "vacuity": [
+    {
+      "name": "A0_baseline_true",
+      "passed": true
+    },
+    {
+      "name": "A1_ignore_i_unchanged_proof",
+      "passed": false
+    },
+    {
+      "name": "A2_vacuous_ignore_i_refl",
+      "passed": true
+    },
+    {
+      "name": "A3_vacuous_zero_refl",
+      "passed": true
+    },
+    {
+      "name": "A4_vacuous_double_mul",
+      "passed": true
+    },
+    {
+      "name": "B0_strengthened_true",
+      "passed": true
+    },
+    {
+      "name": "B1_strengthened_reject_ignore_i",
+      "passed": false
+    },
+    {
+      "name": "B2_strengthened_reject_zero",
+      "passed": false
+    },
+    {
+      "name": "B3_strengthened_reject_double",
+      "passed": false
+    },
+    {
+      "name": "B4_strengthened_reject_i_r2",
+      "passed": false
+    },
+    {
+      "name": "B5_strengthened_reject_bad_series",
+      "passed": false
+    },
+    {
+      "name": "B6_antt_refutations",
+      "passed": true
+    }
+  ]
+}
