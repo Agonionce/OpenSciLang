@@ -54,13 +54,17 @@
   if (new URLSearchParams(location.search).get("task") === "diffusion") $("skill-task").value = "diffusion";
   function showSkill() {
     const client = $("skill-client").value === "claude-code" ? "claude-code" : "codex";
-    $("skill-command").textContent = skillCommand.replace(/--agent codex$/, "--agent " + client);
+    const command = $("skill-source").value === "repo" ?
+      skillCommand.replace("https://ephemeral6.github.io/OpenSciLang", "Ephemeral6/OpenSciLang") : skillCommand;
+    $("skill-command").textContent = command.replace(/--agent codex$/, "--agent " + client);
     const task = $("skill-task").value;
     $("skill-check").hidden = task !== "report";
     $("skill-review").hidden = task !== "diffusion";
     $("skill-example").textContent = skillTasks.get(task) || firstCheck;
   }
-  $("skill-client").onchange = $("skill-task").onchange = showSkill;
+  $("skill-source").value = "repo";
+  $("skill-source").disabled = false;
+  $("skill-source").onchange = $("skill-client").onchange = $("skill-task").onchange = showSkill;
   $("skill-client").disabled = $("skill-task").disabled = false;
   $("copy-skill").hidden = $("copy-skill-example").hidden = false;
   $("copy-skill").onclick = () => copy($("skill-command").textContent);

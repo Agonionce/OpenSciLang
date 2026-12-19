@@ -12,7 +12,9 @@ A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a mode
 
 Assume one threshold, equal weights and rounding only at the end. Even putting all 2,955 allowed errors in the smaller class keeps TSS above 0.975. Change the class balance and both scores can fit. [See the assumptions and proof](audits/transit-metrics/)
 
-**[Give an agent the paper →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)** Paste only the linked prompt into a fresh chat. The agent chooses a claim, identifies an assumption, builds a model and tries to overturn its own conclusion.
+[![Audit this paper with OpenSciLang](art/audit-en.svg)](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Faxioms12040348)
+
+**[Turn your own paper into a challenge →](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en)** Paste a DOI or arXiv ID. Share the task or add the badge to your README. Give an agent only the [example prompt](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt) to try the planet study without hints.
 
 ## What can you try next?
 
@@ -114,7 +116,7 @@ python openscilang.pyz grade answers.json
 To check your own formulas, add the [OpenSciLang skill](skills/openscilang/SKILL.md) to a Codex project.
 
 ```sh
-npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
 
 [See an example, answer format and reproducibility guide](docs/lab.md)

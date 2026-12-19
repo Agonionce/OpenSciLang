@@ -12,7 +12,9 @@
 
 假设两项指标使用同一阈值、每条样本等权，最后才舍入。即使把允许的最多 2,955 个错误全放进较小的类别，TSS 仍高于 0.975。改变类别比例后，两项指标就能同时成立。[查看假设与证明](audits/transit-metrics/zh.md)
 
-**[让 Agent 独立审读这篇论文 →](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)** 新开对话，只粘贴链接里的题面。由 Agent 自己选命题、识别假设、建模并尝试推翻自己的结论。
+[![用 OpenSciLang 复核这篇论文](art/audit-zh.svg)](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Faxioms12040348)
+
+**[把自己的论文变成一道挑战 →](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)** 粘贴 DOI 或 arXiv 编号，分享题面或把徽章放进 README。想让 Agent 独立复核上面的行星论文，可以只给它[这份纯题面](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)。
 
 ## 接下来可以试什么？
 
@@ -114,7 +116,7 @@ python openscilang.pyz grade answers.json --lang zh
 也可以在 Codex 项目中安装 [OpenSciLang Skill](skills/openscilang/SKILL.md)，请 Agent 帮你找出自己公式和近似条件中的反例。
 
 ```sh
-npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
 ```
 
 [查看使用示例、答案格式和复现步骤](docs/lab.md)
