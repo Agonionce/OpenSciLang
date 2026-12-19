@@ -15,6 +15,13 @@ function run(args) {
   if (op === "list" && args.length <= 1) {
     return R.cases.map(c => [c.id, "L" + c.level, c.title.en, c.title.zh].join("\t")).join("\n");
   }
+  if (op === "discover" && args.length <= 3) {
+    const papers = require("./research-layer.js").discovery(R.cases.filter(c => c.level === 5));
+    if (args.length === 1) return papers.map((p,i) => [i+1, p.title.en, p.sources[0].url].join("\t")).join("\n");
+    const paper = papers.find((_,i) => String(i+1) === id);
+    if (!paper || !["en", "zh"].includes(lang)) throw Error("Use a listed paper number and en or zh.");
+    return paper.prompt[lang];
+  }
   if (op === "prompt" && [2, 3].includes(args.length)) return R.prompt(id, lang);
   if (op === "compare" && args.length === 3) {
     const [a,b] = args.slice(1).map(f => R.readReview(read(f, 524288)));
@@ -34,6 +41,7 @@ function run(args) {
   }
   throw Error([
     "node research.cjs list",
+    "node research.cjs discover [PAPER_NUMBER [en|zh]]",
     "node research.cjs prompt TASK [en|zh]",
     "node research.cjs check TASK en|zh ANSWER.json [DERIVATION.txt]",
     "node research.cjs pack TASK en|zh ANSWER.json [DERIVATION.txt]",

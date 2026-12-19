@@ -16,12 +16,13 @@ The offline lab uses Python 3.11 or later and its standard library. It never cal
 
 ## Reconstruct a classification report · 反推混淆矩阵
 
-Use the printed text from a binary test. Preserve displayed precision. The [Python guide](python.md) includes the wheel, notebook, exit codes and assumptions. A check using only the two class rows may yield more solutions than a full report including averages.
+Use the printed text from a binary or three-class test. Preserve displayed precision. The [Python guide](python.md) includes the wheel, notebook, exit codes and assumptions. Including the printed averages can rule out additional matrices.
 
-输入二分类报告的文本，保留小数位。工具会核验所有提供的分数，包括汇总行。参见 [Python 版说明](python.md#中文)及[推导](classification-report.md#中文)。
+输入二分类或三分类报告的文本，保留小数位。工具会核验所有提供的分数，包括汇总行。参见 [Python 版说明](python.md#中文)及[推导](classification-report.md#中文)。
 
 ```sh
 python openscilang.pyz reconstruct --demo
+python openscilang.pyz reconstruct --classes 3 --demo --cell 0 1
 python openscilang.pyz reconstruct report.txt --lang zh
 python openscilang.pyz reconstruct report.txt --check --json
 ```
@@ -60,18 +61,27 @@ Each `matches` checks the given table. A non-null `compatible_matrix` gives one 
 
 [Choose a task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) · [选择首个任务](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill) · [Skill source](../skills/openscilang) · [Index and checksum](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json)
 
-Review the five files first. With Node.js and the [Skills CLI](https://github.com/vercel-labs/skills), run one command in your project. Use the first for Codex or the second for Claude Code. This fetches the skill from the project website without cloning the repository. Its Python 3.11+ checks run locally with the standard library. Models and paper retrieval may need separate access.
+From a project directory with Node.js and Git, review the [skill files](../skills/openscilang), then choose one client. The CLI clones the public repository to locate the skill. [Skills CLI documentation](https://www.skills.sh/docs/faq) describes its aggregate installation counts and telemetry settings.
 
-先查看这五个文件。在装有 Node.js 的项目目录里任选一条命令，第一条用于 Codex，第二条用于 Claude Code。安装程序从官网下载技能，无需克隆仓库。复算脚本在本地运行，只用 Python 3.11 及以上版本的标准库。模型与论文原文可能需要另外联网。
+在装有 Node.js 和 Git 的项目目录中，先检查[技能文件](../skills/openscilang)，再选一条对应客户端的命令。CLI 会克隆公开仓库以查找技能。[Skills CLI 说明](https://www.skills.sh/docs/faq)介绍了安装统计和遥测选项。
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent claude-code
+```
+
+For a smaller download, use the project site instead. With Node.js and the [Skills CLI](https://github.com/vercel-labs/skills), run one command in your project. Use the first for Codex or the second for Claude Code. This fetches the skill from the project website without cloning the repository. Its Python 3.11+ checks run locally with the standard library. Models and paper retrieval may need separate access.
+
+想减少下载量，可以从官网只下载技能，无需克隆仓库。在装有 Node.js 的项目目录里任选一条命令，第一条用于 Codex，第二条用于 Claude Code。复算脚本在本地运行，只用 Python 3.11 及以上版本的标准库。模型与论文原文可能需要另外联网。
 
 ```sh
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
 ```
 
-For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
+For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
 
-手动安装时，复制整个 [openscilang 目录](../skills/openscilang)。Codex 放到 `.agents/skills/openscilang`，Claude Code 放到 `.claude/skills/openscilang`。请先核对是否已有同名技能。移除手动安装的版本时只删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。[发布版 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.3.0/openscilang-skill.zip) 含外层目录，适合手动解压。
+手动安装时，复制整个 [openscilang 目录](../skills/openscilang)。Codex 放到 `.agents/skills/openscilang`，Claude Code 放到 `.claude/skills/openscilang`。请先核对是否已有同名技能。移除手动安装的版本时只删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。[发布版 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.4.0/openscilang-skill.zip) 含外层目录，适合手动解压。
 
 Try the bundled example from the project root. The expected range is 0 through 98 errors across 2,500 compatible matrices. For Claude Code substitute `.claude` for `.agents`.
 
@@ -80,6 +90,14 @@ Try the bundled example from the project root. The expected range is 0 through 9
 ```sh
 python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json
 ```
+
+**Try a published paper.** Give a fresh agent [this prompt](../audits/diffusion/open.txt). Save its answer before you [compare two independent readings and rerun the calculation](../audits/diffusion/).
+
+**实测一篇论文。** 把[这份题面](../audits/diffusion/open.zh.txt)交给新会话。保存回答后，再[对照两份独立首答和精确复算](../audits/diffusion/zh.md)。
+
+For three classes, run `python -I .agents/skills/openscilang/scripts/lab.py reconstruct --classes 3 --demo --cell 0 1`. All 11 tables have 30 errors. The first class can send 0 to 10 mistakes to the second. [Reproduce with scikit-learn](three-classes.md).
+
+三分类时加 `--classes 3 --cell 0 1`。示例中 11 张矩阵都错了 30 次，但第一类被误判成第二类的次数从 0 到 10 都有可能。[查看推导](three-classes.md#中文)。
 
 > Use $openscilang to audit one claim in the attached paper. Locate the evidence, build the smallest model that can test it, and try to overturn your result. Report a control and any missing evidence.
 
