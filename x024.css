@@ -5,8 +5,8 @@ h1 {font-size:clamp(31px,4.2vw,56px);margin:14px 0;text-wrap:balance}
 .experiment {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
 .lab {padding:clamp(20px,2.5vw,34px)}
 .lab-title {border-bottom:1px solid #ffffff38;padding-bottom:16px;flex-wrap:wrap}
-.lab-title>span,.lab label span,.values {font:17px var(--mono)}
-.lab-title>span,.lab label span {color:#ffdaa1}
+.lab-title>span,.lab label span:not([data-zh]),.values {font:17px var(--mono)}
+.lab-title>span,.lab label span:not([data-zh]) {color:#ffdaa1}
 .lab label,figcaption,.presets,.values,.checks h3 {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lab label {margin-top:16px;font-size:15px;flex-wrap:wrap}
 .lab input {display:block;height:36px}
@@ -18,7 +18,7 @@ h1 {font-size:clamp(31px,4.2vw,56px);margin:14px 0;text-wrap:balance}
 .presets button[aria-pressed=true] {color:var(--ink);background:#ffdaa1;border-color:#ffdaa1}
 figure {margin:24px 0 0}
 figcaption {font-size:15px;font-weight:600}
-figcaption span,.notes i {font:italic 18px var(--serif)}
+figcaption span:not([data-zh]),.notes i {font:italic 18px var(--serif)}
 .bar {height:24px;background:repeating-linear-gradient(135deg,#9fdbcc 0 5px,#80c0b1 5px 7px);margin:8px 0;position:relative}
 .bar::before {content:"";display:block;width:var(--share,50%);height:100%;background:#ffd18e}
 .bar::after {content:"";position:absolute;top:-3px;bottom:-3px;left:var(--share,50%);width:2px;margin-left:-1px;background:#102e28}
@@ -51,7 +51,7 @@ figcaption span,.notes i {font:italic 18px var(--serif)}
 }
 @media(max-width:480px) {
   .lab {padding:16px 14px}
-  .lab-title>span,.lab label span,figcaption span,.values {font-size:15px}
+  .lab-title>span,.lab label span:not([data-zh]),figcaption span:not([data-zh]),.values {font-size:15px}
   .lab label,figcaption {font-size:14px}
   .check .equation {font-size:18px}
   figure {margin-top:18px}

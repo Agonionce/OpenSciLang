@@ -38,8 +38,8 @@ jobs:
         run: python kernel/audit.py --inputs-only
       - name: Test Python reference models and workers
         run: python -m unittest discover -s tests
-      - name: Test task coordination
-        run: node --test tests/claims.test.js
+      - name: Test task coordination, translations and challenges
+        run: node --test
       - name: Check JavaScript syntax
         shell: bash
         run: |

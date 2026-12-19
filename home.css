@@ -1,0 +1,57 @@
+/* The public entry point pairs a research question with a plotted surface. */
+.hero {grid-template-columns: 1.02fr 1fr; gap: 2%; padding: clamp(44px,5.2vw,78px) 0}
+.hero h1 {margin:20px 0 24px; font-size:clamp(53px,5.28vw,75px); font-weight:400; line-height:1.04; letter-spacing:-.054em}
+.hero em {color:var(--accent);white-space:nowrap}
+.hero h1 span {color:inherit;white-space:nowrap}
+@media(max-width:1080px) and (min-width:801px), (max-width:380px) {
+  .hero h1:lang(en) span:last-child {display:block}
+}
+:lang(zh) .hero h1 {font-weight:700;line-height:1.25;letter-spacing:-.055em;font-size:clamp(45px,4.55vw,63px)}
+:lang(zh) .hero em {font-style:normal}
+.hero .question {font-size:clamp(17px,1.35vw,19px);line-height:1.65;max-width:27em}
+.hero .actions {margin:28px 0 14px}
+.hero .primary span:last-child {font-size:21px;line-height:1}
+.atlas-link {display:inline-block;font-size:14px;color:var(--muted);border-bottom:1px solid #a7b3a5}
+.wave {margin:0;min-width:0}
+.wave img,.case img {display:block;width:100%;height:auto}
+.wave figcaption {font:italic 16px Georgia,serif;text-align:center;color:var(--muted);margin-top:12px}
+.wave figcaption span {font:12px var(--mono);color:var(--accent);margin-right:12px}
+.cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.case {padding:17px 22px 22px;display:block;background:#fbfaf4;border:1px solid #c6cfc3;border-radius:7px}
+.case:hover {border-color:var(--accent);background:#fffefa}
+.case div {display:flex;align-items:center;gap:13px;color:var(--muted);font-size:13px;font-weight:550}
+.case b,.go {color:var(--accent);font:16px var(--mono)}
+.go {margin-left:auto;font-size:21px}
+.case img {margin:14px 0 20px}
+.case h3 {font-size:clamp(21px,1.9vw,27px);letter-spacing:-.03em}
+.case p,.experiments p:not(.eyebrow) {color:var(--muted);font-size:15px;line-height:1.65;margin-top:10px}
+.experiments {display:grid;grid-template-columns:.85fr 1.15fr;gap:7%;align-items:center;padding-top:54px}
+.experiments h2 {margin:15px 0;font-size:clamp(30px,3vw,40px);letter-spacing:-.04em}
+.experiments p:not(.eyebrow) {font-size:16px;margin-bottom:24px}
+.adjust [data-zh] {grid-column:1;justify-self:start;color:inherit;font:inherit}
+#challenges .section-title {align-items:baseline}
+@media(max-width:1000px) {
+  .hero .btn {padding:10px 12px;font-size:14px;gap:7px}
+  .cards {gap:12px}
+  .case {padding:14px}
+  .experiments {gap:3%;grid-template-columns:.8fr 1.2fr}
+}
+@media(max-width:800px) {
+  .hero,.experiments,.cards {grid-template-columns:minmax(0,1fr);gap:24px}
+  .hero {padding:34px 0}
+  .hero h1 {font-size:clamp(40px,10vw,62px);margin:16px 0}
+  :lang(zh) .hero h1 {font-size:clamp(31px,8.8vw,53px)}
+  .hero .question {font-size:16px}
+  .wave {width:min(95%,445px);margin:auto}
+  .wave figcaption {font-size:14px;margin-top:6px}
+  .experiments {padding-top:32px}
+  .cards {gap:14px}
+  .case {padding:15px 20px 20px}
+  .case img {max-width:320px;margin:10px auto 12px}
+  .case h3 {font-size:24px}
+  .case p {margin-top:6px}
+}
+@media(max-width:410px) {
+  .hero .actions {gap:7px;margin-top:21px}
+  .hero .btn {font-size:13px;gap:6px;padding:11px 9px}
+}

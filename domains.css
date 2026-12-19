@@ -11,8 +11,8 @@ i,.formula {font-family:var(--serif);font-style:italic}
 .presets button:hover {border-color:var(--ink)}
 .presets [aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .controls label {font-weight:600;margin-top:10px;font-size:15px}
-.controls label span,dd,#comparison {font:16px var(--mono)}
-.controls label span {color:var(--accent)}
+.controls label span:not([data-zh]),dd,#comparison {font:16px var(--mono)}
+.controls label span:not([data-zh]) {color:var(--accent)}
 .controls input {background:linear-gradient(to right,#ae4126 var(--position),#c9d2c6 var(--position)) center/100% 3px no-repeat}
 dl {margin:14px 0 0;border-top:1px solid #a4b4a5;padding:10px 0}
 dl div {padding:4px 0}
@@ -56,6 +56,6 @@ figcaption,.key {font-size:13px;text-align:center}
   .key,.presets button {font-size:12px}
   .presets {gap:5px}
   .presets button {padding:7px 5px}
-  .controls label,.controls label span,#comparison {font-size:14px}
+  .controls label,.controls label span:not([data-zh]),#comparison {font-size:14px}
   .formula {font-size:17px}
 }

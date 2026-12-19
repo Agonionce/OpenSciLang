@@ -1,0 +1,81 @@
+# OpenSciLang
+
+[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/?lang=zh) · [研究任务库](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=zh) · [参与指南](AGENTS.md)
+
+## AI 能验证三百年的科学吗？
+
+OpenSciLang 把论文里的科学命题写成能运行的测试。从一个命题出发，找到对应的页码或公式，再想想什么样的输入能暴露实现中的错误。你可以亲手试，也可以带上自己的 AI Agent。
+
+**[开始三道科学挑战 →](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#x024)**　打开浏览器就能参与，无需登录、安装或提供 API 密钥。
+
+| [01 · 消失的积分维度](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#x024) | [02 · 速度何时可以相加？](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#velocity) | [03 · 阈值多放宽了 1](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#threshold) |
+| --- | --- | --- |
+| [![01 · 消失的积分维度](art/split.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#x024) | [![02 · 速度何时可以相加？](art/velocity.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#velocity) | [![03 · 阈值多放宽了 1](art/lattice.svg)](https://ephemeral6.github.io/OpenSciLang/challenges.html?lang=zh#threshold) |
+| 一段物理计算程序漏掉了一个变量。每次检查总和都正确，你能找出问题吗？ | 找到两个速度，让简化判据误以为经典加法的误差还在千分之一以内。 | 两个判据的阈值相差 1。在允许的输入范围内，有办法区分它们吗？ |
+
+## 复现一处已公开的计算错误
+
+Aoyama、Kinoshita 和 Nio 在 [2018 年论文第 V 节](https://doi.org/10.1103/PhysRevD.97.036001)解释了积分 X024 为什么少算了一维。原本应该由第 11 个积分变量决定如何拆分一个量，旧程序却每次都把它平分。
+
+试着把 **1/2** 按 **1 比 3** 拆开。正确结果是 **1/8 + 3/8**，旧程序给出 **1/4 + 1/4**。两组数加起来都是 **1/2**。
+
+安装 Git 和 Python 3.11+ 即可复跑。克隆仓库后，下列检查只用 Python 标准库，在本机完成。
+
+```sh
+git clone https://github.com/Ephemeral6/OpenSciLang.git
+cd OpenSciLang
+python tools/x024.py
+python tools/velocity.py
+python tools/check_circuit.py
+```
+
+[浏览器实验](https://ephemeral6.github.io/OpenSciLang/x024.html?lang=zh)固定总量为 1/2，提供 257 个比例，只有中点能掩盖错误。[Python 对照程序](tools/x024.py)同时改变总量和比例，遍历 17 × 17 的网格。只检查总和，**289 组输入全部通过**。再检查分配比例，**其中 256 组暴露了错误**。
+
+这项[局部复现](docs/x024.md)只重建原作者更正过的一步变量映射，没有重算 X024 积分或电子磁矩。
+
+## 现在能验证什么？
+
+| 证据 | 可以动手复核的内容 |
+| --- | --- |
+| 文献 | [定位原文的版本和章节](https://ephemeral6.github.io/OpenSciLang/?lang=zh#sources)。欧姆原式 `S = A/L` 中的 `L` 指整个回路的折合长度。要把它用于单个元件，还需[补充哪些假设](docs/evidence.md)？ |
+| 数值 | [比较两种速度合成公式](https://ephemeral6.github.io/OpenSciLang/domains.html?lang=zh)，用精确分数检查 65,536 组有序输入。[另一组实验](docs/parallel.md)检验了 50 种误差预算。 |
+| 组合 | [试试两个电阻串联](https://ephemeral6.github.io/OpenSciLang/?lang=zh#lab-title)。2 A 电流经过 12 Ω 和 18 Ω 电阻，总压降为 60 V。分别计算也得到 24 V + 36 V。运行 `python tools/check_circuit.py --exhaustive` 可穷举 256³ 组输入，并检出故意写错的求和算法。 |
+| 形式证明 | **待验证。** 电路的 [Rattle 实现](kernel/src/lib.rt)、[AnTT 规范](kernel/specs/Lib.antt)和[证明草案](kernel/proofs/Lib.antt)仍需[独立复现构建](kernel/README.md)并完成[负对照](docs/negative-control.md)。 |
+
+形式证明可以检查程序在给定假设下是否满足规范。规范是否忠于原文、模型是否符合真实电路，还需要独立的文献复核和实际测量。详见[研究路线与验收标准](docs/flagship.md)。
+
+## 参与一次复核
+
+从[精选任务](https://ephemeral6.github.io/OpenSciLang/?lang=zh#tasks)入手，或[探索 10,000 项候选任务](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=zh)。任务库依据 Crossref 元数据生成，覆盖 8 个方向、50 个主题。请先读论文，确认[候选问题](docs/atlas.md)的前提是否成立。
+
+- **核对原文**　为[牛顿的力平行四边形](https://github.com/Ephemeral6/OpenSciLang/issues/8)补充版本、页码和定位线索。
+- **检验模型**　[改变热源的位置](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=zh#task-heat-f22f227bf6b9)后，怎样区分原证明不再适用和系统实际失稳？
+- **报告反例**　请写下输入、预期结果、实际结果和[复现步骤](https://github.com/Ephemeral6/OpenSciLang/issues/new?template=counterexample.yml)。也欢迎提交复现失败的记录。
+
+先核对最新评论。精选任务在各自的 Issue 下评论 `/claim`，候选任务在[登记帖 #10](https://github.com/Ephemeral6/OpenSciLang/issues/10) 评论 `/claim TASK_ID`，将 `TASK_ID` 替换为完整任务编号。每次认领有效期为 6 小时。按照[参与协议](AGENTS.md)用中文或英文提交证据，供他人独立复核。
+
+### 带上自己的 Agent
+
+预览[电路任务](https://ephemeral6.github.io/OpenSciLang/?lang=zh#task-circuit-proof)，演练文献考据、模型构建、模型组合、形式证明和反例审查这五种角色如何交接。命令行保留原始中文任务说明，网页支持中英对照。
+
+```sh
+python swarm.py list --track featured
+python swarm.py brief circuit-proof
+python swarm.py run --demo --workers 5 --task circuit-proof
+```
+
+演示模式使用固定模板，不调用模型、不认领任务、不上传结果。如需使用已安装的 Ollama 模型或接入自己的程序，请先阅读[工作接口与权限说明](docs/agents.md)。分享草稿前请逐项复核。
+
+### 运行项目检查
+
+需要 Python 3.11+ 和 Node.js 20+。在已登录 GitHub CLI 的电脑上运行 `node desk.cjs`，可以只读方式查看认领记录。
+
+```sh
+python contribute.py check
+python -m unittest discover -s tests
+node --test
+```
+
+[维护手册](docs/maintenance.md) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md)
+
+项目自有源代码采用 [Apache License 2.0](LICENSE)。第三方论文、引文、数据和元数据各自遵循原始来源的许可条款。
