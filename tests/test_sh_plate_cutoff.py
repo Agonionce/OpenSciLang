@@ -1,10 +1,23 @@
 from fractions import Fraction as F
 import unittest
 
-from tools.sh_plate_cutoff import classify_sh_mode, shear_speed_squared
+from tools.sh_plate_cutoff import SHMode, classify_sh_mode, shear_speed_squared
 
 
 class SHCutoffTests(unittest.TestCase):
+    def test_direct_construction_preserves_exact_sign(self):
+        for value in (float("nan"), float("inf"), 0.0, True):
+            with self.subTest(value=value), self.assertRaises(TypeError):
+                SHMode(value)
+        for value in ("NaN", "1/0", ""):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                SHMode(value)
+        self.assertEqual(SHMode("-1/7").regime, "evanescent")
+        self.assertEqual(SHMode(0).regime, "cutoff")
+        self.assertIsNone(SHMode("0").wavelength_squared_m2)
+        self.assertIsInstance(SHMode(3).wavelength_squared_m2, F)
+        self.assertEqual(SHMode(3).wavelength_squared_m2, F(1, 3))
+
     def test_source_parameter_control(self):
         c2 = shear_speed_squared(7_400_000_000, ".33", 1230)
         self.assertEqual(c2, F(370000000000, 163590))
@@ -23,6 +36,15 @@ class SHCutoffTests(unittest.TestCase):
                 self.assertEqual(answer.regime, regime)
                 self.assertEqual(answer.k_over_2pi_squared_per_m2, expected)
                 self.assertEqual(answer.wavelength_squared_m2, 1 / expected if expected > 0 else None)
+
+    def test_material_endpoint_sensitivity(self):
+        # Treat the marginal ranges as a box, not a joint confidence region.
+        lowest = shear_speed_squared(6_300_000_000, ".37", 1272)
+        highest = shear_speed_squared(8_500_000_000, ".29", 1188)
+        for c2, lower_hz in ((lowest, 168_058), (highest, 208_161)):
+            self.assertLess((F(8, 1000) * lower_hz)**2, c2)
+            self.assertGreater((F(8, 1000) * (lower_hz + 1))**2, c2)
+            self.assertEqual(classify_sh_mode(100_000, ".004", 1, c2).regime, "evanescent")
 
     def test_half_thickness_or_kilohertz_are_not_substitutes(self):
         args = (250_000, ".004", 1, 1600**2)
@@ -53,7 +75,7 @@ class SHCutoffTests(unittest.TestCase):
                      (1, 1, F(1, 2), 1), (1, 1, 0, 0)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 classify_sh_mode(*args)
-        for args in [(0, 0, 1), (1, ".5", 1), (1, 0, -1)]:
+        for args in [(0, 0, 1), (1, ".5", 1), (1, -1, 1), (1, 0, -1)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 shear_speed_squared(*args)
         with self.assertRaises(TypeError):

@@ -12,7 +12,10 @@ from math import sqrt
 def _exact(value):
     if type(value) not in (int, str, F):
         raise TypeError("expected int, Fraction, or exact numeric text")
-    return F(value)
+    try:
+        return F(value)
+    except ZeroDivisionError as exc:
+        raise ValueError("numeric text must have a nonzero denominator") from exc
 
 
 def _positive(value):
@@ -33,6 +36,11 @@ def shear_speed_squared(young_pa, poisson, density_kg_m3):
 @dataclass(frozen=True)
 class SHMode:
     k_over_2pi_squared_per_m2: F
+
+    def __post_init__(self):
+        # Validate direct construction as well as classify_sh_mode results.
+        q = _exact(self.k_over_2pi_squared_per_m2)
+        object.__setattr__(self, "k_over_2pi_squared_per_m2", q)
 
     @property
     def regime(self):
