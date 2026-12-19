@@ -1,0 +1,10 @@
+OpenSciLang · Missing accuracies
+
+A single unweighted binary test has N cases, an arbitrary integer at least 2, with at least one true case of each class. The same positive class at one threshold has printed precision 0.80 and recall 0.80. Each is rounded independently to the nearest hundredth with either tie admitted. Define precision as zero when there are no predicted positives.
+
+1. For N = 100, can 67% accuracy occur? Can 69%? Supply a complete integer confusion matrix for each yes and an impossibility proof for each no.
+2. For every N, characterize all attainable integer numbers of correct predictions, including gaps. Give a construction for every attainable number and prove necessity. A bound on the endpoints alone is insufficient.
+3. Derive a count of distinct accuracies using a bounded number of integer arithmetic operations independent of N. Evaluate it at N = 10^60 + 37. Do not enumerate cases, tables or possible totals.
+4. What changes if 0.80 is exact? Identify a change in the evaluation protocol that would invalidate your conclusion.
+
+Use only this prompt. Distinguish the number of matrices from the number of attainable accuracies.

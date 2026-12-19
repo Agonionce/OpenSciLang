@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find every possible binary confusion matrix from precision, recall and sample size. Check the lowest and highest accuracy, add class support and export the counts as CSV." data-zh-content="已知精确率、召回率和总样本数，反推二分类混淆矩阵。计算准确率的上下界，补充正类样本数，下载所有相容矩阵。">
+  <title data-zh="如何从精确率和召回率反推混淆矩阵与准确率？ · OpenSciLang">Confusion matrix and accuracy from precision and recall · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/precision-recall.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/precision-recall.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/precision-recall.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/precision-recall.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Confusion matrix and accuracy from precision and recall · OpenSciLang">
+  <meta property="og:description" content="Find every possible binary confusion matrix from precision, recall and sample size. Check the lowest and highest accuracy, add class support and export the counts as CSV.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/precision-recall.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/precision-recall-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Both scores read 0.80. Can accuracy be 67%? What about 69%?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./precision-recall.css">
+  <script defer src="./lang.js"></script>
+  <script defer src="./precision-core.js"></script>
+  <script defer src="./precision-recall.js"></script>
+</head>
+<body id="top" class="pr-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/precision-recall.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="pr-layout">
+      <section aria-labelledby="question">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="二分类　/　反推混淆矩阵">BINARY CLASSIFICATION</span></p>
+        <h1 id="question" data-zh="准确率能有多高？">What accuracy is possible?</h1>
+        <p class="intro" data-zh="论文只给了正类的精确率和召回率？输入你知道的数字，看看哪些混淆矩阵符合报告。">Only have precision, recall and the test size? Find the confusion matrices that fit the positive class scores.</p>
+        <form id="inputs" novalidate autocomplete="off">
+          <div class="required">
+            <label><span data-zh="总样本数">Test size</span><input id="n" required inputmode="numeric" value="100" maxlength="7"></label>
+            <label><span data-zh="精确率 P">Precision</span><input id="precision" required inputmode="decimal" value="0.80" maxlength="12"></label>
+            <label><span data-zh="召回率 R">Recall</span><input id="recall" required inputmode="decimal" value="0.80" maxlength="12"></label>
+          </div>
+          <label class="mode"><span data-zh="分数含义">Treat scores as</span>
+            <select id="mode">
+              <option value="rounded" data-zh="显示的舍入值">Rounded as printed</option>
+              <option value="exact" data-zh="精确值">Exact values</option>
+            </select>
+          </label>
+          <p class="fine" id="unit-note" data-zh="0.80 和 80% 精度相同。0.8 的舍入区间更宽。">0.80 and 80% have the same precision. The interval for 0.8 is wider.</p>
+          <div class="optional">
+            <label><span data-zh="实际正类数">Actual positives</span><input id="actual" inputmode="numeric" placeholder="Optional" data-zh-placeholder="选填" maxlength="7"></label>
+            <label><span data-zh="已知准确率">Known accuracy</span><input id="accuracy" inputmode="decimal" placeholder="Optional" data-zh-placeholder="选填" maxlength="12"></label>
+          </div>
+          <p id="error" role="alert" hidden></p>
+          <div class="presets">
+            <button type="button" data-example="start" data-zh="重置示例">Reset example</button>
+            <button type="button" data-example="support" data-zh="50 个正类">50 positives</button>
+            <button type="button" data-example="known" data-zh="准确率 80%">80% accuracy</button>
+            <button type="button" data-example="possible" data-zh="试试 67%">Try 67%</button>
+            <button type="button" data-example="gap" data-zh="试试 69%">Try 69%</button>
+          </div>
+        </form>
+        <noscript><p data-zh="计算器需要启用 JavaScript。下方保留了示例和证明。">Enable JavaScript to calculate. The worked example and proof are below.</p></noscript>
+      </section>
+      <section id="output" class="lab" aria-labelledby="result-title">
+        <h2 id="result-title" data-zh="相容的准确率">Compatible accuracy</h2>
+        <div id="answer" aria-live="polite" aria-atomic="true">
+          <p id="bounds">66% – 98%</p>
+          <p id="count" data-zh="37 张混淆矩阵 · 18 种准确率">37 confusion matrices · 18 distinct accuracies</p>
+        </div>
+        <div id="graphic" hidden>
+          <svg id="strip" viewBox="0 0 510 30" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="axis"><span>0%</span><span id="scale-note"></span><span>100%</span></div>
+          <div class="pair">
+            <div class="matrix" id="worst">
+              <p class="end"><span class="which" data-zh="最低">Lowest</span><strong></strong></p>
+              <table>
+                <caption class="sr" data-zh="最低的混淆矩阵">Lowest confusion matrix</caption>
+                <thead><tr><td></td><th scope="col">+</th><th scope="col">−</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">+</th><td class="hit"><small>TP</small><b></b></td><td><small>FN</small><b></b></td></tr>
+                  <tr><th scope="row">−</th><td><small>FP</small><b></b></td><td class="hit"><small>TN</small><b></b></td></tr>
+                </tbody>
+              </table>
+              <p class="check"></p>
+            </div>
+            <div class="matrix" id="best">
+              <p class="end"><span class="which" data-zh="最高">Highest</span><strong></strong></p>
+              <table>
+                <caption class="sr" data-zh="最高的混淆矩阵">Highest confusion matrix</caption>
+                <thead><tr><td></td><th scope="col">+</th><th scope="col">−</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">+</th><td class="hit"><small>TP</small><b></b></td><td><small>FN</small><b></b></td></tr>
+                  <tr><th scope="row">−</th><td><small>FP</small><b></b></td><td class="hit"><small>TN</small><b></b></td></tr>
+                </tbody>
+              </table>
+              <p class="check"></p>
+            </div>
+          </div>
+          <p class="legend" data-zh="行 = 真实类别，列 = 预测类别。浅色两格之和为预测正确数。">Rows are actual classes, columns are predictions. The two light cells count correct predictions.</p>
+        </div>
+        <div class="actions" hidden id="sharing">
+          <button class="btn primary" type="button" id="copy-card" data-zh="复制模型卡摘要">Copy model card line</button>
+          <button class="btn" type="button" id="replay" data-zh="复制复算链接">Copy replay link</button>
+          <button class="btn" type="button" id="csv" data-zh="下载 CSV ↓">Save CSV ↓</button>
+        </div>
+        <p class="privacy" id="limits" data-zh="数据只在本地计算。复算链接和模型卡会公开输入的全部数字。">Calculated locally. A replay link or model card reveals every number you enter.</p>
+        <p id="notice" role="status"></p>
+        <textarea id="manual" readonly hidden aria-label="Copy manually" data-zh-aria-label="手动复制"></textarea>
+      </section>
+    </div>
+    <article class="guide">
+      <section>
+        <h2 data-zh="为什么 67% 可以，69% 却不行？">Why does 67% work but 69% fail?</h2>
+        <p data-zh="回到 100 个样本的合成示例。真阳性 66 个、假阳性 16 个、假阴性 17 个、真阴性 1 个。精确率为 66/82，召回率为 66/83，保留两位小数都是 0.80。一共预测对了 67 个。">Take the synthetic example of 100 cases. With 66 true positives, 16 false positives, 17 false negatives and 1 true negative, precision is 66/82 and recall is 66/83. Both round to 0.80. The classifier gets 67 right.</p>
+        <p data-zh="如果预测对了 69 个，两个错误数之和就是 31。一个最多 15，另一个至少 16。要让两项分数都落在 [0.795, 0.805] 内，前者要求真阳性最多 61，后者要求至少 63。两者无法同时满足。">At 69 correct, the two error counts sum to 31. One is at most 15, the other at least 16. To fit [0.795, 0.805], the smaller error count needs at most 61 true positives and the larger needs at least 63. No table can do both.</p>
+        <p data-zh="若 0.80 就是精确值，真阳性、假阳性、假阴性之比为 4∶1∶1。只有 16 张表，准确率最低 68%、最高 98%。给出实际正类数 50，两种解释都只剩同一张表。">If 0.80 is exact, TP, FP and FN have ratio 4 to 1 to 1. There are 16 tables with accuracy from 68% to 98%. Knowing there were 50 actual positives leaves one table under either interpretation.</p>
+      </section>
+      <section>
+        <h2 data-zh="使用条件">When the calculation applies</h2>
+        <p data-zh="单次无权重二分类，两类各有至少一个真实样本，正类相同，阈值相同。没有预测为正时，精确率按 0 处理。请勿输入跨折平均、宏平均、目标检测 AP 或多标签分数。">Use a single unweighted binary test with both classes present, the same positive class and one threshold. Precision is set to zero when no positive is predicted. Exclude fold averages, macro scores, detection AP and multilabel results.</p>
+        <p data-zh="样本数为 2 到 100 万。分数支持小数或百分数，最多六位小数。舍入按最后一位四舍五入的区间计算，包含两端中点。无解只排除这些假设下的整数表。相容表不超过一万张时可全部导出。">Enter 2 to 1,000,000 cases. Scores accept fractions in decimal form or percentages with up to six decimal places. Nearest rounding admits both ties at the last printed digit. No solution rules out only this set of assumptions. Export up to 10,000 compatible tables as CSV.</p>
+        <p><a id="challenge" data-lesson href="https://ephemeral6.github.io/OpenSciLang/prompts/precision-recall-en.txt" data-zh-href="https://ephemeral6.github.io/OpenSciLang/prompts/precision-recall-zh.txt" data-zh="只发题面给 Agent · 样本数 10⁶⁰ + 37 ↗">Give your agent just the problem · 10⁶⁰ + 37 cases ↗</a></p>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/precision-recall.md" data-zh="查看计数证明和参考解答 ↗">Counting proof and worked solution ↗</a></p>
+        <p><a href="./classification-report.html" data-zh="有完整的 scikit-learn 报告？粘贴复算 →">Have a full scikit-learn report? Paste it here →</a></p>
+      </section>
+    </article>
+  </main>
+  <footer class="wrap"><a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./research.html" data-zh="Agent 挑战">Agent challenges</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/precision-core.js" data-zh="查看计算源码 ↗">Calculator source ↗</a>
+    <a href="./#experiments" data-zh="选读与订阅">Follow experiments</a>
+  </footer>
+</body>
+</html>

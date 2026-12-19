@@ -101,6 +101,7 @@
   }
   function reset(title, summary) {
     current = null;
+    $("copy-card").disabled = true;
     $("ranges").hidden = $("share").hidden = true;
     for (const id of ["grid","tables","selected","share-note"]) $(id).replaceChildren();
     $("verdict").textContent = title;
@@ -146,6 +147,7 @@
       }
     }
     $("ranges").hidden = $("share").hidden = false;
+    $("copy-card").disabled = false;
     select(letters.indexOf(pair[0]),letters.indexOf(pair[1]));
   }
 
@@ -172,12 +174,12 @@
     }
     return [...out,"","[" + t("Reproduce with OpenSciLang","用 OpenSciLang 复算") + "](" + replay() + ")"].join("\n");
   }
-  async function copy(text,note) {
+  async function copy(text,note,success = t("Copied.","已复制。")) {
     const anchor = el("span","");
     $(note).replaceChildren(anchor);
     try {
       await navigator.clipboard.writeText(text);
-      anchor.textContent = t("Copied.","已复制。");
+      anchor.textContent = success;
     } catch {
       if (!anchor.isConnected) return;
       const field = document.createElement("textarea");
@@ -194,6 +196,12 @@
   $("challenge").onclick = () => copy(challenge,"puzzle-copy");
   $("link").onclick = () => copy(replay(),"share-note");
   $("evidence").onclick = () => copy(evidence(),"share-note");
+  $("copy-card").onclick = () => {
+    if (!current) return;
+    const {result,i,j} = current;
+    copy(ModelCard.three(result,i,j,replay(),window.OSL.lang), "share-note",
+      t("Model card line copied. Paste the Markdown into your README.", "已复制模型卡摘要。可将这行 Markdown 粘贴到 README。"));
+  };
   function detach() {
     if (location.hash.startsWith("#t1/")) {
       const url = new URL(location.href);

@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-19T20:21:00Z</updated>
+  <updated>2026-12-19T20:37:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/precision-recall.html</id>
+    <title>Can you recover accuracy from precision and recall?</title>
+    <updated>2026-12-19T20:37:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en" type="text/html" />
+    <category term="Machine learning" />
+    <summary>100 examples. Precision and recall both read 0.80. Could accuracy be 67%? What about 69%?</summary>
+    <content type="html">&lt;p&gt;100 examples. Precision and recall both read 0.80. Could accuracy be 67%? What about 69%?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;In this synthetic test, 37 confusion matrices fit. Accuracy can reach 67% but skips 69%. Knowing the actual number of positives can narrow the answer.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/precision-recall.md"&gt;Proof and worked examples&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/tides.html</id>
     <title>Half a day or half a month?</title>

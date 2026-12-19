@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="./three-classes.css">
   <script defer src="./lang.js"></script>
   <script defer src="./three-core.js"></script>
+  <script defer src="./model-card.js"></script>
   <script defer src="./three-classes.js"></script>
 </head>
 <body id="top">
@@ -163,9 +164,10 @@ weighted avg    0.9000  0.9000    0.9000      300</textarea>
         <div class="turn-actions">
           <button class="btn" type="button" id="link" data-zh="复制数值复算链接">Copy numeric replay link</button>
           <button class="btn" type="button" id="evidence" data-zh="复制所选格的证据">Copy evidence for this cell</button>
+            <button class="btn" type="button" id="copy-card" disabled data-zh="复制模型卡摘要">Copy model card line</button>
           <a class="ref" href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏 OpenSciLang ↗">Star OpenSciLang on GitHub ↗</a>
         </div>
-        <p data-zh="链接和证据中含分数与样本数，省略原始类别名。分享前请核对是否可公开。">Both exports include scores and sample sizes, with original labels removed. Check that you can share the numbers.</p>
+          <p data-zh="链接、证据和模型卡摘要中含分数与样本数，省略原始类别名。分享前请核对是否可公开。">All exports include scores and sample sizes, with original labels removed. Check that you can share the numbers.</p>
         <div id="share-note" role="status"></div>
       </div>
     </section>
