@@ -1,0 +1,18 @@
+{
+  "task": "sea-26434c290684",
+  "source": "ref-26434c290684",
+  "kind": "proposal",
+  "draft": {
+    "summary": "嘉义海岸单轨雷达能否独立确定相对海平面变化？按 Hung 等（doi:10.3390/rs10010040）式(5)–(7)，即使已知同期同基准的绝对海面速率，水平运动投影未知时，同一视线速率仍可对应不同沉降。合成对照中视线均为 −16 mm/年，相对海面分别上升 22 和 25 mm/年。论文用水准差值校正雷达场，原校正点的吻合不能单独验证未观测地点的精度。",
+    "artifact": "从视线到当地水位\n\nHung 等，Remote Sensing 10(1), 40（2017-12-26 在线，2018 卷期），§2.2–2.3、表2、§3.2。2007–2011 年逐年水准网平差；2007 年 3 月至 2011 年 3 月的 15 景 ALOS/PALSAR 升轨影像形成 29 幅干涉图，以 TCPInSAR 估计视线速率。按式(5)的方向约定，东、北、上为正，H=E cosφ+N sinφ 为水平投影，θ 为入射角，L=H sinθ+U cosθ。各速率均用 mm/年。固定 L，H 增加 δ 时 U 必减少 δ tanθ（cosθ≠0）。式(6)令水平运动为零，所得 U₀=L/cosθ 比真值多 H tanθ。用文中约 38.7° 和假设 H=4，偏差为 +3.2046 mm/年。\n\n若海面绝对速率 A 与陆地 U 同期、同址且已统一到同一地心框架，相对上升率 R=A−U，沉降时 U<0。故用 U₀ 会把 R 少算 H tanθ。常量高程零点不影响斜率，基准漂移会影响。速率本身不给基准年水位；恒速外推还需同一验潮零点的起始读数。验潮已含陆地运动，不能再减一次 U。\n\n精确对照与契约草案\n\n为免三角舍入，另设 sinθ=3/5，cosθ=4/5。固定 A=2、L=−16。取 (H,U)=(0,−20) 或 (4,−23)，两次 3H+4U 均为 −80，R 却从 22 变到 25。仅有 L 的算法无法分辨两者。若有独立水平约束 |H|≤4，则这个例子中 R∈[19,25]；没有约束时不可默认 H=0。\n\nRattle 草案 recover(los,h,sea) 的三个位置分别收视线、水平投影、绝对海面速率。requires 每项为 (键,有符号整数)，键固定为合成站 X、2007–2011、合成地心框架 F、mm/yr，数值绝对值≤10000。缺项值或错键拒绝。ensures 返回两项 i32，单位 1/4 mm/年，AnTT 等式 u+3H=5L，r+u=4A，故 u=4U、r=4R。中间乘积至多 50000，|u|≤80000，|r|≤120000。键只核对声明，真实共址、投影方向、同一拟合窗和参考框架转换需另有观测记录。\n\n```python\nfrom fractions import Fraction as F\nfrom math import radians, tan\n\n# One synthetic site, interval, common frame and mm/year\nkey = ('X',2007,2011,'F','mm/yr')\ndef recover(los,h,sea):\n    if any(type(p) is not tuple or len(p)!=2 or type(p[0]) is not tuple\n           or tuple(map(type,p[0]))!=(str,int,int,str,str) or p[0]!=key\n           or type(p[1]) is not int or abs(p[1])>10000\n           for p in (los,h,sea)):\n        raise ValueError\n    L,H,A = los[1],h[1],sea[1]\n    u = 5*L-3*H\n    return u,4*A-u\n\nfor H,U in [(0,-20),(4,-23)]:\n    L = F(3*H+4*U,5)\n    assert L == -16\n    u,r = recover((key,-16),(key,H),(key,2))\n    assert (u,r)==(4*U,4*(2-U)) and u+3*H==5*L\n    print(u/4,r/4)\nassert recover((key,10000),(key,-10000),(key,-10000))==(80000,-120000)\nfor bad in [('X',2010,2023,'F','mm/yr'),('X',2007,2011,'G','mm/yr'),\n            ('Y',2007,2011,'F','mm/yr'),('X',2007,2011,'F','cm/yr'),\n            ('X',2007,2011,'F','mm/yr')]:\n    for v in ([None,True,10001] if bad==key else [4]):\n        try:\n            recover((key,-16),(bad,v),(key,2))\n        except ValueError:\n            continue\n        raise AssertionError\nprint(round(4*tan(radians(38.7)),4))\n\n# Medan Table 2, printed metres converted to mm\nbm = [('02',301517,300775,-742),('06',135706,131486,-4220),\n      ('07',116972,88907,-28065),('08',8902,8903,-12),\n      ('16',423142,416095,-7047),('21',523906,523392,-514)]\nres = [(i,b-a-d) for i,a,b,d in bm if b-a!=d]\nassert res==[('08',13)]\nprint(res)\n```",
+    "evidence": [
+      "主文 https://www.mdpi.com/2072-4292/10/1/40 §4.1 图8，BDES 的 GPS 相对 KMNM 定位，与水准、压缩井速率约在 1 cm/年内相符。§4.2 图9–10附近报告忽略水平运动造成的沿海误差量级 0.1–4.6 mm/年。§5.4 图15Dongshi、Wengang（DSTG、WGTG）验潮趋势分别为 +43、+26 mm/年，差 17。区域投影误差并非验潮误差条，不能用来判定该差值的显著性，也不能把沿海最大沉降 45 mm/年代入两站。",
+      "§5.2 图12–13用水准点与雷达的速率差做克里金插值，再校正雷达场。图13回到水准点比较，未见这些点全部留出。可按空间分块留出整段水准线，排除留出点后重做改正，再比较同一批留出点校正前后的绝对残差。",
+      "指定对读 Lumban-Gaol 等，Remote Sensing 16 (2024) 865，https://www.mdpi.com/2072-4292/16/5/865 §2.1–2.2、§3.2 表2。棉兰 Sentinel-1A 用 2016、2017 年资料，表中六行却是 2010 与 2023 年 GPS 高程，差列单位 m。逐行以末减初，五行相符，BM08 得 8.903−8.902=+0.001 m，列值 −0.012 m，残差 +13 mm，超过三项各按最近毫米舍入合计 1.5 mm 的界。暂不选定哪一列应改。"
+    ],
+    "limitations": [
+      "对读以 2010 年点高为参考，2023 年 RTK-NTRIP 引用 Medan、Belawan 的 INA-CORS BIG。未见两期高程类型、垂直基准及其转换足以确认一致；表内差值即使除以 13 年也不能直接验证 2016–2017 年雷达速率。",
+      "未核图15两站原始时间序列的起止日期、验潮基准联测和雷达参考点运动，未由两站反推绝对海面。合成速率与角度只检验可辨识性，未重处理影像或做留出验证。仅运行 Python 算例，未运行 Rattle 或 AnTT。"
+    ]
+  }
+}
