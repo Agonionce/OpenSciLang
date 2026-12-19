@@ -65,23 +65,42 @@ Each `matches` checks the given table. A non-null `compatible_matrix` gives one 
 
 [Choose a task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill) · [选择首个任务](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill) · [Skill source](../skills/openscilang) · [Index and checksum](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json)
 
-From a project directory with Node.js and Git, review the [skill files](../skills/openscilang), then choose one client. The CLI clones the public repository to locate the skill. [Skills CLI documentation](https://www.skills.sh/docs/faq) describes its aggregate installation counts and telemetry settings.
+With Node.js, run one [Skills CLI](https://github.com/vercel-labs/skills) command in your project. The website serves just the skill. Its offline checks use the Python 3.11+ standard library. Models and paper retrieval may need separate access. [Read about CLI telemetry](https://www.skills.sh/docs/faq).
 
-在装有 Node.js 和 Git 的项目目录中，先检查[技能文件](../skills/openscilang)，再选一条对应客户端的命令。CLI 会克隆公开仓库以查找技能。[Skills CLI 说明](https://www.skills.sh/docs/faq)介绍了安装统计和遥测选项。
+在项目目录用 Node.js 运行下方对应客户端的命令。官网只提供技能包，离线复算只用 Python 3.11 及以上版本的标准库。模型和论文原文可能需要另外联网。[了解 CLI 的遥测选项](https://www.skills.sh/docs/faq)
 
-```sh
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
-npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent claude-code
-```
-
-For a smaller download, use the project site instead. With Node.js and the [Skills CLI](https://github.com/vercel-labs/skills), run one command in your project. Use the first for Codex or the second for Claude Code. This fetches the skill from the project website without cloning the repository. Its Python 3.11+ checks run locally with the standard library. Models and paper retrieval may need separate access.
-
-想减少下载量，可以从官网只下载技能，无需克隆仓库。在装有 Node.js 的项目目录里任选一条命令，第一条用于 Codex，第二条用于 Claude Code。复算脚本在本地运行，只用 Python 3.11 及以上版本的标准库。模型与论文原文可能需要另外联网。
+**Codex**
 
 ```sh
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex
+```
+
+**Claude Code**
+
+```sh
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
 ```
+
+<details>
+<summary>Install via GitHub with Git · 用 Git 从 GitHub 安装</summary>
+
+The CLI clones the public repository to locate the skill. Choose one client.
+
+这种方式会克隆公开仓库来查找技能。任选一条命令即可。
+
+**Codex**
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex
+```
+
+**Claude Code**
+
+```sh
+npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent claude-code
+```
+
+</details>
 
 For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
 

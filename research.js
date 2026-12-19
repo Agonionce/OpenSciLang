@@ -41,6 +41,9 @@
   }
   const skillCommand = $("skill-command").textContent;
   const firstCheck = $("skill-example").textContent;
+  const figureCheck = t(
+    "Use the openscilang skill to run audit --demo --json. Start with the four counts in the input for Figure 9. Derive accuracy and the true skill statistic (TSS) at one threshold with equal weights. Can rounding alone explain the two reported values? Keep both actual class sizes fixed and bound TSS over every table consistent with the printed accuracy. Show your reasoning and state what the calculation leaves unresolved.",
+    "用 openscilang 技能运行 audit --demo --json。从输入中图 9 的四个计数出发，在同一阈值、样本等权的条件下推导准确率和真技能统计量（TSS）。仅靠舍入能解释两项报告值吗？固定两类真实样本数，在所有符合报告准确率的混淆矩阵中，求 TSS 的上下界。给出推导，并说明计算仍无法确定什么。");
   const paperCheck = t(
     "Use the openscilang skill to audit one claim in the paper I supply. Locate the passage, state the assumptions, reconstruct the smallest model that tests the claim and try to refute your conclusion. Give a control, the calculation and what remains unknown.",
     "使用 openscilang 技能，复核我提供的论文。自行选择一个可检验的主张，定位原文、列出假设、建立最小模型，尝试推翻自己的结论。给出对照、计算过程与仍然缺失的证据。");
@@ -53,7 +56,7 @@
   const digitsCheck = t(
     "Use the openscilang skill. One unweighted binary test on 899 handwritten digits treats 8 as positive. Both classes occur. Precision reads 0.94 and recall 0.92 at the same threshold. Could exactly 886 predictions be correct? What about 887? Give a table or an integer impossibility argument for each. Compare nearest rounding with both ties allowed against Python float formatting. How much does knowing there were 88 actual 8s resolve?",
     "使用 openscilang 技能。一次无权重二分类测试有 899 个手写数字，把 8 作为正类，两类真实样本均存在。同一阈值下，精确率显示 0.94，召回率显示 0.92。可以恰好判对 886 个吗？887 个呢？分别给出矩阵或整数约束下的不可能性证明。比较包含两端中点的最近舍入与 Python 浮点格式化。再给出实际有 88 个 8，能确定什么？");
-  const skillTasks = new Map([["report", firstCheck], ["digits", digitsCheck], ["paper", paperCheck], ["diffusion", diffusionCheck], ["draw", drawCheck]]);
+  const skillTasks = new Map([["report", firstCheck], ["figure9", figureCheck], ["digits", digitsCheck], ["paper", paperCheck], ["diffusion", diffusionCheck], ["draw", drawCheck]]);
   if (lang === "zh") $("skill-comparison").href = "https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/zh.md";
   const requestedSkill = new URLSearchParams(location.search).get("task");
   if (skillTasks.has(requestedSkill)) $("skill-task").value = requestedSkill;
@@ -65,12 +68,19 @@
     const task = $("skill-task").value;
     $("skill-check").hidden = task !== "report";
     $("skill-digits").hidden = task !== "digits";
+    $("skill-figure9").hidden = task !== "figure9";
     $("skill-review").hidden = task !== "diffusion";
     $("skill-example").textContent = skillTasks.get(task) || firstCheck;
   }
-  $("skill-source").value = "repo";
   $("skill-source").disabled = false;
-  $("skill-source").onchange = $("skill-client").onchange = $("skill-task").onchange = showSkill;
+  $("skill-source").onchange = $("skill-client").onchange = showSkill;
+  $("skill-task").onchange = () => {
+    showSkill();
+    const url = new URL(location.href);
+    if (url.hash !== "#skill" && !url.searchParams.has("task")) return;
+    url.searchParams.set("task", $("skill-task").value);
+    history.replaceState(history.state, "", url);
+  };
   $("skill-client").disabled = $("skill-task").disabled = false;
   $("copy-skill").hidden = $("copy-skill-example").hidden = false;
   $("copy-skill").onclick = () => copy($("skill-command").textContent);

@@ -61,6 +61,20 @@ class SkillTests(unittest.TestCase):
             content = (ROOT / readme).read_text(encoding="utf-8")
             html = (ROOT / page.split("?")[0]).read_text(encoding="utf-8")
             self.assertIn(f"{site}/{page}#skill", content)
+            anchor = "agent-skill" if readme == "README.md" else "agent-技能"
+            self.assertIn(f"](#{anchor})", content.split("<details>", 1)[0])
+            heading = "Agent skill" if readme == "README.md" else "Agent 技能"
+            start = content.split("## " + heading + "\n", 1)[1].split("\n## ", 1)[0]
+            for client in ("codex", "claude-code"):
+                block = f"```sh\n{command}{client}\n```"
+                self.assertIn(block, start)
+                self.assertIn(block, docs)
+            separator = "&" if "?" in page else "?"
+            self.assertIn(f"{site}/{page}{separator}task=figure9#skill", start)
+            self.assertIn("audit --demo --json", start)
+            self.assertIn('<option value="figure9"', html)
+            self.assertIn('./metrics.html#m1/nearest/2938/2475/150227', html)
+            self.assertIn('<option value="site" selected', html)
             self.assertIn('<details id="skill">', html)
             self.assertIn(command + "codex", html)
             self.assertIn(f"{site}/.well-known/agent-skills/index.json", html)
@@ -96,6 +110,11 @@ class SkillTests(unittest.TestCase):
             self.assertNotIn("night",invalid.stderr)
             self.assertIn("R. Boyle", run("source", "boyle", "--lang", "zh").stdout)
             self.assertIn("不符", run("audit", "--demo", "--lang", "zh").stdout)
+            demo = json.loads(run("audit", "--demo", "--json").stdout)
+            self.assertEqual(demo["input"], {"tn": 149310, "fp": 463, "fn": 2475, "tp": 147752,
+                                             "accuracy_pct": "99.02", "tss": "0.97"})
+            self.assertTrue(demo["accuracy_pct"]["matches"])
+            self.assertFalse(demo["tss"]["matches"])
             table = '{"tn":8,"fp":2,"fn":1,"tp":9,"accuracy_pct":"85.0","tss":"0.70"}'
             data = json.loads(run("audit", "-", "--json", answer=table).stdout)
             self.assertEqual(data["tss"]["exact"], "7/10")
