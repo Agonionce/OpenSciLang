@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the project and identify the release or commit used. When using the Research Atlas, also identify the snapshot and cite the papers you consult."
+type: software
+title: "OpenSciLang"
+authors:
+  - name: "OpenSciLang contributors"
+repository-code: "https://github.com/Ephemeral6/OpenSciLang"
+url: "https://ephemeral6.github.io/OpenSciLang/"
+abstract: "An open project for turning scientific claims into reproducible checks. Includes browser exercises, a Python counterexample lab and a bilingual atlas of candidate research tasks."
+keywords:
+  - open science
+  - reproducible research
+  - scientific computing

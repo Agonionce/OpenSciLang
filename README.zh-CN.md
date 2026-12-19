@@ -65,6 +65,12 @@ python tools/check_circuit.py
 
 形式证明可以检查程序在给定假设下是否满足规范。规范是否忠于原文、模型是否符合真实电路，还需要独立的文献复核和实际测量。详见[研究路线与验收标准](docs/flagship.md)。
 
+## 为什么留出了论文，另一组里却还能见到它？
+
+从 **10,000 条候选任务**中按固定规则留出 2,000 条，其中 637 篇主论文仍出现在工作集的对读列表中。把互相关联的任务放在同一侧后，这项 DOI 重叠降为零。[Notebook](notebooks/atlas.ipynb) 展示了一对实际论文、完整计算以及分组后各学科比例的变化。
+
+[在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [下载双语 CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [字段、抽样偏差和已知错配](docs/atlas-data.md)
+
 ## 参与一次复核
 
 **[第一次投稿，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对一处原文、比较两组计算，在浏览器里生成投稿文件。[查看投稿指南](CONTRIBUTING.md)

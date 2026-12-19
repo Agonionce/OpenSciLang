@@ -9,6 +9,29 @@ dl div:last-child {padding-right:0}
 dt {font-size:13px;color:var(--muted)}
 dd {margin:0;font:clamp(22px,2vw,30px)/1.2 var(--serif)}
 dl div:first-child dd {color:var(--accent)}
+#dataset {margin:0 0 26px;background:#ebefe5;border-block:1px solid var(--edge);padding:12px 18px}
+.dataset-tools,#methods summary {display:flex;align-items:center;gap:12px 22px;flex-wrap:wrap}
+.dataset-tools .btn {font-size:14px;padding:8px 15px}
+#methods summary {width:fit-content;margin-left:auto;gap:9px;padding:8px 0;line-height:24px;font-size:14px;color:var(--muted)}
+#methods p {font-size:15px;max-width:94ch;margin:0 0 12px}
+#methods p:first-of-type {padding-top:16px;border-top:1px solid var(--edge);margin-top:12px}
+#methods a {display:inline-block;margin:0 16px 8px 0}
+@media(min-width:1020px) {
+  #methods {margin-top:-40px}
+  #methods summary {position:relative}
+  .dataset-tools {position:relative;z-index:1;width:fit-content}
+}
+@media(max-width:1019px) {
+  #methods summary {margin-left:0;padding-bottom:0}
+}
+@media(max-width:585px) {
+  #dataset {padding:12px}
+  .dataset-tools {gap:10px 16px}
+  .dataset-tools .btn {width:100%}
+}
+.review-flag {color:#923b1d;font-weight:600;font-size:14px}
+.detail .review-flag {padding:12px 16px;border-left:3px solid #b54422;background:#f5ebdf}
+.review-flag a {margin-left:8px;color:inherit}
 #loading {padding:20px 0 68px}
 .find {gap:12px}
 .find .search {flex:1;min-width:0;border-color:#8d9e90;background:#fffefa;height:54px;gap:14px;padding:0 18px}

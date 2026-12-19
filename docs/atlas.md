@@ -2,6 +2,10 @@
 
 [打开检索页](https://ephemeral6.github.io/OpenSciLang/explorer.html) · [浏览原始任务](https://ephemeral6.github.io/OpenSciLang/atlas.json) · [查看查询与校验值](../atlas.provenance.json)
 
+[下载双语 CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [数据字典和已知错配](atlas-data.md) · [运行 DOI 重叠检查](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb)
+
+**10,000 是任务条目数。** 其中 3 条有专门编写的问题，9,997 条复用 50 个主题问题。抽查发现 7 篇风光发电论文被误列在太阳风主题下，另有 3 篇编者按。[复核备注](../atlas-flags.json)和导出表保留这些编号，便于追踪纠错。空白标记表示没有已记录的问题。
+
 ## 一篇论文如何成为一个任务
 
 1. **取数**　2026-12-19 按 [50 组题名关键词](../tools/fetch_metadata.py)向 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/) 查询。每组取相关度排序前 850 条以内的期刊论文元数据，合计 41,414 条检索记录，含重复。未抓取论文全文。

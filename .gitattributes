@@ -1,5 +1,7 @@
 atlas.json text eol=lf
 atlas.provenance.json text eol=lf
+atlas-flags.json text eol=lf
+notebooks/*.ipynb text eol=lf
 LICENSE text eol=lf
 kernel/BUILD.bazel text eol=lf
 kernel/verify.py text eol=lf

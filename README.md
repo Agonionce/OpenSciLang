@@ -65,6 +65,12 @@ This [local reconstruction](docs/x024.md) covers one step the authors corrected.
 
 A proof can check a program against a specification under stated assumptions. The circuit still needs independent source review and physical measurements. See the [research roadmap](docs/flagship.md).
 
+## Can the same paper appear on both sides of a data split?
+
+In one fixed split of the **10,000 candidate tasks**, 637 of the 2,000 held-out papers also appeared as comparison papers in the working set. Keeping linked papers together reduced that DOI overlap to zero. The [notebook](notebooks/atlas.ipynb) shows a real pair, the full calculation and how the field mix changed.
+
+[Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb) · [Download the bilingual CSV](https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv) · [Fields, selection bias and known mismatches](docs/atlas-data.md)
+
 ## Contribute one check
 
 **[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace one source, compare two calculations and prepare a JSON record in your browser. [How to submit](CONTRIBUTING.md)
