@@ -1,0 +1,82 @@
+-- First-principles specifications for Newton's Law of Cooling & Radiative Deviation
+-- (I. Newton [anonymous], Scala graduum caloris, Phil. Trans. 22, 1701, pp. 824-829;
+-- Featured Task #27, cooling-attack).
+--
+-- Equal-interval temperature excesses d0, d1, d2 (Delta T = T - Ta) partition
+-- strictly decreasing positive cooling curves into three mutually exclusive regimes:
+--   1. GeometricDecayRat: (d1 // d0) == (d2 // d1)  [Newton 1701 constant cooling coeff]
+--   2. RadiativeSuperLinearRat: (d1 // d0) < (d2 // d1)
+--      [High-T T^4 radiation: hotter step loses a larger fraction, so retention ratio
+--       d1/d0 is smaller than d2/d1; backward geometric extrapolation d1^2/d2 < d0
+--       underestimates high temperatures such as antimony 631 C -> 390-550 C]
+--   3. SubGeometricRat: (d2 // d1) < (d1 // d0)
+--      [Includes all strictly decreasing positive linear decay triples by AM-GM]
+--
+-- Anti-cheating design:
+--   * `GeometricDecayRat`, `RadiativeSuperLinearRat`, and `SubGeometricRat` are
+--     marked `unfoldable` and stated directly as `native.Rat` ratio relations
+--     (`d1 // d0` vs `d2 // d1`), WITHOUT writing cleared-denominator products
+--     `d1 * d1` or `d0 * d2` in their bodies.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from native.Rat use ◌//◌, ◌<◌ as ◌<ℚ◌
+from std.Path use ◌≡◌
+
+-- Strictly positive, strictly decreasing 3-sample temperature excess: 0 < d2 < d1 < d0.
+abbrev pub StrictDecreasingPos : ℕ → ℕ → ℕ → Type 0
+StrictDecreasingPos d0 d1 d2 = (0 < d2) × (d2 < d1) × (d1 < d0)
+
+-- Anti-cheating geometric progression specification directly in native.Rat:
+-- equal time intervals => equal retention ratios d1 / d0 = d2 / d1.
+unfoldable pub GeometricDecayRat : ℕ → ℕ → ℕ → Type 0
+GeometricDecayRat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × ((d1 // d0) ≡ (d2 // d1))
+
+-- Cleared-denominator natural-number equivalent (proved <=> GeometricDecayRat).
+abbrev pub GeometricDecayNat : ℕ → ℕ → ℕ → Type 0
+GeometricDecayNat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × (d1 * d1 ≡ d0 * d2)
+
+-- Anti-cheating radiative / super-linear cooling specification in native.Rat:
+-- hotter step drops faster fractionally, so early retention ratio d1/d0 < later d2/d1.
+unfoldable pub RadiativeSuperLinearRat : ℕ → ℕ → ℕ → Type 0
+RadiativeSuperLinearRat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × ((d1 // d0) <ℚ (d2 // d1))
+
+abbrev pub RadiativeSuperLinearNat : ℕ → ℕ → ℕ → Type 0
+RadiativeSuperLinearNat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × (d1 * d1 < d0 * d2)
+
+-- Anti-cheating sub-geometric cooling specification in native.Rat:
+-- later retention ratio d2/d1 < early d1/d0 (contains all positive linear triples).
+unfoldable pub SubGeometricRat : ℕ → ℕ → ℕ → Type 0
+SubGeometricRat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × ((d2 // d1) <ℚ (d1 // d0))
+
+abbrev pub SubGeometricNat : ℕ → ℕ → ℕ → Type 0
+SubGeometricNat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × (d0 * d2 < d1 * d1)
+
+-- Linear (arithmetic) decay: equal absolute drops d0 - d1 = d1 - d2 (allows d2 = 0,
+-- as in the minimal counterexample (4, 2, 0)).
+abbrev pub LinearDecayNat : ℕ → ℕ → ℕ → Type 0
+LinearDecayNat d0 d1 d2 = (d2 < d1) × (d1 < d0) × (d0 + d2 ≡ 2 * d1)
+
+-- Strictly positive linear decay (0 < d2 < d1 < d0 and d0 + d2 = 2 * d1).
+abbrev pub LinearDecayPosNat : ℕ → ℕ → ℕ → Type 0
+LinearDecayPosNat d0 d1 d2 = StrictDecreasingPos d0 d1 d2 × (d0 + d2 ≡ 2 * d1)
+
+-- Geometric decay above ambient temperature ta: ta < t2 < t1 < t0 and excesses
+-- (t0 - ta, t1 - ta, t2 - ta) satisfy GeometricDecayRat (ambient-shift invariant).
+unfoldable pub GeometricAboveAmbientRat : ℕ → ℕ → ℕ → ℕ → Type 0
+GeometricAboveAmbientRat t0 t1 t2 ta =
+    (ta < t2) × (t2 < t1) × (t1 < t0)
+    × GeometricDecayRat (t0 - ta) (t1 - ta) (t2 - ta)
+
+-- Stefan-Boltzmann equivalent radiative factor h_rad / (eps * sigma) = (T^2 + Ta^2) * (T + Ta),
+-- where small-excess limit T -> Ta is 4 * Ta^3.
+abbrev pub rad_factor : ℕ → ℕ → ℕ
+rad_factor t_k ta_k = (t_k * t_k + ta_k * ta_k) * (t_k + ta_k)
+
+abbrev pub rad_small_excess_factor : ℕ → ℕ
+rad_small_excess_factor ta_k = 4 * (ta_k * (ta_k * ta_k))

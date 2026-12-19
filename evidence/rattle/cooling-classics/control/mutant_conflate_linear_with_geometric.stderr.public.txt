@@ -1,0 +1,64 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_cooling_pbammx1u:openscilang_cooling (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_cooling_pbammx1u:openscilang_cooling (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_cooling_pbammx1u:openscilang_cooling (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_cooling_pbammx1u/BUILD.bazel:3:15: Checking the theorem of //openscilang_cooling_pbammx1u:openscilang_cooling failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_cooling_pbammx1u:openscilang_cooling) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_cooling --output bazel-out/k8-fastbuild/bin/openscilang_cooling_pbammx1u/openscilang_cooling.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_geometric_cooling` has goals that its tactic doesn't prove
+  --> openscilang_cooling_pbammx1u/src/lib.rt:25:1
+   |
+25 | pub fn is_geometric_cooling(d0: u16, d1: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { d0 : ℕ; d1 : ℕ; d2 : ℕ; }
+      ranges : { d0 : args.d0 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      if-d2-gt0 : { is : 0 < args.d2; }
+      if-d2-d1 : { is : args.d2 < args.d1; }
+      if-d1-d0 : { is : args.d1 < args.d0; }
+      -- no longer known: if-d2-gt0, if-d2-d1, if-d1-d0
+      after-if-d2-gt0 : { value : Bool; branch :
+      | inl way
+        if-d2-gt0 : { is : 0 < args.d2; }
+        if-d2-d1 : { is : args.d2 < args.d1; }
+        if-d1-d0 : { is : args.d1 < args.d0; }
+        value-is : after-if-d2-gt0.value ≡ eqb (args.d0 + args.d2) (2 * args.d1)
+      | inr way
+        not-then-d2-gt0 : { branch :
+        | inl way
+          if-d2-gt0 : { is : args.d2 ≤ 0; }
+        | inr (inl way)
+          if-d2-gt0 : { is : 0 < args.d2; }
+          if-d2-d1 : { is : args.d1 ≤ args.d2; }
+        | inr (inr way)
+          -- as in the way before, through if-d2-gt0
+          if-d2-d1 : { is : args.d2 < args.d1; }
+          if-d1-d0 : { is : args.d0 ≤ args.d1; }
+        }
+        value-is : after-if-d2-gt0.value ≡ false
+      }
+    goal returns, line 33 : ⟦(result ≡ true) ↔ specs.GeometricDecayRat d0 d1 d2⟧ where d0 = args.d0, d1 = args.d1, d2 = args.d2, result = after-if-d2-gt0.value
+    goal returns-clause-unnamed-2, line 33 : ⟦(result ≡ true) ↔ specs.GeometricDecayNat d0 d1 d2⟧ where d0 = args.d0, d1 = args.d1, d2 = args.d2, result = after-if-d2-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌*◌ known.args.d1 known.args.d1) (Prim.Native.Nat.◌*◌ known.args.d0 known.args.d2)`
+      -- at `Prim.Native.Nat.◌*◌ known.args.d1 known.args.d1` = `4`, `Prim.Native.Nat.◌*◌ known.args.d0 known.args.d2` = `3`, `known.args.d2` = `1`, `known.args.d0` = `3`, `known.args.d1` = `2`, `known.after-if-d2-gt0.value` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌+◌ known.args.d0 known.args.d2) (Prim.Native.Nat.◌*◌ 2 known.args.d1)`
+      -- = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌+◌ known.args.d0 known.args.d2) (Prim.Native.Nat.◌*◌ 2 known.args.d1)` = `std.Bool.true`
+      -- `Prim.Native.Nat.◌*◌ known.args.d2 known.args.d0` = `3`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_cooling.crate.needs use is_geometric_cooling-returns-goal
+      pub is_geometric_cooling-returns {𝓁} : is_geometric_cooling-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_geometric_cooling-returns known = grind_qf
+
+found 1 error
+Target //openscilang_cooling_pbammx1u:openscilang_cooling failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.184s, Critical Path: 1.06s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

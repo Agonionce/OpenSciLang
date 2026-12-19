@@ -1,0 +1,34 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_cooling_7g1e5igw:openscilang_cooling (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_cooling_7g1e5igw:openscilang_cooling (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_cooling_7g1e5igw:openscilang_cooling (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_cooling_7g1e5igw/BUILD.bazel:3:15: Checking the theorem of //openscilang_cooling_7g1e5igw:openscilang_cooling failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_cooling_7g1e5igw:openscilang_cooling) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_cooling --output bazel-out/k8-fastbuild/bin/openscilang_cooling_7g1e5igw/openscilang_cooling.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `cooling_product_u32` has goals that its tactic doesn't prove
+  --> openscilang_cooling_7g1e5igw/src/lib.rt:15:1
+   |
+15 | pub fn cooling_product_u32(a: u16, b: u16) -> u32
+   | ^
+      this-call : ThisCall
+      args : { a : ℕ; b : ℕ; }
+      ranges : { a : args.a < (2 ^ 16); b : args.b < (2 ^ 16); }
+    goal overflow_mul-result, line 18 : (args.a * args.b) < (2 ^ 16)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_cooling.crate.needs use cooling_product_u32-overflow_mul-result-goal
+      pub cooling_product_u32-overflow_mul-result {𝓁} : cooling_product_u32-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      cooling_product_u32-overflow_mul-result known = grind_qf
+
+found 1 error
+Target //openscilang_cooling_7g1e5igw:openscilang_cooling failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.037s, Critical Path: 0.92s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,60 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_cooling_b32qd4nj:openscilang_cooling (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_cooling_b32qd4nj:openscilang_cooling (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_cooling_b32qd4nj:openscilang_cooling (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_cooling_b32qd4nj/BUILD.bazel:3:15: Checking the theorem of //openscilang_cooling_b32qd4nj:openscilang_cooling failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_cooling_b32qd4nj:openscilang_cooling) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_cooling --output bazel-out/k8-fastbuild/bin/openscilang_cooling_b32qd4nj/openscilang_cooling.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_radiative_superlinear_cooling` has goals that its tactic doesn't prove
+  --> openscilang_cooling_b32qd4nj/src/lib.rt:54:1
+   |
+54 | pub fn is_radiative_superlinear_cooling(d0: u16, d1: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { d0 : ℕ; d1 : ℕ; d2 : ℕ; }
+      ranges : { d0 : args.d0 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      after-if-d2-gt0 : { value : Bool; branch :
+      | inl way
+        if-d2-gt0 : { is : 0 < args.d2; }
+        if-d2-d1 : { is : args.d2 < args.d1; }
+        if-d1-d0 : { is : args.d1 < args.d0; }
+        cooling_product_u32 : { result : ℕ; ensures : { value : ⟦result ≡ a * b⟧ where a = args.d1, b = args.d1, result = cooling_product_u32.result; }; range : cooling_product_u32.result < (2 ^ 32); }
+        cooling_product_u32-then-d1-d0 : { result : ℕ; ensures : { value : ⟦result ≡ a * b⟧ where a = args.d0, b = args.d2, result = cooling_product_u32-then-d1-d0.result; }; range : cooling_product_u32-then-d1-d0.result < (2 ^ 32); }
+        value-is : after-if-d2-gt0.value ≡ ltb cooling_product_u32-then-d1-d0.result cooling_product_u32.result
+      | inr way
+        not-then-d2-gt0 : { branch :
+        | inl way
+          if-d2-gt0 : { is : args.d2 ≤ 0; }
+        | inr (inl way)
+          if-d2-gt0 : { is : 0 < args.d2; }
+          if-d2-d1 : { is : args.d1 ≤ args.d2; }
+        | inr (inr way)
+          -- as in the way before, through if-d2-gt0
+          if-d2-d1 : { is : args.d2 < args.d1; }
+          if-d1-d0 : { is : args.d0 ≤ args.d1; }
+        }
+        value-is : after-if-d2-gt0.value ≡ false
+      }
+    goal returns, line 62 : ⟦(result ≡ true) ↔ specs.RadiativeSuperLinearRat d0 d1 d2⟧ where d0 = args.d0, d1 = args.d1, d2 = args.d2, result = after-if-d2-gt0.value
+    goal returns-clause-unnamed-2, line 62 : ⟦(result ≡ true) ↔ specs.RadiativeSuperLinearNat d0 d1 d2⟧ where d0 = args.d0, d1 = args.d1, d2 = args.d2, result = after-if-d2-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌*◌ known.args.d1 known.args.d1) (Prim.Native.Nat.◌*◌ known.args.d0 known.args.d2)`
+      -- at `Prim.Native.Nat.◌*◌ known.args.d1 known.args.d1` = `4`, `Prim.Native.Nat.◌*◌ known.args.d0 known.args.d2` = `3`, `known.args.d2` = `1`, `known.args.d0` = `3`, `known.args.d1` = `2`, `known.after-if-d2-gt0.value` = `std.Bool.true`, `Prim.Native.Nat.◌*◌ known.args.d2 known.args.d0` = `3`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_cooling.crate.needs use is_radiative_superlinear_cooling-returns-goal
+      pub is_radiative_superlinear_cooling-returns {𝓁} : is_radiative_superlinear_cooling-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_radiative_superlinear_cooling-returns known = grind_qf
+
+found 1 error
+Target //openscilang_cooling_b32qd4nj:openscilang_cooling failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.111s, Critical Path: 0.98s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
