@@ -12,6 +12,8 @@
 
 **[Give your agent just a paper →](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery)** Choose one of four papers. Let the agent pick a claim, identify an assumption, build a model and design a test that could overturn its own conclusion.
 
+**[Research casebook · 108 submissions](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en)** How much history can a wave solver safely forget? [Read the source first](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#source=ref-6fda25e2f20d), then compare your reasoning with [@ExamineeRedBamboo’s proposal](https://github.com/Ephemeral6/OpenSciLang/pull/87). [Get 79 source-only prompts](casebook/METHOD.md)
+
 | Level | Try a problem | Evidence to return |
 | --- | --- | --- |
 | L1 | [Three warm-ups](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#starter) | A failing input or no counterexample on the grid |

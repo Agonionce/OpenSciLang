@@ -6,10 +6,16 @@ from html.parser import HTMLParser
 from pathlib import Path
 import re
 
+if __package__:
+    from . import casebook
+else:
+    import casebook
+
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
     "index": ("Can AI verify 300 years of science?", "AI 能验证三百年的科学吗？"),
+    "casebook": ("Research casebook, 108 submissions on 79 sources", "科学复核案例库，108 份投稿与 79 份来源"),
     "afterglow": ("Brightness readings 512, 192, 80, 36. Do they fix the fifth?", "亮度读数为 512、192、80、36，能确定第五次读数吗？"),
     "challenges": ("Three browser challenges about scientific counterexamples", "三道交互式科学反例挑战"),
     "first": ("Three science checks you can do with pencil and paper", "三道用纸笔就能复核的科学题"),
@@ -87,6 +93,18 @@ def metadata(page, html, zh):
     tags.append('<meta name="twitter:card" content="summary_large_image">')
     if page == "explorer":
         tags.extend(atlas_metadata(html, url, zh))
+    if page == "casebook":
+        data = {"@context": "https://schema.org", "@type": "Dataset",
+                "name": unescape(title), "url": url, "description": unescape(description),
+                "version": "01", "inLanguage": ["en", "zh-CN"],
+                "creator": {"@type": "Organization", "name": "OpenSciLang contributors",
+                            "url": "https://github.com/Ephemeral6/OpenSciLang"},
+                "distribution": [{"@type": "DataDownload", "encodingFormat": "application/jsonl",
+                                  "contentUrl": ORIGIN + "casebook/" + file + ".jsonl"}
+                                 for file in ("records", "sources-en", "sources-zh")]}
+        tags.append('<script type="application/ld+json">' +
+                    json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c") +
+                    '</script>')
     start = html.index('<link rel="canonical"')
     end = html.index('<link rel="icon"', start)
     return html[:start] + "\n  ".join(tags) + "\n  " + html[end:]
@@ -135,7 +153,7 @@ class ChinesePage(HTMLParser):
                 raw = re.sub(fr' {key}="[^"]*"', lambda _: f' {key}="{escape(value)}"', raw)
         raw = re.sub(r' data-zh(?:-[a-z-]+)?="[^"]*"', "", raw)
         # All HTML documents are paired. Both locales share assets and data.
-        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith("./evidence/"):
+        if tag in ("img", "script", "link") or attrs.get("href") in ("./atlas.json", "./conjectures.json") or attrs.get("href", "").startswith(("./evidence/", "./casebook/")):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))
@@ -149,11 +167,32 @@ class ChinesePage(HTMLParser):
             self.leaf = None
 
 
+def source_list(html):
+    """Link every editorial question and pinned submission without requiring JS."""
+    rows, sources = casebook.read()
+    items = []
+    for ref, info in sorted(sources.items(), key=lambda pair: pair[1]["title"].casefold()):
+        links = [f'<a href="{escape(info["url"])}">{escape(info["title"])} ({info["year"]}) ↗</a>']
+        for row in rows:
+            if row["source"] != ref:
+                continue
+            key = row["record"]
+            url = f'{casebook.REPO}/blob/{casebook.REV}/contributions/{key}.json'
+            links.append(f'<a data-record="{key}" href="{url}" data-zh="{escape(row["zh"])}">'
+                         f'{escape(row["en"])}</a>')
+        items.append("        <li>" + "".join(links) + "</li>")
+    start = html.index("<!-- sources:start -->") + len("<!-- sources:start -->")
+    stop = html.index("        <!-- sources:end -->", start)
+    return html[:start] + "\n" + "\n".join(items) + "\n" + html[stop:]
+
+
 def outputs():
     urls = []
     for page in PAGES:
         name = page + ".html"
         source = (ROOT / name).read_text(encoding="utf-8")
+        if page == "casebook":
+            source = source_list(source)
         if page == "index":
             # Keep the question playable on the homepage without a second request.
             lab = (ROOT / "afterglow.html").read_text(encoding="utf-8")

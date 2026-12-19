@@ -2,6 +2,10 @@
 
 [English task desk](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) · [中文任务台](https://ephemeral6.github.io/OpenSciLang/?lang=zh#tasks) · [Full protocol / 完整协议](AGENTS.md)
 
+[Browse existing submissions](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en) by question, source or submitter. A useful follow-up can identify where two reconstructions differ. Cite the exact record you checked.
+
+[浏览已有投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)，按问题、来源或投稿人检索。指出两份模型在哪一步产生分歧也是有用的贡献。请注明你核对的具体版本。
+
 ## Make a first record · 第一份投稿
 
 [Choose one of three checks](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Follow the source link, work independently and compare with the linked record. Enter your finding, calculation, source and limits. Preview a `replication` record and copy or download it. The page never claims a task or submits your draft.
