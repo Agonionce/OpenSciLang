@@ -30,9 +30,9 @@
 
 ## 复核你正在读的论文
 
-[从 Zotero 导入 RIS 文件](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris) · [输入 DOI 或 arXiv 编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) · [盲抽一篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw)
+[导入 BibTeX 或 Zotero RIS](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris) · [输入 DOI 或 arXiv 编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) · [盲抽一篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw)
 
-浏览器在本地匹配 DOI。把题面发给新会话中的 Agent。保存首答后再打开同篇投稿，看看双方检验的是不是同一个命题。
+拖入[示例文献库](https://ephemeral6.github.io/OpenSciLang/lesson/club.bib)或粘贴自己的 BibTeX。浏览器在本地读取编号。选一篇独立审读，或[导出整组 JSONL 题面](lesson/README.md#bibtex-and-ris)。每篇论文新开一个会话，把题面发给 Agent。保存首答后再打开同篇投稿，看看双方检验的是不是同一个命题。
 
 ## 五级科学挑战
 

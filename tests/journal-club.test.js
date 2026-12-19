@@ -112,15 +112,44 @@ test("drawing samples without replacement across the whole filtered pool", () =>
   assert.deepEqual(P.draw([1],2),[]);
 });
 
+test("agent exports reproduce the source tasks in list order and leave private fields out", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const imported = P.readBibTeX([
+    '@article{private, note="10.1234/secret", doi={10.1234/A(B)}}',
+    '@misc{private2, eprint={astro-ph/0206228v1}, archivePrefix="arXiv", file={private.pdf}}',
+    '@article{private3, title={secret}, doi={10.3390/axioms12040348}}'
+  ].join("\n"));
+  const items = P.listOf(imported.ids);
+  assert.deepEqual(items.map(x => x.id), ["10.1234/A(B)", "astro-ph/0206228v1", P.example]);
+  for (const lang of ["en","zh"]) {
+    const template = fs.readFileSync(path.join(__dirname,"../prompts/paper-"+lang+".txt"),"utf8").replace(/\r\n/g,"\n").trimEnd();
+    const active = P.readList(new URL(P.listLink(items,lang,2)).hash);
+    const data = P.promptJSONL(active.items,template);
+    assert.ok(data.endsWith("\n"));
+    assert.doesNotMatch(data,/private|secret|paper-readings|#set\/|github\.com|contributions\//i);
+    const rows = data.trimEnd().split("\n").map(line => JSON.parse(line));
+    assert.deepEqual(rows,items.map((item,i) => ({id:"paper-0"+(i+1),input:P.task(item,template)})));
+    assert.equal(rows[2].input,template);
+    for (const [i,row] of rows.entries()) {
+      assert.deepEqual(row.input.match(/https:\/\/\S+/g), [items[i].url]);
+    }
+    const full = P.listOf(Array.from({length:P.limit},(_,i) => "10.1234/item"+i));
+    const last = JSON.parse(P.promptJSONL(full,template).trimEnd().split("\n").at(-1));
+    assert.equal(last.id, "paper-20");
+  }
+});
+
 test("printed exercises and launch links address the same ordered papers", () => {
   const fs = require("node:fs"), path = require("node:path");
   const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8");
   const items = P.listOf(ids);
   assert.deepEqual(P.readRIS(read("lesson/club.ris")),{ids,duplicates:0,skipped:0});
+  assert.deepEqual(P.readBibTeX(read("lesson/club.bib")),{ids,duplicates:0,skipped:0});
   for (const lang of ["en","zh"]) {
     const page = read((lang==="zh"?"zh/":"")+"paper.html");
     assert.ok(page.includes('href="'+(lang==="zh"?"../":"./")+'lesson/club.ris"'));
-    for(const [,id] of read("paper.js").matchAll(/get\("(ris[^"]*)"\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
+    assert.ok(page.includes('href="'+(lang==="zh"?"../":"./")+'lesson/club.bib"'));
+    for(const [,id] of read("paper.js").matchAll(/get\("((?:ris|bib|save-)[^"]*)"\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
     assert.ok(read(lang==="en" ? "README.md" : "README.zh-CN.md").includes(lang==="en" ? "paper.html?lang=en#ris" : "zh/paper.html#ris"));
     const link = P.listLink(items, lang);
     const sheet = read("lesson/club-"+lang+".html");

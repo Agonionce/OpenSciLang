@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Turn a DOI, arXiv ID or Zotero RIS export into a paper audit for an AI agent. Match papers locally, save a first answer and compare the evidence." data-zh-content="用 DOI、arXiv 编号或 Zotero 导出的 RIS 文件生成论文复核挑战。在浏览器本地匹配论文，保存 Agent 首答后对照社区证据。">
+  <meta name="description" content="Turn a DOI, arXiv ID, BibTeX file or Zotero RIS export into a paper audit. Build a journal club list or download prompts for AI agents as JSONL." data-zh-content="用 DOI、arXiv 编号、BibTeX 或 Zotero RIS 文件生成论文复核挑战。在浏览器本地组建读书会清单，或下载给 Agent 的 JSONL 题面。">
   <title data-zh="论文复核挑战 · OpenSciLang">Challenge an AI agent with a research paper · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/paper.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/paper.html">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="Challenge an AI agent with a research paper · OpenSciLang">
-  <meta property="og:description" content="Turn a DOI, arXiv ID or Zotero RIS export into a paper audit for an AI agent. Match papers locally, save a first answer and compare the evidence.">
+  <meta property="og:description" content="Turn a DOI, arXiv ID, BibTeX file or Zotero RIS export into a paper audit. Build a journal club list or download prompts for AI agents as JSONL.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/paper.html">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
@@ -64,6 +64,7 @@
       <div class="actions">
         <button type="button" class="btn" id="copy-list" data-zh="复制整组链接">Copy list link</button>
         <button type="button" class="jump" id="save-list" data-zh="下载分发单 ↓">Save handout ↓</button>
+        <button type="button" class="jump" id="save-prompts" data-zh="下载整组题面 · JSONL ↓">All prompts · JSONL ↓</button>
       </div>
     </section>
     <section class="paper-intro">
@@ -87,28 +88,36 @@
           </div>
         </form>
         <details id="ris" hidden>
-          <summary data-zh="从 Zotero 导入论文 · RIS">Find papers from Zotero · RIS</summary>
-          <p class="quiet" id="ris-help" data-zh="在 Zotero 选中文献，右键导出为 RIS。只提取 DO 字段里的 DOI，在本页匹配社区投稿。文件不上传。">Select items in Zotero, right-click and export as RIS. Only DO fields supply identifiers. Matching happens in this tab. Your file stays on your device.</p>
+          <summary data-zh="从参考文献选题 · BibTeX 或 Zotero RIS">Choose from BibTeX or Zotero RIS</summary>
+          <p class="quiet" id="ris-help" data-zh="拖入 LaTeX 项目的 .bib 文件，或在 Zotero 选中文献，右键导出为 RIS。文件只在本机读取。">Drop your LaTeX project's .bib file here, or right-click selected items in Zotero and export as RIS. Your file stays on your device.</p>
           <label for="ris-file" class="ris-picker">
             <svg aria-hidden="true" width="31" height="36" viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
               <path d="M6 2h13l8 8v24H6ZM19 2v9h8M11 18h11m-11 5h11m-11 5h7"/>
             </svg>
-            <span><strong data-zh="选择或拖入 RIS 文件">Choose or drop an RIS file</strong><small data-zh="UTF-8 · 最大 2 MiB">UTF-8 · up to 2 MiB</small></span>
-            <input type="file" accept=".ris,application/x-research-info-systems" id="ris-file" aria-describedby="ris-help">
+            <span><strong data-zh="选择或拖入 .bib 或 .ris 文件">Choose or drop a .bib or .ris file</strong><small data-zh="UTF-8 · 最大 2 MiB">UTF-8 · up to 2 MiB</small></span>
+            <input type="file" accept=".bib,.bibtex,.ris,application/x-bibtex,application/x-research-info-systems" id="ris-file" aria-describedby="ris-help ris-fields">
           </label>
           <div class="ris-tools">
+            <button class="jump" id="bib-toggle" type="button" aria-controls="bib-paste" aria-expanded="false" data-zh="粘贴 BibTeX">Paste BibTeX</button>
             <button class="jump" id="ris-sample" type="button" data-zh="试用三篇示例论文">Try three papers</button>
+            <a class="jump" href="./lesson/club.bib" data-zh-href="../lesson/club.bib" download data-zh="示例 BibTeX ↓">Sample BibTeX ↓</a>
             <a class="jump" href="./lesson/club.ris" data-zh-href="../lesson/club.ris" download data-zh="下载示例 RIS ↓">Sample RIS ↓</a>
             <button class="jump" id="ris-clear" type="button" hidden data-zh="清空导入">Clear import</button>
           </div>
+          <form id="bib-paste" hidden>
+            <label for="bib-text" data-zh="粘贴一条或多条 BibTeX 记录">Paste one or more BibTeX entries</label>
+            <textarea id="bib-text" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="@article{Zhang2019, doi={10.5194/acp-19-5005-2019}}"></textarea>
+            <button type="submit" class="btn" data-zh="读取编号">Read identifiers</button>
+          </form>
+          <p class="quiet" id="ris-fields" data-zh="RIS 读取 DO 字段。BibTeX 优先读取 doi，其次读取标明 arXiv 的 eprint。导出时可能丢失预印本版本号。要指定版本，请直接输入带 v1 等后缀的 arXiv 编号。">RIS uses the DO field. BibTeX prefers doi over an eprint marked as arXiv. Exports can omit the preprint version. For a specific edition, enter the arXiv ID directly with its version suffix, such as v1.</p>
           <p class="quiet" id="ris-status" role="status"></p>
           <form id="ris-form" hidden>
-            <label for="ris-filter" data-zh="按 DOI 或已匹配的标题筛选">Filter by DOI or matched title</label>
+            <label for="ris-filter" data-zh="按文献编号或已匹配的标题筛选">Filter by identifier or matched title</label>
             <input id="ris-filter" type="search" autocomplete="off" spellcheck="false" maxlength="320" aria-controls="ris-results">
             <p class="quiet" data-zh="有同篇投稿的排在前面。先独立作答，再展开投稿。">Papers with submissions appear first. Open the submissions after your first attempt.</p>
             <div id="ris-results" role="group" aria-label="Choose papers" data-zh-aria-label="选择论文"></div>
             <button type="button" id="ris-more" class="jump" hidden data-zh="显示更多">Show more</button>
-            <p class="quiet" data-zh="选 1 篇生成题面，选 2 到 20 篇组成读书会。所选 DOI 将按原文件顺序写入浏览器地址和分享链接。">Choose one paper for a task or 2–20 for a journal club. Selected DOIs will appear in the address bar and share link in file order.</p>
+            <p class="quiet" data-zh="选 1 篇生成题面，选 2 到 20 篇组建读书会或下载整组题面。所选编号将按原文件顺序写入浏览器地址和分享链接。">Choose one paper for a task or 2–20 for a reading list and prompt download. Selected IDs appear in the address bar and share link in file order.</p>
             <div id="ris-chosen" hidden role="group" aria-label="Remove selected papers" data-zh-aria-label="移除已选论文"></div>
             <div class="ris-tools">
               <button type="submit" class="btn primary" id="ris-use" disabled data-zh="请选择论文">Select papers</button>
@@ -157,7 +166,15 @@
           </div>
           <p class="help" data-zh="分享链接包含论文编号，不含你的作答。">The share link carries the paper ID. Your response stays private.</p>
         </div>
-        <p id="no-task" data-zh="用一个公开编号生成题面，或选择示例论文。">Enter a public identifier or select an example to prepare the task.</p>
+        <div id="no-task">
+          <p data-zh="用一个公开编号生成题面，或选择示例论文。">Enter a public identifier or select an example to prepare the task.</p>
+          <div id="import-guide">
+            <p data-zh="先选一篇。让 Agent 自己找出关键假设，用原文数据验算，再只改变一个条件。保存首答后再看社区投稿。">Choose one paper. Ask the agent to find a key assumption, reproduce a result and change just one condition. Save its first answer before comparing submissions.</p>
+            <h3 data-zh="多人怎么分工？">Reading together?</h3>
+            <p data-zh="选 2 到 20 篇，大家共用一个链接，按编号独立审读，再交换证据。也可以下载 JSONL，每行是一篇论文的题面，不附答案。">Pick 2–20 papers. Share one link, assign each reader a number and exchange evidence. Or download JSONL with one prompt per paper and no answers.</p>
+            <a class="jump" id="import-example" data-zh="打开三篇论文的读书会示例 →">Open a three-paper journal club →</a>
+          </div>
+        </div>
         <p id="notice" role="status"></p>
         <textarea id="manual" rows="4" hidden readonly aria-label="Text to copy" data-zh-aria-label="待复制的文本"></textarea>
       </section>
