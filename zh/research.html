@@ -222,7 +222,7 @@
         <span>论文审计</span>
       </a>
     </nav>
-    <noscript><p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/prompts/discovery">阅读 7 篇论文的纯文本题面，无需运行脚本 →</a></p></noscript>
+    <noscript><p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/prompts/discovery">阅读 8 篇论文的纯文本题面，无需运行脚本 →</a></p></noscript>
     <section id="desk" aria-labelledby="case-title" hidden>
       <nav id="choices" aria-label="本级题目"></nav>
       <div class="study">
@@ -291,6 +291,50 @@
             <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/353">@UknownPerson 的投稿 #353 ↗</a> <span>每天在同一时刻对合成海温取样。Agent 首答则固定各分潮振幅，只改变一支分潮的流向。两项模型检验都不能确定香港近海实测海温谱峰的成因。</span></p>
             <a class="jump" href="./tides.html">动手复核两项假设 →</a>
           </details>
+          <details class="field" id="sensor-review" hidden>
+            <summary>保存首答后展开 · 复核一项社区构造</summary>
+            <h3>两条扫描线能确定右下角吗？</h3>
+            <p>表 1 固定填液折射率 n，表 2 固定光纤初始扭率 α₀。两表交点相同，20 种组合只给出 8 个数。先预测右下角的扭转灵敏度，再拖动滑块。</p>
+            <a class="jump" id="sensor-task" href="../prompts/sensor-zh.txt" target="_blank" rel="noopener">给另一个 Agent 的加试题 · 不含解答 ↗</a>
+            <div class="layer-plot">
+              <label for="sensor-t"><span>右下角的预测值 t</span>　<output id="sensor-value" for="sensor-t"></output></label>
+              <input type="range" id="sensor-t" min="0" max="333" step="1" value="254">
+              <div class="field-stops">
+                <button type="button" data-corner="0">0</button>
+                <button type="button" data-corner="254">加性 254</button>
+                <button type="button" data-corner="307">交互 307</button>
+                <button type="button" data-corner="333">333</button>
+              </div>
+              <p class="field-result" id="sensor-verdict" aria-live="polite"></p>
+              <table id="sensor-grid">
+                <caption>行 α₀（rad/mm）· 列 n · 灵敏度（nm·mm/rad）</caption>
+                <thead><tr><th scope="col">α₀ / n</th><th scope="col">1.482</th><th scope="col">1.484</th><th scope="col">1.486</th><th scope="col">1.488</th></tr></thead>
+                <tbody></tbody>
+              </table>
+              <p class="sensor-key"><span>表列值</span><span>模型值</span><span>所选点</span></p>
+              <p>补测哪一点最能区分 254 和 307 这两种固定模型？点选任一格比较。滑块只改变上表的预测。</p>
+              <p id="sensor-design" aria-live="polite"></p>
+              <button type="button" id="sensor-copy">复制当前实验链接</button>
+            </div>
+            <details id="sensor-proof">
+              <summary>证明每个实数值是否可达</summary>
+              <p>把印刷值视为精确约束，额外要求整个网格为正且沿两轴严格递减。同一行已知 333，所以右下角必须满足 0 &lt; t &lt; 333。只需为其中每个实数构造一张完整的表。</p>
+              <p>每格取同行已知值 A 与同列首行值 B。以下按表列单位计算。</p>
+              <p class="sensor-equation">λ = (t − 254) / (106 × 79)<br>S = A + B − 439 + λ(439 − A)(439 − B)</p>
+              <p>两条扫描线上乘积为零，右下角恰为 t。固定 B 时，A 的系数为 1 − λ(439 − B)，其中 439 − B 在 −7 和 79 之间。固定 A 时，B 的系数为 1 − λ(439 − A)，其中 439 − A 在 0 和 106 之间。</p>
+              <p>因为 −254/8374 &lt; λ &lt; 1/106，两个系数都为正。原有顺序严格保持，最小值就是 t。取 0 违反正值条件，取 333 会使最后一行相等。滑块只抽取整数，证明覆盖整个开区间。</p>
+            </details>
+            <details id="sensor-error">
+              <summary>补测点怎么选？误差多大还能分辨？</summary>
+              <p>比较固定的两种模型，每格预测相差 |439 − A| × |439 − B| / 158。两个因子的最大值为 106 和 79，右下角同时达到，差为 53。若仅将这个点的读数与两个精确预测比较，绝对误差须小于 26.5 才能保证区间分离。</p>
+              <p>若复测三个参照点，用四角差分 I = S − A − B + C，C 为交点复测值。两模型预测为 0 和 53。每点误差不超过 e，则 I 最多偏移 4e。取相反误差方向可达到这个界。要让两区间分离需 8e &lt; 53。e = 6.625 时两区间恰在 26.5 相接。</p>
+              <p>表列正灵敏度来自波长对外加扭率的拟合。第 3 节正文给的最大转角与步长之比为 8，图 8、11 图注中对应的扭率之比为 6。核对原始角度、夹距与光谱后才能判断实际误差。</p>
+            </details>
+            <p class="small">加性和交互模型是复核者构造的假设。表格相容性不能证明实际光纤能达到这些数值，也没有推翻作者报告的最大值 446。</p>
+            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/sensor/README.md#中文">两份 Agent 首答的复核 · 第三种预测与标定问题 ↗</a></p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/410">两种构造与四角对比 · @UknownPerson #410 ↗</a><br>
+            <span>OpenSciLang 扩展了完整区间证明。数据按升序重排，来自</span> <a href="https://www.mdpi.com/1424-8220/20/5/1490">Zhang 等（2020）表 1、2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+          </details>
           <details id="criteria">
             <summary>独立评审会检查什么？</summary>
             <ul id="rubric"></ul>
@@ -300,7 +344,7 @@
           <p class="eyebrow">L5　/　只给论文</p>
           <h2>让 Agent 自己选题</h2>
           <p class="small"><span>支持打开链接的 Agent 可以直接读取</span> <a class="jump" id="plain-prompt" target="_blank" rel="noopener noreferrer">本题纯文本 ↗</a><span>。仅发送该文件。评审页含复核提示。</span></p>
-          <p class="small">从上方七篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
+          <p class="small">从上方八篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
           <p class="small"><a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c">打开三篇论文的双人评审表 →</a> · <a class="jump" data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文">批量抽题与复核 ↗</a></p>
           <label for="audit-response">首答原文</label>
           <textarea id="audit-response" rows="7" autocomplete="off" spellcheck="false"></textarea>

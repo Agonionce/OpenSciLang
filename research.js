@@ -11,6 +11,7 @@
   };
   const layer = window.LayerAudit.item;
   $("tide-task").href = new URL("prompts/tides-" + lang + ".txt", window.OSL.root);
+  $("sensor-task").href = new URL("prompts/sensor-" + lang + ".txt", window.OSL.root);
   const papers = window.LayerAudit.discovery(R.cases.filter(c => c.level === 5));
   const allTasks = [...R.cases, layer, ...papers];
   const auditDrafts = new Map();
@@ -175,17 +176,18 @@
   };
   $("copy-template").onclick = () => copy(R.template(item, lang));
   $("download").onclick = () => save(item.id + "-" + lang + ".txt", prompt(), "text/plain");
-  $("share").onclick = () => {
-    const url = pageURL("research.html#" + item.id);
+  function copyPage(hash) {
+    const url = pageURL("research.html" + hash);
     if (url.protocol === "file:") {
       const published = new URL(document.querySelector('link[rel="canonical"]').href);
       published.pathname = published.pathname.replace(/(zh\/)?research\.html$/, t("research.html", "zh/research.html"));
       if (lang === "en") published.searchParams.set("lang", "en");
-      published.hash = item.id;
+      published.hash = hash;
       return copy(published.href);
     }
     return copy(url.href);
-  };
+  }
+  $("share").onclick = () => copyPage("#" + item.id);
 
   function invalidate() {
     $("export").hidden = true;
@@ -288,7 +290,8 @@
     for (const [paper, panel, draw] of [
       ["discovery-5", "rain-review", showRain],
       ["discovery-6", "flow-review", showFlow],
-      ["discovery-7", "tide-review"]
+      ["discovery-7", "tide-review"],
+      ["discovery-8", "sensor-review", showSensor]
     ]) {
       $(panel).hidden = id !== paper;
       $(panel).open = false;
@@ -528,12 +531,87 @@
     button.onclick = () => { time.value = button.dataset.tick; showFlow(); };
   }
 
+  const sensor = $("sensor-review"), corner = $("sensor-t");
+  let pickedRow = 2, pickedCol = 2;
+  const sensorHash = () => "#sensor/" + [corner.value,pickedRow,pickedCol].join("/");
+  function syncSensor() {
+    if (item.id !== "discovery-8") return;
+    const hash = sensor.open ? sensorHash() : "#discovery-8";
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+  }
+  function showSensor() {
+    const {cells, positive, decreasing} = FieldAudit.sensorGrid(corner.valueAsNumber);
+    $("sensor-value").value = corner.value;
+    $("sensor-verdict").textContent = !positive ?
+      t("Zero fails the positivity test.", "右下角为零，违反正值条件。") : !decreasing ?
+      t("The last row is flat. Strict decrease fails.", "最后一行相等，违反严格递减条件。") :
+      t("All 8 reported settings fit. Every row and column strictly decreases.",
+        "8 个表列值全部吻合。每行、每列均严格递减。");
+    const body = $("sensor-grid").tBodies[0];
+    // Keep buttons in place so keyboard focus survives selection and slider changes.
+    cells.forEach((row,i) => {
+      let tr = body.rows[i];
+      if (!tr) {
+        tr = body.insertRow();
+        const header = make("th",row[0].alpha.toFixed(3));
+        header.scope = "row";
+        tr.append(header);
+        row.forEach((cell,j) => {
+          const button = make("button", "", cell.printed ? "reported" : "modelled");
+          button.type = "button";
+          button.onclick = () => {
+            pickedRow = i;
+            pickedCol = j;
+            showSensor();
+            syncSensor();
+          };
+          tr.insertCell().append(button);
+        });
+      }
+      row.forEach((cell,j) => {
+        const button = tr.cells[j+1].firstChild;
+        const value = Number.isInteger(cell.value) ? String(cell.value) : cell.value.toFixed(2);
+        button.textContent = value;
+        button.setAttribute("aria-label", [cell.alpha,cell.index,value,cell.printed ?
+          t("reported","表列值") : t("modelled","模型值")].join(", "));
+        button.setAttribute("aria-pressed", String(i === pickedRow && j === pickedCol));
+        button.style.setProperty("--fill", (100*cell.value/446).toFixed(2)+"%");
+      });
+    });
+    const {alpha,index,printed,contrast} = cells[pickedRow][pickedCol];
+    const point = "(" + alpha + ", " + index + ") ";
+    const gap = Math.abs(contrast);
+    const diff = Number.isInteger(gap) ? "= " + gap : "≈ " + gap.toFixed(3);
+    $("sensor-design").textContent = point + (printed ?
+      t("Both fit this published setting. Gap = 0.", "这是表列值，两模型预测差为 0。") :
+      t("Prediction gap " + diff + " nm·mm/rad.", "两模型的预测差 " + diff + " nm·mm/rad。") +
+      (gap === 53 ? t(" Largest gap on the grid.", " 此处差值最大。") :
+        t(" Another setting separates them more.", " 还有区分度更高的设置。")));
+  }
+  corner.oninput = showSensor;
+  corner.onchange = sensor.ontoggle = syncSensor;
+  for (const button of sensor.querySelectorAll("[data-corner]")) {
+    button.onclick = () => { corner.value = button.dataset.corner; showSensor(); syncSensor(); };
+  }
+  $("sensor-copy").onclick = () => copyPage(sensorHash());
+
   function route() {
     if (location.hash === "#mcp") $("mcp").open = true;
     if (location.hash === "#skill") $("skill").open = true;
-    const requested = find(location.hash.slice(1));
+    const replay = FieldAudit.sensorState(location.hash);
+    const requested = find(replay ? "discovery-8" : location.hash.slice(1));
     const next = requested || find("transit");
     if (next !== item) render(next);
+    if (next.id === "discovery-8") {
+      $("sensor-proof").open = $("sensor-error").open = false;
+      sensor.open = !!replay;
+      if (replay) {
+        [corner.value, pickedRow, pickedCol] = replay;
+        showSensor();
+        sensor.scrollIntoView({behavior:"instant", block:"start"});
+        return;
+      }
+    }
     // The shared task IDs are routes, not HTML anchors. Keep the task picker
     // visible when visiting a specific question, including from a phone.
     if (requested) $("levels").scrollIntoView({behavior:"instant", block:"start"});

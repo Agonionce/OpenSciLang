@@ -21,9 +21,9 @@ test("bilingual design briefs reproduce the published files", () => {
 
 test("source-only handoffs have one edition and no task-specific hints", () => {
   const list = discovery(cases);
-  assert.equal(list.length, 7);
+  assert.equal(list.length, 8);
   assert.equal(list[0].prompt.en,read("audits/layer/discovery.txt"));
-  assert.equal(new Set(list.map(c => c.id)).size,7);
+  assert.equal(new Set(list.map(c => c.id)).size,8);
   for (const lang of ["en","zh"]) {
     const forms = list.map(c => {
       const prompt = c.prompt[lang], source = c.sources[0];
@@ -32,6 +32,21 @@ test("source-only handoffs have one edition and no task-specific hints", () => {
       return prompt.replace(source.label,"").replace(source.url,"");
     });
     assert.equal(new Set(forms).size, 1);
+  }
+});
+
+test("paper 08 keeps the blind task separate from the design problem and replay", () => {
+  for (const lang of ["en","zh"]) {
+    const html = read((lang === "zh" ? "zh/" : "")+"research.html");
+    const intro = html.split('<details class="field" id="sensor-review" hidden>')[1].split("</summary>")[0];
+    const blind = read("prompts/discovery/08-"+lang+".txt");
+    const design = read("prompts/sensor-"+lang+".txt");
+    assert.doesNotMatch(intro+blind,/sensor\b|twist|corner|#410|传感器|扭率|角点|254|307|333|1\.488/i);
+    for (const token of ["3.925","1.488","333","439","1.484","1.482","3.142","CC BY 4.0"])
+      assert.ok(design.includes(token));
+    assert.doesNotMatch(design,/254|307|8374|6\.625|#410|github\.com/);
+    assert.ok(html.includes("prompts/sensor-"+lang+".txt"));
+    assert.ok(html.includes("https://github.com/Ephemeral6/OpenSciLang/pull/410"));
   }
 });
 

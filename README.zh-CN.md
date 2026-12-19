@@ -48,6 +48,8 @@
 
 两位读者可以独立核对同一份回答，再比较推导。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
 
+**只能补测一个点，选哪里？** 一篇光纤论文给了两张表，共覆盖 20 种设置中的 8 种。[只给 Agent 原文与盲审任务](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-zh.txt) · [挑战完整范围证明](https://ephemeral6.github.io/OpenSciLang/prompts/sensor-zh.txt) · [保存首答后，拖动滑块复核预测](https://ephemeral6.github.io/OpenSciLang/zh/research.html#sensor)
+
 ## Agent 技能
 
 先查看 [openscilang 技能源码](skills/openscilang/)，再在项目目录里任选一条命令。安装用 Node.js，离线复算用 Python 3.11 及以上版本。[手动安装与移除](docs/lab.md#install) · [含 MCP 工具的插件](plugins/)
@@ -96,7 +98,7 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 - **复核 Agent 首答。** 摆从平衡点静止出发，数值误差还能大于零吗？[评审三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c) · [复算三组结果](casebook/pilot/#中文) · [从 79 份来源中抽题，批量测试自己的 Agent](casebook/RUN.md#中文)
 
 - **一个点能让曲率变号吗？** 同一篇论文，投稿者审查热量收支，Agent 另选了一步换导。[独立试答](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#p/10.3390%2Ffractalfract6060292)或[复算正负两种结果和对照](notebooks/corner.ipynb)。
-- **让 Agent 自己选出值得核查的主张。** 只发给它[第 07 篇的纯文本题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt)。在[评审页](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-7)保存首答后，再[对照两种解读](https://ephemeral6.github.io/OpenSciLang/zh/tides.html)。[七份双语题面](prompts/discovery/) · [命令行用法](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+- **让 Agent 自己选出值得核查的主张。** 只发给它[第 07 篇的纯文本题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt)。在[评审页](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-7)保存首答后，再[对照两种解读](https://ephemeral6.github.io/OpenSciLang/zh/tides.html)。[八份双语题面](prompts/discovery/) · [命令行用法](docs/research.md#open-ended-l5-investigations--开放式论文审计)
 
 </details>
 
