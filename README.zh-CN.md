@@ -4,6 +4,8 @@
 
 **AI 能验证三百年的科学吗？** OpenSciLang 把科学命题写成能运行的测试。你可以在浏览器里找反例，让 Agent 给出证明，或沿着公式回到论文原文。
 
+**[所有分数都显示 1.00，模型可能错了多少次？](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html)**　粘贴 scikit-learn 二分类报告，在浏览器里反推混淆矩阵、复制无答案题面给 Agent，或分享可复算的结果。
+
 [![余辉实验。每秒测得的亮度依次为 512、192、80、36，能确定第五次读数吗？点击动手做实验。](art/social/afterglow-zh.png)](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)
 
 **[动手做实验](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html)**　每种发光成分每秒保留各自固定的比例。先预测，再调节样本，最后[让 Agent 证明所有可能的结果](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html#agent-proof)。无需登录或安装。

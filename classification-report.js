@@ -1,0 +1,234 @@
+"use strict";
+
+(() => {
+  const {t, zh} = window.OSL;
+  const {parse, solve, decode, encode, normalized} = ReportAudit;
+  const $ = id => document.getElementById(id);
+  const input = $("report");
+  const sample = input.defaultValue;
+  const one = `              precision  recall  f1-score  support
+
+           A       0.86    0.90      0.88       20
+           B       0.89    0.85      0.87       20
+
+    accuracy                         0.88       40
+   macro avg       0.88    0.88      0.87       40
+weighted avg       0.88    0.88      0.87       40`;
+  const fmt = n => n.toLocaleString("en-US");
+  const errors = tab => tab[0][1] + tab[1][0];
+  const base = "https://ephemeral6.github.io/OpenSciLang/" +
+    (zh ? "zh/classification-report.html" : "classification-report.html?lang=en");
+  let current;
+  let source;
+  const messages = {
+    binary: t("Include two distinct class rows followed only by optional accuracy, macro avg and weighted avg rows.",
+              "请提供两行不同类别的数据，后面只可附加 accuracy、macro avg 和 weighted avg 各一行。"),
+    support: t("Each class needs a positive integer support up to one billion. Paste plain text without thousands separators.",
+               "每类样本数须为不超过十亿的正整数。请粘贴不含千分位分隔符的纯文本。"),
+    score: t("Use decimal scores from 0 to 1 with at most nine decimal places. Keep trailing zeros.",
+             "分数须在 0 到 1 之间，最多九位小数。请保留末尾的零。"),
+    total: t("Each summary support must equal the sum of the two class sizes.",
+             "汇总行的样本数必须等于两类样本数之和。"),
+    budget: t("The recall intervals leave too many possibilities for this browser check. Export the original report at higher precision.",
+              "召回率区间留下的可能性太多，已超出浏览器计算上限。请从原始数据导出更多小数位。"),
+    link: t("This replay link is incomplete or invalid. Paste a report to start a new check.",
+            "复算链接不完整或无效。请粘贴报告重新计算。"),
+    format: t("Paste a plain-text classification report of at most 16,384 characters.",
+              "请粘贴不超过 16,384 个字符的纯文本分类报告。")
+  };
+
+  function cell(tag, value) {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    return el;
+  }
+  function draw(tab, label) {
+    const table = document.createElement("table");
+    table.append(cell("caption", label));
+    const row = table.createTHead().insertRow();
+    row.append(cell("td", ""));
+    for (const label of ["A", "B"]) {
+      const th = cell("th", label);
+      th.scope = "col";
+      row.append(th);
+    }
+    const body = table.createTBody();
+    tab.forEach((values, i) => {
+      const tr = body.insertRow();
+      const th = cell("th", i ? "B" : "A");
+      th.scope = "row";
+      tr.append(th);
+      values.forEach((value,j) => {
+        const td = cell("td", fmt(value));
+        if (i !== j) td.className = "off";
+        tr.append(td);
+      });
+    });
+    $("tables").append(table);
+  }
+
+  function why(result) {
+    const {reason, bands} = result;
+    if (reason === "recallA" || reason === "recallB") {
+      const label = reason.slice(-1);
+      return t("Class " + label + " has no integer number of correct predictions at the reported recall and support.",
+               "按 " + label + " 类的样本数，没有整数个正确预测能得到报告的召回率。");
+    }
+    const range = ([a,b]) => a === b ? fmt(a) : fmt(a) + "–" + fmt(b);
+    const spans = "A " + range(bands[0]) + " · B " + range(bands[1]) + ". ";
+    const intro = t("Errors allowed by recall alone — ", "只看召回率，允许的错误数为 ") + spans;
+    if (!reason) return intro + t("Each table shown is a possible reconstruction.", "上表为可行的重建示例。");
+    if (reason === "joint") return intro + t("No pair of integer counts meets every score at once.",
+                                             "没有一对整数计数能同时满足全部分数。");
+    let name = t("accuracy", "准确率");
+    if (reason !== "accuracy") {
+      const section = {a:"A", b:"B", macro:t("macro", "宏平均"), weighted:t("weighted", "加权平均")};
+      name = section[reason.slice(0, -1)] + " " + [t("precision","精确率"), t("recall","召回率"), "F1"][reason.slice(-1)];
+    }
+    return intro + t("These ranges rule out the reported " + name + ".", "在这些范围内无法得到报告的" + name + "。");
+  }
+
+  function reset() {
+    current = null;
+    $("exports").hidden = true;
+    $("fallback").hidden = true;
+    $("fallback").value = "";
+    $("copy-note").textContent = "";
+    $("tables").replaceChildren();
+    $("axis").hidden = true;
+    for (const id of ["n", "summary", "explain"]) $(id).textContent = "";
+  }
+  function invalid(code) {
+    reset();
+    $("result-tag").textContent = t("CHECK PAUSED", "复核暂停");
+    $("verdict").textContent = code === "budget" ? t("Unresolved", "暂未判定") : t("Check the input", "请检查输入");
+    $("summary").textContent = messages[code] || messages.format;
+  }
+  function run() {
+    reset();
+    try {
+      const r = parse(input.value), z = solve(r);
+      current = {r, z};
+      $("result-tag").textContent = source;
+      $("n").textContent = "n = " + fmt(r.a.n+r.b.n);
+      $("exports").hidden = false;
+      $("explain").textContent = why(z);
+      if (z.count === 0n) {
+        $("verdict").textContent = t("No matching table", "没有相容矩阵");
+        $("summary").textContent = t("Check the rounding, weights and test set before drawing conclusions.",
+                                     "请先核对舍入方式、权重和测试集，再判断原因。");
+        return;
+      }
+      const low = errors(z.best), high = errors(z.worst);
+      const range = low === high ? fmt(low) : fmt(low) + t(" to "," 至 ") + fmt(high);
+      $("verdict").textContent = range + t(high === 1 && low === 1 ? " error" : " errors", " 个错误");
+      $("summary").textContent = z.count === 1n ? t("Exactly one integer matrix fits every displayed score.", "只有一张整数矩阵符合全部显示值。") :
+        fmt(z.count) + t(" integer matrices fit all displayed scores.", " 张整数矩阵符合全部显示值。");
+      $("axis").hidden = false;
+      $("tables").classList.toggle("wide", Math.max(r.a.n,r.b.n) >= 100000);
+      if (z.count === 1n) draw(z.best, t("Unique matrix", "唯一矩阵"));
+      else {
+        draw(z.best, low === high ? t("Example 1","示例一") : t("Fewest errors", "错误最少"));
+        draw(z.worst, low === high ? t("Example 2","示例二") : t("Most errors","错误最多"));
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      invalid(error.message);
+    }
+  }
+
+  const demo = t("SYNTHETIC EXAMPLE", "合成示例");
+  const personal = t("YOUR REPORT", "你的报告");
+  function fill(text, origin) {
+    input.value = text;
+    source = origin;
+    run();
+  }
+  function discardReplay() {
+    if (location.hash.startsWith("#r1/")) history.replaceState(null, "", location.pathname + location.search);
+  }
+  function example(text) {
+    discardReplay();
+    fill(text, demo);
+  }
+  $("perfect").onclick = () => example(sample);
+  $("unique").onclick = () => example(one);
+  $("conflict").onclick = () => example(one.replace("accuracy                         0.88", "accuracy                         0.99"));
+  $("run").onclick = () => {
+    run();
+    if (window.matchMedia("(max-width: 980px)").matches) $("result").focus();
+  };
+  function edit() {
+    discardReplay();
+    reset();
+    source = personal;
+    $("result-tag").textContent = source;
+    $("verdict").textContent = t("Ready to check", "等待复算");
+    $("summary").textContent = t("Select Reconstruct after pasting a report.", "粘贴报告后点击「反推矩阵」。");
+  }
+  input.oninput = edit;
+  input.onkeydown = event => {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") $("run").click();
+  };
+  $("clear").onclick = () => {
+    input.value = "";
+    edit();
+    input.focus();
+  };
+
+  function content(kind) {
+    const {r, z} = current;
+    const url = base + encode(r);
+    if (kind === "link") return url;
+    const rules = t("One unweighted binary test. Use both class rows and every supplied summary. Undefined precision is zero. Include both nearest rounding ties independently at each printed decimal precision.",
+      "同一次无权重二分类测试。核验两类和所有给出的汇总行。无预测时该类精确率为零。按各分数的显示小数位取最近舍入，允许每项独立包含两个中点。");
+    const table = "\n\n```text\n" + normalized(r) + "\n```\n\n";
+    if (kind === "task") return t("How many nonnegative integer confusion matrices are compatible? Prove completeness. If feasible, bound total errors sharply and exhibit both extremes. Otherwise show the conflict. Rows are actual, columns predicted.",
+      "有多少张相容的非负整数混淆矩阵？证明没有遗漏。若有解，求错误总数的精确上下界并构造达到两端的矩阵。若无解，证明冲突。行为真实类别，列为预测类别。") + table + rules;
+    const lines = [t("### Binary report reconstruction","### 二分类报告复核"), rules, table.trim(),
+      "**" + $("verdict").textContent + "** · " + $("summary").textContent, why(z)];
+    if (z.count) {
+      lines.push(t("Actual rows, predicted columns, both in A/B order.", "行是真实类别，列是预测类别，均按 A、B 排列。"));
+      for (const tab of z.count === 1n ? [z.best] : [z.best, z.worst]) {
+        lines.push("`" + JSON.stringify(tab) + "` · " + errors(tab) + t(" errors", " 个错误"));
+      }
+    }
+    lines.push(t("Arithmetic compatibility cannot establish the original counts or identify a cause.", "算术相容性无法确认原始计数或差异成因。"),
+               "[" + t("Reproduce with OpenSciLang","用 OpenSciLang 复算") + "](" + url + ")");
+    return lines.join("\n\n");
+  }
+  for (const kind of ["link","proof","task"]) {
+    $("copy-" + kind).onclick = async () => {
+      if (!current) return;
+      const state = current, text = content(kind);
+      $("fallback").hidden = true;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (current === state) $("copy-note").textContent = t("Copied.", "已复制。");
+      } catch {
+        if (current !== state) return;
+        $("copy-note").textContent = t("Copy the selected text below.", "请手动复制下方已选中的文字。");
+        $("fallback").hidden = false;
+        $("fallback").value = text;
+        $("fallback").select();
+      }
+    };
+  }
+
+  function replay() {
+    if (!location.hash.startsWith("#r1/")) return false;
+    source = t("SHARED NUMBERS","分享的数值");
+    try {
+      fill(decode(location.hash), source);
+    } catch {
+      input.value = "";
+      invalid("link");
+    }
+    return true;
+  }
+  window.addEventListener("hashchange", replay);
+  if (!replay()) {
+    source = input.value === sample ? demo : personal;
+    run();
+  }
+})();
