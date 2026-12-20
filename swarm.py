@@ -44,7 +44,16 @@ def publish_local(path, payload):
     """The run directory is unique and each output has a single writer."""
     pending = path.with_suffix(".json.part")
     pending.write_bytes(payload)
-    pending.replace(path)
+    # On Windows a reader can briefly prevent replacement of a checkpoint.
+    # Keep the previous file intact and retry only the rename after 10, 20, 40, 80 ms.
+    for attempt in range(5):
+        try:
+            pending.replace(path)
+            return
+        except PermissionError as exc:
+            if getattr(exc, "winerror", None) != 5 or attempt == 4:
+                raise
+            time.sleep(0.01 * 2**attempt)
 
 
 def index(rows):

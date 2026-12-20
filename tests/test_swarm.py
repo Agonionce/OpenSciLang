@@ -9,7 +9,7 @@ import threading
 import unittest
 import uuid
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import swarm
 
@@ -27,6 +27,12 @@ print(json.dumps(dict(
     evidence=[], limitations=['fixture']
 )))
 """
+
+
+def denied(code=5):
+    error = PermissionError("access denied")
+    error.winerror = code
+    return error
 
 
 class SwarmTests(unittest.TestCase):
@@ -89,6 +95,50 @@ class SwarmTests(unittest.TestCase):
         script = """print('{"evidence":["source"],"evidence":[]}')"""
         with self.assertRaises(ValueError):
             swarm.invoke([sys.executable, "-c", script], {}, 5)
+
+    @patch.object(swarm.time, "sleep")
+    def test_publish_retries_only_replace(self, sleep):
+        path = self.root / "manifest.json"
+        pending = path.with_suffix(".json.part")
+        attempts = [denied(), denied(), path]
+        with patch.object(Path, "write_bytes", autospec=True) as write, \
+                patch.object(Path, "replace", autospec=True, side_effect=attempts) as replace:
+            swarm.publish_local(path, b"new")
+        write.assert_called_once_with(pending, b"new")
+        self.assertEqual(replace.call_args_list, [call(pending, path)] * 3)
+        self.assertEqual(sleep.call_args_list, [call(.01), call(.02)])
+
+    @patch.object(swarm.time, "sleep")
+    def test_publish_exhaustion_preserves_both_files(self, sleep):
+        path = self.root / "manifest.json"
+        path.write_bytes(b"old")
+        errors = [denied() for _ in range(5)]
+        with patch.object(Path, "replace", side_effect=errors) as replace, \
+                self.assertRaises(PermissionError) as caught:
+            swarm.publish_local(path, b"new")
+        self.assertEqual(replace.call_count, 5)
+        self.assertIs(caught.exception, errors[-1])
+        self.assertEqual(sleep.call_args_list, [call(.01), call(.02), call(.04), call(.08)])
+        self.assertEqual(path.read_bytes(), b"old")
+        self.assertEqual(path.with_suffix(".json.part").read_bytes(), b"new")
+
+    @patch.object(swarm.time, "sleep")
+    def test_publish_propagates_other_errors_immediately(self, sleep):
+        path = self.root / "manifest.json"
+        other = OSError("not a permission error")
+        other.winerror = 5
+        for error in (PermissionError(), denied(32), other, FileNotFoundError(), KeyboardInterrupt()):
+            with self.subTest(error=error), patch.object(Path, "replace", side_effect=error) as replace:
+                with self.assertRaises(type(error)) as caught:
+                    swarm.publish_local(path, b"new")
+                self.assertIs(caught.exception, error)
+                replace.assert_called_once_with(path)
+        with patch.object(Path, "write_bytes", side_effect=denied()) as write, \
+                patch.object(Path, "replace") as replace, self.assertRaises(PermissionError):
+            swarm.publish_local(path, b"new")
+        write.assert_called_once_with(b"new")
+        replace.assert_not_called()
+        sleep.assert_not_called()
 
     def test_interrupt_preserves_completed_dependencies_for_reuse(self):
         def interrupt(agent, request, timeout):
