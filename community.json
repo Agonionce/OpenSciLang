@@ -1,5 +1,5 @@
 {
-  "revision": "f16629477c4fb0020513e7207a2af17be0b1f6fb",
+  "revision": "5206b546bbaf72188812c0d015b9702c086da3bb",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -781,6 +781,17 @@
       "url": "https://doi.org/10.3390/s20051490",
       "en": "Two monotone models fit eight sensor readings yet predict 254 and 307 nm·mm/rad at (3.925, 1.488). A crossed measurement with an error estimate could distinguish them.",
       "zh": "两种单调模型都符合八个已测设置，在未测组合 (3.925, 1.488) 分别预测 254 和 307 nm·mm/rad。区分两者还需交叉测量和误差估计。"
+    },
+    "contributions/crystal-fd821b106aaf/valley-tracking.json": {
+      "sha256": "ac2178536462089a1f898dc16e0892e9a8706fe445b58eb349b37902431b048b",
+      "pr": 405,
+      "submitted_by": "UknownPerson",
+      "via": 423,
+      "kind": "proposal",
+      "title": "Hollow-Core Photonic Crystal Fiber Mach–Zehnder Interferometer for Gas Sensing",
+      "url": "https://doi.org/10.3390/s20102807",
+      "en": "In a synthetic spectrum with evenly spaced valleys, removing the nitrogen frame turns a +1,220 pm shift into an apparent −480 pm shift under nearest-valley tracking.",
+      "zh": "在等间距的合成光谱中，删掉回到氮气的那一帧，按最近波谷追踪会把 +1,220 pm 的红移读成 −480 pm 的蓝移。"
     },
     "contributions/dark-508c6f871c9f/expanding-gravitation-consistency-audit.json": {
       "sha256": "5f4e8c8a7afa03047437d4429fa90de64cffee7dc4e98437258ef8fe9bf8a384",
@@ -1794,6 +1805,17 @@
       "en": "Increasing disk coverage from 45% to 60% changes mean drag by +2/5 N at the lower dome aspect ratio. Averaging both ratios equally gives −23/60 N.",
       "zh": "圆盘名义覆盖率由 45% 增至 60% 时，低穹顶高径比组的平均阻力增加 2/5 牛顿。两档等权汇总后，平均阻力减少 23/60 牛顿。"
     },
+    "contributions/moisture-5081c4410865/dielectric-loss.json": {
+      "sha256": "6c865ae3ef9f83b19b5f1cff60d92cb7822059326a1229d91cedf56753426e78",
+      "pr": 402,
+      "submitted_by": "UknownPerson",
+      "via": 423,
+      "kind": "proposal",
+      "title": "Soil dielectric characterization during freeze–thaw transitions using L-band coaxial and soil moisture probes",
+      "url": "https://doi.org/10.5194/hess-25-1117-2021",
+      "en": "In a smooth-interface model, ignoring dielectric loss reverses the reflectance ranking for thawed clay loam. Changing just one real component from 21.7 to 20.0 removes the reversal.",
+      "zh": "在光滑界面模型下，把介电损耗设为零会颠倒融态黏壤土两组输入的反射率排序。仅把其中一个实部从 21.7 改为 20.0，翻转便消失。"
+    },
     "contributions/moisture-5499d9c53fb4/expf-swi-contract.json": {
       "sha256": "a60aad088d55ba258670efe1a49dec45e46c7692374f0aa33929cc827945ed14",
       "pr": 212,
@@ -2355,6 +2377,17 @@
       "en": "Across 371 magnitude grid points from 3.5 to 7.2, the usable lower frequency equals 1.25 times the high-pass cutoff exactly. The upper limit stays at 25.808 Hz.",
       "zh": "在震级 3.5 至 7.2 的 371 个格点上，精确分数核算显示可用频带下限恰为高通截止频率的 1.25 倍，上限固定为 25.808 Hz。"
     },
+    "contributions/quake-908bbf75e17e/polarization-axes.json": {
+      "sha256": "42840eb0a63398d936c8259992d80f7ee13206496f7d32f43568796e2152890a",
+      "pr": 399,
+      "submitted_by": "UknownPerson",
+      "via": 423,
+      "kind": "proposal",
+      "title": "Directional amplification and ground motion polarization in Casamicciola area (Ischia volcanic island) after the 21 August 2017 Md 4.0 earthquake",
+      "url": "https://doi.org/10.3389/feart.2022.999222",
+      "en": "How far apart are three directions? At Ischia station ESI21 the largest gap between pairs of low-frequency axes is 37°. None is more than 25.56° from their equal-weight mean axis.",
+      "zh": "Ischia 岛 ESI21 站的三条低频主轴，两两最大夹角为 37°。改为各自与等权均轴比较，最大偏离约 25.55°。两种读法会给出不同的 30° 判断。"
+    },
     "contributions/quake-a057421b7059/quake-unit-floor-site-distance.json": {
       "sha256": "da1e1e6073df9b84252238f84931360bf73d5051fcb2db733006f02590e98381",
       "pr": 220,
@@ -2365,6 +2398,17 @@
       "url": "https://doi.org/10.3390/e28090972",
       "en": "In a synthetic power law, a fixed cutoff removes high-order displacement moments measured in metres and retains them in centimetres. Its impact on the earthquake records remains unknown.",
       "zh": "合成幂律算例中，位移矩的固定剔除阈值使以米计的高阶结果缺失，改用厘米却能保留。原始地震记录受多大影响尚不清楚。"
+    },
+    "contributions/rain-3199a85b0a98/seasonal-contrast.json": {
+      "sha256": "dc3a1c2d52843a06f89334bb4201688cae614392c1e400cc1c86abda2bde5f8f",
+      "pr": 407,
+      "submitted_by": "UknownPerson",
+      "via": 423,
+      "kind": "counterexample",
+      "title": "ENSO Influence on Rainy Season Precipitation over the Yangtze River Basin",
+      "url": "https://doi.org/10.3390/w9070469",
+      "en": "For 14 fixed warm-event years, a two-region temperature contrast separates the two groups in July–September. In October–December the groups overlap and three years change sign.",
+      "zh": "固定 14 个暖事件年份。两片海区的温度距平之差在 7–9 月能区分两组，换到 10–12 月就有重叠，且有三年变号。"
     },
     "contributions/rain-8ac0af9224e7/conditional-merge-interface.json": {
       "sha256": "49841a2ef684baf7e6332f8c637c871ec4421e30fb6e29b70471547f3307643f",
@@ -2927,6 +2971,17 @@
       "en": "The coating study labels a resistivity unit as conductivity. Recalculating the Seebeck coefficient gives 133.54 μV/K, with the reported 132.35 μV/K inside the range allowed by slope rounding.",
       "zh": "涂层研究表中电导率一栏使用了电阻率单位。塞贝克系数复算得 133.54 μV/K，所报 132.35 μV/K 落在斜率舍入容许范围内。"
     },
+    "contributions/turbine-093d577e09a2/transverse-variance.json": {
+      "sha256": "231298d739f30040a7756552e76afb3d08417d7b789a67debd9f4fff1575e1a5",
+      "pr": 409,
+      "submitted_by": "UknownPerson",
+      "via": 423,
+      "kind": "proposal",
+      "title": "Wind tunnel experiments on wind turbine wakes in yaw: redefining the wake width",
+      "url": "https://doi.org/10.5194/wes-3-257-2018",
+      "en": "One archived variance column duplicates a shear stress column and includes negative entries. A conditional reconstruction matches the reported correlation of 0.94, yet a local energy estimate differs by 26%.",
+      "zh": "一列标为方差的归档值与剪切应力列完全相同，且含负数。按一种假设重建后，相关系数与论文的 0.94 一致，但一处湍动能估计仍相差约 26%。"
+    },
     "contributions/turbine-395ba838a551/wake-residual-identifiability.json": {
       "sha256": "74a605fb67d1a2653aea78ef529a7dbfafd4992ee93c998c769ab680ab810d3f",
       "pr": 94,
@@ -2970,6 +3025,17 @@
       "url": "https://doi.org/10.3390/smartcities9010011",
       "en": "For equal-duration triangular gusts with constant power coefficient, stronger background wind lowers excess energy at fixed peak speed and raises it at fixed speed increment.",
       "zh": "等时三角阵风、功率系数恒定的模型中，背景风增强时，固定峰值会让扣除背景后的能量下降，固定风速增量则让它上升。未复算风洞实测值。"
+    },
+    "contributions/turbine-87e8903aab2a/drag-slope.json": {
+      "sha256": "f396791d2fb99056972053209c8370e58a9eedea7c3290e56d403c3c3ea51707",
+      "pr": 400,
+      "submitted_by": "UknownPerson",
+      "via": 423,
+      "kind": "counterexample",
+      "title": "Along-Wind Aerodynamic Damping of Wind Turbine Towers: Determination by Wind Tunnel Tests and Impact on Tower Lifetime",
+      "url": "https://doi.org/10.3390/en15061984",
+      "en": "Two wind speeds give the same drag coefficient, 0.70. Three synthetic curves through both points yield three different local damping terms when the full force is linearized.",
+      "zh": "两档风速下的阻力系数均为 0.70。让三条合成曲线穿过相同两点，对总阻力做局部线性化，得到三种不同的阻尼项。"
     },
     "contributions/turbine-b36098664f95/betz-momentum-wake-and-shape-factor-audit.json": {
       "sha256": "1fa1b167e9aa95a18807f7841e130230ee1d5cd950728c5c1665073d4f960ba8",

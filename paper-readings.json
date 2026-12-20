@@ -1,5 +1,5 @@
 {
-  "revision": "f16629477c4fb0020513e7207a2af17be0b1f6fb",
+  "revision": "5206b546bbaf72188812c0d015b9702c086da3bb",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -734,6 +734,20 @@
           "via": null,
           "en": "Two monotone models fit eight sensor readings yet predict 254 and 307 nm·mm/rad at (3.925, 1.488). A crossed measurement with an error estimate could distinguish them.",
           "zh": "两种单调模型都符合八个已测设置，在未测组合 (3.925, 1.488) 分别预测 254 和 307 nm·mm/rad。区分两者还需交叉测量和误差估计。"
+        }
+      }
+    ],
+    "10.3390/s20102807": [
+      {
+        "path": "contributions/crystal-fd821b106aaf/valley-tracking.json",
+        "kind": "proposal",
+        "summary": "空芯光纤干涉仪 A 的甲烷、氦气谱谷相对氮气分别移 −440、+780 pm。若局部谷距固定为 1700 pm，仅用最近谷匹配，保留中间氮气帧可累计出 +1220 pm，跳过它则得到 −480 pm。该预测可用同一组光谱抽帧检验，未判定原实验跟错级次。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 405,
+          "via": 423,
+          "en": "In a synthetic spectrum with evenly spaced valleys, removing the nitrogen frame turns a +1,220 pm shift into an apparent −480 pm shift under nearest-valley tracking.",
+          "zh": "在等间距的合成光谱中，删掉回到氮气的那一帧，按最近波谷追踪会把 +1,220 pm 的红移读成 −480 pm 的蓝移。"
         }
       }
     ],
@@ -1841,6 +1855,20 @@
         }
       }
     ],
+    "10.5194/hess-25-1117-2021": [
+      {
+        "path": "contributions/moisture-5081c4410865/dielectric-loss.json",
+        "kind": "proposal",
+        "summary": "融态黏壤土的介电损耗能改变正入射反射率的预测排序。分别用 Mavrovic 等（2021）表 2 中 L 波段同轴探针与 50 MHz HydraProbe 各自探测体积的复介电中心值，光滑半空间模型给出 HP 减同轴探针的功率反射率差 +0.00949。两者损耗都设零，差变为 −0.00928。只把 HP 实部从 21.7 改为表列 21.7±2.0 内的 20.0，含损耗时差也变负。排序依赖输入，不能据此判定同频仪器偏差或卫星亮温误差。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 402,
+          "via": 423,
+          "en": "In a smooth-interface model, ignoring dielectric loss reverses the reflectance ranking for thawed clay loam. Changing just one real component from 21.7 to 20.0 removes the reversal.",
+          "zh": "在光滑界面模型下，把介电损耗设为零会颠倒融态黏壤土两组输入的反射率排序。仅把其中一个实部从 21.7 改为 20.0，翻转便消失。"
+        }
+      }
+    ],
     "10.5194/hess-24-4659-2020": [
       {
         "path": "contributions/moisture-5499d9c53fb4/expf-swi-contract.json",
@@ -2387,6 +2415,20 @@
         }
       }
     ],
+    "10.3389/feart.2022.999222": [
+      {
+        "path": "contributions/quake-908bbf75e17e/polarization-axes.json",
+        "kind": "proposal",
+        "summary": "Ischia 岛环境噪声的三种主轴方位如何跨北平均？Pischiutta 等（2022）表 S2 中 ESI50 低频的 170°、17°、166° 直接平均为 117.67°，等权双角均轴为 177.28°，接近表列南北向。ESI21 低频最大两两轴距为 37°，各法离均轴却最多 25.55°。因此复核 §4.1 的“小于 30°”需要明确比较对象。这里只核已发表的方位中心。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 399,
+          "via": 423,
+          "en": "How far apart are three directions? At Ischia station ESI21 the largest gap between pairs of low-frequency axes is 37°. None is more than 25.56° from their equal-weight mean axis.",
+          "zh": "Ischia 岛 ESI21 站的三条低频主轴，两两最大夹角为 37°。改为各自与等权均轴比较，最大偏离约 25.55°。两种读法会给出不同的 30° 判断。"
+        }
+      }
+    ],
     "10.3390/e28090972": [
       {
         "path": "contributions/quake-a057421b7059/quake-unit-floor-site-distance.json",
@@ -2398,6 +2440,20 @@
           "via": null,
           "en": "In a synthetic power law, a fixed cutoff removes high-order displacement moments measured in metres and retains them in centimetres. Its impact on the earthquake records remains unknown.",
           "zh": "合成幂律算例中，位移矩的固定剔除阈值使以米计的高阶结果缺失，改用厘米却能保留。原始地震记录受多大影响尚不清楚。"
+        }
+      }
+    ],
+    "10.3390/w9070469": [
+      {
+        "path": "contributions/rain-3199a85b0a98/seasonal-contrast.json",
+        "kind": "counterexample",
+        "summary": "固定长江雨季研究表 1 的东太平洋增暖和中太平洋增暖各七年，用 NOAA ERSST V6 的 Niño 3 减 Niño 4 月海温距平作独立检验。7–9 月季均差可用单一阈值完全分开这两组样本，10–12 月出现交叠。三个中部增暖年份随季窗变号。此结果只检验两区差的季节敏感性。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 407,
+          "via": 423,
+          "en": "For 14 fixed warm-event years, a two-region temperature contrast separates the two groups in July–September. In October–December the groups overlap and three years change sign.",
+          "zh": "固定 14 个暖事件年份。两片海区的温度距平之差在 7–9 月能区分两组，换到 10–12 月就有重叠，且有三年变号。"
         }
       }
     ],
@@ -2959,6 +3015,20 @@
         }
       }
     ],
+    "10.5194/wes-3-257-2018": [
+      {
+        "path": "contributions/turbine-093d577e09a2/transverse-variance.json",
+        "kind": "proposal",
+        "summary": "Schottler 等（2018）图 15 中，竖向与侧向速度方差相关约 0.94，能否逐点互换？Zenodo 的 NTNU 剪切来流 6D、+30° 工况里，侧向方差列与剪切应力列逐点相同，184 个值为负。若将该工况的 TKE1 解释为三分量湍动能，反推方差与出版散点图相符。此条件下式 (4) 在 357 点的平均偏差接近零，最大局部偏差却达 0.1665 m²/s²。对读图 11 的两侧峰高也只近似按偏航角余弦平方缩放。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 409,
+          "via": 423,
+          "en": "One archived variance column duplicates a shear stress column and includes negative entries. A conditional reconstruction matches the reported correlation of 0.94, yet a local energy estimate differs by 26%.",
+          "zh": "一列标为方差的归档值与剪切应力列完全相同，且含负数。按一种假设重建后，相关系数与论文的 0.94 一致，但一处湍动能估计仍相差约 26%。"
+        }
+      }
+    ],
     "10.3390/en12122395": [
       {
         "path": "contributions/turbine-395ba838a551/wake-residual-identifiability.json",
@@ -3012,6 +3082,20 @@
           "via": null,
           "en": "For equal-duration triangular gusts with constant power coefficient, stronger background wind lowers excess energy at fixed peak speed and raises it at fixed speed increment.",
           "zh": "等时三角阵风、功率系数恒定的模型中，背景风增强时，固定峰值会让扣除背景后的能量下降，固定风速增量则让它上升。未复算风洞实测值。"
+        }
+      }
+    ],
+    "10.3390/en15061984": [
+      {
+        "path": "contributions/turbine-87e8903aab2a/drag-slope.json",
+        "kind": "counterexample",
+        "summary": "Fontecha 等（Energies 2022，doi:10.3390/en15061984）表3的 70 mm 凹点圆柱在 7.95 和 13.06 m/s 下均列 C_D=0.70。仅凭这两个点，无法判定阻力系数随相对风速变化对局部准定常阻尼的贡献。保持两点不动，三条合成曲线在低速点给出 0.700、0.817、0.583 的有效阻力系数。该导数项取决于怎样定义增量力，不能直接用来解释表4的分组拟合偏差。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 400,
+          "via": 423,
+          "en": "Two wind speeds give the same drag coefficient, 0.70. Three synthetic curves through both points yield three different local damping terms when the full force is linearized.",
+          "zh": "两档风速下的阻力系数均为 0.70。让三条合成曲线穿过相同两点，对总阻力做局部线性化，得到三种不同的阻尼项。"
         }
       }
     ],
