@@ -12,8 +12,10 @@ def wave():
     scalar = d2s + 2 * ds / radius
     vector = d2s + 2 * (ds / radius - amplitude / radius**2)
     residual = lambda lap: abs(-((speed * k)**2) * amplitude - speed**2 * lap)
-    assert residual(scalar) < 1e-15
-    assert abs(residual(vector) - 0.2312) < 1e-14
+    if not residual(scalar) < 1e-15:
+        raise ValueError("Wave scalar residual outside tolerance")
+    if not abs(residual(vector) - 0.2312) < 1e-14:
+        raise ValueError("Wave radial vector residual outside tolerance")
     print(f"Wave, r = 1 m. Scalar residual {residual(scalar):.3g}, radial vector {residual(vector):.6f} m/s^2")
 
 
@@ -30,7 +32,8 @@ def pendulum(launch, step):
 
     # Choose the branch near zero. Solve 2 c w'(0) = launch by bisection.
     lo, hi = 0.0, 0.25
-    assert 0 <= launch <= 2 * hi * rate(0, hi)
+    if not 0 <= launch <= 2 * hi * rate(0, hi):
+        raise ValueError("Pendulum launch outside the bisection bracket")
     for _ in range(64):
         mid = (lo + hi) / 2
         if 2 * mid * rate(0, mid) < launch:
@@ -38,7 +41,8 @@ def pendulum(launch, step):
         else:
             hi = mid
     c = 0.0 if launch == 0 else (lo + hi) / 2
-    assert abs(2 * c * rate(0, c) - launch) < 1e-15
+    if not abs(2 * c * rate(0, c) - launch) < 1e-15:
+        raise ValueError("Pendulum initial speed mismatch after bisection")
 
     def rhs(time, state):
         x, v, _ = state
@@ -78,15 +82,18 @@ def heat():
             yield a, b
 
     steps = list(cycle(Fraction(1, 4)))
-    assert all(0 <= u <= 1 for pair in steps for u in pair)
+    if not all(0 <= u <= 1 for pair in steps for u in pair):
+        raise ValueError("Heat S1 temperature outside [0, 1] K")
     a, b = steps[-1]
-    assert a + b == Fraction(30841, 65536) and a - b == Fraction(1, 65536)
+    if a + b != Fraction(30841, 65536) or a - b != Fraction(1, 65536):
+        raise ValueError("Heat S1 final sum or difference mismatch")
     x, y = list(cycle(1 - log(4)))[-1]
-    assert max(x, y) < 0
+    if not max(x, y) < 0:
+        raise ValueError("Heat changed first stage must leave both cells below zero")
     print(f"Heat, S1 sum {a+b} K, difference {a-b} K. Changed first stage {x:.6f}, {y:.6f} K")
 
 
-if __name__ == "__main__":
+def main():
     wave()
     print("Pendulum, maximum absolute errors on sampled times only")
     print("speed (rad/s)   step (s)   Eq. 22 (rad)   Eq. 29 (rad)")
@@ -94,10 +101,19 @@ if __name__ == "__main__":
         for step in (0.010, 0.005):
             trig, linear = pendulum(speed, step)
             if speed == 0:
-                assert trig == linear == 0
+                if not trig == linear == 0:
+                    raise ValueError("Pendulum at rest must have zero errors")
             elif speed == 0.10:
-                assert abs(trig - 0.00095286) < 6e-8 and abs(linear - 0.00210528) < 6e-8
+                if not abs(trig - 0.00095286) < 6e-8:
+                    raise ValueError(f"Pendulum Eq. 22 error outside tolerance at step {step} s")
+                if not abs(linear - 0.00210528) < 6e-8:
+                    raise ValueError(f"Pendulum Eq. 29 error outside tolerance at step {step} s")
             else:
-                assert trig > linear
+                if not trig > linear:
+                    raise ValueError("Pendulum expected smaller linear error at 0.01 rad/s")
             print(f"{speed:13.2f}   {step:8.3f}   {trig:12.9f}   {linear:12.9f}")
     heat()
+
+
+if __name__ == "__main__":
+    main()
