@@ -259,6 +259,8 @@ A proof can check a program against a specification under stated assumptions. Th
 
 ## Contribute one check
 
+[Find a contributor or paper](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en). Search by handle, PR or DOI, then follow the evidence back to the original submission. Try [the GW170817 comparison](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#pr-406).
+
 **[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace one source, compare two calculations and prepare a JSON record in your browser. [How to submit](CONTRIBUTING.md)
 
 [Start with a featured task](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) or [explore 10,000 candidate tasks](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en). The atlas uses Crossref metadata for 50 topics across eight fields. Check the paper before accepting the premise of a [generated question](docs/atlas.md).

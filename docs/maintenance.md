@@ -70,3 +70,7 @@ python tools/check_circuit.py --exhaustive
 网页在访客展开首项任务时查询一次主分支的 GitHub 目录树。若匿名请求被限流，网页改用 `record-index.json` 中的路径，并保留 GitHub 目录入口。维护者可在合入投稿后从最新的主分支执行 `python tools/record_index.py`，随网站更新一并提交索引。脚本只读取 HEAD 文件清单。投稿者无需改动索引。
 
 论文盲抽使用独立快照。确认合入的投稿及公开摘要后，在干净的主分支执行 `python tools/paper_readings.py`，再执行 `python tools/localize_site.py` 并检查差异。前者从 HEAD 中的常规文件生成带版本号的投稿摘要，后者只把文献元数据写入题面。读者主动展开对照才会读取摘要。抽样按主 DOI 去重，保留负结果，对照版本和命题需由读者核对。更新网页的 `atlas-flags.json` 时保留已发布 CSV 的标记快照。
+
+[社区投稿目录](../community.html)使用 [community.json](../community.json) 的固定快照。维护者从合并后的主分支更新 `revision`。以投稿文件路径为键，对照合并后的 Git 原始字节计算 SHA-256，保留原始 PR 号、GitHub 投稿账号、后续代合并 PR 号（如有）、类别和文献标题及链接。第一次收录时的 PR 作者可能与合并者不同。中英文各写一段简述，另一位读者核对适用范围、数字、符号及单位，保留未决之处。不要改动第一辑数据或作者原摘要。运行 `python tools/community.py --check` 核对快照的文件清单与摘要，再刷新论文盲抽和双语页面。
+
+路径索引和论文快照可先于编辑简述更新。`paper_readings.py` 仅在路径与内容哈希均对应时附加简述，否则保留原投稿。要重建某次快照，可指定 `--revision` 和该版本的完整提交号。

@@ -7,13 +7,14 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import casebook, casebook_metadata, experiment_feed, rounding_plot, software_citation
+    from . import casebook, casebook_metadata, community, experiment_feed, rounding_plot, software_citation
 else:
-    import casebook, casebook_metadata, experiment_feed, rounding_plot, software_citation
+    import casebook, casebook_metadata, community, experiment_feed, rounding_plot, software_citation
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "community": ("Find research checks by contributor, paper or pull request", "按投稿人、论文或 PR 查找社区复核记录"),
     "gw170817": ("GW170817, a glitch and seven short slices of LIGO data", "GW170817 仪器瞬态与七段 LIGO 数据"),
     "precision-recall": ("Both scores read 0.80. Can accuracy be 67%? What about 69%?", "精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？"),
     "tides": ("A 12.42-hour wave and a 14.79-day wave agree at midnight. When would you sample?", "周期 12.42 小时与 14.79 天的两条波在每日零点重合。你会何时测量？"),
@@ -240,6 +241,8 @@ def outputs():
         source = (ROOT / name).read_text(encoding="utf-8")
         if page == "casebook":
             source = source_list(source)
+        if page == "community":
+            source = community.render(source)
         if page == "index":
             source = experiment_feed.experiment_list(source, entries)
             start = source.index('<p id="software-release">') + len('<p id="software-release">')
