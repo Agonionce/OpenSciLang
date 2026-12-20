@@ -8,10 +8,13 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 KIT = [
-    "LICENSE", "research.html", "zh/research.html", "art/mark.svg", "web/shared/site.css",
-    "web/research/research.css", "web/shared/lang.js", "web/research/agent-check.js", "web/research/rules.js", "web/research/agent-data.js",
-    "web/research/research-core.js", "web/research/research-replication.js", "web/research/research-layer.js", "web/research/research-field.js", "web/research/research-pairs.js", "web/research/mcp-setup.js", "web/research/research.js", "research.cjs",
-    "docs/research.md",
+    "LICENSE", "research.html", "zh/research.html", "art/mark.svg",
+    "research.cjs", "docs/research.md", "web/shared/site.css", "web/shared/lang.js",
+    "web/research/research.css", "web/research/agent-check.js", "web/research/rules.js",
+    "web/research/agent-data.js", "web/research/research-core.js",
+    "web/research/research-replication.js", "web/research/research-layer.js",
+    "web/research/research-field.js", "web/research/research-pairs.js",
+    "web/research/mcp-setup.js", "web/research/research.js",
 ]
 for group in ("l23", "l4", "l5"):
     KIT.extend([f"web/research/research-{group}.js", f"tests/research-{group}.test.js",

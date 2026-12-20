@@ -7,9 +7,12 @@ import subprocess
 from package_research import ROOT, write
 
 FILES = (
-    "LICENSE", "attempts.cjs", "web/research/attempts.js", "web/research/research-core.js", "research.cjs",
-    "web/research/rules.js", "web/research/agent-data.js", "web/research/agent-check.js", "web/research/research-l23.js",
-    "web/research/research-l4.js", "web/research/research-l5.js", "evals/first-answers.jsonl",
+    "LICENSE", "attempts.cjs", "research.cjs", "web/research/attempts.js",
+    "web/research/research-core.js", "web/research/research-layer.js",
+    "web/research/rules.js", "web/research/agent-data.js", "web/research/agent-check.js",
+    "web/research/research-l23.js",
+    "web/research/research-l4.js", "web/research/research-l5.js",
+    "evals/first-answers.jsonl",
     "evals/inspect_task.py", "evals/export_inspect.py", "evals/test_inspect.py",
     "evals/inspect-guide.md", "docs/attempts.md", "docs/research.md",
     "docs/research-l23.md", "docs/research-l4.md", "docs/research-l5.md",
