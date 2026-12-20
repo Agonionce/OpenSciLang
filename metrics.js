@@ -104,7 +104,7 @@ function evidence(row, zh) {
   ].join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence});
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, displayTSS});
 if (typeof window !== "undefined") {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
@@ -117,6 +117,7 @@ if (typeof window !== "undefined") {
   }
 
   const rule = get("rule");
+  const original = examples().reset.counts;
   let current;
   function refresh() {
     get("trial-notice").textContent = "";
@@ -134,6 +135,10 @@ if (typeof window !== "undefined") {
       get(id).setAttribute("aria-pressed", String(c.fn === fn && c.fp === fp && c.tp === tp));
     }
     for (const [id, value] of Object.entries({tn, fp, fn, tp, errors:e})) get(id).textContent = fmt(value);
+    for (const id of ["tn", "fp", "fn", "tp"]) {
+      get("now-" + id).textContent = fmt(row.counts[id]);
+      get("now-" + id).classList.toggle("changed", row.counts[id] !== original[id]);
+    }
     for (const el of [total, miss, positives]) get("num-" + el.id).textContent = fmt(+el.value);
     get("accuracy").textContent = row.accuracy.toFixed(6) + "%";
     get("score").textContent = displayTSS(row.tss);
@@ -229,6 +234,25 @@ if (typeof window !== "undefined") {
   for (const id of ["rule-wrap", "trial-cases", "bound", "copy-question", "sample-vote"]) get(id).hidden = false;
   share("share-trial", trialLink);
   share("trial-evidence", evidence);
+  if (window.TransitImage) {
+    const button = get("trial-png");
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      const row = current;
+      button.disabled = true;
+      get("trial-notice").textContent = t("Preparing image…", "正在生成图片…");
+      get("trial-fallback").hidden = true;
+      try {
+        await window.TransitImage.download(row, window.OSL.zh, trialLink(row, window.OSL.zh), displayTSS(row.tss));
+        if (row === current) get("trial-notice").textContent = t("PNG ready. Scan the code to replay.", "已生成 PNG，扫码即可复算。");
+      } catch {
+        if (row === current) get("trial-notice").textContent = t("Image unavailable. Copy the evidence or replay link instead.",
+          "图片生成失败，可复制证据或复算链接。");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
   if (window.OSL.root) {
     get("challenge-image").href = new URL("art/one-sample-" + window.OSL.lang + ".png", window.OSL.root);
   }

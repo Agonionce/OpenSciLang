@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./metrics.css">
   <script defer src="./lang.js"></script>
+  <script defer src="./transit-image.js"></script>
   <script defer src="./metrics.js"></script>
   <script defer src="./paper-checks.js"></script>
 </head>
@@ -86,9 +87,26 @@
     <section id="test" aria-labelledby="try-title">
       <div class="controls">
         <div class="trial-intro">
-          <p class="eyebrow" data-zh="01　/　30 万条模拟光变曲线">01　/　300,000 LIGHT CURVES</p>
+          <div class="replay-cite">
+            <a href="./">OpenSciLang</a><span aria-hidden="true">/</span>
+            <a href="https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11" data-zh="原论文 · 图 9 与式（12） ↗">Paper · Fig. 9 &amp; Eq. (12) ↗</a>
+          </div>
           <h2 id="try-title" data-zh="能同时复现两个数吗？">Can both scores match?</h2>
-          <p data-zh="先调整错误总数和漏报数。再拖动第三个滑块，改变实际有凌日的样本比例。">Adjust the errors and misses first. Then vary the number of actual transits.</p>
+          <p data-zh="用同一阈值检验 30 万条模拟光变曲线，每条等权。试着改变错误数或样本比例。">Test 300,000 simulated light curves at one threshold with equal weights. Change the errors or class balance.</p>
+          <details id="trial-compare">
+            <summary data-zh="对照论文原表">Compare with Figure 9</summary>
+            <table>
+              <caption data-zh="行星凌日识别 · 计数对照">Transit detection · event counts</caption>
+              <thead><tr><th scope="col" data-zh="预测结果">Outcome</th><th scope="col" data-zh="原表">Paper</th><th scope="col" data-zh="当前">Current</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" data-zh="正确排除 (TN)">Correct rejection (TN)</th><td>149,310</td><td id="now-tn">149,310</td></tr>
+                <tr><th scope="row" data-zh="误报 (FP)">False alarm (FP)</th><td>463</td><td id="now-fp">463</td></tr>
+                <tr><th scope="row" data-zh="漏报 (FN)">Miss (FN)</th><td>2,475</td><td id="now-fn">2,475</td></tr>
+                <tr><th scope="row" data-zh="命中 (TP)">Hit (TP)</th><td>147,752</td><td id="now-tp">147,752</td></tr>
+              </tbody>
+            </table>
+            <a href="https://doi.org/10.3390/axioms12040348">Iglesias Álvarez et al. · Axioms 12, 348 (2023) ↗</a>
+          </details>
         </div>
         <div class="matrix-adjust">
           <label for="total"><span data-zh="错误总数">Total errors</span><output id="num-total" for="total">2,938</output></label>
@@ -130,6 +148,13 @@
             <strong id="score">0.980434</strong><b id="tss-check"></b>
           </div>
         </div>
+        <div class="replay-actions">
+          <button class="btn primary" type="button" hidden id="share-trial" data-zh="复制链接">Copy link</button>
+          <button class="btn" type="button" hidden id="trial-evidence" data-zh="复制证据">Copy evidence</button>
+          <button class="btn" type="button" hidden id="trial-png" data-zh="保存图片">Save PNG</button>
+        </div>
+        <p id="trial-notice" role="status"></p>
+        <textarea id="trial-fallback" readonly hidden rows="6" aria-label="Replay text to copy" data-zh-aria-label="待复制的复算内容"></textarea>
         <div class="trial-math">
           <p class="equation"><span data-zh="准确率">Accuracy</span> = <span id="acc-eq">100 × (149310 + 147752) / 300000</span></p>
           <p class="equation">TSS = <span id="tss-eq">147752 / 150227 − 463 / 149773</span></p>
@@ -137,13 +162,7 @@
         </div>
         <p class="fine" id="bound" hidden></p>
         <p class="fine" data-zh="用精确的整数比值判断，屏幕上的小数仅供参考。复算链接会保留计数与显示规则。">The check uses exact ratios before formatting. Replay links preserve the counts and rule.</p>
-        <div class="sample-links">
-          <button class="btn primary" type="button" hidden id="share-trial" data-zh="复制复算链接">Copy replay link</button>
-          <button class="btn" type="button" hidden id="trial-evidence" data-zh="复制证据 Markdown">Copy evidence</button>
-          <a class="matrix-source" href="#replay" id="save" hidden download="counts.json" data-zh="计数 JSON ↓">Counts JSON ↓</a>
-        </div>
-        <p id="trial-notice" role="status"></p>
-        <textarea id="trial-fallback" readonly hidden rows="6" aria-label="Replay text to copy" data-zh-aria-label="待复制的复算内容"></textarea>
+        <a class="matrix-source" href="#replay" id="save" hidden download="counts.json" data-zh="计数 JSON ↓">Counts JSON ↓</a>
         <noscript><p data-zh="请启用 JavaScript 调整计数，或直接阅读下方证明。">Enable JavaScript for the sliders or read the proof below.</p></noscript>
       </div>
     </section>

@@ -24,6 +24,8 @@
 
 [在浏览器里复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227) · [固定两类样本数，求最低 TSS](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2955/0/150227) · [改变类别比例的合成对照](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2940/2940/98000)
 
+在分数旁点**保存图片**，就能把结果放进课件或发给同事。图中会标明是否为合成对照，扫码可复现同一组计数和舍入规则。
+
 **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 
 </details>

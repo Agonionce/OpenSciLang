@@ -24,6 +24,8 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 [Try Figure 9 in your browser →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227) · [Lowest TSS at the same class sizes](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2955/0/150227) · [Synthetic control](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2940/2940/98000)
 
+For a slide or a group chat, choose **Save PNG** next to the scores. The image labels synthetic counts and includes a QR code that reopens your table and rounding rule.
+
 **Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 
 </details>
