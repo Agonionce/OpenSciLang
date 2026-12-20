@@ -1,0 +1,45 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_snell_io_ywm3xhss/app:snell_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_snell_io_ywm3xhss/app:snell_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_snell_io_ywm3xhss/app:snell_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_snell_io_ywm3xhss/core/BUILD.bazel:3:15: Checking the theorem of //osc_snell_io_ywm3xhss/core:openscilang_snell_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_snell_io_ywm3xhss/core:openscilang_snell_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_snell_core --output bazel-out/k8-fastbuild/bin/osc_snell_io_ywm3xhss/core/openscilang_snell_core.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `snell_refract_exact` has goals that its tactic doesn't prove
+  --> osc_snell_io_ywm3xhss/core/src/lib.rt:54:1
+   |
+54 | pub fn snell_refract_exact(n1: u8, n2: u8, h1: u8, radius: u8) -> Option<(u16, u8)>
+   | ^
+      this-call : ThisCall
+      args : { n1 : ℕ; n2 : ℕ; h1 : ℕ; radius : ℕ; }
+      ranges : { n1 : args.n1 < (2 ^ 8); n2 : args.n2 < (2 ^ 8); h1 : args.h1 < (2 ^ 8); radius : args.radius < (2 ^ 8); }
+      snell_transmits : { result : Bool; ensures : ⟦value : (result ≡ true) ↔ specs.SnellExistsRat n1 n2 h1 radius; rat_sine : (result ≡ true) ↔ specs.SnellTransmitsRat n1 n2 h1 radius; cleared : (result ≡ true) ↔ specs.SnellTransmitsNat n1 n2 h1 radius⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = snell_transmits.result; }
+      if-snell_transmits : { value : option-Option-Value (TupleOf (cons ℕ (cons ℕ nil))); branch :
+      | inl way
+        if-snell_transmits : { is : snell_transmits.result ≡ true; }
+        optical_moment : { result : ℕ; ensures : { value : ⟦result ≡ n * h⟧ where n = args.n2, h = args.h1, result = optical_moment.result; }; range : optical_moment.result < (2 ^ 16); }
+        value-is : if-snell_transmits.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) (optical_moment.result, args.n2)
+      | inr way
+        if-snell_transmits : { is : snell_transmits.result ≡ false; }
+        value-is : if-snell_transmits.value ≡ option-Option-make-None (TupleOf (cons ℕ (cons ℕ nil)))
+      }
+      ranges-if-snell_transmits : { value-variants : { Some : (this-field-0 : TupleOf (cons ℕ (cons ℕ nil))) → (if-snell_transmits.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ nil))) this-field-0) → BothFacts (this-field-0.0 < (2 ^ 16)) (this-field-0.1 < (2 ^ 8)); }; }
+    goal returns, line 71 : ⟦elim result [ | Some q ↦ specs.SnellExistsRat n1 n2 h1 radius × specs.SnellTransmitsRat n1 n2 h1 radius × specs.ExactRefractedPair n1 n2 h1 radius q.0 q.1 × (q.0 ≡ n1 * h1) × (q.1 ≡ n2) | None ↦ ¬ specs.SnellTransmitsRat n1 n2 h1 radius ]⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = if-snell_transmits.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_snell_core.crate.needs use snell_refract_exact-returns-goal
+      pub snell_refract_exact-returns {𝓁} : snell_refract_exact-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      snell_refract_exact-returns known = grind_qf
+
+found 1 error
+Target //osc_snell_io_ywm3xhss/app:snell_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.201s, Critical Path: 1.07s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

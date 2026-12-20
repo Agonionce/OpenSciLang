@@ -1,0 +1,75 @@
+{
+  "arch": "x86_64",
+  "benchmark": {
+    "c_o2_f64_stream": {
+      "critical_grazing_mismatches_in_trial": 170,
+      "frames_per_trial": 657920,
+      "max_ms": 4.409,
+      "median_million_frames_per_sec": 169.15,
+      "median_ms": 3.889,
+      "median_ns_per_frame": 5.91,
+      "min_ms": 3.697,
+      "trials": 5
+    },
+    "c_o2_integer_stream": {
+      "frames_per_trial": 657920,
+      "max_ms": 4.03,
+      "median_million_frames_per_sec": 192.15,
+      "median_ms": 3.424,
+      "median_ns_per_frame": 5.2,
+      "min_ms": 3.271,
+      "trials": 5
+    },
+    "elf_sha256": "88f1dd50af0c85bd8d3b11f93d6e0e2e47a2009db78dee7e364b842cb4289919",
+    "machine": "x86_64",
+    "methodology": "Streaming binary measurements (verified Rattle ELF and optional C -O2 references) include process startup and full stdin/stdout pipe I/O over identical 4096-byte input / 4096-byte output framing (repeats * 65,792 frames per trial, 1 warmup + N timed trials, env={}, full stdout & empty stderr validated after every trial outside the timer). Python float (1 warmup + 5 timed trials) and exact Fraction (1 warmup + 3 timed trials) time pure in-process evaluation over pre-unpacked 65,792 frames with no IPC or struct packing.",
+    "platform_release": "7.0.0-48-generic",
+    "python_f64_in_process": {
+      "critical_grazing_mismatches_in_corpus": 17,
+      "evaluation_order": "(n1 * (h1 / r)) / n2",
+      "frames_per_trial": 65792,
+      "median_million_frames_per_sec": 19.2566,
+      "median_ms": 3.417,
+      "median_ns_per_frame": 51.93,
+      "trials": 5
+    },
+    "python_fraction_in_process": {
+      "frames_per_trial": 65792,
+      "median_million_frames_per_sec": 0.85581,
+      "median_ms": 76.877,
+      "median_ns_per_frame": 1168.49,
+      "trials": 3
+    },
+    "verified_rattle_elf": {
+      "frames_per_trial": 657920,
+      "max_ms": 4.534,
+      "median_million_frames_per_sec": 171.85,
+      "median_ms": 3.828,
+      "median_ns_per_frame": 5.82,
+      "min_ms": 3.697,
+      "trials": 5
+    }
+  },
+  "kernel_release": "7.0.0-48-generic",
+  "replay": {
+    "corpus_frames": 65792,
+    "corpus_input_sha256": "493d39239b3a8dd11098300daf995db749bd6661b02c7ecb13b91cee750e0ca5",
+    "corpus_invalid": 35166,
+    "corpus_output_sha256": "ec26cf3861135abc7489526e15bd24ca849fc5fbf59d4e34b2a210a7a91c54aa",
+    "corpus_tir": 6974,
+    "corpus_transmitted": 23652,
+    "edge_and_truncation_cases": 11,
+    "elf_sha256": "88f1dd50af0c85bd8d3b11f93d6e0e2e47a2009db78dee7e364b842cb4289919",
+    "odd_pipe_frames": 10000,
+    "optical_sweep": {
+      "ieee754_25_7_critical_transmits": true,
+      "radius": 240,
+      "reversible_integer_pairs": 81,
+      "tir_h1_161_to_240": 80,
+      "trace_sha256": "dbb30f317fd433f56b4ad5f7e41a6d253d3d181b700b74ab3b4317f57b2e0ea2",
+      "transmitted_h1_0_to_160": 161
+    },
+    "transcript_sha256": "39b601e78bf019d2948d19cd71c321f89e5725f09b9b9769370f0de76dfce7cc",
+    "write_error_cases": 1
+  }
+}
