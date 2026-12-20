@@ -39,6 +39,23 @@ class CommonScaleTests(unittest.TestCase):
         self.assertEqual((result.lower, result.upper), (F(1, 3), F(1, 3)))
         self.assertEqual((result.lower_row, result.upper_row), ("b", "a"))
 
+    def test_mean_of_paired_changes_can_explain_both_printed_rows(self):
+        # Synthetic repeats. B is shared across times within each pair.
+        baseline = [F("0.0181"), F("0.0381")] * 2
+        self.assertEqual(sum(baseline) / 4, F("0.0281"))
+        for (_, value, percent), scales in zip(JUN, [("0.24966", "0.32234"),
+                                                    ("0.30966", "0.26234")], strict=True):
+            readings = [b * F(f) for b, f in zip(baseline, scales * 2, strict=True)]
+            self.assertEqual(sum(readings) / 4, F(value))
+            changes = [100 * (v / b - 1) for v, b in zip(readings, baseline, strict=True)]
+            self.assertEqual(sum(changes) / 4, F(percent))
+
+    def test_labels_cannot_add_a_verdict_or_reorder_bound_lines(self):
+        for mark in ("\n", "\r", "\x1b", "\u2028", "\u202e", "\udfff"):
+            with self.assertRaises(ValueError):
+                common_scale([("row" + mark + "upper", "10", "100")])
+        self.assertTrue(common_scale([("第 1 行", "10", "100")]).compatible)
+
     def test_each_meets_the_reference_but_not_each_other(self):
         wide = ("wide", "1", "1")  # [1/3, 3]
         left = ("left", "1.0", "2")
@@ -88,6 +105,8 @@ class CommonScaleTests(unittest.TestCase):
             for token in bounds:
                 self.assertIn(token, result.stdout)
         self.assertEqual(run("-m", "tools.common_scale", "--row", "bad", "0", "1").returncode, 2)
+        invalid = run("-m", "tools.common_scale", "--row", "first\nupper: 0", "1", "1")
+        self.assertEqual((invalid.returncode, invalid.stdout), (2, ""))
 
     def test_cli_utf8_label_on_gbk_pipe(self):
         result = subprocess.run(

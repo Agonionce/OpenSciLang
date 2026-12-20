@@ -49,8 +49,8 @@ def common_scale(rows, *, percent=False, multiplier=1):
         if not isinstance(row, (tuple, list)) or len(row) != 3:
             raise ValueError("expected (label, value, factor) rows")
         label, value, factor = row
-        if not isinstance(label, str) or not label.strip() or label in seen:
-            raise ValueError("row labels must be nonempty and unique")
+        if not isinstance(label, str) or not label.isprintable() or not label.strip() or label in seen:
+            raise ValueError("row labels must be printable, nonblank and unique")
         seen.add(label)
 
         v_lo, v_hi = printed_estimate(value).display_bounds

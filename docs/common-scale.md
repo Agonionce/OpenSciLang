@@ -40,6 +40,21 @@ This rules out the shared baseline for the printed summaries only. Section 4 rep
 
 这只排除汇总值直接共用分母的假设。§4 报告四次重复的相对变化均值。若逐次基准不同，先配对求变化再平均可以得到不同结果，不能据此断言原文算错。
 
+### Four synthetic repeats · 四次合成重复
+
+Try averaging in the order described in §4. Use the same baseline for both times within each repeat. Multiply it by the factor in each column to get the corresponding reading.
+
+按 §4 的顺序先配对再平均。每次重复中，两个时刻分别用当次基准乘以表中因子，得到各自读数。
+
+| Repeats · 重复 | Baseline · 基准 | Factor at 20 min · 因子 | Factor at 2 h · 因子 |
+| --- | ---: | ---: | ---: |
+| 1, 3 | 0.0181 | 0.24966 | 0.30966 |
+| 2, 4 | 0.0381 | 0.32234 | 0.26234 |
+
+Both columns average to a factor of 0.286, a change of −71.4%. The mean readings are 0.0084 and 0.0078. The baseline mean is 0.0281. These constructed pairs reproduce the printed means exactly. The actual repeat values remain unknown. [Check both averaging orders with exact fractions](../tests/test_common_scale.py).
+
+两列因子的均值都是 0.286，故两列的平均相对变化都是 −71.4%。基准均值为 0.0281，两列读数均值分别为 0.0084 和 0.0078。这组构造能精确复现表中的均值，实际各次读数仍未知。
+
 ## Exact check · 精确判据
 
 `tools.common_scale.common_scale(rows, *, percent=False, multiplier=1)`
@@ -54,6 +69,6 @@ upper = min_i (m × v_max[i] / f_min[i])
 compatible = lower <= upper
 ```
 
-Use a nonempty iterable of triples, unique nonblank string labels, fixed decimal strings such as `10` or `-71.4` (no exponent or units), a Boolean `percent` and a positive `int` or `Fraction` multiplier. The frozen result has exact `Fraction` bounds and `lower_row`, `upper_row` (first label on ties). Invalid input raises `ValueError`. The CLI prints UTF-8. Either verdict exits with 0. Invalid input or a fraction too long for Python to print exits with 2 before any verdict.
+Use a nonempty iterable of triples, unique nonblank printable string labels, fixed decimal strings such as `10` or `-71.4` (no exponent or units), a Boolean `percent` and a positive `int` or `Fraction` multiplier. The frozen result has exact `Fraction` bounds and `lower_row`, `upper_row` (first label on ties). Invalid input raises `ValueError`. The CLI prints UTF-8. Either verdict exits with 0. Invalid input or a fraction too long for Python to print exits with 2 before any verdict.
 
-行集非空，标签为非空白且唯一的字符串，两列用不带单位、指数的定点十进制字符串。`percent` 取布尔值，m 为正整数或正 `Fraction`。结果只读，精确分数界并列时保留首行标签。非法输入引发 `ValueError`。命令行用 UTF-8 输出，两种判定均退出 0。输入不合法或精确分数超过 Python 的数字输出限制时不输出判定，退出 2。
+行集非空，标签须唯一、非空白且仅含可打印字符，两列用不带单位、指数的定点十进制字符串。`percent` 取布尔值，m 为正整数或正 `Fraction`。结果只读，精确分数界并列时保留首行标签。非法输入引发 `ValueError`。命令行用 UTF-8 输出，两种判定均退出 0。输入不合法或精确分数超过 Python 的数字输出限制时不输出判定，退出 2。
