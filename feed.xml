@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T04:59:00Z</updated>
+  <updated>2026-12-20T06:19:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/bsm.html</id>
+    <title>Same fields, fewer coefficients?</title>
+    <updated>2026-12-20T06:19:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/bsm.html?lang=en" type="text/html" />
+    <category term="Particle physics" />
+    <summary>A second Higgs doublet takes the count from 61 to 127. Does it still more than double if only the second doublet changes sign under an extra symmetry?</summary>
+    <content type="html">&lt;p&gt;A second Higgs doublet takes the count from 61 to 127. Does it still more than double if only the second doublet changes sign under an extra symmetry?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/bsm.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Count the allowed interactions, then vary the number of matter generations. Compare two agents’ first readings of BSM Atlas with a separate Python calculation.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm"&gt;Two readings of BSM Atlas · v1&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>
     <title>Can one missing frame reverse a redshift?</title>

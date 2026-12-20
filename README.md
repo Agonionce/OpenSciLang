@@ -49,6 +49,8 @@ Some checks use AI assistance. Review the [original submissions and credits](htt
 
 **[Give two agents the same three arXiv papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#daily)** · Pick three papers from Hugging Face Daily Papers or [replay a fixed set](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/2612.23707v1,2612.22924v1,2612.27739v1). Each agent chooses what to test in v1. Save the first replies and [check their evidence independently](casebook/RUN.md#bring-your-own-papers).
 
+After paper 3, [replay two agents’ calculations](https://ephemeral6.github.io/OpenSciLang/bsm.html?lang=en) and [check the counts in Python](casebook/bsm/).
+
 | If you want to… | Start here |
 | --- | --- |
 | Check a paper | [DOI or arXiv](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) · [BibTeX or RIS](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) · [Nine papers](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) |

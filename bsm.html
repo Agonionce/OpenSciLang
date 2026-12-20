@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Recalculate two claims in BSM Atlas. Change one symmetry and count the independent real coefficients allowed for the same particle fields." data-zh-content="复算 BSM Atlas 的两处计数。保持粒子场不变，加入一种对称性，看看还允许多少个独立实系数。">
+  <title data-zh="同一组场，为什么系数变少了？BSM Atlas · OpenSciLang">Same fields, fewer coefficients? BSM Atlas · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/bsm.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/bsm.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/bsm.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/bsm.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Same fields, fewer coefficients? BSM Atlas · OpenSciLang">
+  <meta property="og:description" content="Recalculate two claims in BSM Atlas. Change one symmetry and count the independent real coefficients allowed for the same particle fields.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/bsm.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/bsm-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Two Higgs doublets and one change in symmetry. Does the coefficient count still double?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/bsm.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/experiments/bsm-model.js"></script>
+  <script defer src="./web/experiments/bsm.js"></script>
+</head>
+<body id="top" class="bsm-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/bsm.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="lab-grid">
+      <div class="intro">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="L5　/　复核两份首答">L5　/　TWO FIRST READINGS</span></p>
+        <h1><span data-zh="同一组场，">Same fields,</span><br><em data-zh="系数变少了？">fewer coefficients?</em></h1>
+        <p class="lead" data-zh="两个 Agent 各自选了 BSM Atlas 初版中的一项计数。保持粒子场不变，只加一条对称性要求，试试哪些相互作用会被排除。">Two agents each picked a calculation in BSM Atlas. Keep the particle fields fixed and add one symmetry. Which interactions disappear?</p>
+        <p class="sources"><a href="https://arxiv.org/abs/2612.27739v1" data-zh="论文原文 · v1 ↗">Read the paper · v1 ↗</a><a href="./paper.html#p/2612.27739v1" data-zh="只给 Agent 原题 →">Give an agent just the task →</a></p>
+        <div class="controls" id="controls" hidden>
+          <div class="choose-model" role="group" aria-label="Field inventory" data-zh-aria-label="场清单">
+            <button type="button" data-kind="doublet" aria-pressed="true" data-zh="A　两个希格斯双重态">A　Two Higgs doublets</button>
+            <button type="button" data-kind="mssm" aria-pressed="false" data-zh="B　MSSM 组成场">B　MSSM fields</button>
+          </div>
+          <label class="switch"><input id="parity" type="checkbox"><span id="restriction"></span></label>
+          <label class="generations"><span data-zh="物质粒子的代数">Matter generations</span>
+            <select id="generations">
+              <option value="1" data-zh="1 · 假想">1 · Hypothetical</option>
+              <option value="2" data-zh="2 · 假想">2 · Hypothetical</option>
+              <option value="3" selected data-zh="3 · 论文设置">3 · Paper setting</option>
+              <option value="4" data-zh="4 · 假想">4 · Hypothetical</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <section id="results" class="panel" hidden aria-labelledby="result-label">
+        <div class="cap"><span id="result-label" data-zh="独立实系数">Independent real coefficients</span><span id="scope"></span></div>
+        <div class="count" aria-live="polite" aria-atomic="true"><strong id="total"></strong><span id="change"></span></div>
+        <p class="calc" id="sum"></p>
+        <div class="bar-key"><span id="baseline"></span><b id="base-total"></b></div>
+        <div class="track" aria-hidden="true"><div id="base-bar"></div></div>
+        <div class="bar-key"><span id="model"></span><b id="model-total"></b></div>
+        <div class="track" aria-hidden="true"><div id="current-bar"></div></div>
+        <p id="explain"></p>
+        <p class="definition" data-zh="这里按场重定义前的实系数计数。一个复耦合贡献两项，多个系数可能描述相同的可观测物理。">These counts precede field redefinitions. Each complex coupling contributes two real coefficients. Different choices can describe the same observable physics.</p>
+        <div class="share">
+          <button id="copy-state" type="button" data-zh="复制实验链接">Copy experiment link</button>
+          <button id="save-result" type="button" data-zh="保存明细 · JSON ↓">Counts · JSON ↓</button>
+          <button id="reset" type="button" data-zh="重置">Reset</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <textarea id="manual" hidden readonly rows="3" aria-label="Link to copy" data-zh-aria-label="待复制的链接"></textarea>
+      </section>
+    </div>
+    <noscript><p data-zh="启用 JavaScript 可改变条件。下方有两份首答和独立运行的 Python 脚本。">Enable JavaScript to change the conditions. Both readings and the standalone Python check are linked below.</p></noscript>
+    <section class="ledger" id="ledger" hidden aria-labelledby="work-title">
+      <div>
+        <p class="eyebrow" data-zh="逐项复算">THE CALCULATION</p>
+        <h2 id="work-title" data-zh="哪些系数消失了？">Which coefficients disappear?</h2>
+        <p id="rule"></p>
+        <p class="fine" data-zh="两列用同一代数。标量势按一至四次项合计，质量和汤川列已换算为实系数。高亮列对应上方选择。">Both columns use the same generation count. We sum scalar terms of degrees one to four and count mass and Yukawa coefficients as reals. The highlighted column follows your selection.</p>
+      </div>
+      <table>
+        <caption id="caption"></caption>
+        <thead><tr><th scope="col" data-zh="来源">Contribution</th><th scope="col" data-zh="原条件">Base</th><th scope="col" id="even-head"></th></tr></thead>
+        <tbody id="rows"></tbody>
+        <tfoot><tr><th scope="row" data-zh="合计">Total</th><td id="all-count"></td><td id="even-count"></td></tr></tfoot>
+      </table>
+    </section>
+    <section class="readings" aria-labelledby="answers">
+      <p class="eyebrow" data-zh="阅读记录　/　2026-12-20 UTC">READING LOG　/　20 DEC 2026 UTC</p>
+      <h2 id="answers" data-zh="同一篇论文，两条复核路径">One paper, two ways to check it</h2>
+      <div class="columns">
+        <article>
+          <h3 data-zh="A　多一个双重态，系数就翻倍吗？">A　Does another doublet double the count?</h3>
+          <p><a href="https://arxiv.org/pdf/2612.27739v1#page=5" data-zh="第 5 页表 2">Table 2, p. 5</a><span data-zh=" 给出 61 和 127。首答提出了翻倍问题。只让第二个双重态在 Z₂ 下变号，标量势减少 6 个实系数，汤川耦合减少 54 个。剩下 67 个，低于 122。这与表中另一行的 67 恰好相同，两种模型的场不同。"> gives 61 and 127. The reader proposed the doubling test. Flipping only the second doublet under Z₂ removes six real scalar coefficients and 54 Yukawa coefficients. That leaves 67, below 122. The 67 in a different row of the paper describes a different set of fields.</span></p>
+          <details>
+            <summary data-zh="换成任意代数，结论还成立吗？">Does the comparison hold for any generation count?</summary>
+            <p data-zh="设 g 为正整数。一个双重态给出 2 个标量势系数、3 个 g × g 复汤川矩阵和 5 个规范系数。两个双重态有 4 个独立的实二次不变量，及其 10 个不同的二次乘积。施加 Z₂ 后，只留下其中 8 项，并去掉第二组汤川矩阵。">For positive integer g, one doublet gives two scalar coefficients, three complex g × g Yukawa matrices and five gauge coefficients. Two doublets give four independent real quadratic invariants and ten distinct products of pairs. Z₂ leaves eight scalar terms and removes the second set of Yukawa matrices.</p>
+            <p class="proof">N₁ = 7 + 6g²<br>N₂ − 2N₁ = (19 + 12g²) − 2N₁ = 5<br>N₂(Z₂) − 2N₁ = (13 + 6g²) − 2N₁ = −1 − 6g²</p>
+            <p data-zh="所以换代数永远无法消除这 5 项差距，增加对称性则会使差值变号。前提是保留相同规范群和每代场表示。">Changing g never closes the five-coefficient gap. The added symmetry reverses its sign. This assumes the same gauge group and field representations per generation.</p>
+          </details>
+          <a class="first" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/bsm/first-a.md" data-zh="读英文首答 A 与推导 ↗">Read answer A and its derivation ↗</a>
+        </article>
+        <article>
+          <h3 data-zh="B　5,235 个系数都能保留吗？">B　Can all 5,235 coefficients survive?</h3>
+          <p><a href="https://arxiv.org/pdf/2612.27739v1#page=3" data-zh="第 3 页第 3.1 节">Section 3.1, p. 3</a><span data-zh=" 先对最小超对称标准模型（MSSM）的组成场只要求洛伦兹和规范对称性。首答另外要求 R 宇称守恒，排除了 1,964 个实系数。剩下的 3,271 个仍未施加超对称耦合关系，不能作为常规 MSSM 的物理参数个数。"> counts the component fields of the Minimal Supersymmetric Standard Model (MSSM) with Lorentz and gauge symmetry alone. Adding R-parity removes 1,964 real coefficients. The remaining 3,271 still omit supersymmetric coupling relations, so they cannot be interpreted as the conventional MSSM’s physical parameter count.</span></p>
+          <details>
+            <summary data-zh="为什么会少三个复质量系数？">Why do three complex mass coefficients vanish?</summary>
+            <p data-zh="每代轻子双重态与上型希格斯场的费米子伙伴的超荷相消，可以构成规范单态。前者的 R 宇称为正，后者为负，两者乘积为奇，额外要求 R 宇称守恒时就要删掉。三个规范场的费米子伙伴质量项和一项希格斯场费米子伙伴配对仍保留。">Each lepton doublet can pair with the up-type higgsino to make a gauge singlet with zero hypercharge. The lepton is R-even and the higgsino R-odd. Their product is odd and excluded. The three gaugino masses and the higgsino pairing survive.</p>
+            <a href="https://arxiv.org/pdf/hep-ph/9709356v7#page=59" data-zh="Martin 第 59 页式 (6.2.5) ↗">Martin, Eq. (6.2.5), p. 59 ↗</a>
+          </details>
+          <a class="first" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/bsm/first-b.md" data-zh="读英文首答 B 与枚举代码 ↗">Read answer B and its enumeration ↗</a>
+        </article>
+      </div>
+    </section>
+    <section class="methods" id="methods">
+      <div>
+        <h2 data-zh="独立重算">Recalculate independently</h2>
+        <p data-zh="浏览器逐个加入基态并计算奇偶迹。Python 用牛顿恒等式递推对称幂，分别追踪奇偶性。两者采用同一组场与计数规则。">The browser adds one basis state at a time and computes a parity trace. Python uses Newton identities for symmetric powers and tracks parity explicitly. Both implementations use the same fields and counting conventions.</p>
+        <p><a href="./casebook/bsm/check.py" download="check.py" data-zh="下载 Python 复算脚本 ↓">Download Python check ↓</a> · <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm" data-zh="复现方法与局限 ↗">Method and limitations ↗</a></p>
+        <code id="command">python check.py --generations 3</code>
+        <p class="fine" data-zh="使用 Python 3.11 或更高版本，无需安装依赖。一次计算两种对称性设置和标准模型对照。">Use Python 3.11+ with no dependencies. One run covers both symmetry settings and the Standard Model control.</p>
+      </div>
+      <div>
+        <h2 data-zh="证据边界">What this checks</h2>
+        <p data-zh="两个全新 Codex 会话收到了同一份英文题面，各保留一次首答。只测了固定题单的第三篇。工具可用，耗时和令牌预算未统一。复算支持这里核对的两处原文计数。两项额外限制均由答题者引入。">Two fresh Codex sessions received the same English task. We kept one first reply per session and tested only paper three of the fixed list. Tools were available. We did not standardize time or token budgets. Recalculation supports both published counts tested here. Each reader added a separate restriction.</p>
+        <p data-zh="尚未经领域专家评审，也未核验整座数据库。这个案例不能给模型排名。">No domain expert has reviewed this exercise. We did not verify the full database. This case cannot rank models.</p>
+        <p><a href="./casebook/bsm/prompt-en.txt" data-zh="原始英文题面 ↗">Original English task ↗</a> · <a href="./paper.html#daily" data-zh="换三篇论文 →">Start a new reading list →</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments" data-zh="更多实验 →">More experiments →</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏项目 ↗">Star on GitHub ↗</a>
+  </footer>
+</body>
+</html>

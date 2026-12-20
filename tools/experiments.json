@@ -1,5 +1,24 @@
 [
   {
+    "path": "bsm.html",
+    "updated": "2026-12-20T06:19:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm",
+    "en": {
+      "topic": "Particle physics",
+      "title": "Same fields, fewer coefficients?",
+      "question": "A second Higgs doublet takes the count from 61 to 127. Does it still more than double if only the second doublet changes sign under an extra symmetry?",
+      "check": "Count the allowed interactions, then vary the number of matter generations. Compare two agents’ first readings of BSM Atlas with a separate Python calculation.",
+      "credit": "Two readings of BSM Atlas · v1"
+    },
+    "zh": {
+      "topic": "粒子物理",
+      "title": "同一组场，系数变少了？",
+      "question": "加入第二个希格斯双重态让系数个数从 61 增至 127。如果要求仅第二个双重态变号时理论不变，系数个数还能翻倍吗？",
+      "check": "复算允许的相互作用，再改变物质粒子的代数。对照两份 Agent 首答，并用独立的 Python 算法复核。",
+      "credit": "两份 BSM Atlas 初版审读记录"
+    }
+  },
+  {
     "path": "six-checks.html",
     "updated": "2026-12-20T04:59:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/405",
