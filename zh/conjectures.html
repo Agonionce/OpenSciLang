@@ -54,24 +54,19 @@
     </div>
   </header>
   <main class="wrap" id="main">
-    <section class="opening">
+    <section class="opening archive-intro">
       <div>
         <p class="eyebrow"><span class="seal"></span><span>开放科学协作计划</span></p>
         <h1>科学猜想库</h1>
         <p id="scope">从提出猜想到独立验证，还有哪些证据需要检查？</p>
-        <div id="disciplines" role="group" aria-label="按学科浏览"></div>
         <p class="fine">默认合并同一模型的不同参数写法和重复的规则表述。展开可对照同组原始记录、来源证据和 OpenSciLang 独立复核状态。</p>
         <div class="resources">
           <a class="jump" href="../conjectures.json" download>下载目录 ↓ JSON</a>
           <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/conjectures.md">来源与收录方法 ↗</a>
         </div>
       </div>
-      <section id="workbench" class="lab" hidden aria-label="证据复核练习">
-        <div id="exercises"></div>
-        <div id="experiment"></div>
-      </section>
     </section>
-    <section id="library" aria-labelledby="browse">
+    <section id="library" class="archive-library" aria-labelledby="browse">
       <div class="browse-head">
         <h2 id="browse">浏览猜想</h2>
         <select id="view" aria-label="记录显示方式">
@@ -82,14 +77,19 @@
       </div>
       <noscript><p>请启用 JavaScript 检索，或直接下载上方的 JSON 目录。</p></noscript>
       <div id="finder" hidden>
-        <div class="criteria-row">
+        <div class="criteria-row archive-search">
           <input type="search" id="q" autocomplete="off" placeholder="搜索编号、名称或关键词" aria-label="搜索">
           <select id="field" aria-label="学科"><option value="">所有学科</option></select>
+          <select id="status" aria-label="原站状态"><option value="">全部原站状态</option></select>
+          <select id="review" aria-label="项目复核"><option value="">全部项目复核状态</option></select>
+          <button type="button" id="clear">清除筛选</button>
+        </div>
+        <details class="archive-advanced" id="advanced-filters">
+          <summary>更多筛选</summary>
+          <div class="criteria-row">
           <select id="collection" aria-label="来源"><option value="">所有来源</option></select>
           <select id="topic" aria-label="主题"><option value="">所有主题</option></select>
           <select id="kind" aria-label="命题类型"><option value="">全部命题类型</option></select>
-          <select id="status" aria-label="原站状态"><option value="">全部原站状态</option></select>
-          <select id="review" aria-label="项目复核"><option value="">全部项目复核状态</option></select>
           <select id="mode" aria-label="阅读选项">
             <option value="">全部阅读选项</option>
             <option value="guide">精选导读</option>
@@ -97,7 +97,9 @@
             <option value="report">有原站记录</option>
             <option value="evidence">有相关资料链接</option>
           </select>
-          <button type="button" id="clear">清除筛选</button>
+          </div>
+        </details>
+        <div id="disciplines" class="archive-field-tabs" role="group" aria-label="按学科浏览">
         </div>
         <p id="message" role="status"></p>
         <div id="entries"></div>
@@ -108,6 +110,11 @@
         </nav>
       </div>
     </section>
+    <details id="workbench" class="lab archive-workbench" hidden>
+      <summary>证据复核练习</summary>
+      <div id="exercises"></div>
+      <div id="experiment"></div>
+    </details>
   </main>
   <footer class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>

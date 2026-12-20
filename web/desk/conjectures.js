@@ -274,8 +274,9 @@ function startCatalog(data) {
     const locator = row.locator || row.guide?.locator;
     if (locator) links.append(element("span",locator,"fine"));
     if (c.url !== row.url) links.append(link(t("Collection ↗","来源目录 ↗"),c.url));
-    if (examples.includes(row)) links.append(button(t("Try exercise ↑","进入交互练习 ↑"),() => {
+    if (examples.includes(row)) links.append(button(t("Try exercise ↓","进入交互练习 ↓"),() => {
       exercise(row);
+      $("workbench").open = true;
       $("exercises").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
       $("workbench").scrollIntoView({block:"center"});
     }));
@@ -364,6 +365,7 @@ function startCatalog(data) {
     setURL(index >= 0 ? target : "");
   }
   const params = new URLSearchParams(location.search);
+  $("advanced-filters").open = ["collection", "topic", "kind", "mode"].some(k => params.get(k));
   for (const k of fields) {
     $(k).value = params.get(k) || "";
     if ($(k).selectedIndex === -1) $(k).selectedIndex = 0;

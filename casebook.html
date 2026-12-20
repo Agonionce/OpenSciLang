@@ -59,7 +59,7 @@
     </div>
   </header>
   <main class="wrap" id="main">
-    <section class="shelf" aria-labelledby="heading">
+    <section class="shelf archive-intro" aria-labelledby="heading">
       <div>
         <p class="eyebrow"><span class="seal"></span><span data-zh="第一辑　/　108 份投稿">EDITION 01　/　108 SUBMISSIONS</span></p>
         <h1 id="heading" data-zh="科学复核案例库">Research casebook</h1>
@@ -107,8 +107,8 @@ print(text.decode("utf-8") if isinstance(text, bytes) else text)</code></pre>
         </div>
       </div>
     </section>
-    <section id="collection" hidden aria-label="Browse submissions" data-zh-aria-label="检索投稿">
-      <form id="query" role="search">
+    <section id="collection" class="archive-library" hidden aria-label="Browse submissions" data-zh-aria-label="检索投稿">
+      <form id="query" class="archive-search" role="search">
         <label class="find"><svg aria-hidden="true" class="icon"><use href="#search"/></svg>
           <input id="terms" type="search" aria-label="Search the casebook" data-zh-aria-label="搜索案例" placeholder="Question, DOI, submitter or PR" data-zh-placeholder="搜索问题、DOI、投稿人或 PR" maxlength="160">
         </label>

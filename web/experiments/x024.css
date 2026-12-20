@@ -1,6 +1,6 @@
-.intro {padding:36px 0 30px}
-h1 {font-size:clamp(31px,4.2vw,56px);margin:14px 0;text-wrap:balance}
-.intro p:last-child {max-width:44em;font-size:18px;color:#334840}
+.intro {padding:var(--page-start) 0 30px}
+h1 {margin:14px 0;text-wrap:balance}
+.intro p:last-child {max-width:44em;font-size:18px;color:var(--ink-soft)}
 .experiment,.notes {display:grid;gap:clamp(30px,4vw,60px);align-items:center}
 .experiment {grid-template-columns:minmax(0,1.18fr) minmax(0,1fr)}
 .lab {padding:clamp(20px,2.5vw,34px)}
@@ -12,10 +12,10 @@ h1 {font-size:clamp(31px,4.2vw,56px);margin:14px 0;text-wrap:balance}
 .lab input {display:block;height:36px}
 .lab input::-webkit-slider-thumb {height:18px;width:18px}
 .lab input::-moz-range-thumb {height:18px;width:18px}
-.lab :focus-visible {outline-color:#ffdaa1}
-.presets button {padding:8px 0;width:17%;border:1px solid #78988d;border-radius:4px;font:15px var(--mono)}
+.lab :focus-visible {outline-color:#9eb8ff}
+.presets button {padding:8px 0;width:17%;border:1px solid #858585;border-radius:4px;font:15px var(--mono)}
 .presets button:hover {border-color:var(--paper)}
-.presets button[aria-pressed=true] {color:var(--ink);background:#ffdaa1;border-color:#ffdaa1}
+.presets button[aria-pressed=true] {color:#fff;background:var(--plate-accent);border-color:var(--plate-accent)}
 figure {margin:24px 0 0}
 figcaption {font-size:15px;font-weight:600}
 figcaption span:not([data-zh]),.notes i {font:italic 18px var(--serif)}
@@ -28,14 +28,14 @@ figcaption span:not([data-zh]),.notes i {font:italic 18px var(--serif)}
 #grid {font-size:13px;color:#c7dcd4;margin-top:18px}
 .checks h2,.notes h2 {font-size:clamp(24px,2.25vw,32px)}
 .checks h2 {padding-bottom:18px}
-.check {border-top:1px solid #9fae9f;padding:18px 0}
+.check {border-top:1px solid var(--edge-strong);padding:18px 0}
 .check h3 {font-family:inherit;font-size:16px;line-height:1.5;font-weight:600}
-.check strong {color:#16614d;font-size:15px}
-#match:not(.same) {color:var(--accent)}
+.check strong {color:var(--verified);font-size:15px}
+#match:not(.same) {color:var(--err)}
 .check p,.notes aside p {font-size:15px;color:var(--muted)}
 .check .equation {font:21px var(--mono);color:var(--ink);margin:10px 0}
-#conclusion {border-left:3px solid var(--accent);padding:12px 18px;background:#f5e9da;font-size:15px}
-#conclusion strong {color:#97351a}
+#conclusion {border-left:3px solid var(--warn);padding:12px 18px;background:var(--warn-bg);font-size:15px}
+#conclusion strong {color:var(--warn)}
 .notes {grid-template-columns:minmax(0,1fr) 320px;align-items:start;border-top:1px solid var(--ink);padding-top:32px;margin:40px 0 60px}
 .notes p {margin:14px 0}
 @media(max-width:900px) {
@@ -45,7 +45,7 @@ figcaption span:not([data-zh]),.notes i {font:italic 18px var(--serif)}
 }
 @media(max-width:800px) {
   .experiment,.notes {grid-template-columns:1fr}
-  .intro {padding:24px 0}
+  .intro {padding:var(--page-start) 0 24px}
   .intro p:last-child {font-size:16px}
   .notes {margin:24px 0 36px;gap:16px}
 }

@@ -28,7 +28,7 @@
   <script defer src="./web/shared/lang.js"></script>
   <script defer src="./web/experiments/one-degree.js"></script>
 </head>
-<body>
+<body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
       <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
@@ -55,7 +55,7 @@
     <section class="experiment" aria-labelledby="headline">
       <div class="setup">
         <p class="eyebrow"><i class="seal"></i><span data-zh="社区实验　/　储热">COMMUNITY LAB　/　HEAT</span></p>
-        <h1 id="headline" data-zh="只升温 1 °C，从几度开始测？">Which degree tells them apart?</h1>
+        <h1 id="headline"><span data-zh="只升温 1 °C，">Which degree </span><span data-zh="从几度开始测？">tells them apart?</span></h1>
         <p class="intro" data-zh="把 2 kg 材料从 44 °C 加热到 50 °C，两种熔化模型预测的吸热量分别为 443.6 kJ 和 443.4 kJ。若只升温 1 °C，从几度开始能让预测值相差最大？">Heat a 2 kg sample from 44 to 50 °C. Two melting models predict 443.6 and 443.4 kJ. If you can heat it by just one degree, where should you start?</p>
         <div class="probe-inputs">
           <div><label for="probe" data-zh="测量温区">Heating window</label><output id="from" for="probe">46.00 → 47.00 °C</output></div>

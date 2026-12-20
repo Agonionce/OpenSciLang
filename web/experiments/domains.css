@@ -1,23 +1,23 @@
-.intro {padding:42px 0 32px}
-h1 {font-size:clamp(34px,4.3vw,56px);margin:14px 0}
-.intro p:last-child {max-width:48em;font-size:18px;color:#334840}
+.intro {padding:var(--page-start) 0 32px}
+h1 {margin:14px 0}
+.intro p:last-child {max-width:48em;font-size:18px;color:var(--ink-soft)}
 i,.formula {font-family:var(--serif);font-style:italic}
 #experiment,.derivation,.charts {display:grid;gap:clamp(30px,4vw,60px)}
 #experiment {grid-template-columns:0.83fr 1.17fr;align-items:center}
 .controls {min-width:0}
 .presets,.controls label,dl div,.verdict,.key {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .presets {margin-bottom:18px;justify-content:start;flex-wrap:wrap}
-.presets button {border:1px solid #a4b4a5;border-radius:4px;padding:6px 11px;font-size:14px}
+.presets button {border:1px solid var(--edge-strong);border-radius:4px;padding:6px 11px;font-size:14px}
 .presets button:hover {border-color:var(--ink)}
-.presets [aria-pressed=true] {background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.presets [aria-pressed=true] {background:var(--accent);border-color:var(--accent);color:#fff}
 .controls label {font-weight:600;margin-top:10px;font-size:15px}
 .controls label span:not([data-zh]),dd,#comparison {font:16px var(--mono)}
 .controls label span:not([data-zh]) {color:var(--accent)}
-.controls input {background:linear-gradient(to right,#ae4126 var(--position),#c9d2c6 var(--position)) center/100% 3px no-repeat}
-dl {margin:14px 0 0;border-top:1px solid #a4b4a5;padding:10px 0}
+.controls input {background:linear-gradient(to right,var(--accent) var(--position),#c9d2c6 var(--position)) center/100% 3px no-repeat}
+dl {margin:14px 0 0;border-top:1px solid var(--edge-strong);padding:10px 0}
 dl div {padding:4px 0}
 dd {margin:0;font-size:19px}
-.verdict {padding:12px 15px;background:#ddeadd;color:#174f43;flex-wrap:wrap}
+.verdict {padding:12px 15px;background:var(--verified-bg);color:var(--verified);border-left:3px solid var(--verified);flex-wrap:wrap}
 .verdict.over {background:#f9e4d9;color:#983a20}
 .caption,.derivation aside p {font-size:14px;color:var(--muted)}
 .caption {margin-top:8px;min-height:3.3em}
@@ -31,7 +31,7 @@ figcaption,.key {font-size:13px;text-align:center}
 .key span::before {content:"";width:13px;height:11px;background:#458d7b}
 .key span:nth-child(2)::before {height:2px;background:#ffcd8d}
 .key span:last-child::before {width:10px;height:10px;border-radius:50%;background:white}
-.lab p {color:#c7dcd4;font-size:13px}
+.lab p {color:#dddcd6;font-size:13px}
 .derivation {grid-template-columns:minmax(0,1fr) 320px;align-items:start;margin:40px auto 60px;border-top:1px solid var(--ink);padding-top:30px}
 .derivation p {margin:14px 0}
 .formula {font-size:21px;color:#9a391e;overflow-wrap:anywhere}
@@ -43,7 +43,7 @@ figcaption,.key {font-size:13px;text-align:center}
   .derivation {grid-template-columns:1fr 260px}
 }
 @media(max-width:800px) {
-  .intro {padding:25px 0}
+  .intro {padding:var(--page-start) 0 25px}
   .intro p:last-child {font-size:16px}
   #experiment,.derivation {grid-template-columns:1fr}
   .derivation {margin:30px 0}
