@@ -38,7 +38,7 @@ wᵢ ∝ 1 / ∏(j ≠ i) sin(xᵢ − xⱼ).
 
 Normalize so that Σ|wᵢ| = 1 and use zero weights elsewhere. Expanding a determinant with a repeated column gives Σwᵢ f(tᵢ) = 0. Thus |D| = |Σwᵢ vᵢ| ≤ maxᵢ |vᵢ − f(tᵢ)| for every real γ, A and B.
 
-[The browser](../../orbit-model.js) takes the strongest of these bounds. It interpolates three active values vᵢ − sign(wᵢ) D using products of two half-angle sines. By the product-to-sum identity the interpolant is a member of the same model. It checks every residual against the bound. The matching upper bound proves optimality without a grid or any assumption that the strongest quartet must always be sufficient.
+[The browser](../../web/experiments/orbit-model.js) takes the strongest of these bounds. It interpolates three active values vᵢ − sign(wᵢ) D using products of two half-angle sines. By the product-to-sum identity the interpolant is a member of the same model. It checks every residual against the bound. The matching upper bound proves optimality without a grid or any assumption that the strongest quartet must always be sufficient.
 
 [The Python replay](replay.py) instead solves four simultaneous equations with alternating residual signs, then solves the transposed system for the lower bound. Both implementations use binary floating point and require agreement of the bounds within 10⁻⁷ m/s. The printed numbers are numerical evaluations of the algebraic certificate.
 

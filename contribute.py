@@ -69,7 +69,7 @@ def audit(tasks, sources):
     for s in sources.values():
         if not (s["url"].startswith("https://") and s["locator"].strip() and s["title"].strip()):
             raise ValueError("need a source and a locator")
-    # site.js fetches each named note from the exact public task directory.
+    # web/desk/site.js fetches each named note from the exact public task directory.
     examples = set()
     for key, task in tasks.items():
         if "example" in task:

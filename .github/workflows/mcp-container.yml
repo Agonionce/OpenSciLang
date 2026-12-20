@@ -8,8 +8,8 @@ on:
       - '.dockerignore'
       - 'mcp/**'
       - 'plugins/openscilang/**'
-      - 'mcp-setup.js'
-      - 'research-core.js'
+      - 'web/research/mcp-setup.js'
+      - 'web/research/research-core.js'
       - 'casebook/sources-*.jsonl'
   push:
     branches: [main]
@@ -19,8 +19,8 @@ on:
       - '.dockerignore'
       - 'mcp/**'
       - 'plugins/openscilang/**'
-      - 'mcp-setup.js'
-      - 'research-core.js'
+      - 'web/research/mcp-setup.js'
+      - 'web/research/research-core.js'
       - 'casebook/sources-*.jsonl'
   workflow_dispatch:
 

@@ -25,7 +25,7 @@ test("README navigation reaches the experiment and an expanded local handoff", (
 test("featured tasks, sources and field notes have an English reading guide", () => {
   const {tasks, sources} = JSON.parse(read("catalog.json"));
   const window = {};
-  vm.runInNewContext(read("catalog-en.js"), {window});
+  vm.runInNewContext(read("web/desk/catalog-en.js"), {window});
   const en = window.featuredEN;
   for (const task of tasks) {
     assert.ok(en.tasks[task.id]?.title && en.tasks[task.id]?.brief, task.id);
@@ -35,7 +35,7 @@ test("featured tasks, sources and field notes have an English reading guide", ()
 });
 
 test("challenge links match across both READMEs, the homepage and the lab", () => {
-  const {cases} = require("../rules.js");
+  const {cases} = require("../web/research/rules.js");
   for (const {id} of cases) {
     for (const [name,lang] of [["README.md","en"],["README.zh-CN.md","zh"]]) {
       const address = lang === "zh" ? "/zh/challenges.html" : "/challenges.html?lang=en";
@@ -52,12 +52,12 @@ test("the agent lab is reachable and the controls exist in both languages", () =
   }
   for (const name of ["agent.html", "zh/agent.html"]) {
     const html = read(name);
-    for (const [,id] of read("agent.js").matchAll(/\bget\("([^"]+)"\)/g)) {
+    for (const [,id] of read("web/research/agent.js").matchAll(/\bget\("([^"]+)"\)/g)) {
       assert.ok(html.includes('id="' + id + '"'), id);
     }
     const scripts = [...html.matchAll(/<script defer src="\.{1,2}\/([^"]+)"/g)];
     assert.deepEqual(scripts.map(match => match[1]),
-      ["lang.js", "rules.js", "agent-data.js", "agent-check.js", "agent.js"]);
+      ["web/shared/lang.js", "web/research/rules.js", "web/research/agent-data.js", "web/research/agent-check.js", "web/research/agent.js"]);
   }
 });
 
@@ -65,8 +65,8 @@ test("the community experiment is discoverable and controls have unique targets"
   const html = read("rods.html");
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
-  for (const id of read("rods.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(ids.includes(id[1]), id[1]);
-  for (const file of ["index.html", "sitemap.xml", "README.md", "README.zh-CN.md", "challenges.js", "explorer.js"]) {
+  for (const id of read("web/experiments/rods.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(ids.includes(id[1]), id[1]);
+  for (const file of ["index.html", "sitemap.xml", "README.md", "README.zh-CN.md", "web/research/challenges.js", "web/desk/explorer.js"]) {
     assert.ok(read(file).includes("rods.html"), file);
   }
   assert.ok(html.includes("OpenSciLang/pull/82"));

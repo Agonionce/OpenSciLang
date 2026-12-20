@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {parse, solve, normalized, encode, decode} = require("../three-core.js");
+const {parse, solve, normalized, encode, decode} = require("../web/reports/three-core.js");
 
 test("both public experiments and downloads match the printed three-class report", () => {
   const read = name => require("node:fs").readFileSync(require("node:path").join(__dirname,"..",name),"utf8");

@@ -1,7 +1,7 @@
 "use strict";
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
-const {pair, design, direction} = require("../tides-model.js");
+const {pair, design, direction} = require("../web/experiments/tides-model.js");
 
 function close(x, y, tolerance = 1e-12) {
   assert.ok(Math.abs(x - y) <= tolerance, x + " vs " + y);

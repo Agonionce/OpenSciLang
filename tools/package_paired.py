@@ -17,8 +17,8 @@ def viewer(zh):
     """Embed data, never interpreted as script, from the public run only."""
     page = read(ROOT / ("zh/replay.html" if zh else "replay.html"))
     section = page[page.index('<section id="pair"'):page.index('<section id="run"')]
-    css = read(ROOT / "site.css") + "\n" + read(ROOT / "replay.css")
-    script = read(ROOT / "paired.js")
+    css = read(ROOT / "web/shared/site.css") + "\n" + read(ROOT / "web/research/replay.css")
+    script = read(ROOT / "web/research/paired.js")
     if "</script" in script.lower() or "</style" in css.lower():
         raise ValueError("Unexpected HTML closing tag")
     files = {}

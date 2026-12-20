@@ -3,8 +3,8 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const fs = require("node:fs");
 const path = require("node:path");
-const binary = require("../report-core.js");
-const three = require("../three-core.js");
+const binary = require("../web/reports/report-core.js");
+const three = require("../web/reports/three-core.js");
 
 function rows(name) {
   return fs.readFileSync(path.join(__dirname, "..", "rounding", name+".jsonl"), "utf8")

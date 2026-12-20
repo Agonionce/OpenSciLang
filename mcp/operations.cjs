@@ -2,7 +2,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const {randomInt} = require("node:crypto");
-const lab = require("../research-core.js");
+const lab = require("../web/research/research-core.js");
 
 // Only the two published solver inputs are included. Never load the submission
 // index, an answer file or a pathname provided in a tool call.

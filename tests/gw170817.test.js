@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
 const {createHash}=require("node:crypto");
-const {examine,measure,gate}=require("../gw170817-model.js");
+const {examine,measure,gate}=require("../web/experiments/gw170817-model.js");
 const read=name=>fs.readFileSync(path.join(__dirname,"..",name));
 const bytes=read("audits/gw170817/slices.json");
 const data=JSON.parse(bytes);

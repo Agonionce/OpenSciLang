@@ -16,7 +16,7 @@ class PairAuditTests(unittest.TestCase):
         cls.rows = {}
         for mode in ("overlap", "filter", "shift"):
             lines = subprocess.check_output(
-                ["node", "research-pairs.js", mode], cwd=ROOT, encoding="ascii"
+                ["node", "web/research/research-pairs.js", mode], cwd=ROOT, encoding="ascii"
             ).splitlines()
             cls.rows[mode] = read_rows(lines, mode)
 

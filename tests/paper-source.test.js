@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const P = require("../paper-source.js");
+const P = require("../web/papers/paper-source.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8").replace(/\r/g,"");
 
 test("practice follows the nine discovery readings without including reviews in agent inputs", () => {

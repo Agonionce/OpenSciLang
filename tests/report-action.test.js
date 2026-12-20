@@ -85,7 +85,7 @@ test("labels stay local and replay numbers require explicit opt-in", t => {
   assert.doesNotMatch(JSON.stringify(opt),/PRIVATE|hidden|私有/);
   const url=new URL(opt.outputs["replay-url"]);
   assert.equal(url.origin,"https://ephemeral6.github.io");
-  const core=require("../report-core.js");
+  const core=require("../web/reports/report-core.js");
   assert.equal(core.decode(url.hash),core.normalized(core.parse(coarse)));
   assert.ok(opt.summary.includes(url.href));
 });

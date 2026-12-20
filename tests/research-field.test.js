@@ -4,9 +4,9 @@ const assert = require("node:assert/strict");
 const {spawnSync} = require("node:child_process");
 const {readFileSync, readdirSync} = require("node:fs");
 const path = require("node:path");
-const {budget, front, sensorGrid, sensorState} = require("../research-field.js");
-const {discovery} = require("../research-layer.js");
-const {cases} = require("../research-l5.js");
+const {budget, front, sensorGrid, sensorState} = require("../web/research/research-field.js");
+const {discovery} = require("../web/research/research-layer.js");
+const {cases} = require("../web/research/research-l5.js");
 
 test("source-only CLI matches the website for every edition and language", () => {
   const cli = (...args) => spawnSync(process.execPath, [require.resolve("../research.cjs"), "discover", ...args], {encoding:"utf8"});

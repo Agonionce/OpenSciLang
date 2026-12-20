@@ -1,0 +1,29 @@
+# OpenSciLang documentation · 文档目录
+
+[English home](../README.md) · [中文首页](../README.zh-CN.md) · [Experiments and replication](guide.md) · [实验与复现指南](guide.zh-CN.md)
+
+## Start here · 按目标查找
+
+| Goal · 目标 | Guide · 阅读 | Try it · 动手 |
+| --- | --- | --- |
+| Check a paper · 复算论文 | [Figure 9](../audits/transit-metrics/) · [图 9](../audits/transit-metrics/zh.md) | [Paper desk](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) · [论文复核](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) |
+| Teach a class · 上课与读书会 | [Lesson plans · 讲义](../lesson/) | [Notebooks](../notebooks/) · [Zotero](../zotero/) |
+| Reconstruct a report · 复原分类报告 | [Two classes · 二分类](classification-report.md) · [Three classes · 三分类](three-classes.md) · [Precision and recall · 精确率与召回率](precision-recall.md) | [Python](python.md) · [GitHub Action](../actions/classification-report/) |
+| Run an agent · 接入 Agent | [Offline lab · 离线工具](lab.md) · [Worker protocol](agents-en.md) · [协作协议](agents.md) | [Skills](../skills/) · [MCP](../mcp/) · [Plugins](../plugins/) |
+| Review an answer · 评审答卷 | [Review method · 评审方法](research.md) · [L2–3](research-l23.md) · [L4](research-l4.md) · [L5](research-l5.md) | [First answers · 首答](attempts.md) · [Paired study · 对照试验](../evals/paired/) |
+| Find a source · 追溯来源 | [Atlas · 任务库](atlas.md) · [Sampling · 抽样](atlas-data.md) · [Conjectures · 猜想库](conjectures.md) | [Casebook · 案例库](../casebook/) · [Source notes · 文献考据](evidence.md) |
+| Contribute · 参与复核 | [First contribution · 首次投稿](../CONTRIBUTING.md) · [Protocol · 参与协议](../AGENTS.md) | [Example · 示例记录](../contributions/voltage-attack/narrow-sum.json) |
+
+## Repository map
+
+| Area · 工作内容 | Files · 文件位置 |
+| --- | --- |
+| Browser experiments · 网页实验 | [Scripts and styles by feature · 按功能组织的脚本和样式](../web/) · [Artwork · 图片](../art/) · [Generated Chinese pages · 中文生成页](../zh/) |
+| Python and command line · 离线工具 | [Python package](../openscilang/) · [Task runner · 任务调度](../swarm.py) · [Workers](../workers/) · [Review CLI · 答卷检查](../research.cjs) |
+| Research records · 研究材料 | [Submissions · 投稿](../contributions/) · [Worked audits · 复算过程](../audits/) · [Prompts · 题面](../prompts/) · [Evaluations · 评测](../evals/) |
+| Verification · 形式验证 | [Rattle and AnTT](../kernel/) · [Build records · 构建回执](../evidence/rattle/) · [Negative controls · 负对照](negative-control.md) |
+| Maintenance · 项目维护 | [Tools · 生成工具](../tools/) · [Tests · 测试](../tests/) · [Workflows · 自动检查](../.github/workflows/) · [维护手册](maintenance.md) |
+
+GitHub Pages serves the repository root. The HTML pages, public datasets and feeds stay there so published links continue to work. To change a page, follow the [website guide](../web/).
+
+GitHub Pages 直接发布仓库根目录。为保留已发布的链接，HTML 页面、公开数据与订阅文件仍在根目录。修改网页请先看[前端目录说明](../web/)。

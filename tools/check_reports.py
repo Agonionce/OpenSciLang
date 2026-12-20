@@ -140,7 +140,7 @@ def main():
         row["link"] = result.replay_url().split("#", 1)[1]
     # Feed synthetic reports directly to the same module loaded by the browser.
     check = """
-    const audit = require('./report-core.js');
+    const audit = require('./web/reports/report-core.js');
     const data = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
     const errors = m => m && m[0][1] + m[1][0];
     for (const row of data) {

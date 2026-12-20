@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {spawnSync} = require("node:child_process");
-const {config, preset} = require("../mcp-setup.js");
+const {config, preset} = require("../web/research/mcp-setup.js");
 const api = require("../mcp/operations.cjs");
 const read = p => fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const version = JSON.parse(read("mcp/package.json")).version;
@@ -95,7 +95,7 @@ test("local helper prints configuration with absolute paths and leaves existing 
 test("setup, live probe and proof task are present in both languages", () => {
   for (const [lang,prefix,doc] of [["en","","README.md"],["zh","zh/","README.zh-CN.md"]]) {
     const html = read(prefix+"research.html");
-    assert.ok(html.includes("mcp-setup.js") && html.indexOf("mcp-setup.js")<html.indexOf('src="'+(prefix?"../":"./")+'research.js"'));
+    assert.ok(html.includes("web/research/mcp-setup.js") && html.indexOf("web/research/mcp-setup.js")<html.indexOf('src="'+(prefix?"../":"./")+'web/research/research.js"'));
     assert.ok(html.includes('id="mcp-command">'+config("codex").text+"</pre>"));
     assert.ok(html.includes(release+"/openscilang-editors-"+version+".zip"));
     assert.ok(html.includes('id="open-editor" hidden></a>'));

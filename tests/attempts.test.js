@@ -5,8 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {spawnSync} = require("node:child_process");
-const R = require("../research-core.js");
-const A = require("../attempts.js");
+const R = require("../web/research/research-core.js");
+const A = require("../web/research/attempts.js");
 const read = name => fs.readFileSync(path.resolve(__dirname,"..",name),"utf8");
 const raw = read("evals/first-answers.jsonl");
 const rows = raw.trim().split(/\r?\n/).map(s=>JSON.parse(s));
@@ -132,7 +132,7 @@ test("valid certificates stay counted if JSON escaping overflows the review pack
 });
 
 test("a false interpolation argument and a correct one carry the same valid certificate", () => {
-  const cert = read("replay.js").match(/const cert = '([^']+)'/)[1];
+  const cert = read("web/research/replay.js").match(/const cert = '([^']+)'/)[1];
   // Represent each step with a common denominator of 30. The state returns
   // to its line after two steps, scaled by -729/900.
   const {state, word} = JSON.parse(cert);
@@ -166,8 +166,8 @@ test("CLI replays the published file from a different directory", () => {
 test("the browser and the bilingual sites include review and pilot links", () => {
   for (const name of ["replay.html","zh/replay.html"]) {
     const html=read(name);
-    for (const [,id] of read("replay.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
-    for (const src of ["attempts.js","research-core.js","replay.js"]) assert.ok(html.includes(src));
+    for (const [,id] of read("web/research/replay.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
+    for (const src of ["web/research/attempts.js","web/research/research-core.js","web/research/replay.js"]) assert.ok(html.includes(src));
   }
   for(const name of ["README.md","README.zh-CN.md","index.html","zh/index.html","research.html","zh/research.html"])
     assert.ok(read(name).includes("replay.html"),name);

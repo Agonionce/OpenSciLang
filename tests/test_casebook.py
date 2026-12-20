@@ -25,7 +25,7 @@ class CasebookTests(unittest.TestCase):
         self.assertEqual({(r["pr"],r["via"],r["submitted_by"]) for r in self.rows if r["via"]},
                          {(87,89,"ExamineeRedBamboo"),(93,98,"UknownPerson")})
         self.assertEqual(sum(r["pr"] is None for r in self.rows), 4)
-        self.assertIn(cb.REV, (cb.ROOT / "casebook.js").read_text(encoding="utf-8"))
+        self.assertIn(cb.REV, (cb.ROOT / "web/papers/casebook.js").read_text(encoding="utf-8"))
         for r in self.rows:
             with self.subTest(record=r["record"]):
                 self.assertRegex(r["record"], r"^[a-z0-9_-]+/[a-z0-9-]+$")

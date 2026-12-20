@@ -86,7 +86,7 @@ The action writes a job summary and string outputs. For the workflow above use `
 
 Assumes one unweighted binary test with both classes present and undefined precision set to zero. Printed scores are nearest-rounded intervals with either tie allowed independently. Cross-validation averages, weighted samples, truncation and multilabel reports need separate treatment. The action checks the text only. See the [method and limits](../../docs/classification-report.md).
 
-The action uses the GitHub runner's Node.js 24 runtime and the same [solver](../../report-core.js) as the browser. It needs no npm or Python installation, makes no network requests itself, and never posts comments. The runner still fetches the action and checkout. The summary includes aggregate results. Names and raw report text are excluded. Replay URLs disclose the scores, supports and precision to anyone with the link. Use only public data for replay. Keep private inputs out of public checkouts and logs.
+The action uses the GitHub runner's Node.js 24 runtime and the same [solver](../../web/reports/report-core.js) as the browser. It needs no npm or Python installation, makes no network requests itself, and never posts comments. The runner still fetches the action and checkout. The summary includes aggregate results. Names and raw report text are excluded. Replay URLs disclose the scores, supports and precision to anyone with the link. Use only public data for replay. Keep private inputs out of public checkouts and logs.
 
 ## 中文
 

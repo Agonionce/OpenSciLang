@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const table = require("../metrics.js");
+const table = require("../web/reports/metrics.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 
 test("check the published matrix and the synthetic control", () => {

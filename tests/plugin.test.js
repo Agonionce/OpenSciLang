@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const {createHash} = require("node:crypto");
-const {config} = require("../mcp-setup.js");
+const {config} = require("../web/research/mcp-setup.js");
 const root = path.join(__dirname,"..");
 const folder = "plugins/openscilang/";
 const text = file => fs.readFileSync(path.join(root,file),"utf8").replaceAll("\r\n","\n");
@@ -66,7 +66,7 @@ test("packaged MCP bytes, inputs and licenses are pinned without executing the b
 test("paper-referee ships all handout editions verbatim, outside the MCP casebook", () => {
   const skill = folder + "skills/paper-referee/";
   const index = text(skill + "SKILL.md");
-  const {readList} = require("../paper-source.js");
+  const {readList} = require("../web/papers/paper-source.js");
   const {items} = readList("#practice");
   assert.equal(items.length,9);
   const files = [];

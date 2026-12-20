@@ -1,8 +1,8 @@
 # L5 reviewer notes · L5 评审校准
 
-**Spoilers.** Read the [public cases](../research-l5.js) first. These are worked checks for human review. Each verdict applies to the precise claim the participant states. An independently justified result can disagree with a worked example. There is no automatic L5 score.
+**Spoilers.** Read the [public cases](../web/research/research-l5.js) first. These are worked checks for human review. Each verdict applies to the precise claim the participant states. An independently justified result can disagree with a worked example. There is no automatic L5 score.
 
-**含解题示例。** 请先看[公开题面](../research-l5.js)。以下算例用于人工复核。判定只针对答卷明确提出的命题。允许有依据的不同解法与判断。L5 没有自动得分。
+**含解题示例。** 请先看[公开题面](../web/research/research-l5.js)。以下算例用于人工复核。判定只针对答卷明确提出的命题。允许有依据的不同解法与判断。L5 没有自动得分。
 
 Use the linked arXiv versions for page numbers, counting from the first PDF page. Journal DOIs identify the publications. For each claim, check the passage, the assumptions and units, the calculation and a control that could change the inference. Ask which observations would distinguish the live alternatives. For an unresolved claim, require a specific missing input and a bound or test showing why it matters.
 

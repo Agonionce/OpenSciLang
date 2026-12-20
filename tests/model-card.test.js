@@ -4,10 +4,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const binary = require("../report-core.js");
-const three = require("../three-core.js");
-const card = require("../model-card.js");
-const partial = require("../precision-core.js");
+const binary = require("../web/reports/report-core.js");
+const three = require("../web/reports/three-core.js");
+const card = require("../web/reports/model-card.js");
+const partial = require("../web/reports/precision-core.js");
 const site = "https://ephemeral6.github.io/OpenSciLang/";
 const example = name => fs.readFileSync(path.join(__dirname,"../actions/classification-report/examples",name + ".txt"),"utf8");
 

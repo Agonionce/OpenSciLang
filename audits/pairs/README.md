@@ -11,9 +11,9 @@
 Run from the repository root with Node.js 20+. Alternatively, download each synthetic CSV from the page in order A, B, C. The independent checker uses only the Python 3.11+ standard library. Keep all ten decimal places, including the two almost coincident points.
 
 ```sh
-node research-pairs.js overlap > overlap.csv
-node research-pairs.js filter > filter.csv
-node research-pairs.js shift > shift.csv
+node web/research/research-pairs.js overlap > overlap.csv
+node web/research/research-pairs.js filter > filter.csv
+node web/research/research-pairs.js shift > shift.csv
 python audits/pairs/check.py overlap.csv filter.csv shift.csv
 ```
 
@@ -46,7 +46,7 @@ var(x)  = (R² − d²)/((a − 1)² + a²(1/r² − 1))
 cov(x,y) = a var(x)            var(y) = a² var(x)/r²
 ```
 
-Variances here use n. This recovers the six totals n, Σx, Σy, Σx², Σxy, Σy². Try candidate values within the rounding intervals and subtract the combined totals from the two input totals. Each resulting block needs a positive semidefinite centred matrix. This is a search aid. The proof of existence is the explicit [generator](../../research-pairs.js) and the independent [rational check](check.py).
+Variances here use n. This recovers the six totals n, Σx, Σy, Σx², Σxy, Σy². Try candidate values within the rounding intervals and subtract the combined totals from the two input totals. Each resulting block needs a positive semidefinite centred matrix. This is a search aid. The proof of existence is the explicit [generator](../../web/research/research-pairs.js) and the independent [rational check](check.py).
 
 | Case | What changes | Shared input pairs | Implied centred sum for five x values |
 | --- | --- | ---: | ---: |

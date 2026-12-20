@@ -1,6 +1,6 @@
 # One paper, two tests · 一篇论文，两条复核路径
 
-[Blind task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7) · [Experiment](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en) · [中文实验与证明](https://ephemeral6.github.io/OpenSciLang/zh/tides.html) · [Source code](../../tides-model.js)
+[Blind task](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7) · [Experiment](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en) · [中文实验与证明](https://ephemeral6.github.io/OpenSciLang/zh/tides.html) · [Source code](../../web/experiments/tides-model.js)
 
 [Susanto, Pan & Devlin, *Remote Sensing* 11, 5](https://doi.org/10.3390/rs11010005) went online on 20 December 2018 in the 2019 volume. We checked the [publisher’s HTML](https://www.mdpi.com/2072-4292/11/1/5). The review covers the scope of two inferences. We did not reprocess the satellite or mooring data.
 

@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {parse, solve, encode, decode, normalized} = require("../report-core.js");
+const {parse, solve, encode, decode, normalized} = require("../web/reports/report-core.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 const reportText = name => read(name).match(/<textarea id="report"[^>]*>([^<]+)/)[1];
 const demo = reportText("classification-report.html");

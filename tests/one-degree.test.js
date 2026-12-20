@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {heat, interval, design} = require("../one-degree.js");
+const {heat, interval, design} = require("../web/experiments/one-degree.js");
 
 test("the two heating runs distinguish totals from local absorption", () => {
   assert.equal(heat(4400,4500,210,600),443600);

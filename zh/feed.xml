@@ -96,7 +96,7 @@
     <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html" type="text/html" />
     <category term="反问题" />
     <summary>探测器每秒读数依次是 512、192、80、36。每个发光成分每秒都保留自身亮度的固定比例。不同混合物的下一次读数能否分别为 17 和 18？</summary>
-    <content type="html">&lt;p&gt;探测器每秒读数依次是 512、192、80、36。每个发光成分每秒都保留自身亮度的固定比例。不同混合物的下一次读数能否分别为 17 和 18？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;两个读数都能与前四次精确吻合。若各成分的权重非负、保留比例在 (0, 1] 内，所有可能值组成区间 [17, 131/7)。允许某个成分在一秒后完全消失，右端点也能取到。证明同样适用于连续混合。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js"&gt;精确计算模型&lt;/a&gt;&lt;/p&gt;</content>
+    <content type="html">&lt;p&gt;探测器每秒读数依次是 512、192、80、36。每个发光成分每秒都保留自身亮度的固定比例。不同混合物的下一次读数能否分别为 17 和 18？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;两个读数都能与前四次精确吻合。若各成分的权重非负、保留比例在 (0, 1] 内，所有可能值组成区间 [17, 131/7)。允许某个成分在一秒后完全消失，右端点也能取到。证明同样适用于连续混合。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/web/experiments/afterglow-model.js"&gt;精确计算模型&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/rods.html</id>

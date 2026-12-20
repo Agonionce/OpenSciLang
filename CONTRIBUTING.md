@@ -67,6 +67,10 @@ Keep secrets and restricted texts out of submissions. Read proposed code before 
 
 ## Website translations · 官网翻译
 
+Keep page scripts and styles together under [web/](web/) by feature. See the [repository map](docs/README.md#repository-map) for the CLI, tests, datasets and evidence.
+
+网页脚本和样式按功能放在 [web/](web/)，命令行工具、测试、数据和证据的位置见[仓库目录](docs/README.md#repository-map)。
+
 Edit the root HTML pages. Use `data-zh` on leaf text and `data-zh-aria-label` or `data-zh-alt` for accessibility text. Run `python tools/localize_site.py` and commit the resulting pages and sitemap with your edits. The site tests check both languages. The file `indexnow.txt` is the public [IndexNow site ownership file](https://www.indexnow.org/documentation) for this project path.
 
 网页中英文文案都在根目录 HTML 里。改完运行 `python tools/localize_site.py`，一并提交更新的页面和站点地图。`zh/` 是生成目录。只提交研究记录时无需重新生成网站。
@@ -85,6 +89,6 @@ GitHub 默认折叠下表中的生成文件。请修改源文件，在仓库根�
 | --- | --- | --- |
 | `zh/*.html` | Root HTML · 根目录 HTML | `python tools/localize_site.py` |
 | `lesson/guide-*.html`, `lesson/transit-*.html` | `tools/transit_lesson.py` | `python tools/transit_lesson.py` |
-| `agent-data.js` | `openscilang/cli.py`, `openscilang/problems.py` | `python tools/agent_data.py` |
+| `web/research/agent-data.js` | `openscilang/cli.py`, `openscilang/problems.py` | `python tools/agent_data.py` |
 | `openscilang/sources.py`, `skills/openscilang/scripts/lab.py` | `casebook/sources-*.jsonl`, `openscilang/` | `python tools/sync_skill.py` |
 | `casebook/{pilot,arxiv}/review.html` | `casebook/review-template.html`, `casebook/run.py`, each example's `first-answers.jsonl` | `python tools/package_paper_run.py --refresh` |

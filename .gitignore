@@ -12,3 +12,8 @@ bazel-*
 /dist/
 /build/
 /*.egg-info/
+
+# Local worktrees and build inputs
+/.claude/worktrees/
+/.build-src/
+.pytest_cache/

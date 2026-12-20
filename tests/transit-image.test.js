@@ -4,8 +4,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const table = require("../metrics.js");
-const {TransitImage} = require("../transit-image.js");
+const table = require("../web/reports/metrics.js");
+const {TransitImage} = require("../web/reports/transit-image.js");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
 function picture(row, zh) {
@@ -49,7 +49,7 @@ test("Both replay pages keep the original table visible on demand and link to th
     for (const id of ["trial-png","trial-evidence","share-trial"]) {
       assert.ok(section.split('class="trial-math"')[0].includes('id="' + id + '"'));
     }
-    assert.ok(html.includes('src="' + (prefix ? "../" : "./") + 'transit-image.js"'));
+    assert.ok(html.includes('src="' + (prefix ? "../" : "./") + 'web/reports/transit-image.js"'));
     assert.ok(!html.includes("qrcodegen.js"));
   }
 });

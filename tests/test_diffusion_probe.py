@@ -40,7 +40,7 @@ class DiffusionProbeTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         folder = root / "audits/diffusion"
         article = "https://www.mdpi.com/2227-7390/14/2/285"
-        js = (root / "research.js").read_text(encoding="utf-8")
+        js = (root / "web/research/research.js").read_text(encoding="utf-8")
         for filename, guide in (("open.txt", "README.md"), ("open.zh.txt", "zh.md")):
             prompt = (folder / filename).read_text(encoding="utf-8").strip()
             instruction, url, limits = prompt.split("\n\n")

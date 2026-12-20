@@ -66,7 +66,8 @@ jobs:
       - name: Check JavaScript syntax
         shell: bash
         run: |
-          for file in *.js *.cjs; do node --check "$file"; done
+          shopt -s globstar nullglob
+          for file in *.cjs web/**/*.js web/**/*.mjs; do node --check "$file"; done
       - name: Enumerate the finite Python circuit domain
         if: matrix.os == 'ubuntu-24.04'
         run: python tools/check_circuit.py --exhaustive

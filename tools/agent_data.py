@@ -11,7 +11,7 @@ if not __package__:
 from openscilang.cli import ask, questions
 from openscilang.problems import variant
 
-OUTPUT = ROOT / "agent-data.js"
+OUTPUT = ROOT / "web/research/agent-data.js"
 MAX_SEED = 999
 
 
@@ -53,12 +53,12 @@ def render():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if agent-data.js is stale")
+    parser.add_argument("--check", action="store_true", help="fail if web/research/agent-data.js is stale")
     args = parser.parse_args()
     content = render()
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != content:
-            parser.error("Refresh agent-data.js with python tools/agent_data.py")
+            parser.error("Refresh web/research/agent-data.js with python tools/agent_data.py")
     else:
         OUTPUT.write_text(content, encoding="utf-8", newline="\n")
 

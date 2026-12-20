@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const {parse, solve, encode} = require("../../report-core.js");
+const {parse, solve, encode} = require("../../web/reports/report-core.js");
 
 const limit = 16 * 1024;
 const input = key => (process.env["INPUT_" + key.toUpperCase()] || "").trim();

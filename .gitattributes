@@ -37,7 +37,7 @@ lesson/transit-??.html linguist-generated=true
 casebook/pilot/review.html linguist-generated=true
 openscilang/sources.py linguist-generated=true
 skills/openscilang/scripts/lab.py linguist-generated=true
-agent-data.js linguist-generated=true
+web/research/agent-data.js linguist-generated=true
 # Keep the published MCP release bytes identical on Windows and Linux.
 plugins/openscilang/server/index.cjs -text -whitespace linguist-generated=true
 plugins/openscilang/casebook/*.jsonl -text linguist-generated=true

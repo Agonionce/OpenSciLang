@@ -93,7 +93,22 @@ class DiscoveryTests(unittest.TestCase):
                     self.assertTrue(target.startswith(ORIGIN), ref)
                     local = urlsplit(target.removeprefix(ORIGIN)).path
                     self.assertTrue((ROOT / (local or "index.html")).exists(), ref)
+                    if local.endswith((".css", ".js", ".mjs")):
+                        self.assertTrue(local.startswith(("web/", "vendor/")), ref)
         self.assertEqual(len(images), len(links))
+
+    def test_repository_guides_link_to_local_files(self):
+        for name in ("README.md", "README.zh-CN.md", "docs/README.md", "web/README.md",
+                     "docs/guide.md", "docs/guide.zh-CN.md"):
+            path = ROOT / name
+            for link in re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")):
+                url = urlsplit(link)
+                if url.scheme or url.netloc or not url.path:
+                    continue
+                with self.subTest(page=name, link=link):
+                    target = (path.parent / url.path).resolve()
+                    self.assertTrue(target.is_relative_to(ROOT))
+                    self.assertTrue(target.exists())
 
     def test_github_navigation_opens_localized_readme_or_star_control(self):
         repo = "https://github.com/Ephemeral6/OpenSciLang"

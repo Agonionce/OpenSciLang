@@ -2,7 +2,7 @@
 "use strict";
 const fs = require("node:fs");
 const {isDeepStrictEqual} = require("node:util");
-const R = require("./research-core.js");
+const R = require("./web/research/research-core.js");
 
 function read(file, limit = R.limit) {
   const info = fs.statSync(file);
@@ -16,7 +16,7 @@ function run(args) {
     return R.cases.map(c => [c.id, "L" + c.level, c.title.en, c.title.zh].join("\t")).join("\n");
   }
   if (op === "discover" && args.length <= 3) {
-    const papers = require("./research-layer.js").discovery(R.cases.filter(c => c.level === 5));
+    const papers = require("./web/research/research-layer.js").discovery(R.cases.filter(c => c.level === 5));
     if (args.length === 1) return papers.map((p,i) => [i+1, p.title.en, p.sources[0].url].join("\t")).join("\n");
     const paper = papers.find((_,i) => String(i+1) === id);
     if (!paper || !["en", "zh"].includes(lang)) throw Error("Use a listed paper number and en or zh.");

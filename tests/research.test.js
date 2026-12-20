@@ -5,8 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {spawnSync} = require("node:child_process");
-const R = require("../research-core.js");
-const sheets = require("../research-replication.js");
+const R = require("../web/research/research-core.js");
+const sheets = require("../web/research/research-replication.js");
 const read = name => fs.readFileSync(path.resolve(__dirname, "..", name), "utf8");
 const samples = ["l23","l4"].flatMap(group =>
   [...read("docs/research-" + group + ".md").matchAll(/^\{.+\}$/gm)].map(match => match[0])).slice(0,6);
@@ -21,7 +21,7 @@ test("all questions have English and Chinese prompt paths plus matching crosslin
   assert.equal(new Set(R.cases.map(c => c.id)).size, 10);
   for (const [lang, doc, page] of [["en","README.md","research.html"],["zh","README.zh-CN.md","zh/research.html"]]) {
     const html = read(page);
-    for (const [,id] of read("research.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(html.includes('id="' + id + '"'), id);
+    for (const [,id] of read("web/research/research.js").matchAll(/\$\("([^"]+)"\)/g)) assert.ok(html.includes('id="' + id + '"'), id);
     for (const item of R.cases) {
       // Task fragments route through JS. Native anchors must not jump over the question.
       assert.ok(!html.includes('id="' + item.id + '"'), item.id);

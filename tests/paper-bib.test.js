@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const P = require("../paper-source.js");
+const P = require("../web/papers/paper-source.js");
 
 test("BibTeX keeps the first spelling, original order and punctuation from literal DOIs", () => {
   const lines = [

@@ -3,11 +3,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
-const {fieldEN, topics, cues, spotlight} = require("../atlas-en.js");
+const {fieldEN, topics, cues, spotlight} = require("../web/desk/atlas-en.js");
 
 function render() {
   const window = {};
-  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../catalog-en.js"), "utf8"), {window});
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../web/desk/catalog-en.js"), "utf8"), {window});
   const {tasks, sources} = window.featuredEN;
   return JSON.stringify({featured: {tasks, sources}, fieldEN, topics, cues, spotlight}, null, 2) + "\n";
 }

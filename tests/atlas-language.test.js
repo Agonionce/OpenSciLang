@@ -7,7 +7,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {runPython} = require("./python.cjs");
 const {render} = require("../tools/swarm_english.cjs");
-const {localizeAtlas, fieldEN} = require("../atlas-en.js");
+const {localizeAtlas, fieldEN} = require("../web/desk/atlas-en.js");
 const original = require("../atlas.json");
 const data = structuredClone(original);
 localizeAtlas(data);

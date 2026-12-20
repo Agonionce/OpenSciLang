@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {runPython} = require("./python.cjs");
 const test = require("node:test");
-const {prepare,comment} = require("../first.js");
+const {prepare,comment} = require("../web/desk/first.js");
 const base = path.join(__dirname, "..");
 const read = name => fs.readFileSync(path.join(base,name),"utf8");
 const sample = {finding:"A change in the timing", steps:"t = 0, 1, 2\n对照半秒偏差",

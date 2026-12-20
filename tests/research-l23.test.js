@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const {cases} = require("../research-l23.js");
+const {cases} = require("../web/research/research-l23.js");
 const [pulse, adc, mixed, tank] = cases;
 const keys = [
   {drive:[218428,162427], residual:[-102,3], scores:[204,2,286], runner:[218431,162431]},
@@ -22,7 +22,7 @@ function rejects(c, answer) {
 
 test("L2 and L3 export the same bilingual checks in a browser and Node", () => {
   const window = {};
-  vm.runInNewContext(fs.readFileSync(require.resolve("../research-l23.js"),"utf8"), {window});
+  vm.runInNewContext(fs.readFileSync(require.resolve("../web/research/research-l23.js"),"utf8"), {window});
   assert.deepEqual(cases.map(c => c.level),[2,2,3,3]);
   for (const [i,item] of cases.entries()) {
     assert.deepEqual(Object.keys(item.example),Object.keys(keys[i]));

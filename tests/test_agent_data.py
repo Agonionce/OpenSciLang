@@ -8,7 +8,7 @@ from tools.agent_data import MAX_SEED, OUTPUT, build, render
 class AgentDataTests(unittest.TestCase):
     def test_generated_file_is_current(self):
         self.assertEqual(OUTPUT.read_text(encoding="utf-8"), render(),
-                         "Refresh agent-data.js with python tools/agent_data.py")
+                         "Refresh web/research/agent-data.js with python tools/agent_data.py")
 
     def test_all_browser_seeds_follow_cli(self):
         data = build()

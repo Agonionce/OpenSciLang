@@ -258,7 +258,7 @@ class PythonFormattingTests(unittest.TestCase):
                                 actual=str(actual or ""), mode="python"))
         # One process for the entire batch. Stdin avoids platform command-length limits.
         js = """
-          const {solve} = require("./precision-core.js");
+          const {solve} = require("./web/reports/precision-core.js");
           const cases = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
           process.stdout.write(JSON.stringify(cases.map(item => {
             const r = solve(item);

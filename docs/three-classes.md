@@ -71,7 +71,7 @@ The sum for column A follows from `Σr = Σc`. Nonnegativity of the six error ce
 
 Every cell is affine in `x`. Compare both endpoints of every nonempty interval to obtain each cell’s attainable minimum and maximum. **Different cells can reach their extremes in different tables.** For example, A → B and A → C cannot both be 10 in the example above.
 
-A zero count rules out the report under these assumptions. Check weights, missing classes, averages across folds and zero-division rules. The [solver](../three-core.js) budgets 100,000 candidate coordinate choices across the diagonal and predicted-total searches. One interval can cover millions of tables. Exceeding the budget returns **unresolved** and discards all partial counts and bounds. Run the [independent tests](../tests/three.test.js) with `node --test tests/three.test.js`.
+A zero count rules out the report under these assumptions. Check weights, missing classes, averages across folds and zero-division rules. The [solver](../web/reports/three-core.js) budgets 100,000 candidate coordinate choices across the diagonal and predicted-total searches. One interval can cover millions of tables. Exceeding the budget returns **unresolved** and discards all partial counts and bounds. Run the [independent tests](../tests/three.test.js) with `node --test tests/three.test.js`.
 
 ## Proof challenge · Three billion examples
 
@@ -116,7 +116,7 @@ max(0, rA−cC, cB−rC) ≤ x ≤ min(rA, rA+rB−cC, cB)
 
 每张表唯一确定各项总数和 `x`。因此累加各区间内的整数个数就能精确计数。每格都是 `x` 的一次函数或常数，检查所有非空区间的两端即可得到每格的最小值和最大值。**各格极值可能来自不同的表。** 例如本例中，A → B 和 A → C 无法同时达到 10。
 
-无解时，请复查样本权重、遗漏类别、跨折平均和零分母规则。[求解器](../three-core.js)在搜索各类正确数和预测数时，合计最多尝试 10 万次单个坐标的取值。一个区间就能覆盖数百万张表。超过预算时返回**暂未判定**，丢弃全部局部计数和界限。在仓库根目录运行 `node --test tests/three.test.js` 可独立核验。
+无解时，请复查样本权重、遗漏类别、跨折平均和零分母规则。[求解器](../web/reports/three-core.js)在搜索各类正确数和预测数时，合计最多尝试 10 万次单个坐标的取值。一个区间就能覆盖数百万张表。超过预算时返回**暂未判定**，丢弃全部局部计数和界限。在仓库根目录运行 `node --test tests/three.test.js` 可独立核验。
 
 ### 证明题 · 30 亿个样本
 

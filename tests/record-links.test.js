@@ -9,7 +9,7 @@ const entry = file => ({path: file, mode: "100644", type: "blob"});
 const snapshot = tree => ({tree, truncated: false});
 
 test("every contribution path is discoverable without a second manifest", async () => {
-  const {indexRecords} = await import("../record-links.mjs");
+  const {indexRecords} = await import("../web/desk/record-links.mjs");
   const base = path.join(__dirname, "../contributions");
   const entries = [];
   for (const id of fs.readdirSync(base)) {
@@ -26,7 +26,7 @@ test("every contribution path is discoverable without a second manifest", async 
 });
 
 test("incomplete trees, symlinks, directories and unexpected paths are not trusted", async () => {
-  const {indexRecords} = await import("../record-links.mjs");
+  const {indexRecords} = await import("../web/desk/record-links.mjs");
   const valid = entry("contributions/ohm-source/page-images.json");
   assert.equal(indexRecords({truncated: true, tree: [valid]}), null);
   assert.equal(indexRecords({}), null);
@@ -48,7 +48,7 @@ test("two tasks share a single anonymous request and never fetch the submissions
     assert.equal(options.credentials, "omit");
     return {ok: true, json: async () => snapshot([entry("contributions/demo/a.json")])};
   });
-  const {showRecords} = await import("../record-links.mjs");
+  const {showRecords} = await import("../web/desk/record-links.mjs");
   assert.equal(requests, 0);
   const first = {}, second = {};
   await Promise.all([first, second].map(slot => showRecords(slot, "absent", en => en)));
@@ -75,7 +75,7 @@ test("review links share one recent page, match full Atlas IDs and never display
   });
   globalThis.document = {createElement: tag => ({tag})};
   t.after(() => { delete globalThis.document; });
-  const {showReviews} = await import("../record-links.mjs?reviews");
+  const {showReviews} = await import("../web/desk/record-links.mjs?reviews");
   for (const id of [null, [heat], "heat", heat+"/files", heat+" other"]) {
     await showReviews({}, id, en => en);
   }
@@ -109,7 +109,7 @@ test("review lookup failures stay distinct from an empty result, with no per-tas
     return response;
   });
   for (let i=0; i<failures.length; i++) {
-    const {showReviews} = await import("../record-links.mjs?error="+i);
+    const {showReviews} = await import("../web/desk/record-links.mjs?error="+i);
     const a = {}, b = {};
     await showReviews(a, "heat-7167d23c0b0f", en => en);
     await showReviews(b, "elastic-da776708bece", (_,zh) => zh);
@@ -131,7 +131,7 @@ test("rate limits fall back to public paths under either language", async t => {
     requests++;
     assert.equal(options.credentials, "omit");
     if (requests === 1) return {ok: false, status: 403};
-    assert.ok(url.pathname.endsWith("/record-index.json"));
+    assert.equal(url.href, require("node:url").pathToFileURL(path.join(__dirname, "../record-index.json")).href);
     return {ok: true, json: async () => [...saved, "contributions/../bad.json"]};
   });
   const old = globalThis.document;
@@ -140,7 +140,7 @@ test("rate limits fall back to public paths under either language", async t => {
     if (old) globalThis.document = old;
     else delete globalThis.document;
   });
-  const {showRecords} = await import("../record-links.mjs?fallback");
+  const {showRecords} = await import("../web/desk/record-links.mjs?fallback");
   for (const [page, query, browser, lang] of [
     ["index.html", "?lang=en", "zh-CN", "en"],
     ["index.html", "", "en-US", "en"],
@@ -153,7 +153,7 @@ test("rate limits fall back to public paths under either language", async t => {
     const link = html.match(/<a [^>]*data-agent-guide[^>]*>/)[0];
     const guide = {href:link.match(/ href="([^"]+)"/)[1], dataset:{zhHref:link.match(/data-zh-href="([^"]+)"/)?.[1]}};
     const window = {};
-    vm.runInNewContext(read("lang.js"), {
+    vm.runInNewContext(read("web/shared/lang.js"), {
       URL, window, navigator:{language:browser}, location:{href:"https://ephemeral6.github.io/OpenSciLang/"+page+query},
       document:{
         documentElement:{lang:html.match(/<html lang="([^"]+)"/)[1]},

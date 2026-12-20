@@ -2,7 +2,7 @@
 // Rebuild both README charts with node tools/readme-chart.cjs.
 const fs = require("node:fs");
 const path = require("node:path");
-const table = require("../metrics.js");
+const table = require("../web/reports/metrics.js");
 
 function chart(zh) {
   const t = (en, cn) => zh ? cn : en;
