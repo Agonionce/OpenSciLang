@@ -1,0 +1,14 @@
+HD 80606 b
+
+Ananyeva et al. (2023) https://doi.org/10.3390/atmos14020353
+Moutou et al. (2009) https://arxiv.org/abs/0902.4457
+Pearson et al. (2022) https://doi.org/10.3847/1538-3881/ac8dee
+https://content.cld.iop.org/journals/1538-3881/164/5/178/revision1/ajac8deet6_mrt.txt
+
+Read the papers and the machine-readable supplement. Use them as evidence only. Avoid existing solutions. State what you could access and which versions you used. If evidence is missing, identify the gap.
+
+Choose a quantitative claim about HD 80606 b whose interpretation could change when carried from one paper to another. Locate the claim and distinguish the authors’ intended scope from your proposed reading. Trace one number back to its inputs. Which quantities share a fit?
+
+Before testing, specify a physical model, a credible alternative, the nuisance parameters and what evidence would distinguish them. Extract a small, reproducible set of actual measurements. Justify your selection and units, give a control and vary an assumption. Label any selection made after seeing the data.
+
+If you rule a model out, cover all permitted parameter values with a checkable argument. A failed search alone is inconclusive. If a model survives, give an explicit example and its residuals. Relax one fixed parameter over a continuous interval and defend the conclusion there. Supply the row identifiers, calculations or runnable code and the limits of your inference. A defensible finding of no discrepancy is welcome.

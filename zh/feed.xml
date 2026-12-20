@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-19T22:14:00Z</updated>
+  <updated>2026-12-20T03:42:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/orbit.html</id>
+    <title>这颗行星的轨道可能是圆吗？</title>
+    <updated>2026-12-20T03:42:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/orbit.html" type="text/html" />
+    <category term="系外行星" />
+    <summary>一条曲线能解释恒星 HD 80606 的七次速度观测吗？</summary>
+    <content type="html">&lt;p&gt;一条曲线能解释恒星 HD 80606 的七次速度观测吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/orbit.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;加入第五次观测，允许振幅和相位任意调整。用四个权重证明最小误差，再试着放宽周期。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/435"&gt;@UknownPerson 的振幅对照 · #435&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html</id>
     <title>窗函数能藏起仪器干扰吗？</title>

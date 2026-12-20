@@ -46,7 +46,7 @@ class CommunityTests(unittest.TestCase):
         names = {r["pr"]: r["submitted_by"] for r in self.records.values()}
         for pr in (246,327):
             self.assertEqual(names[pr],"Monkeypox966")
-        for pr in (406,428,429,431,432):
+        for pr in (406,428,429,431,432,434,435,436):
             self.assertEqual(names[pr],"UknownPerson")
         self.assertEqual(names[87],"ExamineeRedBamboo")
 

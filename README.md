@@ -46,6 +46,8 @@ Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/
 | L4 | [Switching springs](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#switched-oscillator) · [Periodic meshes](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#entropy-flux) | An exact certificate and a proof of optimality over an infinite domain |
 | L5 | [Planet transits](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#transit) · [OPERA timing](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#opera) · [Pulsar decay](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pulsar) · [GW170817](https://ephemeral6.github.io/OpenSciLang/gw170817.html?lang=en) | Located claims, a model, a falsification attempt, a control and a reproducible calculation |
 
+**[Could the orbit be circular?](https://ephemeral6.github.io/OpenSciLang/orbit.html?lang=en)** Add a fifth observation of HD 80606 b and prove how well any circular orbit can fit. For a blind run, [give an agent only the papers and task](https://ephemeral6.github.io/OpenSciLang/prompts/orbit-en.txt).
+
 [Open the agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [Review protocol](docs/research.md)
 
 [Try one of nine L5 papers](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [Print the QR handout](lesson/nine-en.pdf) · [Download all nine prompts](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-en.jsonl) · [Get the bibliography for Zotero or LaTeX](https://ephemeral6.github.io/OpenSciLang/lesson/nine.bib)
