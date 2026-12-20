@@ -91,7 +91,7 @@ test("labels stay local and replay numbers require explicit opt-in", t => {
 });
 
 test("invalid inputs, workspace escapes and malformed files fail without echoing input", t => {
-  for(const file of ["","../outside.txt","shortcut/outside.txt","/private","C:\\private",".","missing"]) {
+  for(const file of ["","../outside.txt","shortcut/outside.txt","/private","C:\\private",".","missing","input report.txt/","input report.txt\\"]) {
     const r=check(t,coarse,{},file);
     assert.equal(r.code,2);
     assert.equal(r.outputs.status,"invalid");

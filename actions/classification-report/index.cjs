@@ -14,7 +14,7 @@ function flag(key) {
 // Accept a regular file in this checkout. Do not follow links out of a PR.
 function readReport(root, file) {
   if (!root || !file || path.isAbsolute(file) || path.win32.isAbsolute(file) ||
-      /[\x00-\x1f:]/.test(file)) throw new Error("path");
+      /[\x00-\x1f:]/.test(file) || /[\\/]$/.test(file)) throw new Error("path");
   const parts = file.split(/[\\/]/);
   if (parts.includes("..")) throw new Error("path");
   const workspace = fs.realpathSync(root);
