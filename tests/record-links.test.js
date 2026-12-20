@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const entry = file => ({path: file, mode: "100644", type: "blob"});
 const snapshot = tree => ({tree, truncated: false});
@@ -140,6 +141,35 @@ test("rate limits fall back to public paths under either language", async t => {
     else delete globalThis.document;
   });
   const {showRecords} = await import("../record-links.mjs?fallback");
+  for (const [page, query, browser, lang] of [
+    ["index.html", "?lang=en", "zh-CN", "en"],
+    ["index.html", "", "en-US", "en"],
+    ["index.html", "", "zh-CN", "zh"],
+    ["index.html", "?lang=zh", "en-US", "zh"],
+    ["zh/index.html", "", "en-US", "zh"]
+  ]) {
+    const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
+    const html = read(page);
+    const link = html.match(/<a [^>]*data-agent-guide[^>]*>/)[0];
+    const guide = {href:link.match(/ href="([^"]+)"/)[1], dataset:{zhHref:link.match(/data-zh-href="([^"]+)"/)?.[1]}};
+    const window = {};
+    vm.runInNewContext(read("lang.js"), {
+      URL, window, navigator:{language:browser}, location:{href:"https://ephemeral6.github.io/OpenSciLang/"+page+query},
+      document:{
+        documentElement:{lang:html.match(/<html lang="([^"]+)"/)[1]},
+        getElementById:() => ({addEventListener(){}}),
+        querySelector:() => null,
+        querySelectorAll:selector => selector.includes("[data-agent-guide]") ? [guide] : []
+      }
+    });
+    const {t:translate, briefCommand} = window.OSL;
+    const repo = "https://github.com/Ephemeral6/OpenSciLang/blob/main/";
+    assert.ok(html.includes('href="' + repo + 'AGENTS.md"'));
+    assert.equal(guide.href, repo + (lang === "zh" ? "docs/agents.md" : "docs/agents-en.md"));
+    const slot = {append(...nodes) { this.nodes = nodes; }};
+    await showRecords(slot, "missing-entry", translate, briefCommand);
+    assert.equal(slot.nodes[1].textContent, "python swarm.py brief missing-entry" + (lang === "en" ? " --lang en" : ""));
+  }
   for (const name of saved) {
     const slot = {
       children: [],

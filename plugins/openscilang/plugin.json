@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openscilang",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Audit a paper from its source, find a counterexample or check a science challenge with five local MCP tools.",
   "author": {
     "name": "OpenSciLang contributors",
@@ -30,7 +30,7 @@
         ],
         "websiteURL": "https://ephemeral6.github.io/OpenSciLang/",
         "defaultPrompt": [
-          "Draw a source and give me the paper audit prompt without hints.",
+          "Use paper-referee to give me the exact English prompt for paper 03 in the nine-paper set. No solution.",
           "Give me the level 4 mesh challenge. Save the solution until I ask.",
           "请复核这篇论文，给出可复算的证据和对照。"
         ],

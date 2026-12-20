@@ -40,8 +40,12 @@ def papers():
 
 
 def outputs():
+    entries = list(papers())
+    references = "plugins/openscilang/skills/paper-referee/references"
     for lang in ("en", "zh"):
-        rows = ({"id":p["id"], "input":p["prompt"][lang]} for p in papers())
+        for p in entries:
+            yield f'{references}/{p["number"]}-{lang}.txt', p["prompt"][lang]
+        rows = ({"id":p["id"], "input":p["prompt"][lang]} for p in entries)
         yield f"{DIRECTORY}/tasks-{lang}.jsonl", "".join(
             json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n" for row in rows)
 
