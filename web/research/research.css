@@ -28,6 +28,11 @@
 #mcp-local summary {font-size:15px;font-weight:600;min-height:42px}
 #mcp-local:not([open]) summary::after {content:"+"}
 #mcp-local pre {margin:10px 0}
+#skill-test {margin-top:12px;border-block:1px solid var(--edge)}
+#skill-test summary {font-size:15px;font-weight:600;min-height:44px}
+#skill-test:not([open]) summary::after {content:"+"}
+#skill-test[open] {padding-bottom:14px}
+#skill-test[open] summary {color:var(--accent)}
 .connect code {color:var(--ink);font:600 14px var(--mono);overflow-wrap:anywhere}
 #mcp-command,#mcp-build {font-size:13px;line-height:1.4;word-break:break-all}
 @media(max-width:740px) {

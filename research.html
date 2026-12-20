@@ -25,6 +25,7 @@
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./web/shared/site.css">
   <link rel="stylesheet" href="./web/research/research.css">
+  <script defer src="./web/shared/skill-setup.js"></script>
   <script defer src="./web/shared/lang.js"></script>
   <script defer src="./web/research/rules.js"></script>
   <script defer src="./web/research/agent-data.js"></script>
@@ -485,23 +486,33 @@
       <noscript><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp" data-zh="查看其他客户端的安装步骤">See setup for all clients</a></noscript>
     </details>
     <details id="skill">
-      <summary><span data-zh="让 Agent 复算自己的论文">Check your own paper with an agent skill</span><small>Codex · Claude Code</small></summary>
+      <summary><span data-zh="让 Agent 复算自己的论文">Check your own paper with an agent skill</span><small data-zh="6 种客户端">6 clients</small></summary>
       <div class="connect">
         <div>
           <label for="skill-client" data-zh="1　安装到当前项目">1　Install in your project</label>
-          <select id="skill-client" disabled>
+          <select id="skill-client" data-skill-client disabled>
             <option value="codex">Codex</option>
             <option value="claude-code">Claude Code</option>
           </select>
+          <p id="skill-gemini" hidden><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/plugins/README.md#gemini-cli" data-zh="还需要六个 MCP 工具？可改装已含技能的 Gemini 扩展 ↗">Need six MCP tools too? Choose the Gemini extension with the skill included ↗</a></p>
           <label for="skill-source" data-zh="安装来源">Install from</label>
           <select id="skill-source" disabled>
             <option value="repo">GitHub · OpenSciLang</option>
             <option value="site" selected data-zh="项目网站 · 只下载技能">Project site · Skill only</option>
           </select>
           <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
-          <button class="btn primary" type="button" id="copy-skill" hidden data-zh="复制安装命令">Copy install command</button>
+          <div class="mcp-buttons">
+            <button class="btn primary" type="button" id="copy-skill" hidden data-zh="复制安装命令">Copy install command</button>
+            <button class="btn" type="button" id="share-skill" hidden data-zh="复制接入与题面链接">Copy setup and task link</button>
+          </div>
           <p data-zh="先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。">Inspect the files first. Run the command with Node.js in your project. GitHub clones the repository. The site downloads only the skill. Checks use the Python 3.11+ standard library.</p>
-          <p id="skill-privacy" data-zh="先用合成数据试跑。独立脚本离线计算，不把指标写进链接。对话内容可能会发给模型服务商，敏感报告请在本机终端复算。">Start with synthetic data. The standalone script works offline and keeps metrics out of URLs. Your model provider may receive chat content. Run sensitive reports in your own terminal.</p>
+          <details id="skill-test">
+            <summary data-zh="离线验证安装，无需模型">Test the install without a model</summary>
+            <p data-zh="在同一项目目录运行。合成报告的每项得分都是 1.00，仍有 2,500 种相容的混淆矩阵，错误数从 0 到 98。">Run in the same project directory. Every printed score in this synthetic report is 1.00. Expect 2,500 compatible confusion matrices with 0 to 98 mistakes.</p>
+            <pre id="verify-skill-command">python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json</pre>
+            <button class="btn" type="button" id="verify-skill-copy" hidden data-zh="复制验证命令">Copy test command</button>
+          </details>
+          <p id="skill-privacy" data-zh="脚本离线计算。分享链接只记录语言、客户端、安装来源和题目。模型服务商可能收到对话内容，敏感报告请在本机终端复算。">The script runs offline. The link shares only the language, client, install source and task. Your model provider may receive chat content. Run sensitive reports in your own terminal.</p>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang" data-zh="查看源码 ↗">Inspect files ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json" data-zh="索引与校验值">Index and checksum</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install" data-zh="手动安装与移除 ↗">Manual setup and removal ↗</a></p>
         </div>
         <div>

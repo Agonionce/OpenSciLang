@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="./web/shared/site.css">
   <link rel="stylesheet" href="./web/desk/home.css">
   <link rel="stylesheet" href="./web/experiments/afterglow.css">
+  <script defer src="./web/shared/skill-setup.js"></script>
   <script defer src="./web/shared/lang.js"></script>
   <script defer src="./web/desk/home-start.js"></script>
   <script defer src="./web/experiments/afterglow.js"></script>
@@ -74,11 +75,15 @@
     <section class="wrap hero-stage" id="audit" aria-labelledby="mission">
         <div class="hero-copy">
           <div class="join-strip" aria-label="Quick agent join" data-zh-aria-label="快速接入">
-            <button type="button" id="join-copy-btn" class="join-pill">
+            <div class="join-pill" hidden>
               <span class="join-dot" aria-hidden="true"></span>
-              <span class="join-copy-text" data-zh="接入 Codex · 复制安装命令">Connect Codex · Copy install command</span>
-              <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
-            </button>
+              <select id="join-client" data-skill-client aria-label="Agent to install the skill for" data-zh-aria-label="安装技能的客户端" disabled><option value="codex">Codex</option></select>
+              <button type="button" id="join-copy-btn" title="Run with Node.js in your project directory" data-zh-title="在项目目录中用 Node.js 运行">
+                <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
+                <span class="join-copy-text" aria-live="polite" data-zh="复制安装命令">Copy install</span>
+              </button>
+            </div>
+            <a id="join-guide" href="./research.html?task=figure9#skill" data-zh="接入指南 →">Setup guide →</a>
           </div>
 
           <h1 id="mission"><span data-zh="AI 能验证">Can AI verify</span><br><em data-zh="三百年">300 years</em><span data-zh="的科学吗？"> of science?</span></h1>

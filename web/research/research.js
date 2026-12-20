@@ -41,7 +41,9 @@
       $("selection").select();
     }
   }
-  const skillCommand = $("skill-command").textContent;
+  const skillClient = $("skill-client");
+  const skillSource = $("skill-source");
+  const skillTask = $("skill-task");
   const firstCheck = $("skill-example").textContent;
   const figureCheck = t(
     "Use the openscilang skill to run audit --demo --json. Start with the four counts in the input for Figure 9. Derive accuracy and the true skill statistic (TSS) at one threshold with equal weights. Can rounding alone explain the two reported values? Keep both actual class sizes fixed and bound TSS over every table consistent with the printed accuracy. Show your reasoning and state what the calculation leaves unresolved.",
@@ -63,30 +65,31 @@
     "使用 openscilang 技能。一次无权重二分类测试有 899 个手写数字，把 8 作为正类，两类真实样本均存在。同一阈值下，精确率显示 0.94，召回率显示 0.92。可以恰好判对 886 个吗？887 个呢？分别给出矩阵或整数约束下的不可能性证明。比较包含两端中点的最近舍入与 Python 浮点格式化。再给出实际有 88 个 8，能确定什么？");
   const skillTasks = new Map([["report", firstCheck], ["figure9", figureCheck], ["digits", digitsCheck], ["paper", paperCheck], ["diffusion", diffusionCheck], ["draw", drawCheck]]);
   if (lang === "zh") $("skill-comparison").href = "https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/zh.md";
-  const requestedSkill = new URLSearchParams(location.search).get("task");
-  if (skillTasks.has(requestedSkill)) $("skill-task").value = requestedSkill;
+  const skillQuery = new URLSearchParams(location.search);
+  if (skillQuery.has("agent")) skillClient.value = SkillSetup.clientID(skillQuery.get("agent"));
+  if (skillQuery.has("install")) skillSource.value = skillQuery.get("install") === "repo" ? "repo" : "site";
+  if (skillTasks.has(skillQuery.get("task"))) skillTask.value = skillQuery.get("task");
+  const skillPath = () => SkillSetup.setupPath(skillClient.value, skillSource.value, skillTask.value);
   function showSkill() {
-    const client = $("skill-client").value === "claude-code" ? "claude-code" : "codex";
-    const command = $("skill-source").value === "repo" ?
-      skillCommand.replace("https://ephemeral6.github.io/OpenSciLang", "Ephemeral6/OpenSciLang") : skillCommand;
-    $("skill-command").textContent = command.replace(/--agent codex$/, "--agent " + client);
-    const task = $("skill-task").value;
+    $("skill-gemini").hidden = skillClient.value !== "gemini-cli";
+    if (lang === "zh") $("skill-gemini").firstElementChild.hash = "gemini-cli-扩展";
+    $("skill-command").textContent = SkillSetup.command(skillClient.value, skillSource.value);
+    $("verify-skill-command").textContent = SkillSetup.verify(skillClient.value);
+    const task = skillTask.value;
     $("skill-check").hidden = task !== "report";
     $("skill-digits").hidden = task !== "digits";
     $("skill-figure9").hidden = task !== "figure9";
     $("skill-review").hidden = task !== "diffusion";
     $("skill-example").textContent = skillTasks.get(task) || firstCheck;
   }
-  $("skill-source").disabled = false;
-  $("skill-source").onchange = $("skill-client").onchange = showSkill;
-  $("skill-task").onchange = () => {
+  skillClient.disabled = skillSource.disabled = skillTask.disabled = false;
+  skillSource.onchange = skillClient.onchange = skillTask.onchange = () => {
     showSkill();
-    const url = new URL(location.href);
-    if (url.hash !== "#skill" && !url.searchParams.has("task")) return;
-    url.searchParams.set("task", $("skill-task").value);
-    history.replaceState(history.state, "", url);
+    syncPath(skillPath());
   };
-  $("skill-client").disabled = $("skill-task").disabled = false;
+  $("share-skill").hidden = $("verify-skill-copy").hidden = false;
+  $("share-skill").onclick = () => copyResearchURL(pageURL(skillPath()));
+  $("verify-skill-copy").onclick = () => copy($("verify-skill-command").textContent);
   $("copy-skill").hidden = $("copy-skill-example").hidden = false;
   $("copy-skill").onclick = () => copy($("skill-command").textContent);
   $("copy-skill-example").onclick = () => copy($("skill-example").textContent);
@@ -155,7 +158,9 @@
   // Rebuild from the visible controls. Never share the incoming query, local paths or drafts.
   const setupPath = () => MCPSetup.setupPath(selector.value, source.value, task.value, check.open);
   function syncSetup() {
-    const path = setupPath();
+    syncPath(setupPath());
+  }
+  function syncPath(path) {
     $("language").href = pageURL(path, lang === "zh" ? "en" : "zh");
     if (location.protocol === "file:") return;
     const url = pageURL(path);
@@ -687,6 +692,7 @@
     const next = requested || find("transit");
     if (next !== item) render(next);
     if (location.hash === "#mcp") syncSetup();
+    else if (location.hash === "#skill") syncPath(skillPath());
     else if (requested) $("language").href = pageURL("research.html#" + requested.id, lang === "zh" ? "en" : "zh");
     if (location.hash === "#mcp" || location.hash === "#skill") {
       $(location.hash.slice(1)).scrollIntoView({behavior:"instant", block:"start"});

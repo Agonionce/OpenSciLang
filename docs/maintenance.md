@@ -26,6 +26,12 @@ python dist/openscilang.pyz reconstruct --demo --json
 
 发布后在临时项目分别验证 [两条安装命令](lab.md#install)。自动测试请设置 `DISABLE_TELEMETRY=1` 和 `DO_NOT_TRACK=1`。检查五个文件与源码一致，再运行分类报告示例和中文题面抽取。安装不需要联网模型。
 
+## Gemini CLI 扩展
+
+从审查过的提交执行 `python tools/package_gemini.py dist-gemini`。脚本从 HEAD 提取清单、技能、本地服务、数据和许可证，生成 3 个内容相同的 ZIP，并输出各自的 SHA-256。多附件版本需要 `darwin.`、`linux.`、`win32.` 前缀供 [Gemini CLI 选择](https://geminicli.com/docs/extensions/releasing/)。解压后运行 `gemini extensions validate 路径`。在隔离的用户目录测试安装、`gemini mcp list`、`gemini skills list` 和卸载。
+
+默认安装会读取 GitHub 最新正式版本。变更 Latest 前，用 `--ref` 指向待发布的标签实测，核对三个附件和原有 `openscilang.pyz` 下载。变更后再次用无参数版本选择的命令实测。保留旧标签以便复现。
+
 ## 每次变更
 
 [项目检查](../.github/workflows/checks.yml)在主分支推送、拉取请求和人工触发时运行。使用独立的 GitHub 托管 Linux 和 Windows 环境，仓库权限限制为只读。测试不需要私人模型、写入令牌或本地构建缓存。不要将社区提交送到存有私人凭据的机器执行。

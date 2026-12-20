@@ -1,0 +1,11 @@
+{
+  "name": "openscilang",
+  "version": "0.1.0",
+  "description": "Reconstruct rounded science reports, audit papers and test counterexamples with six local MCP tools and an offline Python skill.",
+  "mcpServers": {
+    "openscilang": {
+      "command": "node",
+      "args": ["${extensionPath}/plugins/openscilang/server/index.cjs"]
+    }
+  }
+}
