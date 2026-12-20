@@ -17,13 +17,18 @@
   align-items:center;
 }
 .hero-stage { padding-block:clamp(68px,7.2vw,116px); }
-.join-strip { margin-bottom:27px; }
-.join-pill {
-  display:inline-flex; align-items:center; gap:8px; padding:7px 13px;
-  font:500 12.5px/1.25 var(--sans); background:var(--paper);
+.join-strip { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-bottom:27px; font:500 13px/1.25 var(--sans); }
+.join-pill:not([hidden]) {
+  display:inline-flex; align-items:center; gap:7px; padding:0 12px;
+  background:var(--paper);
   border:1px solid var(--edge); border-radius:20px;
 }
-.join-pill:hover, .stream-head a, .contrib-aside a, .source-line a:hover { color:var(--accent); }
+.join-pill select, .join-pill button { font:inherit; color:inherit; cursor:pointer; background:none; border:0; padding:0; min-height:38px; }
+.join-pill select { margin:0; width:auto; }
+.join-pill button { display:flex; align-items:center; gap:6px; padding-left:10px; position:relative; }
+.join-pill button::before { content:""; position:absolute; inset:9px auto 9px 0; border-left:1px solid var(--edge); }
+.join-pill button:hover, #join-guide, .stream-head a, .contrib-aside a, .source-line a:hover { color:var(--accent); }
+#join-guide:hover { text-decoration:underline; }
 .join-dot, .stream-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--accent); }
 .hero-copy h1 { margin:0; font-size:clamp(50px,6.1vw,86px); line-height:1.03; font-weight:700; letter-spacing:-.035em; text-wrap:balance; }
 .hero-copy h1 em { color:var(--accent); }

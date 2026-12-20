@@ -18,19 +18,34 @@
   };
 
   const joinBtn = byId("join-copy-btn");
-  const joinCmd = "npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent codex";
   if (joinBtn) {
     let joinTimer;
+    const client = byId("join-client");
+    const guide = byId("join-guide");
+    const label = joinBtn.querySelector(".join-copy-text");
+    const original = label.textContent;
+    client.disabled = false;
+    joinBtn.parentElement.hidden = false;
+    function updateJoin() {
+      clearTimeout(joinTimer);
+      label.textContent = original;
+      guide.href = pageURL(SkillSetup.setupPath(client.value, "site", "figure9"));
+      guide.textContent = t("Setup guide →", "接入指南 →");
+    }
+    client.onchange = updateJoin;
+    updateJoin();
     joinBtn.addEventListener("click", async () => {
-      const label = joinBtn.querySelector(".join-copy-text");
+      const id = client.value;
+      const joinCmd = SkillSetup.command(id, "site");
       try {
         await navigator.clipboard.writeText(joinCmd);
-        const orig = label.dataset.orig || label.textContent;
-        label.dataset.orig = orig;
-        label.textContent = t("Copied one-line command", "已复制接入命令");
+        if (id !== client.value) return;
+        label.textContent = t("Copied", "已复制");
+        guide.textContent = t("First check →", "首次复算 →");
         clearTimeout(joinTimer);
-        joinTimer = setTimeout(() => { label.textContent = orig; }, 2400);
+        joinTimer = setTimeout(() => { label.textContent = original; }, 2400);
       } catch {
+        if (id !== client.value) return;
         byId("prompt").value = joinCmd;
         byId("manual").showModal();
         byId("prompt").select();

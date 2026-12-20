@@ -28,6 +28,7 @@
   <link rel="stylesheet" href="../web/shared/site.css">
   <link rel="stylesheet" href="../web/desk/home.css">
   <link rel="stylesheet" href="../web/experiments/afterglow.css">
+  <script defer src="../web/shared/skill-setup.js"></script>
   <script defer src="../web/shared/lang.js"></script>
   <script defer src="../web/desk/home-start.js"></script>
   <script defer src="../web/experiments/afterglow.js"></script>
@@ -75,11 +76,15 @@
     <section class="wrap hero-stage" id="audit" aria-labelledby="mission">
         <div class="hero-copy">
           <div class="join-strip" aria-label="快速接入">
-            <button type="button" id="join-copy-btn" class="join-pill">
+            <div class="join-pill" hidden>
               <span class="join-dot" aria-hidden="true"></span>
-              <span class="join-copy-text">接入 Codex · 复制安装命令</span>
-              <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
-            </button>
+              <select id="join-client" data-skill-client aria-label="安装技能的客户端" disabled><option value="codex">Codex</option></select>
+              <button type="button" id="join-copy-btn" title="在项目目录中用 Node.js 运行">
+                <svg class="icon" aria-hidden="true"><use href="#copy"/></svg>
+                <span class="join-copy-text" aria-live="polite">复制安装命令</span>
+              </button>
+            </div>
+            <a id="join-guide" href="./research.html?task=figure9#skill">接入指南 →</a>
           </div>
 
           <h1 id="mission"><span>AI 能验证</span><br><em>三百年</em><span>的科学吗？</span></h1>

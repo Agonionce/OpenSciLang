@@ -105,6 +105,10 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
 ```
 
+**More clients** · [GitHub Copilot](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=github-copilot#skill) · [Cursor](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=cursor#skill) · [Gemini CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=gemini-cli#skill) · [OpenCode](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=opencode#skill)
+
+For Gemini CLI with the skill and all six local MCP tools, use the [Gemini extension](plugins/#gemini-cli). Choose one installation method.
+
 In a fresh chat, ask “Use the openscilang skill to run `audit --demo --json`. Derive accuracy and TSS from the four counts in Figure 9. Can rounding explain the reported values?” [Copy the full prompt and check the result](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9#skill)
 
 <details>

@@ -105,6 +105,10 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
 ```
 
+**更多客户端**　[GitHub Copilot](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=github-copilot#skill) · [Cursor](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=cursor#skill) · [Gemini CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=gemini-cli#skill) · [OpenCode](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=opencode#skill)
+
+如果在 Gemini CLI 中还需要六个本地 MCP 工具，可以直接安装 [Gemini 扩展](plugins/#gemini-cli-扩展)。扩展已包含技能，任选一种安装方式即可。
+
 新开对话，发送「用 openscilang 技能运行 `audit --demo --json`。从图 9 的四个计数推导准确率与 TSS，检查舍入能否解释报告值。」[复制完整题面并核对结果](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9#skill)
 
 <details>

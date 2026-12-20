@@ -85,6 +85,14 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent claude-code
 ```
 
+**More clients** · [GitHub Copilot](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=github-copilot#skill) · [Cursor](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=cursor#skill) · [Gemini CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=gemini-cli#skill) · [OpenCode](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9&agent=opencode#skill)
+
+**更多客户端**　[GitHub Copilot](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=github-copilot#skill) · [Cursor](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=cursor#skill) · [Gemini CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=gemini-cli#skill) · [OpenCode](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9&agent=opencode#skill)
+
+For a project install, use the same directory and run `python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json`. For Claude Code use `.claude` in place of `.agents`. The synthetic example should return 2,500 matrices and 0 to 98 mistakes. This checks the files and Python without calling a model.
+
+在安装技能的项目目录中，运行 `python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json`。Claude Code 用户把 `.agents` 换成 `.claude`。合成示例应得到 2,500 种矩阵，错误数从 0 到 98。此步骤只检查文件和 Python，无需调用模型。
+
 <details>
 <summary>Install via GitHub with Git · 用 Git 从 GitHub 安装</summary>
 
