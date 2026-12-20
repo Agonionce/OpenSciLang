@@ -32,6 +32,10 @@ Use a new directory for each run or report. **Exit 0** means every source has a 
 
 ## Bring your own papers
 
+**[Three first editions from Daily Papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#daily)**. Agree on the selection rule before seeing the answers. The button requests the [public feed](https://huggingface.co/api/daily_papers) from Hugging Face. It takes the first three distinct, syntactically valid bare arXiv IDs in response order and assigns v1. The feed can change, and a first edition may differ from the one discussed online. The fixed example opens without contacting Hugging Face.
+
+After loading the feed, download the selection record before leaving the page. It records the browser's UTC time, eligible IDs in order, the three selected editions and the list link. Only the selected IDs travel in that link. Save **All prompts · JSONL** once and reuse those exact bytes for both runs. Give each agent only the corresponding `input`. Keep access failures and disagreements. The papers may be familiar to the model. This small selection cannot establish relative model performance.
+
 Start with [a bibliography](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) or [paste DOI and arXiv IDs](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#organize). Choose 2–20 papers and click **All prompts · JSONL**. For one paper, expand **Preview the full prompt** and choose **One prompt · JSONL**. In the same folder as the download and runner, use this command in place of step 1 above.
 
 ```sh
@@ -73,6 +77,10 @@ Use `python openscilang-papers.pyz --version` to check for `paper-run-3`. It can
 [试评第 02–04 题英文首答](https://ephemeral6.github.io/OpenSciLang/casebook/arxiv/review.html?lang=zh) · [复算这次试验](arxiv/#中文) · [另一组案例库试验](pilot/#中文) · [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz)
 
 ### 用自选论文组题
+
+**[从 Daily Papers 选三篇初版](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#daily)**。看首答前先约定选题规则。点击按钮才会请求 Hugging Face 的[公开列表](https://huggingface.co/api/daily_papers)，按返回顺序取前三个格式合规且不重复的无版本 arXiv 编号，统一指定 v1。列表会变化，初版可能与网上讨论的版本不同。固定示例无需访问 Hugging Face。
+
+取回清单后，离开页面前下载选题记录，保留浏览器记录的 UTC 时间、候选编号顺序、选中的三个版本和整组链接。链接只包含所选编号。下载一次整组 JSONL，两个 Agent 共用同一份文件，每次只发对应的 `input`。保留访问失败与评审分歧。模型可能见过这些论文，三篇样本不足以给模型排名。
 
 [导入 Zotero、BibTeX 或 RIS](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris)，也可以[直接粘贴论文编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#organize)。选 2 到 20 篇后点击“下载整组题面 · JSONL”。单篇可以展开“预览完整题面”，下载单篇 JSONL。将题面和评审工具放在同一文件夹，按实际情况改写下方命令。完成后从第 2 步开始记录首答。
 

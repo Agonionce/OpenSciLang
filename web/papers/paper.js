@@ -132,7 +132,60 @@
     show(null);
   }
 
+  let pending, receipt;
+  const dailyButton = get("daily-load"), dailyStatus = get("daily-status");
+  function stopDaily() {
+    pending?.abort();
+    pending = null;
+    dailyButton.disabled = false;
+    dailyStatus.textContent = "";
+  }
+  dailyButton.onclick = async () => {
+    if (pending || location.hash !== "#daily") return;
+    const call = pending = new AbortController();
+    const timer = setTimeout(() => call.abort(), 15000);
+    dailyButton.disabled = true;
+    dailyStatus.textContent = t("Reading Daily Papers…","正在读取 Daily Papers…");
+    try {
+      const feed = window.DailyPapers;
+      const ids = await feed.load(call.signal);
+      if (pending !== call || location.hash !== "#daily") return;
+      if (call.signal.aborted) throw Error("Timed out");
+      const record = feed.selection(ids);
+      if (!record) {
+        dailyStatus.textContent = t("Fewer than three usable IDs. Try the fixed example or your own list.",
+          "可用编号不足三个。请打开固定示例或使用自己的清单。");
+        return;
+      }
+      const items = P.listOf(record.selected);
+      const url = items && P.listLink(items,lang);
+      if (!url) throw Error("Invalid paper selection");
+      receipt = {...record, link:url};
+      startClub(url);
+    } catch {
+      if (pending === call && location.hash === "#daily") {
+        dailyStatus.textContent = t("Daily Papers is unavailable. Retry or open the fixed example.",
+          "暂时无法读取 Daily Papers。请重试或打开固定示例。");
+      }
+    } finally {
+      clearTimeout(timer);
+      if (pending === call) {
+        pending = null;
+        dailyButton.disabled = false;
+      }
+    }
+  };
+  get("save-selection").onclick = () => {
+    if (receipt && !get("daily-record").hidden) {
+      save("selection.json",JSON.stringify(receipt,null,2) + "\n","application/json");
+    }
+  };
   function load() {
+    stopDaily();
+    const daily = location.hash === "#daily";
+    get("daily").hidden = !daily;
+    get("paper-entry").hidden = daily;
+    get("daily-record").hidden = true;
     if (location.hash === "#draw") {
       const picked = P.drawOne(pool.eligible, current);
       if (picked) {
@@ -149,7 +202,7 @@
     const quick = location.hash === "#zotero";
     const importing = location.hash === "#ris" || quick;
     document.body.classList.toggle("importing", importing);
-    if (importing) document.body.classList.remove("shared");
+    if (importing || daily) document.body.classList.remove("shared");
     // A bibliography link opens on the file picker, with the instructions
     // beside it. Keep manual entry first when opening any other paper.
     const next = get(importing ? "draw-paper" : "organize");
@@ -159,6 +212,11 @@
     get("save-card").hidden = get("single-run").hidden = !!group;
     get("club-status").textContent = "";
     get("pick").replaceChildren();
+    if (daily) {
+      show(null);
+      scrollTo({top:0,behavior:"instant"});
+      return;
+    }
     if (importing) {
       get("ris").open = true;
       if (quick) openQuickCopy();
@@ -173,6 +231,11 @@
     if (group) {
       get("organize").open = false;
       const {items, number} = group;
+      if (receipt && receipt.link === P.listLink(items,lang)) {
+        const time = receipt.retrieved_utc.slice(0,16).replace("T"," ") + " UTC";
+        get("daily-note").textContent = "Daily Papers · " + time + " · " + receipt.selected.join(" / ");
+        get("daily-record").hidden = false;
+      }
       get("pick").replaceChildren(...items.map((item, index) => {
         const option = new Option((index + 1) + "/" + items.length + " · " + P.readingLabel(item), String(index + 1));
         option.title = item.label;
@@ -228,6 +291,13 @@
     get("pick").focus({preventScroll:true});
     get("reading").scrollIntoView({block:"start"});
   }
+
+  get("daily-sample").onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    receipt = null;
+    startClub(event.currentTarget.href);
+  };
 
   // Compare identifiers with the embedded bibliography. Only an explicit
   // choice writes the selected IDs to the URL, never the file or a search.

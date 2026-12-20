@@ -227,6 +227,26 @@ process.stdout.write(P.promptJSONL(P.listOf(ids),template));
             manifest.write_text(json.dumps(info), "utf-8")
             self.cli("review", run, "altered", code=2)
 
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the website comparison")
+    def test_daily_papers_only_send_pinned_sources(self):
+        script = r"""
+const P = require("./web/papers/paper-source.js"), D = require("./web/papers/daily.js");
+const ids = ["1109.4897v2","wrong","2612.23707","2612.23707","2612.22924","2612.27739","1109.4897"];
+const {selected} = D.selection(D.parse(ids.map(id => ({paper:{id,title:"untrusted",summary:"https://example.com"}}))));
+const template = require("node:fs").readFileSync("prompts/paper-"+process.argv[1]+".txt","utf8").replace(/\r\n/g,"\n").trimEnd();
+process.stdout.write(P.promptJSONL(P.listOf(selected),template));
+"""
+        for lang in ("en", "zh"):
+            path = self.work / f"daily-{lang}.jsonl"
+            path.write_bytes(subprocess.check_output(["node", "-e", script, lang], cwd=release.ROOT))
+            run = self.draw(lang, "--lang", lang, "--prompts", path)
+            expected = ["2612.23707v1", "2612.22924v1", "2612.27739v1"]
+            prepared = rows(run / "prompts.jsonl")
+            self.assertEqual([r["input"].splitlines()[0] for r in prepared],
+                             ["https://arxiv.org/abs/" + ident for ident in expected])
+            for entry in prepared:
+                self.assertNotRegex(entry["input"], r"untrusted|example\.com|1109\.4897|huggingface")
+
     def test_custom_export_limits_and_rejections(self):
         path = self.work / "export.jsonl"
         template = (release.ROOT / "prompts/paper-en.txt").read_text("utf-8").rstrip()

@@ -30,6 +30,7 @@
   <script defer src="./web/shared/lang.js"></script>
   <script defer src="./web/papers/paper-reference.js"></script>
   <script defer src="./web/papers/paper-source.js"></script>
+  <script defer src="./web/papers/daily.js"></script>
   <script defer src="./web/papers/paper.js"></script>
 </head>
 <body id="top">
@@ -57,6 +58,31 @@
     </div>
   </header>
   <main class="wrap" id="main">
+    <section class="paper-intro" id="daily" hidden aria-labelledby="daily-title">
+      <div>
+        <p class="eyebrow"><span class="seal"></span><span data-zh="L5　/　原文盲测">L5　/　SOURCE-ONLY TEST</span></p>
+        <h1 id="daily-title"><span data-zh="三篇论文，">Three papers.</span><br><em data-zh="哪些结论站得住？">Which claims hold up?</em></h1>
+        <p class="lead" data-zh="把同一组论文交给不同的 Agent。让它们各自选一项主张、找出隐含假设，再尝试推翻自己的结论。">Give each agent the same three papers. Let it pick a claim, uncover a hidden assumption and try to overturn its own conclusion.</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="daily-load" data-zh="从 Hugging Face 选三篇 →">Get three from Hugging Face →</button>
+          <a class="jump" id="daily-sample" href="#set/1/2612.23707v1,2612.22924v1,2612.27739v1" data-zh="打开固定示例 →">Open a fixed example →</a>
+        </div>
+        <p id="daily-status" role="status"></p>
+        <p class="quiet" data-zh="点击按钮才会访问 Hugging Face Daily Papers。按返回顺序取前三个有效且不重复的无版本 arXiv 编号。OpenSciLang 统一指定初版 v1。">Only the button contacts Hugging Face Daily Papers. We take the first three distinct valid unversioned arXiv IDs in feed order. OpenSciLang selects v1 for each.</p>
+        <p class="quiet" data-zh="示例取自 2026-12-20 UTC 的一次读取。清单会变化，初版可能已修订或无法访问。">We captured the example on 20 Dec 2026 UTC. The feed changes. A first edition may have been revised or may be unavailable.</p>
+        <a class="jump" href="#organize" data-zh="改用自己的论文清单 →">Use your own list →</a>
+      </div>
+      <div class="sheet">
+        <div class="sheet-top" data-zh="审读方法　/　每篇一次首答">PROTOCOL　/　ONE REPLY PER PAPER</div>
+        <h2 data-zh="怎样让两次测试可比？">How do you compare two runs?</h2>
+        <ol>
+          <li><strong data-zh="固定题单。">Freeze the list.</strong> <span data-zh="复制整组链接，下载同一份 JSONL。约定模型、工具和预算。">Copy the list link and save one JSONL file. Agree on the models, tools and budget.</span></li>
+          <li><strong data-zh="只给题面。">Send just the task.</strong> <span data-zh="每篇新开对话。保留首答，打不开原文也如实记录，不换题。">Start fresh for each paper. Keep the first answer. Record access failures without replacing papers.</span></li>
+          <li><strong data-zh="独立复核。">Check the evidence.</strong> <span data-zh="定位原文，复算一步。只改一个假设，结论还成立吗？证据不足可以保留判断。">Locate the claim and repeat a calculation. Does changing one assumption reverse it? Unresolved is a valid outcome.</span></li>
+        </ol>
+        <p class="help" data-zh="论文可能已被模型读过。三篇样本不足以给模型排名。">A model may have seen these papers. Three readings cannot establish a ranking.</p>
+      </div>
+    </section>
     <section class="reading" id="reading" hidden aria-labelledby="club-heading">
       <div>
         <h2 id="club-heading" data-zh="论文读书会">Journal club</h2>
@@ -71,6 +97,10 @@
         <button type="button" class="jump" id="save-list" data-zh="清单 · Markdown ↓">List · Markdown ↓</button>
         <button type="button" class="jump" id="save-prompts" data-zh="下载整组题面 · JSONL ↓">All prompts · JSONL ↓</button>
       </div>
+      <div id="daily-record" hidden>
+        <span id="daily-note"></span>
+        <button id="save-selection" type="button" class="jump" data-zh="下载选题记录 · JSON ↓">Selection record · JSON ↓</button>
+      </div>
       <details id="batch-run">
         <summary data-zh="用这组论文测试 Agent，邀请两人独立评审">Test an agent on this list with two independent readers</summary>
         <p data-zh="先下载整组 JSONL 题面和下方的评审工具，放进同一文件夹。按实际情况填写模型、工具和预算。需要 Python 3.11 或更高版本。">Save all prompts as JSONL and put the review tool below in the same folder. Fill in the actual model, tools and budget. Use Python 3.11 or later.</p>
@@ -83,12 +113,13 @@
       </details>
       <p id="club-status" role="status"></p>
     </section>
-    <section class="paper-intro">
+    <section class="paper-intro" id="paper-entry">
       <div>
         <p class="eyebrow"><span class="seal"></span><span data-zh="L5　/　独立审读">L5　/　INDEPENDENT REVIEW</span></p>
         <h1><span data-zh="给 Agent">Give your agent</span><br><em data-zh="一篇论文。">a paper.</em></h1>
         <p class="lead" data-zh="让它自己选一项主张、找出假设，再尝试推翻自己的结论。抽一篇有社区投稿的论文，保存首答后再对读。">Let it choose a claim, identify an assumption and try to overturn its own conclusion. Draw a paper and compare the first answer with a community submission.</p>
         <button class="btn" type="button" id="draw-paper" hidden data-zh="盲抽一篇论文">Draw a paper</button>
+        <a class="jump" id="daily-link" href="#daily" data-zh="盲测三篇 arXiv 论文 →">Try three arXiv preprints →</a>
         <form id="choose" hidden novalidate>
           <label for="identifier" data-zh="DOI 或 arXiv 编号、链接">DOI or arXiv ID or link</label>
           <div class="entry">
