@@ -15,13 +15,15 @@ test("source-only CLI matches the website for every edition and language", () =>
   const index = readFileSync(path.join(dir,"README.md"),"utf8");
   assert.equal(readdirSync(dir).filter(f => f.endsWith(".txt")).length, list.length*2);
   const lines = cli().stdout.trimEnd().split("\n");
-  assert.equal(lines.length, 8);
+  assert.equal(lines.length, 9);
   assert.equal(list[4].id, "discovery-5");
   assert.match(list[4].sources[0].url, /acp-19-5005-2019.pdf$/);
   assert.equal(list[5].id, "discovery-6");
   assert.match(list[5].sources[0].url, /10\/14\/2455$/);
   assert.equal(list[6].id, "discovery-7");
   assert.equal(list[7].id, "discovery-8");
+  assert.equal(list[8].id, "discovery-9");
+  assert.match(list[8].sources[0].url, /amt-12-6465-2019.pdf$/);
   assert.deepEqual(list[7].sources, [{
     label:"Zhang et al. · Sensors (2020)", url:"https://www.mdpi.com/1424-8220/20/5/1490"
   }]);
@@ -42,7 +44,7 @@ test("source-only CLI matches the website for every edition and language", () =>
       assert.ok(index.includes("https://ephemeral6.github.io/OpenSciLang/prompts/discovery/"+name));
     }
   }
-  for (const args of [["0"], ["9"], ["07"], ["1","constructor"], ["7","en","answer"]]) {
+  for (const args of [["0"], ["10"], ["07"], ["1","constructor"], ["7","en","answer"]]) {
     const result = cli(...args);
     assert.equal(result.status,2);
     assert.equal(result.stdout,"");

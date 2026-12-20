@@ -37,6 +37,7 @@
   <script defer src="../research-replication.js"></script>
   <script defer src="../research-layer.js"></script>
   <script defer src="../research-field.js"></script>
+  <script defer src="../research-pairs.js"></script>
   <script defer src="../mcp-setup.js"></script>
   <script defer src="../research.js"></script>
 </head>
@@ -222,7 +223,7 @@
         <span>论文审计</span>
       </a>
     </nav>
-    <noscript><p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/prompts/discovery">阅读 8 篇论文的纯文本题面，无需运行脚本 →</a></p></noscript>
+    <noscript><p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/prompts/discovery">阅读 9 篇论文的纯文本题面，无需运行脚本 →</a></p></noscript>
     <section id="desk" aria-labelledby="case-title" hidden>
       <nav id="choices" aria-label="本级题目"></nav>
       <div class="study">
@@ -335,6 +336,47 @@
             <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/410">两种构造与四角对比 · @UknownPerson #410 ↗</a><br>
             <span>OpenSciLang 扩展了完整区间证明。数据按升序重排，来自</span> <a href="https://www.mdpi.com/1424-8220/20/5/1490">Zhang 等（2020）表 1、2</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
           </details>
+          <details class="field" id="pairs-review" hidden>
+            <summary>保存首答后展开 · 检查另一种解释</summary>
+            <h3>少了五条，能断定是去重吗？</h3>
+            <p>论文表 4 比较两台仪器测得的气溶胶光学厚度。日测与夜测总数比合并行多五条。仅凭表中 24 项统计量，能判断作者怎样合并数据吗？</p>
+            <a class="jump" id="pairs-task" href="../prompts/pairs-zh.txt" target="_blank" rel="noopener">给 Agent 的进阶题 · 只含数据与要求 ↗</a>
+            <div class="layer-plot">
+              <div class="pairs-counts">
+                <div><span>日测</span><b>1,192</b></div><span>+</span>
+                <div><span>夜测</span><b>702</b></div><span>→</span>
+                <div><span>合并</span><b>1,889</b></div>
+              </div>
+              <div class="field-stops" id="pairs-modes" role="group" aria-label="合成数据">
+                <button type="button" data-pairs="overlap">A · 去重</button>
+                <button type="button" data-pairs="filter">B · 筛选</button>
+                <button type="button" data-pairs="shift">C · 平移对照</button>
+              </div>
+              <div role="status" aria-atomic="true">
+                <p id="pairs-story"></p>
+                <p id="pairs-score" class="field-result"></p>
+              </div>
+              <details id="pairs-fields">
+                <summary>逐项核对表 4</summary>
+                <label><input type="checkbox" id="pairs-digits"> <span>多显示四位小数</span></label>
+                <div tabindex="0" role="region" aria-label="复算结果" class="pairs-scroll">
+                  <table id="pairs-table">
+                    <thead><tr><th scope="col">统计量</th><th scope="col">日测</th><th scope="col">夜测</th><th scope="col">合并</th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                </div>
+                <p>比较时使用精确整数。置信区间列显示半宽，采用 1.96 倍标准误。CSV 保存十位小数，合成数据与原始观测请分开。</p>
+              </details>
+              <p id="pairs-proof"></p>
+            </div>
+            <div class="actions">
+              <button class="btn" type="button" id="pairs-csv">下载当前合成数据 ↓</button>
+              <button class="jump" type="button" id="pairs-copy">复制当前对照链接</button>
+            </div>
+            <p>按表注取横轴为 POM-02、纵轴为 HSRL，假定同一组内各列共用等权配对，采用带截距最小二乘回归。图 7 坐标轴相反。要确定实际流程，仍须取得原始配对编号、筛选条件和合并记录。</p>
+            <p class="small"><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/pairs">精确证明和离线复算 ↗</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/403">三列复算 · @UknownPerson #403 ↗</a></p>
+            <p class="small"><a class="jump" href="https://amt.copernicus.org/articles/12/6465/2019/amt-12-6465-2019.pdf#page=11">Uchiyama 等（2019）表 4，重排行列</a> · <a class="jump" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+          </details>
           <details id="criteria">
             <summary>独立评审会检查什么？</summary>
             <ul id="rubric"></ul>
@@ -344,7 +386,7 @@
           <p class="eyebrow">L5　/　只给论文</p>
           <h2>让 Agent 自己选题</h2>
           <p class="small"><span>支持打开链接的 Agent 可以直接读取</span> <a class="jump" id="plain-prompt" target="_blank" rel="noopener noreferrer">本题纯文本 ↗</a><span>。仅发送该文件。评审页含复核提示。</span></p>
-          <p class="small">从上方八篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
+          <p class="small">从上方九篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
           <p class="small"><a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c">打开三篇论文的双人评审表 →</a> · <a class="jump" data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文">批量抽题与复核 ↗</a></p>
           <label for="audit-response">首答原文</label>
           <textarea id="audit-response" rows="7" autocomplete="off" spellcheck="false"></textarea>

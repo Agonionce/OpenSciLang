@@ -8,7 +8,7 @@ const dir = path.join(__dirname, "..", "prompts", "discovery");
 const base = "https://ephemeral6.github.io/OpenSciLang/prompts/discovery/";
 const papers = discovery(cases);
 const index = [
-  "# Eight papers for a blind review · 八篇论文独立审读",
+  "# Nine papers for a blind review · 九篇论文独立审读",
   "",
   "Give the solver **one TXT link** or paste the text into a fresh session. The file contains the task and the source it names. Verify access to the paper. Save the first answer before opening other material. These public links do not restrict browsing.",
   "",

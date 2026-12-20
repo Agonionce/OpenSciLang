@@ -35,7 +35,9 @@
       {label:"Zhang et al. · ACP (2019)",url:"https://acp.copernicus.org/articles/19/5005/2019/acp-19-5005-2019.pdf"},
       {label:"Bedrikovetsky & Borazjani · Mathematics (2022)",url:"https://www.mdpi.com/2227-7390/10/14/2455"},
       {label:"Susanto, Pan & Devlin · Remote Sensing 11 (2019)",url:"https://www.mdpi.com/2072-4292/11/1/5"},
-      {label:"Zhang et al. · Sensors (2020)",url:"https://www.mdpi.com/1424-8220/20/5/1490"}];
+      {label:"Zhang et al. · Sensors (2020)",url:"https://www.mdpi.com/1424-8220/20/5/1490"},
+      {label:"Uchiyama et al. · Atmospheric Measurement Techniques (2019)",
+       url:"https://amt.copernicus.org/articles/12/6465/2019/amt-12-6465-2019.pdf"}];
     return sources.map(({label,url},i) => ({
       id: i ? "discovery-" + (i+1) : "discovery", level: 5, openAudit: true,
       title: {en: label, zh: label},

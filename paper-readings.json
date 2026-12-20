@@ -1,5 +1,5 @@
 {
-  "revision": "fe0644f20b1faf17143a50e57b0f417ae1ba0033",
+  "revision": "5ce822aeffcb9a5314e8a6c39533b2f3ee5d6680",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -62,6 +62,13 @@
         "path": "contributions/aerosol-2f0f61aeec15/critical-albedo.json",
         "kind": "counterexample",
         "summary": "反演有唯一解，能否保证 AOD 绝对误差不超过 0.01？只把表面反照率从 1/5 改到 8/25，最坏误差就从 1/560 升到 5/268，两次反演都可逆。"
+      }
+    ],
+    "10.5194/amt-12-6465-2019": [
+      {
+        "path": "contributions/aerosol-4e244aca83a1/paired-aod.json",
+        "kind": "replication",
+        "summary": "Uchiyama 等（2019，doi:10.5194/amt-12-6465-2019）表4的 532 nm 气溶胶光学厚度比较中，日、月组共 1894 条，合并行 1889 条。若仅去掉五条完全重复的等权配对，按 Bias 和 RMSE 显示中心值可构造相容差值；允许四位小数舍入后，任何相容构造仍须有一条重复记录的绝对差超过 0.328。若原始配对无此大差异，就能排除这一解释。表格本身不能确认重复，也不能把两组共有的偏差归因于月光标定。"
       }
     ],
     "10.5194/amt-15-1373-2022": [
