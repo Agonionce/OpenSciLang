@@ -28,7 +28,7 @@ python dist/openscilang.pyz reconstruct --demo --json
 
 ## Gemini CLI 扩展
 
-从审查过的提交执行 `python tools/package_gemini.py dist-gemini`。脚本从 HEAD 提取清单、技能、本地服务、数据和许可证，生成 3 个内容相同的 ZIP，并输出各自的 SHA-256。多附件版本需要 `darwin.`、`linux.`、`win32.` 前缀供 [Gemini CLI 选择](https://geminicli.com/docs/extensions/releasing/)。解压后运行 `gemini extensions validate 路径`。在隔离的用户目录测试安装、`gemini mcp list`、`gemini skills list` 和卸载。
+从审查过的提交执行 `python tools/package_gemini.py dist-gemini`。脚本从 HEAD 提取清单、技能、本地服务、数据和许可证，生成 3 个内容相同的 `tar.gz`，并输出各自的 SHA-256。多附件版本需要 `darwin.`、`linux.`、`win32.` 前缀供 [Gemini CLI 选择](https://geminicli.com/docs/extensions/releasing/)。解压后运行 `gemini extensions validate 路径`。在隔离的用户目录测试安装、`gemini mcp list`、`gemini skills list` 和卸载。
 
 默认安装会读取 GitHub 最新正式版本。变更 Latest 前，用 `--ref` 指向待发布的标签实测，核对三个附件和原有 `openscilang.pyz` 下载。变更后再次用无参数版本选择的命令实测。保留旧标签以便复现。
 
