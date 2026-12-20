@@ -1,5 +1,5 @@
 {
-  "revision": "9ca7e9c126ad1853158123be08582d8d7986ae51",
+  "revision": "8616096aa69619622edf53b915fc201a2e253fea",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -2634,6 +2634,20 @@
           "via": null,
           "en": "The expert estimates of global sea level sensitivity in Table 1 and Section 5 differ by 0.05 m per century per kelvin at the center and 0.12 at the upper bound.",
           "zh": "表 1 和第 5 节给出的全球海平面敏感度专家估计，中心值相差每世纪每开尔文 0.05 米，上限相差 0.12 米，原因未定。"
+        }
+      }
+    ],
+    "10.3390/jmse10070964": [
+      {
+        "path": "contributions/sea-84352bc0c559/boundary-fluxes.json",
+        "kind": "counterexample",
+        "summary": "杭州湾潮汐耗散降低，一定是因为入流减少吗？Liang 等表 1 的非均匀相对海升与均匀 0.33 m 两例，四口合计输入比现状高 7.4 和 4.0 MW，外送却多 54.5 和 68.1 MW。同均值下，非均匀场的 S4 入流较小，全湾净输入反而多 17.0 MW。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 429,
+          "via": null,
+          "en": "At the same regional mean sea level rise of 0.33 m, the model with uneven rise sends 15.5 MW less into Hangzhou Bay through section S4. Across all five sections, net input rises by 17.0 MW relative to the uniform case.",
+          "zh": "同样是区域平均海平面升高 0.33 米，非均匀情景比均匀情景经 S4 断面流入杭州湾的功率少 15.5 MW，合计五个断面的净输入却多 17.0 MW。"
         }
       }
     ],

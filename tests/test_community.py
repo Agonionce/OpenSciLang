@@ -48,6 +48,7 @@ class CommunityTests(unittest.TestCase):
             self.assertEqual(names[pr],"Monkeypox966")
         self.assertEqual(names[406],"UknownPerson")
         self.assertEqual(names[428],"UknownPerson")
+        self.assertEqual(names[429],"UknownPerson")
         self.assertEqual(names[87],"ExamineeRedBamboo")
 
     def test_every_source_and_credit_works_without_scripts(self):
