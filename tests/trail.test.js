@@ -19,6 +19,20 @@ const log = trail.append(trail.empty(target),reading);
 const draft = {task:target.id,source:"src-" + target.id,kind:"proposal",
   draft:{summary:"Check",evidence:["page 3","table 2"],limitations:["unclear"],artifact:"<script>bad()</script>"}};
 
+test("community trails follow the individual file across index revisions", () => {
+  const id = "note/coulomb-source/primary-scan-and-kernel-audit";
+  const key = "contributions/" + id.slice(5) + ".json";
+  const digest = require("../community.json").records[key].sha256;
+  const here = context(id,"en");
+  const json = JSON.stringify(trail.append(trail.empty(here.target),reading));
+  const unchanged = trail.submission(id,digest);
+  assert.deepEqual(trail.parse(json,unchanged).steps,[reading]);
+  assert.throws(()=>trail.parse(json,trail.submission(id,"0".repeat(64))),/target/);
+  assert.throws(()=>trail.parse(json,trail.submission("note/coulomb-source/other",digest)),/target/);
+  assert.throws(()=>trail.submission(id,"unknown"),/target/);
+  assert.ok(trail.report(JSON.parse(json),here,"en","").includes(here.url));
+});
+
 test("one target per source entry, including alternate variants and all 270 original inputs", () => {
   const rows = catalogRows(require("../conjectures.json"));
   const targets = rows.map(trail.conjecture);
@@ -105,7 +119,10 @@ test("the CLI uses pinned community records and round-trips a draft, an agent st
   }
   const note = "note/sea-516dfcf328d6/datum-shift";
   const version = JSON.parse(run(["new",note])).target.version;
-  assert.ok(version.endsWith(require("../community.json").revision + "/contributions/" + note.slice(5) + ".json"));
+  const index = require("../community.json");
+  const fileKey = "contributions/" + note.slice(5) + ".json";
+  assert.equal(version,"sha256:" + index.records[fileKey].sha256);
+  assert.ok(context(note,"zh").url.endsWith(index.revision + "/" + fileKey));
   const file = path.join(dir,"original.json");
   const first = run(["draft",target.id,"person"],JSON.stringify(draft));
   fs.writeFileSync(file,first);

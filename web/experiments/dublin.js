@@ -10,7 +10,7 @@
   let selected = null;
   let prediction = "", settings = [];
 
-  function recap() {
+  function recap(includePractice = true) {
     const expected = Dublin.experiment(238).step;
     const initial = [];
     if (prediction) initial.push({
@@ -33,7 +33,7 @@
           : t("Which offset reconciles the pair with the annual table?","哪个零点差能让两年之差与年表吻合？")
       });
     }
-    return {target:{id:"dublin",version:"PSMSL-432-MTL-2026-12-17"}, initial,
+    return {target:{id:"dublin",version:"PSMSL-432-MTL-2026-12-17"}, initial:includePractice ? initial : [],
       title:t("Dublin · Did the tide rise by 199 mm?","都柏林 · 潮位真的涨了 199 毫米吗？"),
       byline:t("Practice · @UknownPerson, PR #511","练习 · 原始投稿 @UknownPerson，PR #511"),
       description:t("Each replay adds up to six recent settings. Repeated readings appear once.",
@@ -42,7 +42,7 @@
   }
   if (window.OSL.review) {
     $("share-view").before(window.OSL.review.button(recap,t("Replay my checks →","复盘我的判断 →")));
-    $("share-question").after(window.OSL.review.button(recap,t("Continue an earlier review","接着复核已有手记")));
+    $("share-question").after(window.OSL.review.button(() => recap(false),t("Continue an earlier review","接着复核已有手记")));
   }
 
   function svg(name, attributes, content = "") {
@@ -127,7 +127,8 @@
     settings = [];
     for (const btn of choices) btn.setAttribute("aria-pressed","false");
     $("verdict").textContent = s === null ? "" : t("Replay a setting. The reference changed in 1978.", "正在复算已分享的设置。1978 年标尺零点发生了变化。");
-    update(s,false);
+    // Opening a shared setting is not an observation by this reader.
+    update(s,false,false);
     if (s !== null && matchMedia("(max-width:900px)").matches) {
       $("plot").scrollIntoView({block:"start",behavior:"instant"});
     }

@@ -45,6 +45,13 @@
     return {difference, outcome:delta > tolerance ? "outside" : "within"};
   }
 
+  // Unrelated changes to the community index must not invalidate a handoff.
+  function submission(id, digest) {
+    requireField(typeof id === "string" && /^note\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9-]{0,63}$/.test(id) &&
+      typeof digest === "string" && /^[a-f0-9]{64}$/.test(digest), "target");
+    return {id, version:"sha256:" + digest};
+  }
+
   function conjecture(row) {
     return {id:row.id, version:[row.source.accessed, row.url, row.locator || row.guide?.locator || "",
       row.status, row.reviewStatus, row.review?.date || ""].join("|")};
@@ -223,17 +230,20 @@
     const l = labels(lang);
     const last = check(log,context.target).at(-1);
     requireField(last, "fields");
+    const source = /^https:\/\//.test(context.url) ?
+      '<p><a class="tr-link" href="' + escape(context.url) + '">' +
+      (lang === "zh" ? "查看来源 ↗" : "View source ↗") + '</a></p>' : "";
     return documentHTML(l.heading + " · " + log.target.id,
       '<div class="tr-kicker">OpenSciLang　/　' + l.heading + '</div><h1>' +
       escape(context.title) + '</h1><p>' + escape(context.byline) +
       '</p>' + (context.description ? '<p>' + escape(context.description) + '</p>' : '') +
-      '<p class="tr-fine">' + escape(log.target.id) + ' · ' + escape(log.target.version) +
+      source + '<p class="tr-fine">' + escape(log.target.id) + ' · ' + escape(log.target.version) +
       '</p><div class="tr-overview">' + overview(log,lang) + '</div><ol class="tr-line">' + timeline(log,lang) + '</ol>' +
       '<div class="tr-next"><strong>' + l.nextTitle + '</strong> ' + l.next[last.outcome] +
       '<p>' + escape(log.steps.at(-1).remaining) + '</p></div><p class="tr-fine">' + l.local +
       ' · ' + l.scope + '</p>',lang,style);
   }
 
-  return {limit, actors, kinds, conjecture, empty, append, resume, check, decode, parse, fromDraft,
+  return {limit, actors, kinds, conjecture, submission, empty, append, resume, check, decode, parse, fromDraft,
     extend, labels, overview, timeline, report, portfolio};
 });

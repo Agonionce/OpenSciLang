@@ -16,7 +16,7 @@ function context(id, lang) {
   if (id === "dublin") return {
     target:{id,version:"PSMSL-432-MTL-2026-12-17"},
     title:zh ? "都柏林潮位练习" : "Dublin tide exercise",
-    byline:"@UknownPerson · PR #511"
+    byline:"@UknownPerson · PR #511", url:"https://github.com/Ephemeral6/OpenSciLang/pull/511"
   };
   if (typeof id !== "string") throw new Error("target");
   if (id.startsWith("note/")) {
@@ -24,20 +24,20 @@ function context(id, lang) {
     const key = "contributions/" + id.slice(5) + ".json";
     const row = community.records[key];
     if (!row) throw new Error("target");
-    const version = "https://github.com/Ephemeral6/OpenSciLang/blob/" + community.revision + "/" + key;
-    return {target:{id,version}, title:row.title, description:row[lang],
+    const url = "https://github.com/Ephemeral6/OpenSciLang/blob/" + community.revision + "/" + key;
+    return {target:trail.submission(id,row.sha256), url, title:row.title, description:row[lang],
       byline:row.pr ? "@" + row.submitted_by + " · PR #" + row.pr : zh ? "初始示例" : "Initial example"};
   }
   if (["galileo-attack","spring-compose","parallel-model"].includes(id)) {
     const {tasks,sources} = require("../catalog.json");
     const task = tasks.find(r => r.id === id);
     const source = sources.find(r => r.id === task.source);
-    return {target:{id,version:source.url}, title:source.title, byline:"Issue #" + task.issue};
+    return {target:{id,version:source.url}, url:source.url, title:source.title, byline:"Issue #" + task.issue};
   }
   const data = require("../conjectures.json");
   const row = catalogRows(data).find(r => r.id === id);
   if (!row) throw new Error("target");
-  return {target:trail.conjecture(row),acceptDraft:true,title:row[lang],byline:row.source.name +
+  return {target:trail.conjecture(row),url:row.url,acceptDraft:true,title:row[lang],byline:row.source.name +
     (zh ? " · 原站 " : " · Source ") + data.statuses[row.status][lang] +
     " · OpenSciLang " + data.reviews[row.reviewStatus][lang]};
 }

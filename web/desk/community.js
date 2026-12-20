@@ -64,7 +64,7 @@ else (() => {
   if (window.OSL.review) for (const row of records) {
     const find = selector => row.node.querySelector(selector);
     find(".permalink").before(window.OSL.review.button(() => ({
-      target:{id:row.id,version:find(".trail a").href},
+      target:window.OSL.trail.submission(row.id,row.sha256),
       title:find("h2 a").textContent.replace(/ ↗$/, ""), url:find(".trail a").href,
       byline:[row.user ? "@" + row.user : t("Initial example","初始示例"),
         row.pr && "PR #" + row.pr, row.via && t("via #","经此合并 #") + row.via,
