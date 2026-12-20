@@ -58,7 +58,23 @@ def extract(directory):
     return out
 
 
+def _is_int(value):
+    return isinstance(value, (int, np.integer)) and not isinstance(value, (bool, np.bool_))
+
+
+def _samples(raw):
+    arr = np.asarray(raw)
+    if arr.shape != (len(OFFSETS), N) or arr.dtype.kind not in ("i", "u", "f") or not np.isfinite(arr).all():
+        raise ValueError(f"Expected finite ({len(OFFSETS)}, {N}) real samples")
+    return arr.astype(float, copy=False)
+
+
 def measures(x, power, bridge):
+    if not isinstance(bridge, (bool, np.bool_)):
+        raise TypeError("bridge must be a bool")
+    if isinstance(power, (bool, np.bool_)) or not isinstance(power, (int, float, np.integer, np.floating)) or power not in (0, 2, 4):
+        raise ValueError("Window power must be 0, 2, or 4")
+    x = _samples(x)
     if bridge:
         x = x - np.linspace(x[:, 0], x[:, -1], N).T
     weights = np.sin(np.pi * np.arange(N) / N) ** power
@@ -66,14 +82,22 @@ def measures(x, power, bridge):
     f = np.fft.rfftfreq(N, 1 / RATE)
     bins = np.fft.rfft(y)[:, (80 <= f) & (f < 160)]
     p = 2 * (abs(bins) ** 2).sum(axis=1) / (N * np.dot(weights, weights))
-    return p, p[3] / np.delete(p, 3).max()
+    if not (np.isfinite(p).all() and (p > 0).all()):
+        raise ValueError("All window band powers must be finite and positive")
+    ratio = p[3] / np.delete(p, 3).max()
+    if not np.isfinite(ratio):
+        raise ValueError("Band power ratio must be finite")
+    return p, ratio
 
 
 def replay(data):
-    if data["offsets"] != OFFSETS or data["rate"] != RATE or data["firstSample"] != NEAREST - 512:
+    if (not isinstance(data.get("offsets"), list)
+            or not all(_is_int(v) for v in data["offsets"]) or data["offsets"] != OFFSETS
+            or any(not _is_int(data.get(k)) or data[k] != v
+                   for k, v in (("rate", RATE), ("gpsSecond", GPS), ("firstSample", NEAREST - 512)))):
         raise ValueError("Unexpected GPS grid")
     for site in ("L1", "H1"):
-        a, b = (np.array(data[site][v]["samples"]) for v in ("v1", "v2"))
+        a, b = (_samples(data[site][v]["samples"]) for v in ("v1", "v2"))
         if site == "L1":
             inside = abs(1000 * (np.arange(N) + data["firstSample"]) - 389 * RATE) <= 100 * RATE
             print("L1 v2 nonzero samples in gate core", np.count_nonzero(b[3, inside]), "/", inside.sum())
