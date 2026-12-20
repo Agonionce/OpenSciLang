@@ -1,5 +1,15 @@
 # Paper audits for the classroom
 
+## Nine independent investigations · 九篇论文独立审读
+
+[English A4 handout](nine-en.pdf) · [中文 A4 题单](nine-zh.pdf) · [Choose a paper](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [在线选题](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html)
+
+Assign one square to each pair. The QR code and clickable tile open the same unhinted prompt. Give one reader the original paper and let the other run an agent with only the prompt. Save the first response, then check the source, assumptions and one control together. The printed text has no solutions. Internet access is needed to open the prompts and papers.
+
+每组按编号选一个方格。扫码或点击都能打开同一份题面。一人独立读原文，另一人只把题面发给 Agent。保存首答后，合查原文位置、假设和一个对照。题单无解答，打开题面和论文需要联网。
+
+To rebuild the handouts with the optional Python `qrcode` package installed, run `python tools/print_audits.py build/handouts` from the project root. Print each resulting HTML to a single A4 portrait PDF with browser headers and footers off. Verify all nine links and scan all nine codes in each edition before replacing the published PDFs.
+
 ## Journal club · 论文读书会
 
 [Open three papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [Print the A4 handout](club-en.pdf) · [Editable HTML](club-en.html) · [打开三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [中文 A4 讲义](club-zh.pdf) · [可编辑网页版](club-zh.html)

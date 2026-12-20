@@ -46,7 +46,9 @@
 
 [打开 Agent 挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [评审协议](docs/research.md)
 
-[打开 L5 九篇论文清单](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#practice)。只发一道题，或下载整组 JSONL。保存首答后再展开对照实验。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+[任选一篇 L5 论文](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) · [打印扫码题单](lesson/nine-zh.pdf) · [下载九份题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-zh.jsonl)
+
+在新对话里只发送一道题，保存首答后再看对照实验。也可[按 DOI 或 arXiv 编号分组审读](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#practice)。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
 
 **少了五条，能断定是去重吗？** 论文列出日测 1,192 对，夜测 702 对，合并后 1,889 对。24 项统计量能确定合并规则吗？[只给 Agent 论文与盲审任务](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-zh.txt) · [挑战全表重建](https://ephemeral6.github.io/OpenSciLang/prompts/pairs-zh.txt) · [保存首答后，比较三套数据](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pairs/overlap)
 

@@ -29,6 +29,7 @@ simple/openscilang/*.whl binary
 rounding/*.jsonl text eol=lf
 rounding/*.json text eol=lf
 prompts/discovery/*.txt text eol=lf
+prompts/discovery/*.jsonl text eol=lf linguist-generated=true
 # Review the generators and inputs instead of their duplicate output (CONTRIBUTING.md).
 zh/*.html linguist-generated=true
 lesson/guide-??.html linguist-generated=true
