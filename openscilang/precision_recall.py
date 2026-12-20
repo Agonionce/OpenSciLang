@@ -3,7 +3,9 @@ from array import array
 from dataclasses import dataclass, field
 import re
 from typing import NamedTuple
+# package-only: browser
 from urllib.parse import quote
+# end package-only
 
 
 class BinaryCounts(NamedTuple):
@@ -129,6 +131,7 @@ class PrecisionRecall:
                 return BinaryCounts(t, x, e-x, k-t)
         raise AssertionError("Missing witness for reachable count")
 
+    # package-only: browser
     def replay_url(self, lang="en"):
         """Build locally. Anyone with the link can read all numerical inputs."""
         if lang not in ("en", "zh"):
@@ -137,6 +140,7 @@ class PrecisionRecall:
         fields = (self.mode, self.n, self.precision, self.recall, self.actual, self.accuracy)
         return ("https://ephemeral6.github.io/OpenSciLang/" + page + "#pr1/" +
                 "/".join("-" if v is None else quote(str(v), safe="") for v in fields))
+    # end package-only
 
     def as_dict(self):
         return {

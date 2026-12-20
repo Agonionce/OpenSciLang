@@ -41,12 +41,14 @@ class Reconstruction:
     def max_errors(self) -> int | None:
         return None if self.worst is None else self.worst[0][1] + self.worst[1][0]
 
+    # package-only: browser
     def replay_url(self, lang: str = "en") -> str:
         """Build a local string containing scores and supports. No request is made."""
         if lang not in ("en", "zh"):
             raise ValueError("Choose en or zh")
         page = "zh/classification-report.html" if lang == "zh" else "classification-report.html?lang=en"
         return "https://ephemeral6.github.io/OpenSciLang/" + page + "#r1/" + "/".join(self._numbers)
+    # end package-only
 
     def as_dict(self) -> dict:
         """Return JSON-compatible fields without labels or a sharing URL."""

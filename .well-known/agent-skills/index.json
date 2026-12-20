@@ -6,7 +6,7 @@
       "description": "Audit a scientific paper, reported metric or numerical model. Use to recover possible accuracies from precision and recall, reconstruct a scikit-learn classification report, find a confusion matrix, test an assumption, reproduce a calculation, draw a paper for blind review or grade OpenSciLang practice in English or Chinese.",
       "type": "archive",
       "url": "openscilang.zip",
-      "digest": "sha256:6dc4806ec115689be8a40f0b1357c342f933b6d965f56174e9cb3a14d54aeb7d"
+      "digest": "sha256:b3a13ed5776d4475cc9f18142c05456bcb9a7362eb65583e16fef7daf9e6324f"
     }
   ]
 }

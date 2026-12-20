@@ -15,7 +15,9 @@ from .problems import PROBLEMS, evaluate, solve, variant
 
 MAX_BYTES = 16384
 LIMIT = 2**31 - 1
+# package-only: browser
 LAB = "https://ephemeral6.github.io/OpenSciLang/challenges.html"
+# end package-only
 
 
 def questions(seed):
@@ -140,7 +142,9 @@ def render(data, lang):
         lines.append(("\n答对 " if zh else "\nCorrect ") + str(data["correct"]) + "/" + str(len(data["cases"])))
     lines.append("\n" + ("仅供练习。未执行形式化证明或实验测量。" if zh else
                          "Practice only. No formal proof or physical measurement was performed."))
+    # package-only: browser
     lines.append(LAB + "?lang=" + lang)
+    # end package-only
     return "\n".join(lines)
 
 
@@ -210,8 +214,10 @@ def _accuracy_command(parser, args):
             data["witness"] = result.witness(args.correct)._asdict() if found else None
     except ValueError as exc:
         parser.error(str(exc))
+    # package-only: browser
     if args.link:
         data["replay_url"] = result.replay_url(args.lang)
+    # end package-only
     if args.json:
         print(json.dumps(data, indent=2))
     else:
@@ -236,8 +242,10 @@ def _accuracy_command(parser, args):
             print("按 Python 浮点格式化处理。" if zh else "Python float formatting at the printed precision.")
         else:
             print("最近舍入，包含两端中点。" if zh else "Nearest rounding includes both midpoint ties.")
+        # package-only: browser
         if args.link:
             print(data["replay_url"])
+        # end package-only
     return int(args.check and not found)
 
 
@@ -264,7 +272,9 @@ def main(argv=None):
     parser.add_argument("--classes", type=int, choices=(2, 3), help="reconstruct a two- or three-class report (default 2)")
     parser.add_argument("--cell", nargs=2, type=int, metavar=("ROW", "COLUMN"),
                         help="show two witnesses for a three-class cell, indexed from 0 in report order")
+    # package-only: browser
     parser.add_argument("--link", action="store_true", help="include a replay URL with all scores and supports")
+    # end package-only
     parser.add_argument("--round", choices=RULES, help="audit rounding (default nearest, includes either tie)")
     parser.add_argument("--lang", choices=["en", "zh"], default="en")
     parser.add_argument("--seed", type=int, help="replace the starter cases with three reproducible velocity exercises")
@@ -299,19 +309,27 @@ def main(argv=None):
                 "row": i, "column": j, "min": result.min[i][j], "max": result.max[i][j],
                 "min_witness": result.witness(i, j, "min"), "max_witness": result.witness(i, j, "max"),
             }
+        # package-only: browser
         if args.link:
             output["replay_url"] = result.replay_url(args.lang)
+        # end package-only
         if args.json:
             print(json.dumps(output, indent=2))
         else:
             print(render_reconstruction(result, args.lang, args.cell))
+            # package-only: browser
             if args.link:
                 print(output["replay_url"])
+            # end package-only
         if result.status == "unresolved":
             return 3
         return int(args.check and result.status == "incompatible")
-    if args.link or args.check:
-        parser.error("--link and --check are only available for reconstruct")
+    # package-only: browser
+    if args.link:
+        parser.error("--link requires accuracy or reconstruct")
+    # end package-only
+    if args.check:
+        parser.error("--check requires accuracy or reconstruct")
     if args.command != "audit" and (args.demo or args.round):
         parser.error("--demo requires audit or reconstruct. --round requires audit")
     if args.command in ("source", "audit"):

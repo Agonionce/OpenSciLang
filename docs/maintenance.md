@@ -20,6 +20,8 @@ python dist/openscilang.pyz reconstruct --demo --json
 
 ## Agent Skill 发布
 
+独立技能只输出本地结果。Python 包中用于生成回放网址的代码以 `# package-only: browser` 和 `# end package-only` 标注，构建技能时排除。用 `python -m unittest discover -s tests -p test_skill.py` 检查发现包、手动包和命令行差异。维护历史发布时不要覆盖旧 ZIP。
+
 `python tools/sync_skill.py` 同步题库、Python 脚本、许可证和官网的技能分发文件。`python tools/sync_skill.py --check` 只检查差异。官网按 [Agent Skills Discovery RFC 0.2](https://github.com/cloudflare/agent-skills-discovery-rfc) 在项目路径的 `.well-known/agent-skills/` 下提供索引与归档，Skills CLI 支持从带子路径的网址发现技能。索引使用相对地址和归档的 SHA-256。归档根目录直接包含 `SKILL.md`，手动下载的发布版则带 `openscilang/` 外层目录。两者使用相同的五个文件，不要手工改 ZIP。
 
 发布后在临时项目分别验证 [两条安装命令](lab.md#install)。自动测试请设置 `DISABLE_TELEMETRY=1` 和 `DO_NOT_TRACK=1`。检查五个文件与源码一致，再运行分类报告示例和中文题面抽取。安装不需要联网模型。

@@ -58,6 +58,8 @@
 
 先查看 [openscilang 技能源码](skills/openscilang/)，再在项目目录里任选一条命令。安装用 Node.js，离线复算用 Python 3.11 及以上版本。[手动安装与移除](docs/lab.md#install) · [含 MCP 工具的插件](plugins/)
 
+敏感报告可直接在对话之外[用本机终端复算](docs/lab.md#local-reports)。当前独立技能不会把分数写入网址。
+
 **Codex**
 
 ```sh

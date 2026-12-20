@@ -102,9 +102,9 @@ npx skills add Ephemeral6/OpenSciLang --skill openscilang --agent claude-code
 
 </details>
 
-For manual setup, copy the entire [openscilang directory](../skills/openscilang) to `.agents/skills/openscilang` for Codex or `.claude/skills/openscilang` for Claude Code. Check for a matching version before replacing an existing skill. Remove a manual installation by deleting only that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming. The [GitHub release ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-skill.zip) includes the enclosing folder for manual extraction.
+For manual setup, use the [current skill ZIP](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/openscilang.zip) and [SHA-256 index](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json). Inspect the [five files](../skills/openscilang) and extract them into a new `.agents/skills/openscilang` folder for Codex or `.claude/skills/openscilang` for Claude Code. The ZIP starts at `SKILL.md`. Keep a copy of any local edits before replacing an older installation. To remove a manual installation, delete just that folder. For CLI installs use `npx skills remove openscilang` in the same project and check the selected agents before confirming.
 
-手动安装时，复制整个 [openscilang 目录](../skills/openscilang)。Codex 放到 `.agents/skills/openscilang`，Claude Code 放到 `.claude/skills/openscilang`。请先核对是否已有同名技能。移除手动安装的版本时只删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。[发布版 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/v0.5.0/openscilang-skill.zip) 含外层目录，适合手动解压。
+手动安装时，下载[当前技能 ZIP](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/openscilang.zip)，核对 [SHA-256](https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json)，查看[五个文件](../skills/openscilang)。压缩包根目录直接包含 `SKILL.md`。为 Codex 新建 `.agents/skills/openscilang`，为 Claude Code 新建 `.claude/skills/openscilang`，解压到对应目录。更新前备份本地改动。手动安装的版本只需删除该目录。用 CLI 安装的版本，在同一项目中运行 `npx skills remove openscilang`，核对所选客户端后再确认。
 
 Try the bundled example from the project root. The expected range is 0 through 98 errors across 2,500 compatible matrices. For Claude Code substitute `.claude` for `.agents`.
 
@@ -113,6 +113,23 @@ Try the bundled example from the project root. The expected range is 0 through 9
 ```sh
 python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json
 ```
+
+### Local reports
+
+Run these commands in your terminal to check a private binary report without sending it to a model. Use a local file you selected. The script reads up to 16 KiB and prints the result, which can still reveal counts. Keep the output private. For Claude Code use `.claude` in place of `.agents`.
+
+在本机终端运行下方命令即可复算敏感二分类报告，无需把内容交给模型。自己选择本地文件，脚本最多读取 16 KiB。输出仍可能包含样本数和误判数，请妥善保管。Claude Code 用户将 `.agents` 替换为 `.claude`。
+
+```sh
+python -I .agents/skills/openscilang/scripts/lab.py --help
+python -I .agents/skills/openscilang/scripts/lab.py reconstruct report.txt --json
+```
+
+**Check the installed copy.** If help lists `--link`, you have a link-capable build, such as the skill ZIP from v0.5.0. Update with one of the methods above. The current standalone skill omits URL generation for user metrics. The separate [Python CLI](python.md) still supports explicit replay links for public data. Anyone with a replay link can read its numeric inputs. Creating a link locally makes no network request.
+
+**确认安装版本。** 如果帮助中列出了 `--link`，说明安装的脚本仍可生成分享链接，例如 v0.5.0 附带的技能包。可按上方方式更新。当前独立技能已移除将用户指标写入网址的功能。单独安装的 [Python 命令行](python.md) 仍支持显式生成公开数据的回放链接。生成过程在本机完成，持有链接的人可以读到其中的数值。
+
+### Paper checks
 
 **Try a published paper.** Give a fresh agent [this prompt](../audits/diffusion/open.txt). Save its answer before you [compare two independent readings and rerun the calculation](../audits/diffusion/).
 
@@ -132,9 +149,9 @@ Try asking the agent to test a shortcut in your own model.
 
 > 用 $openscilang 检查先四舍五入到整数摄氏度再判断 T ≥ 50 °C 会不会改变结果。测试 0 至 100 °C，步长 0.1 °C。给出一个反例，并统计所有不一致的输入。
 
-For an independent attempt at the built-in exercises, give a fresh agent only the output of `prompt`. The grader, source and replay reveal answers. The [bundled script](../skills/openscilang/scripts/lab.py) accepts the same commands as `openscilang.pyz`.
+For an independent attempt at the built-in exercises, give a fresh agent only the output of `prompt`. The grader, source code and replay reveal answers. The [bundled script](../skills/openscilang/scripts/lab.py) includes these exercises.
 
-独立作答时只把 `prompt` 输出交给新对话。判题报告、源码和回放都会透露答案。Skill 内置脚本支持下方相同的命令。
+独立作答时只把 `prompt` 输出交给新对话。判题报告、源码和回放都会透露答案。独立技能脚本也提供这些练习。
 
 ## Run the offline lab · 运行离线工具
 
