@@ -116,7 +116,7 @@
               <button type="button" class="jump" id="paste-cancel" data-zh="清空并收起">Clear and close</button>
             </div>
           </form>
-          <p class="quiet" id="ris-fields" data-zh="RIS 读取 DO 字段。BibTeX 优先读取 doi，其次读取标明 arXiv 的 eprint。导出时可能丢失预印本版本号。要指定版本，请直接输入带 v1 等后缀的 arXiv 编号。">RIS uses the DO field. BibTeX prefers doi over an eprint marked as arXiv. Exports can omit the preprint version. For a specific edition, enter the arXiv ID directly with its version suffix, such as v1.</p>
+          <p class="quiet" id="ris-fields" data-zh="RIS 读取 DO 字段。BibTeX 优先读取 doi，其次读取标明 arXiv 的 eprint。若两者都缺失，可从 url 字段读取带版本号的 arXiv 摘要页链接。请核对版本号，例如 v2。">RIS uses the DO field. BibTeX prefers doi over an eprint marked as arXiv. If both are absent, a versioned arXiv abstract link in the url field also works. Check the version suffix, such as v2.</p>
           <p class="quiet" id="ris-status" role="status"></p>
           <form id="ris-form" hidden>
             <label for="ris-filter" data-zh="按文献编号或已匹配的标题筛选">Filter by identifier or matched title</label>

@@ -156,6 +156,7 @@
     }
     function record(end) {
       const fields = new Map();
+      let url;
       space();
       if (!readWord()) return skipRecord(end); // citation key
       space();
@@ -182,7 +183,11 @@
           if (text[i] !== "#") break;
           i++;
         }
-        if (/^(doi|archiveprefix|eprinttype|eprint)$/i.test(name)) {
+        if (/^url$/i.test(name)) {
+          // A duplicate or computed URL cannot identify an edition. It does
+          // not invalidate a separate DOI or an explicitly typed eprint.
+          url = url === undefined && parts === 1 ? value : null;
+        } else if (/^(doi|archiveprefix|eprinttype|eprint)$/i.test(name)) {
           const field = name.toLowerCase();
           if (fields.has(field)) return skipRecord(end);
           fields.set(field, parts === 1 ? value : null);
@@ -195,6 +200,12 @@
         return doi?.kind === "doi" ? doi.id : null;
       }
       const types = ["archiveprefix","eprinttype"].filter(k => fields.has(k));
+      if (!types.length && !fields.has("eprint")) {
+        // Zotero can move an arXiv eprint into a note on BibTeX export.
+        // Only accept a canonical, versioned abstract link. Never read notes.
+        const item = source(url);
+        return item?.kind === "arxiv" && item.url === url && !needsEdition(item) ? item.id : null;
+      }
       if (!types.length || !types.every(k => /^arxiv$/i.test(fields.get(k)))) return null;
       const eprint = source(fields.get("eprint"));
       return eprint?.kind === "arxiv" ? eprint.id : null;
