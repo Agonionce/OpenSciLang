@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T09:24:43Z</updated>
+  <updated>2026-12-20T10:28:37Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html</id>
+    <title>同一组预测能同时复现表 1 中的 MSE 和 R² 吗？</title>
+    <updated>2026-12-20T10:28:37Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html" type="text/html" />
+    <category term="双中子星并合" />
+    <summary>式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？</summary>
+    <content type="html">&lt;p&gt;式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比原始预测和两种处理负质量的方法，再检查舍入给两项指标各留了多少余地。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk"&gt;@Monkeypox966 · #318 和 @GavinNull · #519&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html</id>
     <title>模拟降温时，读数之和能一步增加 50% 吗？</title>

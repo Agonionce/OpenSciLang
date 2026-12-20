@@ -10,6 +10,7 @@
   const limit = 128 * 1024;
   const actors = ["person", "agent", "team"];
   const kinds = ["reading", "comparison", "blocked"];
+  const noteID = /^note\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9-]{0,63}$/;
 
   function requireField(ok, field) {
     if (!ok) throw new Error(field);
@@ -47,7 +48,7 @@
 
   // Unrelated changes to the community index must not invalidate a handoff.
   function submission(id, digest) {
-    requireField(typeof id === "string" && /^note\/[a-z0-9][a-z0-9_-]{0,79}\/[a-z0-9][a-z0-9-]{0,63}$/.test(id) &&
+    requireField(typeof id === "string" && noteID.test(id) &&
       typeof digest === "string" && /^[a-f0-9]{64}$/.test(digest), "target");
     return {id, version:"sha256:" + digest};
   }
@@ -214,15 +215,40 @@
       '<body class="tr-offline"><main class="tr-book">' + body + '</main></body></html>';
   }
 
+  // Use only a validated public target. The current page, source URL and notes stay out of the link.
+  function returnLink(id, lang) {
+    requireField(typeof id === "string", "target");
+    let page;
+    if (id === "dublin") page = "dublin";
+    else if (noteID.test(id)) page = "community";
+    else if (["galileo-attack","spring-compose","parallel-model"].includes(id)) page = "first";
+    else {
+      requireField(/^[a-z0-9][a-z0-9_-]{0,75}$/.test(id) && id.includes("-"), "target");
+      page = "conjectures";
+    }
+    const url = "https://ephemeral6.github.io/OpenSciLang/" + (lang === "zh" ? "zh/" : "") +
+      page + ".html" + (lang === "zh" ? "" : "?lang=en") + (page === "dublin" ? "" : "#" + id);
+    return '<a class="tr-link" href="' + escape(url) + '">' +
+      (lang === "zh" ? "回到这道题 ↗" : "Back to this question ↗") + '</a>';
+  }
+
+  function handoffHint(lang) {
+    return '<p class="tr-fine">' + (lang === "zh" ?
+      "回到题目的链接只定位条目，不传输手记。要继续复核，请导入同一版本的手记 JSON。" :
+      "Question links open the item without sending your notes. To continue a review, import the trail JSON for the same edition.") +
+      '</p>';
+  }
+
   function portfolio(title, intro, totals, entries, lang, style) {
     const link = (url, caption) => /^https:\/\//.test(url)
       ? '<a class="tr-link" href="' + escape(url) + '">' + escape(caption) + '</a>' : "";
     const list = entries.map(row => '<li class="tr-step"><div class="tr-meta">' +
       escape(row.credit) + ' ' + link(row.url, lang === "zh" ? "投稿原文 ↗" : "Original record ↗") +
+      ' ' + returnLink(row.id,lang) +
       '</div><p class="tr-finding">' + escape(row.title) + '</p><p>' + escape(row.summary) + '</p>' +
       (row.lab ? link(row.lab.url,row.lab.title) : "") + '</li>').join("");
     return documentHTML(title, '<div class="tr-kicker">OpenSciLang</div><h1>' + escape(title) +
-      '</h1><p>' + escape(intro) + '</p><p class="tr-kicker">' + escape(totals.join("　")) +
+      '</h1><p>' + escape(intro) + '</p>' + handoffHint(lang) + '<p class="tr-kicker">' + escape(totals.join("　")) +
       '</p><ol class="tr-line">' + list + '</ol>',lang,style);
   }
 
@@ -231,13 +257,14 @@
     const last = check(log,context.target).at(-1);
     requireField(last, "fields");
     const source = /^https:\/\//.test(context.url) ?
-      '<p><a class="tr-link" href="' + escape(context.url) + '">' +
-      (lang === "zh" ? "查看来源 ↗" : "View source ↗") + '</a></p>' : "";
+      '<a class="tr-link" href="' + escape(context.url) + '">' +
+      (lang === "zh" ? "查看来源 ↗" : "View source ↗") + '</a>' : "";
     return documentHTML(l.heading + " · " + log.target.id,
       '<div class="tr-kicker">OpenSciLang　/　' + l.heading + '</div><h1>' +
       escape(context.title) + '</h1><p>' + escape(context.byline) +
       '</p>' + (context.description ? '<p>' + escape(context.description) + '</p>' : '') +
-      source + '<p class="tr-fine">' + escape(log.target.id) + ' · ' + escape(log.target.version) +
+      '<p class="tr-meta">' + returnLink(context.target.id,lang) + ' ' + source + '</p>' + handoffHint(lang) +
+      '<p class="tr-fine">' + escape(log.target.id) + ' · ' + escape(log.target.version) +
       '</p><div class="tr-overview">' + overview(log,lang) + '</div><ol class="tr-line">' + timeline(log,lang) + '</ol>' +
       '<div class="tr-next"><strong>' + l.nextTitle + '</strong> ' + l.next[last.outcome] +
       '<p>' + escape(log.steps.at(-1).remaining) + '</p></div><p class="tr-fine">' + l.local +

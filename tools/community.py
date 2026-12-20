@@ -34,6 +34,14 @@ LABS = {
         "33d8bdcc3ccfc766ce516dc1d769b4aec797154cbf1566abb6717e3be04806f1",
         "./research.html#pairs/overlap",
         "Extension · Compare synthetic overlap and filtering", "延伸实验 · 用合成数据比较重叠与筛选"),
+    "contributions/bns-disk-eq-3/pyoperon-periodicity-negativity-and-leakage-audit.json": (
+        "58ea7f660a94eb8b1472704b60af838046c8e09f555d02fddb4a851d1e2639b9",
+        "./bns-disk.html#lab/3/raw/all",
+        "Count negative disk masses from equation (3)", "统计式（3）预测出负盘质量的次数"),
+    "contributions/bns-disk-eq-11/bns-six-equation-benchmark.json": (
+        "64e1ecdaf14b32a665bdb65973855545c3a0d97af37290b15bd5630b6d0aebbe",
+        "./bns-disk.html#lab/11/raw/all",
+        "Check the two scores for equation (11) in Table 1", "复算表 1 中式（11）的两项指标"),
     "contributions/crystal-d6e6b2ac8d87/crossed-settings.json": (
         "7513a2d2092284bb5c04c9572acb318d7dc4bf7094c2b52c2513e1414038fb40",
         "./research.html#sensor/254/4/3",

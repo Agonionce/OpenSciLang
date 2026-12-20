@@ -8,6 +8,10 @@ Use the [community worksheet](https://ephemeral6.github.io/OpenSciLang/community
 
 用[同题复核单](https://ephemeral6.github.io/OpenSciLang/zh/community.html#task/coulomb-source)对照多份投稿。要接力核对其中一份，点击该条的“复盘与接力”。手记按投稿路径和文件 SHA-256 识别版本，目录新增其他投稿不影响续写。保存 HTML 复盘可保留所读快照的引用链接。
 
+In an HTML recap from the browser or CLI, choose **Back to this question** to open the public item. Each entry in a contributor’s HTML list has the same shortcut beside its original record. The link carries only the item and language. Your notes stay in the file. To continue the review, import the trail JSON for the same edition.
+
+在浏览器或命令行导出的 HTML 复盘中，点**回到这道题**可打开官网对应条目。作者投稿足迹中，每条投稿的原文链接旁也有这个入口。回链只指定题目和语言，手记留在文件里。要继续复核，请导入同一版本的手记 JSON。
+
 ## Try a round trip · 试一次接力
 
 1. Open [Dublin](https://ephemeral6.github.io/OpenSciLang/dublin.html) on the served site. Make a prediction, try the 238 mm correction and choose **Replay my checks**. The reference pair comes from the station's annual table. The practice readings were reconstructed from that table. Agreement here tests the arithmetic on shared data.
