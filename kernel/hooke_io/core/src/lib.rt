@@ -1,0 +1,233 @@
+//! Stage 2/3 Verified Hooke's Law of Elasticity, Zero-Baseline Tare Subtraction,
+//! Proportional Yield Limit, Relative Stiffness Tolerance, & Exact Elastic Energy
+//! core library (`openscilang_hooke_core`; R. Hooke, *Lectures de Potentia Restitutiva,
+//! or of Spring*, 1678, pp. [1]-[4]; OpenStax *University Physics Vol. 1* §12.4;
+//! Featured Task `#18` `hooke-source`).
+
+/// Strict valid elastic measurement gate: positive loads, strictly above zero-baseline
+/// tare `l0`, both extensions within proportional limit `x_yield`, and `tol_pct <= 50`.
+#[total]
+pub fn valid_hooke_frame(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    f1 > 0
+        && f2 > 0
+        && l0 < l1
+        && l0 < l2
+        && (l1 - l0) <= x_yield
+        && (l2 - l0) <= x_yield
+        && tol_pct <= 50u16
+}
+
+/// Exact tare-subtracted Hooke proportionality `F1/(L1-L0) == F2/(L2-L0)` in `native.Rat`.
+#[total]
+pub fn is_exact_hooke_proportional(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x1: u64 = (l1 - l0) as u64;
+        let x2: u64 = (l2 - l0) as u64;
+        (f1 as u64) * x2 == (f2 as u64) * x1
+    } else {
+        false
+    }
+}
+
+/// Exact relative stiffness tolerance `((100 - tol)/100)*k1 <= k2 <= ((100 + tol)/100)*k1`
+/// directly in `native.Rat` (eliminates IEEE-754 `f64` boundary rejections at `±5%`).
+#[total]
+pub fn is_within_tolerance(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.WithinToleranceRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x1: u64 = (l1 - l0) as u64;
+        let x2: u64 = (l2 - l0) as u64;
+        let p1: u64 = (f1 as u64) * x2;
+        let p2: u64 = (f2 as u64) * x1;
+        let lo_num: u64 = (100u16 - tol_pct) as u64;
+        let hi_num: u64 = (100u16 + tol_pct) as u64;
+        lo_num * p1 <= 100u64 * p2 && 100u64 * p2 <= hi_num * p1
+    } else {
+        false
+    }
+}
+
+/// Superposition yield-limit safety: combined extension `(l1 - l0) + (l2 - l0) <= x_yield`.
+#[total]
+pub fn is_superposition_safe(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.SuperpositionSafeRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x1: u32 = (l1 - l0) as u32;
+        let x2: u32 = (l2 - l0) as u32;
+        x1 + x2 <= (x_yield as u32)
+    } else {
+        false
+    }
+}
+
+/// Detects raw un-tared total-length distortion `F1/L1 != F2/L2` in `native.Rat`
+/// (`ut-tensio-sic-vis.json` Failure Mode A).
+#[total]
+pub fn is_raw_length_distorted(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.RawLengthDistortedRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        (f1 as u64) * (l2 as u64) != (f2 as u64) * (l1 as u64)
+    } else {
+        false
+    }
+}
+
+/// Stiffening deviation `k1 < k2` (`F1/(L1-L0) < F2/(L2-L0)`) directly in `native.Rat`.
+#[total]
+pub fn is_stiffening_deviation(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x1: u64 = (l1 - l0) as u64;
+        let x2: u64 = (l2 - l0) as u64;
+        (f1 as u64) * x2 < (f2 as u64) * x1
+    } else {
+        false
+    }
+}
+
+/// Softening deviation `k2 < k1` (`F2/(L2-L0) < F1/(L1-L0)`) directly in `native.Rat`.
+#[total]
+pub fn is_softening_deviation(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x1: u64 = (l1 - l0) as u64;
+        let x2: u64 = (l2 - l0) as u64;
+        (f2 as u64) * x1 < (f1 as u64) * x2
+    } else {
+        false
+    }
+}
+
+/// Exact Hooke doubling regime (`x2 == 2*x1` and `f2 == 2*f1` -> exact 4x elastic energy).
+#[total]
+pub fn is_energy_quadruple_scale(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.EnergyQuadrupleScaleRat f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x1: u32 = (l1 - l0) as u32;
+        let x2: u32 = (l2 - l0) as u32;
+        x2 == 2u32 * x1 && (f2 as u32) == 2u32 * (f1 as u32)
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn mask_bit(flag: bool, mask: u8) -> u8
+    ensures { result ≡ specs.flag_bit flag mask }
+{
+    if flag {
+        mask
+    } else {
+        0u8
+    }
+}
+
+/// Evaluates all 8 verified Hooke `native.Rat` status flags into a single byte.
+#[total]
+pub fn evaluate_hooke_flags(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> u8
+    ensures { result ≡ specs.hooke_flags_spec f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    let b0 = mask_bit(valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct), 1u8);
+    let b1 = mask_bit(is_exact_hooke_proportional(f1, l1, f2, l2, l0, x_yield, tol_pct), 2u8);
+    let b2 = mask_bit(is_within_tolerance(f1, l1, f2, l2, l0, x_yield, tol_pct), 4u8);
+    let b3 = mask_bit(is_superposition_safe(f1, l1, f2, l2, l0, x_yield, tol_pct), 8u8);
+    let b4 = mask_bit(is_raw_length_distorted(f1, l1, f2, l2, l0, x_yield, tol_pct), 16u8);
+    let b5 = mask_bit(is_stiffening_deviation(f1, l1, f2, l2, l0, x_yield, tol_pct), 32u8);
+    let b6 = mask_bit(is_softening_deviation(f1, l1, f2, l2, l0, x_yield, tol_pct), 64u8);
+    let b7 = mask_bit(is_energy_quadruple_scale(f1, l1, f2, l2, l0, x_yield, tol_pct), 128u8);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+/// Exact doubled Load-1 elastic potential energy `2 * U1 = F1 * (L1 - L0)` (`0` if invalid).
+#[total]
+pub fn two_u1_u64(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> u64
+    ensures { result ≡ specs.two_u1_spec f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        (f1 as u64) * ((l1 - l0) as u64)
+    } else {
+        0u64
+    }
+}
+
+/// Exact doubled Load-2 elastic potential energy `2 * U2 = F2 * (L2 - L0)` (`0` if invalid).
+#[total]
+pub fn two_u2_u64(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> u64
+    ensures { result ≡ specs.two_u2_spec f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        (f2 as u64) * ((l2 - l0) as u64)
+    } else {
+        0u64
+    }
+}
+
+/// Exact numerator of predicted Load-2 elastic potential energy `U_pred(x2) = (F1 * x2^2) / (2 * x1)`
+/// (`0` if invalid). Max `65535^3 = 281,462,092,005,375`, overflowing both `u16` and `u32`.
+#[total]
+pub fn u_pred_num_u64(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> u64
+    ensures { result ≡ specs.u_pred_num_spec f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        let x2: u64 = (l2 - l0) as u64;
+        (f1 as u64) * (x2 * x2)
+    } else {
+        0u64
+    }
+}
+
+/// Exact denominator of predicted Load-2 elastic potential energy `2 * (L1 - L0)` (`0` if invalid).
+#[total]
+pub fn u_pred_den_u64(
+    f1: u16, l1: u16, f2: u16, l2: u16, l0: u16, x_yield: u16, tol_pct: u16,
+) -> u64
+    ensures { result ≡ specs.u_pred_den_spec f1 l1 f2 l2 l0 x_yield tol_pct }
+{
+    if valid_hooke_frame(f1, l1, f2, l2, l0, x_yield, tol_pct) {
+        2u64 * ((l1 - l0) as u64)
+    } else {
+        0u64
+    }
+}
+
+/// Little-endian unsigned 16-bit wire decoder.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}
