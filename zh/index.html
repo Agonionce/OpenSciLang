@@ -211,6 +211,7 @@ https://doi.org/10.3390/axioms12040348
               <div class="build-links">
                 <button id="replay-circuit" type="button" class="btn btn-light">还原原始算例</button>
                 <button type="button" class="jump dark-link" data-open="proof-files">证明与对照 →</button>
+                <button type="button" class="jump dark-link" data-open="science-source">14 项源码复现 →</button>
               </div>
             </div>
 
@@ -264,6 +265,18 @@ https://doi.org/10.3390/axioms12040348
               <div class="lab-note"><span>浏览器算术模拟</span><a href="../evidence/rattle/20261219T083506Z/control/negative.stderr.public.txt">失败的证明目标 ↗</a></div>
             </form>
           </div>
+          <dialog id="science-source" class="evidence" aria-labelledby="science-source-title">
+            <form method="dialog"><button>关闭 ×</button></form>
+            <h3 id="science-source-title">14 项科学计算的跨主机源码复现</h3>
+            <p>GitHub 托管机从源码构建 Rattle，再重建 12 个库和 2 个程序。14 项主定理和两份机器码的摘要都与本机一致。68 个错误变体均在预期的定理检查步骤被拒绝。</p>
+            <p>新程序跑遍了速度合成的 65,536 对输入，并抽查了热扩散的 67,072 帧。输出与参考计算一致。证明覆盖给定规格，物理假设仍需实证检验。</p>
+            <div class="actions">
+              <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/evidence/rattle/kernel-review">复现记录 ↗</a>
+              <a href="https://github.com/Ephemeral6/OpenSciLang/actions/runs/50576926014/job/156061293183">构建日志 ↗</a>
+              <a href="../evidence/rattle/kernel-review/source/theorems.json">14 项定理</a>
+              <a href="../evidence/rattle/kernel-review/source/rejections.json">68 个负对照</a>
+            </div>
+          </dialog>
           <dialog id="proof-files" class="evidence" aria-labelledby="proof-title">
             <form method="dialog"><button>关闭 ×</button></form>
             <h3 id="proof-title">串联电路 · 证明与对照</h3>
