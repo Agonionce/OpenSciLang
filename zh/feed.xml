@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T09:15:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html</id>
+    <title>高分符号回归，经得起物理极限检验吗？</title>
+    <updated>2026-12-20T09:15:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html" type="text/html" />
+    <category term="天体物理" />
+    <summary>穷举符号回归对 2,696 条 SPARC 星系径向加速度数据排出了十个最优公式。其中有几个能同时避免零重子加速度下的非零极限、尖点、极点与亚牛顿区？</summary>
+    <content type="html">&lt;p&gt;穷举符号回归对 2,696 条 SPARC 星系径向加速度数据排出了十个最优公式。其中有几个能同时避免零重子加速度下的非零极限、尖点、极点与亚牛顿区？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;在 RAR 对数图、增强比 y/x 与对数斜率 s(x) 三种视图中逐一核查 Desmond、Bartlett 与 Ferreira（arXiv:2301.04368v2）表 1 的全部十个模型，并测试排名 2 的表 B1 反例。按基准全局物理条件在舍入拟合上仅排名 7 与 10 通过（2/10；严格 MOND 0/10）。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/sparc-rar-1/cusp-likelihood-and-table-b1-slope-audit.json"&gt;排名 1 审计记录 · SPARC RAR&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>两条路径结果相同，跟对了波谷吗？</title>

@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T09:15:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/sparc-rar.html</id>
+    <title>Top-ranked fits, broken physical limits?</title>
+    <updated>2026-12-20T09:15:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html?lang=en" type="text/html" />
+    <category term="Astrophysics" />
+    <summary>Exhaustive symbolic regression ranks ten formulas for 2,696 SPARC galaxy acceleration points. How many satisfy global physical limits without zero-baryon floors, cusps, poles or sub-Newtonian dips?</summary>
+    <content type="html">&lt;p&gt;Exhaustive symbolic regression ranks ten formulas for 2,696 SPARC galaxy acceleration points. How many satisfy global physical limits without zero-baryon floors, cusps, poles or sub-Newtonian dips?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Inspect all ten Table 1 models from Desmond, Bartlett &amp;amp; Ferreira (arXiv:2301.04368v2) across log-log RAR, boost ratio y/x and log-slope s(x), then test Rank 2 Table B1 counterexamples. Only Ranks 7 and 10 pass the benchmark global physical criteria on rounded fits (2/10; strict MOND 0/10).&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/sparc-rar-1/cusp-likelihood-and-table-b1-slope-audit.json"&gt;Rank 1 audit record · SPARC RAR&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>
     <title>Two paths agree. Did they track the right valley?</title>
