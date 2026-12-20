@@ -69,6 +69,16 @@ function editedTrialHash(hash, row) {
   return new URL(trialLink(row, false)).hash;
 }
 
+function auditCommand(row, zh) {
+  // Only serialize the four validated counts, fixed report strings and a known rule.
+  // Never interpolate the incoming link or a user-supplied JSON string into a command.
+  const {fp, fn, tp} = row.counts;
+  const {published, counts, rule} = transitTable(fp + fn, fn, tp + fn, row.rule);
+  const pipe = published ? "" : "echo '" + JSON.stringify(counts) + "' | ";
+  return pipe + "python -m openscilang audit " + (published ? "--demo" : "-") +
+    (rule === "nearest" ? "" : " --round " + rule) + (zh ? " --lang zh" : "");
+}
+
 // The cuts for two-place rounding and truncation are multiples of 1/200.
 // Distinct ratios here differ from a cut by at least 1/(200 * 150000²).
 // Use extra digits only when nine places would hide which side we are on.
@@ -104,7 +114,7 @@ function evidence(row, zh) {
   ].join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, displayTSS});
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, displayTSS, auditCommand});
 if (typeof window !== "undefined") {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
@@ -156,6 +166,10 @@ if (typeof window !== "undefined") {
     const command = get("trial-command");
     if (command) command.textContent = "python openscilang.pyz audit counts.json --round " + rule.value +
       t("", " --lang zh");
+    get("pip-replay").textContent = auditCommand(row, t(false, true));
+    get("pip-notice").textContent = "";
+    get("pip-fallback").hidden = true;
+    get("pip-fallback").value = "";
     const save = get("save");
     save.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(row.counts, null, 2));
     save.hidden = false;
@@ -195,13 +209,15 @@ if (typeof window !== "undefined") {
     syncLink();
   }
 
-  async function copy(text, status, area) {
+  async function copy(text, status, area, source) {
     const fallback = get(area), note = get(status);
     fallback.hidden = true;
     try {
       await navigator.clipboard.writeText(text);
+      if (source && source.textContent !== text) return;
       note.textContent = t("Copied.", "已复制。");
     } catch {
+      if (source && source.textContent !== text) return;
       note.textContent = t("Copy the selected text below.", "请手动复制下方选中的文字。");
       fallback.hidden = false;
       fallback.value = text;
@@ -234,6 +250,11 @@ if (typeof window !== "undefined") {
   for (const id of ["rule-wrap", "trial-cases", "bound", "copy-question", "sample-vote"]) get(id).hidden = false;
   share("share-trial", trialLink);
   share("trial-evidence", evidence);
+  for (const button of get("trial-python").querySelectorAll("button[data-copy]")) {
+    const source = get(button.dataset.copy);
+    button.addEventListener("click", () => copy(source.textContent, "pip-notice", "pip-fallback", source));
+  }
+  get("trial-python").hidden = false;
   if (window.TransitImage) {
     const button = get("trial-png");
     button.hidden = false;

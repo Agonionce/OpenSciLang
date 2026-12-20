@@ -90,7 +90,8 @@
         <div class="trial-intro">
           <div class="replay-cite">
             <a href="./">OpenSciLang</a><span aria-hidden="true">/</span>
-            <a href="https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11">原论文 · 图 9 与式（12） ↗</a>
+            <a href="https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11"><span>图 9</span><span class="eq-ref"> 与式（12）</span> ↗</a>
+            <a class="trial-repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 打开 OpenSciLang 仓库（新标签页）">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
           </div>
           <h2 id="try-title">能同时复现两个数吗？</h2>
           <p>用同一阈值检验 30 万条模拟光变曲线，每条等权。试着改变错误数或样本比例。</p>
@@ -156,6 +157,22 @@
         </div>
         <p id="trial-notice" role="status"></p>
         <textarea id="trial-fallback" readonly hidden rows="6" aria-label="待复制的复算内容"></textarea>
+        <details id="trial-python" hidden>
+          <summary>用 Python 复算当前表格</summary>
+          <p>在 Python 3.11 及以上版本的虚拟环境中，从项目索引安装一次。</p>
+          <div class="trial-snippet">
+            <code id="pip-install">python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0</code>
+            <button type="button" aria-label="复制安装命令" data-copy="pip-install"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg></button>
+          </div>
+          <p>在 PowerShell、Bash 或 Zsh 中运行。每次调整计数或舍入规则后，请重新复制这条命令。</p>
+          <div class="trial-snippet">
+            <code id="pip-replay"></code>
+            <button type="button" aria-label="复制当前复算命令" data-copy="pip-replay"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg></button>
+          </div>
+          <p id="pip-notice" role="status"></p>
+          <textarea id="pip-fallback" readonly hidden rows="4" aria-label="待复制的命令"></textarea>
+          <a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#paper">换成自己的表格 ↗</a>
+        </details>
         <div class="trial-math">
           <p class="equation"><span>准确率</span> = <span id="acc-eq">100 × (149310 + 147752) / 300000</span></p>
           <p class="equation">TSS = <span id="tss-eq">147752 / 150227 − 463 / 149773</span></p>

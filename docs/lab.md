@@ -30,6 +30,10 @@ python openscilang.pyz reconstruct report.txt --check --json
 <a id="paper"></a>
 ## Review a paper · 论文复核
 
+**Installed with pip?** Save the example below as `counts.json`, substitute your own values and run `python -m openscilang audit counts.json`. You can also [adjust Figure 9](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#test) and choose **Run this table in Python** to get a command with the current counts and rounding rule.
+
+**如果已用 pip 安装**，将下方示例保存为 `counts.json`，换成自己的数值，运行 `python -m openscilang audit counts.json --lang zh`。也可[调整图 9](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#test)，展开「用 Python 复算当前表格」，复制带有当前计数和舍入规则的命令。
+
 [Download the Python archive](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz) or replace `openscilang.pyz` with `-m openscilang` in a checkout. The first command draws one of 79 [source prompts](../casebook/METHOD.md). Add `--json` to keep the ID for replay. Give a new agent just the plain prompt. Have it inspect the primary source independently. The example below the draw reveals a worked result.
 
 [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/latest/download/openscilang.pyz)，已有源码也可以将 `openscilang.pyz` 换为 `-m openscilang`。第一条命令从 79 份来源中抽题，第二条按编号复现。加 `--json` 可记录编号。独立作答时只把纯文本题目交给新的对话，并要求查验原文。第三条命令会显示示例计算结果。

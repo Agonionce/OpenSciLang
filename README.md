@@ -17,6 +17,15 @@ Use one threshold and equal weights. TSS is the hit rate minus the false alarm r
 
 **[Recalculate Figure 9](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227)**　·　**[Give an agent only the paper](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)**
 
+**Run the same check in Python.** In a Python 3.11+ virtual environment, install from [the project’s package index](https://ephemeral6.github.io/OpenSciLang/simple/openscilang/).
+
+```sh
+python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0
+python -m openscilang audit --demo
+```
+
+The audit also checks whether *any* table with the same class sizes can match both scores. [Check your own table](docs/lab.md#paper)
+
 <details>
 <summary>See the calculation, the lower bound and a control</summary>
 

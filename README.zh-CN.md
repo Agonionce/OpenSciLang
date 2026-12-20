@@ -17,6 +17,15 @@
 
 **[在浏览器复算图 9](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227)**　·　**[只给 Agent 原文和任务](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**
 
+**用 Python 复算同一张表。** 在 Python 3.11 及以上版本的虚拟环境中，从[项目软件包索引](https://ephemeral6.github.io/OpenSciLang/simple/openscilang/)安装。
+
+```sh
+python -m pip install -i https://ephemeral6.github.io/OpenSciLang/simple openscilang==0.5.0
+python -m openscilang audit --demo --lang zh
+```
+
+程序还会判断，固定两类样本数后，是否存在能同时满足两项指标的计数表。[换成自己的表](docs/lab.md#paper)
+
 <details>
 <summary>查看复算、下界证明与对照实验</summary>
 

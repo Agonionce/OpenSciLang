@@ -191,6 +191,25 @@ test("edits turn a direct experiment link into a replay without replacing unrela
     assert.equal(table.editedTrialHash(hash,row), hash);
 });
 
+test("terminal replays use the paper only for its original table and retain every display rule", () => {
+  for (const rule of ["nearest","half-up","half-even","truncate"]) {
+    for (const zh of [true,false]) {
+      const suffix = (rule === "nearest" ? "" : " --round " + rule) + (zh ? " --lang zh" : "");
+      const {reset, minimum, control} = table.examples(rule);
+      assert.equal(table.auditCommand(reset,zh), "python -m openscilang audit --demo" + suffix);
+      for (const row of [minimum, control, table(2938,2474,150227,rule), table(2900,0,80000,rule),
+                         table(2970,2970,220000,rule), table(2940,2940,146999,rule)]) {
+        const text = table.auditCommand(row,zh);
+        assert.equal(text, "echo '" + JSON.stringify(row.counts) + "' | python -m openscilang audit -" + suffix);
+      }
+    }
+  }
+  const row = table.examples().control;
+  assert.throws(() => table.auditCommand({...row,rule:"unknown"}), RangeError);
+  assert.throws(() => table.auditCommand({...row,counts:{...row.counts,fn:"2940"}}), RangeError);
+  assert.equal(table.auditCommand({...row,counts:{...row.counts,tss:"extra'"}},false),table.auditCommand(row,false));
+});
+
 test("the first action opens the working sliders and both scores share one live region", () => {
   for (const prefix of ["", "zh/"]) {
     const home = read(prefix + "index.html");
@@ -200,6 +219,13 @@ test("the first action opens the working sliders and both scores share one live 
     assert.ok(home.includes('class="paper-play" href="./metrics.html#test"'));
     const page = read(prefix + "metrics.html");
     const trial = page.split('<section id="test"')[1].split("</section>")[0];
+    const navigation = trial.split('class="replay-cite"')[1].split("</div>")[0];
+    assert.ok(navigation.includes('href="https://github.com/Ephemeral6/OpenSciLang"'));
+    assert.ok(navigation.includes('axioms-12-00348-v4.pdf#page=11'));
+    for (const id of ["pip-install","pip-replay"]) {
+      assert.ok(trial.includes('id="'+id+'"'));
+      assert.ok(trial.includes('data-copy="'+id+'"'));
+    }
     const scores = trial.split('class="trial-live" aria-live="polite" aria-atomic="true"')[1]
       .split('class="trial-math"')[0];
     for (const id of ["accuracy","score","acc-check","tss-check","status"]) {
