@@ -1,6 +1,6 @@
 ---
 name: paper-referee
-description: Use when asked to independently audit a research paper, test an assumption against a source or draw a source-only OpenSciLang paper task in English or Chinese.
+description: Use when asked to independently audit a paper, run a numbered OpenSciLang L5 paper audit (01–09), test an assumption against a source or draw a paper in English or Chinese.
 metadata:
   internal: "true"
 ---
@@ -8,6 +8,25 @@ metadata:
 # Review a paper without hints
 
 Use the user's language. Identify whether they want a prompt for someone else, your independent review, or a comparison of two finished readings. Keep these stages separate.
+
+## Numbered paper audits
+
+For the OpenSciLang nine-paper set, select the requested row and language below. The files are relative to this skill. Read only that prompt. The numbers refer to the printed handout, separate from both the challenge levels and the MCP citation collection.
+
+| Paper | DOI or arXiv edition | English | 中文 |
+| --- | --- | --- | --- |
+| 01 | 10.3390/acoustics2010012 | [01](references/01-en.txt) | [01](references/01-zh.txt) |
+| 02 | astro-ph/0206228v1 | [02](references/02-en.txt) | [02](references/02-zh.txt) |
+| 03 | 1109.4897v2 | [03](references/03-en.txt) | [03](references/03-zh.txt) |
+| 04 | 1606.02744v1 | [04](references/04-en.txt) | [04](references/04-zh.txt) |
+| 05 | 10.5194/acp-19-5005-2019 | [05](references/05-en.txt) | [05](references/05-zh.txt) |
+| 06 | 10.3390/math10142455 | [06](references/06-en.txt) | [06](references/06-zh.txt) |
+| 07 | 10.3390/rs11010005 | [07](references/07-en.txt) | [07](references/07-zh.txt) |
+| 08 | 10.3390/s20051490 | [08](references/08-en.txt) | [08](references/08-zh.txt) |
+| 09 | 10.5194/amt-12-6465-2019 | [09](references/09-en.txt) | [09](references/09-zh.txt) |
+
+- For a prompt request, return the file's text verbatim and stop. No web request or MCP call is needed.
+- For an independent audit, use the specified edition and the procedure below. If the prompt is missing or the edition is ambiguous, tell the user what you need. Never substitute a random draw, a guided challenge or another revision.
 
 ## Select a source
 

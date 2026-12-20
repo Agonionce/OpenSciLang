@@ -63,6 +63,37 @@ test("packaged MCP bytes, inputs and licenses are pinned without executing the b
   }
 });
 
+test("paper-referee ships all handout editions verbatim, outside the MCP casebook", () => {
+  const skill = folder + "skills/paper-referee/";
+  const index = text(skill + "SKILL.md");
+  const {readList} = require("../paper-source.js");
+  const {items} = readList("#practice");
+  assert.equal(items.length,9);
+  const files = [];
+  for (const [i,paper] of items.entries()) {
+    const id = String(i+1).padStart(2,"0");
+    const row = index.split("\n").find(line => line.startsWith("| " + id + " |"));
+    assert.ok(row?.includes("| " + paper.id + " |"),id);
+    for (const lang of ["en","zh"]) {
+      const name = id + "-" + lang + ".txt";
+      files.push(name);
+      assert.ok(row.includes("](references/"+name+")"));
+      const prompt = fs.readFileSync(path.join(root,skill,"references",name));
+      assert.ok(prompt.equals(fs.readFileSync(path.join(root,"prompts/discovery",name))),name);
+    }
+  }
+  assert.deepEqual(fs.readdirSync(path.join(root,skill,"references")).sort(),files.sort());
+  for (const prefix of ["","zh/"]) {
+    const html = text(prefix+"paper-audits.html");
+    for (const id of ["plugin-task","plugin-request","copy-plugin","plugin-status"]) {
+      assert.ok(html.includes('id="'+id+'"'));
+    }
+    for (const client of ["codex-plugin","claude-plugin"]) {
+      assert.ok(html.includes('./research.html?client='+client+'&amp;example=probe#mcp'));
+    }
+  }
+});
+
 test("both localized installers show the exact CLI commands and keep editor modes separate", () => {
   const commands = {
     "codex-plugin":"codex plugin marketplace add Ephemeral6/OpenSciLang\ncodex plugin add openscilang@ephemeral6",
@@ -108,6 +139,7 @@ test("the ZIP installer uses only the published local directory and leaves other
     assert.ok(doc.includes(download),file);
     if (file.endsWith(".html")) {
       assert.ok(doc.includes('href="'+download+'.sha256"'));
+      assert.ok(doc.includes('value="zip"') && doc.split('value="zip"')[1].split("</option>")[0].includes(version));
       assert.ok(doc.includes('id="native-zip" hidden'));
       assert.ok(doc.includes('id="native-source"'));
     }

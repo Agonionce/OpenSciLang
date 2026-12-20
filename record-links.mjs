@@ -86,14 +86,14 @@ async function loadRecords() {
   return {records: indexRecords({tree, truncated: false}), cached: true};
 }
 
-export async function showRecords(slot, id, tr) {
+export async function showRecords(slot, id, tr, briefCommand) {
   pending ??= loadRecords().catch(() => null);
   const index = await pending;
   const files = index?.records.get(id);
   if (!files && (!index || index.cached)) {
     // Keep the GitHub directory link during outages or anonymous rate limits.
     const command = document.createElement("code");
-    command.textContent = "python swarm.py brief " + id;
+    command.textContent = briefCommand(id);
     slot.append(tr(" · Index unavailable. Check locally with ", " · 索引暂不可用。本地可运行 "), command);
     return;
   }

@@ -17,14 +17,15 @@
     if (language === "en") destination.searchParams.set("lang", "en");
     return destination;
   }
-  window.OSL = {lang, zh, t, root, pageURL, locale: document.documentElement.lang};
+  const briefCommand = id => "python swarm.py brief " + id + t(" --lang en", "");
+  window.OSL = {lang, zh, t, root, pageURL, briefCommand, locale: document.documentElement.lang};
   if (zh && !chinesePage) {
     const atom = document.querySelector('link[type="application/atom+xml"]');
     if (atom) {
       atom.href = new URL("zh/feed.xml", atom.href);
       atom.title = "OpenSciLang 科学实验";
     }
-    const links = "a[data-paper-run][data-zh-href], a[data-lesson][data-zh-href], a.repo[data-zh-href]";
+    const links = "a[data-paper-run][data-zh-href], a[data-lesson][data-zh-href], a.repo[data-zh-href], a[data-agent-guide][data-zh-href]";
     for (const link of document.querySelectorAll(links)) {
       link.href = link.dataset.zhHref;
     }

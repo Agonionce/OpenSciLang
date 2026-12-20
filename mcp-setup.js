@@ -38,7 +38,7 @@ const MCPSetup = (() => {
   function config(client, source) {
     const setup = {...modes[preset(client)]};
     if (setup.plugin && source === "zip") {
-      setup.text = setup.text.replace("Ephemeral6/OpenSciLang", "./openscilang-plugin-0.1.0");
+      setup.text = setup.text.replace("Ephemeral6/OpenSciLang", "./openscilang-plugin-0.2.0");
     }
     return setup;
   }

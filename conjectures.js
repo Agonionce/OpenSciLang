@@ -91,7 +91,7 @@ function proportion(extra) {
 }
 
 function startCatalog(data) {
-  const {lang, t, locale} = window.OSL;
+  const {lang, t, locale, briefCommand} = window.OSL;
   const $ = id => document.getElementById(id);
   const rows = catalogRows(data);
   const fields = ["q", "collection", "field", "topic", "kind", "status", "review", "mode", "view"];
@@ -299,7 +299,7 @@ function startCatalog(data) {
       }
       content.append(variants);
     }
-    const command = "python swarm.py brief " + row.id;
+    const command = briefCommand(row.id);
     const code = element("code", command);
     const copy = button(t("Copy command","复制命令"),async () => {
       try {

@@ -18,12 +18,17 @@
 .buttons .btn {padding:10px 16px;border-color:#99ada3}
 #copy-task {background:#ffd598;color:#132f28;border-color:#ffd598}
 #copy-task:hover {background:#ffe3bc}
-#another:hover {background:#255d50;color:white}
+#another:hover,#copy-plugin:hover {background:#255d50;color:white}
 .chosen a:hover,.chosen summary:hover {color:#ffe2bb}
-#copy-status:not(:empty) {font-size:14px;margin-top:14px;color:#ffd89f}
-#preview-task {border-top:1px solid #608177;margin-top:22px}
-#preview-task summary {grid-template-columns:1fr auto;font-weight:600;cursor:pointer;padding:14px 0}
-#plain {color:var(--ink);background:var(--paper);padding:13px;resize:vertical;line-height:1.5;width:100%;font-size:15px}
+#copy-status:not(:empty),#plugin-status:not(:empty) {font-size:14px;margin-top:14px;color:#ffd89f}
+#preview-task {margin-top:22px}
+.chosen details {border-top:1px solid #608177}
+.chosen summary {grid-template-columns:1fr auto;font-weight:600;cursor:pointer;padding:14px 0}
+.chosen textarea {color:var(--ink);background:var(--paper);padding:13px;resize:vertical;line-height:1.5;width:100%;font-size:15px}
+#plugin-task[open] {margin-bottom:20px}
+#plugin-task p {font-size:15px}
+#plugin-request {margin:12px 0;field-sizing:content;min-height:6rem}
+#plugin-task .jump {font-size:14px}
 #review-choice {display:inline-block;margin-top:2px}
 .directory {padding:32px 0 0;border-top:1px solid var(--ink)}
 .directory h2,.audit-end h2 {margin:0;font-size:clamp(26px,2.8vw,36px);line-height:1.25}
