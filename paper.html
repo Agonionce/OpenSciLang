@@ -224,7 +224,8 @@
             <button type="button" id="badge" data-zh="复制 README 徽章">Copy README badge</button>
             <button type="button" id="copy-mcp" data-zh="复制 MCP 审读指令">Copy MCP request</button>
           </div>
-          <p class="help" data-zh="分享链接包含论文编号，不含你的作答。">The share link carries the paper ID. Your response stays private.</p>
+          <p class="help" data-zh="分享链接只包含论文编号。">The share link includes only the paper ID.</p>
+          <button type="button" class="jump" id="jump-response" data-zh="记录首答或对照两个 Agent ↓">Record a reply or compare two agents ↓</button>
         </div>
         <div id="no-task">
           <p data-zh="用一个公开编号生成题面，或选择示例论文。">Enter a public identifier or select an example to prepare the task.</p>
@@ -244,7 +245,7 @@
       <div>
         <p class="eyebrow" data-zh="02　/　独立复核">02　/　SECOND READING</p>
         <h2 id="record-title" data-zh="保存首答，复查证据。">Save the first answer. Check the evidence.</h2>
-        <p data-zh="下载的 Markdown 草稿包含原文链接、完整题面、首答与五项复核问题。复核前别执行答卷中附带的代码。">The Markdown draft contains the source, prompt, first answer and five review questions. Avoid running untrusted code from a response.</p>
+        <p data-zh="Markdown 草稿按论文列出原文链接、完整题面、首答与五项复核问题。复核前别执行答卷中附带的代码。">The Markdown draft includes the source, prompt, replies and five review questions per paper. Avoid running untrusted code from a response.</p>
         <details id="compare" hidden>
           <summary data-zh="首答后再看对照实验">After your attempt, try a comparison experiment</summary>
           <p data-zh="对照实验只核查了其中一个命题。若你的 Agent 另选了问题，请按它的证据评审。">This checks one claim. If your agent chose a different one, judge it on its own evidence.</p>
@@ -257,10 +258,22 @@
         </details>
       </div>
       <div>
-        <label for="response" data-zh="首答原文（可选）">First response (optional)</label>
+        <p id="record-source"></p>
+        <label class="pair-mode"><input type="checkbox" id="paired" autocomplete="off" aria-controls="pair-help pair-second pair-status"> <span data-zh="对照两个 Agent 的首答">Compare two agents</span></label>
+        <p id="pair-help" class="quiet" hidden data-zh="把同一题面分别发到两个新对话。每篇都用相同的 A、B 顺序粘贴原文，无法查阅时也保留原答。">Send the same prompt to two fresh chats. Keep A and B in the same order across papers. Paste both first replies, including access failures.</p>
+        <label for="response"><span id="solo-label" data-zh="首答原文（可选）">First response (optional)</span><span id="pair-label" hidden data-zh="Agent A · 首答原文">Agent A · First response</span></label>
         <textarea id="response" rows="5" autocomplete="off" spellcheck="false" placeholder="Paste the original answer here, or download a blank review." data-zh-placeholder="粘贴原始回答，或直接下载空白复核表。"></textarea>
+        <div id="pair-second" hidden>
+          <label for="response-b" data-zh="Agent B · 首答原文">Agent B · First response</label>
+          <textarea id="response-b" rows="5" autocomplete="off" spellcheck="false" placeholder="Paste the other agent’s original answer." data-zh-placeholder="粘贴另一位 Agent 的原始回答。"></textarea>
+        </div>
+        <div id="pair-status" hidden>
+          <strong id="pair-count" role="status"></strong>
+          <button type="button" class="jump" id="pair-next" data-zh="去下一篇待填论文 →">Next unfinished paper →</button>
+        </div>
         <p class="quiet" data-zh="作答仅保留在当前页面，不会上传或自动判分。切换语言或离开前请下载。">Responses stay on this page with no upload or automatic grading. Download before switching language or leaving.</p>
         <button type="button" class="btn" id="save" data-zh="下载复核草稿 ↓">Download review draft ↓</button>
+        <button type="button" class="btn" id="save-pair" hidden></button>
       </div>
     </section>
     <footer>

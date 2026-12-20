@@ -150,6 +150,13 @@ summary:hover {color:var(--accent)}
 #task {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 system-ui,sans-serif;margin:0 0 17px}
 .record {border-top:1px solid var(--edge)}
 .record h2 {font-size:clamp(25px,2.3vw,34px)}
+#jump-response {margin-top:12px;color:#ffd298}
+#record-source {font:14px/1.5 var(--mono);overflow-wrap:anywhere;margin-bottom:10px;scroll-margin-top:20px}
+.pair-mode,#pair-status {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 14px;margin-bottom:14px;background:var(--faint);border-radius:5px}
+.pair-mode {cursor:pointer}
+.pair-mode input {width:18px;height:18px;accent-color:var(--ink);margin:0}
+#pair-help {margin-bottom:12px}
+#pair-status {justify-content:space-between;font-size:14px}
 .record .btn,#compare {margin-top:16px}
 #compare {border-block:1px solid var(--edge)}
 #compare .jump {display:inline-block;margin:8px 0 16px}
