@@ -11,6 +11,7 @@
 | Reconstruct a report · 复原分类报告 | [Two classes · 二分类](classification-report.md) · [Three classes · 三分类](three-classes.md) · [Precision and recall · 精确率与召回率](precision-recall.md) | [Python](python.md) · [GitHub Action](../actions/classification-report/) |
 | Run an agent · 接入 Agent | [Offline lab · 离线工具](lab.md) · [Worker protocol](agents-en.md) · [协作协议](agents.md) | [Skills](../skills/) · [MCP](../mcp/) · [Plugins](../plugins/) |
 | Review an answer · 评审答卷 | [Review method · 评审方法](research.md) · [L2–3](research-l23.md) · [L4](research-l4.md) · [L5](research-l5.md) | [First answers · 首答](attempts.md) · [Paired study · 对照试验](../evals/paired/) |
+| Test a shared scale · 检验共同基准 | [Rounded measurements · 印数的舍入范围](common-scale.md) | [Acoustic examples · 声学实例](../tests/test_common_scale.py) |
 | Find a source · 追溯来源 | [Atlas · 任务库](atlas.md) · [Sampling · 抽样](atlas-data.md) · [Conjectures · 猜想库](conjectures.md) | [Casebook · 案例库](../casebook/) · [Source notes · 文献考据](evidence.md) |
 | Contribute · 参与复核 | [First contribution · 首次投稿](../CONTRIBUTING.md) · [Protocol · 参与协议](../AGENTS.md) | [Example · 示例记录](../contributions/voltage-attack/narrow-sum.json) |
 
