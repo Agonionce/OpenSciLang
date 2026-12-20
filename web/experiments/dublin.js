@@ -1,0 +1,149 @@
+"use strict";
+
+(() => {
+  const {t, lang, pageURL, root} = window.OSL;
+  const $ = id => document.getElementById(id);
+  const choices = Array.from($("choices").querySelectorAll("button"));
+  const presets = Array.from(document.querySelectorAll("[data-shift]"));
+  const unit = t(" mm/yr", " 毫米/年");
+  const signed = (value, digits) => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(digits);
+  let selected = null;
+
+  function svg(name, attributes, content = "") {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    el.textContent = content;
+    $("points").append(el);
+  }
+
+  function render(shift) {
+    const {heights, step, slope, fit} = Dublin.experiment(shift);
+    const x = i => 120 + 133*i;
+    const y = value => 281 - (value-1800)*0.4;
+    $("points").replaceChildren();
+    for (let n=1800; n<=2400; n+=100) {
+      svg("text",{x:48,y:y(n)+6,class:"tick","text-anchor":"end"},n);
+      svg("line",{x1:60,x2:592,y1:y(n),y2:y(n),class:"grid-line"});
+    }
+    heights.forEach((h,i) => {
+      const bar = {x:x(i)-49,y:y(h),width:98,height:281-y(h)};
+      svg("rect",{...bar,fill:i<2 ? "#1d5167" : "#126278"});
+      svg("rect",{...bar,fill:"url(#ripples)"});
+      svg("line",{x1:x(i)-49,x2:x(i)+49,y1:y(h),y2:y(h),stroke:"#9de6ee","stroke-width":4});
+      svg("text",{x:x(i),y:313,class:"year","text-anchor":"middle"},1976+i);
+    });
+    svg("line",{x1:x(0)-30,x2:x(3)+30,y1:y(fit[0]-30*slope/133),y2:y(fit[3]+30*slope/133),
+      stroke:"#ffd590","stroke-width":3,"stroke-dasharray":"8 6"});
+    heights.forEach((h,i) => {
+      const top = Math.max(h, fit[i] + Math.abs(slope)*.24);
+      svg("text",{x:x(i),y:y(top)-13,class:"reading","text-anchor":"middle"},h);
+    });
+    $("plot-title").textContent = t("1976 to 1979 in mm, ", "1976 至 1979 年的读数，单位为毫米，") + heights.join(t(", ", "、"));
+    $("series").textContent = shift === 0 ? t("Practice readings · mm", "练习读数 · 毫米") :
+      t("Last two years − ", "后两年各减 ") + shift + t(" mm", " 毫米");
+    $("step").textContent = signed(step,0) + t(" mm", " 毫米");
+    $("slope").textContent = signed(slope,1) + unit;
+    $("adjustment").textContent = shift + " mm";
+    $("shift").value = shift;
+    for (const btn of presets) btn.setAttribute("aria-pressed",Number(btn.dataset.shift) === shift);
+    const reverse = step < 0 && slope > 0;
+    $("explain-shift").textContent = ({
+      0:t("Two scales were joined. The second zero was lower, so direct subtraction exaggerates the change.",
+          "两把标尺的零点不同。第二把零点较低，直接相减会夸大变化。"),
+      230:t("The station note says 0.23 m. Check that result against the annual RLR table.",
+            "站注写的是 0.23 米。请与 RLR 年表的差值核对。"),
+      236:t("The paper gives 436 and 200 mm above Poolbeg. Their difference misses the table correction by 2 mm.",
+            "论文中两个零点高出 Poolbeg 436 和 200 毫米。两者之差与年表改正量相差 2 毫米。"),
+      238:t("4815 − 4577 = 238. All four heights now use the old zero. The middle pair falls, yet the line rises.",
+            "4815 − 4577 = 238。现在四个数共用旧零点。中间两年下降，拟合线却上升。"),
+      476:t("Applying the correction twice invents another 238 mm fall.",
+            "重复改正会凭空多出 238 毫米的降幅。")
+    })[shift] || (reverse
+      ? t("The middle step is negative while the fitted slope is positive.", "中间两年之差为负，拟合斜率为正。")
+      : t("Try to make the middle step negative while keeping the slope positive.", "试着让中间两年之差为负，同时保持拟合斜率为正。"));
+  }
+
+  function path(shift) {
+    return "dublin.html" + (shift === null ? "" : "#lab/" + shift);
+  }
+  function update(shift, sync = true) {
+    selected = shift;
+    $("adjust").hidden = $("proof").hidden = shift === null;
+    $("manual-url").hidden = true;
+    $("copy-note").textContent = "";
+    render(shift ?? 0);
+    $("language").href = pageURL(path(shift), lang === "zh" ? "en" : "zh");
+    if (sync && location.protocol !== "file:") {
+      const url = new URL(location.href);
+      url.hash = shift === null ? "" : "lab/" + shift;
+      if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }
+  }
+  function route() {
+    const s = Dublin.readShift(location.hash);
+    for (const btn of choices) btn.setAttribute("aria-pressed","false");
+    $("verdict").textContent = s === null ? "" : t("Replay a setting. The reference changed in 1978.", "正在复算已分享的设置。1978 年标尺零点发生了变化。");
+    update(s,false);
+    if (s !== null && matchMedia("(max-width:900px)").matches) {
+      $("plot").scrollIntoView({block:"start",behavior:"instant"});
+    }
+  }
+  for (const btn of choices) btn.onclick = () => {
+    for (const other of choices) other.setAttribute("aria-pressed",btn === other);
+    $("verdict").textContent = (btn.value === "unknown"
+      ? t("Exactly. ", "判断正确。")
+      : t("The pair alone cannot tell you. ", "仅凭两个数还无法判断。")) +
+      t("The port changed its gauge zero in 1978. Try subtracting the difference on the station diagram.",
+        "港口在 1978 年换了标尺零点。试试减去基准图上的零点差。");
+    update(0);
+  };
+  $("shift").oninput = () => update(Number($("shift").value));
+  for (const btn of presets) btn.onclick = () => update(Number(btn.dataset.shift));
+  $("interval").onsubmit = event => {
+    event.preventDefault();
+    const ok = Dublin.interval($("left").value,$("low").value,$("high").value,$("right").value);
+    $("feedback").textContent = ok ?
+      t("The interval matches. Justify both strict inequalities and show why a common offset cancels.",
+        "区间吻合。请证明两个严格不等式，并解释为什么整体平移会抵消。") :
+      t("Check the zero of each expression, then check whether either endpoint qualifies.",
+        "先求两个式子的零点，再检查端点能否取到。");
+  };
+  $("interval").oninput = () => { $("feedback").textContent = ""; };
+  $("reset").onclick = () => {
+    $("interval").reset();
+    $("feedback").textContent = $("verdict").textContent = "";
+    for (const btn of choices) btn.setAttribute("aria-pressed","false");
+    for (const panel of document.querySelectorAll("main details")) panel.open = false;
+    update(null);
+    choices[0].focus();
+  };
+  async function share(shift) {
+    const link = pageURL(path(shift));
+    if (location.protocol === "file:") {
+      const published = new URL(document.querySelector('link[rel="canonical"]').href);
+      published.pathname = published.pathname.replace(/(zh\/)?dublin\.html$/, t("dublin.html", "zh/dublin.html"));
+      published.hash = link.hash;
+      published.search = link.search;
+      return copy(published.href);
+    }
+    return copy(link.href);
+  }
+  async function copy(link) {
+    $("manual-url").hidden = true;
+    try {
+      await navigator.clipboard.writeText(link);
+      $("copy-note").textContent = t("Link copied", "链接已复制");
+    } catch {
+      $("copy-note").textContent = t("Select and copy the link below.", "请复制下面的链接。");
+      $("manual-url").value = link;
+      $("manual-url").hidden = false;
+      $("manual-url").select();
+    }
+  }
+  $("share-question").onclick = () => share(null);
+  $("share-view").onclick = () => share(selected);
+  $("blind").href = new URL("prompts/dublin-" + lang + ".txt", root);
+  $("choices").hidden = $("share-question").hidden = false;
+  window.addEventListener("hashchange", route);
+  route();
+})();

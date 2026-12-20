@@ -14,6 +14,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "dublin": ("Four annual readings from Dublin Port. Did the tide rise by 199 mm?", "都柏林港的四个年度读数。潮位真的上涨了 199 毫米吗？"),
     "bsm": ("Two Higgs doublets and one change in symmetry. Does the coefficient count still double?",
             "两个希格斯双重态，增加一项对称性要求。系数个数还能翻倍吗？"),
     "six-checks": ("Three spectral frames with two different paths to the nearest valley", "三帧光谱中两条不同的波谷跟踪路径"),

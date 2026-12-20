@@ -1,5 +1,5 @@
 {
-  "revision": "31686447d72ad8f77b7652d8a9945e2d61a073f5",
+  "revision": "88708bcf9e026b111594ae4b0fac4db0cc9bb15e",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -2607,6 +2607,17 @@
       "url": "https://doi.org/10.5194/os-17-181-2021",
       "en": "The expert estimates of global sea level sensitivity in Table 1 and Section 5 differ by 0.05 m per century per kelvin at the center and 0.12 at the upper bound.",
       "zh": "表 1 和第 5 节给出的全球海平面敏感度专家估计，中心值相差每世纪每开尔文 0.05 米，上限相差 0.12 米，原因未定。"
+    },
+    "contributions/sea-516dfcf328d6/datum-shift.json": {
+      "sha256": "4044061407a01d6d50848ddc934d24467410b9452129018411b3bda2d71895d8",
+      "pr": 511,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "proposal",
+      "title": "A newly reconciled dataset for identifying sea level rise and variability in Dublin Bay",
+      "url": "https://doi.org/10.5194/os-18-511-2022",
+      "en": "This exercise reconstructs two readings from Dublin station 432 using different zero levels. Direct subtraction suggests a rise of 199 mm. On a common datum, mean tide level fell 39 mm from 1977 to 1978.",
+      "zh": "这道练习用都柏林 432 站的年表逆推两种标尺上的读数。两把标尺的零点不同，直接相减看似上升 199 mm。统一零点后，1978 年的平均潮位比 1977 年低 39 mm。"
     },
     "contributions/sea-84352bc0c559/boundary-fluxes.json": {
       "sha256": "e19d9699898ebd77464990a688ee2789bcb0178bde4122fd90bb9ef0402a23a6",

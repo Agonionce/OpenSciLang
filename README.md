@@ -87,6 +87,8 @@ uvx --default-index https://ephemeral6.github.io/OpenSciLang/simple openscilang@
 
 </details>
 
+**Try a blind paper review** · [Did the tide rise by 199 mm?](https://ephemeral6.github.io/OpenSciLang/dublin.html?lang=en) Give your agent [the task alone](https://ephemeral6.github.io/OpenSciLang/prompts/dublin-en.txt). Then move the gauge zero and prove exactly when a falling year and a rising fitted line can coexist.
+
 ## Agent skill
 
 [Inspect the openscilang skill](skills/openscilang/), then run one command in your project. Installation uses Node.js. The offline checks use Python 3.11+. [Manual setup and removal](docs/lab.md#install) · [Plugin with MCP tools](plugins/)
