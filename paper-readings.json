@@ -1,5 +1,5 @@
 {
-  "revision": "5206b546bbaf72188812c0d015b9702c086da3bb",
+  "revision": "9ca7e9c126ad1853158123be08582d8d7986ae51",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -2356,6 +2356,20 @@
           "via": null,
           "en": "In preprint v3, differentiating the pulsar phase in Eq. (2) with respect to dispersion measure gives the opposite sign to Eq. (26b). The published version remains unchecked.",
           "zh": "预印本第 3 版中，按式（2）对色散量求脉冲相位的导数，所得符号与式（26b）相反。尚未核对正式出版版和原文代码。"
+        }
+      }
+    ],
+    "10.3390/universe12070209": [
+      {
+        "path": "contributions/pulsar-310fb1461e77/spectral-edges.json",
+        "kind": "replication",
+        "summary": "蟹状星云巨脉冲 HTML 表 A2 共 372 行。将两列 MHz 数依次读作带宽、中心频率，全部符合刊印比值且分位点均在接收机名义频段内。照表头读仅 4 行同时符合，两种读法在这 4 行无法区分。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 428,
+          "via": null,
+          "en": "In HTML Table A2, 4 of 372 pulses fit both the printed bandwidth ratio and receiver band under the column headings. Swapping the two MHz columns makes all 372 fit. The four ambiguous rows cannot decide the order.",
+          "zh": "按 HTML 表 A2 的列标题读取，372 行中仅 4 行同时符合相对带宽与接收频段。交换两列 MHz 数值后，372 行均符合。其中 4 行两种读法都成立。"
         }
       }
     ],

@@ -1,5 +1,5 @@
 {
-  "revision": "5206b546bbaf72188812c0d015b9702c086da3bb",
+  "revision": "9ca7e9c126ad1853158123be08582d8d7986ae51",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -2321,6 +2321,17 @@
       "url": "https://doi.org/10.1093/mnras/stag444",
       "en": "In preprint v3, differentiating the pulsar phase in Eq. (2) with respect to dispersion measure gives the opposite sign to Eq. (26b). The published version remains unchecked.",
       "zh": "预印本第 3 版中，按式（2）对色散量求脉冲相位的导数，所得符号与式（26b）相反。尚未核对正式出版版和原文代码。"
+    },
+    "contributions/pulsar-310fb1461e77/spectral-edges.json": {
+      "sha256": "b341dbc6e582930eeaddae94e0e03bce121dc6c159dd8efcb2f6754d410c98ec",
+      "pr": 428,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "replication",
+      "title": "Observations of Crab Pulsar Giant Pulses with the Murriyang Ultra-Wideband Low-Frequency (UWL) Receiver",
+      "url": "https://doi.org/10.3390/universe12070209",
+      "en": "In HTML Table A2, 4 of 372 pulses fit both the printed bandwidth ratio and receiver band under the column headings. Swapping the two MHz columns makes all 372 fit. The four ambiguous rows cannot decide the order.",
+      "zh": "按 HTML 表 A2 的列标题读取，372 行中仅 4 行同时符合相对带宽与接收频段。交换两列 MHz 数值后，372 行均符合。其中 4 行两种读法都成立。"
     },
     "contributions/pulsar-89983e3da5f2/proper-motion.json": {
       "sha256": "291d8487d00b5757512458762ee047e4840d9a2920d78b2f123ebfcc4beb2f99",
