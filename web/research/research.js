@@ -562,10 +562,13 @@
   const sensor = $("sensor-review"), corner = $("sensor-t");
   let pickedRow = 2, pickedCol = 2;
   const sensorHash = () => "#sensor/" + [corner.value,pickedRow,pickedCol].join("/");
+  function syncExperiment(hash) {
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    $("language").href = pageURL("research.html" + hash, lang === "zh" ? "en" : "zh");
+  }
   function syncSensor() {
     if (item.id !== "discovery-8") return;
-    const hash = sensor.open ? sensorHash() : "#discovery-8";
-    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    syncExperiment(sensor.open ? sensorHash() : "#discovery-8");
   }
   function showSensor() {
     const {cells, positive, decreasing} = FieldAudit.sensorGrid(corner.valueAsNumber);
@@ -627,9 +630,7 @@
   let scenario = "overlap";
   function syncPairs() {
     if (item.id !== "discovery-9") return;
-    const hash = pairs.open ? "#pairs/" + scenario : "#discovery-9";
-    if (location.hash !== hash) history.replaceState(history.state, "", hash);
-    $("language").href = pageURL("research.html" + hash, lang === "zh" ? "en" : "zh");
+    syncExperiment(pairs.open ? "#pairs/" + scenario : "#discovery-9");
   }
   function showPairs(choice) {
     scenario = choice;
@@ -703,6 +704,7 @@
       if (replay) {
         [corner.value, pickedRow, pickedCol] = replay;
         showSensor();
+        syncSensor();
         sensor.scrollIntoView({behavior:"instant", block:"start"});
         return;
       }
