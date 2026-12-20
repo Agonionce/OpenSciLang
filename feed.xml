@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T08:36:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/dublin.html</id>
+    <title>Did the tide rise by 199 mm?</title>
+    <updated>2026-12-20T08:36:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/dublin.html?lang=en" type="text/html" />
+    <category term="Sea level" />
+    <summary>Four annual readings from Dublin Port seem to tell one story. Do the middle two years and the fitted line always agree?</summary>
+    <content type="html">&lt;p&gt;Four annual readings from Dublin Port seem to tell one story. Do the middle two years and the fitted line always agree?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/dublin.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Move the gauge zero, compare two archives and prove the exact interval where the signs disagree.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/511"&gt;Based on @UknownPerson’s proposal · #511&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>
     <title>Two paths agree. Did they track the right valley?</title>

@@ -1,5 +1,24 @@
 [
   {
+    "path": "dublin.html",
+    "updated": "2026-12-20T08:36:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/511",
+    "en": {
+      "topic": "Sea level",
+      "title": "Did the tide rise by 199 mm?",
+      "question": "Four annual readings from Dublin Port seem to tell one story. Do the middle two years and the fitted line always agree?",
+      "check": "Move the gauge zero, compare two archives and prove the exact interval where the signs disagree.",
+      "credit": "Based on @UknownPerson’s proposal · #511"
+    },
+    "zh": {
+      "topic": "海平面",
+      "title": "潮位真的上涨了 199 毫米吗？",
+      "question": "都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？",
+      "check": "移动标尺零点，核对两份档案，再证明两个方向相反的精确区间。",
+      "credit": "源自 @UknownPerson 的提案 · #511"
+    }
+  },
+  {
     "path": "bsm.html",
     "updated": "2026-12-20T06:19:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm",

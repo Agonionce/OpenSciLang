@@ -87,6 +87,8 @@ uvx --default-index https://ephemeral6.github.io/OpenSciLang/simple openscilang@
 
 </details>
 
+**试一次论文盲审**　[潮位真的上涨了 199 毫米吗？](https://ephemeral6.github.io/OpenSciLang/zh/dublin.html) 先把[纯题面](https://ephemeral6.github.io/OpenSciLang/prompts/dublin-zh.txt)交给 Agent。再移动标尺零点，证明哪些偏移量会让中间两年读数下降、四年拟合线却上升。
+
 ## Agent 技能
 
 先查看 [openscilang 技能源码](skills/openscilang/)，再在项目目录里任选一条命令。安装用 Node.js，离线复算用 Python 3.11 及以上版本。[手动安装与移除](docs/lab.md#install) · [含 MCP 工具的插件](plugins/)

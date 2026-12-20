@@ -47,7 +47,7 @@ class CommunityTests(unittest.TestCase):
         names = {r["pr"]: r["submitted_by"] for r in self.records.values()}
         for pr in (246,327):
             self.assertEqual(names[pr],"Monkeypox966")
-        for pr in (406,428,429,431,432,434,435,436):
+        for pr in (406,428,429,431,432,434,435,436,511):
             self.assertEqual(names[pr],"UknownPerson")
         self.assertEqual(names[87],"ExamineeRedBamboo")
 
@@ -85,6 +85,7 @@ class CommunityTests(unittest.TestCase):
             305: "./research.html#discovery-6", 309: "./research.html#discovery-5",
             353: "./tides.html?h1=12&h2=2&twice=1#plan", 403: "./research.html#pairs/overlap",
             406: "./gw170817.html#L1/4/0", 410: "./research.html#sensor/254/4/3", 435: "./orbit.html",
+            511: "./dublin.html",
             405: "./six-checks.html#frames", 399: "./six-checks.html#axes", 400: "./six-checks.html#drag",
             402: "./six-checks.html#soil", 407: "./six-checks.html#season", 409: "./six-checks.html#energy",
         }

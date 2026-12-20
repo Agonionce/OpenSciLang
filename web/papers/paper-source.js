@@ -24,6 +24,7 @@
   }
   const comparisons = new Map([
     ...practice,
+    ["10.5194/os-18-511-2022", "dublin.html"],
     [example, "metrics.html#independent"],
     ["10.3390/atmos14020353", "orbit.html"],
     ["10.3847/1538-3881/ac8dee", "orbit.html"],

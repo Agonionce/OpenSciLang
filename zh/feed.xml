@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T08:36:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/dublin.html</id>
+    <title>潮位真的上涨了 199 毫米吗？</title>
+    <updated>2026-12-20T08:36:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html" type="text/html" />
+    <category term="海平面" />
+    <summary>都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？</summary>
+    <content type="html">&lt;p&gt;都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;移动标尺零点，核对两份档案，再证明两个方向相反的精确区间。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/511"&gt;源自 @UknownPerson 的提案 · #511&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>两条路径结果相同，跟对了波谷吗？</title>
