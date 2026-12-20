@@ -112,6 +112,24 @@ test("comparison links tolerate DOI case but require the specified arXiv edition
   assert.match(P.comparison(P.source("10.3390/fractalfract6060292")), /corner\.ipynb$/);
 });
 
+test("the disk-mass comparison stays in the reveal for the exact preprint edition", () => {
+  const item = P.source("arXiv:2511.08784v1");
+  for (const ref of [item.url, "https://arxiv.org/pdf/2511.08784v1#page=4", "https://arxiv.org/pdf/2511.08784v1#page=8"]) {
+    assert.equal(P.comparison(P.source(ref)), "bns-disk.html");
+  }
+  for (const ref of ["2511.08784", "2511.08784v2", "2511.08784v10", "10.48550/arXiv.2511.08784"]) {
+    assert.equal(P.comparison(P.source(ref)), undefined);
+  }
+  for (const lang of ["en", "zh"]) {
+    const page = read((lang === "zh" ? "zh/" : "") + "paper.html");
+    const reveal = page.split('<details id="compare" hidden>')[1].split("</details>")[0];
+    assert.ok(reveal.includes('id="reference"'));
+    const task = P.task(item, read("prompts/paper-" + lang + ".txt"));
+    assert.ok(task.startsWith(item.url + "\n"));
+    assert.doesNotMatch(task, /bns-disk|Table 1|表 1|MSE|R²|#318|#519/);
+  }
+});
+
 test("DOIs retain case and punctuation, leaving browser tracking and fragments behind", () => {
   const doi = P.source("10.1016/A(B)/C;D:7");
   assert.equal(doi.url, "https://doi.org/10.1016/A%28B%29/C%3BD%3A7");

@@ -7,13 +7,17 @@ from pathlib import Path
 import re
 
 if __package__:
+    from . import bns_lab
     from . import casebook, casebook_metadata, community, experiment_feed, paper_audits, rounding_plot, software_citation
 else:
+    import bns_lab
     import casebook, casebook_metadata, community, experiment_feed, paper_audits, rounding_plot, software_citation
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "bns-disk": ("Can one set of neutron star disk mass predictions give both MSE 0.003340 and R² 0.520834?",
+                 "同一组双中子星盘质量预测，能同时得到均方误差 0.003340 和 R² 0.520834 吗？"),
     "heat-dissipation": ("Within 1/2 ULP, does the rod still cool? Fixed-point heat diffusion freezes parabolic arches and raises spike energy by 50%.",
                          "误差不超 1/2 ULP，这根杆还会降温吗？定点热扩散令抛物拱永久冻结，并使双峰能量上升 50%。"),
     "dublin": ("Four annual readings from Dublin Port. Did the tide rise by 199 mm?", "都柏林港的四个年度读数。潮位真的上涨了 199 毫米吗？"),
@@ -142,6 +146,8 @@ def metadata(page, html, zh):
         tags.append(f'<link rel="describedby" href="{ORIGIN}codemeta.json" type="application/ld+json">')
     if page in {"paper", "explorer"}:
         tags.append(paper_pool(page))
+    if page == "bns-disk":
+        tags.append(bns_lab.payload())
     if page == "conjectures":
         counts = community.conjecture_counts(community.task_counts(community.read()["records"]))
         tags.append('<script type="application/json" id="submission-counts">' +

@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T09:24:43Z</updated>
+  <updated>2026-12-20T10:28:37Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/bns-disk.html</id>
+    <title>Can one set of predictions match both MSE and R² in Table 1?</title>
+    <updated>2026-12-20T10:28:37Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html?lang=en" type="text/html" />
+    <category term="Neutron star mergers" />
+    <summary>Equation (11) predicts the disk mass after two neutron stars merge. Can the same predictions reproduce both reported scores for 119 equally weighted simulations?</summary>
+    <content type="html">&lt;p&gt;Equation (11) predicts the disk mass after two neutron stars merge. Can the same predictions reproduce both reported scores for 119 equally weighted simulations?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare the raw predictions with two ways of handling negative masses. Then check how much rounding could change each score.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk"&gt;@Monkeypox966 · #318 and @GavinNull · #519&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html</id>
     <title>Can a cooling rod gain 50% in one step?</title>

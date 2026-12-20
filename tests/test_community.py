@@ -90,6 +90,7 @@ class CommunityTests(unittest.TestCase):
         expected = {
             82: "./rods.html", 193: "./one-degree.html#try=4500,0", 246: "./metrics.html#one-sample",
             305: "./research.html#discovery-6", 309: "./research.html#discovery-5",
+            318: "./bns-disk.html#lab/3/raw/all", 519: "./bns-disk.html#lab/11/raw/all",
             353: "./tides.html?h1=12&h2=2&twice=1#plan", 403: "./research.html#pairs/overlap",
             406: "./gw170817.html#L1/4/0", 410: "./research.html#sensor/254/4/3", 435: "./orbit.html",
             511: "./dublin.html",
