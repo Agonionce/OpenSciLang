@@ -1,0 +1,48 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_newton_io_08f0d4_3_5oc132ku/app:newton_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_newton_io_08f0d4_3_5oc132ku/app:newton_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_newton_io_08f0d4_3_5oc132ku/app:newton_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_newton_io_08f0d4_3_5oc132ku/core/BUILD.bazel:3:15: Checking the theorem of //osc_newton_io_08f0d4_3_5oc132ku/core:openscilang_newton_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_newton_io_08f0d4_3_5oc132ku/core:openscilang_newton_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton_core --output bazel-out/k8-fastbuild/bin/osc_newton_io_08f0d4_3_5oc132ku/core/openscilang_newton_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `diff_norm_sq` has goals that its tactic doesn't prove
+  --> osc_newton_io_08f0d4_3_5oc132ku/core/src/lib.rt:82:1
+   |
+82 | pub fn diff_norm_sq(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+   | ^
+      this-call : ThisCall
+      args : { vx : ℤ; vy : ℤ; wx : ℤ; wy : ℤ; }
+      ranges : { vx : InRange (int_sort i16) args.vx; vy : InRange (int_sort i16) args.vy; wx : InRange (int_sort i16) args.wx; wy : InRange (int_sort i16) args.wy; }
+      norm_sq : { result : ℤ; ensures : { value : ⟦result ≡ specs.norm_sq x y⟧ where x = args.vx, y = args.vy, result = norm_sq.result; }; range : InRange (int_sort i64) norm_sq.result; }
+      norm_sq-2 : { result : ℤ; ensures : { value : ⟦result ≡ specs.norm_sq x y⟧ where x = args.wx, y = args.wy, result = norm_sq-2.result; }; range : InRange (int_sort i64) norm_sq-2.result; }
+      dot_product : { result : ℤ; ensures : { value : ⟦result ≡ specs.dot vx vy wx wy⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, result = dot_product.result; }; range : InRange (int_sort i64) dot_product.result; }
+    goal returns, line 85 : ⟦result ≡ specs.diff_norm_sq vx vy wx wy⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, result = (norm_sq.result +ℤ norm_sq-2.result) +ℤ ((pos 2) *ℤ dot_product.result)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for
+      -- `Rattle.openscilang_newton_core.contracts.diff_norm_sq-ensures-as-written {𝓁} record {} known.this-call known.args.vx known.args.vy known.args.wx known.args.wy (RattleIntegers.Integer.◌+ℤ◌ (RattleIntegers.Integer.◌+ℤ◌ known.norm_sq.result known.norm_sq-2.result) (RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result))`
+      -- at `Rattle.openscilang_newton_core.specs.diff_norm_sq known.args.vx known.args.vy known.args.wx known.args.wy` = `RattleIntegers.Integer.pos 229128770`
+      -- `RattleIntegers.Integer.◌+ℤ◌ (RattleIntegers.Integer.◌+ℤ◌ known.norm_sq.result known.norm_sq-2.result) (RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result)`
+      -- = `RattleIntegers.Integer.pos 229128794`, `known.norm_sq.result` = `RattleIntegers.Integer.pos 229128773`, `known.norm_sq-2.result` = `RattleIntegers.Integer.pos 9`, `RattleIntegers.Integer.◌+ℤ◌ known.norm_sq.result known.norm_sq-2.result`
+      -- = `RattleIntegers.Integer.pos 229128782`, `known.dot_product.result` = `RattleIntegers.Integer.pos 6`, `RattleIntegers.Integer.◌*ℤ◌ (RattleIntegers.Integer.pos 2) known.dot_product.result`
+      -- = `RattleIntegers.Integer.pos 12`, `known.args.vx` = `RattleIntegers.Integer.pos 15137`, `known.args.wx` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.neg_ℤ known.args.wx` = `RattleIntegers.Integer.pos 0`, `Rattle.openscilang_newton_core.specs.diff_x known.args.vx known.args.wx`
+      -- = `RattleIntegers.Integer.pos 15137`, `RattleIntegers.Integer.◌*ℤ◌ (Rattle.openscilang_newton_core.specs.diff_x known.args.vx known.args.wx) (Rattle.openscilang_newton_core.specs.diff_x known.args.vx known.args.wx)`
+      -- = `RattleIntegers.Integer.pos 229128769`, and 28 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton_core.crate.needs use diff_norm_sq-returns-goal
+      pub diff_norm_sq-returns {𝓁} : diff_norm_sq-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      diff_norm_sq-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_newton_io_08f0d4_3_5oc132ku/app:newton_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.697s, Critical Path: 1.56s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

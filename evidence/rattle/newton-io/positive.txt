@@ -1,0 +1,15 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (1 packages loaded, 0 targets configured)
+Analyzing: 2 targets (1 packages loaded, 1 target configured)
+
+INFO: Analyzed 2 targets (2 packages loaded, 15 targets configured).
+[13 / 25] [Prepa] Checking the theorem of //osc_newton_io_08f0d4_0_mrks73ez/core:openscilang_newton_core ... (5 actions, 0 running)
+[15 / 25] Checking the theorem of //osc_newton_io_08f0d4_0_mrks73ez/app:newton_io; 1s linux-sandbox ... (3 actions running)
+[18 / 25] Checking the typing of //osc_newton_io_08f0d4_0_mrks73ez/core:openscilang_newton_core; 0s linux-sandbox
+[19 / 25] Checking the verdict of //osc_newton_io_08f0d4_0_mrks73ez/app:newton_io; 1s linux-sandbox ... (2 actions running)
+INFO: Found 2 targets...
+INFO: Elapsed time: 6.286s, Critical Path: 6.11s
+INFO: 25 processes: 9 internal, 16 linux-sandbox.
+INFO: Build completed successfully, 25 total actions

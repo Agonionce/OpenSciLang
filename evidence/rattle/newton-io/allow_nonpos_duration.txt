@@ -1,0 +1,40 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_newton_io_08f0d4_1_x4cva5pa/app:newton_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_newton_io_08f0d4_1_x4cva5pa/app:newton_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_newton_io_08f0d4_1_x4cva5pa/app:newton_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_newton_io_08f0d4_1_x4cva5pa/core/BUILD.bazel:3:15: Checking the theorem of //osc_newton_io_08f0d4_1_x4cva5pa/core:openscilang_newton_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_newton_io_08f0d4_1_x4cva5pa/core:openscilang_newton_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton_core --output bazel-out/k8-fastbuild/bin/osc_newton_io_08f0d4_1_x4cva5pa/core/openscilang_newton_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `valid_duration` has goals that its tactic doesn't prove
+  --> osc_newton_io_08f0d4_1_x4cva5pa/core/src/lib.rt:90:1
+   |
+90 | pub fn valid_duration(t: i16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { t : ℤ; }
+      ranges : { t : InRange (int_sort i16) args.t; }
+    goal returns, line 96 : ⟦((result ≡ true) ↔ specs.ValidDuration t) × (result ≡ specs.valid_duration_b t)⟧ where t = args.t, result = integer_le (pos 0) args.t
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ (Prim.Native.Nat.suc (Prim.Native.Nat.◌+◌ 0 (RattleIntegers.Integer.negative_part known.args.t))) (Prim.Native.Nat.◌+◌ (RattleIntegers.Integer.positive_part known.args.t) 0)`
+      -- at `RattleIntegers.Integer.negative_part known.args.t` = `0`, `RattleIntegers.Integer.positive_part known.args.t` = `0`, `known.args.t` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.leb_ℤ (RattleIntegers.Integer.pos 0) known.args.t`
+      -- = `std.Bool.true`
+      -- long terms are shown computed here, as a hole's goal is
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton_core.crate.needs use valid_duration-returns-goal
+      pub valid_duration-returns {𝓁} : valid_duration-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid_duration-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_newton_io_08f0d4_1_x4cva5pa/app:newton_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.681s, Critical Path: 1.55s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully
