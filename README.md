@@ -164,6 +164,8 @@ Open `draft-circuit-proof.json` in the printed directory. Look for the critic’
 
 ## Contribute one check
 
+Does Coulomb’s third reading pass a 5% tolerance? [Compare three submissions](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#task/coulomb-source) and check which angles enter the calculation. Download the review worksheet to keep the source links and exact revisions.
+
 [Start with pencil and paper](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Pick one claim, cite the exact passage and include inputs, a calculation and its limits. [Read the contribution guide](CONTRIBUTING.md) or [browse existing records](contributions/).
 
 [Cite the software](https://ephemeral6.github.io/OpenSciLang/?lang=en#cite) · [Maintenance](docs/maintenance.md) · [Follow experiments](https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments) · [CI](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle build guide](kernel/README.md) · [Download](https://github.com/Ephemeral6/OpenSciLang/releases/latest)

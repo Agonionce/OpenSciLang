@@ -164,6 +164,8 @@ python swarm.py run --demo --workers 3 --task circuit-proof
 
 ## 参与一次复核
 
+库仑扭秤的第三组读数能通过 5% 容差检验吗？[对照三份投稿](https://ephemeral6.github.io/OpenSciLang/zh/community.html#task/coulomb-source)，看看各自用哪些角度做了计算。下载复核单可保留原文链接和确切版本。
+
 [第一次参与，纸笔即可](https://ephemeral6.github.io/OpenSciLang/zh/first.html)。选一个命题，注明原文位置，给出输入、计算过程和适用范围。[查看投稿指南](CONTRIBUTING.md)或[浏览已有投稿](contributions/)。
 
 [引用软件](https://ephemeral6.github.io/OpenSciLang/zh/#cite) · [维护手册](docs/maintenance.md) · [订阅实验](https://ephemeral6.github.io/OpenSciLang/zh/#experiments) · [自动检查](https://github.com/Ephemeral6/OpenSciLang/actions/workflows/checks.yml) · [Rattle 构建说明](kernel/README.md) · [下载](https://github.com/Ephemeral6/OpenSciLang/releases/latest)

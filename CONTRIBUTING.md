@@ -10,6 +10,16 @@ When choosing a [Research Atlas task](https://ephemeral6.github.io/OpenSciLang/e
 
 在[研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)认领前，先看看有没有待审稿。即使认领已到期或释放，投稿仍可能在评审中。提交 PR 时可在标题中写完整任务编号，例如 `[heat-7167d23c0b0f] 复核热量收支`。任务页只匹配最近创建且仍开放的 100 条 Issue 和 PR 的标题，较早的投稿可通过页面上的 GitHub 搜索链接查找。
 
+## Compare submissions · 对照同题投稿
+
+[Find tasks with multiple submissions](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#multi=1). Use **Compare** to open every submission for that exact task, even if you started from one contributor. [Try Newton’s cooling experiment](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#task/cooling-attack). Check the passage and reproduce one calculation before reading the other answers. The shared link follows the current collection. The Markdown worksheet pins the records you saw. Different answers can address different assumptions.
+
+[筛选有多份投稿的任务](https://ephemeral6.github.io/OpenSciLang/zh/community.html#multi=1)。点击“对照同题”可查看这个任务的全部投稿，包括其他作者的记录。以[牛顿冷却实验](https://ephemeral6.github.io/OpenSciLang/zh/community.html#task/cooling-attack)为例，先核对出处、复算一项结果，再对照不同答案各自的假设。分享链接随收录更新，下载的 Markdown 复核单保留当时的投稿版本。
+
+For example, the [three Coulomb records](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#task/coulomb-source) illustrate why the edition matters. The [Academy scan](https://www.academie-sciences.fr/pdf/dossiers/Coulomb/Coulomb_pdf/Mem1785_p569.pdf#page=5) places the memoir in the 1785 volume printed in 1788. The [BnF dates Bachelier’s activity](https://catalogue.bnf.fr/ark:/12148/cb13621317t) to 1805–1852. The exact reprint date remains open. Compare the micrometer readings on p. 573 with total torsion on p. 574.
+
+以[库仑扭秤的三份投稿](https://ephemeral6.github.io/OpenSciLang/zh/community.html#task/coulomb-source)为例，[科学院扫描件](https://www.academie-sciences.fr/pdf/dossiers/Coulomb/Coulomb_pdf/Mem1785_p569.pdf#page=5)对应 1785 年卷，1788 年印行。[法国国家图书馆](https://catalogue.bnf.fr/ark:/12148/cb13621317t)记载 Bachelier 的从业时间为 1805 至 1852 年，合订本的重印年份仍待考。试着对照第 573 页的测微计读数和第 574 页的总扭转角。
+
 ## Make a first record · 第一份投稿
 
 [Choose one of three checks](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Follow the source link, work independently and compare with the linked record. Cite only the edition you read. Both formats use the same finding, calculation, source and limitations. The page never claims a task or submits your draft.
