@@ -1,0 +1,194 @@
+//! Streaming verified Boyle (1662) isothermal ideal-gas law executable.
+//!
+//! Reads a binary stream of 8-byte frames on stdin (fd 0):
+//!   [p1: u16 LE, v1: u16 LE, p2: u16 LE, v2: u16 LE]
+//! For each complete 8-byte frame, writes an 8-byte response on stdout (fd 1):
+//!   [status: u8, comp: u8, num_b0, num_b1, num_b2, num_b3, den_lo, den_hi]
+//! where:
+//!   - status 1: strictly positive states within exact 1/80 (1.25%) relative deviation of
+//!     Boyle's theoretical Column E* = (P1 * V1) / V2 in Q (`BoyleWithinTolRat`), checked via
+//!     `openscilang_boyle_core::boyle_within_tolerance(p1, v1, p2, v2)`.
+//!   - status 2: strictly positive states outside 1/80 relative deviation (e.g. gauge pressure
+//!     omitting atmospheric C, or leakage / non-isothermal drift).
+//!   - status 0: out of domain (`p1 == 0 || v1 == 0 || p2 == 0 || v2 == 0`), emitting 8 zero bytes.
+//!   - comp 1 (on valid frames): predicted pressure strictly exceeds initial pressure (`P1 < E*` in Q),
+//!     checked via `openscilang_boyle_core::boyle_compression_raises_pressure(p1, v1, v2)`; else 0.
+//!   - (num: u32 LE, den: u16 LE): exact unreduced rational Column E* = (p1 * v1, v2) with zero
+//!     division truncation on valid frames, computed via `openscilang_boyle_core::boyle_predict_pressure`.
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 8; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..7 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Evaluates one 4 x u16 Boyle isothermal state pair `(p1, v1, p2, v2)`.
+#[total]
+fn eval_boyle_frame(p1: u16, v1: u16, p2: u16, v2: u16) -> (u8, u8, u32, u16)
+    ensures {
+        (result.0 ≡ specs.frame_status p1 v1 p2 v2)
+        × (result.1 ≡ specs.frame_comp p1 v1 p2 v2)
+        × (result.2 ≡ specs.frame_num p1 v1 p2 v2)
+        × (result.3 ≡ specs.frame_den p1 v1 p2 v2)
+    }
+{
+    if p1 == 0 || v1 == 0 || p2 == 0 || v2 == 0 {
+        (0u8, 0u8, 0u32, 0u16)
+    } else {
+        let st: u8 = if openscilang_boyle_core::boyle_within_tolerance(p1, v1, p2, v2) {
+            1u8
+        } else {
+            2u8
+        };
+        let comp: u8 = if openscilang_boyle_core::boyle_compression_raises_pressure(p1, v1, v2) {
+            1u8
+        } else {
+            0u8
+        };
+        match openscilang_boyle_core::boyle_predict_pressure(p1, v1, v2) {
+            Some(pair) => (st, comp, pair.0, pair.1),
+            None => (0u8, 0u8, 0u32, 0u16),
+        }
+    }
+}
+
+/// Encodes `frames` consecutive 8-byte input frames from `src` into 8-byte outputs in `dst`.
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 8 * frames) × (length dst.old ≡ 8 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < frames {
+        let pos = 8 * index;
+        let p1: u16 = (src[pos] as u16) + 256u16 * (src[pos + 1] as u16);
+        let v1: u16 = (src[pos + 2] as u16) + 256u16 * (src[pos + 3] as u16);
+        let p2: u16 = (src[pos + 4] as u16) + 256u16 * (src[pos + 5] as u16);
+        let v2: u16 = (src[pos + 6] as u16) + 256u16 * (src[pos + 7] as u16);
+        let res = eval_boyle_frame(p1, v1, p2, v2);
+        let status = res.0;
+        let comp = res.1;
+        let num = res.2;
+        let den = res.3;
+        let q1: u32 = num / 256u32;
+        let b0: u32 = num - 256u32 * q1;
+        let q2: u32 = q1 / 256u32;
+        let b1: u32 = q1 - 256u32 * q2;
+        let q3: u32 = q2 / 256u32;
+        let b2: u32 = q2 - 256u32 * q3;
+        let den_hi: u16 = den / 256u16;
+        let den_lo: u16 = den - 256u16 * den_hi;
+        dst[pos] = status;
+        dst[pos + 1] = comp;
+        dst[pos + 2] = b0 as u8;
+        dst[pos + 3] = b1 as u8;
+        dst[pos + 4] = b2 as u8;
+        dst[pos + 5] = q3 as u8;
+        dst[pos + 6] = den_lo as u8;
+        dst[pos + 7] = den_hi as u8;
+        index += 1;
+    }
+}
+
+/// Copies `rem` trailing bytes from `buf[consumed .. consumed + rem]` down to `buf[0 .. rem]`.
+/// Requires `rem < consumed` so source and destination ranges are disjoint.
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+/// Flushes an entire output chunk to stdout, handling short writes.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4096) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4096-byte chunks (512 frames), carrying 0..7 trailing bytes across reads.
+fn stream_boyle() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4096];
+    let mut out_buf = [0u8; 4096];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 8;
+        let consumed = 8 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(consumed).0, frames);
+            match write_all(out_buf.split_at(consumed).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_boyle() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

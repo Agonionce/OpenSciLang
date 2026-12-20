@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "boyle_io",
+    deps = ["//openscilang_boyle_core:openscilang_boyle_core", "//library/std"],
+    proved = True,
+    fallback = False,
+)

@@ -1,0 +1,183 @@
+-- Specifications for Stage 3E: streaming verified Boyle (1662) isothermal gas-law ELF (`boyle_io`).
+--
+-- Anti-cheating invariant:
+--   1. `within_tol_b` evaluates the unsimplified two-sided rational tolerance inequality
+--      `|P2 - E*| <= E* / 80` directly in `native.Rat` (Q), without mentioning cleared-denominator
+--      multipliers 79 or 81 or `BoyleWithinTolNat`.
+--   2. `comp_raises_b` evaluates `P1 < E*` directly in `native.Rat` (Q) via `rat_leb E* P1 = false`,
+--      without mentioning `v2 < v1`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≤◌
+from Rattle.openscilang_boyle_core.specs use TOL_DEN, boyle_predicted_p2
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.List use length
+from native.Rat use abs, leb as rat_leb, nat, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Decidable positivity check on N (true iff n > 0).
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+-- Little-endian u16 reconstruction from two bytes.
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le lo hi = lo + 256 * hi
+
+-- Strictly positive state pair (p1, v1, p2, v2).
+abbrev pub valid_pair_b : ℕ → ℕ → ℕ → ℕ → Bool
+valid_pair_b p1 v1 p2 v2 =
+    cond (nat_pos_b p1)
+      (cond (nat_pos_b v1)
+        (cond (nat_pos_b p2) (nat_pos_b v2) false)
+        false)
+      false
+
+-- Exact decidable rational tolerance check in Q: valid pair and |P2 - E*| <= E* / 80.
+abbrev pub within_tol_b : ℕ → ℕ → ℕ → ℕ → Bool
+within_tol_b p1 v1 p2 v2 =
+    cond (valid_pair_b p1 v1 p2 v2)
+      (rat_leb
+        (abs (nat p2 -ℚ boyle_predicted_p2 p1 v1 v2))
+        (boyle_predicted_p2 p1 v1 v2 /ℚ nat TOL_DEN))
+      false
+
+-- Exact decidable rational compression-raises-pressure check in Q: valid pair and P1 < E*.
+abbrev pub comp_raises_b : ℕ → ℕ → ℕ → ℕ → Bool
+comp_raises_b p1 v1 p2 v2 =
+    cond (valid_pair_b p1 v1 p2 v2)
+      (cond (rat_leb (boyle_predicted_p2 p1 v1 v2) (nat p1)) false true)
+      false
+
+-- Three-way disjoint Boyle frame classification:
+--   1 = valid strictly positive pair within exact 1/80 relative tolerance of E* in Q,
+--   2 = valid strictly positive pair outside exact 1/80 relative tolerance of E* in Q,
+--   0 = out of domain (any of p1, v1, p2, v2 equals 0).
+abbrev pub frame_status : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_status p1 v1 p2 v2 =
+    cond (valid_pair_b p1 v1 p2 v2)
+      (cond (within_tol_b p1 v1 p2 v2) 1 2)
+      0
+
+abbrev pub frame_comp : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_comp p1 v1 p2 v2 = cond (comp_raises_b p1 v1 p2 v2) 1 0
+
+abbrev pub frame_num : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_num p1 v1 p2 v2 = cond (valid_pair_b p1 v1 p2 v2) (p1 * v1) 0
+
+abbrev pub frame_den : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_den p1 v1 p2 v2 = cond (valid_pair_b p1 v1 p2 v2) v2 0
+
+-- 4-byte little-endian decomposition for u32 numerator num = p1 * v1 (<= 65,535^2 < 2^32).
+abbrev pub byte0 : ℕ → ℕ
+byte0 v = v - 256 * (v / 256)
+
+abbrev pub byte1 : ℕ → ℕ
+byte1 v = (v / 256) - 256 * ((v / 256) / 256)
+
+abbrev pub byte2 : ℕ → ℕ
+byte2 v = ((v / 256) / 256) - 256 * (((v / 256) / 256) / 256)
+
+abbrev pub byte3 : ℕ → ℕ
+byte3 v = ((v / 256) / 256) / 256
+
+-- 2-byte little-endian decomposition for u16 denominator den = v2.
+abbrev pub lo_byte : ℕ → ℕ
+lo_byte v = v - 256 * (v / 256)
+
+abbrev pub hi_byte : ℕ → ℕ
+hi_byte v = v / 256
+
+-- Exact stream transformation: 8-byte frames -> 8-byte outputs [status, comp, b0..b3, den_lo, den_hi];
+-- any trailing 1..7 bytes at the end of a partial prefix are carried until complete (or rejected at EOF).
+abbrev pub encode_frames : List ℕ → List ℕ
+encode_frames [] = []
+encode_frames [ _ ] = []
+encode_frames [ _, _ ] = []
+encode_frames [ _, _, _ ] = []
+encode_frames [ _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _, _ ] = []
+encode_frames [ _, _, _, _, _, _, _ ] = []
+encode_frames (p1l ∷ p1h ∷ v1l ∷ v1h ∷ p2l ∷ p2h ∷ v2l ∷ v2h ∷ rest) =
+    let p1 = u16_le p1l p1h in
+    let v1 = u16_le v1l v1h in
+    let p2 = u16_le p2l p2h in
+    let v2 = u16_le v2l v2h in
+    frame_status p1 v1 p2 v2
+    ∷ frame_comp p1 v1 p2 v2
+    ∷ byte0 (frame_num p1 v1 p2 v2)
+    ∷ byte1 (frame_num p1 v1 p2 v2)
+    ∷ byte2 (frame_num p1 v1 p2 v2)
+    ∷ byte3 (frame_num p1 v1 p2 v2)
+    ∷ lo_byte (frame_den p1 v1 p2 v2)
+    ∷ hi_byte (frame_den p1 v1 p2 v2)
+    ∷ encode_frames rest
+
+-- Trailing unpaired bytes modulo 8 (length 0..7).
+abbrev pub rem_tail : List ℕ → List ℕ
+rem_tail [] = []
+rem_tail (b0 ∷ []) = [ b0 ]
+rem_tail (b0 ∷ b1 ∷ []) = [ b0, b1 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ []) = [ b0, b1, b2 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ []) = [ b0, b1, b2, b3 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ []) = [ b0, b1, b2, b3, b4 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ b5 ∷ []) = [ b0, b1, b2, b3, b4, b5 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ b3 ∷ b4 ∷ b5 ∷ b6 ∷ []) = [ b0, b1, b2, b3, b4, b5, b6 ]
+rem_tail (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ rest) = rem_tail rest
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- All stdout bytes written so far plus `waiting` match exact Boyle frame encoding
+-- of all complete 8-byte frames read from stdin so far.
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_frames (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 4096.
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 4096)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, total stdin bytes a multiple of 8, every frame written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (rem_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated non-multiple-of-8 input (exit 1): EOF reached with 1..7 dangling bytes, all prior frames written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × (1 ≤ length (rem_tail (bytes_in 0 calls)))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)
