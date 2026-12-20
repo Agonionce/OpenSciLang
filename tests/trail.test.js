@@ -91,11 +91,58 @@ test("draft imports retain limitations and omit the artifact, with no verdict", 
   assert.throws(() => trail.fromDraft({...draft,draft:{...draft.draft,evidence:[]}},target,"person"),/fields/);
 });
 
+test("every bilingual recap reopens just its public target and preserves the source", () => {
+  const index = require("../community.json");
+  const notes = Object.keys(index.records).map(file => "note/" + file.slice("contributions/".length,-5));
+  const routes = [
+    ["dublin","dublin"],
+    ...["galileo-attack","spring-compose","parallel-model"].map(id => [id,"first"]),
+    ...notes.map(id => [id,"community"]),
+    ...catalogRows(require("../conjectures.json")).map(row => [row.id,"conjectures"])
+  ];
+  const site = "https://ephemeral6.github.io/OpenSciLang/";
+  const links = html => [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1].replaceAll("&amp;","&"));
+  const seen = new Set();
+  for (const lang of ["en","zh"]) {
+    const entries = [], expectedLinks = [];
+    const hint = lang === "zh" ? "不传输手记" : "without sending your notes";
+    for (const [id,page] of routes) {
+      const info = context(id,lang);
+      const review = trail.append(trail.empty(info.target),{...reading,finding:"private notes ?q=unshared"});
+      const html = trail.report(review,info,lang,"");
+      const destination = site + (lang === "zh" ? "zh/" + page + ".html" : page + ".html?lang=en") +
+        (page === "dublin" ? "" : "#" + id);
+      assert.deepEqual(links(html),[destination,info.url],id);
+      assert.ok(html.includes(hint) && html.includes(lang === "zh" ? "回到这道题" : "Back to this question"));
+      seen.add(destination);
+      if (page === "community") {
+        const original = "https://github.com/Ephemeral6/OpenSciLang/blob/" + index.revision +
+          "/contributions/" + id.slice(5) + ".json";
+        entries.push({id,url:info.url,credit:info.byline,title:info.title,summary:info.description});
+        expectedLinks.push(original,destination);
+      }
+    }
+    const portfolio = trail.portfolio("Portfolio","",[],entries,lang,"");
+    assert.ok(portfolio.includes(hint));
+    assert.deepEqual(links(portfolio),expectedLinks);
+  }
+  assert.equal(seen.size,routes.length * 2);
+  assert.ok(routes.length >= 707);
+});
+
+test("question links reject non-catalog paths and extra parameters", () => {
+  for (const id of ["file:///tmp/notes","https://example.org/item","../paper","pysr-cutoff?q=notes",
+    "dublin#lab/238","note/a/b/c","note/a/../b","note/x/y#other","note/a/b%3Fq"]) {
+    const target = {id,version:"1"};
+    assert.throws(() => trail.report({...log,target},{target},"en",""),/target/);
+  }
+});
+
 test("offline pages escape notes, metadata, units and summaries, accepting HTTPS sources only", () => {
   const attack = '</style><script>alert("hi")</script>';
   const unsafe = trail.append(log,{...comparison,evidence:attack,values:{...comparison.values,unit:"<img src=x>"}});
   const recap = trail.report(unsafe,{target,title:attack,byline:attack},"zh","");
-  const author = trail.portfolio(attack,attack,[attack],[{title:attack,credit:attack,summary:attack,
+  const author = trail.portfolio(attack,attack,[attack],[{id:"note/test/title",title:attack,credit:attack,summary:attack,
     url:"https://example.org",lab:{title:attack,url:"javascript:bad()"}}],"en","");
   for (const page of [recap,author]) {
     assert.doesNotMatch(page,/<script|<img|javascript:/);
@@ -129,7 +176,10 @@ test("the CLI uses pinned community records and round-trips a draft, an agent st
   const second = run(["append",file],JSON.stringify(comparison));
   assert.deepEqual(trail.extend(JSON.parse(first),second).steps.at(-1),comparison);
   assert.equal(JSON.parse(run(["check"],second)).results.at(-1).outcome,"within");
-  assert.match(run(["html","zh"],second),/下一步/);
+  const zh = run(["html","zh"],second);
+  assert.match(zh,/下一步/);
+  assert.ok(zh.includes('href="https://ephemeral6.github.io/OpenSciLang/zh/conjectures.html#pysr-cutoff"'));
+  assert.ok(run(["html","en"],second).includes('href="https://ephemeral6.github.io/OpenSciLang/conjectures.html?lang=en#pysr-cutoff"'));
   run(["new","no-such-entry"],"",false);
   run(["check"],second.replace(target.version,"stale"),false);
 });

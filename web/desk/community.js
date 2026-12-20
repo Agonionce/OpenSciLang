@@ -120,6 +120,7 @@ else (() => {
           const find = selector => row.node.querySelector(selector);
           const lab = find(".lab-link");
           return {
+            id:row.id,
             credit:[find(".credit span").textContent, row.pr && "PR #" + row.pr,
               row.via && t("via #","经此合并 #") + row.via].filter(Boolean).join(" · "),
             title:find("h2 a").textContent.replace(/ ↗$/, ""), summary:find(".finding p").textContent,
