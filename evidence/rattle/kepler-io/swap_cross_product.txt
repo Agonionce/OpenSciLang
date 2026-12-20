@@ -1,0 +1,49 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_kepler_io_fl9hwqp1/app:kepler_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_kepler_io_fl9hwqp1/app:kepler_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_kepler_io_fl9hwqp1/app:kepler_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_kepler_io_fl9hwqp1/core:openscilang_kepler_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_kepler_io_fl9hwqp1/core/BUILD.bazel:3:15: Checking the theorem of //osc_kepler_io_fl9hwqp1/core:openscilang_kepler_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_kepler_io_fl9hwqp1/core:openscilang_kepler_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kepler_core --output bazel-out/k8-fastbuild/bin/osc_kepler_io_fl9hwqp1/core/openscilang_kepler_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `kepler_safe_exact` has goals that its tactic doesn't prove
+  --> osc_kepler_io_fl9hwqp1/core/src/lib.rt:47:1
+   |
+47 | pub fn kepler_safe_exact(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { t1 : ℕ; a1 : ℕ; t2 : ℕ; a2 : ℕ; }
+      ranges : { t1 : args.t1 < (2 ^ 32); a1 : args.a1 < (2 ^ 16); t2 : args.t2 < (2 ^ 32); a2 : args.a2 < (2 ^ 16); }
+      safe_kepler_u64 : { result : Bool; ensures : { value : ⟦((result ≡ true) ↔ specs.SafeKeplerU64 t1 a1 t2 a2) × (result ≡ specs.safe_kepler_b t1 a1 t2 a2)⟧ where t1 = args.t1, a1 = args.a1, t2 = args.t2, a2 = args.a2, result = safe_kepler_u64.result; }; }
+      if-safe_kepler_u64 : { is : safe_kepler_u64.result ≡ true; }
+      kepler_cross_term-c1 : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * ((a * a) * a)⟧ where t = args.t1, a = args.a1, result = kepler_cross_term-c1.result; }; range : kepler_cross_term-c1.result < (2 ^ 64); }
+      -- no longer known: if-safe_kepler_u64, kepler_cross_term-c1
+      if-safe_kepler_u64 : { value : Bool; branch :
+      | inl way
+        if-safe_kepler_u64 : { is : safe_kepler_u64.result ≡ true; }
+        kepler_cross_term-c1 : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * ((a * a) * a)⟧ where t = args.t1, a = args.a1, result = kepler_cross_term-c1.result; }; range : kepler_cross_term-c1.result < (2 ^ 64); }
+        kepler_cross_term-c2 : { result : ℕ; ensures : { value : ⟦result ≡ (t * t) * ((a * a) * a)⟧ where t = args.t2, a = args.a2, result = kepler_cross_term-c2.result; }; range : kepler_cross_term-c2.result < (2 ^ 64); }
+        value-is : if-safe_kepler_u64.value ≡ eqb kepler_cross_term-c1.result kepler_cross_term-c2.result
+      | inr way
+        if-safe_kepler_u64 : { is : safe_kepler_u64.result ≡ false; }
+        value-is : if-safe_kepler_u64.value ≡ false
+      }
+    goal returns, line 59 : ⟦((result ≡ true) ↔ specs.SafeKeplerExactRat t1 a1 t2 a2) × (result ≡ specs.safe_exact_rat_b t1 a1 t2 a2)⟧ where t1 = args.t1, a1 = args.a1, t2 = args.t2, a2 = args.a2, result = if-safe_kepler_u64.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kepler_core.crate.needs use kepler_safe_exact-returns-goal
+      pub kepler_safe_exact-returns {𝓁} : kepler_safe_exact-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      kepler_safe_exact-returns known = grind_qf
+
+found 1 error
+Target //osc_kepler_io_fl9hwqp1/app:kepler_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.685s, Critical Path: 2.55s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully
