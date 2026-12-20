@@ -241,18 +241,24 @@ function download(kind) {
 }
 $("export").onclick = () => download("review");
 $("save-draft").onclick = () => download("draft");
+// File reads may finish out of order. Restoring notes and comparing reviews are independent.
+let draftRequest = 0, comparisonRequest = 0;
 $("resume").onchange = async () => {
+  const request = ++draftRequest;
   const file = $("resume").files[0];
   $("resume").value = "";
   if (!file) return;
+  $("draft-note").textContent = "";
   try {
     const restored = await load(file,true);
+    if (request !== draftRequest) return;
     if (Object.values(reviews).some(row=>Object.values(row).some(a=>a.rating || a.reason)) &&
         !confirm(t("Replace the current notes with this draft?", "用草稿替换本页已有意见？"))) return;
     Object.assign(reviews,restored);
     $("draft-note").textContent = t("Draft loaded.","已载入草稿。");
     show();
   } catch {
+    if (request !== draftRequest) return;
     $("draft-note").textContent = t("Choose a draft from this batch.","请使用本批次的草稿。");
   }
 };
@@ -303,12 +309,25 @@ function compare() {
   }
   $("message").textContent = t("Judgments that differ","判断分歧")+"  "+count+" / "+rows.length*keys.length;
 }
-$("review-a").onchange = $("review-b").onchange = () => { pair = null; compare(); };
+function resetComparison() {
+  comparisonRequest++;
+  pair = null;
+  compare();
+}
+$("review-a").onchange = $("review-b").onchange = resetComparison;
 $("compare").onclick = async () => {
   const files = [$("review-a").files[0],$("review-b").files[0]];
-  pair = null; compare();
-  try { pair = await Promise.all(files.map(file => load(file))); compare(); }
-  catch { $("message").textContent = t("Choose two complete review files from this batch.","请选择本批次的两份完整评审文件。"); }
+  resetComparison();
+  const request = comparisonRequest;
+  try {
+    const result = await Promise.all(files.map(file => load(file)));
+    if (request !== comparisonRequest) return;
+    pair = result;
+    compare();
+  } catch {
+    if (request !== comparisonRequest) return;
+    $("message").textContent = t("Choose two complete review files from this batch.","请选择本批次的两份完整评审文件。");
+  }
 };
 render();
 main.hidden = $("language").hidden = false;
