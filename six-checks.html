@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Change one input in six paper experiments. Track spectral valleys, test an average direction or switch seasons. Compare your results with Python." data-zh-content="动手复算六篇论文中的问题。跟踪波谷、检验均轴、切换季节，每次只改一项输入，再用 Python 交叉核对。">
+  <title data-zh="少一帧，红移会变成蓝移吗？六个交互实验 · OpenSciLang">Can a missing frame reverse a redshift? Six experiments · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/six-checks.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/six-checks.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/six-checks.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Can a missing frame reverse a redshift? Six experiments · OpenSciLang">
+  <meta property="og:description" content="Change one input in six paper experiments. Track spectral valleys, test an average direction or switch seasons. Compare your results with Python.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/six-checks.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/six-checks-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Three spectral frames with two different paths to the nearest valley">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/six-checks.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/experiments/six-model.js"></script>
+  <script defer src="./web/experiments/six-plots.js"></script>
+  <script defer src="./web/experiments/six-figure.js"></script>
+  <script defer src="./web/experiments/six-checks.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./community.html#lab=1" data-zh="社区实验">Community labs</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/six-checks.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang#openscilang" data-zh-href="https://github.com/Ephemeral6/OpenSciLang/blob/main/README.zh-CN.md"
+         title="View the README on GitHub (new tab)" data-zh-title="在 GitHub 阅读中文 README（新标签页）"
+         aria-label="View the README on GitHub (new tab)" data-zh-aria-label="在 GitHub 阅读中文 README（新标签页）"
+         target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <div class="series">
+      <h1 class="eyebrow"><span class="seal"></span><span data-zh="六篇论文 · 六个实验">Six papers · Six experiments</span></h1>
+      <a class="notebook" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb" data-zh="查看 Python 复算 ↗">Check in Python ↗</a>
+    </div>
+    <nav class="chips" aria-label="Choose an experiment" data-zh-aria-label="选择实验">
+      <a href="#frames"><b>01</b><span data-zh="波谷">Valleys</span></a>
+      <a href="#axes"><b>02</b><span data-zh="主轴">Axes</span></a>
+      <a href="#drag"><b>03</b><span data-zh="阻力">Drag</span></a>
+      <a href="#soil"><b>04</b><span data-zh="土壤">Soil</span></a>
+      <a href="#season"><b>05</b><span data-zh="季节">Seasons</span></a>
+      <a href="#energy"><b>06</b><span data-zh="能量">Energy</span></a>
+    </nav>
+    <noscript><p data-zh="网页互动需要 JavaScript。也可直接查看各题说明和上方 Python 笔记本中的结果。">Enable JavaScript to change inputs or read the saved results in the Python notebook above.</p></noscript>
+    <p id="invalid" role="alert" hidden data-zh="链接中的设置无效。请从上方重新选择实验。">This link has an invalid setting. Choose an experiment above.</p>
+    <article id="frames" aria-labelledby="frames-title">
+      <div class="intro">
+        <h2 id="frames-title" data-zh="少一帧，红移会变成蓝移吗？">Can one missing frame reverse a redshift?</h2>
+        <p data-zh="光谱波谷每隔 1,700 pm 出现一次。从甲烷的 −440 pm 出发，每步跟踪最近的谷。到达氦气前，多拍一帧偏移为零的氮气，会改变结果吗？">Spectral valleys repeat every 1,700 pm. Track the nearest one from methane (−440 pm) to helium. Try keeping a nitrogen frame at zero between them.</p>
+      </div>
+      <div class="evidence">
+        <div>
+          <p class="limit" data-zh="这里的帧来自等间距合成模型，不能据此判断原实验软件怎样跟踪波谷。">The frames are synthetic. They cannot identify the tracking algorithm used in the experiment.</p>
+          <details>
+            <summary data-zh="复算方法">How to check it</summary>
+            <p data-zh="从当前位置出发，给每一步加减整数倍谷间距，使位移绝对值最小。并列时保留两个答案。氦气为 +780 pm 时，两步合计 +1,220 pm。一步直达时选中了前一个谷，相对起点偏移 −480 pm。">From each position, add or subtract whole spacings until the step has the smallest magnitude. Keep both answers at a tie. For helium at +780 pm, the two steps add to +1,220 pm. A single step lands one spacing earlier, at −480 pm relative to the start.</p>
+          </details>
+        </div>
+        <div class="sources">
+          <a class="paper" href="https://doi.org/10.3390/s20102807" data-zh="传感器 A · 图 3、图 6、表 1 ↗">Sensor A · Figs. 3 &amp; 6, Table 1 ↗</a>
+          <a href="./community.html#pr-405" data-zh="@UknownPerson 的投稿 · #405 →">Submission by @UknownPerson · #405 →</a>
+          <a href="./paper.html#p/10.3390%2Fs20102807" data-zh="给 Agent 一道独立审读题 →">Give an agent the open paper task →</a>
+        </div>
+      </div>
+    </article>
+    <article id="axes" aria-labelledby="axes-title">
+      <div class="intro">
+        <h2 id="axes-title" data-zh="与谁相差不到 30°？">Within 30° of what?</h2>
+        <p data-zh="三个测量结果都是没有箭头的轴。转动 180° 后仍是同一条轴。若每条轴与均轴的夹角都在 30° 内，任意两条轴之间也一定如此吗？">Three measurements give axes without arrows. A half-turn leaves an axis unchanged. Does staying within 30° of the mean keep every pair within 30°?</p>
+      </div>
+      <div class="evidence">
+        <div>
+          <p class="limit" data-zh="这里比较 30° 条件的两种解释。仅凭印刷角度值，无法判断作者采用了哪种解释。">These are two interpretations of a 30° rule. The printed angles alone cannot tell us which one the authors used.</p>
+          <details>
+            <summary data-zh="复算方法">How to check it</summary>
+            <p data-zh="把角度加倍，对单位向量取等权平均，再将所得方向角减半。两条直线之间取较小夹角。平均向量为零时，没有唯一的均轴。">Double the angles. Average their unit vectors with equal weights, then halve the direction of the result. Use the smaller angle between two lines. When the mean vector vanishes, no unique mean axis exists.</p>
+          </details>
+        </div>
+        <div class="sources">
+          <a class="paper" href="https://doi.org/10.3389/feart.2022.999222" data-zh="伊斯基亚岛 · 第 4.1 节 ↗">Ischia · §4.1 ↗</a>
+          <p><a href="https://doi.org/10.3389/feart.2022.999222.s001" data-zh="表 S2 和图 S13 ↗">Table S2 &amp; Fig. S13 ↗</a></p>
+          <a href="./community.html#pr-399" data-zh="@UknownPerson 的投稿 · #399 →">Submission by @UknownPerson · #399 →</a>
+          <a href="./paper.html#p/10.3389%2Ffeart.2022.999222" data-zh="给 Agent 一道独立审读题 →">Give an agent the open paper task →</a>
+        </div>
+      </div>
+    </article>
+    <article id="drag" aria-labelledby="drag-title">
+      <div class="intro">
+        <h2 id="drag-title" data-zh="两端等高，局部斜率也相同吗？">Equal endpoints. Equal slopes?</h2>
+        <p data-zh="风速为 7.95 和 13.06 m/s 时，阻力系数 C 都是 0.70。保持两端不动，改变中间曲线的弯曲程度。比较低速端两种阻力模型的斜率。">Drag coefficient C is 0.70 at both 7.95 and 13.06 m/s. Bend the curve between those speeds. Compare two force laws at the lower speed.</p>
+      </div>
+      <div class="evidence">
+        <div>
+          <p class="limit" data-zh="中间曲线为合成示例，两个实测点无法确定真实的局部导数。">The curves are examples. Two measured values do not determine the actual local derivative.</p>
+          <details>
+            <summary data-zh="复算方法">How to check it</summary>
+            <p data-zh="取 u = 7.95 m/s，t = (U − u) / (13.06 − u)，C = 0.70 + b·t·(1 − t)。分别对 C·U²/2 和 C·(U² − u²)/2 在 u 处求导，再同除以 u。只有前者保留 u·C′(u)/2 这一项。">Let u = 7.95 m/s, t = (U − u) / (13.06 − u) and C = 0.70 + b·t·(1 − t). Differentiate C·U²/2 and C·(U² − u²)/2 at u, then divide both slopes by u. Only the first retains the term u·C′(u)/2.</p>
+          </details>
+        </div>
+        <div class="sources">
+          <a class="paper" href="https://doi.org/10.3390/en15061984" data-zh="风塔 · 式 2、式 15、表 3 ↗">Wind tower · Eqs. 2 &amp; 15, Table 3 ↗</a>
+          <a href="./community.html#pr-400" data-zh="@UknownPerson 的投稿 · #400 →">Submission by @UknownPerson · #400 →</a>
+          <a href="./paper.html#p/10.3390%2Fen15061984" data-zh="给 Agent 一道独立审读题 →">Give an agent the open paper task →</a>
+        </div>
+      </div>
+    </article>
+    <article id="soil" aria-labelledby="soil-title">
+      <div class="intro">
+        <h2 id="soil-title" data-zh="考虑损耗后，排序会翻转吗？">Can a loss term flip the ranking?</h2>
+        <p data-zh="两种探头测量融态黏壤土。比较计入与忽略介质损耗时的功率反射率。把 HP 实部在 21.7 ± 2.0 范围内调节。">Two probes sampled thawed clay loam. Compare modeled power reflectance with and without dielectric loss. Move the HP real component within ±2.0 of 21.7.</p>
+      </div>
+      <div class="evidence">
+        <div>
+          <p class="limit" data-zh="假设从空气正入射到光滑、均匀、非磁性的半空间。两种探头的频率与探测体积都有差异。">Assume normal incidence from air onto a smooth, uniform, nonmagnetic half-space. Probe frequency and volume both differ.</p>
+          <details>
+            <summary data-zh="复算方法">How to check it</summary>
+            <p data-zh="相对介电常数为 a − ib。HP 取 (a, 10.0)，OECP 取 (22.8, 5.7)。计算 n = √(a − ib) 和 R = |(1 − n)/(1 + n)|²。再把两组损耗项 b 同时设为零。">Take relative permittivity a − ib. Use (a, 10.0) for HP and (22.8, 5.7) for OECP. Set n = √(a − ib) and R = |(1 − n)/(1 + n)|². Repeat with both loss terms b set to zero.</p>
+          </details>
+        </div>
+        <div class="sources">
+          <a class="paper" href="https://doi.org/10.5194/hess-25-1117-2021" data-zh="黏壤土 · 表 2–3 ↗">Clay loam · Tables 2–3 ↗</a>
+          <a href="./community.html#pr-402" data-zh="@UknownPerson 的投稿 · #402 →">Submission by @UknownPerson · #402 →</a>
+          <a href="./paper.html#p/10.5194%2Fhess-25-1117-2021" data-zh="给 Agent 一道独立审读题 →">Give an agent the open paper task →</a>
+        </div>
+      </div>
+    </article>
+    <article id="season" aria-labelledby="season-title">
+      <div class="intro">
+        <h2 id="season-title" data-zh="一个阈值能分开两组年份吗？">Can one threshold split the years?</h2>
+        <p data-zh="固定 14 个暖事件年份。每月取 Niño 3 与 Niño 4 的距平之差，再求三个月的平均值。EPW 的每一年能否都高于 CPW 的每一年？">Keep the same 14 warm events. Average the monthly Niño 3 minus Niño 4 anomaly over three months. Can all EPW values exceed all CPW values?</p>
+      </div>
+      <div class="evidence">
+        <div>
+          <p class="limit" data-zh="这项对照使用后来的海温数据。结果仅限这 14 年，没有复现降雨相关性，也不能预测未来事件。">This uses a later temperature dataset. It neither reproduces the rainfall correlation nor predicts future events.</p>
+          <details>
+            <summary data-zh="复算方法">How to check it</summary>
+            <p data-zh="用 EPW 组最小值减去 CPW 组最大值。只有差值为正，才能严格分开。这里用 NOAA PSL ERSST V6，以 1981–2010 年为基期。Python 笔记本列出全部 84 个月度差值。">Subtract the highest CPW value from the lowest EPW value. Only a positive margin allows strict separation. Use NOAA PSL ERSST V6 and the 1981–2010 baseline. The Python notebook lists all 84 monthly differences.</p>
+          </details>
+        </div>
+        <div class="sources">
+          <a class="paper" href="https://doi.org/10.3390/w9070469" data-zh="长江降水 · 表 1 ↗">Yangtze rainfall · Table 1 ↗</a>
+          <p>NOAA PSL ERSST V6 · <a href="https://psl.noaa.gov/data/correlation/nina3.anom.data">Niño 3 ↗</a> · <a href="https://psl.noaa.gov/data/correlation/nina4.anom.data">Niño 4 ↗</a></p>
+          <a href="./community.html#pr-407" data-zh="@UknownPerson 的投稿 · #407 →">Submission by @UknownPerson · #407 →</a>
+          <a href="./paper.html#p/10.3390%2Fw9070469" data-zh="给 Agent 一道独立审读题 →">Give an agent the open paper task →</a>
+        </div>
+      </div>
+    </article>
+    <article id="energy" aria-labelledby="energy-title">
+      <div class="intro">
+        <h2 id="energy-title" data-zh="一个测点能差多少？">How much can a single point change?</h2>
+        <p data-zh="假设存档能量包含三个方向的速度方差。先反推出缺失的横向方差 W，再用竖向方差 V 代替它。">Suppose the stored energy uses all three velocity variances. Infer the missing transverse variance W, then replace it with the vertical variance V.</p>
+      </div>
+      <div class="evidence">
+        <div>
+          <p class="limit" data-zh="图 15 未标明格栅。这个条件计算无法证明重建结果唯一。">Figure 15 does not specify the grid. This conditional calculation cannot establish a unique reconstruction.</p>
+          <details>
+            <summary data-zh="复算方法">How to check it</summary>
+            <p data-zh="取 NTNU、ShearGrid、D6、pos30 候选分支，从零编号的第 85 号测点。暂时把通常按两分量定义的 TKE1 解释为 (U + V + W)/2。解出 W，再把 (U + 2V)/2 与存档值比较。">Take the NTNU ShearGrid D6 pos30 candidate, index 85 counting from zero. Assume TKE1 = (U + V + W)/2 instead of its usual two-component definition. Solve for W and compare (U + 2V)/2 with the stored value.</p>
+          </details>
+        </div>
+        <div class="sources">
+          <a class="paper" href="https://doi.org/10.5194/wes-3-257-2018" data-zh="风洞 · 图 15 ↗">Wind tunnel · Fig. 15 ↗</a>
+          <p><a href="https://doi.org/10.5281/zenodo.1193656">Schottler, Bartl &amp; Mühle · Zenodo ↗</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p>
+          <a href="./community.html#pr-409" data-zh="@UknownPerson 的投稿 · #409 →">Submission by @UknownPerson · #409 →</a>
+          <a href="./paper.html#p/10.5194%2Fwes-3-257-2018" data-zh="给 Agent 一道独立审读题 →">Give an agent the open paper task →</a>
+        </div>
+      </div>
+    </article>
+    <div id="adjust" hidden>
+      <div class="control-head"><span id="variable"></span><button type="button" id="reset" data-zh="恢复初值">Reset</button></div>
+      <div id="slider">
+        <output id="reading" for="value"></output>
+        <input type="range" id="value" aria-labelledby="variable">
+      </div>
+      <div id="choices" role="group" aria-labelledby="variable"></div>
+    </div>
+    <figure id="display" hidden>
+      <div id="chart-key"></div>
+      <svg id="chart" viewBox="0 0 520 248" role="img" aria-labelledby="chart-key" aria-describedby="numbers interpretation"></svg>
+      <figcaption aria-live="polite" aria-atomic="true">
+        <div id="numbers"></div>
+        <p id="interpretation"></p>
+      </figcaption>
+    </figure>
+    <div id="share-row" hidden>
+      <button type="button" id="link" class="btn primary" data-zh="复制实验链接">Copy experiment link</button>
+      <button type="button" id="image" class="btn" data-zh="保存复算图 · PNG">Save PNG</button>
+      <button type="button" id="cite" class="btn" data-zh="复制结果与出处">Copy result &amp; sources</button>
+      <a id="next"></a>
+      <span id="notice" role="status"></span>
+      <textarea id="manual" rows="5" readonly hidden aria-label="Copy manually" data-zh-aria-label="请手动复制"></textarea>
+    </div>
+    <p class="credit-line"><span data-zh="这六个实验根据社区投稿独立编写，使用了 AI 辅助。">These independent, AI-assisted calculations adapt six community submissions.</span>
+      <a href="./community.html#lab=1" data-zh="更多社区实验 →">More community experiments →</a>
+      <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 加星 ↗">Star on GitHub ↗</a>
+    </p>
+  </main>
+</body>
+</html>

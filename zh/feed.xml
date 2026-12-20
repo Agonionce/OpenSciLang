@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T03:42:00Z</updated>
+  <updated>2026-12-20T04:59:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
+    <title>少一帧，红移会变成蓝移吗？</title>
+    <updated>2026-12-20T04:59:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html" type="text/html" />
+    <category term="光学传感" />
+    <summary>传感器每次跟踪最近的光谱波谷。如果跳过中间一帧，会选中哪个谷？</summary>
+    <content type="html">&lt;p&gt;传感器每次跟踪最近的光谱波谷。如果跳过中间一帧，会选中哪个谷？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;调整氦气偏移量，找到两处并列。再试试另外五个实验，从测量主轴夹角到区分暖事件年份。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/405"&gt;@UknownPerson 的波谷跟踪提案 · #405&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/orbit.html</id>
     <title>这颗行星的轨道可能是圆吗？</title>

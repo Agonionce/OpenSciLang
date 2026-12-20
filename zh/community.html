@@ -61,7 +61,8 @@
         <h1>大家复核了什么？</h1>
         <p>查看投稿人如何复算论文、找反例、检验假设。双语简述由 AI 辅助编写，反映投稿者的解读。请核对原文和证据。</p>
         <p class="sample-checks"><strong>少一帧，红移会变蓝移吗？</strong><br>
-          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb">六个 Python 复算实验</a>
+          <a class="try" href="./six-checks.html">在线试六个实验 →</a>
+          · <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb">六个 Python 复算实验</a>
           · <a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb">在 Colab 运行 ↗</a>
         </p>
       </div>
@@ -74,6 +75,9 @@
     <div class="controls">
       <div class="snap"><!-- snapshot:start --><span>309 份投稿</span> · <a href="https://github.com/Ephemeral6/OpenSciLang/tree/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions">3168644 ↗</a><!-- snapshot:end --></div>
       <div class="pickers" id="pickers" hidden>
+        <label class="lab-filter"><input type="checkbox" id="lab-only" autocomplete="off">
+          <span>有实验</span> <span id="lab-count"></span>
+        </label>
         <label for="kind">类型</label>
         <select id="kind">
           <option value="">全部类型</option>
@@ -103,6 +107,7 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>复现</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/atmos14020353">Exoplanets Catalogue Analysis: The Distribution of Exoplanets at FGK Stars by Mass and Orbital Period Accounting for the Observational Selection in the Radial Velocity Method ↗</a></h2>
             <p><span>调整投影质量后，两种轨道都能给出 HD 80606 b 的径向速度半振幅。相邻峰谷间的较短间隔却相差数周。偏心轨道拟合预测为 1.67 天，圆轨道为 55.718 天。</span></p>
+            <a class="lab-link" href="./orbit.html"><span>延伸实验 · 用速度观测拟合圆轨道</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/exoplanet-c7fec5f5751c/eccentric-amplitude.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/435">PR #435 ↗</a> <a href="./paper.html#p/10.3390%2Fatmos14020353"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/exoplanet-c7fec5f5751c/eccentric-amplitude"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/glacier-6ed51cf83303/disappeared-outlines" data-kind="proposal" data-user="UknownPerson" data-pr="434" data-via="">
@@ -139,42 +144,49 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>反例</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/s20051490">Helicity Enhanced Torsion Sensor Based on Liquid Filled Twisted Photonic Crystal Fibers ↗</a></h2>
             <p><span>两种单调模型都符合八个已测设置，在未测组合 (3.925, 1.488) 分别预测 254 和 307 nm·mm/rad。区分两者还需交叉测量和误差估计。</span></p>
+            <a class="lab-link" href="./research.html#sensor/254/4/3"><span>对比未测角点的两种预测</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/crystal-d6e6b2ac8d87/crossed-settings.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/410">PR #410 ↗</a> <a href="./paper.html#p/10.3390%2Fs20051490"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/crystal-d6e6b2ac8d87/crossed-settings"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/turbine-093d577e09a2/transverse-variance" data-kind="proposal" data-user="UknownPerson" data-pr="409" data-via="423">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.5194/wes-3-257-2018">Wind tunnel experiments on wind turbine wakes in yaw: redefining the wake width ↗</a></h2>
             <p><span>一列标为方差的归档值与剪切应力列完全相同，且含负数。按一种假设重建后，相关系数与论文的 0.94 一致，但一处湍动能估计仍相差约 26%。</span></p>
+            <a class="lab-link" href="./six-checks.html#energy"><span>检验重建假设下的湍动能估计</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/turbine-093d577e09a2/transverse-variance.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/409">PR #409 ↗</a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/423"><span>经此合并</span> #423 ↗</a> <a href="./paper.html#p/10.5194%2Fwes-3-257-2018"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/turbine-093d577e09a2/transverse-variance"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/rain-3199a85b0a98/seasonal-contrast" data-kind="counterexample" data-user="UknownPerson" data-pr="407" data-via="423">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>反例</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/w9070469">ENSO Influence on Rainy Season Precipitation over the Yangtze River Basin ↗</a></h2>
             <p><span>固定 14 个暖事件年份。两片海区的温度距平之差在 7–9 月能区分两组，换到 10–12 月就有重叠，且有三年变号。</span></p>
+            <a class="lab-link" href="./six-checks.html#season"><span>固定 14 个年份，改变季节窗口</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/rain-3199a85b0a98/seasonal-contrast.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/407">PR #407 ↗</a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/423"><span>经此合并</span> #423 ↗</a> <a href="./paper.html#p/10.3390%2Fw9070469"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/rain-3199a85b0a98/seasonal-contrast"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/gravity-cc6d6bbef33f/livingston-transient" data-kind="replication" data-user="UknownPerson" data-pr="406" data-via="">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>复现</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.1103/physrevlett.119.161101">GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral ↗</a></h2>
             <p><span>GW170817 事件前，使用 sin⁴ 窗时利文斯顿 80 至 160 Hz 带内应变版本差的均方约为最大对照的 25.3 万倍。该窗未通过 BURST_CAT2，仅用于仪器诊断。</span></p>
+            <a class="lab-link" href="./gw170817.html#L1/4/0"><span>用 sin⁴ 窗复算利文斯顿的比值</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/gravity-cc6d6bbef33f/livingston-transient.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/406">PR #406 ↗</a> <a href="./paper.html#p/10.1103%2Fphysrevlett.119.161101"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/gravity-cc6d6bbef33f/livingston-transient"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/crystal-fd821b106aaf/valley-tracking" data-kind="proposal" data-user="UknownPerson" data-pr="405" data-via="423">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/s20102807">Hollow-Core Photonic Crystal Fiber Mach–Zehnder Interferometer for Gas Sensing ↗</a></h2>
             <p><span>在等间距的合成光谱中，删掉回到氮气的那一帧，按最近波谷追踪会把 +1,220 pm 的红移读成 −480 pm 的蓝移。</span></p>
+            <a class="lab-link" href="./six-checks.html#frames"><span>在合成光谱中跳过一帧</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/crystal-fd821b106aaf/valley-tracking.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/405">PR #405 ↗</a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/423"><span>经此合并</span> #423 ↗</a> <a href="./paper.html#p/10.3390%2Fs20102807"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/crystal-fd821b106aaf/valley-tracking"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/aerosol-4e244aca83a1/paired-aod" data-kind="replication" data-user="UknownPerson" data-pr="403" data-via="">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>复现</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.5194/amt-12-6465-2019">Nocturnal aerosol optical depth measurements with modified sky radiometer POM-02 using the moon as a light source ↗</a></h2>
             <p><span>若 532 nm 等权合并行只剔除了五对重复记录，即使容许舍入，至少一对重复记录的绝对差也须超过 0.328。表格本身无法确认重复。</span></p>
+            <a class="lab-link" href="./research.html#pairs/overlap"><span>延伸实验 · 用合成数据比较重叠与筛选</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/aerosol-4e244aca83a1/paired-aod.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/403">PR #403 ↗</a> <a href="./paper.html#p/10.5194%2Famt-12-6465-2019"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/aerosol-4e244aca83a1/paired-aod"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/moisture-5081c4410865/dielectric-loss" data-kind="proposal" data-user="UknownPerson" data-pr="402" data-via="423">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.5194/hess-25-1117-2021">Soil dielectric characterization during freeze–thaw transitions using L-band coaxial and soil moisture probes ↗</a></h2>
             <p><span>在光滑界面模型下，把介电损耗设为零会颠倒融态黏壤土两组输入的反射率排序。仅把其中一个实部从 21.7 改为 20.0，翻转便消失。</span></p>
+            <a class="lab-link" href="./six-checks.html#soil"><span>比较有损和无损时的反射率</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/moisture-5081c4410865/dielectric-loss.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/402">PR #402 ↗</a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/423"><span>经此合并</span> #423 ↗</a> <a href="./paper.html#p/10.5194%2Fhess-25-1117-2021"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/moisture-5081c4410865/dielectric-loss"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/elastic-082678c8d759/printed-averages" data-kind="replication" data-user="UknownPerson" data-pr="401" data-via="">
@@ -187,12 +199,14 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>反例</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/en15061984">Along-Wind Aerodynamic Damping of Wind Turbine Towers: Determination by Wind Tunnel Tests and Impact on Tower Lifetime ↗</a></h2>
             <p><span>两档风速下的阻力系数均为 0.70。让三条合成曲线穿过相同两点，对总阻力做局部线性化，得到三种不同的阻尼项。</span></p>
+            <a class="lab-link" href="./six-checks.html#drag"><span>改变合成阻力曲线的弯曲程度</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/turbine-87e8903aab2a/drag-slope.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/400">PR #400 ↗</a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/423"><span>经此合并</span> #423 ↗</a> <a href="./paper.html#p/10.3390%2Fen15061984"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/turbine-87e8903aab2a/drag-slope"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/quake-908bbf75e17e/polarization-axes" data-kind="proposal" data-user="UknownPerson" data-pr="399" data-via="423">
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3389/feart.2022.999222">Directional amplification and ground motion polarization in Casamicciola area (Ischia volcanic island) after the 21 August 2017 Md 4.0 earthquake ↗</a></h2>
             <p><span>Ischia 岛 ESI21 站的三条低频主轴，两两最大夹角为 37°。改为各自与等权均轴比较，最大偏离约 25.55°。两种读法会给出不同的 30° 判断。</span></p>
+            <a class="lab-link" href="./six-checks.html#axes"><span>用两种夹角判据检验 30° 阈值</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/quake-908bbf75e17e/polarization-axes.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/399">PR #399 ↗</a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/423"><span>经此合并</span> #423 ↗</a> <a href="./paper.html#p/10.3389%2Ffeart.2022.999222"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/quake-908bbf75e17e/polarization-axes"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/acoustic-556d44424d9e/load-to-time" data-kind="replication" data-user="UknownPerson" data-pr="396" data-via="">
@@ -367,6 +381,7 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/rs11010005">Tidal Mixing Signatures in the Hong Kong Coastal Waters from Satellite-Derived Sea Surface Temperature ↗</a></h2>
             <p><span>此例中，每天同一时刻或每隔 12 小时采样，M₂ 海温振荡与 M₂、S₂ 交叉项的差频信号逐点相同。每隔两小时采样可区分。</span></p>
+            <a class="lab-link" href="./tides.html?h1=12&amp;h2=2&amp;twice=1#plan"><span>比较正午与凌晨两点的采样</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/ocean-fffa0725e8b6/tidal-alias.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/353">PR #353 ↗</a> <a href="./paper.html#p/10.3390%2Frs11010005"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/ocean-fffa0725e8b6/tidal-alias"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/pysr-ratio/separatrix-bifurcation-logbase-and-bijection-audit" data-kind="counterexample" data-user="Monkeypox966" data-pr="352" data-via="">
@@ -583,6 +598,7 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>复现</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.5194/acp-19-5005-2019">Identification of soil-cooling rains in southern France from soil temperature and soil moisture observations ↗</a></h2>
             <p><span>把 5 厘米深处测得的增湿量均匀套用到表层 10 厘米，两个案例的 12 分钟储水增量均比整场降水多 3.5 毫米。</span></p>
+            <a class="lab-link" href="./research.html#discovery-5"><span>展开社区复核，改变土层厚度</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/moisture-e6a32f623305/rain-temperature.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/309">PR #309 ↗</a> <a href="./paper.html#p/10.5194%2Facp-19-5005-2019"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/moisture-e6a32f623305/rain-temperature"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/galileo-attack/rattle-galileo-kernel" data-kind="proposal" data-user="Monkeypox966" data-pr="308" data-via="">
@@ -601,6 +617,7 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/math10142455">Exact Solutions for Gravity-Segregated Flows in Porous Media ↗</a></h2>
             <p><span>矩形通道中的流层在随动系向两侧扩展，实验室系左缘却在 t = 1 时到达 x = −2 后折返。漏掉平移仍守恒，却不满足局部方程。</span></p>
+            <a class="lab-link" href="./research.html#discovery-6"><span>展开社区复核，切换参考系</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/porous-664d11b70093/moving-front.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/305">PR #305 ↗</a> <a href="./paper.html#p/10.3390%2Fmath10142455"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/porous-664d11b70093/moving-front"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/parallel-model/rattle-parallel-kernel" data-kind="proposal" data-user="Monkeypox966" data-pr="304" data-via="">
@@ -817,6 +834,7 @@
           <div class="credit"><a class="by" href="#by/Monkeypox966">@Monkeypox966</a><span>复现</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/axioms12040348">One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets ↗</a></h2>
             <p><span>图 9 的 TSS 为 0.980434。30 万样本同时截断至准确率 99.02%、TSS 0.97，少数类最多 146999 例，图示 149773 例。</span></p>
+            <a class="lab-link" href="./metrics.html#one-sample"><span>复算直接截断时的 146,999 条上限</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/exoplanet-c4f1b6670ac4/independent-metric-and-formula-audit.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/246">PR #246 ↗</a> <a href="./paper.html#p/10.3390%2Faxioms12040348"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/exoplanet-c4f1b6670ac4/independent-metric-and-formula-audit"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/ns-c3bb2f80e091/inflection-poisson-counterexample" data-kind="counterexample" data-user="Monkeypox966" data-pr="245" data-via="">
@@ -1057,6 +1075,7 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/en17122854">Multizone Modeling for Hybrid Thermal Energy Storage ↗</a></h2>
             <p><span>2 kg Crodatherm47 从 45 升到 46 °C，两种相变温区设定分别给出 213.9 和 3.8 kJ。跨完整温区的总量却仅差 0.2 kJ。</span></p>
+            <a class="lab-link" href="./one-degree.html#try=4500,0"><span>复算从 45 升到 46 °C 的吸热量</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/storage-cb502398f253/latent-energy.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/193">PR #193 ↗</a> <a href="./paper.html#p/10.3390%2Fen17122854"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/storage-cb502398f253/latent-energy"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/exoplanet-172563598668/dwd-gw-snr-two-interfaces" data-kind="proposal" data-user="Ephemeral6" data-pr="190" data-via="">
@@ -1579,6 +1598,7 @@
           <div class="credit"><a class="by" href="#by/UknownPerson">@UknownPerson</a><span>提案</span></div>
           <div class="finding"><h2><a href="https://doi.org/10.3390/vibration2010010">Direct Determination of Dynamic Elastic Modulus and Poisson’s Ratio of Timoshenko Rods ↗</a></h2>
             <p><span>两根自由端圆杆可以具有相同的一阶扭转频率和不同的动态弹性模量。缺少密度时，无法由该频率唯一确定模量。</span></p>
+            <a class="lab-link" href="./rods.html"><span>先判断哪根杆更硬，再改变密度</span> →</a>
             <div class="trail"><a href="https://github.com/Ephemeral6/OpenSciLang/blob/31686447d72ad8f77b7652d8a9945e2d61a073f5/contributions/elastic-88988747ee18/density-identifiability.json"><span>投稿原文 ↗</span></a> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/82">PR #82 ↗</a> <a href="./paper.html#p/10.3390%2Fvibration2010010"><span>独立审读这篇论文</span> →</a> <a class="permalink" href="#note/elastic-88988747ee18/density-identifiability"><span>固定链接</span></a></div></div>
         </article>
         <article id="note/circuit-proof/composed-goals" data-kind="proposal" data-user="Ephemeral6" data-pr="80" data-via="">
