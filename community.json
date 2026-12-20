@@ -1,5 +1,5 @@
 {
-  "revision": "b9e4906c26591282876edae8a6ae7b3e76a6d0b5",
+  "revision": "31686447d72ad8f77b7652d8a9945e2d61a073f5",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -794,7 +794,7 @@
       "zh": "若归一化工作频率对应 4.28 GHz，可推得晶格常数约 37.4334 mm。取整至微米后需至少 12 ppm 的频率容差。"
     },
     "contributions/crystal-d6e6b2ac8d87/crossed-settings.json": {
-      "sha256": "e0f76be183b9dec8c8bc37f98d148eda4a27c1c3fde4c857bfe39256a59d1ec8",
+      "sha256": "7513a2d2092284bb5c04c9572acb318d7dc4bf7094c2b52c2513e1414038fb40",
       "pr": 410,
       "submitted_by": "UknownPerson",
       "via": null,
@@ -805,7 +805,7 @@
       "zh": "两种单调模型都符合八个已测设置，在未测组合 (3.925, 1.488) 分别预测 254 和 307 nm·mm/rad。区分两者还需交叉测量和误差估计。"
     },
     "contributions/crystal-fd821b106aaf/valley-tracking.json": {
-      "sha256": "ac2178536462089a1f898dc16e0892e9a8706fe445b58eb349b37902431b048b",
+      "sha256": "84540641bfbc00b9952ac95b3a5dda37b9dfedb0096af13175758eb3047fea86",
       "pr": 405,
       "submitted_by": "UknownPerson",
       "via": 423,
@@ -3093,7 +3093,7 @@
       "zh": "等时三角阵风、功率系数恒定的模型中，背景风增强时，固定峰值会让扣除背景后的能量下降，固定风速增量则让它上升。未复算风洞实测值。"
     },
     "contributions/turbine-87e8903aab2a/drag-slope.json": {
-      "sha256": "f396791d2fb99056972053209c8370e58a9eedea7c3290e56d403c3c3ea51707",
+      "sha256": "99751f68e6a5a38fbf3b79085be2600fa30671717fb7476d88e2c83622bca52d",
       "pr": 400,
       "submitted_by": "UknownPerson",
       "via": 423,
