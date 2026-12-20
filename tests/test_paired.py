@@ -4,6 +4,8 @@ from hashlib import sha256
 import io
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -115,3 +117,18 @@ class PairedTest(unittest.TestCase):
         one, two = reproduce.decay()
         self.assertEqual(one[-1], "33/4")
         self.assertEqual(two[-1], "573/64")
+
+    def test_witnesses_enforced_under_optimization(self):
+        probe = "\n".join([
+            "from fractions import Fraction; from unittest.mock import patch",
+            "import sys, unittest; sys.path.insert(0, sys.argv[1])",
+            "from evals.paired import reproduce as r; tc = unittest.TestCase()",
+            "r.scan(); r.switches(); r.decay()",
+            "tc.assertRaises(ValueError, r.scan, ((1, 1, 1),))",
+            "with patch.object(r, 'comb', lambda n, k: 0): tc.assertRaises(ValueError, r.switches)",
+            "with patch.object(r, 'F', lambda a, b=1: Fraction(a + 1, b)): tc.assertRaises(ValueError, r.decay)",
+        ])
+        for flag in ("-O", "-OO"):
+            res = subprocess.run([sys.executable, "-IB", flag, "-c", probe, str(ROOT)],
+                                 cwd=ROOT, capture_output=True, encoding="utf-8")
+            self.assertEqual(res.returncode, 0, f"{flag}: {res.stderr}")
