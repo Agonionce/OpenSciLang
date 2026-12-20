@@ -154,6 +154,10 @@
     current = item;
     feedback();
     get("preview").open = get("compare").open = get("notes").open = false;
+    const figure = item?.kind === "doi" && item.id.toLowerCase() === P.example;
+    get("figure-comparison").hidden = !figure;
+    get("reference").textContent = figure ? t("Compare the loss and orbit checks ↗", "对照损失函数与轨道复算 ↗")
+      : t("View comparison ↗", "查看对照实验 ↗");
     get("notes").hidden = !doiFor(item);
     get("notes-list").replaceChildren();
     get("ready").hidden = get("record").hidden = !item;

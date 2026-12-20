@@ -41,7 +41,8 @@ test("the notebook and both readmes use the same published counts", () => {
   assert.equal(code,table.figureCard(reset,false,"jupyter"));
   for (const zh of [false,true]) {
     const doc = read(zh?"README.zh-CN.md":"README.md");
-    assert.ok(doc.includes(table.figureCard(reset,zh,"link")));
+    const quiz = table.figureCard(reset,zh,"link");
+    assert.ok(doc.split("## ")[0].includes("](art/social/figure9-quiz.png)](" + quiz + ")"));
     const page = read((zh?"zh/":"")+"metrics.html");
     for(const id of ["embed","card-format","card-code","copy-card","card-preview","card-fallback"])
       assert.ok(page.includes('id="'+id+'"'));

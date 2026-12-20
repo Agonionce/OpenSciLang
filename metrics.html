@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Audit two scores from an exoplanet detection paper. Move errors between classes, test a control and prove what rounding can explain." data-zh-content="复核一篇系外行星探测论文的两项指标。重新分配漏报和误报，构造对照，证明舍入能解释哪些差异。">
+  <meta name="description" content="Recalculate accuracy and TSS from Figure 9 of Iglesias Álvarez et al. (2023). Test whether rounding can explain the two scores for 300,000 simulated light curves." data-zh-content="复算 Iglesias Álvarez 等人（2023）系外行星论文图 9 的准确率和真技能统计量（TSS）。用 30 万条模拟光变曲线的计数检验舍入能否解释两项指标。">
   <title data-zh="99.02% 与 0.97 能同时成立吗？ · OpenSciLang">Can 99.02% and 0.97 both be right? · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/metrics.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/metrics.html">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="Can 99.02% and 0.97 both be right? · OpenSciLang">
-  <meta property="og:description" content="Audit two scores from an exoplanet detection paper. Move errors between classes, test a control and prove what rounding can explain.">
+  <meta property="og:description" content="Recalculate accuracy and TSS from Figure 9 of Iglesias Álvarez et al. (2023). Test whether rounding can explain the two scores for 300,000 simulated light curves.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/metrics.html">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
@@ -55,7 +55,7 @@
          target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
-  <main class="wrap" id="main">
+  <main class="wrap" id="main" itemscope itemtype="https://schema.org/WebPage">
     <section class="matrix-lead">
       <div>
         <p class="eyebrow"><span class="seal"></span><span data-zh="论文复核　/　系外行星">PAPER AUDIT　/　EXOPLANETS</span></p>
@@ -197,13 +197,21 @@
         </div>
         <p class="fine" id="bound" hidden></p>
         <p class="fine" data-zh="用精确的整数比值判断，屏幕上的小数仅供参考。复算链接会保留计数与显示规则。">The check uses exact ratios before formatting. Replay links preserve the counts and rule.</p>
-        <a class="matrix-source" href="#replay" id="save" hidden download="counts.json" data-zh="计数 JSON ↓">Counts JSON ↓</a>
+        <div class="trial-files">
+          <a class="matrix-source" id="save-evidence" hidden download data-zh="复算记录 Markdown ↓">Audit Markdown ↓</a>
+          <a class="matrix-source" href="#replay" id="save" hidden download="counts.json" data-zh="计数 JSON ↓">Counts JSON ↓</a>
+        </div>
         <noscript><p data-zh="请启用 JavaScript 调整计数，或直接阅读下方证明。">Enable JavaScript for the sliders or read the proof below.</p></noscript>
       </div>
     </section>
     <section class="text-block" id="proof">
       <p class="eyebrow" data-zh="02　/　覆盖所有分配">02　/　COVER EVERY ALLOCATION</p>
       <h2 data-zh="舍入能解释差异吗？">Can rounding close the gap?</h2>
+      <p class="paper-credit" itemprop="citation" itemscope itemtype="https://schema.org/ScholarlyArticle">
+        <cite lang="en" itemprop="name">One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets</cite>
+        Iglesias Álvarez et al. · Axioms 12, 348 (2023) · <span data-zh="第 11–12 页，图 9 与式（12）">pp. 11–12, Fig. 9 and Eq. (12)</span><br>
+        <a itemprop="url" href="https://doi.org/10.3390/axioms12040348">DOI <span itemprop="identifier">10.3390/axioms12040348</span> ↗</a>
+      </p>
       <p data-zh="先看原图。实际有凌日的曲线有 150,227 条，无凌日的有 149,773 条。式（12）中的 TSS 等于命中率减去误报率。假设两项指标基于同一阈值、同一批样本，每条样本权重相同。">Return to the paper. There are 150,227 positive and 149,773 negative examples. Equation (12) defines TSS as the hit rate minus the false alarm rate. Assume both metrics use the same threshold and test set with equal weight per example.</p>
       <div class="formula">TSS = 1 − FN / 150227 − FP / 149773</div>
       <p data-zh="即使允许两个中点，准确率显示为 99.02% 也只允许 2,925 至 2,955 个错误。把 2,955 个错误全部放在较小的类别中，TSS 达到最小。">Even including both rounding ties, a display of 99.02% permits 2,925 to 2,955 errors. The lowest TSS puts all 2,955 in the smaller class.</p>

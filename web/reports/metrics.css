@@ -66,6 +66,7 @@
 .fine {font-size:14px;color:var(--muted);margin:20px 0 10px}
 .text-block {padding:44px max(0px, (100% - 820px) / 2)}
 .text-block p:not(.eyebrow) {font-size:18px;margin-bottom:16px}
+.trial-files {display:flex;flex-wrap:wrap;gap:12px 24px}
 .formula,pre {padding:15px 18px;border-left:3px solid var(--accent);background:var(--faint);margin:16px 0}
 @media(max-width:870px){
   .matrix-lead,#test {grid-template-columns:minmax(0,1fr);gap:24px}
@@ -145,7 +146,7 @@
   .round-choice {margin:8px 0 0}
   .trial-cases:not([hidden]) {margin:14px 0}
   .trial-math {border-top:1px solid var(--edge);padding-top:18px}
-  #test #save {margin-bottom:14px}
+  .trial-files {margin-bottom:14px}
 }
 @media(max-width:420px) {
   .replay-cite .eq-ref {display:none}
