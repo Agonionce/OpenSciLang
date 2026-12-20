@@ -1,0 +1,69 @@
+# Composable Multi-Paper Scientific Knowledge Graph & Revision Engine
+
+Strictly additive, zero-dependency implementation of composable multi-paper scientific knowledge graphs for OpenSciLang (`knowledge/schema.json`, `knowledge/graphs/*.json`, `tools/knowledge_graph.py`, `tests/test_knowledge_graph.py`).
+
+---
+
+## 1. Core Architectural Invariants (`knowledge/schema.json`)
+
+1. **Explicit variables & historical-to-modern mappings**: Every variable carries `symbol`, `meaning`, `unit`, `historical_symbol`, and `modern_symbol`.
+2. **Assumption provenance tracking**: Every assumption record is explicitly tagged with `provenance` in `{"stated_in_source", "derived", "introduced_in_modeling"}` and a non-empty `source_locator`.
+3. **Strict separation of `cites` vs `depends_on`**:
+   - `depends_on` encodes logical/modeling dependencies only (`relation` in `{"derives_from", "approximates", "requires_assumption", "measures_via", "transfers_structure_from"}`) and is verified acyclic (DAG).
+   - `cites` encodes bibliographic references to primary sources (`target_kind: "source"`) or historical/contrast cross-references to other nodes (`target_kind: "node"`).
+   - A node ID may never appear in both `depends_on` and `cites` on the same node, and `revise` strictly traverses `depends_on` edges only — ensuring bibliographic citations never trigger false invalidation.
+4. **Live on-disk kernel/audit binding**: Every node with `status: "verified_in_rattle"` must carry a `rattle_link` (`path` under `kernel/` + explicit `symbols`), verified live on disk; all `repo_links` are verified to exist inside the repository without path traversal.
+5. **Preserved disputes & failure records**: Failed domains, counterexamples, and open disputes remain first-class records instead of being silently dropped.
+
+---
+
+## 2. Three Computable Multi-Paper Graphs (`knowledge/graphs/`)
+
+| Graph | Nodes | `depends_on` | `cites` (source / node) | Verified Links (`rattle` / `repo`) | Core Scientific Structure |
+|---|---:|---:|---:|---:|---|
+| `pendulum.json` | `14` | `17` | `25 / 2` | `0 / 0` | Galileo (1638) -> Huygens (1673) -> Nelson & Olsson (1986) -> OpenStax §15.4: separates nonlinear EOM, small-angle `T0`, exact AGM elliptic period, `L_center = L_top + R` adapter, finite-sphere `L_eff = L_center + 2R^2/(5 L_center)`, and discrepancy ledger. |
+| `oscillator_rlc_transfer.json` | `18` | `19` | `18 / 4` | `4 / 8` | Exact force-voltage isomorphism `(m, c, k, x, F) <-> (L, R, 1/C, q, V)` linked to merged `kernel/hooke`, `kernel/parallel`, `kernel/kirchhoff`, and pinned `kernel/` DC circuit, plus Coulomb dry-friction & Hookean yield-limit breakdown counterexamples. |
+| `cross_kernel_composition.json` | `14` | `6` | `14 / 5` | `8 / 14` | Connects merged kernels & audits across 4 domains: Coulomb (1785) total torsion vs `289/288` micrometer-only trap; Newton (1701) cooling vs Stefan-Boltzmann $T^4$ vs 1D Heat FTCS; Einstein (1905) vs Galilean velocity (`pq <= 65`); ESR `x^x` & PySR halo DF symbolic-regression audits. |
+
+---
+
+## 3. Zero-Dependency CLI Operations (`tools/knowledge_graph.py`)
+
+All subcommands use Python 3 standard library only, emit deterministic sorted JSON, produce byte-identical output under `python3 -B -I` and `python3 -B -I -O`, contain zero bare `assert` statements, and return exit code `64` on CLI usage errors.
+
+```bash
+# 1. Validate schema, DAG acyclicity, cites/depends_on separation, and live repo/Rattle links:
+python3 -B -I tools/knowledge_graph.py validate --all
+
+# 2. Compute exact minimal invalidated vs reusable closure (proving cites-only preservation):
+python3 -B -I tools/knowledge_graph.py revise --graph pendulum --drop pendulum.assumption.small_angle
+python3 -B -I tools/knowledge_graph.py revise --graph oscillator_rlc_transfer --drop osc.assumption.linear_viscous_damping
+
+# 3. "4th researcher" pendulum composer (enforces L_center = L_top + R, separates error budgets):
+python3 -B -I tools/knowledge_graph.py query-pendulum --l-top 0.15 --bob-radius 0.05 --theta0-deg 45 --g 9.80665 --tol 0.01
+
+# 4. Optimal next-experiment designer maximizing |Delta y| within physical bounds:
+python3 -B -I tools/knowledge_graph.py discriminate --list-pairs
+python3 -B -I tools/knowledge_graph.py discriminate --pair oscillator_viscous_vs_dry_friction
+```
+
+### Verified Highlights
+
+- **Assumption revision (`revise`)**:
+  - Dropping `pendulum.assumption.small_angle` invalidates `4/14` nodes (`assumption.small_angle`, `approx.small_angle`, `formula.small_period`, `discrepancy.large_angle`) while preserving `10/14` nodes including `pendulum.eom`, `pendulum.formula.exact_agm`, `pendulum.correction.finite_sphere`, and `cites`-only `pendulum.bib.huygens_cycloid_note`.
+  - Dropping `osc.assumption.linear_viscous_damping` (e.g. substituting Coulomb dry friction) invalidates `5/18` nodes (`linear_viscous_damping`, `mech.linear_ode`, `force_voltage_isomorphism`, `linear_superposition`, `constant_q_exponential_decay`) while preserving `13/18` nodes including Newton-II energy balance, Hooke spring & series compliance, all electrical RLC nodes, and `cites`-only `osc.counterexample.coulomb_dry_friction`.
+- **Pendulum composition (`query-pendulum`)**:
+  - At `L_top = 0.15 m, R = 0.05 m, theta0 = 45 deg, tol = 1%`: omitting `L_top + R` causes `13.3975%` error, omitting finite-sphere inertia causes `1.2270%` error (`+1.2423%` period increase), and omitting large-angle elliptic curvature causes `3.8437%` error (`+3.9973%` period increase) (combined exact period `0.944754 s` vs naive raw `0.777079 s`, `-17.75%`); AGM matches the 12-term Legendre series to `2.92e-12`.
+- **Optimal experiment design (`discriminate`)**:
+  - `pendulum_small_vs_exact`: peaks at `60 deg` (`|Delta T| = 0.1468 s`, `6.82%`).
+  - `pendulum_point_vs_sphere`: peaks at `R/L_center = 0.25` (`L_eff/L_center = 1.025`, `|Delta T| = 0.0111 s`, `1.23%`).
+  - `cooling_newton_vs_stefan_boltzmann`: peaks at `1000 C` (`29.15x` radiative ratio, `302.50 K` backward geometric error).
+  - `coulomb_r2_vs_r1_vs_r3`: peaks at `d1 = 36 deg, d2 = 9 deg` (`ratio = 4.0`, `0.94% <= 1%` dipole image residual, `75%` worst-case separation from `1/r`).
+  - `oscillator_viscous_vs_dry_friction`: zero separation at `n = 1` by calibration, peaking strictly at the dry-friction arrest cycle `n* = 10` (`A_dry = 0` vs `A_visc = 0.3487 m`).
+
+---
+
+## 4. Scope, Limitations, & AI-Assistance Disclosure
+
+- **Scope & Limitations**: `tools/knowledge_graph.py` performs deterministic structural graph validation, exact transitive closure over `depends_on`, IEEE-754 double-precision AGM/RK4 physics calculations, and live existence/symbol checks on repository `.antt` files. It does not invoke the Rattle/AnTT theorem prover (`rattle_build_executed: false`) and does not model unmodeled environmental residuals in the pendulum solver (buoyancy, air drag, wire mass/stretch, pivot compliance are flagged qualitatively).
+- **AI-Assistance Disclosure**: Schema, graphs, CLI engine, tests, and documentation were authored with AI assistance and verified mechanically via `tests/test_knowledge_graph.py` and full repository test suites.

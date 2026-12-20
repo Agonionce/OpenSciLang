@@ -1,0 +1,753 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "cross_kernel_composition",
+  "title": "OpenSciLang Cross-Kernel Composition & Competing-Theory Knowledge Graph",
+  "summary": "Connects real merged OpenSciLang Stage 1/2/3 Rattle kernels and conjecture audits across four scientific domains: Coulomb (1785) total torsion vs micrometer-only trap, Newton (1701) cooling vs Stefan-Boltzmann T^4 vs 1D Heat PDE FTCS, Einstein (1905) vs Galilean velocity addition (pq <= 65), and competing empirical/symbolic cosmology & dark-matter halo models.",
+  "sources": {
+    "coulomb_1785": {
+      "citation": "C.-A. Coulomb, Premier Memoire sur l'Electricite et le Magnetisme, Memoires de l'Academie royale des sciences, 1785 (1789 Paris Bachelier offprint)",
+      "year": 1785,
+      "locator": "pp. 573-576 (three torsion-balance trials and footnotes 1-3)",
+      "url_or_doi": "https://archive.org/details/mmoiressurllectr00coul"
+    },
+    "newton_1701": {
+      "citation": "I. Newton (anonymous), 'Scala graduum caloris. Calorum descriptiones & signa', Philosophical Transactions 22, 824-829, 1701",
+      "year": 1701,
+      "locator": "pp. 824-829 (geometric cooling table and ambient-excess statement)",
+      "url_or_doi": "10.1098/rstl.1700.0082"
+    },
+    "einstein_1905": {
+      "citation": "A. Einstein, 'On the Electrodynamics of Moving Bodies', 1905 (1920 English translation)",
+      "year": 1905,
+      "locator": "Section 5: Addition-Theorem of Velocities",
+      "url_or_doi": "https://en.wikisource.org/wiki/On_the_Electrodynamics_of_Moving_Bodies"
+    },
+    "openscilang_flagship": {
+      "citation": "OpenSciLang Repository Documentation: Flagship Verification Roadmap",
+      "year": 2026,
+      "locator": "docs/flagship.md (Stages 0-4, velocity pq <= 65 cutoff, 1D heat FTCS)",
+      "url_or_doi": "https://github.com/Ephemeral6/OpenSciLang"
+    },
+    "bartlett_esr_2023": {
+      "citation": "D. J. Bartlett, H. Desmond, and P. G. Ferreira, 'Exhaustive Symbolic Regression', IEEE Trans. Evol. Comput. preprint arXiv:2211.11461v2, May 2023",
+      "year": 2023,
+      "locator": "Section III-IV & Table II Rank 1 (p. 9, H(z)^2 = theta_0 * x^x with x = 1 + z)",
+      "url_or_doi": "10.48550/arXiv.2211.11461"
+    },
+    "botbol_pysr_2026": {
+      "citation": "M. Botbol, V. Belokurov, N. W. Evans, and P. T. Zeng, 'A Simple Analytic Distribution Function for Cosmological Dark Matter Haloes from Symbolic Regression', arXiv:2611.35205v1, Nov 2026",
+      "year": 2026,
+      "locator": "Section 4.2-5.1, Table 2 row 4 (f ~ [eps/(1-eps)]^(ln 10)), Table 3-4, Appendix B-C",
+      "url_or_doi": "10.48550/arXiv.2611.35205"
+    }
+  },
+  "nodes": [
+    {
+      "id": "ck.coulomb.assumption.total_torsion",
+      "kind": "assumption",
+      "title": "Total wire torsion equals micrometer twist plus angular separation (tau = mic + d)",
+      "statement": "The restoring torque on the movable pith ball is proportional to total suspension-wire twist tau = mic + d, never the micrometer reading mic alone.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "tau",
+          "meaning": "Total wire torsion angle (mic + d)",
+          "unit": "deg",
+          "historical_symbol": "torsion totale (Coulomb 1785 p. 574)",
+          "modern_symbol": "tau"
+        },
+        {
+          "symbol": "d",
+          "meaning": "Angular separation between pith balls",
+          "unit": "deg",
+          "historical_symbol": "distance angulaire",
+          "modern_symbol": "d"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_coulomb_total_tau",
+          "text": "Linear wire elasticity and positive separation d > 0 with zero-point uncertainty explicitly tracked.",
+          "provenance": "stated_in_source",
+          "source_locator": "Coulomb (1785) pp. 573-574"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "coulomb_1785",
+          "target_kind": "source",
+          "locator": "pp. 573-574",
+          "note": "Explicitly sums micrometer angle and separation (126+18=144, 567+8.5=575.5)."
+        }
+      ],
+      "repo_links": [
+        "contributions/coulomb-source/three-trials-exponent.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.coulomb.kernel.inv_sq",
+      "kind": "model",
+      "title": "Verified Coulomb inverse-square exact & 5%-tolerance rational kernel",
+      "statement": "Verifies tau2 == tau1 * (d1/d2)^2 and |tau2 - pred| <= pred / 20 directly in native.Rat under strict positivity ValidCoulombPair.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "tau1",
+          "meaning": "Total torsion in Trial 1",
+          "unit": "deg (scaled)",
+          "historical_symbol": "36 deg",
+          "modern_symbol": "tau_1"
+        },
+        {
+          "symbol": "tau2",
+          "meaning": "Total torsion in Trial 2",
+          "unit": "deg (scaled)",
+          "historical_symbol": "144 deg",
+          "modern_symbol": "tau_2"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "coulomb_rattle_spec",
+          "text": "Anti-cheating native.Rat specification without pre-cleared denominators.",
+          "provenance": "derived",
+          "source_locator": "kernel/coulomb/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "ck.coulomb.assumption.total_torsion",
+          "relation": "requires_assumption",
+          "note": "Inputs tau1, tau2 must carry total torsion mic + d."
+        }
+      ],
+      "cites": [
+        {
+          "target": "coulomb_1785",
+          "target_kind": "source",
+          "locator": "pp. 573-574",
+          "note": "Trials 1-2 exact (46656 == 46656); Trial 3 raw (-10.88%) rejected at 5%."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/coulomb/specs/Lib.antt",
+        "symbols": [
+          "ValidCoulombPair",
+          "CoulombExactRat",
+          "CoulombWithinTolRat"
+        ]
+      },
+      "repo_links": [
+        "contributions/coulomb-source/rattle-coulomb-kernel.json",
+        "contributions/coulomb-source/three-trials-exponent.json"
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Coulomb Trial 3 raw reading (tau3 = 575.5 deg, d3 = 8.5 deg)",
+          "witness": "575.5 * 8.5^2 = 41579.875 vs 46656 (-10.88% deficit).",
+          "quantitative_effect": "Strictly rejected by CoulombWithinTolRat at 5% tolerance."
+        }
+      ]
+    },
+    {
+      "id": "ck.coulomb.trap.micrometer_only",
+      "kind": "counterexample",
+      "title": "Micrometer-only substitution trap on Coulomb Trials 2-3 (289/288 false pass)",
+      "statement": "Passing raw micrometer angles (mic2=126, mic3=567) instead of total torsion (144, 575.5) yields (567 * 8.5^2) / (126 * 18^2) = 289/288 (+0.347%), falsely passing a 5% check when the true reading deviates by -10.88%.",
+      "status": "falsified_outside_domain",
+      "variables": [],
+      "assumptions": [
+        {
+          "id": "mic_only_trap",
+          "text": "Demonstrates why adapters must enforce tau = mic + d structurally.",
+          "provenance": "derived",
+          "source_locator": "contributions/coulomb-source/three-trials-exponent.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "coulomb_1785",
+          "target_kind": "source",
+          "locator": "p. 573",
+          "note": "Primary micrometer vs total-torsion readings."
+        },
+        {
+          "target": "ck.coulomb.assumption.total_torsion",
+          "target_kind": "node",
+          "locator": "violated assumption",
+          "note": "Bibliographic pointer only (not a dependency)."
+        },
+        {
+          "target": "ck.coulomb.kernel.inv_sq",
+          "target_kind": "node",
+          "locator": "affected check",
+          "note": "Bibliographic pointer only."
+        }
+      ],
+      "repo_links": [
+        "contributions/coulomb-source/three-trials-exponent.json"
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Omitting separation angle d from total torsion",
+          "witness": "1134 * 17^2 / (252 * 36^2) = 289 / 288 (+0.347%) vs true 332639 / 373248 (-10.88%).",
+          "quantitative_effect": "Turns an 11% rejection into a spurious 0.35% match."
+        }
+      ]
+    },
+    {
+      "id": "ck.thermal.assumption.small_excess_const_h",
+      "kind": "assumption",
+      "title": "Constant effective heat-transfer coefficient (small temperature excess)",
+      "statement": "Surface cooling rate is proportional to temperature excess above ambient (T - Ta) with constant coefficient h_tot independent of T.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "Ta",
+          "meaning": "Ambient temperature",
+          "unit": "K",
+          "historical_symbol": "calor atmosphaerae (Newton 1701 p. 828)",
+          "modern_symbol": "T_a"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_const_h",
+          "text": "Holds when (T - Ta) << Ta or strong forced convection dominates Stefan-Boltzmann T^4 radiation.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Newton (1701) p. 828; contributions/cooling-attack/three-sample-radiation.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "p. 828",
+          "note": "Uniform wind cooling statement."
+        }
+      ],
+      "repo_links": [
+        "contributions/cooling-attack/three-sample-radiation.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.thermal.assumption.cfl_half",
+      "kind": "assumption",
+      "title": "Explicit 1D FTCS CFL stability bound r <= 1/2",
+      "statement": "For 1D explicit FTCS diffusion on uniform mesh spacing dx > 0, Fourier number r = (alpha * dt) / dx^2 satisfies r <= 1/2.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "r",
+          "meaning": "Mesh Fourier number (alpha * dt) / dx^2",
+          "unit": "dimensionless",
+          "historical_symbol": "Courant-Friedrichs-Lewy / von Neumann diffusion number",
+          "modern_symbol": "r"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_cfl_half",
+          "text": "Guarantees convex stencil weights (1 - 2r >= 0) and discrete maximum principle.",
+          "provenance": "derived",
+          "source_locator": "kernel/heat/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openscilang_flagship",
+          "target_kind": "source",
+          "locator": "docs/flagship.md Stage 2",
+          "note": "Stage 2 1D rod diffusion stability gate."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/heat/specs/Lib.antt",
+        "symbols": [
+          "fourier_rat",
+          "CflStableRat"
+        ]
+      },
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.thermal.kernel.newton_cooling",
+      "kind": "model",
+      "title": "Verified Newton ambient-subtracted geometric cooling law",
+      "statement": "Equal-interval positive excesses d_i = T_i - Ta satisfy d1 / d0 == d2 / d1 in native.Rat (ambient-shift invariant).",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "d_i",
+          "meaning": "Temperature excess T_i - Ta at sample i",
+          "unit": "K",
+          "historical_symbol": "excessus calorum (Newton 1701 p. 828)",
+          "modern_symbol": "Delta T_i"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "newton_geo_spec",
+          "text": "Verified directly in native.Rat via GeometricDecayRat and GeometricAboveAmbientRat.",
+          "provenance": "derived",
+          "source_locator": "kernel/cooling/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "ck.thermal.assumption.small_excess_const_h",
+          "relation": "requires_assumption",
+          "note": "Requires constant effective cooling coefficient across all three samples."
+        }
+      ],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "pp. 824-828",
+          "note": "Geometric progression of excesses above ambient."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/cooling/specs/Lib.antt",
+        "symbols": [
+          "GeometricDecayRat",
+          "GeometricAboveAmbientRat"
+        ]
+      },
+      "repo_links": [
+        "contributions/cooling-attack/rattle-cooling-kernel.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.thermal.kernel.stefan_boltzmann_departure",
+      "kind": "model",
+      "title": "Verified Stefan-Boltzmann T^4 radiative super-linear cooling departure",
+      "statement": "At high temperature, h_rad = eps * sigma * (T^2 + Ta^2)(T + Ta) rises up to 29.15x its small-excess limit 4*eps*sigma*Ta^3 at 1000 C (Ta = 10 C), producing RadiativeSuperLinearRat (d1/d0 < d2/d1) without relying on small-excess linearity.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "h_rad",
+          "meaning": "Equivalent radiative heat-transfer coefficient",
+          "unit": "W/(m^2*K)",
+          "historical_symbol": "Stefan-Boltzmann T^4 departure",
+          "modern_symbol": "h_rad"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "sb_radiation_factor",
+          "text": "Gray-body surface emissivity eps and absolute Kelvin temperature scale T > Ta > 0.",
+          "provenance": "derived",
+          "source_locator": "kernel/cooling/specs/Lib.antt; contributions/cooling-attack/three-sample-radiation.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "pp. 826-828",
+          "note": "High-temperature red-hot iron regime where Newton extrapolated Sb/Pb."
+        },
+        {
+          "target": "ck.thermal.assumption.small_excess_const_h",
+          "target_kind": "node",
+          "locator": "regime contrast",
+          "note": "Bibliographic contrast only; radiative model remains valid when small-excess assumption is dropped."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/cooling/specs/Lib.antt",
+        "symbols": [
+          "RadiativeSuperLinearRat",
+          "rad_factor",
+          "rad_small_excess_factor"
+        ]
+      },
+      "repo_links": [
+        "contributions/cooling-attack/three-sample-radiation.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.thermal.kernel.heat_pde_ftcs",
+      "kind": "model",
+      "title": "Verified 1D homogeneous rod FTCS heat diffusion kernel",
+      "statement": "Spatial-temporal 1D heat diffusion stencil u_next = r*u_l + (1-2r)*u_c + r*u_r with HalfUlpClose rounding and Stage 3 streaming binary heat_io.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "alpha",
+          "meaning": "Thermal diffusivity of homogeneous rod",
+          "unit": "m^2/s",
+          "historical_symbol": "Fourier thermal diffusivity",
+          "modern_symbol": "alpha"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "heat_ftcs_contract",
+          "text": "Constant diffusivity alpha and homogeneous Dirichlet boundaries u(0,t)=u(L,t)=0.",
+          "provenance": "derived",
+          "source_locator": "kernel/heat/specs/Lib.antt; kernel/heat_io/README.md"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "ck.thermal.assumption.cfl_half",
+          "relation": "requires_assumption",
+          "note": "Explicit FTCS stencil requires r <= 1/2 for stability and maximum principle."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openscilang_flagship",
+          "target_kind": "source",
+          "locator": "docs/flagship.md Stage 2",
+          "note": "Continuous-to-discrete flagship model."
+        },
+        {
+          "target": "ck.thermal.kernel.newton_cooling",
+          "target_kind": "node",
+          "locator": "lumped vs distributed thermal analogy",
+          "note": "Bibliographic cross-reference only; 1D conduction does not depend on lumped cooling."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/heat/specs/Lib.antt",
+        "symbols": [
+          "ftcs_step_rat",
+          "HalfUlpClose",
+          "mode_amp_rat"
+        ]
+      },
+      "repo_links": [
+        "kernel/heat_io/README.md"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.kinematics.assumption.low_speed_pq65",
+      "kind": "assumption",
+      "title": "Derived low-speed admissibility cutoff pq <= 65 for 0.1% relative error",
+      "statement": "On the discrete speed grid a = p/256, b = q/256 (units of c), |G - E| <= E/1000 holds if and only if p * q <= 65 (795 of 65,536 pairs).",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "p",
+          "meaning": "First collinear speed numerator (a = p/256 c)",
+          "unit": "dimensionless",
+          "historical_symbol": "v / c (Einstein 1905 §5)",
+          "modern_symbol": "beta_1"
+        },
+        {
+          "symbol": "q",
+          "meaning": "Second collinear speed numerator (b = q/256 c)",
+          "unit": "dimensionless",
+          "historical_symbol": "w / c (Einstein 1905 §5)",
+          "modern_symbol": "beta_2"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_pq65",
+          "text": "Derived from exact rational budget |G - E| <= E/1000 without baking 65 into the specification.",
+          "provenance": "derived",
+          "source_locator": "kernel/velocity/specs/Lib.antt; docs/flagship.md"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openscilang_flagship",
+          "target_kind": "source",
+          "locator": "docs/flagship.md",
+          "note": "Exact boundary (5,13) pass vs (6,11) fail."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/velocity/specs/Lib.antt",
+        "symbols": [
+          "EinsteinRatWithinBudget",
+          "WithinBudget"
+        ]
+      },
+      "repo_links": [
+        "docs/flagship.md",
+        "contributions/velocity-attack/stage1-rattle-criterion.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.kinematics.kernel.relativistic_addition",
+      "kind": "model",
+      "title": "Verified Einstein (1905 §5) collinear relativistic velocity addition",
+      "statement": "E(a, b) = (a + b) / (1 + a * b) is strictly subluminal (E < 1) for all 0 <= a, b < 1.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "E",
+          "meaning": "Relativistic composite speed in units of c",
+          "unit": "c",
+          "historical_symbol": "V (Einstein 1905 §5)",
+          "modern_symbol": "beta_rel"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "einstein_collinear",
+          "text": "Collinear inertial frames with same direction and speeds a, b in [0, 1).",
+          "provenance": "stated_in_source",
+          "source_locator": "Einstein (1905) §5; kernel/velocity/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "einstein_1905",
+          "target_kind": "source",
+          "locator": "§5",
+          "note": "Addition-theorem of velocities."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/velocity/specs/Lib.antt",
+        "symbols": [
+          "einstein_rat",
+          "SubluminalRat"
+        ]
+      },
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.kinematics.kernel.galilean_approx",
+      "kind": "approximation",
+      "title": "Verified Galilean velocity addition gated by pq <= 65",
+      "statement": "G(a, b) = a + b approximates E(a, b) within 0.1% relative error strictly on the verified domain p * q <= 65 (Stage 3 ELF velocity_io).",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "G",
+          "meaning": "Galilean composite speed a + b",
+          "unit": "c",
+          "historical_symbol": "v + w",
+          "modern_symbol": "beta_gal"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "galilean_gated",
+          "text": "Admissible solely when pq <= 65; rejected at (6, 11) even though both speeds are < 0.05c.",
+          "provenance": "derived",
+          "source_locator": "kernel/velocity/specs/Lib.antt; kernel/velocity_io/README.md"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "ck.kinematics.kernel.relativistic_addition",
+          "relation": "approximates",
+          "note": "Low-speed approximation to Einstein §5 exact law."
+        },
+        {
+          "target": "ck.kinematics.assumption.low_speed_pq65",
+          "relation": "requires_assumption",
+          "note": "0.1% relative budget requires pq <= 65."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openscilang_flagship",
+          "target_kind": "source",
+          "locator": "docs/flagship.md",
+          "note": "Stage 1/3 flagship admissibility check."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/velocity/specs/Lib.antt",
+        "symbols": [
+          "galilean_rat",
+          "RatWithinBudget"
+        ]
+      },
+      "repo_links": [
+        "kernel/velocity_io/README.md"
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "p = 6, q = 11 (pq = 66) or p = 192, q = 192",
+          "witness": "(6, 11) exceeds 0.1% budget; (192, 192) gives G = 1.5c > c while E = 0.96c.",
+          "quantitative_effect": "Superluminal breakdown outside low-speed regime."
+        }
+      ]
+    },
+    {
+      "id": "ck.empirical.assumption.low_z_training_window",
+      "kind": "assumption",
+      "title": "Low-redshift empirical calibration window (Pantheon+ z in [0.01, 2.26])",
+      "statement": "Empirical symbolic-regression expansion candidates calibrated solely on low-z supernova luminosity distances without high-z CMB or radiation-era boundary constraints.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "z",
+          "meaning": "Cosmological redshift",
+          "unit": "dimensionless",
+          "historical_symbol": "spectral shift",
+          "modern_symbol": "z"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_low_z_window",
+          "text": "Training data restricted to late-time Pantheon+ SNe Ia (a in [0.307, 0.990]).",
+          "provenance": "stated_in_source",
+          "source_locator": "contributions/esr-expansion-ii-1/high-z-divergence-mdl-and-unit-invariance-audit.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "bartlett_esr_2023",
+          "target_kind": "source",
+          "locator": "Pantheon+ fit window (z <= 2.261)",
+          "note": "Calibration range of ESR Table II cosmological candidates."
+        }
+      ],
+      "repo_links": [
+        "contributions/esr-expansion-ii-1/high-z-divergence-mdl-and-unit-invariance-audit.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "ck.empirical.audit.esr_expansion_ii_1",
+      "kind": "counterexample",
+      "title": "Falsified high-z extrapolation: ESR Table II Rank 1 H(z)^2 = theta_0 * (1+z)^(1+z) vs flat LCDM",
+      "statement": "Symbolic candidate H(z)^2 = theta_0 * x^x (x = 1 + z, theta_0 = 5345.02 km^2 s^-2 Mpc^-2) matches flat LCDM through O(z^2) on Pantheon+, but violates the Dominant Energy Condition (w_eff > +1) for z > 1.904025 inside Pantheon+ (z <= 2.261), collapses cosmic age to 9.5867 Gyr (-23.45%) and comoving horizon to 5,067.21 Mpc (40.3% of LCDM to z=1089), and explodes to 10^1651.08x H_LCDM at CMB z = 1089.",
+      "status": "falsified_outside_domain",
+      "variables": [
+        {
+          "symbol": "H",
+          "meaning": "Hubble expansion rate",
+          "unit": "km/(s*Mpc)",
+          "historical_symbol": "Hubble parameter",
+          "modern_symbol": "H(z)"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "esr_ii_1_audit",
+          "text": "Audited via exact analytic w_eff(x) and Simpson age/horizon integrals against Table II Rank 37 flat LCDM.",
+          "provenance": "derived",
+          "source_locator": "contributions/esr-expansion-ii-1/high-z-divergence-mdl-and-unit-invariance-audit.json"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "ck.empirical.assumption.low_z_training_window",
+          "relation": "requires_assumption",
+          "note": "Only empirically competitive inside low-z Pantheon+ window."
+        }
+      ],
+      "cites": [
+        {
+          "target": "bartlett_esr_2023",
+          "target_kind": "source",
+          "locator": "Table II Rank 1, p. 9",
+          "note": "Source symbolic expression H(z)^2 = theta_0 * x^x."
+        }
+      ],
+      "repo_links": [
+        "contributions/esr-expansion-ii-1/high-z-divergence-mdl-and-unit-invariance-audit.json"
+      ],
+      "disputes": [
+        {
+          "summary": "Low-z MDL preference does not imply high-z physical validity or energy-condition compliance.",
+          "source_locator": "contributions/esr-expansion-ii-1/high-z-divergence-mdl-and-unit-invariance-audit.json",
+          "status": "falsified_outside_domain"
+        }
+      ],
+      "failure_records": [
+        {
+          "regime": "z > 1.904025 (inside Pantheon+) through CMB z = 1089",
+          "witness": "w_eff = +1.372 at z = 2.261; t_0 = 9.5867 Gyr; chi = 5,067.21 Mpc; H_ESR/H_LCDM = 10^1651.08 at z = 1089.",
+          "quantitative_effect": "Super-exponential high-z blow-up and future NEC violation (w_eff < -1 for a > e)."
+        }
+      ]
+    },
+    {
+      "id": "ck.empirical.audit.pysr_halo_ratio",
+      "kind": "counterexample",
+      "title": "Symbolic DF pitfall: PySR dark-matter halo ratio separatrix, log-base cusp/core transition, & non-bijection",
+      "statement": "Audits f(eps) ~ [eps/(1-eps)]^(ln 10) (Table 2 row 4) and generalized Form 1 (nu = 2.347 +- 0.019): crossing the Keplerian separatrix nu_c ~ 2.336543 jumps Halo 02 r_trunc from 62.49 Mpc to 93.04 Gpc (38.79x total mass), changing regression log-base from 10 to e flips cusp to finite core (2F1(2,1;7/2;1)=5), and Section 4.2 misclassifies T_2 = sqrt(eps/(1-eps)) as a bijection onto R.",
+      "status": "open_dispute",
+      "variables": [
+        {
+          "symbol": "f",
+          "meaning": "Isotropic halo phase-space distribution function f(eps)",
+          "unit": "M_sun / (kpc^3 * (km/s)^3)",
+          "historical_symbol": "Eddington energy distribution function",
+          "modern_symbol": "f(eps_hat)"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "pysr_ratio_audit",
+          "text": "Adaptive Poisson integration, Gauss hypergeometric summation, and domain-image audit.",
+          "provenance": "derived",
+          "source_locator": "contributions/pysr-ratio/separatrix-bifurcation-logbase-and-bijection-audit.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "botbol_pysr_2026",
+          "target_kind": "source",
+          "locator": "Section 4.2-5.1, Table 2 row 4, Appendix B-C",
+          "note": "Primary distribution-function symbolic regression manuscript."
+        },
+        {
+          "target": "ck.empirical.audit.esr_expansion_ii_1",
+          "target_kind": "node",
+          "locator": "related symbolic-regression audit",
+          "note": "Bibliographic cross-reference only; halo DF does not depend on cosmological low-z window."
+        }
+      ],
+      "repo_links": [
+        "contributions/pysr-ratio/separatrix-bifurcation-logbase-and-bijection-audit.json"
+      ],
+      "disputes": [
+        {
+          "summary": "Outer-branch extrapolation sensitivity across nu_c ~ 2.336543, log-base dependence, and Auriga-only DMO scope require explicit domain restrictions.",
+          "source_locator": "contributions/pysr-ratio/separatrix-bifurcation-logbase-and-bijection-audit.json",
+          "status": "open"
+        }
+      ],
+      "failure_records": [
+        {
+          "regime": "Crossing separatrix nu = ln 10 -> 2.347 or changing log base 10 -> e",
+          "witness": "Halo 02 r_trunc: 62.49 Mpc -> 93.04 Gpc (M_tot/M_vir: 1.56x -> 60.29x); base e gives finite core 2F1 = 5 (gamma_in = 0).",
+          "quantitative_effect": "Qualitative outer-branch and central-cusp regime flips under minor parameter or log-base changes."
+        }
+      ]
+    }
+  ]
+}

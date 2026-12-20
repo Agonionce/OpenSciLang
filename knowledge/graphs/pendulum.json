@@ -1,0 +1,804 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "pendulum",
+  "title": "Multi-Paper Pendulum Knowledge Graph (Galileo 1638 -> Huygens 1673 -> Nelson & Olsson 1986 -> OpenStax)",
+  "summary": "Composable proposition graph separating nonlinear pendulum dynamics, small-angle linearization, exact AGM elliptic-integral period, pivot-to-COM length adapter (L_center = L_top + R), finite-sphere rotational inertia (L_eff = L_center + 2*R^2/(5*L_center)), and quantitative discrepancy decomposition while keeping bibliographic citations strictly isolated from logical dependencies.",
+  "sources": {
+    "galileo_1638": {
+      "citation": "G. Galilei, Discorsi e dimostrazioni matematiche intorno a due nuove scienze, Leiden: Elzevir, 1638",
+      "year": 1638,
+      "locator": "First Day (Giornata Prima), discussion of pendulum isochronism across wide and narrow arcs",
+      "url_or_doi": "https://archive.org/details/discorsiedimostr00gali"
+    },
+    "huygens_1673": {
+      "citation": "C. Huygens, Horologium Oscillatorium sive de motu pendulorum ad horologia aptato demonstrationes geometricae, Paris: F. Muguet, 1673",
+      "year": 1673,
+      "locator": "Parts I-IV (cycloidal isochrone and center of oscillation for rigid compound pendulums)",
+      "url_or_doi": "https://archive.org/details/horologiumoscill00huyg"
+    },
+    "nelson_olsson_1986": {
+      "citation": "R. A. Nelson and M. G. Olsson, 'The pendulum - Rich physics from a simple system', American Journal of Physics 54(2), 112-121, 1986",
+      "year": 1986,
+      "locator": "Sections II-VI and Table I (exact elliptic-integral period, finite spherical bob inertia, buoyancy, air drag, wire mass/stretch)",
+      "url_or_doi": "10.1119/1.14703"
+    },
+    "openstax_up1_15_4": {
+      "citation": "OpenStax, University Physics Volume 1, Section 15.4: Pendulums, 2016",
+      "year": 2016,
+      "locator": "Section 15.4 (Simple & Physical Pendulums: small-angle simple pendulum period and physical pendulum period)",
+      "url_or_doi": "https://openstax.org/books/university-physics-volume-1/pages/15-4-pendulums"
+    }
+  },
+  "nodes": [
+    {
+      "id": "pendulum.assumption.uniform_gravity",
+      "kind": "assumption",
+      "title": "Uniform downward gravitational field",
+      "statement": "Gravitational acceleration g is spatially uniform, strictly positive, and constant in time over the sweep of the bob.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "g",
+          "meaning": "Local gravitational acceleration",
+          "unit": "m/s^2",
+          "historical_symbol": "proportional fall distance in unit time",
+          "modern_symbol": "g"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_uniform_g",
+          "text": "Vertical gradient dg/dz and Earth-rotation Coriolis deflection are negligible over lab swing height.",
+          "provenance": "stated_in_source",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4; Nelson & Olsson (1986) §II"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4",
+          "note": "Constant local gravitational acceleration g."
+        },
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "§II, p. 112",
+          "note": "Precision g measurement context."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.assumption.massless_inextensible_rod",
+      "kind": "assumption",
+      "title": "Massless, inextensible suspension string or rod",
+      "statement": "Suspension wire has negligible mass (m_wire << m_bob) and negligible elastic stretch under centrifugal + gravitational tension.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "L",
+          "meaning": "Constant distance from pivot to reference point on bob",
+          "unit": "m",
+          "historical_symbol": "length of cord",
+          "modern_symbol": "L"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_massless_wire",
+          "text": "Wire mass m_wire / m_bob and elastic elongation mgL / (EA) are neglected.",
+          "provenance": "stated_in_source",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4; Nelson & Olsson (1986) §IV-V"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4",
+          "note": "Ideal massless string assumption."
+        },
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "§IV-V, pp. 115-118",
+          "note": "Quantifies finite wire mass and static/dynamic stretching corrections."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Heavy rod or compliant elastic string",
+          "witness": "m_wire / m_bob = 0.03 shifts effective period by -m_wire/(12*m_bob) ~ -0.25%.",
+          "quantitative_effect": "Requires compound pendulum wire-inertia term (-m_wire / (12*m_bob)) from Nelson & Olsson (1986), Am. J. Phys. 54(2), pp. 112-121."
+        }
+      ]
+    },
+    {
+      "id": "pendulum.assumption.frictionless_vacuum",
+      "kind": "assumption",
+      "title": "Frictionless pivot and vacuum (no buoyancy or aerodynamic drag)",
+      "statement": "Pivot friction, air buoyancy, hydrodynamic added mass, and viscous/quadratic aerodynamic drag are zero.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "rho_air",
+          "meaning": "Ambient fluid mass density (assumed 0)",
+          "unit": "kg/m^3",
+          "historical_symbol": "resistance of the medium (Galileo 1638)",
+          "modern_symbol": "rho_air"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_vacuum",
+          "text": "Energy is conserved during oscillation; buoyancy (rho_air / rho_bob) and Stokes/quadratic drag vanish.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Nelson & Olsson (1986) §VI & Table I"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "§VI, pp. 118-120",
+          "note": "Buoyancy (~+0.007% for brass in air) and added-mass (~+0.0035%) corrections."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Low-density bob in air or water",
+          "witness": "Hollow plastic sphere (rho_bob = 100 kg/m^3) in air (1.2 kg/m^3): buoyancy increases T by ~+0.6%.",
+          "quantitative_effect": "Delta T / T ~ +0.5 * (rho_air / rho_bob) plus added-mass term."
+        }
+      ]
+    },
+    {
+      "id": "pendulum.assumption.point_mass_bob",
+      "kind": "assumption",
+      "title": "Point-mass bob (zero radius R = 0)",
+      "statement": "Bob mass is concentrated at a geometric point at distance L from the pivot, so rotational inertia about its center of mass is I_cm = 0.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "R",
+          "meaning": "Spherical bob radius (idealized as 0)",
+          "unit": "m",
+          "historical_symbol": "semidiameter of sphere (Huygens 1673)",
+          "modern_symbol": "R"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_point_mass",
+          "text": "I_cm / (m * L_center^2) = (2/5) * (R / L_center)^2 is neglected.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4",
+          "note": "Simple pendulum idealizes the bob as a point mass."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Short pendulum with large spherical bob (R / L_center >= 0.1)",
+          "witness": "R = 0.05 m, L_center = 0.20 m (R/L = 0.25): L_eff/L = 1.025, period error +1.242%.",
+          "quantitative_effect": "Violates 1% tolerance even at infinitesimal release angle theta0 -> 0."
+        }
+      ]
+    },
+    {
+      "id": "pendulum.assumption.small_angle",
+      "kind": "assumption",
+      "title": "Small-angle linearization regime",
+      "statement": "Maximum angular displacement theta0 is sufficiently small that replacing sin(theta) with theta keeps period error within the caller's relative tolerance.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "theta0",
+          "meaning": "Peak release angle from vertical",
+          "unit": "rad",
+          "historical_symbol": "arc of swing (Galileo 1638, Huygens 1673)",
+          "modern_symbol": "theta_0"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_small_angle",
+          "text": "sin(theta) = theta + O(theta^3 / 6); exact period shift T(theta0)/T0 - 1 >= theta0^2 / 16.",
+          "provenance": "stated_in_source",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4; Nelson & Olsson (1986) §II"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4",
+          "note": "Textbook threshold theta0 < 15 deg keeps error below ~0.43%."
+        },
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "§II (elliptic-integral power-series expansion), pp. 112-121",
+          "note": "Exact series T(theta0)/T0 = 1 + (1/16)*theta0^2 + (11/3072)*theta0^4 + ..."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Large release angle (theta0 >= 23 deg for 1% tol; theta0 = 60 deg gives +7.318%)",
+          "witness": "At theta0 = 60 deg (pi/3 rad), T_AGM / T0 = 1.0731820071493645 (+7.32%).",
+          "quantitative_effect": "Small-angle T0 underestimates true period by 6.82% relative to T_AGM at 60 deg."
+        }
+      ]
+    },
+    {
+      "id": "pendulum.assumption.rigid_spherical_bob",
+      "kind": "assumption",
+      "title": "Rigid uniform solid spherical bob of radius R",
+      "statement": "The bob is a rigid, homogeneous solid sphere of radius R > 0 rigidly aligned with the rod/wire axis, giving center-of-mass moment of inertia I_cm = (2/5) m R^2.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "R",
+          "meaning": "Radius of uniform solid spherical bob",
+          "unit": "m",
+          "historical_symbol": "semidiameter (Huygens 1673, Part IV, center of oscillation of a sphere)",
+          "modern_symbol": "R"
+        },
+        {
+          "symbol": "I_cm",
+          "meaning": "Moment of inertia about sphere center of mass",
+          "unit": "kg*m^2",
+          "historical_symbol": "center of oscillation excess (2/5)*R^2/L",
+          "modern_symbol": "I_cm"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_solid_sphere",
+          "text": "Bob is solid and homogeneous (I_cm = 2/5 m R^2) and suspended from its top surface at distance L_top from the pivot.",
+          "provenance": "stated_in_source",
+          "source_locator": "Huygens (1673) Part IV (center of oscillation of a sphere); Nelson & Olsson (1986), Am. J. Phys. 54(2), pp. 112-121 (finite-sphere I_cm = (2/5) m R^2)"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "huygens_1673",
+          "target_kind": "source",
+          "locator": "Part IV (center of oscillation of a suspended sphere)",
+          "note": "First geometric proof of center of oscillation of a suspended sphere."
+        },
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "finite spherical bob inertia, pp. 112-121",
+          "note": "I = m L_center^2 + (2/5) m R^2."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.eom",
+      "kind": "equation",
+      "title": "Nonlinear simple pendulum equation of motion",
+      "statement": "d^2(theta)/dt^2 + (g / L_center) * sin(theta) = 0 for a point-mass bob under uniform gravity, massless inextensible string, and zero damping.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "theta",
+          "meaning": "Angular displacement from downward vertical",
+          "unit": "rad",
+          "historical_symbol": "arc angle",
+          "modern_symbol": "theta(t)"
+        },
+        {
+          "symbol": "L_center",
+          "meaning": "Distance from pivot to bob center of mass",
+          "unit": "m",
+          "historical_symbol": "pendulum length",
+          "modern_symbol": "L_center"
+        },
+        {
+          "symbol": "g",
+          "meaning": "Gravitational acceleration",
+          "unit": "m/s^2",
+          "historical_symbol": "gravity constant",
+          "modern_symbol": "g"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "eom_derivation",
+          "text": "Torque balance m L_center^2 d^2(theta)/dt^2 = -m g L_center sin(theta) cancels m.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4 (Simple Pendulum); Nelson & Olsson (1986), Am. J. Phys. 54(2), pp. 112-121 (nonlinear simple pendulum EOM)"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.assumption.uniform_gravity",
+          "relation": "requires_assumption",
+          "note": "Restoring torque uses constant uniform g."
+        },
+        {
+          "target": "pendulum.assumption.massless_inextensible_rod",
+          "relation": "requires_assumption",
+          "note": "Fixed length L_center and zero wire inertia."
+        },
+        {
+          "target": "pendulum.assumption.frictionless_vacuum",
+          "relation": "requires_assumption",
+          "note": "No dissipative or buoyancy torque terms."
+        },
+        {
+          "target": "pendulum.assumption.point_mass_bob",
+          "relation": "requires_assumption",
+          "note": "Moment of inertia taken as m L_center^2 without I_cm."
+        }
+      ],
+      "cites": [
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "nonlinear simple pendulum EOM, pp. 112-121",
+          "note": "Exact planar simple pendulum equation of motion."
+        },
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4 (Simple Pendulum)",
+          "note": "Introductory torque derivation."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.approx.small_angle",
+      "kind": "approximation",
+      "title": "Small-angle linearization sin(theta) ~ theta",
+      "statement": "Linearizes d^2(theta)/dt^2 + (g / L_center) sin(theta) = 0 to d^2(theta)/dt^2 + (g / L_center) theta = 0.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "theta",
+          "meaning": "Small angular displacement from vertical",
+          "unit": "rad",
+          "historical_symbol": "small arc",
+          "modern_symbol": "theta"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "small_angle_truncation",
+          "text": "Drops -theta^3/6 + theta^5/120 - ... in Taylor expansion of sin(theta).",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.eom",
+          "relation": "approximates",
+          "note": "Replaces nonlinear restoring term sin(theta) with theta."
+        },
+        {
+          "target": "pendulum.assumption.small_angle",
+          "relation": "requires_assumption",
+          "note": "Valid only while amplitude keeps relative period error <= tol."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4",
+          "note": "Small-angle harmonic approximation."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.formula.small_period",
+      "kind": "model",
+      "title": "Small-angle harmonic pendulum period T0",
+      "statement": "T0 = 2 * pi * sqrt(L_center / g), independent of mass and release amplitude theta0.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "T0",
+          "meaning": "Small-angle oscillation period",
+          "unit": "s",
+          "historical_symbol": "time of double oscillation",
+          "modern_symbol": "T_0"
+        },
+        {
+          "symbol": "L_center",
+          "meaning": "Pivot-to-COM length",
+          "unit": "m",
+          "historical_symbol": "pendulum length",
+          "modern_symbol": "L_center"
+        },
+        {
+          "symbol": "g",
+          "meaning": "Gravitational acceleration",
+          "unit": "m/s^2",
+          "historical_symbol": "gravity constant",
+          "modern_symbol": "g"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "harmonic_solution",
+          "text": "Closed-form period of linearized SHM equation with angular frequency sqrt(g / L_center).",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.4 (Simple Pendulum small-angle period)"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.approx.small_angle",
+          "relation": "derives_from",
+          "note": "Solved directly from linearized SHM ODE."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4 (Simple Pendulum)",
+          "note": "Standard textbook formula."
+        },
+        {
+          "target": "galileo_1638",
+          "target_kind": "source",
+          "locator": "First Day",
+          "note": "Historical discovery of L^(1/2) scaling and approximate isochronism."
+        }
+      ],
+      "disputes": [
+        {
+          "summary": "Galileo (1638) asserted circular-arc isochronism even for large arcs (up to 80-90 deg); Huygens (1673) showed only the cycloid is strictly isochronous and circular-arc period grows with theta0.",
+          "source_locator": "Galileo (1638) First Day; Huygens (1673) Part I",
+          "status": "falsified_outside_domain"
+        }
+      ],
+      "failure_records": [
+        {
+          "regime": "theta0 = 60 deg",
+          "witness": "L = 1.0 m, g = 9.80665 m/s^2 -> T0 = 2.006409 s vs T_AGM = 2.153242 s.",
+          "quantitative_effect": "Underestimates true large-angle period by 0.146833 s (-6.819%)."
+        }
+      ]
+    },
+    {
+      "id": "pendulum.formula.exact_agm",
+      "kind": "model",
+      "title": "Exact large-amplitude period via AGM elliptic integral",
+      "statement": "T_AGM(theta0) = T0 * (2 / pi) * K(sin(theta0 / 2)) = T0 / AGM(1, cos(theta0 / 2)) for 0 <= theta0 < pi.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "T_AGM",
+          "meaning": "Exact large-amplitude simple-pendulum period",
+          "unit": "s",
+          "historical_symbol": "complete elliptic integral of first kind K(k)",
+          "modern_symbol": "T(theta_0)"
+        },
+        {
+          "symbol": "theta0",
+          "meaning": "Peak release angle (0 < theta0 < pi)",
+          "unit": "rad",
+          "historical_symbol": "initial arc",
+          "modern_symbol": "theta_0"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "agm_identity",
+          "text": "Energy integral of nonlinear EOM equals complete elliptic integral K(sin(theta0/2)) = pi / (2 * AGM(1, cos(theta0/2))).",
+          "provenance": "derived",
+          "source_locator": "Nelson & Olsson (1986), Am. J. Phys. 54(2), pp. 112-121 (exact elliptic-integral period and AGM evaluation)"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.eom",
+          "relation": "derives_from",
+          "note": "Exact first-integral solution of nonlinear EOM without small-angle linearization."
+        }
+      ],
+      "cites": [
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "exact elliptic-integral period, pp. 112-121",
+          "note": "Exact elliptic integral and AGM evaluation."
+        },
+        {
+          "target": "huygens_1673",
+          "target_kind": "source",
+          "locator": "Part I",
+          "note": "Demonstrated circular-arc period increases with amplitude."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.adapter.bob_top_length",
+      "kind": "adapter",
+      "title": "Measurement adapter from string length L_top to center-of-mass length L_center",
+      "statement": "L_center = L_top + R, converting a ruler reading from pivot to the top attachment point of a spherical bob of radius R into the pivot-to-COM distance required by dynamics.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "L_top",
+          "meaning": "Measured string length from pivot to top surface of spherical bob",
+          "unit": "m",
+          "historical_symbol": "free cord length",
+          "modern_symbol": "L_top"
+        },
+        {
+          "symbol": "R",
+          "meaning": "Spherical bob radius",
+          "unit": "m",
+          "historical_symbol": "bob semidiameter",
+          "modern_symbol": "R"
+        },
+        {
+          "symbol": "L_center",
+          "meaning": "Distance from pivot to center of mass of bob",
+          "unit": "m",
+          "historical_symbol": "pivot-to-center length",
+          "modern_symbol": "L_center"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "adapter_geometry",
+          "text": "String attaches radially at the top pole of a uniform sphere so center of mass sits R below the attachment point.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Nelson & Olsson (1986) §IV, p. 115"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.assumption.rigid_spherical_bob",
+          "relation": "requires_assumption",
+          "note": "Requires uniform spherical geometry with known radius R."
+        }
+      ],
+      "cites": [
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "§IV, p. 115",
+          "note": "Distinguishes wire length from pivot-to-COM length L."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Substituting raw L_top in place of L_center for R > 0",
+          "witness": "L_top = 0.50 m, R = 0.025 m -> L_center = 0.525 m; raw L_top underestimates T0 by 2.410%.",
+          "quantitative_effect": "First-order relative period error ~ -R / (2 * L_center), far larger than (R/L)^2 inertia term."
+        }
+      ]
+    },
+    {
+      "id": "pendulum.correction.finite_sphere",
+      "kind": "correction",
+      "title": "Finite-sphere rotational inertia effective length L_eff",
+      "statement": "By the parallel-axis theorem I = m L_center^2 + (2/5) m R^2, a rigid uniform sphere acts as an equivalent simple pendulum of length L_eff = L_center + (2 * R^2) / (5 * L_center), giving small-angle period T_sphere = 2*pi*sqrt(L_eff/g) and exact large-angle period T_combined = T_sphere / AGM(1, cos(theta0/2)).",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "L_eff",
+          "meaning": "Equivalent simple-pendulum length (center of oscillation distance)",
+          "unit": "m",
+          "historical_symbol": "distance to center of oscillation (Huygens 1673)",
+          "modern_symbol": "L_eff"
+        },
+        {
+          "symbol": "L_center",
+          "meaning": "Pivot-to-COM length L_top + R",
+          "unit": "m",
+          "historical_symbol": "distance to center of gravity",
+          "modern_symbol": "L_center"
+        },
+        {
+          "symbol": "R",
+          "meaning": "Radius of uniform solid sphere",
+          "unit": "m",
+          "historical_symbol": "semidiameter of sphere",
+          "modern_symbol": "R"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "parallel_axis_sphere",
+          "text": "Rigid-body EOM (m L_center^2 + 2/5 m R^2) d^2(theta)/dt^2 = -m g L_center sin(theta) yields exact effective length L_eff = L_center * (1 + 2 R^2 / (5 L_center^2)).",
+          "provenance": "derived",
+          "source_locator": "Huygens (1673) Part IV (center of oscillation of a suspended sphere); Nelson & Olsson (1986), Am. J. Phys. 54(2), pp. 112-121 (finite-sphere I_cm = (2/5) m R^2); OpenStax Univ. Phys. Vol. 1 §15.4 (Physical Pendulum)"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.adapter.bob_top_length",
+          "relation": "measures_via",
+          "note": "Converts raw L_top into L_center = L_top + R before computing L_eff."
+        },
+        {
+          "target": "pendulum.assumption.uniform_gravity",
+          "relation": "requires_assumption",
+          "note": "Gravitational torque acts at center of mass with constant g."
+        },
+        {
+          "target": "pendulum.assumption.massless_inextensible_rod",
+          "relation": "requires_assumption",
+          "note": "Rod inertia is neglected relative to bob."
+        },
+        {
+          "target": "pendulum.assumption.frictionless_vacuum",
+          "relation": "requires_assumption",
+          "note": "Neglects buoyancy and fluid drag."
+        },
+        {
+          "target": "pendulum.assumption.rigid_spherical_bob",
+          "relation": "requires_assumption",
+          "note": "Uses solid-sphere I_cm = (2/5) m R^2."
+        }
+      ],
+      "cites": [
+        {
+          "target": "huygens_1673",
+          "target_kind": "source",
+          "locator": "Part IV (center of oscillation of a suspended sphere)",
+          "note": "Classic formula for center of oscillation of a suspended sphere."
+        },
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "finite-sphere inertia I_cm = (2/5) m R^2, pp. 112-121",
+          "note": "Finite spherical bob correction to period."
+        },
+        {
+          "target": "openstax_up1_15_4",
+          "target_kind": "source",
+          "locator": "§15.4 (Physical Pendulum)",
+          "note": "Physical pendulum period T = 2*pi*sqrt(I/(m*g*L))."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.discrepancy.large_angle",
+      "kind": "discrepancy",
+      "title": "Decomposed period discrepancy ledger (adapter vs amplitude vs inertia vs unmodeled residuals)",
+      "statement": "Separates total measured-vs-T0 period discrepancy into (1) missing L_top + R adapter error, (2) nonlinear large-angle elliptic error (T_AGM / T0 - 1), (3) finite-sphere rotational inertia error (sqrt(1 + 2R^2/(5 L_center^2)) - 1), and (4) remaining unmodeled physical residuals (air buoyancy, added mass, drag, wire mass/stretch, pivot compliance).",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "delta_rel",
+          "meaning": "Relative period discrepancy |T_model - T_ref| / T_ref",
+          "unit": "dimensionless",
+          "historical_symbol": "fractional timing error",
+          "modern_symbol": "delta_T / T"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "discrepancy_budget",
+          "text": "Compares T_raw(L_top), T0(L_center), T_AGM(L_center, theta0), T_sphere(L_eff), and T_combined(L_eff, theta0) while explicitly flagging residual environmental effects not in the vacuum rigid-sphere model.",
+          "provenance": "derived",
+          "source_locator": "Nelson & Olsson (1986) Table I, p. 120"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "pendulum.formula.small_period",
+          "relation": "derives_from",
+          "note": "Baseline small-angle point-mass period T0."
+        },
+        {
+          "target": "pendulum.formula.exact_agm",
+          "relation": "derives_from",
+          "note": "Exact large-amplitude elliptic-integral period T_AGM."
+        },
+        {
+          "target": "pendulum.correction.finite_sphere",
+          "relation": "derives_from",
+          "note": "Finite-sphere effective length L_eff and combined period."
+        }
+      ],
+      "cites": [
+        {
+          "target": "nelson_olsson_1986",
+          "target_kind": "source",
+          "locator": "Table I, p. 120",
+          "note": "Complete experimental error budget separating amplitude, bob inertia, buoyancy, and drag."
+        },
+        {
+          "target": "galileo_1638",
+          "target_kind": "source",
+          "locator": "First Day",
+          "note": "Historical baseline claim contrasted with finite-amplitude measurements."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "pendulum.bib.huygens_cycloid_note",
+      "kind": "bibliography_note",
+      "title": "Historical bibliographic note: Galileo's circular isochronism vs Huygens's cycloidal isochrone",
+      "statement": "Bibliographic commentary recording that Galileo (1638) overstated circular-arc isochronism and Huygens (1673) solved exact large-amplitude isochronism via cycloidal cheeks; cites the small-angle assumption and period nodes for historical cross-reference without logically depending on them.",
+      "status": "falsified_outside_domain",
+      "variables": [],
+      "assumptions": [
+        {
+          "id": "bib_note_record",
+          "text": "Historical metadata record only; carries no deductive dependency on circular small-angle approximations.",
+          "provenance": "stated_in_source",
+          "source_locator": "Galileo (1638) First Day; Huygens (1673) Part I"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "galileo_1638",
+          "target_kind": "source",
+          "locator": "First Day",
+          "note": "Original isochronism claim."
+        },
+        {
+          "target": "huygens_1673",
+          "target_kind": "source",
+          "locator": "Part I",
+          "note": "Cycloidal tautochrone refuting circular large-arc isochronism."
+        },
+        {
+          "target": "pendulum.assumption.small_angle",
+          "target_kind": "node",
+          "locator": "cross-reference",
+          "note": "Bibliographic pointer only (not a logical dependency)."
+        },
+        {
+          "target": "pendulum.formula.small_period",
+          "target_kind": "node",
+          "locator": "cross-reference",
+          "note": "Bibliographic pointer only (not a logical dependency)."
+        }
+      ],
+      "disputes": [
+        {
+          "summary": "Circular-arc isochronism fails outside small amplitudes; exact tautochrone requires a cycloidal path.",
+          "source_locator": "Huygens (1673) Part I",
+          "status": "falsified_outside_domain"
+        }
+      ],
+      "failure_records": []
+    }
+  ]
+}

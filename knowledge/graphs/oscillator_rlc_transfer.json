@@ -1,0 +1,925 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "oscillator_rlc_transfer",
+  "title": "Cross-Disciplinary Structure Transfer: Mechanical Spring-Mass-Damper Oscillator <-> Series RLC Circuit",
+  "summary": "Encodes the exact force-voltage mathematical isomorphism between a linear Hookean mechanical oscillator and a series RLC electrical circuit linked directly to merged OpenSciLang Rattle kernels (kernel/hooke, kernel/parallel, kernel/kirchhoff, kernel DC circuit) alongside explicit breakdown counterexamples (Coulomb dry friction and Hookean yield plasticity) proving fine-grained assumption revision.",
+  "sources": {
+    "newton_1687": {
+      "citation": "I. Newton, Philosophiae Naturalis Principia Mathematica, London, 1687",
+      "year": 1687,
+      "locator": "Axiomata, sive Leges Motus, Lex II",
+      "url_or_doi": "https://archive.org/details/philosophiaenatu00newt"
+    },
+    "hooke_1678": {
+      "citation": "R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London: John Martyn, 1678",
+      "year": 1678,
+      "locator": "pp. [1]-[4], 'Ut tensio, sic vis'",
+      "url_or_doi": "https://archive.org/details/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678"
+    },
+    "kirchhoff_1845": {
+      "citation": "G. Kirchhoff, 'Ueber den Durchgang eines elektrischen Stromes durch eine Ebene', Annalen der Physik und Chemie, Bd. 64, 1845",
+      "year": 1845,
+      "locator": "pp. 513-514 & Taf. V Fig. 4 (KCL and KVL loop equations)",
+      "url_or_doi": "10.1002/andp.18451400402"
+    },
+    "openstax_up1_15_5": {
+      "citation": "OpenStax, University Physics Volume 1, Section 15.5 (Damped Oscillations) & Volume 2, Sections 10.2 (Resistors in Series and Parallel) and 14.5 (Oscillations in an LC Circuit), 2016",
+      "year": 2016,
+      "locator": "Vol. 1 §15.5 (damped harmonic oscillator), Vol. 2 §10.2 (series/parallel resistors), & Vol. 2 §14.5 (ideal LC oscillations)",
+      "url_or_doi": "https://openstax.org/books/university-physics-volume-2/pages/14-5-oscillations-in-an-lc-circuit"
+    },
+    "openstax_up2_14_6": {
+      "citation": "OpenStax, University Physics Volume 2, Section 14.6: RLC Series Circuits, 2016",
+      "year": 2016,
+      "locator": "Vol. 2 §14.6 (RLC series circuit ODE and damped mechanical mass-spring analogy)",
+      "url_or_doi": "https://openstax.org/books/university-physics-volume-2/pages/14-6-rlc-series-circuits"
+    },
+    "den_hartog_1931": {
+      "citation": "J. P. Den Hartog, 'Forced vibrations with combined Coulomb and viscous friction', Transactions of the ASME 53, 107-115, 1931",
+      "year": 1931,
+      "locator": "Section 1-3 (piecewise linear decay and stick-slip arrest under dry friction)",
+      "url_or_doi": "10.1115/1.4022634"
+    }
+  },
+  "nodes": [
+    {
+      "id": "osc.assumption.newton_second_law",
+      "kind": "assumption",
+      "title": "Newtonian inertial momentum balance in 1D",
+      "statement": "In an inertial frame with constant mass m > 0, m * d^2(x)/dt^2 = F_net.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "m",
+          "meaning": "Oscillator inertial mass",
+          "unit": "kg",
+          "historical_symbol": "quantitas materiae",
+          "modern_symbol": "m"
+        },
+        {
+          "symbol": "x",
+          "meaning": "Displacement relative to unloaded equilibrium baseline",
+          "unit": "m",
+          "historical_symbol": "tensio (Hooke 1678)",
+          "modern_symbol": "x"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_newton2",
+          "text": "Non-relativistic speeds (v << c) and constant lumped mass m > 0.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton (1687) Lex II; OpenStax Univ. Phys. Vol. 1 §15.5"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "newton_1687",
+          "target_kind": "source",
+          "locator": "Lex II",
+          "note": "Inertial force balance foundation."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.assumption.hooke_linear_elastic",
+      "kind": "assumption",
+      "title": "Hookean linear elasticity within proportional yield limit",
+      "statement": "Restoring force is strictly proportional to extension F_spring = -k * x (k > 0) for |x| <= x_yield, measured from unloaded baseline L0.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "k",
+          "meaning": "Linear spring stiffness",
+          "unit": "N/m",
+          "historical_symbol": "proportion of spring power to tension (Hooke 1678)",
+          "modern_symbol": "k"
+        },
+        {
+          "symbol": "x_yield",
+          "meaning": "Elastic proportional limit extension",
+          "unit": "m",
+          "historical_symbol": "elastic limit",
+          "modern_symbol": "x_max"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_hooke_yield",
+          "text": "0 < |x| <= x_yield with zero-baseline tare x = L - L0 subtracted.",
+          "provenance": "stated_in_source",
+          "source_locator": "Hooke (1678) pp. [1]-[4]; kernel/hooke/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "hooke_1678",
+          "target_kind": "source",
+          "locator": "pp. [1]-[4]",
+          "note": "Primary proportionality statement 'Ut tensio, sic vis'."
+        }
+      ],
+      "repo_links": [
+        "contributions/hooke-source/ut-tensio-sic-vis.json"
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Plastic yielding beyond x > x_yield",
+          "witness": "Permanent set violates F1/x1 = F2/x2 and destroys unloaded zero-baseline repeatability.",
+          "quantitative_effect": "Invalidates HookeProportionalRat, series compliance sum, and linear oscillator ODE."
+        }
+      ]
+    },
+    {
+      "id": "osc.assumption.linear_viscous_damping",
+      "kind": "assumption",
+      "title": "Linear velocity-proportional viscous damping",
+      "statement": "Dissipative force is strictly linear in velocity: F_damp = -c * dx/dt with constant c >= 0.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "c",
+          "meaning": "Linear viscous damping coefficient",
+          "unit": "N*s/m",
+          "historical_symbol": "viscous resistance coefficient",
+          "modern_symbol": "c"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_viscous",
+          "text": "Damping is purely linear Stokes/dashpot damping with no dry Coulomb friction or quadratic turbulence.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.5"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openstax_up1_15_5",
+          "target_kind": "source",
+          "locator": "Vol. 1 §15.5",
+          "note": "Standard damped harmonic oscillator damping model."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Dry sliding contact (Coulomb friction F_d = -mu * N * sgn(dx/dt))",
+          "witness": "Amplitude decays linearly by 2*mu*N/k per half-cycle and arrests in finite time.",
+          "quantitative_effect": "Breaks exponential envelope, constant Q, and linear superposition."
+        }
+      ]
+    },
+    {
+      "id": "osc.assumption.kvl_conservation",
+      "kind": "assumption",
+      "title": "Lumped-element Kirchhoff voltage and current conservation",
+      "statement": "Quasi-static lumped circuit regime where loop voltages sum to zero (KVL) and branch currents at nodes sum to zero (KCL).",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "I",
+          "meaning": "Loop electric current dq/dt",
+          "unit": "A",
+          "historical_symbol": "I_k (Kirchhoff 1845)",
+          "modern_symbol": "I"
+        },
+        {
+          "symbol": "V",
+          "meaning": "Branch potential difference / EMF",
+          "unit": "V",
+          "historical_symbol": "E (Kirchhoff 1845)",
+          "modern_symbol": "V"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_lumped_kvl",
+          "text": "Circuit dimensions are much smaller than electromagnetic wavelength; radiation loss is negligible.",
+          "provenance": "stated_in_source",
+          "source_locator": "Kirchhoff (1845) pp. 513-514; kernel/kirchhoff/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "kirchhoff_1845",
+          "target_kind": "source",
+          "locator": "pp. 513-514",
+          "note": "Primary formulation of KCL and KVL."
+        }
+      ],
+      "repo_links": [
+        "contributions/kirchhoff-source/annalen-p513-two-laws.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.assumption.ohmic_linear_r",
+      "kind": "assumption",
+      "title": "Linear ohmic resistance V_R = I * R",
+      "statement": "Resistive voltage drop is strictly proportional to current with constant positive resistance R > 0.",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "R",
+          "meaning": "Ohmic electrical resistance",
+          "unit": "Ohm",
+          "historical_symbol": "omega_k (Kirchhoff 1845)",
+          "modern_symbol": "R"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_ohmic",
+          "text": "Constant temperature and linear I-V characteristic without diode/varistor nonlinearity.",
+          "provenance": "stated_in_source",
+          "source_locator": "Kirchhoff (1845) p. 513; kernel/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "kirchhoff_1845",
+          "target_kind": "source",
+          "locator": "p. 513",
+          "note": "Ohmic term I_k * omega_k in loop equations."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.assumption.ideal_linear_lc",
+      "kind": "assumption",
+      "title": "Ideal linear inductance L and capacitance C",
+      "statement": "Inductor flux linkage is L * I (no core saturation) and capacitor voltage is q / C (constant dielectric permittivity).",
+      "status": "empirical_bounded",
+      "variables": [
+        {
+          "symbol": "L",
+          "meaning": "Self-inductance",
+          "unit": "H",
+          "historical_symbol": "coefficient of self-induction",
+          "modern_symbol": "L"
+        },
+        {
+          "symbol": "C",
+          "meaning": "Capacitance",
+          "unit": "F",
+          "historical_symbol": "electrical capacity",
+          "modern_symbol": "C"
+        },
+        {
+          "symbol": "q",
+          "meaning": "Capacitor charge",
+          "unit": "C",
+          "historical_symbol": "quantity of electricity",
+          "modern_symbol": "q"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "a_linear_lc",
+          "text": "L > 0 and C > 0 are constant and independent of current I or charge q.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "OpenStax Univ. Phys. Vol. 2 §14.5"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "openstax_up1_15_5",
+          "target_kind": "source",
+          "locator": "Vol. 2 §14.5",
+          "note": "Ideal LC inductor and capacitor constitutive laws."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.mech.newton_energy_balance",
+      "kind": "equation",
+      "title": "General 1D mechanical momentum and energy balance",
+      "statement": "m * d^2(x)/dt^2 + F_damp(dx/dt) + F_spring(x) = F_ext(t); multiplying by dx/dt yields d(T_kin)/dt + P_damp + P_spring = F_ext * dx/dt regardless of damping or spring linearity.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "F_ext",
+          "meaning": "External driving force",
+          "unit": "N",
+          "historical_symbol": "impressed force",
+          "modern_symbol": "F_ext(t)"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "mech_balance_general",
+          "text": "Holds for arbitrary constitutive damping F_damp and restoring force F_spring (linear or nonlinear).",
+          "provenance": "derived",
+          "source_locator": "Newton (1687) Lex II"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.assumption.newton_second_law",
+          "relation": "derives_from",
+          "note": "Direct consequence of Newton's second law; independent of viscous damping or Hooke linearity."
+        }
+      ],
+      "cites": [
+        {
+          "target": "newton_1687",
+          "target_kind": "source",
+          "locator": "Lex II",
+          "note": "General momentum balance."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.mech.hooke_spring",
+      "kind": "model",
+      "title": "Verified Hooke restoring law and elastic potential energy",
+      "statement": "F_spring = k * x and U = (1/2) * k * x^2 inside 0 < x <= x_yield with unloaded zero-baseline subtraction x = L - L0.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "U",
+          "meaning": "Elastic potential energy",
+          "unit": "J",
+          "historical_symbol": "work of spring deformation",
+          "modern_symbol": "U"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "hooke_kernel_contract",
+          "text": "Mechanically verified in native.Rat via HookeProportionalRat, ElasticEnergyRat, and HookeAboveZeroBaselineRat.",
+          "provenance": "derived",
+          "source_locator": "kernel/hooke/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.assumption.hooke_linear_elastic",
+          "relation": "requires_assumption",
+          "note": "Valid strictly inside elastic proportional limit x <= x_yield."
+        }
+      ],
+      "cites": [
+        {
+          "target": "hooke_1678",
+          "target_kind": "source",
+          "locator": "pp. [1]-[4]",
+          "note": "Primary spring experiments."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/hooke/specs/Lib.antt",
+        "symbols": [
+          "HookeProportionalRat",
+          "ElasticEnergyRat",
+          "HookeAboveZeroBaselineRat"
+        ]
+      },
+      "repo_links": [
+        "contributions/hooke-source/rattle-hooke-kernel.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.mech.series_compliance",
+      "kind": "model",
+      "title": "Verified series-spring compliance addition and harmonic stiffness composition",
+      "statement": "For two linear springs in series, compliance adds (c_eq = 1/k1 + 1/k2) and stiffness obeys harmonic composition k_eq = (1/k1 + 1/k2)^(-1) < min(k1, k2), structurally isomorphic to parallel ohmic resistors.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "c_eq",
+          "meaning": "Equivalent series spring compliance",
+          "unit": "m/N",
+          "historical_symbol": "reciprocal stiffness",
+          "modern_symbol": "c_eq"
+        },
+        {
+          "symbol": "k_eq",
+          "meaning": "Equivalent series spring stiffness",
+          "unit": "N/m",
+          "historical_symbol": "harmonic combined stiffness",
+          "modern_symbol": "k_eq"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "series_spring_contract",
+          "text": "Massless springs in static series equilibrium sharing common tension F.",
+          "provenance": "derived",
+          "source_locator": "kernel/parallel/specs/Lib.antt; contributions/spring-compose/compliance-sum.json"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.mech.hooke_spring",
+          "relation": "derives_from",
+          "note": "Requires linear Hooke elasticity for each component spring."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up1_15_5",
+          "target_kind": "source",
+          "locator": "Vol. 2 §10.2",
+          "note": "Identical harmonic composition law as parallel resistors."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/parallel/specs/Lib.antt",
+        "symbols": [
+          "series_compliance_rat",
+          "series_stiffness_rat",
+          "ParallelRatPair"
+        ]
+      },
+      "repo_links": [
+        "contributions/spring-compose/compliance-sum.json",
+        "contributions/parallel-model/rattle-parallel-kernel.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.mech.linear_ode",
+      "kind": "equation",
+      "title": "Linear damped mechanical harmonic oscillator ODE",
+      "statement": "m * d^2(x)/dt^2 + c * dx/dt + k * x = F_ext(t) with constant m > 0, c >= 0, k > 0.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "omega_0",
+          "meaning": "Undamped mechanical natural angular frequency sqrt(k / m)",
+          "unit": "rad/s",
+          "historical_symbol": "natural frequency",
+          "modern_symbol": "omega_0"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "linear_mech_ode_derivation",
+          "text": "Substitutes Hooke restoring force and linear viscous damping into Newton's second law.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.5"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.mech.newton_energy_balance",
+          "relation": "derives_from",
+          "note": "Specializes general momentum balance."
+        },
+        {
+          "target": "osc.mech.hooke_spring",
+          "relation": "derives_from",
+          "note": "Uses linear restoring force F_spring = k * x."
+        },
+        {
+          "target": "osc.assumption.linear_viscous_damping",
+          "relation": "requires_assumption",
+          "note": "Uses linear velocity-proportional damping c * dx/dt."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up1_15_5",
+          "target_kind": "source",
+          "locator": "Vol. 1 §15.5",
+          "note": "Standard damped oscillator equation."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.elec.kvl_loop",
+      "kind": "equation",
+      "title": "Series loop KVL balance with linear L and C",
+      "statement": "L * d^2(q)/dt^2 + V_R(dq/dt) + (1 / C) * q = V_ext(t), linked to verified Kirchhoff KVL/KCL specifications.",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "V_ext",
+          "meaning": "Driving source EMF",
+          "unit": "V",
+          "historical_symbol": "electromotive force E (Kirchhoff 1845)",
+          "modern_symbol": "V_ext(t)"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "kvl_loop_derivation",
+          "text": "Applies KVL around a single closed series loop with ideal linear L and C.",
+          "provenance": "derived",
+          "source_locator": "Kirchhoff (1845) pp. 513-514; kernel/kirchhoff/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.assumption.kvl_conservation",
+          "relation": "requires_assumption",
+          "note": "Closed-loop voltage sum equals zero."
+        },
+        {
+          "target": "osc.assumption.ideal_linear_lc",
+          "relation": "requires_assumption",
+          "note": "Linear inductor and capacitor constitutive laws."
+        }
+      ],
+      "cites": [
+        {
+          "target": "kirchhoff_1845",
+          "target_kind": "source",
+          "locator": "pp. 513-514",
+          "note": "Kirchhoff second law."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/kirchhoff/specs/Lib.antt",
+        "symbols": [
+          "BridgeKclHolds",
+          "BridgeKvlHolds",
+          "kvl_battery_res"
+        ]
+      },
+      "repo_links": [
+        "contributions/kirchhoff-source/rattle-kirchhoff-kernel.json"
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.elec.series_dc_resistance",
+      "kind": "model",
+      "title": "Verified pinned DC series-resistance voltage law",
+      "statement": "Series resistance adds R_eq = R1 + R2 and terminal drop satisfies V = I * (R1 + R2) (pinned Stage 0 kernel/specs/Lib.antt).",
+      "status": "verified_in_rattle",
+      "variables": [
+        {
+          "symbol": "R_eq",
+          "meaning": "Total series resistance",
+          "unit": "Ohm",
+          "historical_symbol": "series wire resistance",
+          "modern_symbol": "R_eq"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "pinned_dc_contract",
+          "text": "Verified in Stage 0 pinned DC circuit kernel over natural numbers.",
+          "provenance": "derived",
+          "source_locator": "kernel/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.assumption.ohmic_linear_r",
+          "relation": "requires_assumption",
+          "note": "Linear Ohm's law V = I * R."
+        },
+        {
+          "target": "osc.assumption.kvl_conservation",
+          "relation": "requires_assumption",
+          "note": "Series voltage drops sum across shared current I."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up1_15_5",
+          "target_kind": "source",
+          "locator": "Vol. 2 §10.2",
+          "note": "Series resistor addition."
+        }
+      ],
+      "rattle_link": {
+        "path": "kernel/specs/Lib.antt",
+        "symbols": [
+          "series",
+          "voltage",
+          "circuit"
+        ]
+      },
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.elec.rlc_linear_ode",
+      "kind": "equation",
+      "title": "Linear series RLC circuit ODE",
+      "statement": "L * d^2(q)/dt^2 + R * dq/dt + (1 / C) * q = V_ext(t) with constant L > 0, R >= 0, C > 0.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "omega_rlc",
+          "meaning": "Undamped RLC natural angular frequency 1 / sqrt(L * C)",
+          "unit": "rad/s",
+          "historical_symbol": "electrical resonant frequency",
+          "modern_symbol": "omega_0"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "rlc_ode_derivation",
+          "text": "Combines series KVL loop with linear ohmic drop V_R = R * dq/dt.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 2 §14.6"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.elec.kvl_loop",
+          "relation": "derives_from",
+          "note": "Lumped loop KVL balance."
+        },
+        {
+          "target": "osc.elec.series_dc_resistance",
+          "relation": "derives_from",
+          "note": "Ohmic resistive voltage drop R * I."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up2_14_6",
+          "target_kind": "source",
+          "locator": "Vol. 2 §14.6",
+          "note": "Series RLC differential equation."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.transfer.force_voltage_isomorphism",
+      "kind": "transfer",
+      "title": "Exact force-voltage structural isomorphism (Spring-Mass-Damper <-> Series RLC)",
+      "statement": "Bijective ODE isomorphism mapping (m, c, k, x, dx/dt, F_ext) <-> (L, R, 1/C, q, I, V_ext), transferring all linear second-order constant-coefficient theorems identically between mechanics and electrical circuits.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "Q",
+          "meaning": "Dimensionless quality factor sqrt(m*k)/c = (1/R)*sqrt(L/C)",
+          "unit": "dimensionless",
+          "historical_symbol": "resonance sharpness",
+          "modern_symbol": "Q"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "force_voltage_map",
+          "text": "Both domains satisfy constant-coefficient linear second-order ODEs; distinct from compliance-resistance static analogy (F <-> I, x <-> V, c_spring <-> R) in contributions/spring-compose/compliance-sum.json.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 2 §14.6; contributions/spring-compose/compliance-sum.json"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.mech.linear_ode",
+          "relation": "transfers_structure_from",
+          "note": "Source mechanical linear ODE structure."
+        },
+        {
+          "target": "osc.elec.rlc_linear_ode",
+          "relation": "transfers_structure_from",
+          "note": "Target electrical series RLC linear ODE structure."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up2_14_6",
+          "target_kind": "source",
+          "locator": "Vol. 2 §14.6",
+          "note": "Canonical damped mechanical-RLC oscillator mapping."
+        }
+      ],
+      "repo_links": [
+        "contributions/spring-compose/compliance-sum.json"
+      ],
+      "disputes": [
+        {
+          "summary": "Force-voltage analogy (F <-> V, k <-> 1/C, c_visc <-> R) vs force-current static compliance analogy (F <-> I, x <-> V, 1/k <-> R) must never be mixed inside one transfer.",
+          "source_locator": "contributions/spring-compose/compliance-sum.json §III.3",
+          "status": "resolved_by_domain_restriction"
+        }
+      ],
+      "failure_records": []
+    },
+    {
+      "id": "osc.derived.linear_superposition",
+      "kind": "model",
+      "title": "Transferred linear superposition principle",
+      "statement": "Any linear combination alpha * F_1(t) + beta * F_2(t) (or alpha * V_1(t) + beta * V_2(t)) produces response alpha * x_1(t) + beta * x_2(t) (or alpha * q_1(t) + beta * q_2(t)).",
+      "status": "recomputed_exact",
+      "variables": [],
+      "assumptions": [
+        {
+          "id": "superposition_linearity",
+          "text": "Directly transferred across both domains whenever the linear ODE isomorphism holds.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.5 & Vol. 2 §14.6"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.transfer.force_voltage_isomorphism",
+          "relation": "derives_from",
+          "note": "Requires linear differential operator on both sides of the transfer."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up2_14_6",
+          "target_kind": "source",
+          "locator": "Vol. 2 §14.6",
+          "note": "Linear RLC series circuit superposition matching Vol. 1 §15.5 damped oscillator."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.derived.constant_q_exponential_decay",
+      "kind": "model",
+      "title": "Transferred constant-Q exponential envelope decay",
+      "statement": "For underdamped linear damping (Q > 1/2), successive peak amplitudes decay strictly geometrically: A_n = A_0 * exp(-n * pi / sqrt(Q^2 - 1/4)), never arresting in finite time.",
+      "status": "recomputed_exact",
+      "variables": [
+        {
+          "symbol": "A_n",
+          "meaning": "Oscillation peak amplitude after n full cycles",
+          "unit": "m (or C)",
+          "historical_symbol": "logarithmic decrement amplitude",
+          "modern_symbol": "A_n"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "const_q_env",
+          "text": "Logarithmic decrement delta = ln(A_n / A_{n+1}) is strictly independent of amplitude A_n.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Univ. Phys. Vol. 1 §15.5"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.transfer.force_voltage_isomorphism",
+          "relation": "derives_from",
+          "note": "Shared exponential decay theorem across viscous mechanical and ohmic RLC oscillators."
+        }
+      ],
+      "cites": [
+        {
+          "target": "openstax_up1_15_5",
+          "target_kind": "source",
+          "locator": "Vol. 1 §15.5",
+          "note": "Exponential envelope A_0 * exp(-c*t/(2*m))."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "osc.counterexample.coulomb_dry_friction",
+      "kind": "counterexample",
+      "title": "Breakdown counterexample: Coulomb dry friction destroys viscous-RLC transfer",
+      "statement": "Replacing F_damp = -c * dx/dt with dry sliding friction F_dry = -mu * N * sgn(dx/dt) produces constant arithmetic amplitude loss Delta A = 4 * mu * N / k per full cycle and finite-time stick-slip arrest at cycle n* = ceil(k * A_0 / (4 * mu * N)), invalidating superposition and constant-Q exponential decay while preserving Newton-II energy balance and electrical RLC equations.",
+      "status": "falsified_outside_domain",
+      "variables": [
+        {
+          "symbol": "mu",
+          "meaning": "Kinetic dry friction coefficient",
+          "unit": "dimensionless",
+          "historical_symbol": "coefficient of sliding friction (Coulomb 1785)",
+          "modern_symbol": "mu_k"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "dry_friction_law",
+          "text": "Piecewise-constant opposing force magnitude mu * N independent of speed |dx/dt| > 0.",
+          "provenance": "stated_in_source",
+          "source_locator": "Den Hartog (1931) §§1-3"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.mech.newton_energy_balance",
+          "relation": "derives_from",
+          "note": "General Newtonian energy balance remains valid under dry friction."
+        },
+        {
+          "target": "osc.mech.hooke_spring",
+          "relation": "derives_from",
+          "note": "Linear Hooke spring remains valid while |x| <= x_yield."
+        }
+      ],
+      "cites": [
+        {
+          "target": "den_hartog_1931",
+          "target_kind": "source",
+          "locator": "§§1-3, pp. 107-110",
+          "note": "Exact piecewise analysis of Coulomb dry-friction damping."
+        },
+        {
+          "target": "osc.assumption.linear_viscous_damping",
+          "target_kind": "node",
+          "locator": "violated assumption",
+          "note": "Bibliographic pointer to the assumption violated by dry friction (NOT a dependency)."
+        },
+        {
+          "target": "osc.derived.constant_q_exponential_decay",
+          "target_kind": "node",
+          "locator": "falsified prediction",
+          "note": "Bibliographic pointer to the exponential-decay prediction falsified by finite-time arrest."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "First-cycle loss eta = 10% (Delta A = 0.10 * A_0)",
+          "witness": "At cycle n = 10, dry friction arrests completely (A_10 = 0), while calibrated viscous decay predicts A_10 = 0.9^10 * A_0 = 0.348678 * A_0.",
+          "quantitative_effect": "Absolute separation of 34.87% of initial amplitude at n = 10 despite exact agreement at n = 0 and n = 1."
+        }
+      ]
+    },
+    {
+      "id": "osc.counterexample.hooke_yield_plasticity",
+      "kind": "counterexample",
+      "title": "Breakdown counterexample: Plastic yielding beyond Hooke limit x > x_yield",
+      "statement": "Stretching a spring past its elastic yield limit x_yield causes permanent plastic deformation, invalidating Hooke proportionality, series compliance composition, and the RLC transfer while leaving Newton-II balance and electrical RLC equations intact.",
+      "status": "falsified_outside_domain",
+      "variables": [
+        {
+          "symbol": "x_yield",
+          "meaning": "Elastic proportional limit",
+          "unit": "m",
+          "historical_symbol": "limit of spring restitution",
+          "modern_symbol": "x_yield"
+        }
+      ],
+      "assumptions": [
+        {
+          "id": "yield_breakdown",
+          "text": "Strain exceeds proportional/elastic yield limit (OpenStax Univ. Phys. Vol. 1 §12.4).",
+          "provenance": "stated_in_source",
+          "source_locator": "contributions/hooke-source/ut-tensio-sic-vis.json"
+        }
+      ],
+      "depends_on": [
+        {
+          "target": "osc.mech.newton_energy_balance",
+          "relation": "derives_from",
+          "note": "Momentum balance m*x'' = F_net still holds during plastic deformation."
+        }
+      ],
+      "cites": [
+        {
+          "target": "hooke_1678",
+          "target_kind": "source",
+          "locator": "pp. [1]-[4]",
+          "note": "Domain boundary of Hooke's proportionality."
+        },
+        {
+          "target": "osc.assumption.hooke_linear_elastic",
+          "target_kind": "node",
+          "locator": "violated assumption",
+          "note": "Bibliographic pointer to violated elasticity assumption (NOT a dependency)."
+        },
+        {
+          "target": "osc.mech.hooke_spring",
+          "target_kind": "node",
+          "locator": "invalidated model",
+          "note": "Bibliographic pointer to Hooke model invalidated above x_yield."
+        }
+      ],
+      "repo_links": [
+        "contributions/hooke-source/ut-tensio-sic-vis.json"
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "x > x_yield",
+          "witness": "ValidElasticPair(x1, x2, x_yield) rejects extensions exceeding x_yield.",
+          "quantitative_effect": "Prevents silent plastic extrapolation in kernel/hooke."
+        }
+      ]
+    }
+  ]
+}
