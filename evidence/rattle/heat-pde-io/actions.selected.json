@@ -1,0 +1,528 @@
+[
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "5c7daa9a96f5ec067cbd1c5f95db1aebde4d4caf11b4dcaf2da87a3fe87fc11d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1613430"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/core:openscilang_heat_pde_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "b7478f8de747de9aa6680532785169c487fe491e40e0fb54ccc63bf6c414ff56",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1798561"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.typing"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "5c7daa9a96f5ec067cbd1c5f95db1aebde4d4caf11b4dcaf2da87a3fe87fc11d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1613430"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.theorem"
+      }
+    ],
+    "mnemonic": "RattleTyping",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/core:openscilang_heat_pde_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "64df7b5fad16a3103de6dfb5d731d19876b9954856ee6c67caae310a1218cb7a",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2926945"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/app:heat_pde_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "6b25425a5b619e9ac40f75d2d8c279c9444fc4ad6cef7fc150d730fbd0210d0b",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "84152"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "heat_pde_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "b7478f8de747de9aa6680532785169c487fe491e40e0fb54ccc63bf6c414ff56",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1798561"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "64df7b5fad16a3103de6dfb5d731d19876b9954856ee6c67caae310a1218cb7a",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2926945"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/app:heat_pde_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "6b25425a5b619e9ac40f75d2d8c279c9444fc4ad6cef7fc150d730fbd0210d0b",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "84152"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "6b25425a5b619e9ac40f75d2d8c279c9444fc4ad6cef7fc150d730fbd0210d0b",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "84152"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/app:heat_pde_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "64df7b5fad16a3103de6dfb5d731d19876b9954856ee6c67caae310a1218cb7a",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2926945"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/app:heat_pde_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "eeffa43c2fa3e9e5d28ba4cdac61d7c351cdbfc1eb051a75e95e89948a87b0e6",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "67624"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "heat_pde_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "-O3",
+      "--whole-program",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "b7478f8de747de9aa6680532785169c487fe491e40e0fb54ccc63bf6c414ff56",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1798561"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/core/openscilang_heat_pde_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "64df7b5fad16a3103de6dfb5d731d19876b9954856ee6c67caae310a1218cb7a",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2926945"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/app:heat_pde_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "eeffa43c2fa3e9e5d28ba4cdac61d7c351cdbfc1eb051a75e95e89948a87b0e6",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "67624"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "eeffa43c2fa3e9e5d28ba4cdac61d7c351cdbfc1eb051a75e95e89948a87b0e6",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "67624"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_heat_pde_io_klpiua1m/app/heat_pde_io.o3.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_heat_pde_io_klpiua1m/app:heat_pde_io.o3"
+  }
+]

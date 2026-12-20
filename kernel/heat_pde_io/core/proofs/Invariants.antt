@@ -1,0 +1,58 @@
+-- Loop invariants and termination measures for `openscilang_heat_pde_core`.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.openscilang_heat_pde_core.crate.given use
+    advance_rod_steps-given, copy_clean_rod-given, copy_rod_buf-given, step_rod_once-given,
+    zero_rod_buf-given
+from Rattle.openscilang_heat_pde_core.specs use
+    rod_evolve_fixed, rod_init_clean, rod_init_node, rod_step_node
+from native.List use get_or
+from std.Path use ◌≡◌
+
+abbrev pub zero_rod_buf {𝓁} : zero_rod_buf-given {𝓁, _}
+zero_rod_buf = record {
+  loop-j = λ now.
+      (now.j ≤ 65)
+      × ((i : ℕ) → i < now.j → get_or now.dst.old i 0 ≡ 0);
+  loop-j-measure = λ now. 65 - now.j;
+}
+
+abbrev pub copy_clean_rod {𝓁} : copy_clean_rod-given {𝓁, _}
+copy_clean_rod = record {
+  loop-j = λ now.
+      (now.j ≤ 65)
+      × ((i : ℕ) → i < now.j
+          → get_or now.dst.old i 0 ≡ rod_init_node now.args.n_intervals now.args.init.now i);
+  loop-j-measure = λ now. 65 - now.j;
+}
+
+abbrev pub copy_rod_buf {𝓁} : copy_rod_buf-given {𝓁, _}
+copy_rod_buf = record {
+  loop-j = λ now.
+      (now.j ≤ 65)
+      × ((i : ℕ) → i < now.j → get_or now.dst.old i 0 ≡ get_or now.args.src.now i 0);
+  loop-j-measure = λ now. 65 - now.j;
+}
+
+abbrev pub step_rod_once {𝓁} : step_rod_once-given {𝓁, _}
+step_rod_once = record {
+  loop-j = λ now.
+      (1 ≤ now.j)
+      × (now.j ≤ 65)
+      × ((i : ℕ) → i < now.j
+          → get_or now.next.old i 0
+            ≡ rod_step_node now.args.alpha now.args.dt now.args.dx now.args.n_intervals now.args.cur.now i);
+  loop-j-measure = λ now. 65 - now.j;
+}
+
+abbrev pub advance_rod_steps {𝓁} : advance_rod_steps-given {𝓁, _}
+advance_rod_steps = record {
+  loop-t = λ now.
+      (now.t ≤ now.total)
+      × (now.cur
+         ≡ rod_evolve_fixed now.args.alpha now.args.dt now.args.dx now.args.n_intervals
+             now.t (rod_init_clean now.args.n_intervals now.args.init.now));
+  loop-t-measure = λ now. now.total - now.t;
+}

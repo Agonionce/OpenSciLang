@@ -1,0 +1,207 @@
+//! Streaming verified whole-rod multi-step 1D heat-diffusion PDE executable
+//! (compiled in dual proved profiles: `heat_pde_io` at o3=False and `heat_pde_io.o3`
+//! at o3=True, whole_program=True from identical source, specs, and proofs).
+//!
+//! Reads a binary stream of 266-byte input frames on stdin (fd 0):
+//!   [alpha: u8, dt: u8, dx: u8, n_intervals: u8, steps: u16 LE, u_init[0..65]: 65 x u32 LE]
+//! For each complete 266-byte frame, writes a 261-byte output frame on stdout (fd 1):
+//!   [status: u8, u_out[0..65]: 65 x u32 LE]
+//!   - status = 1 iff strict physical CFL (alpha > 0, dt > 0, dx > 0, (alpha * dt) / dx^2 <= 1/2),
+//!     2 <= n_intervals <= 64, 1 <= steps <= 1024, and initial Dirichlet boundaries
+//!     u_init[0] == 0 && u_init[n_intervals] == 0; u_out holds the exact round-half-to-even
+//!     multi-step FTCS rod state obeying the global whole-rod discrete maximum principle and
+//!     the unconditional <= steps / 2 ULP l_inf error bound against exact rational FTCS.
+//!   - status = 0 and u_out = [0; 65] otherwise.
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 266; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..265 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Decodes 65 little-endian u32 nodal values from `src[base .. base + 260]` into `init[0..65]`.
+#[total]
+fn decode_rod_init(src: &[u8], base: usize, init: &mut [u32])
+    requires { (base + 260 ≤ length src.now) × (length init.old ≡ 65) }
+    ensures { (length init.new ≡ 65) × (init.new ≡ specs.decode_rod_at src.now base) }
+{
+    let mut j: usize = 0;
+    while j < 65 {
+        let p: usize = base + 4 * j;
+        let b0: u32 = src[p] as u32;
+        let b1: u32 = src[p + 1] as u32;
+        let b2: u32 = src[p + 2] as u32;
+        let b3: u32 = src[p + 3] as u32;
+        init[j] = b0 + 256u32 * (b1 + 256u32 * (b2 + 256u32 * b3));
+        j += 1;
+    }
+}
+
+/// Encodes `[status, out_rod[0..65] as u32 LE]` (261 bytes) into `dst[out_base .. out_base + 261]`,
+/// preserving all preceding bytes `dst[0 .. out_base]`.
+#[total]
+fn encode_rod_out(status: u8, out_rod: &[u32], dst: &mut [u8], out_base: usize)
+    requires { (length out_rod.now ≡ 65) × (out_base + 261 ≤ length dst.old) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × ((i : ℕ) → i < out_base → specs.get_or dst.new i 0 ≡ specs.get_or dst.old i 0)
+        × ((k : ℕ) → k < 261
+            → specs.get_or dst.new (out_base + k) 0
+              ≡ specs.get_or (specs.encode_rod_frame status out_rod.now) k 0)
+    }
+{
+    dst[out_base] = status;
+    let mut j: usize = 0;
+    while j < 65 {
+        let v: u32 = out_rod[j];
+        let q1: u32 = v / 256u32;
+        let b0: u32 = v - 256u32 * q1;
+        let q2: u32 = q1 / 256u32;
+        let b1: u32 = q1 - 256u32 * q2;
+        let b3: u32 = q2 / 256u32;
+        let b2: u32 = q2 - 256u32 * b3;
+        let p: usize = out_base + 1 + 4 * j;
+        dst[p] = b0 as u8;
+        dst[p + 1] = b1 as u8;
+        dst[p + 2] = b2 as u8;
+        dst[p + 3] = b3 as u8;
+        j += 1;
+    }
+}
+
+/// Encodes `frames` consecutive 266-byte whole-rod PDE frames from `src` into 261-byte outputs in `dst`.
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 266 * frames) × (length dst.old ≡ 261 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut init_rod = [0u32; 65];
+    let mut out_rod = [0u32; 65];
+    let mut index: usize = 0;
+    while index < frames {
+        let in_pos: usize = 266 * index;
+        let out_pos: usize = 261 * index;
+        let alpha: u8 = src[in_pos];
+        let dt: u8 = src[in_pos + 1];
+        let dx: u8 = src[in_pos + 2];
+        let n_intervals: u8 = src[in_pos + 3];
+        let steps: u16 = (src[in_pos + 4] as u16) + 256u16 * (src[in_pos + 5] as u16);
+        decode_rod_init(src, in_pos + 6, init_rod.split_at_mut(65).0);
+        let ok = openscilang_heat_pde_core::advance_rod_steps(
+            alpha,
+            dt,
+            dx,
+            n_intervals,
+            steps,
+            init_rod.split_at(65).0,
+            out_rod.split_at_mut(65).0,
+        );
+        let status: u8 = if ok { 1 } else { 0 };
+        encode_rod_out(status, out_rod.split_at(65).0, dst, out_pos);
+        index += 1;
+    }
+}
+
+/// Copies `rem` trailing bytes from `buf[consumed .. consumed + rem]` down to `buf[0 .. rem]`.
+/// Requires `rem < consumed` so source and destination ranges are disjoint.
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+/// Flushes an entire output chunk to stdout, handling short writes.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4176) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4256-byte chunks (16 frames), carrying 0..265 trailing bytes across reads.
+fn stream_heat_pde() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4256];
+    let mut out_buf = [0u8; 4176];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 266;
+        let consumed = 266 * frames;
+        let out_len = 261 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(out_len).0, frames);
+            match write_all(out_buf.split_at(out_len).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_heat_pde() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

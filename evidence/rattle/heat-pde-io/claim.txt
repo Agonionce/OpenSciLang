@@ -1,0 +1,27 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_pde_io_y8xca01o/app:heat_pde_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_pde_io_y8xca01o/app:heat_pde_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_pde_io_y8xca01o/app:heat_pde_io (2 packages loaded, 14 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_heat_pde_io_y8xca01o/app/BUILD.bazel:3:14: Checking the theorem of //osc_heat_pde_io_y8xca01o/app:heat_pde_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_heat_pde_io_y8xca01o/app:heat_pde_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name heat_pde_io --output bazel-out/k8-fastbuild/bin/osc_heat_pde_io_y8xca01o/app/heat_pde_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types differ only where one has `(λ unnamed-variable. record {always = AlwaysOfCalls specs.Streaming; ensures = EndsOfCalls specs.St…[87 bytes]…_panic = true; total = none; detaches = true; limit = none})`
+  --> osc_heat_pde_io_y8xca01o/app/proofs/Guarantee.antt:25:9
+   |
+25 | claim = refl
+   |         ^^^^
+      (expected), right after `main-guarantee {𝓁} ≡`, and the other has `main-guarantee {𝓁}` (found)
+      computed as far as they go, the first 4096 bytes of the two types are identical
+      expected type `main-guarantee {𝓁} ≡ (λ unnamed-variable. record {always = AlwaysOfCalls specs.Streaming; ensures = EndsOfCalls specs.Streaming (λ status calls. Both {𝓁, 0, 0} (Unit {0}) (specs.Exits status calls)); may_panic = true; total = none; detaches = true; limit = none})`
+      but this has type `main-guarantee {𝓁} ≡ main-guarantee {𝓁}`
+      compared part by part, the two types first differ where one has `true` (expected) and the other has `false` (found)
+
+found 1 error
+Target //osc_heat_pde_io_y8xca01o/app:heat_pde_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.738s, Critical Path: 1.61s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

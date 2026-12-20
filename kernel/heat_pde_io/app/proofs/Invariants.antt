@@ -1,0 +1,72 @@
+-- Loop invariants and termination measures for `heat_pde_io` / `heat_pde_io.o3`.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.heat_pde_io.crate.given use
+    decode_rod_init-given, encode_chunk-given, encode_rod_out-given, shift_tail-given,
+    stream_heat_pde-given, write_all-given
+from Rattle.heat_pde_io.specs use
+    Behind, bytes_in, decode_rod_node_at, encode_one_frame, encode_rod_frame, rem_tail
+from native.List use drop, get_or, length, take
+from std.List use []
+from std.Path use ◌≡◌
+
+abbrev pub decode_rod_init {𝓁} : decode_rod_init-given {𝓁, _}
+decode_rod_init = record {
+  loop-j = λ now.
+      (now.j ≤ 65)
+      × ((i : ℕ) → i < now.j
+          → get_or now.init.old i 0 ≡ decode_rod_node_at now.args.src.now now.args.base i);
+  loop-j-measure = λ now. 65 - now.j;
+}
+
+abbrev pub encode_rod_out {𝓁} : encode_rod_out-given {𝓁, _}
+encode_rod_out = record {
+  loop-j = λ now.
+      (now.j ≤ 65)
+      × ((i : ℕ) → i < now.args.out_base
+          → get_or now.dst.old i 0 ≡ get_or now.args.dst.old i 0)
+      × (get_or now.dst.old now.args.out_base 0 ≡ now.args.status)
+      × ((k : ℕ) → k < 4 * now.j
+          → get_or now.dst.old (now.args.out_base + 1 + k) 0
+            ≡ get_or (encode_rod_frame now.args.status now.args.out_rod.now) (1 + k) 0);
+  loop-j-measure = λ now. 65 - now.j;
+}
+
+abbrev pub encode_chunk {𝓁} : encode_chunk-given {𝓁, _}
+encode_chunk = record {
+  loop-index = λ now.
+      (now.index ≤ now.args.frames)
+      × ((f : ℕ) → f < now.index → (k : ℕ) → k < 261
+          → get_or now.dst.old (261 * f + k) 0
+            ≡ get_or (encode_one_frame (take 266 (drop (266 * f) now.args.src.now))) k 0);
+  loop-index-measure = λ now. now.args.frames - now.index;
+}
+
+abbrev pub shift_tail {𝓁} : shift_tail-given {𝓁, _}
+shift_tail = record {
+  loop-i = λ now.
+      (now.i ≤ now.args.rem)
+      × ((k : ℕ) → k < now.i
+          → get_or now.buf.old k 0 ≡ get_or now.args.buf.old (now.args.consumed + k) 0)
+      × ((k : ℕ) → now.args.consumed ≤ k → k < now.args.consumed + now.args.rem
+          → get_or now.buf.old k 0 ≡ get_or now.args.buf.old k 0);
+  loop-i-measure = λ now. now.args.rem - now.i;
+}
+
+abbrev pub write_all {𝓁} : write_all-given {𝓁, _}
+write_all = record {
+  loop-bytes = λ now.
+      Behind now.io.now now.bytes.now
+      × (length now.bytes.now ≤ 4176)
+      × (bytes_in 0 now.io.now ≡ bytes_in 0 now.io.old);
+}
+
+abbrev pub stream_heat_pde {𝓁} : stream_heat_pde-given {𝓁, _}
+stream_heat_pde = record {
+  loop-in_buf = λ now.
+      Behind now.io.now []
+      × (now.carry ≤ 265)
+      × (take now.carry now.in_buf ≡ rem_tail (bytes_in 0 now.io.now));
+}
