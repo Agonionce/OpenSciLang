@@ -166,3 +166,13 @@ test('missing and repeated comment IDs cannot establish a vacancy',async t=>{
     assert.deepEqual(lookup(tasks,path=>path==='/10' ? issue : events),web);
   }
 });
+
+test('malformed timestamps or non-finite now cannot invert claim order',()=>{
+  const bad={id:2,user:{login:'bad'},body:'/claim wave-a',created_at:'not-a-date',updated_at:'not-a-date'};
+  const events=[comment(1,'late','/claim',2),bad,comment(3,'early','/claim',1)];
+  assert.equal(lease(events,3*3600000).user,'early');
+  assert.equal(lease([null,...events],3*3600000).user,'early');
+  assert.equal(lease(events,NaN).state,'open');
+  const shared=[comment(1,'late','/claim wave-a',2),bad,comment(3,'early','/claim wave-a',1)];
+  assert.equal(replay([atlas('wave-a')],shared,3*3600000)['wave-a'].user,'early');
+});

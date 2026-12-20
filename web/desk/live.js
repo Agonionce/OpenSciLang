@@ -8,11 +8,14 @@
   // unrelated task IDs. Never reuse a bare /claim as a claim on all of them.
   function replay(tasks, events, now = Date.now()) {
     const active = new Map();
-    const ordered = [...events].sort((a,b) =>
-      Date.parse(a.created_at) - Date.parse(b.created_at) || a.id - b.id);
-    for (const ev of ordered) {
-      const time = Date.parse(ev.created_at);
-      if (!Number.isFinite(time) || time > now || !ev.user?.login || ev.updated_at !== ev.created_at) continue;
+    const ordered = [];
+    for (const ev of events) {
+      const time = Date.parse(ev?.created_at);
+      if (!Number.isFinite(time) || !(time <= now) || !ev.user?.login || ev.updated_at !== ev.created_at) continue;
+      ordered.push({ev, time, id: Number.isFinite(ev.id) ? ev.id : Infinity});
+    }
+    ordered.sort((a,b) => a.time - b.time || (a.id === b.id ? 0 : a.id - b.id));
+    for (const {ev, time} of ordered) {
       const parsed = /^\/(claim|renew|release)(?: ([a-z0-9][a-z0-9_-]{0,79}))?$/.exec((ev.body || '').trim());
       if (!parsed) continue;
       const [, command, id = ''] = parsed;

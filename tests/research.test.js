@@ -105,6 +105,17 @@ test("replication worksheets check domains and respond to physically distinct co
   assert.equal(sheets.transit.run(1,1,0.1,10,90).b,0);
   assert.equal(sheets.pulsar.run(1,1,1,1,1,1),undefined);
   assert.equal(sheets.opera.run(0,0,0,0,0,0,1),undefined);
+  for (const args of [
+    [NaN,0,0,0,0,0,0], [1,0,1,0,Infinity,0,0], ["1",0,1,0,0,0,0],
+    [1e308,0,-1e308,0,0,0,0], [1,1.5e308,1,1.5e308,0,0,0],
+  ]) assert.equal(sheets.opera.run(...args),undefined);
+  assert.equal(sheets.opera.run(1,0,1,0,73.2,1e306,0)["Δδt (ns)"],-73.2);
+  for (const args of [
+    [1.4,1.4,0.3,0.6,NaN,0], [1.4,1.4,0.3,0.6,-2.4,Infinity],
+    [1.4,1.4,0.3,0.6,1e308,-1e308], [1,1,1e100,0,-1e200,0], ["1.4",1.4,0.3,0.6,-2.4,0],
+  ]) assert.equal(sheets.pulsar.run(...args),undefined);
+  for (const args of [[NaN,1,0.1,10,90], [1,1,0.1,Infinity,90], ["1",1,0.1,10,90]])
+    assert.equal(sheets.transit.run(...args),undefined);
   assert.equal(run("opera")[0],-73);
   assert.ok(Math.abs(run("opera",{"t (s)":0.6})[2]-1.2)<1e-8);
   assert.ok(run("pulsar")[2] < 1 && run("pulsar",{"Ṗgal":0})[2] > 1);
