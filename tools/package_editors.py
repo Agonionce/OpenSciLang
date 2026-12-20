@@ -6,14 +6,14 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.0"
-MCPB_SHA256 = "ebfec5e6abe889bdbbd5367b12844a62c7d2c7bbc84ffc60e9b04380e0687463"
+VERSION = "0.2.0"
+MCPB_SHA256 = "b0eb76b6e246dcaa3b7d2128ae308893558dc77af8f34e85ac0115fca5f5532d"
 
 
 def build(bundle, destination):
     data = bundle.read_bytes()
     if sha256(data).hexdigest() != MCPB_SHA256:
-        raise ValueError("Use the published openscilang-0.1.0.mcpb with the expected SHA-256")
+        raise ValueError(f"Use the published openscilang-{VERSION}.mcpb with the expected SHA-256")
     with ZipFile(BytesIO(data)) as src:
         files = {name: src.read(name) for name in src.namelist()}
     for name in ["setup.cjs", "OFFLINE.md"]:

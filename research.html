@@ -103,7 +103,7 @@
               <pre id="mcp-build"></pre>
               <div class="mcp-buttons">
                 <button class="btn" type="button" id="copy-build" data-zh="复制构建命令">Copy build command</button>
-                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11/Dockerfile" data-zh="查看 Dockerfile ↗">Review Dockerfile ↗</a>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/a6180d67e61d2a2a0526ba3ed90681bdb627842a/Dockerfile" data-zh="查看 Dockerfile ↗">Review Dockerfile ↗</a>
               </div>
               <p data-zh="构建成功后，将 openscilang 项合并到客户端的 mcpServers 中。工具容器运行时只读且禁用外网。客户端仍可能联网。">Once built, merge the openscilang entry into your client’s mcpServers. The tools run in a read-only container without external networking. Your client may still go online.</p>
             </div>
@@ -111,11 +111,11 @@
               <label for="native-source" data-zh="安装来源">Install from</label>
               <select id="native-source">
                 <option value="github" data-zh="GitHub 仓库 · 需要 Git">GitHub repository · requires Git</option>
-                <option value="zip" data-zh="本地 ZIP · 固定版本 0.2.0">Local ZIP · version 0.2.0</option>
+                <option value="zip" data-zh="本地 ZIP · 固定版本 0.3.0">Local ZIP · version 0.3.0</option>
               </select>
               <div id="native-zip" hidden>
-                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip" data-zh="下载插件 ZIP ↓">Download plugin ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip.sha256">SHA-256</a>
-                <p><span data-zh="核对 SHA-256 后完整解压，保留">Verify the SHA-256 and extract the ZIP. Keep</span> <code>openscilang-plugin-0.2.0</code> <span data-zh="目录，在其上一级目录打开终端。">in place and open a terminal in its parent directory.</span></p>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip" data-zh="下载插件 ZIP ↓">Download plugin ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip.sha256">SHA-256</a>
+                <p><span data-zh="核对 SHA-256 后完整解压，保留">Verify the SHA-256 and extract the ZIP. Keep</span> <code>openscilang-plugin-0.3.0</code> <span data-zh="目录，在其上一级目录打开终端。">in place and open a terminal in its parent directory.</span></p>
               </div>
               <p data-zh="需要 Node.js 20+ 和支持插件的客户端。核对来源后运行命令，重新打开客户端。已有 OpenSciLang MCP 时请只保留一种接入方式。">Use Node.js 20+ and a client with plugin support. Review the source, run the commands and reopen your client. Keep only one OpenSciLang connection.</p>
               <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins" data-zh="查看插件内容和卸载方法 ↗">Review the plugin and removal steps ↗</a>
@@ -124,24 +124,24 @@
               <p><span data-zh="在项目根目录使用">Project file</span> <code id="mcp-path"></code></p>
               <p id="mcp-guidance"></p>
             </div>
-            <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp</pre>
+            <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz openscilang-mcp</pre>
             <div class="mcp-buttons">
               <a class="btn primary" id="open-editor" hidden></a>
               <button class="btn" type="button" id="copy-command" data-zh="复制配置">Copy setup</button>
               <button class="btn" type="button" id="save-config" hidden data-zh="下载 JSON ↓">Save JSON ↓</button>
             </div>
             <p id="mcp-fetch"><span data-zh="需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。">Requires Node.js 20+. First launch downloads the package from GitHub.</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup" data-zh="下载超时？试试离线启动 ↗">Timed out? Try offline setup ↗</a></p>
-            <p id="native-skills" hidden><span data-zh="插件已包含五个本机工具和两个技能">The plugin includes five local tools and two skills</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
+            <p id="native-skills" hidden><span data-zh="插件已包含六个本机工具和两个技能">The plugin includes six local tools and two skills</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
           </div>
           <details id="mcp-local" hidden>
             <summary data-zh="在本地启动，跳过 npx">Run locally without npx</summary>
-            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip" data-zh="下载编辑器离线包 ↓">Download the editor ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip.sha256">SHA-256</a></p>
+            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip" data-zh="下载编辑器离线包 ↓">Download the editor ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip.sha256">SHA-256</a></p>
             <p data-zh="核对校验和后完整解压到固定目录。在该目录用 Node.js 20+ 运行下方命令。它只打印配置。">Check the digest, extract the entire ZIP to a permanent folder and run this command there with Node.js 20+. It only prints a configuration.</p>
             <pre id="local-command"></pre>
             <p data-zh="把输出中的 openscilang 项合并到上方所示项目文件。绝对路径可能含本机用户名，请勿公开。">Merge the printed openscilang entry into the project file shown above. Keep the local paths private.</p>
           </details>
           <div id="mcp-desktop" hidden>
-            <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb" data-zh="下载桌面扩展 ↓">Download desktop extension ↓</a>
+            <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb" data-zh="下载桌面扩展 ↓">Download desktop extension ↓</a>
             <p data-zh="在 Claude Desktop 扩展的高级设置中安装下载的 .mcpb。此包未签名，组织策略可能限制安装。">In Claude Desktop, open the advanced extension settings and install the downloaded .mcpb file. This bundle is unsigned. Your organization may restrict installation.</p>
           </div>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp" data-zh="源码、校验和与移除步骤 ↗">Source, checksums and removal ↗</a> · <a class="jump" href="https://registry.modelcontextprotocol.io/?q=OpenSciLang" data-zh="MCP 官方目录 ↗">MCP Registry ↗</a></p>
@@ -152,10 +152,12 @@
             <option value="challenge" data-zh="L3 · 混合样本实验">L3 · Mixed samples</option>
             <option value="probe" data-zh="检查连接 · 只读取两道题的编号">Check connection · List two IDs</option>
             <option value="proof" data-zh="L4 · 证明周期网格上的最优界">L4 · Prove a sharp bound on periodic meshes</option>
+            <option value="reference" data-zh="指定论文 · DOI 或 arXiv 版本">Your paper · DOI or arXiv edition</option>
             <option value="paper" data-zh="独立审读 · 随机抽取原文">Independent audit · Draw a source</option>
           </select>
           <pre id="mcp-example" data-zh="用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？">Use OpenSciLang’s get_challenge for mixed-samples in English. Solve it independently and preserve the first answer. Then use check_submission on the certificate. Which proof steps still need review?</pre>
           <button class="btn" type="button" id="copy-example" data-zh="复制试用提示词">Copy example prompt</button>
+          <p id="reference-result" hidden><span data-zh="核对返回链接的末尾是否为 1109.4897v2。使用自己的论文时，">Check that the returned URL ends in 1109.4897v2. To try another paper, </span><a class="jump" href="./paper.html" data-zh="输入编号，点「复制 MCP 审读指令」 →">enter an identifier and choose Copy MCP request →</a></p>
           <p id="probe-result" hidden><span data-zh="在客户端核对实际工具调用，结果应包含">In the client's tool history, check for a call returning</span> <code>mixed-samples</code> <span data-zh="和">and</span> <code>tank-order</code>.</p>
           <p id="proof-result" hidden data-zh="证书通过后，仍要复核推导是否覆盖任意网格和实数状态。">After the certificate passes, check whether the proof covers arbitrary meshes and real states.</p>
           <p data-zh="工具在本机核验。查阅文献需要另行访问原文。L5 只查格式，科学结论需独立复核。">Tools run locally. Reading papers requires separate access. L5 checks format only. Scientific conclusions need independent review.</p>

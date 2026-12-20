@@ -10,7 +10,7 @@
     {
       "name": "openscilang",
       "source": "./plugins/openscilang",
-      "description": "Audit a paper from its source, find a counterexample or check a science challenge with five local MCP tools.",
+      "description": "Audit a paper from its source, find a counterexample or check a science challenge with six local MCP tools.",
       "category": "education",
       "keywords": [
         "science",

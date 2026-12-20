@@ -95,9 +95,11 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 <details>
 <summary>插件与 MCP 接入</summary>
 
-- **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与五个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。
+[已接入 MCP？](https://ephemeral6.github.io/OpenSciLang/zh/research.html?example=reference#mcp) 让 Agent 调用 `audit_reference`，传入 `{"reference":"1109.4897v2","lang":"zh"}`，只返回 `input`。可换成自己的 DOI 或带版本的 arXiv 编号，题库外的论文也能出题。
 
-需要 Node.js 20+。用 Git 安装时，在下方选一组命令。也可[下载固定版本 0.2.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip)，按[校验与本地安装说明](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.2.0)操作。
+- **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与六个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。
+
+需要 Node.js 20+。用 Git 安装时，在下方选一组命令。也可[下载固定版本 0.3.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip)，按[校验与本地安装说明](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.3.0)操作。
 
 **Claude Code**
 

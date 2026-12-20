@@ -50,6 +50,15 @@ async function verify() {
         offset = page.nextOffset;
       } while (offset!==null);
       assert.equal(seen.size,79);
+      const reading = await call("list_sources",{query:"1109.4897v2"});
+      assert.equal(reading.total,1);
+      const paper = await call("audit_reference",{lang,reference:"https://arxiv.org/pdf/1109.4897v2.pdf"});
+      assert.equal(paper.url,"https://arxiv.org/abs/1109.4897v2");
+      assert.equal(paper.needsEdition,false);
+      assert.equal((await call("audit_source",{id:reading.sources[0].id,lang})).input,paper.input);
+      assert.equal((await call("list_sources",{collection:"readings"})).total,235);
+      const own = {lang,reference:"10.3847/1538-3881/ac8dee"};
+      assert.deepEqual(await call("audit_reference",own),api.reference(own));
     }
     const answer_json = '{"x024":[0],"velocity":[1,66],"threshold":null}';
     assert.equal((await call("check_submission",{id:"starter",answer_json})).status,"correct");
@@ -59,7 +68,9 @@ async function verify() {
     await call("list_challenges",{lang:"es"},true);
     await call("audit_source",{id:"../file"},true);
     await call("list_sources",{file:"input.json"},true);
-    console.log("MCP stdio OK · 5 tools · 10 tasks and 79 sources in each language");
+    await call("audit_reference",{reference:"../file"},true);
+    await call("audit_reference",{reference:"1109.4897v2",path:"input.json"},true);
+    console.log("MCP stdio OK · 6 tools · 10 tasks, 79 original sources, 235 readings and custom references");
   } finally { await client.close(); }
 }
 verify().catch(error=>{console.error(error);process.exitCode=1;});

@@ -21,11 +21,15 @@ const definitions = [
       answer_json:z.string().min(1).max(65536).describe("Exact JSON text supplied as a string. No Markdown, file path or reserialization."),
       derivation:z.string().max(65536).optional().describe("Separate written derivation for L2–L4 only.")},api.check],
   ["list_sources","Find a source",
-    "Search 79 citations by title, year, DOI or source ID. Returns ten at a time without editorial questions or findings. Use nextOffset for the next page.",
-    {query:z.string().max(200).optional(),offset:z.number().int().min(0).max(79).optional()},api.search],
+    "Browse the original 79 sources or choose readings for the website snapshot. Filter by title, year or source ID. A full DOI or arXiv identifier searches both collections exactly unless a collection is selected. For an unlisted paper use audit_reference.",
+    {query:z.string().max(1024).optional(),collection:z.enum(["casebook","readings"]).optional(),
+      offset:z.number().int().min(0).max(235).optional().describe("Use nextOffset for the next page.")},api.search],
   ["audit_source","Start an independent audit",
     "Get only a source citation and general audit instructions. Omit id to draw randomly. The server cannot fetch papers. Disclose missing access. These open audits are outside check_submission.",
-    {lang,id:z.string().regex(/^[a-z0-9_-]{1,80}$/).optional().describe("Source ID from list_sources.")},api.audit]
+    {lang,id:z.string().regex(/^[a-z0-9_-]{1,80}$/).optional().describe("Source ID from list_sources.")},api.audit],
+  ["audit_reference","Review a paper by DOI or arXiv ID",
+    "Generate a blind audit prompt for a supplied identifier, including papers outside the catalog. Preserve any arXiv version. If needsEdition is true, confirm the edition before comparing results. Checks syntax only, without fetching or verifying the paper. Return input alone for a prompt request.",
+    {lang,reference:z.string().min(1).max(1024).describe("DOI, arXiv ID or doi.org / arxiv.org link.")},api.reference]
 ];
 
 function create() {

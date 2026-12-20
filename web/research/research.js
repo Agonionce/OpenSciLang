@@ -102,6 +102,8 @@
   if (params.get("source") === "zip") source.value = "zip";
   const examples = {
     challenge:$("mcp-example").textContent,
+    reference:t('Call OpenSciLang’s audit_reference with {"reference":"1109.4897v2","lang":"en"}. Show only the input field. Keep the exact edition and stop before solving.',
+      '调用 OpenSciLang 的 audit_reference，参数为 {"reference":"1109.4897v2","lang":"zh"}。只返回 input 字段，保留指定版本，暂不作答。'),
     probe:t("Call OpenSciLang's list_challenges with level 3 and lang en. Show only the IDs returned by the tool. If unavailable, report the connection error without guessing.",
       "调用 OpenSciLang 的 list_challenges，参数为 level 3、lang zh。只显示工具实际返回的题目编号。若无法调用，请报告连接错误，不要猜测。"),
     proof:t("Use OpenSciLang's get_challenge with id entropy-flux and lang en. Derive a sharp bound for every allowed mesh without enumeration. Preserve your first answer. Call check_submission with the certificate as an answer_json string and the proof in derivation. Identify the steps the certificate alone cannot verify.",
@@ -146,6 +148,7 @@
     $("mcp-example").textContent = examples[task.value];
     $("probe-result").hidden = task.value !== "probe";
     $("proof-result").hidden = task.value !== "proof";
+    $("reference-result").hidden = task.value !== "reference";
   }
   selector.onchange = source.onchange = task.onchange = () => {
     showSetup();

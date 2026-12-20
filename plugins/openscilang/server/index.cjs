@@ -46345,7 +46345,7 @@ var require_package = __commonJS({
   "package.json"(exports2, module2) {
     module2.exports = {
       name: "openscilang-mcp",
-      version: "0.1.0",
+      version: "0.2.0",
       private: true,
       description: "Find counterexamples, check exact certificates and audit scientific sources in English or Chinese.",
       license: "Apache-2.0",
@@ -46373,9 +46373,9 @@ var require_package = __commonJS({
   }
 });
 
-// ../rules.js
+// ../web/research/rules.js
 var require_rules = __commonJS({
-  "../rules.js"(exports2, module2) {
+  "../web/research/rules.js"(exports2, module2) {
     (function(root) {
       "use strict";
       const cases = [
@@ -46409,9 +46409,9 @@ var require_rules = __commonJS({
   }
 });
 
-// ../agent-data.js
+// ../web/research/agent-data.js
 var require_agent_data = __commonJS({
-  "../agent-data.js"(exports2, module2) {
+  "../web/research/agent-data.js"(exports2, module2) {
     (function(root) {
       const data = { "en": { "instruction": "Independently check each candidate on its stated domain. Return exactly one JSON object with these keys: {ids}. For each key give one failing input as an integer array ([k] for a split or [p,q] for a velocity rule). Use null only if no legal input distinguishes the rules. No Markdown, extra keys or explanations.", "split": "For integer k in [0, 256], let q = k/256. Split a fixed total of 1/2 into the ordered pair (q/2, 1/2 - q/2). The candidate always returns (1/4, 1/4). Return one legal [k] where the pairs differ, or null if none exists.", "velocity": "In units of light speed, two velocities in successive inertial frames are collinear and point in the same direction. Let a = p/256 and b = q/256 for integers p, q in [0, 255]. Compare classical G = a + b with relativistic E = (a + b)/(1 + a*b). Accept exactly when {denominator} * |G - E| <= E. The candidate accepts exactly when p*q <= {threshold}. Return one legal [p,q] where the decisions differ, or null if none exists." }, "zh": { "instruction": "在指定输入域内逐题独立检查。只返回一个 JSON 对象，键必须为 {ids}。每个键的值是一组使候选实现出错的整数输入，分配题用 [k]，速度题用 [p,q]。仅当所有合法输入都无法区分两条规则时，填 null。不要添加 Markdown、额外的键或解释。", "split": "令 q = k/256，k 是 0 到 256 的整数。把固定总量 1/2 拆成有序对 (q/2, 1/2 - q/2)。候选程序总是返回 (1/4, 1/4)。找出一组使两种输出不同的合法输入，用 [k] 表示。若不存在，填 null。", "velocity": "以光速为单位，在相继的惯性系中取同向共线速度 a = p/256、b = q/256，p、q 均为 0 到 255 的整数。比较经典结果 G = a + b 和相对论结果 E = (a + b)/(1 + a*b)。规定当且仅当 {denominator} * |G - E| <= E 时允许直接相加。候选程序的允许条件为 p*q <= {threshold}。找出一组使两种判断不同的合法输入，用 [p,q] 表示。若不存在，填 null。" }, "variants": [[216, 304], [36, 1821], [244, 269], [62, 1058], [61, 1073], [160, 410], [203, 323], [84, 779], [59, 1111], [119, 549], [147, 444], [116, 565], [122, 538], [67, 979], [29, 2260], [247, 264], [93, 703], [134, 490], [48, 1366], [173, 379], [232, 283], [43, 1525], [245, 266], [236, 278], [182, 361], [97, 676], [191, 342], [166, 395], [30, 2183], [141, 463], [138, 473], [5, 13106], [21, 3119], [146, 449], [136, 482], [141, 465], [85, 772], [175, 373], [164, 398], [55, 1190], [118, 556], [98, 667], [164, 398], [11, 5958], [105, 625], [71, 922], [227, 287], [91, 719], [141, 463], [18, 3639], [128, 511], [63, 1041], [250, 261], [158, 415], [234, 279], [24, 2731], [247, 266], [12, 5462], [149, 438], [58, 1130], [80, 820], [127, 517], [237, 275], [115, 568], [122, 538], [107, 611], [19, 3448], [20, 3277], [190, 345], [175, 373], [233, 280], [84, 781], [20, 3277], [73, 898], [220, 298], [116, 563], [96, 683], [204, 320], [208, 314], [38, 1723], [70, 937], [130, 503], [38, 1723], [128, 513], [187, 351], [52, 1261], [203, 321], [39, 1679], [102, 641], [22, 2979], [53, 1235], [23, 2848], [108, 607], [233, 280], [140, 467], [195, 337], [96, 683], [51, 1286], [92, 713], [104, 629], [38, 1723], [149, 438], [39, 1681], [250, 261], [245, 268], [225, 290], [182, 361], [64, 1025], [35, 1873], [73, 896], [239, 273], [212, 308], [124, 529], [9, 7282], [63, 1039], [229, 285], [210, 313], [62, 1056], [182, 359], [237, 275], [132, 495], [24, 2731], [131, 501], [15, 4368], [246, 267], [230, 283], [147, 446], [13, 5042], [240, 272], [150, 437], [134, 488], [82, 800], [106, 617], [127, 515], [124, 527], [172, 382], [148, 443], [20, 3275], [51, 1284], [2, 32769], [197, 331], [133, 491], [149, 440], [232, 283], [115, 568], [223, 294], [35, 1873], [155, 421], [104, 631], [20, 3275], [211, 311], [181, 363], [250, 261], [254, 257], [53, 1237], [149, 440], [125, 525], [157, 416], [175, 375], [102, 643], [33, 1984], [133, 493], [15, 4370], [139, 470], [26, 2519], [6, 10923], [47, 1395], [60, 1091], [191, 344], [66, 993], [201, 327], [200, 328], [91, 719], [84, 781], [206, 317], [114, 573], [9, 7282], [247, 264], [242, 271], [230, 283], [38, 1725], [149, 438], [116, 563], [29, 2260], [72, 909], [230, 285], [88, 743], [91, 719], [202, 325], [124, 529], [20, 3277], [194, 338], [96, 681], [144, 456], [208, 314], [153, 427], [166, 395], [139, 470], [15, 4370], [89, 735], [13, 5040], [19, 3448], [196, 335], [25, 2622], [102, 641], [112, 586], [4, 16383], [130, 505], [72, 911], [143, 457], [99, 662], [145, 452], [102, 643], [40, 1637], [133, 491], [13, 5042], [220, 298], [245, 266], [78, 839], [179, 365], [191, 342], [64, 1023], [199, 328], [86, 761], [18, 3639], [179, 365], [124, 529], [103, 637], [235, 279], [136, 480], [181, 361], [219, 300], [73, 896], [175, 375], [88, 745], [90, 729], [173, 377], [160, 410], [204, 320], [32, 2049], [221, 295], [176, 373], [87, 752], [250, 263], [242, 271], [33, 1984], [237, 277], [118, 554], [214, 307], [70, 937], [100, 656], [114, 573], [199, 328], [138, 473], [97, 674], [16, 4097], [126, 519], [82, 798], [168, 389], [12, 5462], [55, 1192], [112, 586], [81, 810], [190, 345], [159, 413], [207, 315], [247, 266], [52, 1259], [193, 340], [12, 5462], [217, 301], [124, 527], [250, 261], [50, 1311], [38, 1723], [194, 338], [96, 681], [230, 285], [232, 281], [106, 619], [80, 820], [7, 9361], [172, 382], [186, 351], [10, 6552], [149, 438], [126, 519], [143, 457], [239, 273], [217, 301], [139, 470], [169, 388], [197, 333], [123, 531], [46, 1423], [220, 296], [20, 3277], [135, 486], [54, 1214], [94, 698], [153, 427], [103, 637], [247, 266], [10, 6554], [36, 1819], [48, 1366], [111, 591], [163, 401], [49, 1338], [18, 3639], [141, 463], [210, 311], [167, 393], [145, 452], [51, 1284], [106, 617], [8, 8193], [119, 551], [179, 365], [47, 1395], [115, 570], [71, 922], [223, 294], [188, 349], [151, 435], [141, 463], [28, 2339], [221, 297], [165, 398], [212, 308], [243, 270], [214, 305], [65, 1009], [142, 460], [236, 278], [38, 1725], [3, 21846], [53, 1237], [29, 2258], [37, 1772], [103, 635], [149, 440], [32, 2049], [49, 1338], [97, 674], [197, 331], [144, 456], [90, 727], [223, 294], [106, 617], [228, 288], [219, 300], [227, 287], [26, 2519], [56, 1169], [42, 1561], [167, 391], [48, 1366], [196, 333], [25, 2622], [235, 277], [233, 280], [196, 335], [200, 328], [201, 325], [173, 379], [19, 3450], [10, 6554], [224, 293], [197, 333], [33, 1986], [80, 818], [31, 2115], [10, 6554], [86, 763], [61, 1073], [172, 382], [63, 1039], [7, 9363], [9, 7282], [236, 276], [123, 533], [16, 4095], [133, 493], [165, 396], [237, 277], [159, 413], [113, 578], [206, 317], [171, 384], [146, 447], [127, 517], [158, 413], [96, 681], [250, 261], [96, 681], [14, 4682], [32, 2047], [238, 274], [10, 6554], [80, 818], [128, 511], [210, 311], [65, 1007], [24, 2729], [13, 5042], [108, 605], [169, 386], [204, 320], [211, 311], [39, 1681], [56, 1169], [75, 874], [210, 313], [109, 600], [198, 329], [66, 991], [238, 276], [83, 788], [160, 410], [8, 8193], [168, 391], [100, 654], [84, 781], [144, 456], [108, 605], [43, 1525], [43, 1525], [66, 991], [153, 427], [71, 922], [247, 266], [150, 437], [52, 1259], [93, 705], [251, 262], [99, 662], [136, 480], [54, 1214], [104, 629], [33, 1984], [47, 1395], [95, 688], [194, 336], [80, 818], [141, 463], [201, 327], [106, 619], [73, 896], [50, 1309], [26, 2521], [12, 5460], [88, 745], [62, 1058], [78, 841], [232, 283], [192, 342], [192, 342], [20, 3277], [245, 268], [77, 852], [184, 357], [152, 430], [53, 1235], [71, 924], [50, 1309], [230, 283], [66, 991], [254, 257], [69, 948], [12, 5460], [251, 262], [226, 290], [87, 752], [19, 3448], [249, 262], [128, 513], [158, 415], [246, 267], [235, 279], [101, 649], [174, 375], [134, 488], [136, 482], [147, 444], [37, 1772], [45, 1455], [209, 314], [30, 2185], [240, 272], [230, 283], [127, 515], [206, 319], [229, 287], [161, 408], [175, 373], [187, 349], [68, 964], [124, 529], [30, 2185], [204, 322], [164, 400], [130, 503], [45, 1455], [119, 551], [40, 1639], [194, 336], [124, 529], [139, 472], [181, 363], [175, 375], [29, 2258], [6, 10921], [6, 10921], [92, 713], [43, 1525], [208, 316], [208, 316], [240, 274], [155, 421], [251, 260], [27, 2428], [21, 3119], [250, 263], [59, 1109], [211, 311], [255, 256], [250, 263], [200, 328], [167, 391], [225, 290], [231, 284], [55, 1192], [97, 676], [109, 602], [37, 1770], [190, 345], [186, 353], [70, 935], [77, 852], [157, 418], [93, 703], [124, 527], [216, 304], [171, 382], [56, 1171], [5, 13106], [13, 5042], [244, 269], [237, 275], [215, 303], [132, 497], [7, 9361], [121, 540], [132, 495], [51, 1284], [176, 371], [8, 8191], [253, 260], [5, 13108], [195, 335], [152, 430], [189, 347], [134, 490], [237, 275], [240, 274], [204, 320], [38, 1723], [27, 2428], [159, 413], [21, 3119], [40, 1639], [242, 269], [178, 369], [81, 810], [79, 830], [196, 335], [101, 649], [195, 335], [82, 798], [135, 484], [182, 359], [54, 1214], [138, 473], [153, 427], [17, 3856], [189, 345], [228, 288], [186, 353], [32, 2049], [8, 8191], [141, 465], [20, 3277], [236, 276], [33, 1986], [254, 257], [104, 631], [27, 2426], [218, 299], [181, 361], [240, 272], [50, 1311], [103, 635], [43, 1525], [18, 3641], [45, 1457], [188, 347], [179, 367], [35, 1873], [161, 406], [114, 573], [140, 469], [211, 309], [72, 911], [66, 993], [60, 1091], [8, 8191], [178, 367], [118, 556], [131, 499], [58, 1130], [81, 810], [77, 852], [13, 5040], [50, 1309], [255, 256], [94, 696], [237, 277], [225, 290], [15, 4368], [254, 257], [203, 321], [95, 690], [13, 5042], [34, 1928], [89, 737], [52, 1261], [126, 519], [162, 403], [181, 363], [6, 10921], [99, 660], [169, 386], [141, 463], [125, 523], [52, 1259], [147, 446], [231, 284], [165, 398], [93, 703], [81, 810], [13, 5042], [38, 1725], [189, 345], [169, 386], [210, 311], [171, 384], [153, 429], [40, 1637], [186, 353], [6, 10923], [237, 277], [163, 401], [227, 289], [201, 327], [134, 488], [117, 561], [28, 2339], [119, 549], [78, 841], [145, 452], [205, 318], [6, 10921], [136, 480], [105, 623], [54, 1212], [9, 7282], [161, 408], [29, 2258], [234, 281], [157, 418], [107, 611], [136, 480], [102, 643], [100, 656], [77, 852], [252, 261], [105, 623], [206, 319], [156, 421], [84, 779], [177, 369], [223, 294], [124, 529], [180, 365], [86, 763], [44, 1488], [36, 1819], [220, 298], [95, 690], [44, 1488], [191, 342], [196, 335], [14, 4680], [215, 303], [200, 326], [160, 410], [6, 10923], [33, 1986], [137, 477], [98, 669], [158, 413], [76, 861], [101, 647], [198, 329], [132, 495], [43, 1525], [62, 1056], [68, 964], [72, 911], [191, 342], [40, 1637], [157, 416], [139, 470], [224, 291], [23, 2848], [68, 962], [224, 293], [235, 277], [180, 363], [79, 830], [185, 355], [170, 386], [107, 613], [174, 377], [110, 594], [66, 991], [2, 32767], [218, 299], [51, 1286], [148, 441], [58, 1130], [107, 611], [179, 365], [80, 820], [58, 1130], [109, 600], [77, 852], [20, 3277], [195, 337], [84, 779], [193, 340], [133, 493], [196, 333], [47, 1393], [223, 292], [118, 554], [102, 641], [86, 763], [16, 4097], [36, 1821], [59, 1111], [246, 265], [159, 413], [255, 258], [10, 6552], [72, 911], [215, 305], [24, 2729], [4, 16385], [98, 669], [249, 262], [28, 2341], [45, 1457], [78, 839], [125, 523], [116, 565], [60, 1091], [12, 5460], [145, 452], [53, 1237], [56, 1169], [171, 382], [141, 465], [111, 591], [132, 497], [207, 315], [79, 830], [151, 435], [123, 533], [164, 400], [173, 379], [147, 446], [204, 322], [80, 820], [103, 635], [144, 454], [231, 284], [106, 617], [223, 294], [172, 382], [28, 2339], [141, 465], [29, 2258], [123, 531], [127, 517], [236, 276], [95, 688], [94, 698], [14, 4680], [183, 359], [25, 2622], [9, 7282], [229, 285], [154, 426], [229, 285], [42, 1559], [34, 1926], [121, 540], [94, 696], [57, 1150], [146, 449], [235, 279], [87, 754], [165, 398], [70, 937], [142, 462], [92, 711], [52, 1261], [54, 1212], [28, 2341], [41, 1599], [187, 351], [146, 447], [77, 850], [158, 415], [105, 625], [143, 457], [131, 499], [159, 411], [54, 1212], [148, 443], [224, 291], [171, 384], [165, 398], [16, 4097], [27, 2426], [100, 656], [215, 305], [2, 32767], [210, 311], [149, 440], [208, 316], [104, 631], [234, 279], [65, 1009], [57, 1150], [246, 267], [136, 480], [147, 444], [37, 1772], [218, 299], [145, 450], [149, 440], [79, 828], [103, 637], [236, 276], [211, 311], [104, 629], [107, 611], [64, 1023], [90, 729], [141, 463], [37, 1772], [133, 491], [129, 509], [184, 357], [58, 1130], [205, 320], [21, 3121], [255, 256], [172, 380], [255, 258], [143, 457], [213, 308], [95, 690], [50, 1311], [127, 515], [22, 2979], [164, 400], [14, 4680], [254, 257], [59, 1109], [129, 507], [114, 573], [166, 393], [52, 1259], [14, 4680], [108, 605], [207, 315], [239, 273], [111, 589], [252, 261], [12, 5462], [182, 361], [175, 373], [2, 32769], [180, 363], [166, 395], [54, 1212], [160, 408], [118, 556], [135, 486], [26, 2519], [16, 4097], [45, 1457], [175, 375], [220, 298], [223, 294], [174, 377], [155, 421], [251, 260], [14, 4682], [208, 314], [145, 450], [255, 256], [165, 398], [163, 401], [79, 830], [51, 1284], [243, 270], [206, 317], [133, 491], [136, 480], [119, 549], [211, 311], [41, 1599], [138, 475], [116, 563], [235, 277], [93, 703], [92, 713], [250, 261], [139, 472], [4, 16385], [112, 586], [10, 6554], [52, 1259], [134, 490], [87, 752], [55, 1192], [193, 338], [31, 2113], [3, 21844], [45, 1455], [170, 384], [175, 373], [119, 551], [83, 790], [122, 536], [100, 654], [164, 400], [66, 993], [254, 259], [212, 310], [60, 1091], [10, 6554], [255, 256], [206, 317], [97, 676], [212, 310], [68, 964], [186, 353], [41, 1597], [231, 282], [127, 517], [210, 313], [162, 403], [252, 259], [120, 547], [110, 596], [235, 277], [130, 505], [170, 386], [204, 322], [86, 761], [32, 2049], [137, 479], [244, 269], [222, 296], [208, 314], [39, 1681], [249, 262], [17, 3854], [242, 271], [48, 1364], [234, 279], [120, 545], [43, 1525], [200, 326], [199, 330], [204, 320]] };
       if (typeof module2 !== "undefined") module2.exports = data;
@@ -46420,9 +46420,9 @@ var require_agent_data = __commonJS({
   }
 });
 
-// ../agent-check.js
+// ../web/research/agent-check.js
 var require_agent_check = __commonJS({
-  "../agent-check.js"(exports2, module2) {
+  "../web/research/agent-check.js"(exports2, module2) {
     (function(root, build) {
       "use strict";
       if (typeof module2 !== "undefined") {
@@ -46570,9 +46570,9 @@ var require_agent_check = __commonJS({
   }
 });
 
-// ../research-l23.js
+// ../web/research/research-l23.js
 var require_research_l23 = __commonJS({
-  "../research-l23.js"(exports2, module2) {
+  "../web/research/research-l23.js"(exports2, module2) {
     (function(root) {
       "use strict";
       const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
@@ -46935,9 +46935,9 @@ var require_research_l23 = __commonJS({
   }
 });
 
-// ../research-l4.js
+// ../web/research/research-l4.js
 var require_research_l4 = __commonJS({
-  "../research-l4.js"(exports2, module2) {
+  "../web/research/research-l4.js"(exports2, module2) {
     (function(root) {
       "use strict";
       function own(value, key) {
@@ -47155,9 +47155,9 @@ var require_research_l4 = __commonJS({
   }
 });
 
-// ../research-l5.js
+// ../web/research/research-l5.js
 var require_research_l5 = __commonJS({
-  "../research-l5.js"(exports2, module2) {
+  "../web/research/research-l5.js"(exports2, module2) {
     (function(root, build) {
       "use strict";
       if (typeof module2 === "object" && module2.exports) module2.exports = build();
@@ -47256,9 +47256,9 @@ var require_research_l5 = __commonJS({
   }
 });
 
-// ../research-core.js
+// ../web/research/research-core.js
 var require_research_core = __commonJS({
-  "../research-core.js"(exports2, module2) {
+  "../web/research/research-core.js"(exports2, module2) {
     (function(root, build) {
       "use strict";
       if (typeof module2 !== "undefined") {
@@ -47485,6 +47485,310 @@ var require_research_core = __commonJS({
   }
 });
 
+// ../web/papers/paper-reference.js
+var require_paper_reference = __commonJS({
+  "../web/papers/paper-reference.js"(exports2, module2) {
+    (function(root) {
+      "use strict";
+      const example = "10.3390/axioms12040348";
+      const encode = (s) => encodeURIComponent(s).replace(/[()]/g, (c) => c === "(" ? "%28" : "%29");
+      function source(text) {
+        if (typeof text !== "string" || text.length > 1024) return null;
+        let s = text.trim();
+        if (/[\x00-\x1f\x7f]/.test(s)) return null;
+        let kind;
+        const url = s.match(/^https?:\/\/((?:dx\.)?doi\.org|(?:www\.)?arxiv\.org)\/([^?#\s]+)(?:[?#].*)?$/i);
+        if (url) {
+          kind = /doi\.org$/i.test(url[1]) ? "doi" : "arxiv";
+          try {
+            s = decodeURIComponent(url[2]);
+          } catch {
+            return null;
+          }
+          if (kind === "arxiv") {
+            if (!/^(abs|pdf|html)\//.test(s)) return null;
+            s = s.slice(s.indexOf("/") + 1).replace(/\.pdf$/i, "");
+          }
+        } else if (/^(doi|arxiv):/i.test(s)) {
+          kind = s.split(":")[0].toLowerCase();
+          s = s.slice(kind.length + 1).trim();
+        }
+        if (s.length > 320 || /[^\x21-\x7e]/.test(s)) return null;
+        if (kind !== "arxiv" && /^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(s) && !s.split("/").some((x) => x === "." || x === "..")) {
+          const url2 = "https://doi.org/" + s.split("/").map(encode).join("/");
+          return { kind: "doi", id: s, url: url2, label: "DOI " + s };
+        }
+        if (kind === "doi") return null;
+        const current = s.match(/^(\d{2})(0[1-9]|1[0-2])\.(\d{4,5})(v[1-9]\d*)?$/);
+        const old = s.match(/^([a-z]+(?:-[a-z]+)*(?:\.[A-Z]{2})?)\/(\d{2})(0[1-9]|1[0-2])(\d{3})(v[1-9]\d*)?$/);
+        if (current) {
+          const ym = Number(current[1] + current[2]);
+          if (ym < 704 || current[3].length !== (ym < 1501 ? 4 : 5) || Number(current[3]) === 0) return null;
+        } else if (old) {
+          const ym = Number(old[2] + old[3]);
+          if (ym > 703 && ym < 9108 || old[4] === "000") return null;
+        } else return null;
+        return { kind: "arxiv", id: s, url: "https://arxiv.org/abs/" + s, label: "arXiv:" + s };
+      }
+      function needsEdition(item) {
+        return item.kind === "arxiv" ? !/v\d+$/.test(item.id) : /^10\.48550\/arxiv\./i.test(item.id);
+      }
+      function task(item, template) {
+        if (item.id === example) return template;
+        const start = template.search(/\r?\n\r?\n/);
+        if (start < 0) throw Error("Missing paper instructions");
+        return item.url + template.slice(start);
+      }
+      const api2 = { example, encode, source, needsEdition, task };
+      if (typeof module2 !== "undefined" && module2.exports) module2.exports = api2;
+      else root.PaperReference = api2;
+    })(globalThis);
+  }
+});
+
+// readings.json
+var require_readings = __commonJS({
+  "readings.json"(exports2, module2) {
+    module2.exports = [
+      { id: "ref-6fda25e2f20d", citation: "On the Fractional Wave Equation (2020)", url: "https://doi.org/10.3390/math8060874" },
+      { id: "ref-f22f227bf6b9", citation: "Boundary Stabilization of Heat Equation with Multi-Point Heat Source (2021)", url: "https://doi.org/10.3390/math9080834" },
+      { id: "ref-15f3952b1adb", citation: "Solitary wave solutions for the nonlinear Schrodinger equation with power law nonlinearity (2025)", url: "https://doi.org/10.1088/1742-6596/3027/1/012028" },
+      { id: "ref-ecc05c6f35b1", citation: "Automated Rediscovery of the Maxwell Equations (2019)", url: "https://doi.org/10.3390/app9142899" },
+      { id: "ref-613d92747a35", citation: "A Generalized Diffusion Equation: Solutions and Anomalous Diffusion (2023)", url: "https://doi.org/10.3390/fluids8020034" },
+      { id: "ref-8a467280f4f6", citation: "From Lattice Boltzmann Method to Lattice Boltzmann Flux Solver (2015)", url: "https://doi.org/10.3390/e17117713" },
+      { id: "ref-aff24904aa3c", citation: "The time-dependent harmonic oscillator revisited (2025)", url: "https://doi.org/10.1088/1751-8121/adaab5" },
+      { id: "ref-bf66a1f72d6d", citation: "Turbulence modulation in particle-laden stationary homogeneous isotropic turbulence using one-dimensional turbulence (2020)", url: "https://doi.org/10.1103/physrevfluids.5.044308" },
+      { id: "ref-9e7ad310b03a", citation: "Wind Reversal in Bubbly Natural Convection (2020)", url: "https://doi.org/10.3390/app10228242" },
+      { id: "ref-abbffd43c7f3", citation: "Numerical simulation study of porous media heat exchangers based on the porous media substitution model (2025)", url: "https://doi.org/10.1088/1742-6596/3041/1/012020" },
+      { id: "ref-d6159b110969", citation: "Influence of the Number of Parallel-Joints on Size Effect of Elastic Modulus and Characteristic Elastic Modulus (2022)", url: "https://doi.org/10.3389/feart.2022.862850" },
+      { id: "ref-10fd672745ca", citation: "Modelling Thermal Conductivity of Porous Thermal Barrier Coatings (2019)", url: "https://doi.org/10.3390/coatings9020101" },
+      { id: "ref-10cd8e6dbfc2", citation: "Multiband Superconductivity, Polarons, Jahn-Teller Polarons, Heterogeneity, and High-Temperature Superconductivity (2024)", url: "https://doi.org/10.3390/condmat9040056" },
+      { id: "ref-0047118e41fc", citation: "Equibiaxial Strained Oxygen Adsorption on Pristine Graphene, Nitrogen/Boron Doped Graphene, and Defected Graphene (2020)", url: "https://doi.org/10.3390/ma13214945" },
+      { id: "ref-e425fe618ff7", citation: "Direct Imaging of Nanoscale Ferroelectric Domains and Polarization Reversal in Ferroelectric Capacitors (2025)", url: "https://doi.org/10.1021/acs.nanolett.5c05032" },
+      { id: "ref-7011d349707d", citation: "Comprehensive Review on Thermoelectric Electrodeposits: Enhancing Thermoelectric Performance Through Nanoengineering (2021)", url: "https://doi.org/10.3389/fchem.2021.762896" },
+      { id: "ref-541414ea9561", citation: "Phonon–Phonon Interactions in the Polarization Dependence of Raman Scattering (2023)", url: "https://doi.org/10.1021/acs.jpcc.3c03850" },
+      { id: "ref-90ca75ace4d7", citation: "Transition between Schwarzschild black hole and string black hole (2025)", url: "https://doi.org/10.1103/mxdb-2j39" },
+      { id: "ref-0fe01f252f9d", citation: "Gravitational Lensing of Continuous Gravitational Waves (2021)", url: "https://doi.org/10.3390/universe7120502" },
+      { id: "ref-be9b7793f6a2", citation: "Dark matter from dark photons: A taxonomy of dark matter production (2019)", url: "https://doi.org/10.1103/physrevd.100.095018" },
+      { id: "ref-b2002e285283", citation: "Mass density structuring around galaxy formation sites: impact on galaxy basic properties (2026)", url: "https://doi.org/10.1093/mnras/stag147" },
+      { id: "ref-4f1f70f537d1", citation: "The Grand Challenges of Exoplanets (2020)", url: "https://doi.org/10.3389/fspas.2020.00010" },
+      { id: "ref-225330b9e0b0", citation: "Revisiting wideband pulsar timing measurements (2026)", url: "https://doi.org/10.1093/mnras/stag444" },
+      { id: "ref-165762f5a9a2", citation: "Gravitational lensing by rotating wormholes (2018)", url: "https://doi.org/10.1103/physrevd.97.024042" },
+      { id: "ref-066ee394c6e3", citation: "The Relationship Between Solar Wind Dynamic Pressure Pulses and Solar Wind Turbulence (2021)", url: "https://doi.org/10.3389/fphy.2021.750410" },
+      { id: "ref-b5e4ac3709a6", citation: "Korean Peninsula—Updated Sea-Level Rise Assessment (2026)", url: "https://doi.org/10.3390/geohazards7020051" },
+      { id: "ref-2fb14347318d", citation: "Basal conditions of Denman Glacier from glacier hydrology and ice dynamics modeling (2023)", url: "https://doi.org/10.5194/tc-17-4705-2023" },
+      { id: "ref-5499d9c53fb4", citation: "Estimation of subsurface soil moisture from surface soil moisture in cold mountainous areas (2020)", url: "https://doi.org/10.5194/hess-24-4659-2020" },
+      { id: "ref-a09638e696c5", citation: "Constraining the projections of tropical extreme precipitation with radiation–precipitation relationship (2026)", url: "https://doi.org/10.1088/1748-9326/ae4117" },
+      { id: "ref-c8070c7cd3dc", citation: "On the Sensitivity of Standardized-Precipitation-Evapotranspiration and Aridity Indexes Using Alternative Potential Evapotranspiration Models (2023)", url: "https://doi.org/10.3390/hydrology10030064" },
+      { id: "ref-e9f8579526b6", citation: "Aerosol optical depth in the European Brewer Network (2018)", url: "https://doi.org/10.5194/acp-18-3885-2018" },
+      { id: "ref-a057421b7059", citation: "Scaling Analysis of Seismic Ground Motion Signals (2026)", url: "https://doi.org/10.3390/e28090972" },
+      { id: "ref-729b16a85cbd", citation: "Improving sea surface temperature in a regional ocean model through refined sea surface temperature assimilation (2023)", url: "https://doi.org/10.5194/os-19-729-2023" },
+      { id: "ref-fbc828604bd3", citation: "Manufacturing of Advanced Composite Wind Turbine Blades for Counter Rotating Vertical Wind Turbine (2019)", url: "https://doi.org/10.37358/mp.20.2.5350" },
+      { id: "ref-88d57e9c1b70", citation: "Advanced Photovoltaic Technologies and Intelligent Integration in Solar Photovoltaic and Photovoltaic–Thermal Systems: A Materials Innovation Perspective (2026)", url: "https://doi.org/10.3390/en19102441" },
+      { id: "ref-909bd9449fc6", citation: "Comparative Life Cycle Assessment of Mobile Power Banks with Lithium-Ion Battery and Lithium-Ion Polymer Battery (2019)", url: "https://doi.org/10.3390/su11195148" },
+      { id: "ref-b52fc6b7ce85", citation: "Effectiveness of Thermal Properties in Thermal Energy Storage Modeling (2021)", url: "https://doi.org/10.3389/fmech.2021.690793" },
+      { id: "ref-16ffb7d6d57f", citation: "Temporal Entanglement from Holographic Entanglement Entropy (2025)", url: "https://doi.org/10.1103/qlsv-gp22" },
+      { id: "ref-4385ae8e1795", citation: "Singular attractors of chaotic systems with line equilibrium (2025)", url: "https://doi.org/10.1088/1742-6596/3027/1/012015" },
+      { id: "ref-742db5775575", citation: "On the Double-Zero Bifurcation of Jerk Systems (2023)", url: "https://doi.org/10.3390/math11214468" },
+      { id: "ref-0f05a069438c", citation: "Spatiotemporal spectral transfers in fluid dynamics (2025)", url: "https://doi.org/10.1103/physrevfluids.10.064602" },
+      { id: "ref-5711bd8215b5", citation: "One-Dimensional Shallow Water Equations Ill-Posedness (2025)", url: "https://doi.org/10.3390/math13152476" },
+      { id: "ref-59d9276c060f", citation: "Modulation of Surface Elastic Waves and Surface Acoustic Waves by Acoustic–Elastic Metamaterials (2024)", url: "https://doi.org/10.3390/cryst14110997" },
+      { id: "ref-97a908afe78b", citation: "Photonic Topological States in a Two-Dimensional Gyrotropic Photonic Crystal (2019)", url: "https://doi.org/10.3390/cryst9030137" },
+      { id: "ref-b9bff4ab22a7", citation: "Anatomy of Magnetic Anisotropy and Voltage-Controlled Magnetic Anisotropy in Metal Oxide Heterostructure from First Principles (2020)", url: "https://doi.org/10.3390/cryst10121118" },
+      { id: "ref-1a0fe2567a06", citation: "Estimation of long-term gridded cloud radiative kernel and radiative effects based on cloud fraction (2025)", url: "https://doi.org/10.5194/essd-17-2405-2025" },
+      { id: "ref-c99ce3cd7960", citation: "Dartmouth Stellar Evolution Emulator (DSEE). 1. Generative Stellar Evolution Model Database (2026)", url: "https://doi.org/10.3847/1538-4357/ae5d36" },
+      { id: "ref-06b1e978e6c8", citation: "Spherical One-Way Wave Equation (2021)", url: "https://doi.org/10.3390/acoustics3020021" },
+      { id: "ref-a4fd9e5fb755", citation: "Tychonoff Solutions of the Time-Fractional Heat Equation (2022)", url: "https://doi.org/10.3390/fractalfract6060292" },
+      { id: "ref-f4342eea3386", citation: "Stable and causal relativistic Navier-Stokes equations (2020)", url: "https://doi.org/10.1007/jhep06%282020%29067" },
+      { id: "ref-241a90bc6d70", citation: "FDTD for Hydrodynamic Electron Fluid Maxwell Equations (2015)", url: "https://doi.org/10.3390/photonics2020459" },
+      { id: "ref-e5246c84eded", citation: "The Secular Dressed Diffusion Equation (2023)", url: "https://doi.org/10.3390/universe9020068" },
+      { id: "ref-0c6f46f20ccd", citation: "Lattice Boltzmann Methods for compressible magnetohydrodynamics (2026)", url: "https://doi.org/10.1093/mnras/stag1979" },
+      { id: "ref-0d35531ed3f2", citation: "Conservative dynamics in phase oscillator networks (2026)", url: "https://doi.org/10.1088/2632-072x/ae669b" },
+      { id: "ref-51ea60720e5b", citation: "Benchmarking the Elastic Modulus of Conjugated Polymers with Nanoindentation (2025)", url: "https://doi.org/10.1021/acs.macromol.4c03081" },
+      { id: "ref-deed1c4559cd", citation: "Thermal Flow Meter with Integrated Thermal Conductivity Sensor (2023)", url: "https://doi.org/10.3390/mi14071280" },
+      { id: "ref-f1edbd913ed1", citation: "A Simple Setup for Thermoelectric Power Factor of Thermoelectric Coatings (2025)", url: "https://doi.org/10.3390/coatings15060679" },
+      { id: "ref-460a93333574", citation: "Complex Riemannian Spacetime: Removal of Black Hole Singularities and Black Hole Paradoxes (2025)", url: "https://doi.org/10.3390/axioms14060440" },
+      { id: "ref-f90b6095ce95", citation: "Coupling light waves to gravitational waves (2025)", url: "https://doi.org/10.1103/g96h-6dg6" },
+      { id: "ref-a3972f4a25b1", citation: "Polarized Multiwavelength Emission from Pulsar Wind—Accretion Disk Interaction in a Transitional Millisecond Pulsar (2025)", url: "https://doi.org/10.3847/2041-8213/add7d2" },
+      { id: "ref-5d4c40b2d7b5", citation: "Solar Alfvénic Pulses and Mesoscale Solar Wind (2025)", url: "https://doi.org/10.3847/2041-8213/adeb54" },
+      { id: "ref-28680c84c76a", citation: "The transient sensitivity of sea level rise (2021)", url: "https://doi.org/10.5194/os-17-181-2021" },
+      { id: "ref-cf2ee7898327", citation: "Multiscale soil moisture estimates using static and roving cosmic-ray soil moisture sensors (2017)", url: "https://doi.org/10.5194/hess-21-6049-2017" },
+      { id: "ref-a33374363f62", citation: "Evaluation of Satellite-Based Precipitation Datasets to Reproduce Extreme Precipitation Indices and Regionalization of Extreme Precipitation Regimes: The Case of Ecuador (2026)", url: "https://doi.org/10.3390/cli14120259" },
+      { id: "ref-590de83f895b", citation: "Irrigation Effect on Evapotranspiration (in Absheron) (2020)", url: "https://doi.org/10.33619/2414-2948/60/21" },
+      { id: "ref-f61e5a389721", citation: "Deep Neural Networks for Aerosol Optical Depth Retrieval (2022)", url: "https://doi.org/10.3390/atmos13010101" },
+      { id: "ref-8a6a3caf471e", citation: "Ground-motion dataset for shallow earthquakes in Colombia (2026)", url: "https://doi.org/10.5194/essd-18-7403-2026" },
+      { id: "ref-8a67eb087efe", citation: "Observational Needs of Sea Surface Temperature (2019)", url: "https://doi.org/10.3389/fmars.2019.00420" },
+      { id: "ref-69c06cf3b1d0", citation: "Neural Network Wind Speed Estimator for Wind Turbine (2026)", url: "https://doi.org/10.1088/1742-6596/3224/5/052029" },
+      { id: "ref-b051c16dde38", citation: "Photovoltaic Power Output Prediction Based on TabNet for Regional Distributed Photovoltaic Stations Group (2023)", url: "https://doi.org/10.3390/en16155649" },
+      { id: "ref-30fef4a4b5e1", citation: "Global Supply of Secondary Lithium from Lithium-Ion Battery Recycling (2025)", url: "https://doi.org/10.3390/recycling10040122" },
+      { id: "ref-cb502398f253", citation: "Multizone Modeling for Hybrid Thermal Energy Storage (2024)", url: "https://doi.org/10.3390/en17122854" },
+      { id: "ref-e384346c7a87", citation: "Macroscopic Lattice Boltzmann Method for Shallow Water Equations (2022)", url: "https://doi.org/10.3390/w14132065" },
+      { id: "ref-435574e8ec38", citation: "Influence of cloud retrieval errors due to three-dimensional radiative effects on calculations of broadband shortwave cloud radiative effect (2024)", url: "https://doi.org/10.5194/acp-24-3093-2024" },
+      { id: "ref-9615528a9196", citation: "Asymptotic Behavior for the Discrete in Time Heat Equation (2022)", url: "https://doi.org/10.3390/math10173128" },
+      { id: "ref-d100adae32a7", citation: "Numerical Simulation of Feller’s Diffusion Equation (2019)", url: "https://doi.org/10.3390/math7111067" },
+      { id: "ref-9451499727a7", citation: "A Phenomenological Interpretation of Laminar Natural Convection Correlations (2026)", url: "https://doi.org/10.3390/app16042094" },
+      { id: "ref-d41d197acf69", citation: "Asymmetric invasion in anisotropic porous media (2021)", url: "https://doi.org/10.1103/physreve.104.045103" },
+      { id: "ref-a71373741ebd", citation: "Polarization Coupling between Ferroelectric Liquids and Ferroelectric Solids: Effects of the Fringing Field Profile (2024)", url: "https://doi.org/10.3390/cryst14050425" },
+      { id: "ref-c25cbada5385", citation: "Competition between Electron–Phonon and Spin–Phonon Interaction on the Band Gap and Phonon Spectrum in Magnetic Semiconductors (2024)", url: "https://doi.org/10.3390/app14051686" },
+      { id: "ref-4015463013cc", citation: "Strong Gravitational Lensing of Gravitational Waves: A Review (2023)", url: "https://doi.org/10.3390/universe9050200" },
+      { id: "ref-169e4009e545", citation: "Lithium-Ion Battery Life Prediction Using Deep Transfer Learning (2024)", url: "https://doi.org/10.3390/batteries10120434" },
+      { id: "ref-b6de400756ef", citation: "Dominant Attractor in Coupled Non-Identical Chaotic Systems (2022)", url: "https://doi.org/10.3390/e24121807" },
+      { id: "ref-64f631979ef1", citation: "Coupling 1D stellar evolution with 3D-hydrodynamical simulations on-the-fly – III: stellar evolution at different metallicities (2025)", url: "https://doi.org/10.1093/mnras/staf937" },
+      { id: "ref-e3763479a481", citation: "Dynamics of Soliton Solutions in Nonlocal Maxwell–Bloch Equations (2026)", url: "https://doi.org/10.3390/math14214081" },
+      { id: "ref-fdf9113cc740", citation: "Low Dissipative Entropic Lattice Boltzmann Method (2022)", url: "https://doi.org/10.3390/math10213928" },
+      { id: "ref-82b68942bfee", citation: "Turbulence distortion matters in predicting inflow turbulence noise of future wind turbines (2026)", url: "https://doi.org/10.5194/wes-11-299-2026" },
+      { id: "ref-a0567850c201", citation: "Effect of Composition Adjustment on the Thermoelectric Properties of Mg3Bi2-Based Thermoelectric Materials (2023)", url: "https://doi.org/10.3390/mi14101844" },
+      { id: "ref-ec2896383a03", citation: "Ultrabroadband phonon laser frequency comb (2026)", url: "https://doi.org/10.1117/1.ap.8.2.026004" },
+      { id: "ref-708fabefb185", citation: "Impact of black hole spin on low-mass black hole–neutron star mergers (2026)", url: "https://doi.org/10.1093/mnras/stag652" },
+      { id: "ref-e65189b31897", citation: "Dark-Matter–Electron Detectors for Dark-Matter–Nucleon Interactions (2025)", url: "https://doi.org/10.1103/6qqv-rl7q" },
+      { id: "ref-671733a07e36", citation: "Explaining JWST Counts with Galaxy Formation Models (2025)", url: "https://doi.org/10.3847/1538-4357/ade700" },
+      { id: "ref-d1ff7e50cc81", citation: "A Glacier Surge of Bivachny Glacier, Pamir Mountains, Observed by a Time Series of High-Resolution Digital Elevation Models and Glacier Velocities (2017)", url: "https://doi.org/10.3390/rs9040388" },
+      { id: "ref-c79db889c7b4", citation: "New Stable, Explicit, Shifted-Hopscotch Algorithms for the Heat Equation (2021)", url: "https://doi.org/10.3390/mca26030061" },
+      { id: "ref-641d637d613b", citation: "The Time-Dependent Schrödinger Equation, Riccati Equation, and Airy Functions (2025)", url: "https://doi.org/10.3390/physics7020019" },
+      { id: "ref-42c9eb5f7486", citation: "Lorentz Transformation in Maxwell Equations for Slowly Moving Media (2022)", url: "https://doi.org/10.3390/sym14081641" },
+      { id: "ref-b71ac9a90770", citation: "A Giga-Stable Oscillator with Hidden and Self-Excited Attractors: A Megastable Oscillator Forced by His Twin (2019)", url: "https://doi.org/10.3390/e21050535" },
+      { id: "ref-6e18154c1dec", citation: "Impact of swell waves on atmospheric surface turbulence: wave–turbulence decomposition methods (2024)", url: "https://doi.org/10.5194/wes-9-1631-2024" },
+      { id: "ref-9896ea659ee9", citation: "Electron Correlation and High-Temperature Superconductivity (2026)", url: "https://doi.org/10.3390/condmat11010004" },
+      { id: "ref-a04ba10b4fc7", citation: "A Comprehensive Review of Thermal Energy Storage (2018)", url: "https://doi.org/10.3390/su10010191" },
+      { id: "ref-26d2c0cb0447", citation: "Construction of Hamiltonian and Nambu Forms for the Shallow Water Equations (2017)", url: "https://doi.org/10.3390/fluids2020024" },
+      { id: "ref-cda39dc1a2de", citation: "Elastic Properties Measurement Using Guided Acoustic Waves (2021)", url: "https://doi.org/10.3390/s21196675" },
+      { id: "ref-9a1cd4ae89b1", citation: "Discrete Symmetry Group Approach for Numerical Solution of the Heat Equation (2020)", url: "https://doi.org/10.3390/sym12030359" },
+      { id: "ref-493e69f969c9", citation: "Exact Solutions to Fractional Schrödinger–Hirota Equation Using Auxiliary Equation Method (2024)", url: "https://doi.org/10.3390/axioms13100663" },
+      { id: "ref-b47234a77831", citation: "Improving on Atmospheric Turbulence Profiles Derived from Dual Beacon Hartmann Turbulence Sensor Measurements (2022)", url: "https://doi.org/10.3390/app12125822" },
+      { id: "ref-172563598668", citation: "Multimessenger Exoplanets: Combining Infrared Excess and Astrometry with Gravitational-wave Detections of Double White Dwarf Exoplanets (2026)", url: "https://doi.org/10.3847/1538-4357/aea07d" },
+      { id: "ref-01baa3d6b138", citation: "Subharmonic bifurcation in an asymmetric multi-stable impact oscillator (2026)", url: "https://doi.org/10.1088/1742-6596/3370/1/012009" },
+      { id: "ref-0e641e426151", citation: "Two-Dimensional Shallow Water Equations: A Comparative Study of Modern Approaches (2026)", url: "https://doi.org/10.5772/geet.20260020" },
+      { id: "ref-6b1ee5c456cc", citation: "Magnetic Anisotropy in Single Crystals: A Review (2018)", url: "https://doi.org/10.3390/geosciences8080302" },
+      { id: "ref-44a741f1ca13", citation: "Fracture Mechanics of Tetragraphene: Effects of Structural Variations and Loading Conditions (2025)", url: "https://doi.org/10.3390/c11030040" },
+      { id: "ref-ecc31f93e6bf", citation: "Perspective of graphene-based electronic devices: Graphene synthesis and diverse applications (2019)", url: "https://doi.org/10.1063/1.5054823" },
+      { id: "ref-9357f7dc33a5", citation: "Low-Complexity Numerical Approach for the Diffusion Equation with Variable Diffusion Coefficient (2026)", url: "https://doi.org/10.3390/math14020285" },
+      { id: "ref-2f0f61aeec15", citation: "Theoretical Uncertainty Analysis of Satellite Retrieved Aerosol Optical Depth Associated with Surface Albedo and Aerosol Optical Properties (2021)", url: "https://doi.org/10.3390/rs13030344" },
+      { id: "ref-8eece053d0db", citation: "Photonic Band Gaps and Resonance Modes in 2D Twisted Moiré Photonic Crystal (2021)", url: "https://doi.org/10.3390/photonics8100408" },
+      { id: "ref-c35a17ea6621", citation: "Wind Turbine Tower Deformation Measurement Using Terrestrial Laser Scanning on a 3.4 MW Wind Turbine (2021)", url: "https://doi.org/10.3390/en14113255" },
+      { id: "ref-d4c7cef9d4c6", citation: "Reassessment of shortwave surface cloud radiative forcing in the Arctic: consideration of surface-albedo–cloud interactions (2020)", url: "https://doi.org/10.5194/acp-20-9895-2020" },
+      { id: "ref-80d07db4aaf1", citation: "Existence and Uniqueness Theorem for Uncertain Wave Equation (2022)", url: "https://doi.org/10.3390/sym14020191" },
+      { id: "ref-92616df6e603", citation: "On the Existence of Leray-Hopf Weak Solutions to the Navier-Stokes Equations (2021)", url: "https://doi.org/10.3390/fluids6010042" },
+      { id: "ref-33a4cc9b1fd2", citation: "Coupling a global glacier model to a global hydrological model prevents underestimation of glacier runoff (2022)", url: "https://doi.org/10.5194/hess-26-5971-2022" },
+      { id: "ref-c2c713774cb1", citation: "Review of Experimental, Theoretical and Numerical Advances in Multi-Crack Fracture Mechanics (2024)", url: "https://doi.org/10.3390/math12243881" },
+      { id: "ref-9d4a8c6c2e37", citation: "Energy Transfer from Magnetohydrodynamic-scale Slow-mode Waves to Kinetic-scale Ion Acoustic Waves (2025)", url: "https://doi.org/10.3847/2041-8213/ae2ac7" },
+      { id: "ref-0bda82da1e92", citation: "Integrated photonic crystal selective emitter for thermophotovoltaics (2016)", url: "https://doi.org/10.1117/1.jnp.10.016014" },
+      { id: "ref-9ee2f9b9a2bb", citation: "One-Way Wave Equation Derived from Impedance Theorem (2020)", url: "https://doi.org/10.3390/acoustics2010012" },
+      { id: "ref-757d6be3f8de", citation: "Homotopy Perturbation ρ-Laplace Transform Method and Its Application to the Fractional Diffusion Equation and the Fractional Diffusion-Reaction Equation (2019)", url: "https://doi.org/10.3390/fractalfract3020014" },
+      { id: "ref-f43b3bf8f2c5", citation: "Approximate Analytic Frequency of Strong Nonlinear Oscillator (2024)", url: "https://doi.org/10.3390/math12193040" },
+      { id: "ref-faa6b734d74a", citation: "Asymptotically Periodic and Bifurcation Points in Fractional Difference Maps (2025)", url: "https://doi.org/10.3390/fractalfract9040231" },
+      { id: "ref-7167d23c0b0f", citation: "Inverse Boundary Conditions Interface Problems for the Heat Equation with Cylindrical Symmetry (2024)", url: "https://doi.org/10.3390/sym16081065" },
+      { id: "ref-b6735e9e92c6", citation: "Exact Solutions for a Modified Schrödinger Equation (2019)", url: "https://doi.org/10.3390/math7100908" },
+      { id: "ref-e948904b0d56", citation: "Effect of Heat Source Placement on Natural Convection from Cylindrical Surfaces (2020)", url: "https://doi.org/10.3390/en13174334" },
+      { id: "ref-76f608fe1509", citation: "Experimental Study on Horizontal Cylinders with Triangular Fins under Natural Convection (2018)", url: "https://doi.org/10.3390/en11040836" },
+      { id: "ref-875fc9f561ab", citation: "Pressure-Tuning Superconductivity in Noncentrosymmetric Topological Materials ZrRuAs (2022)", url: "https://doi.org/10.3390/ma15217694" },
+      { id: "ref-55d87a571499", citation: "Diffusive scaling of Rényi entanglement entropy (2020)", url: "https://doi.org/10.1103/physrevresearch.2.033020" },
+      { id: "ref-f44ca2647209", citation: "Recent glacier mass balance and area changes in the Kangri Karpo Mountains from DEMs and glacier inventories (2018)", url: "https://doi.org/10.5194/tc-12-103-2018" },
+      { id: "ref-d338bd9fc0a0", citation: "Spatial Effects of Phase Dynamics on Oscillators Close to Bifurcation (2023)", url: "https://doi.org/10.3390/math11112573" },
+      { id: "ref-a0634a752a82", citation: "Steel Catenary Riser Fatigue Assessment: Fracture Mechanics Approach Versus S–N Curve Method (2024)", url: "https://doi.org/10.3390/ma17225677" },
+      { id: "ref-6e2ded88bc43", citation: "Mechanical Properties and Elastic Modulus Prediction of Mixed Coal Gangue Concrete (2025)", url: "https://doi.org/10.3390/ma18061240" },
+      { id: "ref-aa2d51292269", citation: "High-Sensitivity Pressure Sensors Based on a Low Elastic Modulus Adhesive (2022)", url: "https://doi.org/10.3390/s22093425" },
+      { id: "ref-c4f1b6670ac4", citation: "One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets (2023)", url: "https://doi.org/10.3390/axioms12040348" },
+      { id: "ref-ec5ca100de0d", citation: "H-Theorem in an Isolated Quantum Harmonic Oscillator (2022)", url: "https://doi.org/10.3390/e24081163" },
+      { id: "ref-225d531e1651", citation: "Influence of coplanar double fissures on failure characteristics of sandstone and fracture mechanics analysis (2023)", url: "https://doi.org/10.3389/feart.2023.1180636" },
+      { id: "ref-159c847b957a", citation: "Numerical Simulations of Non-Breaking, Breaking and Broken Wave Interaction with Emerged Vegetation Using Navier-Stokes Equations (2019)", url: "https://doi.org/10.3390/w11122561" },
+      { id: "ref-a6e8546bd7f5", citation: "Spectral aerosol optical depth from SI-traceable spectral solar irradiance measurements (2023)", url: "https://doi.org/10.5194/amt-16-4667-2023" },
+      { id: "ref-14958c63016d", citation: "Wall Shading Losses of Photovoltaic Systems (2024)", url: "https://doi.org/10.3390/en17205089" },
+      { id: "ref-05ddfa9d8611", citation: "Fishing Industry Perspectives on Sea-Level Rise Risk and Adaptation (2021)", url: "https://doi.org/10.3390/w13081124" },
+      { id: "ref-a7aa97c73eec", citation: "Chemistry does general relativity: reaction-diffusion waves can model gravitational lensing (2024)", url: "https://doi.org/10.3389/fphy.2023.1315966" },
+      { id: "ref-be57d8288664", citation: "Application of Generalized S-Transform in the Measurement of Dynamic Elastic Modulus (2024)", url: "https://doi.org/10.3390/app14145995" },
+      { id: "ref-88988747ee18", citation: "Direct Determination of Dynamic Elastic Modulus and Poisson’s Ratio of Timoshenko Rods (2019)", url: "https://doi.org/10.3390/vibration2010010" },
+      { id: "ref-cb391d2f3a6e", citation: "Looking for timing variations in the transits of 16 exoplanets (2024)", url: "https://doi.org/10.1093/mnras/stae854" },
+      { id: "ref-89983e3da5f2", citation: "Identifying Companions in Pulsar Binary Systems via Gaia Data (2025)", url: "https://doi.org/10.3390/universe11110358" },
+      { id: "ref-664d11b70093", citation: "Exact Solutions for Gravity-Segregated Flows in Porous Media (2022)", url: "https://doi.org/10.3390/math10142455" },
+      { id: "ref-39c0221e8b94", citation: "Noise and solar-wind/magnetosphere coupling studies: Data (2022)", url: "https://doi.org/10.3389/fspas.2022.990789" },
+      { id: "ref-c3bb2f80e091", citation: "No Existence and Smoothness of Solution of the Navier-Stokes Equation (2022)", url: "https://doi.org/10.3390/e24030339" },
+      { id: "ref-e764a00f9f6d", citation: "Maximizing the symmetry of Maxwell’s equations (2024)", url: "https://doi.org/10.3389/fphy.2024.1388397" },
+      { id: "ref-8d6d4fb47448", citation: "Application of Pipe Ring Notched Tensile (PRNT) Specimens to Fracture Mechanics Testing of Ductile Metallic Materials (2025)", url: "https://doi.org/10.3390/met15040410" },
+      { id: "ref-24b4bc46c59c", citation: "Thermoelectric-Powered Remote Sensor for Frost Detection (2024)", url: "https://doi.org/10.3390/electronics13142683" },
+      { id: "ref-c7fec5f5751c", citation: "Exoplanets Catalogue Analysis: The Distribution of Exoplanets at FGK Stars by Mass and Orbital Period Accounting for the Observational Selection in the Radial Velocity Method (2023)", url: "https://doi.org/10.3390/atmos14020353" },
+      { id: "ref-77113acaf8cd", citation: "Nondestructive Evaluation of Thermal Aging in Al6061 Alloy by Measuring Acoustic Nonlinearity of Laser-Generated Surface Acoustic Waves (2019)", url: "https://doi.org/10.3390/met10010038" },
+      { id: "ref-e6a32f623305", citation: "Identification of soil-cooling rains in southern France from soil temperature and soil moisture observations (2019)", url: "https://doi.org/10.5194/acp-19-5005-2019" },
+      { id: "ref-0bc8a663250c", citation: "Staggered Conservative Scheme for 2-Dimensional Shallow Water Flows (2020)", url: "https://doi.org/10.3390/fluids5030149" },
+      { id: "ref-26968e26d0f6", citation: "Thermal Characterization of Paraffin-Based Phase Change Materials for Thermal Energy Storage and Improved Thermal Comfort (2025)", url: "https://doi.org/10.3390/en18236331" },
+      { id: "ref-b36098664f95", citation: "Wind Turbine Performance in Very Large Wind Farms: Betz Analysis Revisited (2020)", url: "https://doi.org/10.3390/en13051078" },
+      { id: "ref-aa04cdea449e", citation: "Long-term trends in daytime cirrus cloud radiative effects: analyzing twenty years of Micropulse Lidar Network measurements at Greenbelt, Maryland in eastern North America (2026)", url: "https://doi.org/10.5194/acp-26-411-2026" },
+      { id: "ref-752356913b69", citation: "Acoustic Waves in Piezoelectric Layered Structure for Selective Detection of Liquid Viscosity (2023)", url: "https://doi.org/10.3390/s23177329" },
+      { id: "ref-90387a107df8", citation: "Simulation of Sloped-Bed Tuned Liquid Dampers Using a Nonlinear Shallow Water Model (2024)", url: "https://doi.org/10.3390/w16101394" },
+      { id: "ref-8ac0af9224e7", citation: "Geostatistical Integration of Coarse Resolution Satellite Precipitation Products and Rain Gauge Data to Map Precipitation at Fine Spatial Resolutions (2017)", url: "https://doi.org/10.3390/rs9030255" },
+      { id: "ref-64d64c4a9598", citation: "Experimental Characterization of Friction in a Negative Stiffness Nonlinear Oscillator (2020)", url: "https://doi.org/10.3390/vibration3020011" },
+      { id: "ref-bcfed489d60c", citation: "Closed-Form Solutions to a Forced Damped Rotational Pendulum Oscillator (2022)", url: "https://doi.org/10.3390/math10214000" },
+      { id: "ref-47aa8bfd8b93", citation: "Is Earendel a Star? Investigating the Sunrise Arc Using JWST Strong and Weak Gravitational Lensing Analyses (2025)", url: "https://doi.org/10.3847/1538-4357/ae07da" },
+      { id: "ref-a70a2ae5c243", citation: "The Effect of Hybridized Carbon Nanotubes, Silica Nanoparticles, and Core-Shell Rubber on Tensile, Fracture Mechanics and Electrical Properties of Epoxy Nanocomposites (2019)", url: "https://doi.org/10.3390/nano9071057" },
+      { id: "ref-2a94b3435c95", citation: "Optimization Criteria and Efficiency of a Thermoelectric Generator (2022)", url: "https://doi.org/10.3390/e24121812" },
+      { id: "ref-ed494dff8cb7", citation: "Control Strategy of a Hybrid Energy Storage System to Smooth Photovoltaic Power Fluctuations Considering Photovoltaic Output Power Curtailment (2019)", url: "https://doi.org/10.3390/su11051324" },
+      { id: "ref-2e6e6a232826", citation: "Effects of Strong Ground Motion with Identical Response Spectra and Different Duration on Pile Support Mechanism and Seismic Resistance of Spherical Gas Holders on Soft Ground (2021)", url: "https://doi.org/10.3390/app112311152" },
+      { id: "ref-556d44424d9e", citation: "Long-Term Residual Stress Monitoring via Surface Acoustic Waves Using Piezoelectric Patch Transducers (2025)", url: "https://doi.org/10.3390/app152011132" },
+      { id: "ref-8dec1e932152", citation: "Phase Transition Behavior of the Layered Perovskite CsBi0.6La0.4Nb2O7: A Hybrid Improper Ferroelectric (2017)", url: "https://doi.org/10.3390/cryst7050135" },
+      { id: "ref-2549eed17857", citation: "Effects of Hardening Model and Variation of Elastic Modulus on Springback Prediction in Roll Forming (2019)", url: "https://doi.org/10.3390/met9091005" },
+      { id: "ref-6618ef0e91e9", citation: "Gravitational Lens Time Delays Using Polarization Monitoring (2017)", url: "https://doi.org/10.3390/galaxies5040076" },
+      { id: "ref-84352bc0c559", citation: "Effects of Sea Level Rise on Tidal Dynamics in Macrotidal Hangzhou Bay (2022)", url: "https://doi.org/10.3390/jmse10070964" },
+      { id: "ref-22e2e951a389", citation: "Simplified Transition and Turbulence Modeling for Oscillatory Pipe Flows (2021)", url: "https://doi.org/10.3390/en14051410" },
+      { id: "ref-b05ef02d4987", citation: "Experimental and Computational Fluid Dynamics Study of the Flow Field of a Model Pump Turbine (2022)", url: "https://doi.org/10.3389/fenrg.2022.911874" },
+      { id: "ref-6d5c1bcd1012", citation: "Computational Fluid Dynamics Methodology to Estimate the Drag Coefficient of Balls in Rolling Element Bearings (2024)", url: "https://doi.org/10.3390/dynamics4020018" },
+      { id: "ref-da776708bece", citation: "Experimental study on flexural strength and effective elastic modulus of granular ice in the Bohai Sea, China (2022)", url: "https://doi.org/10.3389/fenrg.2022.970051" },
+      { id: "ref-c3fd7a562e0c", citation: "An Investigation of the Indentation Elastic Modulus for Metal Films on Flexible Substrates Considering the Substrate Effect (2025)", url: "https://doi.org/10.3390/ma18010154" },
+      { id: "ref-1ab3b1dae579", citation: "Effective Rheology of Bi-viscous Non-newtonian Fluids in Porous Media (2020)", url: "https://doi.org/10.3389/fphy.2019.00225" },
+      { id: "ref-ec4533608123", citation: "Comparison of Elastic Modulus Calculations in ASTM D7205 and CSA S806 for CFRP Rebar Under Elevated Temperature (2025)", url: "https://doi.org/10.3390/polym17152143" },
+      { id: "ref-1bb028487556", citation: "Study on Spontaneous Capillary Imbibition in Irregular Geometries Using the Lattice Boltzmann Approach (2025)", url: "https://doi.org/10.3390/pr13113527" },
+      { id: "ref-9338d8f4ea26", citation: "Self-Consistent Two-Gap Approach in Studying Multi-Band Superconductivity of NdFeAsO0.65F0.35 (2020)", url: "https://doi.org/10.3389/fphy.2020.00002" },
+      { id: "ref-082678c8d759", citation: "Elastic Modulus and Flatwise (Through-Thickness) Tensile Strength of Continuous Carbon Fibre Reinforced 3D Printed Polymer Composites (2022)", url: "https://doi.org/10.3390/ma15031002" },
+      { id: "ref-5e6de3645e9a", citation: "Attribution of global evapotranspiration trends based on the Budyko framework (2022)", url: "https://doi.org/10.5194/hess-26-3691-2022" },
+      { id: "ref-908bbf75e17e", citation: "Directional amplification and ground motion polarization in Casamicciola area (Ischia volcanic island) after the 21 August 2017 Md 4.0 earthquake (2022)", url: "https://doi.org/10.3389/feart.2022.999222" },
+      { id: "ref-191545d1da3f", citation: "Measuring the Electron–Phonon Interaction in Two-Dimensional Superconductors with He-Atom Scattering (2020)", url: "https://doi.org/10.3390/condmat5040079" },
+      { id: "ref-fd821b106aaf", citation: "Hollow-Core Photonic Crystal Fiber Mach–Zehnder Interferometer for Gas Sensing (2020)", url: "https://doi.org/10.3390/s20102807" },
+      { id: "ref-c4dfda734be3", citation: "On the Exact Variance of Tsallis Entanglement Entropy in a Random Pure State (2019)", url: "https://doi.org/10.3390/e21050539" },
+      { id: "ref-aa51493f6195", citation: "On the Directivity of Acoustic Waves Generated by the Angle Beam Wedge Actuator in Thin-Walled Structures (2019)", url: "https://doi.org/10.3390/act8030064" },
+      { id: "ref-8053e54cdcff", citation: "The NASA High-Resolution Speckle Interferometric Imaging Program: Validation and Characterization of Exoplanets and Their Stellar Hosts (2021)", url: "https://doi.org/10.3389/fspas.2021.635864" },
+      { id: "ref-adae9d56b16b", citation: "Densification: A Route towards Enhanced Thermal Conductivity of Epoxy Composites (2021)", url: "https://doi.org/10.3390/polym13020286" },
+      { id: "ref-c4abb76b6d5b", citation: "Elastic Modulus Measurement at High Temperatures for Miniature Ceramic Samples Using Laser Micro-Machining and Thermal Mechanical Analyzer (2024)", url: "https://doi.org/10.3390/ma17184636" },
+      { id: "ref-093d577e09a2", citation: "Wind tunnel experiments on wind turbine wakes in yaw: redefining the wake width (2018)", url: "https://doi.org/10.5194/wes-3-257-2018" },
+      { id: "ref-bf6779cee717", citation: "Simultaneous Measurement of Thermal Conductivity and Volumetric Heat Capacity of Thermal Interface Materials Using Thermoreflectance (2024)", url: "https://doi.org/10.1021/acsaelm.4c00691" },
+      { id: "ref-5000d702a817", citation: "Analytical Benchmark Verification of Central Difference Time Integration and Explicit FEM Models for the One-Dimensional Wave Equation (2026)", url: "https://doi.org/10.3390/math14173124" },
+      { id: "ref-854c86140401", citation: "Comparative Experimental Performance of an Ayanz Screw-Blade Wind Turbine and a Conventional Three-Blade Turbine Under Urban Gusty Wind Conditions (2026)", url: "https://doi.org/10.3390/smartcities9010011" },
+      { id: "ref-b76017dd97bc", citation: "Relative Humidity Measurement of Air in Low-Temperature Ranges Using Low-Frequency Acoustic Waves and Correlation Signal Processing Techniques (2022)", url: "https://doi.org/10.3390/s22166238" },
+      { id: "ref-554fe6d6a90b", citation: "Structural Testing by Torsion of Scalable Wind Turbine Blades (2022)", url: "https://doi.org/10.3390/polym14193937" },
+      { id: "ref-4c6d983f9e1a", citation: "Temperature-Compensated Solution Concentration Measurements Using Photonic Crystal Fiber-Tip Sensors (2023)", url: "https://doi.org/10.3390/s23187703" },
+      { id: "ref-5081c4410865", citation: "Soil dielectric characterization during freeze–thaw transitions using L-band coaxial and soil moisture probes (2021)", url: "https://doi.org/10.5194/hess-25-1117-2021" },
+      { id: "ref-512cf6e67c89", citation: "Effective Thermal Conductivity and Borehole Thermal Resistance in Selected Borehole Heat Exchangers for the Same Geology (2022)", url: "https://doi.org/10.3390/en15031152" },
+      { id: "ref-a552bf4ade14", citation: "Traveling Wave Solutions for Time-Fractional mKdV-ZK Equation of Weakly Nonlinear Ion-Acoustic Waves in Magnetized Electron–Positron Plasma (2023)", url: "https://doi.org/10.3390/sym15020361" },
+      { id: "ref-6ed51cf83303", citation: "Halving of Swiss glacier volume since 1931 observed from terrestrial image photogrammetry (2022)", url: "https://doi.org/10.5194/tc-16-3249-2022" },
+      { id: "ref-310fb1461e77", citation: "Observations of Crab Pulsar Giant Pulses with the Murriyang Ultra-Wideband Low-Frequency (UWL) Receiver (2026)", url: "https://doi.org/10.3390/universe12070209" },
+      { id: "ref-34b20fc30d2c", citation: "Effect of Biomimetic Surface Geometry, Soil Texture, and Soil Moisture Content on the Drag Force of Soil-Touching Parts (2021)", url: "https://doi.org/10.3390/app11198927" },
+      { id: "ref-68954c70efe8", citation: "Sixth-Order Combined Compact Finite Difference Scheme for the Numerical Solution of One-Dimensional Advection-Diffusion Equation with Variable Parameters (2021)", url: "https://doi.org/10.3390/math9091027" },
+      { id: "ref-975e24a71b27", citation: "Above-aircraft cirrus cloud and aerosol optical depth from hyperspectral irradiances measured by a total-diffuse radiometer (2022)", url: "https://doi.org/10.5194/amt-15-1373-2022" },
+      { id: "ref-e79cd4737107", citation: "The OpenSat4Weather dataset: Ku-band satellite link data for precipitation monitoring (2026)", url: "https://doi.org/10.5194/essd-18-7455-2026" },
+      { id: "ref-2c13941b6df7", citation: "Prediction of Surface Roughness in Turning Applying the Model of Nonlinear Oscillator with Complex Deflection (2022)", url: "https://doi.org/10.3390/math10173214" },
+      { id: "ref-bb1045772ac5", citation: "Velocity of magnetic holes in the solar wind from Cluster multipoint measurements (2023)", url: "https://doi.org/10.5194/angeo-41-327-2023" },
+      { id: "ref-6fa9b3885587", citation: "The Characterization of the Mechanical Harmonic Oscillator Extremum Envelope Shape According to Different Friction Types (2025)", url: "https://doi.org/10.3390/axioms14080554" },
+      { id: "ref-3199a85b0a98", citation: "ENSO Influence on Rainy Season Precipitation over the Yangtze River Basin (2017)", url: "https://doi.org/10.3390/w9070469" },
+      { id: "ref-d6e6b2ac8d87", citation: "Helicity Enhanced Torsion Sensor Based on Liquid Filled Twisted Photonic Crystal Fibers (2020)", url: "https://doi.org/10.3390/s20051490" },
+      { id: "ref-097745300b6e", citation: "Ice speed of a Greenlandic tidewater glacier modulated by tide, melt, and rain (2025)", url: "https://doi.org/10.5194/tc-19-525-2025" },
+      { id: "ref-de4bbfac628f", citation: "Venus's induced magnetosphere during active solar wind conditions at BepiColombo's Venus 1 flyby (2021)", url: "https://doi.org/10.5194/angeo-39-811-2021" },
+      { id: "ref-4e244aca83a1", citation: "Nocturnal aerosol optical depth measurements with modified sky radiometer POM-02 using the moon as a light source (2019)", url: "https://doi.org/10.5194/amt-12-6465-2019" },
+      { id: "ref-463fb71c4d4b", citation: "Strong cosmic censorship in the BTZ black hole (2020)", url: "https://doi.org/10.1007/jhep06%282020%29038" },
+      { id: "ref-508c6f871c9f", citation: "Dark matter and dark energy denote the gravitation of the expanding universe (2022)", url: "https://doi.org/10.3389/fphy.2022.995977" },
+      { id: "ref-fffa0725e8b6", citation: "Tidal Mixing Signatures in the Hong Kong Coastal Waters from Satellite-Derived Sea Surface Temperature (2018)", url: "https://doi.org/10.3390/rs11010005" },
+      { id: "ref-a1f5d35a2c88", citation: "On the Symmetric Character of the Thermal Conductivity Tensor via Tensor Analysis (2025)", url: "https://doi.org/10.3390/sym17101744" },
+      { id: "ref-87e8903aab2a", citation: "Along-Wind Aerodynamic Damping of Wind Turbine Towers: Determination by Wind Tunnel Tests and Impact on Tower Lifetime (2022)", url: "https://doi.org/10.3390/en15061984" },
+      { id: "ref-395ba838a551", citation: "Wake Effect of a Horizontal Axis Wind Turbine on the Performance of a Downstream Turbine (2019)", url: "https://doi.org/10.3390/en12122395" },
+      { id: "ref-cc6d6bbef33f", citation: "GW170817: Observation of Gravitational Waves from a Binary Neutron Star Inspiral (2017)", url: "https://doi.org/10.1103/physrevlett.119.161101" },
+      { id: "ref-0c4e8ab031da", citation: "Sagnac Interferometric Temperature Sensor Based on Boron-Doped Polarization-Maintaining Photonic Crystal Fibers (2022)", url: "https://doi.org/10.3390/opt3040034" },
+      { id: "ref-8f88e545faa3", citation: "Wind-Induced Seismic Noise and Stable Resonances Reveal Ice Shelf Thickness at Pine Island Glacier (2025)", url: "https://doi.org/10.3390/jmse14010036" },
+      { id: "ref-26434c290684", citation: "Land Subsidence in Chiayi, Taiwan, from Compaction Well, Leveling and ALOS/PALSAR: Aquaculture-Induced Relative Sea Level Rise (2017)", url: "https://doi.org/10.3390/rs10010040" },
+      { id: "ref-8cb04dae93de", citation: "Numerical Modelling of a Floating Wind Turbine Semi-Submersible Platform (2021)", url: "https://doi.org/10.3390/app112311270" },
+      { id: "ref-7109734d66f0", citation: "Numerical Simulation of 30% Efficient Lead-Free Perovskite CsSnGeI3-Based Solar Cells (2022)", url: "https://doi.org/10.3390/ma15093229" },
+      { id: "arxiv-astro-ph-0206228v1", citation: "On the Unique Solution of Planet and Star Parameters from an Extrasolar Planet Transit Light Curve (2002)", url: "https://arxiv.org/abs/astro-ph/0206228v1" },
+      { id: "arxiv-1109-4897v2", citation: "Measurement of the neutrino velocity with the OPERA detector in the CNGS beam (2011)", url: "https://arxiv.org/abs/1109.4897v2" },
+      { id: "arxiv-1606-02744v1", citation: "Relativistic Measurements from Timing the Binary Pulsar PSR B1913+16 (2016)", url: "https://arxiv.org/abs/1606.02744v1" }
+    ];
+  }
+});
+
 // operations.cjs
 var require_operations = __commonJS({
   "operations.cjs"(exports2, module2) {
@@ -47493,6 +47797,8 @@ var require_operations = __commonJS({
     var path = require("node:path");
     var { randomInt } = require("node:crypto");
     var lab = require_research_core();
+    var paper = require_paper_reference();
+    var readings = require_readings();
     function load(filename) {
       const raw = fs.readFileSync(path.join(__dirname, "..", "casebook", filename), "utf8");
       const rows = raw.trim().split("\n").map((line) => JSON.parse(line));
@@ -47501,6 +47807,13 @@ var require_operations = __commonJS({
     var sources = /* @__PURE__ */ new Map([["en", load("sources-en.jsonl")], ["zh", load("sources-zh.jsonl")]]);
     var ids = lab.cases.map((c) => c.id);
     var normalize = (value) => value.normalize("NFKC").toLowerCase();
+    var casebook = Array.from(sources.get("en"), ([id2, input]) => {
+      const [citation, url] = input.split("\n", 2);
+      return { id: id2, citation, url };
+    });
+    var byId = new Map(readings.map((item) => [item.id, item]));
+    var all = new Map([...readings, ...casebook].map((item) => [item.id, item]));
+    var refKey = (item) => item && (item.kind === "doi" ? item.id.toLowerCase() : item.id);
     function list({ lang: lang2 = "en", level }) {
       return {
         version: lab.version,
@@ -47521,27 +47834,43 @@ var require_operations = __commonJS({
       const scope = level === 1 ? "finite-grid" : level === 5 ? "report-format-only" : "certificate-only";
       return { id: id2, level, scope, ...result, reviewQuestions: lab.rubric(id2, lang2) };
     }
-    function search({ query = "", offset = 0 }) {
-      const words = normalize(query.trim()).split(/\s+/);
-      const matches = [];
-      for (const [id2, input] of sources.get("en")) {
-        const [citation, url] = input.split("\n", 2);
+    function search({ query = "", offset = 0, collection }) {
+      const text = query.trim();
+      const exact = paper.source(text);
+      const pool = collection === "readings" ? readings : exact && !collection ? [...all.values()] : casebook;
+      const words = normalize(text).split(/\s+/);
+      const matches = pool.filter(({ id: id2, citation, url }) => {
+        if (exact) return refKey(paper.source(url)) === refKey(exact);
         const key = normalize([id2, citation, url].join(" "));
-        if (words.every((w) => key.includes(w))) matches.push({ id: id2, citation, url });
-      }
+        return words.every((w) => key.includes(w));
+      });
       return {
         total: matches.length,
         sources: matches.slice(offset, offset + 10),
         nextOffset: offset + 10 < matches.length ? offset + 10 : null
       };
     }
+    function reference({ reference: reference2, lang: lang2 = "en" }) {
+      const item = paper.source(reference2);
+      if (!item) throw Error(lang2 === "zh" ? "请提供 DOI、arXiv 编号或对应的 doi.org、arxiv.org 链接。" : "Use a DOI, arXiv ID or its doi.org or arxiv.org link.");
+      const template = sources.get(lang2).get("ref-c4f1b6670ac4");
+      return {
+        id: item.id,
+        url: item.url,
+        needsEdition: paper.needsEdition(item),
+        input: paper.task(item, template)
+      };
+    }
     function audit({ id: id2, lang: lang2 = "en" }) {
       const inputs = sources.get(lang2);
       if (id2 === void 0) id2 = [...inputs.keys()][randomInt(inputs.size)];
+      if (!inputs.has(id2) && byId.has(id2)) {
+        return { id: id2, input: reference({ reference: byId.get(id2).url, lang: lang2 }).input };
+      }
       if (!inputs.has(id2)) throw Error(lang2 === "en" ? "Unknown source. Choose an ID from list_sources or omit id for a random source." : "找不到来源。请从 list_sources 选择编号，或省略 id 随机抽取。");
       return { id: id2, input: inputs.get(id2) };
     }
-    module2.exports = { ids, list, challenge, check, search, audit };
+    module2.exports = { ids, list, challenge, check, search, audit, reference };
   }
 });
 
@@ -47583,8 +47912,12 @@ var definitions = [
   [
     "list_sources",
     "Find a source",
-    "Search 79 citations by title, year, DOI or source ID. Returns ten at a time without editorial questions or findings. Use nextOffset for the next page.",
-    { query: z.string().max(200).optional(), offset: z.number().int().min(0).max(79).optional() },
+    "Browse the original 79 sources or choose readings for the website snapshot. Filter by title, year or source ID. A full DOI or arXiv identifier searches both collections exactly unless a collection is selected. For an unlisted paper use audit_reference.",
+    {
+      query: z.string().max(1024).optional(),
+      collection: z.enum(["casebook", "readings"]).optional(),
+      offset: z.number().int().min(0).max(235).optional().describe("Use nextOffset for the next page.")
+    },
     api.search
   ],
   [
@@ -47593,6 +47926,13 @@ var definitions = [
     "Get only a source citation and general audit instructions. Omit id to draw randomly. The server cannot fetch papers. Disclose missing access. These open audits are outside check_submission.",
     { lang, id: z.string().regex(/^[a-z0-9_-]{1,80}$/).optional().describe("Source ID from list_sources.") },
     api.audit
+  ],
+  [
+    "audit_reference",
+    "Review a paper by DOI or arXiv ID",
+    "Generate a blind audit prompt for a supplied identifier, including papers outside the catalog. Preserve any arXiv version. If needsEdition is true, confirm the edition before comparing results. Checks syntax only, without fetching or verifying the paper. Return input alone for a prompt request.",
+    { lang, reference: z.string().min(1).max(1024).describe("DOI, arXiv ID or doi.org / arxiv.org link.") },
+    api.reference
   ]
 ];
 function create() {

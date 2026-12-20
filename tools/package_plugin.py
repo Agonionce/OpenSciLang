@@ -9,7 +9,7 @@ import subprocess
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 PLUGIN = "plugins/openscilang"
 CATALOGS = (".agents/plugins/marketplace.json", ".claude-plugin/marketplace.json")
 MANIFESTS = ("plugin.json", ".claude-plugin/plugin.json")

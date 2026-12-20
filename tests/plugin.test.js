@@ -44,7 +44,7 @@ test("both catalogs describe one opt-in package with the same local server", () 
 
 test("packaged MCP bytes, inputs and licenses are pinned without executing the bundle", () => {
   const digest = createHash("sha256").update(fs.readFileSync(path.join(root,folder,"server/index.cjs"))).digest("hex");
-  assert.equal(digest,"f878d47d7257a0c70dcf6cbddece07f3cf99e666eb2261afc7d6a0d0562b284c");
+  assert.equal(digest,"3da4c573be98311001646379473795cfcd1cf9759600489e0ebbc4861588f0d7");
   for (const lang of ["en","zh"]) {
     const file = "casebook/sources-"+lang+".jsonl";
     assert.equal(text(folder+file),text(file));
@@ -54,7 +54,7 @@ test("packaged MCP bytes, inputs and licenses are pinned without executing the b
   assert.deepEqual(licenses.sort(),["@modelcontextprotocol-core-2.6.0.txt",
     "@modelcontextprotocol-server-2.6.0.txt","@opentelemetry-api-1.9.1.txt","zod-4.6.7.txt"]);
   for (const name of licenses) assert.ok(text(folder+"licenses/"+name).length>1000);
-  for (const [name,tools] of [["paper-referee",["list_sources","audit_source"]],
+  for (const [name,tools] of [["paper-referee",["list_sources","audit_source","audit_reference"]],
     ["science-challenge",["list_challenges","get_challenge","check_submission"]]]) {
     const skill = text(folder+"skills/"+name+"/SKILL.md");
     assert.ok(skill.startsWith("---\nname: "+name+"\n"));

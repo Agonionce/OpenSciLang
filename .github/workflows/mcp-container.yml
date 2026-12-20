@@ -9,6 +9,7 @@ on:
       - 'mcp/**'
       - 'plugins/openscilang/**'
       - 'web/research/mcp-setup.js'
+      - 'web/papers/paper-reference.js'
       - 'web/research/research-core.js'
       - 'casebook/sources-*.jsonl'
   push:
@@ -20,6 +21,7 @@ on:
       - 'mcp/**'
       - 'plugins/openscilang/**'
       - 'web/research/mcp-setup.js'
+      - 'web/papers/paper-reference.js'
       - 'web/research/research-core.js'
       - 'casebook/sources-*.jsonl'
   workflow_dispatch:
@@ -39,10 +41,10 @@ jobs:
         run: npm ci --prefix mcp --ignore-scripts --no-audit --no-fund
       - name: Test the checkout with the documented Docker client
         run: |
-          docker build --network=none -t openscilang-mcp:0.1.0 .
-          test "$(docker image inspect -f '{{.Config.User}}' openscilang-mcp:0.1.0)" = node
+          docker build --network=none -t openscilang-mcp:0.2.0 .
+          test "$(docker image inspect -f '{{.Config.User}}' openscilang-mcp:0.2.0)" = node
           node mcp/verify.cjs --docker
       - name: Repeat with the exact public build command
         run: |
-          docker build --network=none -t openscilang-mcp:0.1.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+          docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#a6180d67e61d2a2a0526ba3ed90681bdb627842a
           node mcp/verify.cjs --docker

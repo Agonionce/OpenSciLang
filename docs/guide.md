@@ -66,7 +66,7 @@ Send one prompt in a fresh chat. Save the first response before comparing experi
 ## Agent setup
 
 For the standalone skill, see [setup and removal](lab.md#install).
-The plugin includes two skills and five read-only MCP tools. [Install, verify or remove the plugin](../plugins/). Use only one OpenSciLang MCP connection at a time.
+The plugin includes two skills and six read-only MCP tools. [Install, verify or remove the plugin](../plugins/). Use only one OpenSciLang MCP connection at a time.
 
 ## Offline tools
 
@@ -80,12 +80,12 @@ python openscilang.pyz source
 python openscilang.pyz audit --demo
 ```
 
-**[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [Source and setup](../mcp/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
+**[Connect your agent via MCP](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#mcp)** · [Claude Desktop bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb) · [Source and setup](../mcp/) · [MCP Registry](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 
 With Codex CLI and Node.js 20+, register the local tools. Start a new chat and ask *“Use OpenSciLang to solve mixed-samples. Save your first answer before checking it. Which part of the proof still needs review?”*
 
 ```sh
-codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
+codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz openscilang-mcp
 ```
 
 ## Reviewing answers

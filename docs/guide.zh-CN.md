@@ -66,7 +66,7 @@
 ## 安装插件
 
 独立技能的安装与移除见[操作指南](lab.md#install)。
-插件包含两个技能和五个只读 MCP 工具。[查看安装命令、离线包及卸载方式](../plugins/#中文)。已有 OpenSciLang MCP 时请只保留一种接入方式。
+插件包含两个技能和六个只读 MCP 工具。[查看安装命令、离线包及卸载方式](../plugins/#中文)。已有 OpenSciLang MCP 时请只保留一种接入方式。
 
 ## 离线工具
 
@@ -80,12 +80,12 @@ python openscilang.pyz source --lang zh
 python openscilang.pyz audit --demo --lang zh
 ```
 
-**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb) · [源码与配置方法](../mcp/#中文) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
+**[通过 MCP 接入 Agent](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp)** · [下载 Claude Desktop 扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb) · [源码与配置方法](../mcp/#中文) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 
 使用 Codex CLI 和 Node.js 20+ 时，运行以下命令注册本地工具。新开对话，试试「用 OpenSciLang 做 mixed-samples。先保留首答再核验。证明中还有哪些步骤需要独立复核？」
 
 ```sh
-codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp
+codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz openscilang-mcp
 ```
 
 ## 审阅答卷
