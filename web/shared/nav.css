@@ -1,0 +1,70 @@
+/* Shared navigation. Static page links remain available without JavaScript. */
+.masthead:has(.site-navigation) { position: relative; z-index: 10; }
+.masthead .site-navigation { gap: clamp(12px, 2vw, 28px); overflow: visible; }
+.site-navigation .nav-group { position: relative; }
+.site-navigation .nav-group > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font: 500 13.5px/1.35 var(--sans);
+  list-style: none;
+}
+.site-navigation .nav-group > summary::-webkit-details-marker { display: none; }
+.site-navigation .nav-group > summary::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform .15s ease;
+}
+.site-navigation .nav-group[open] > summary,
+.site-navigation .nav-group > summary:hover { color: var(--accent); }
+.site-navigation .nav-group[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.site-navigation .nav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -16px;
+  min-width: 220px;
+  max-width: min(300px, 90vw);
+  max-height: min(70vh, 560px);
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  background: #fffefa;
+  border: 1px solid #deddd7;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(25, 25, 20, .13);
+  list-style: none;
+}
+.site-navigation .nav-menu li { margin: 0; padding: 0; }
+.masthead .site-navigation .nav-menu a {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 4px;
+  color: #33332f;
+  font: 450 13px/1.4 var(--sans);
+  text-decoration: none;
+}
+.masthead .site-navigation .nav-menu a[aria-current],
+.masthead .site-navigation .nav-menu a:hover,
+.masthead .site-navigation .nav-menu a:focus-visible {
+  background: #f0f3fc;
+  color: var(--accent);
+}
+.site-navigation :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 800px) {
+  .masthead .site-navigation { justify-content: flex-start; gap: 30px; padding: 5px 0 8px; }
+  .site-navigation .nav-menu { top: calc(100% + 2px); max-height: min(65vh, 500px); }
+  .site-navigation .nav-group:last-child .nav-menu { left: auto; right: -12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-navigation .nav-group > summary::after { transition: none; }
+}

@@ -28,6 +28,7 @@ PAGES = {
     "rounding": ("Two different error patterns share every score in a three-class report", "两种不同的错误流向，三分类报告中的每一项分数都相同"),
     "index": ("Can AI check a paper’s math? Five levels of science challenges and a schematic of an exoplanet transit and its light curve.",
               "AI 能复核论文里的计算吗？五级科学挑战，配图为系外行星凌星与光变曲线示意图。"),
+    "featured": ("Featured research tasks and primary sources", "精选研究任务与原始文献"),
     "casebook": ("Research casebook, 108 submissions on 79 sources", "科学复核案例库，108 份投稿与 79 份来源"),
     "afterglow": ("Brightness readings 512, 192, 80, 36. Do they fix the fifth?", "亮度读数为 512、192、80、36，能确定第五次读数吗？"),
     "three-classes": ("Three classes and 30 mistakes. Can all the arrows reverse?", "三分类报告，30 次误判。能让错误的方向全部反过来吗？"),

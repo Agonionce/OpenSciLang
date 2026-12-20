@@ -66,13 +66,15 @@
     </div>
   </header>
   <main class="wrap" id="main">
-    <section class="archive" aria-labelledby="heading">
+    <section class="archive archive-intro" aria-labelledby="heading">
       <div>
         <p class="eyebrow"><span class="seal"></span> <span>开放科学协作计划</span></p>
         <h1 id="heading">研究任务库</h1>
-        <a class="jump" href="./casebook.html">浏览 108 份已提交的反例、复现、提案与负结果 →</a><br>
-        <a class="jump" href="./conjectures.html">另见科学猜想库 · 按学科、来源和证据检索 →</a>
         <p><span>候选任务由论文元数据生成，原文与模型仍需复核。</span> <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/atlas-data.md">筛选方法与局限</a></p>
+        <div class="archive-related">
+          <a class="jump" href="./casebook.html">浏览 108 份已提交的反例、复现、提案与负结果 →</a>
+          <a class="jump" href="./conjectures.html">科学猜想库 →</a>
+        </div>
       </div>
       <dl id="stats" hidden>
         <div><dt>候选任务</dt><dd id="total"></dd></div>
@@ -81,13 +83,13 @@
       </dl>
     </section>
     <section id="dataset" aria-label="下载和使用任务库">
+      <details id="methods">
+        <summary><span>数据下载、说明与复用 · 2026-12-19</span></summary>
       <div class="dataset-tools">
-        <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv">下载双语 CSV · 16.3 MB ↓</a>
+        <a class="btn" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/atlas-2026-12-19/openscilang-atlas-2026-12-19.csv">下载双语 CSV · 16.3 MB ↓</a>
         <a class="jump" href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb">在 Colab 运行 ↗</a>
         <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/atlas.ipynb">预览 Notebook ↗</a>
       </div>
-      <details id="methods">
-        <summary><span>数据说明与复用 · 2026-12-19</span></summary>
         <p id="atlas-description">OpenSciLang 研究任务库收录 10,000 项中英文候选研究任务，涵盖 8 个学科、50 个主题。每项对应一篇有 DOI 的主论文，另有 5,643 条对读线索。题目基于 Crossref 元数据生成，需要回到原文核对。</p>
         <p>9,997 条任务沿用主题问题，另 3 条单独编写。抽查发现 7 处主题错配和 6 篇编者按，已注明。空白标记只代表没有已知备注。</p>
         <p>复用时请注明项目、快照日期及实际引用的论文。Notebook 演示为什么按行留出 2,000 个任务后，工作集里仍能见到其中 637 篇论文。</p>
@@ -103,8 +105,8 @@
       <a class="side-link" href="./rods.html">从一份材料力学投稿开始 →</a>
     </noscript>
 
-    <section id="library" aria-label="检索研究任务" hidden>
-      <div class="find">
+    <section id="library" class="archive-library" aria-label="检索研究任务" hidden>
+      <div class="find archive-search">
         <label class="search">
           <svg class="icon" aria-hidden="true"><use href="#search"/></svg>
           <input type="search" id="query" aria-label="检索题名、DOI、主题、年份或任务 ID" placeholder="题名、DOI、主题、年份或任务 ID" autocomplete="off">
@@ -172,7 +174,7 @@
   <footer class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
     <a href="./#notes">研究手记</a>
-    <a href="./#sources">文献索引</a>
+    <a href="./featured.html#sources">文献索引</a>
     <a href="https://github.com/Ephemeral6/OpenSciLang/issues">议题</a>
     <a href="#top">回到顶部 ↑</a>
   </footer>

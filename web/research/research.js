@@ -688,6 +688,10 @@
     if (next !== item) render(next);
     if (location.hash === "#mcp") syncSetup();
     else if (requested) $("language").href = pageURL("research.html#" + requested.id, lang === "zh" ? "en" : "zh");
+    if (location.hash === "#mcp" || location.hash === "#skill") {
+      $(location.hash.slice(1)).scrollIntoView({behavior:"instant", block:"start"});
+      return;
+    }
     if (next.id === "discovery-9") {
       $("pairs-fields").open = $("pairs-digits").checked = false;
       showPairs(pairMode || "overlap");
