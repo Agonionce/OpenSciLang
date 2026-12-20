@@ -1,5 +1,7 @@
 # Nine papers for a blind review · 九篇论文独立审读
 
+[Choose a paper](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [在线选题](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) · [JSONL EN](tasks-en.jsonl) · [JSONL 中文](tasks-zh.jsonl)
+
 Give the solver **one TXT link** or paste the text into a fresh session. The file contains the task and the source it names. Verify access to the paper. Save the first answer before opening other material. These public links do not restrict browsing.
 
 只把一个 TXT 链接或对应的完整题面交给新会话。每份题面都附有指定版本的原文链接。先确认原文能否访问，保存首答后再查阅其他材料。公开链接无法限制 Agent 的浏览范围。
@@ -16,4 +18,4 @@ Give the solver **one TXT link** or paste the text into a fresh session. The fil
 | 08 | [Zhang et al. · Sensors (2020)](https://www.mdpi.com/1424-8220/20/5/1490) | [TXT 08](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-en.txt) | [题面 08](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-zh.txt) |
 | 09 | [Uchiyama et al. · Atmospheric Measurement Techniques (2019)](https://amt.copernicus.org/articles/12/6465/2019/amt-12-6465-2019.pdf) | [TXT 09](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-en.txt) | [题面 09](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-zh.txt) |
 
-Regenerate with `node tools/discovery-prompts.cjs` from the repository root. Run `node --test tests/research-field.test.js` to compare each file with the CLI.
+Regenerate with `node tools/discovery-prompts.cjs` and then `python tools/localize_site.py` from the repository root. Run `node --test tests/research-field.test.js` to compare each file with the CLI.

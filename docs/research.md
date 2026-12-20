@@ -20,6 +20,14 @@
 
 **[Nine plain-text tasks in both languages · 九份双语纯文本题面](../prompts/discovery/)**
 
+[Choose a paper](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [Print nine QR codes](../lesson/nine-en.pdf) · [Download English JSONL](../prompts/discovery/tasks-en.jsonl)
+
+[任选一篇](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) · [打印扫码题单](../lesson/nine-zh.pdf) · [下载中文 JSONL](../prompts/discovery/tasks-zh.jsonl)
+
+Each JSONL line has a stable review ID and the exact text from one TXT file, including its final line break. Pass only `input` to a fresh agent. Keep `id` for the reviewer. The first review is `discovery`, followed by `discovery-2` through `discovery-9`. To open the right review, append the ID after `research.html#`. No answers or scores are included.
+
+JSONL 每行的 `input` 与对应的 TXT 逐字相同，含末尾换行。每题新开会话，只发送 `input`。评审人保留 `id`，用它打开 `research.html#` 对应的评审页。第一题为 `discovery`，其余为 `discovery-2` 至 `discovery-9`。文件不含答案或评分。
+
 The [reading list](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#practice) assigns the same nine papers in order, using a common audit brief and each DOI or versioned arXiv ID. Download the handout for readers or JSONL for agents. Keep the first response before opening a comparison. Each experiment follows one possible claim. Another claim needs its own evidence. The OPERA exercise compares a later revision with the assigned v2.
 
 [读书会清单](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#practice)按相同顺序选用九篇论文，用统一审读要求和每篇的 DOI 或带版本号的 arXiv 编号组题。可下载分发单或给 Agent 的 JSONL。保存首答后再看对照实验。每个实验只跟进一个命题，另选命题须独立审证。OPERA 的对照还会用到指定 v2 之后的修订版。

@@ -7,13 +7,15 @@ from pathlib import Path
 import re
 
 if __package__:
-    from . import casebook, casebook_metadata, community, experiment_feed, rounding_plot, software_citation
+    from . import casebook, casebook_metadata, community, experiment_feed, paper_audits, rounding_plot, software_citation
 else:
-    import casebook, casebook_metadata, community, experiment_feed, rounding_plot, software_citation
+    import casebook, casebook_metadata, community, experiment_feed, paper_audits, rounding_plot, software_citation
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "paper-audits": ("Nine scientific papers to audit. Scan the code for the acoustic waves prompt.",
+                     "九篇真实论文独立审读，扫码获取第一篇声波传播题面。"),
     "community": ("Find research checks by contributor, paper or pull request", "按投稿人、论文或 PR 查找社区复核记录"),
     "gw170817": ("GW170817, a glitch and seven short slices of LIGO data", "GW170817 仪器瞬态与七段 LIGO 数据"),
     "precision-recall": ("Both scores read 0.80. Can accuracy be 67%? What about 69%?", "精确率和召回率都显示 0.80。准确率可以是 67% 吗？69% 呢？"),
@@ -196,7 +198,8 @@ class ChinesePage(HTMLParser):
         href = attrs.get("href", "")
         if (tag in ("img", "script", "link") or
                 href in ("./atlas.json", "./conjectures.json", "./codemeta.json", "./CITATION.cff") or
-                href.startswith(("./evidence/", "./casebook/", "./rounding/", "./audits/", "./citation/"))):
+                href.startswith(("./evidence/", "./casebook/", "./rounding/", "./audits/", "./citation/",
+                                 "./lesson/nine-", "./prompts/discovery/"))):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))
@@ -230,6 +233,7 @@ def source_list(html):
 
 
 def outputs():
+    yield from paper_audits.outputs()
     yield from software_citation.outputs()
     yield from casebook_metadata.outputs()
     entries = experiment_feed.experiments()
@@ -243,6 +247,8 @@ def outputs():
             source = source_list(source)
         if page == "community":
             source = community.render(source)
+        if page == "paper-audits":
+            source = paper_audits.render(source)
         if page == "index":
             source = experiment_feed.experiment_list(source, entries)
             start = source.index('<p id="software-release">') + len('<p id="software-release">')
