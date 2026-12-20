@@ -4,16 +4,18 @@
 
 **OpenSciLang 把论文中的科学命题变成可复算的实验。** 在浏览器里核对计算，或只给 Agent 原文，再检查它的推导。
 
-## 图 9 的两项指标能同时成立吗？
+[![同一张混淆矩阵能得到 99.02% 的准确率和 0.97 的真技能统计量吗？点击试答图 9。](art/social/figure9-quiz.png)](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=zh#m1/nearest/2938/2475/150227)
 
-一篇[系外行星检测论文](https://doi.org/10.3390/axioms12040348)用 30 万条模拟光变曲线测试模型，报告的准确率为 **99.02%**，真技能统计量（TSS）为 **0.97**。试着用下面的计数复算。
+## 复算论文图 9
+
+一篇[系外行星检测论文](https://doi.org/10.3390/axioms12040348)用 30 万条模拟光变曲线测试模型。图 9 给出了这四个计数。
 
 | 图 9 | 预测无凌星 | 预测有凌星 |
 | --- | ---: | ---: |
 | 实际无凌星 | 149,310 | **463** |
 | 实际有凌星 | **2,475** | 147,752 |
 
-假设判定阈值相同、每条样本等权。用命中率减去误报率得到 TSS，最后再舍入。**[先猜两个分数能否同时成立，再看计算 →](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=zh#m1/nearest/2938/2475/150227)**
+假设判定阈值相同、每条样本等权。用命中率减去误报率得到真技能统计量（TSS），最后再舍入。**[先猜，再看计算 →](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=zh#m1/nearest/2938/2475/150227)**
 
 **[在浏览器复算图 9](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227)**　·　**[只给 Agent 原文和任务](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**
 

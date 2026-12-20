@@ -4,16 +4,18 @@
 
 **OpenSciLang turns claims in research papers into experiments you can run.** Check a calculation in your browser or give an agent the paper and review its reasoning.
 
+[![Can one confusion matrix give 99.02% accuracy and a true skill statistic of 0.97? Try the Figure 9 quiz.](art/social/figure9-quiz.png)](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=en#m1/nearest/2938/2475/150227)
+
 ## Recalculate a published result
 
-A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a model on 300,000 simulated light curves. **Can 99.02% accuracy and a true skill statistic (TSS) of 0.97 come from the same table?**
+A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a model on 300,000 simulated light curves. Here are the counts behind the two reported scores.
 
 | Figure 9 | Predicted absent | Predicted present |
 | --- | ---: | ---: |
 | No transit | 149,310 | **463** |
 | Transit | **2,475** | 147,752 |
 
-Use one threshold and equal weights. TSS is the hit rate minus the false alarm rate. Round only at the end. **[Make a prediction before seeing the scores →](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=en#m1/nearest/2938/2475/150227)**
+Use one threshold and equal weights. The true skill statistic (TSS) is the hit rate minus the false alarm rate. Round only at the end. **[Make a prediction →](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=en#m1/nearest/2938/2475/150227)**
 
 **[Recalculate Figure 9](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227)**　·　**[Give an agent only the paper](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)**
 

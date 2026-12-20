@@ -178,6 +178,9 @@ def card(path, row, revision):
     if source.startswith("https://doi.org/"):
         doi = quote(source.removeprefix("https://doi.org/"), safe="")
         links.append(f'<a href="./paper.html#p/{doi}">{dual("Try this paper", "独立审读这篇论文")} →</a>')
+        # A paper-level cross-reference is separate from credit for a specific experiment below.
+        if source.lower() == "https://doi.org/10.3390/axioms12040348":
+            links.append(f'<a href="./metrics.html">{dual("Same paper · Recalculate Fig. 9", "同篇论文 · 复算图 9")} →</a>')
     action = ""
     lab = LABS.get(path)
     if lab and lab[0] == row["sha256"]:

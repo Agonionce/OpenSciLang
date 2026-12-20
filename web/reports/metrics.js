@@ -118,11 +118,20 @@ function evidence(row, zh) {
   const label = row.published ? t("Figure 9 counts", "图 9 原始计数") :
     t("Synthetic control · not the published counts", "合成对照 · 非论文原始计数");
   const verdict = ok => ok ? t("matches","相符") : t("misses target","不符");
+  const rounding = {
+    nearest: t("nearest, allowing either outcome at a tie", "取最近值，中点两侧均允许"),
+    "half-up": t("nearest, rounding ties up", "取最近值，中点向上"),
+    "half-even": t("nearest, rounding ties to even", "取最近值，中点取偶数"),
+    truncate: t("truncate after two decimal places", "保留两位小数，直接截断"),
+  }[row.rule];
   return [
     "## OpenSciLang · " + label,
     "",
-    t("Source for the targets", "指标来源") + " · [Iglesias Álvarez et al. (2023), Fig. 9 & Eq. (12)](https://doi.org/10.3390/axioms12040348)",
-    t("One unweighted test set, one threshold. Display rule", "同一测试集、样本等权、同一阈值。显示规则") + " · " + row.rule,
+    "[One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets](https://doi.org/10.3390/axioms12040348)",
+    "",
+    t("Source for the targets", "指标来源") + " · Iglesias Álvarez et al. (2023), pp. 11–12, Fig. 9 & Eq. (12)",
+    "",
+    t("One unweighted test set, one threshold. Display rule", "同一测试集、样本等权、同一阈值。显示规则") + " · " + row.rule + " (" + rounding + ")",
     "",
     "- TN = " + tn + ", FP = " + fp + ", FN = " + fn + ", TP = " + tp,
     "- " + t("Accuracy", "准确率") + " = 100 × (" + tn + " + " + tp + ") / 300000 ≈ " +
@@ -133,12 +142,25 @@ function evidence(row, zh) {
     t("Only this table is checked. The calculation cannot establish the cause or the training procedure.",
       "只核对这张表，不能据此确定差异成因或训练过程。"),
     "",
+    t("Replay with OpenSciLang 0.5.0", "用 OpenSciLang 0.5.0 复算"),
+    "",
+    "```sh", auditCommand(row, zh), "```",
+    "",
     "[" + t("Replay the counts and rule", "复算这组计数和规则") + "](" + trialLink(row, zh) + ") · " +
       "[OpenSciLang](https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/transit-metrics)",
   ].join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, displayTSS, auditCommand, figureCard});
+function evidenceFile(row, zh) {
+  const name = row.published ? "figure9" : "synthetic";
+  const {fp, fn, tp} = row.counts;
+  return {
+    download: [name, row.rule, fp+fn, fn, tp+fn, zh ? "zh" : "en"].join("-") + ".md",
+    href: "data:text/markdown;charset=utf-8," + encodeURIComponent(evidence(row, zh) + "\n"),
+  };
+}
+
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, evidenceFile, displayTSS, auditCommand, figureCard});
 if (typeof window !== "undefined" && document.getElementById("trial-cases")) {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
@@ -206,6 +228,7 @@ if (typeof window !== "undefined" && document.getElementById("trial-cases")) {
     const save = get("save");
     save.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(row.counts, null, 2));
     save.hidden = false;
+    Object.assign(get("save-evidence"), evidenceFile(row, window.OSL.zh), {hidden:false});
   }
 
   function load(e, fn, p, mode = "nearest") {

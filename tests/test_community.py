@@ -79,6 +79,12 @@ class CommunityTests(unittest.TestCase):
             for entry in ("index","casebook"):
                 self.assertIn('href="./community.html"',(folder / (entry + ".html")).read_text(encoding="utf-8"))
 
+    def test_figure_nine_is_a_paper_link_separate_from_experiment_credit(self):
+        for path, row in self.records.items():
+            card = community.card(path, row, self.index["revision"])
+            same_paper = row["url"].lower() == "https://doi.org/10.3390/axioms12040348"
+            self.assertEqual('href="./metrics.html"' in card, same_paper)
+
     def test_experiments_follow_one_evidence_revision(self):
         expected = {
             82: "./rods.html", 193: "./one-degree.html#try=4500,0", 246: "./metrics.html#one-sample",
