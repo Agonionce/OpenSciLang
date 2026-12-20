@@ -21,6 +21,12 @@ def serialize(root):
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n"
 
 
+def experiment_path(item):
+    """A new replay setting can change the link without changing the Atom ID."""
+    path = item["path"]
+    return urlunsplit(urlsplit(path)._replace(fragment=item["replay"])) if "replay" in item else path
+
+
 def feed_files(home, zh, entries):
     prefix = "zh/" if zh else ""
     lang = "zh" if zh else "en"
@@ -40,7 +46,9 @@ def feed_files(home, zh, entries):
         text = item[lang]
         # IDs stay independent of language preference parameters and revisions.
         canonical = home + item["path"]
-        target = canonical if zh else urlunsplit(urlsplit(canonical)._replace(query="lang=en"))
+        target = home + experiment_path(item)
+        if not zh:
+            target = urlunsplit(urlsplit(target)._replace(query="lang=en"))
         entry = ET.SubElement(feed, "entry")
         ET.SubElement(entry, "id").text = canonical
         ET.SubElement(entry, "title").text = text["title"]
@@ -67,7 +75,7 @@ def experiment_list(html, entries):
     rows = []
     for item in entries:
         en, zh = item["en"], item["zh"]
-        path = escape(item["path"])
+        path = escape(experiment_path(item))
         rows.append(
             '        <li>\n'
             f'          <span data-zh="{escape(zh["topic"])}">{escape(en["topic"])}</span>\n'

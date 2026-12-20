@@ -15,10 +15,10 @@
         return [t("Via nitrogen","经氮气"),distances(via),t("Skipped frame","跳过中间帧"),distances(direct),
           match==="tie" ? t("A half-spacing step has two equally close matches.","这一步正好跨过半个间距，有两个同样近的谷。")
           : match==="different" ? t("The two tracks differ by one valley. Their signs are opposite.","两条路径相差一个谷间距，位移符号相反。")
-          : match==="both-shifted" ? t("Both tracks slip by one valley. The original valley moves "+reference+".",
-              "两条路径都错了一级。原来那条谷实际移动 "+reference+"。")
+          : match==="both-shifted" ? t("Both tracks agree on the neighboring valley, one spacing short of the original. The original moves "+reference+".",
+              "两条路径都选中了短波侧的相邻波谷。原来那条谷的位移是 "+reference+"。")
           : t("Both paths follow the original valley.","两条路径都跟住了原来那条谷。"),
-          match==="both-shifted" ? t("Both one order low. Same order: "+reference,"两路均低一级，同级位移 "+reference) : ""];
+          match==="both-shifted" ? t("Both pick a neighbor. Original shift "+reference,"两路都选了邻谷，原谷位移 "+reference) : ""];
       }
     },
     axes: {

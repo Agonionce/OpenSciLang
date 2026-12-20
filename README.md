@@ -43,7 +43,7 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 Some checks use AI assistance. Review the [original submissions and credits](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en) and repeat the calculation before citing a result.
 
-**[Can one missing frame reverse a redshift?](https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en#frames)** Move the helium offset, find both ties and share the exact experiment with a QR code. [More community experiments](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#lab=1)
+**[Two tracks agree on −360 pm. Did they follow the right valley?](https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en#frames/900)** Try [@UknownPerson’s counterexample](https://github.com/Ephemeral6/OpenSciLang/pull/479) in a synthetic spectrum. Change the offset to 780 pm and skip one frame. [More community experiments](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#lab=1)
 
 ## Choose an experiment
 

@@ -6,7 +6,7 @@ Give each fresh agent session one primary source and a question that leaves the 
 
 ## Run your own agent
 
-Download [openscilang-papers.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz) and use Python 3.11 or newer. From a checkout use `python casebook/run.py` instead. The program works offline and never calls a model. Your agent will need access to the papers.
+Download [openscilang-papers.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3.1/openscilang-papers.pyz) and use Python 3.11 or newer. From a checkout use `python casebook/run.py` instead. The program works offline and never calls a model. Your agent will need access to the papers.
 
 1. Choose your model, tools, budget and sample **before** starting. Replace the example values with the actual conditions.
 
@@ -70,11 +70,11 @@ Use either JSONL or individual files. The limits are 128 KiB per response and 16
 
 For the [79-source casebook](METHOD.md), a fixed seed orders distinct source IDs by SHA-256 of `seed/id`, so translations stay paired. To repeat the casebook trial, replace `--papers 02 03 04` with `--ids ref-06b1e978e6c8 ref-bcfed489d60c ref-c79db889c7b4`. For an exact replay use [first-answers.jsonl](pilot/first-answers.jsonl) with `--jsonl` and English prompts. Some editions are hard to access and multiple sources may share a mechanism. A new seed cannot establish novelty or independence.
 
-Use `python openscilang-papers.pyz --version` to check for `paper-run-3`. It can still read earlier studies. Review files retain the `paper-run-1` data format so drafts for an unchanged batch still work.
+Use `python openscilang-papers.pyz --version` to check for `paper-run-3.1`. When switching review files, this build ignores results from earlier selections that finish loading late. Regenerate the review in a new folder to update an older sheet. It can still read earlier studies. Review files retain the `paper-run-1` data format so drafts for an unchanged batch still work.
 
 ## 中文
 
-[试评第 02–04 题英文首答](https://ephemeral6.github.io/OpenSciLang/casebook/arxiv/review.html?lang=zh) · [复算这次试验](arxiv/#中文) · [另一组案例库试验](pilot/#中文) · [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz)
+[试评第 02–04 题英文首答](https://ephemeral6.github.io/OpenSciLang/casebook/arxiv/review.html?lang=zh) · [复算这次试验](arxiv/#中文) · [另一组案例库试验](pilot/#中文) · [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3.1/openscilang-papers.pyz)
 
 ### 用自选论文组题
 
@@ -100,7 +100,7 @@ python openscilang-papers.pyz prepare study --prompts openscilang-prompts-zh.jso
 python openscilang-papers.pyz prepare study --lang zh --papers 02 03 04 --model "实际模型及版本" --tools "原文访问与 Python" --budget "每篇一次首答，限时十分钟"
 ```
 
-按[九篇论文题单](../prompts/discovery/)的编号任选，工具保留输入顺序。将 `--papers 02 03 04` 改为 `--papers all` 即可选取全部九篇。若要从另一套 79 份来源的案例库抽样，改用 `--count 3 --seed 19`。用 `--version` 确认工具为 `paper-run-3`。它能读取旧批次，评审文件仍沿用 `paper-run-1` 格式，相同批次可以载入原来的草稿。
+按[九篇论文题单](../prompts/discovery/)的编号任选，工具保留输入顺序。将 `--papers 02 03 04` 改为 `--papers all` 即可选取全部九篇。若要从另一套 79 份来源的案例库抽样，改用 `--count 3 --seed 19`。用 `--version` 确认工具为 `paper-run-3.1`。切换评审文件后，新版会忽略晚到的旧结果。要更新已有评审页，请用原批次在新目录生成一份。它能读取旧批次，评审文件仍沿用 `paper-run-1` 格式，相同批次可以载入原来的草稿。
 
 1. 先确定抽样、模型、工具权限和预算，按实际设置填写。相同种子在中英文题库中抽到相同的来源。保留本地的 `study/run.json` 和实际消耗记录。
 2. 每篇论文开一个新会话，只发送 `study/prompts/` 下对应文件的正文。由 Agent 自行选择主张、建模并寻找反例。首答前不提供其他答卷、仓库内容或反馈。

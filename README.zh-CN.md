@@ -43,7 +43,7 @@ python -m openscilang audit --demo --lang zh
 
 部分复核使用了 AI 辅助。引用前请查看[投稿原文与署名](https://ephemeral6.github.io/OpenSciLang/zh/community.html)，并独立复算。
 
-**[少一帧，红移会变成蓝移吗？](https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html#frames)** 调节氦气偏移，找出两处并列，再把带二维码的复算图交给同伴。[更多社区实验](https://ephemeral6.github.io/OpenSciLang/zh/community.html#lab=1)
+**[两条路径都给出 −360 pm，跟对了波谷吗？](https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html#frames/900)** 在合成光谱里试试 [@UknownPerson 的反例](https://github.com/Ephemeral6/OpenSciLang/pull/479)。再把偏移量改成 780 pm，跳过中间一帧看看。[更多社区实验](https://ephemeral6.github.io/OpenSciLang/zh/community.html#lab=1)
 
 ## 选择实验
 

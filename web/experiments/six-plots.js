@@ -33,6 +33,12 @@
       svg += line(X(-440),45,x,193,sand,3,"6 5") + point(x,193,sand,9);
     }
     for (const pos of r.last) svg += point(X(pos),193,mint,5);
+    if (r.match==="both-shifted") {
+      // Both estimated endpoints coincide. Mark the known synthetic valley separately.
+      const x = X(v);
+      svg += text(x,152,t("Original","原谷"),chalk,"middle",17)
+        + line(x,158,x,184,chalk,2) + line(x-5,178,x,185,chalk,2) + line(x+5,178,x,185,chalk,2);
+    }
     svg += point(X(-440),45,chalk) + point(X(0),119,mint,6);
     svg += line(100,230,131,230,mint,3) + text(140,236,t("via N₂","经氮气"),mint,"start");
     svg += line(302,230,333,230,sand,3,"6 4") + text(342,236,t("skip N₂","跳过氮气"),sand,"start");

@@ -13,6 +13,7 @@ function sheet(confirm) {
   const fields = {};
   const element = () => ({
     selectedIndex: 0, children: [], add() {}, prepend() {}, setAttribute() {},
+    get selectedOptions() { return this.children.slice(this.selectedIndex, this.selectedIndex + 1); },
     set id(name) { fields[name] = this; },
     append(...items) { this.children.push(...items); },
     replaceChildren(...items) { this.children = items; }
@@ -22,7 +23,8 @@ function sheet(confirm) {
     {id: "p", status: "reply", input: "Paper\nhttps://example.org/", reply: "Synthetic answer"}
   ]});
   vm.runInNewContext(script, {
-    URL, TextDecoder, confirm, Option: class {}, location: {href: "file:///review.html", hash: ""},
+    URL, TextDecoder, confirm, location: {href: "file:///review.html", hash: ""},
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
     window: {addEventListener() {}},
     document: {documentElement: {}, getElementById: get, createElement: element,
       querySelector: element, querySelectorAll: () => []}

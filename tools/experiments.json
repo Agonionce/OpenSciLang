@@ -20,21 +20,22 @@
   },
   {
     "path": "six-checks.html",
-    "updated": "2026-12-20T04:59:00Z",
-    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/405",
+    "replay": "frames/900",
+    "updated": "2026-12-20T07:01:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/479",
     "en": {
       "topic": "Optical sensing",
-      "title": "Can one missing frame reverse a redshift?",
-      "question": "A sensor tracks the nearest spectral valley. Which valley wins if you skip the middle frame?",
-      "check": "Move the helium offset and find both ties. Then try five more experiments, from measuring angles to classifying warm events.",
-      "credit": "Valley tracking by @UknownPerson · #405"
+      "title": "Two paths agree. Did they track the right valley?",
+      "question": "Set the helium offset to 900 pm in a synthetic spectrum. Both tracks report −360 pm. Which valley did they follow?",
+      "check": "Start at −440 pm and mark the original valley. Compare its displacement with both estimates. Try 780 pm to see what changes when the middle frame is missing.",
+      "credit": "A counterexample by @UknownPerson · #479"
     },
     "zh": {
       "topic": "光学传感",
-      "title": "少一帧，红移会变成蓝移吗？",
-      "question": "传感器每次跟踪最近的光谱波谷。如果跳过中间一帧，会选中哪个谷？",
-      "check": "调整氦气偏移量，找到两处并列。再试试另外五个实验，从测量主轴夹角到区分暖事件年份。",
-      "credit": "@UknownPerson 的波谷跟踪提案 · #405"
+      "title": "两条路径结果相同，跟对了波谷吗？",
+      "question": "在合成光谱里，把氦气偏移设为 900 pm。两条路径都给出 −360 pm。它们跟踪的是哪条谷？",
+      "check": "从 −440 pm 出发，标记原来的谷，比较它的位移和两条路径的结果。再试 780 pm，看看跳过中间一帧会发生什么。",
+      "credit": "@UknownPerson 的反例 · #479"
     }
   },
   {

@@ -56,10 +56,12 @@ test("every frame step returns all nearest orders including both distinct half-p
   }
   assert.deepEqual(calculate("frames",410).direct,[-850,850]);
   assert.deepEqual(calculate("frames",850).via,[-410,1290]);
-  for (const d of [780,850]) {
+  for (const d of [780,850,900]) {
     const {last,direct} = calculate("frames",d);
     assert.ok(saved("valley").includes("[440] ["+last.join(", ")+"]\ndirect / 跳帧 ["+direct.join(", ")+"]"));
   }
+  const row = calculate("frames",900);
+  assert.ok(saved("valley").includes("Original / 原谷 "+row.sameOrder+" pm · Both tracks / 两条路径 "+row.via[0]+" pm"));
 });
 
 test("pair distance and axial radius can disagree, and a zero resultant has no mean", () => {

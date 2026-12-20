@@ -13,7 +13,10 @@ test("all settings produce finite geometry and preserve the two possible valley 
         const svg = render(slug,value,lang);
         assert.doesNotMatch(svg,/NaN|Infinity|undefined|null|href|<script/);
         assert.match(svg,/<line /);
-        if(slug==="frames") assert.equal(svg.match(/<circle /g).length,value===410 || value===850 ? 5 : 4);
+        if(slug==="frames") {
+          assert.equal(svg.match(/<circle /g).length,value===410 || value===850 ? 5 : 4);
+          assert.equal(svg.includes(lang==="zh"?">原谷<":">Original<"),value>850);
+        }
         if(slug==="season") assert.match(svg,/1987[\s\S]*1963/);
       }
     }
@@ -36,7 +39,9 @@ test("experiment links, headings, feeds and the Python comparison exist without 
       assert.ok(page.includes('href="#'+id+'"'));
       assert.ok(page.includes('id="'+id+'-title"'));
     }
-    assert.ok(read(prefix+"index.html").includes('href="./six-checks.html"'));
+    assert.ok(read(prefix+"index.html").includes('href="./six-checks.html#frames/900"'));
+    assert.ok(page.includes("https://github.com/Ephemeral6/OpenSciLang/pull/479"));
+    assert.ok(page.includes("−800 − (−440) = −360 pm"));
     assert.ok(read(prefix+"feed.xml").includes('/OpenSciLang/'+prefix+'six-checks.html'));
     assert.ok(page.includes("notebooks/six-checks.ipynb"));
     assert.ok(page.includes("10.5281/zenodo.1193656"));
