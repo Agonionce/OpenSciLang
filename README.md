@@ -75,6 +75,12 @@ In a fresh chat, ask “Use the openscilang skill to run `audit --demo --json`. 
 <details>
 <summary>How many mistakes can rounded scores hide?</summary>
 
+Run the synthetic report with [uvx](https://docs.astral.sh/uv/guides/tools/). Every score reads 1.00, yet 2,500 matrices fit, with 0 to 98 errors among 19,998 predictions. [Install with pip](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en#python)
+
+```sh
+uvx --default-index https://ephemeral6.github.io/OpenSciLang/simple openscilang@0.5.0 reconstruct --demo
+```
+
 - **Only have precision and recall?** [Recover the 12 mistakes on handwritten digits](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en#digits) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb) · [Give the task to an agent](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=digits#skill)
   - [Find the possible accuracies](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en). With 100 cases and both scores printed as 0.80, accuracy can be 67% but never 69%. [Give an agent the proof challenge](prompts/precision-recall-en.txt) · [Copy a line for your model card](docs/precision-recall.md#add-a-line-to-a-model-card)
 - **Use your own data.** [Paste a binary scikit-learn report](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en) to find out how many mistakes a score of 1.00 can hide. [Track three-class errors](https://ephemeral6.github.io/OpenSciLang/three-classes.html?lang=en) or [explore 5,978 synthetic reports](https://ephemeral6.github.io/OpenSciLang/rounding.html?lang=en). [Python and CLI](docs/python.md) · [GitHub Action](actions/classification-report/) · [Open in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb)

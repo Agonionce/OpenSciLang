@@ -1,0 +1,1 @@
+openscilang @ https://ephemeral6.github.io/OpenSciLang/simple/openscilang/openscilang-0.5.0-py3-none-any.whl --hash=sha256:07dfaaf40e08015251e2045f0ccc1db782448d08357a3279fc77f0a891381bd9

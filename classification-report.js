@@ -221,6 +221,19 @@ weighted avg       0.88    0.88      0.87       40`;
     };
   }
 
+  const copyPython = $("copy-python");
+  copyPython.hidden = false;
+  copyPython.onclick = async () => {
+    const code = $("python-demo");
+    try {
+      await navigator.clipboard.writeText(code.textContent);
+      $("python-note").textContent = t("Commands copied.", "已复制两条命令。");
+    } catch {
+      window.getSelection()?.selectAllChildren(code);
+      $("python-note").textContent = t("Copy the selected commands.", "请手动复制选中的命令。");
+    }
+  };
+
   function replay() {
     if (!location.hash.startsWith("#r1/")) return false;
     source = t("SHARED NUMBERS","分享的数值");

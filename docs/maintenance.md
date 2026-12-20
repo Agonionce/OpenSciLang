@@ -14,6 +14,8 @@ python dist/openscilang.pyz reconstruct --demo --json
 
 构建结果包含 wheel、源码分发包、Python 单文件、独立 Skill、两份图表数据和 SHA-256 清单。在全新虚拟环境中用 `python -m pip install --no-index --no-deps` 安装具体的 wheel 路径，离开仓库再运行 `openscilang reconstruct --demo --json`，避免当前目录的源码遮蔽安装结果。核对应有 2,500 张相容矩阵，错误数范围为 0 到 98。在装有 scikit-learn 的开发环境另跑 `python tools/check_reports.py` 比对 Python、网页和独立穷举结果。发布后从公开地址下载，逐项核对摘要，并复测安装命令。
 
+维护[官网 Python 索引](../simple/openscilang/)时，下载对应标签发布的 wheel，用 GitHub 资产摘要和同版本的 `SHA256SUMS.txt` 交叉核对后再原样放入该目录。保留旧文件，在 `index.html` 中添加包含文件名、SHA-256 和 Python 版本要求的链接。照 0.5.0 的格式添加版本号命名的依赖文件，更新双语 README、`docs/python.md` 和 `classification-report.html` 的示例。部署后在空环境复跑 pip、依赖文件和 uvx 三种安装方式。历史版本从标签重构时，0.3.0 的 Python 源文件和说明使用 LF，0.4.0 与 0.5.0 使用 CRLF，许可证均使用 LF。
+
 正式版发布后，对照 GitHub Release 的标签、UTC 发布日期和标签对应的完整提交号，更新 [tools/software_citation.py](../tools/software_citation.py) 中的 `VERSION`、`PUBLISHED` 与 `COMMIT`。运行 `python tools/localize_site.py` 同步 CFF、CodeMeta、BibTeX、RIS 与两个首页，再用 `--check` 核对。检查仓库的「Cite this repository」和[中文引用下载](https://ephemeral6.github.io/OpenSciLang/zh/#cite)。MCP、插件、数据快照与后续网页实验各自记录实际使用的版本或提交。
 
 ## Agent Skill 发布
