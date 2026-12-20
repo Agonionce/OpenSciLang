@@ -4,6 +4,10 @@
 
 [English A4 handout](nine-en.pdf) · [中文 A4 题单](nine-zh.pdf) · [Choose a paper](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [在线选题](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html)
 
+[Download the nine references](https://ephemeral6.github.io/OpenSciLang/lesson/nine.bib) for Zotero or LaTeX. The BibTeX entries follow the handout order, with six journal DOIs and three versioned arXiv papers. Keep those versions when citing the exercise. For example, paper 03 uses [OPERA v2](https://arxiv.org/abs/1109.4897v2). Drop the file into the [reading list](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) to reopen the same editions.
+
+[下载九篇原文书目](https://ephemeral6.github.io/OpenSciLang/lesson/nine.bib)，可导入 Zotero 或用于 LaTeX。BibTeX 按题单顺序列出六篇期刊论文的 DOI 和三篇预印本的 arXiv 版本号。引用时请保留题面指定版本，例如第 03 题用的是 [OPERA 第 2 版](https://arxiv.org/abs/1109.4897v2)。把文件拖入[读书会清单](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris)，可以重新打开同一组原文。
+
 Assign one square to each pair. The QR code and clickable tile open the same unhinted prompt. Give one reader the original paper and let the other run an agent with only the prompt. Save the first response, then check the source, assumptions and one control together. The printed text has no solutions. Internet access is needed to open the prompts and papers.
 
 每组按编号选一个方格。扫码或点击都能打开同一份题面。一人独立读原文，另一人只把题面发给 Agent。保存首答后，合查原文位置、假设和一个对照。题单无解答，打开题面和论文需要联网。

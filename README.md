@@ -48,7 +48,7 @@ Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/
 
 [Open the agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [Review protocol](docs/research.md)
 
-[Try one of nine L5 papers](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [Print the QR handout](lesson/nine-en.pdf) · [Download all nine prompts](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-en.jsonl)
+[Try one of nine L5 papers](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en) · [Print the QR handout](lesson/nine-en.pdf) · [Download all nine prompts](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-en.jsonl) · [Get the bibliography for Zotero or LaTeX](https://ephemeral6.github.io/OpenSciLang/lesson/nine.bib)
 
 Send one prompt in a fresh chat. Save the first response before comparing experiments. [Assign the same papers by DOI or arXiv ID](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#practice). These public examples have no automatic score and cannot measure performance on unseen papers.
 
@@ -282,7 +282,7 @@ A proof can check a program against a specification under stated assumptions. Th
 
 **Can a missing frame turn a redshift into a blueshift?** [Try six community checks in Python](notebooks/six-checks.ipynb) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb). Each example runs independently with the standard library.
 
-**[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace one source, compare two calculations and prepare a JSON record in your browser. [How to submit](CONTRIBUTING.md)
+**[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace the source and compare two calculations. If you have new evidence, draft an issue comment without a fork or prepare a JSON file for review. [How to contribute](CONTRIBUTING.md)
 
 [Start with a featured task](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) or [explore 10,000 candidate tasks](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en). The atlas uses Crossref metadata for 50 topics across eight fields. Check the paper before accepting the premise of a [generated question](docs/atlas.md).
 

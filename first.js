@@ -7,7 +7,7 @@
     return;
   }
 
-  const {t} = root.OSL;
+  const {t, lang} = root.OSL;
   const $ = id => document.getElementById(id);
   const cards = Array.from(document.querySelectorAll(".choices article"));
   const form = $("draft");
@@ -19,12 +19,23 @@
 
   function invalidate() {
     $("error").textContent = "";
+    $("note-preview").hidden = true;
+    $("note").value = "";
+    $("note-message").textContent = "";
+    $("discussion").removeAttribute("href");
     $("message").textContent = "";
     $("preview").hidden = true;
     $("json").value = "";
     $("download").removeAttribute("href");
     if (blobURL) URL.revokeObjectURL(blobURL);
     blobURL = null;
+  }
+
+  function updateFormat() {
+    const file = form.elements.format.value === "file";
+    $("file-options").hidden = !file;
+    inputs.stem.required = file;
+    $("prepare").textContent = file ? t("Preview record →", "预览投稿文件 →") : t("Preview comment →", "预览讨论稿 →");
   }
 
   function choose(card) {
@@ -66,21 +77,36 @@
     card.append(start);
   }
   fromLocation();
+  updateFormat();
   window.addEventListener("hashchange", fromLocation);
-  form.addEventListener("input", invalidate);
+  form.addEventListener("input", event => {
+    invalidate();
+    if (event.target.name === "format") updateFormat();
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     invalidate();
     const {id:task, dataset:{source, issue}} = active;
-    const data = api.prepare(task, source, values());
+    const file = form.elements.format.value === "file";
+    const data = file ? api.prepare(task, source, values()) : api.comment(task, values(), lang);
     if (data.error) {
       const errors = {
         fields:t("Complete each field in your own words. Replace any demo text.", "请用自己的话填写所有字段，并删除演示内容。"),
         stem:t("Use 1–64 lowercase letters, digits or hyphens. Start with a letter or digit.", "文件名限 1–64 个小写英文字母、数字或连字符，且不能以连字符开头。"),
-        size:t("Shorten your record to 128 KiB or less.", "请将投稿精简至 128 KiB 以内。")
+        size:t("Shorten your record to 128 KiB or less.", "请将投稿精简至 128 KiB 以内。"),
+        long:t("Shorten the comment or use the JSON file option.", "请精简讨论稿，或选择 JSON 文件。")
       };
       $("error").textContent = errors[data.error];
       if (data.error === "stem") inputs.stem.focus();
+      return;
+    }
+    if (!file) {
+      $("note").value = data.markdown;
+      $("discussion").href = $("claim").href;
+      $("discussion").textContent = t("Read issue #", "查看讨论 #") + issue + " ↗";
+      $("note-preview").hidden = false;
+      $("note-heading").focus({preventScroll:true});
+      $("note-preview").scrollIntoView({block:"start"});
       return;
     }
     $("filepath").textContent = "contributions/" + task + "/" + data.name;
@@ -94,25 +120,45 @@
     $("preview").scrollIntoView({block:"start"});
   });
 
-  async function copy(node, value) {
+  async function copy(node, value, status = $("message")) {
     try {
       await navigator.clipboard.writeText(value);
-      $("message").textContent = t("Copied.", "已复制。");
+      status.textContent = t("Copied.", "已复制。");
     } catch {
       if (node.select) node.select();
       else window.getSelection().selectAllChildren(node);
-      $("message").textContent = t("Text selected. Use your device’s Copy command.", "已选中文本，请手动复制。");
+      status.textContent = t("Text selected. Use your device’s Copy command.", "已选中文本，请手动复制。");
     }
   }
+  $("copy-note").onclick = () => copy($("note"), $("note").value, $("note-message"));
   $("copy-record").onclick = () => copy($("json"), $("json").value);
   $("copy-path").onclick = () => copy($("filepath"), $("filepath").textContent);
   $("write").hidden = false;
 })(globalThis, function () {
   "use strict";
+  function complete({finding, steps, evidence, limits}) {
+    return [finding, steps, evidence, limits].every(value => typeof value === "string" && value.trim()) &&
+      !finding.trim().startsWith("[DEMO");
+  }
+  function comment(task, fields, lang) {
+    if (!complete(fields)) return {error:"fields"};
+    const zh = lang === "zh";
+    const labels = zh ? ["结论", "计算与对照", "原文依据与复现方法", "局限与辅助工具"] :
+      ["Finding", "Calculation and comparison", "Source and reproduction", "Limits and assistance"];
+    const parts = ["**" + (zh ? "复核讨论" : "Review note") + "** · `" + task + "`"];
+    // Keep mentions, links and Markdown from the draft literal in GitHub's preview.
+    for (const [i, key] of ["finding", "steps", "evidence", "limits"].entries()) {
+      const value = fields[key].trim();
+      const width = (value.match(/~+/g) || []).reduce((n, run) => Math.max(n, run.length + 1), 3);
+      const fence = "~".repeat(width);
+      parts.push("**" + labels[i] + "**", [fence + "text", value, fence].join("\n"));
+    }
+    const markdown = parts.join("\n\n");
+    return markdown.length > 65536 ? {error:"long"} : {markdown};
+  }
   function prepare(task, source, fields) {
     const {finding, steps, evidence, limits, stem} = fields;
-    if (![finding, steps, evidence, limits].every(value => typeof value === "string" && value.trim()) ||
-        finding.trim().startsWith("[DEMO")) return {error:"fields"};
+    if (!complete(fields)) return {error:"fields"};
     if (typeof stem !== "string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(stem)) return {error:"stem"};
     const draft = {summary:finding.trim(), artifact:steps.trim(),
       evidence:[evidence.trim()], limitations:[limits.trim()]};
@@ -120,5 +166,5 @@
     if (new TextEncoder().encode(json).length > 131072) return {error:"size"};
     return {name:stem + ".json", json};
   }
-  return {prepare};
+  return {prepare, comment};
 });
