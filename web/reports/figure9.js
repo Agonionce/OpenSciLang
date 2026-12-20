@@ -54,6 +54,15 @@
   get("swap").addEventListener("click", () => {
     const other = examples(initial.rule);
     render(current !== initial ? initial : initial.published ? other.control : other.reset);
+    // Keep the standalone URL shareable without firing hashchange and resetting initial.
+    if (window === window.top) {
+      const hash = new URL(get("replay").href).hash;
+      try {
+        history.replaceState(history.state, "", hash);
+      } catch {
+        // The quiz still works when the browser blocks history updates.
+      }
+    }
     get("invalid").hidden = true;
     get("yes").focus();
   });
