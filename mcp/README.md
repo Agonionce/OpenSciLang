@@ -4,6 +4,20 @@
 
 Give your agent a detector with four unknown event counts. Two calibration schedules report exact weighted totals. What can the measurements identify? Ask the agent to build competing explanations and check the certificate against the same rules as the browser lab.
 
+## Try the server first
+
+[Download the local check](https://ephemeral6.github.io/OpenSciLang/mcp/clients/openscilang-check-0.2.0.zip) · [SHA-256](https://ephemeral6.github.io/OpenSciLang/mcp/clients/openscilang-check-0.2.0.zip.sha256) · [Check source](clients/check.cjs) · [Bilingual instructions](clients/CHECK.md)
+
+Compare the ZIP checksum and extract the whole archive. Open a terminal in the extracted folder. With Node.js 20+ run the following command.
+
+```sh
+node check.cjs
+```
+
+The check starts the same local server as the 0.2.0 desktop release, lists six tools, requests the two L3 IDs and checks that `audit_reference` keeps the version in `1109.4897v2`. It closes the process after the test. It requires no npm install, model, internet access or settings changes. It does not test your editor.
+
+To connect, [choose a client and run a second check](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&example=probe#mcp). The test ZIP also includes the editor helper described below. You can reuse that folder.
+
 ## Connect one client
 
 **Codex CLI or Claude Code** · [Install the native plugin](../plugins/) to get six tools and two skills together. It starts with Node.js 20+ from the installed files, with no package download on first launch. If you already configured this server, keep just one connection.
@@ -151,6 +165,8 @@ Remove the server with `codex mcp remove openscilang` or `claude mcp remove --sc
 
 ## Verify a build
 
+The website's local check ZIP uses the runtime and license files from the versioned plugin. Run `python tools/package_mcp_check.py` to rebuild the ZIP and its SHA-256 file. Use `python tools/package_mcp_check.py --check` to compare the archive with those files and the client scripts. Run `node --test tests/mcp-local-check.test.js` to try the bundled server over stdio with no editor configuration.
+
 From a trusted checkout, run these commands with Python 3.11+ and Node.js 20+. The tests use an actual stdio client without an AI model. The package builder does not publish anything.
 
 ```sh
@@ -167,6 +183,10 @@ To check the shipping artifact, unpack the MCPB as a ZIP, then run `node mcp/ver
 The [release snapshot](readings.json) contains only IDs, citations and links. Six of the nine handout references overlap the 232 eligible DOIs. The website can grow between releases. Compare the snapshot with the current site using `node mcp/build-readings.cjs --check`. Rebuild it without the flag when preparing a new release and review the metadata and counts before packaging.
 
 ## 中文
+
+**先试运行服务器。** [下载自检包](https://ephemeral6.github.io/OpenSciLang/mcp/clients/openscilang-check-0.2.0.zip)，对照 [SHA-256](https://ephemeral6.github.io/OpenSciLang/mcp/clients/openscilang-check-0.2.0.zip.sha256) 核验后完整解压。在解压目录用 Node.js 20 及以上版本运行 `node check.cjs zh`。自检与 0.2.0 桌面版使用同一服务，核对 6 个工具、两个 L3 题号和 arXiv 版本号，随后关闭服务。无需联网、模型或 npm 安装，不改配置。
+
+**再验证客户端。** [选择客户端，复制连接测试提示词](https://ephemeral6.github.io/OpenSciLang/zh/research.html?example=probe#mcp)。请核对实际的工具调用。自检包中已有编辑器配置助手，可直接使用同一解压目录。[自检说明](clients/CHECK.md#中文) · [核对脚本](clients/check.cjs)
 
 [按客户端复制命令](https://ephemeral6.github.io/OpenSciLang/zh/research.html#mcp) · [下载桌面扩展](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb) · [校验文件](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/SHA256SUMS) · [MCP 官方目录](https://registry.modelcontextprotocol.io/?q=OpenSciLang)
 

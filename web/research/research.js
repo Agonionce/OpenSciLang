@@ -97,9 +97,11 @@
   const selector = $("mcp-client");
   const source = $("native-source");
   const task = $("mcp-task");
+  const check = $("mcp-check");
   const params = new URLSearchParams(location.search);
   if (params.has("client")) selector.value = MCPSetup.preset(params.get("client"));
-  if (params.get("source") === "zip") source.value = "zip";
+  if (params.get("source") === "zip" && MCPSetup.config(selector.value).plugin) source.value = "zip";
+  check.open = params.get("check") === "local";
   const examples = {
     challenge:$("mcp-example").textContent,
     reference:t('Call OpenSciLang’s audit_reference with {"reference":"1109.4897v2","lang":"en"}. Show only the input field. Keep the exact edition and stop before solving.',
@@ -150,16 +152,34 @@
     $("proof-result").hidden = task.value !== "proof";
     $("reference-result").hidden = task.value !== "reference";
   }
-  selector.onchange = source.onchange = task.onchange = () => {
-    showSetup();
-    if (location.hash === "#mcp") {
-      const url = new URL(location.href);
-      url.searchParams.set("client",selector.value);
-      if (!$("native-zip").hidden) url.searchParams.set("source","zip");
-      else url.searchParams.delete("source");
-      url.searchParams.set("example",task.value);
-      history.replaceState(null,"",url);
+  // Rebuild from the visible controls. Never share the incoming query, local paths or drafts.
+  const setupPath = () => MCPSetup.setupPath(selector.value, source.value, task.value, check.open);
+  function syncSetup() {
+    const path = setupPath();
+    $("language").href = pageURL(path, lang === "zh" ? "en" : "zh");
+    if (location.protocol === "file:") return;
+    const url = pageURL(path);
+    // Legacy ?lang=zh can render Chinese in the English file. Keep relative links valid.
+    if (url.pathname !== location.pathname) {
+      url.pathname = location.pathname;
+      url.searchParams.set("lang",lang);
     }
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }
+  function updateSetup() {
+    showSetup();
+    syncSetup();
+  }
+  selector.onchange = source.onchange = task.onchange = updateSetup;
+  $("mcp").ontoggle = () => { if ($("mcp").open && !location.hash) syncSetup(); };
+  check.ontoggle = () => { if ($("mcp").open) syncSetup(); };
+  $("share-setup").hidden = $("copy-check").hidden = false;
+  $("copy-check").onclick = () => copy($("check-command").textContent);
+  $("share-setup").onclick = () => copyResearchURL(pageURL(setupPath()));
+  $("next-mcp").onclick = () => {
+    task.value = "challenge";
+    updateSetup();
+    task.focus();
   };
   $("save-config").onclick = () => {
     const config = MCPSetup.config(selector.value);
@@ -183,17 +203,17 @@
   };
   $("copy-template").onclick = () => copy(R.template(item, lang));
   $("download").onclick = () => save(item.id + "-" + lang + ".txt", prompt(), "text/plain");
-  function copyPage(hash) {
-    const url = pageURL("research.html" + hash);
+  function copyResearchURL(url) {
     if (url.protocol === "file:") {
       const published = new URL(document.querySelector('link[rel="canonical"]').href);
       published.pathname = published.pathname.replace(/(zh\/)?research\.html$/, t("research.html", "zh/research.html"));
-      if (lang === "en") published.searchParams.set("lang", "en");
-      published.hash = hash;
+      published.search = url.search;
+      published.hash = url.hash;
       return copy(published.href);
     }
     return copy(url.href);
   }
+  const copyPage = hash => copyResearchURL(pageURL("research.html" + hash));
   $("share").onclick = () => copyPage("#" + item.id);
 
   function invalidate() {
@@ -542,10 +562,13 @@
   const sensor = $("sensor-review"), corner = $("sensor-t");
   let pickedRow = 2, pickedCol = 2;
   const sensorHash = () => "#sensor/" + [corner.value,pickedRow,pickedCol].join("/");
+  function syncExperiment(hash) {
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    $("language").href = pageURL("research.html" + hash, lang === "zh" ? "en" : "zh");
+  }
   function syncSensor() {
     if (item.id !== "discovery-8") return;
-    const hash = sensor.open ? sensorHash() : "#discovery-8";
-    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    syncExperiment(sensor.open ? sensorHash() : "#discovery-8");
   }
   function showSensor() {
     const {cells, positive, decreasing} = FieldAudit.sensorGrid(corner.valueAsNumber);
@@ -607,9 +630,7 @@
   let scenario = "overlap";
   function syncPairs() {
     if (item.id !== "discovery-9") return;
-    const hash = pairs.open ? "#pairs/" + scenario : "#discovery-9";
-    if (location.hash !== hash) history.replaceState(history.state, "", hash);
-    $("language").href = pageURL("research.html" + hash, lang === "zh" ? "en" : "zh");
+    syncExperiment(pairs.open ? "#pairs/" + scenario : "#discovery-9");
   }
   function showPairs(choice) {
     scenario = choice;
@@ -665,6 +686,8 @@
     const requested = find(pairMode ? "discovery-9" : replay ? "discovery-8" : location.hash.slice(1));
     const next = requested || find("transit");
     if (next !== item) render(next);
+    if (location.hash === "#mcp") syncSetup();
+    else if (requested) $("language").href = pageURL("research.html#" + requested.id, lang === "zh" ? "en" : "zh");
     if (next.id === "discovery-9") {
       $("pairs-fields").open = $("pairs-digits").checked = false;
       showPairs(pairMode || "overlap");
@@ -681,6 +704,7 @@
       if (replay) {
         [corner.value, pickedRow, pickedCol] = replay;
         showSensor();
+        syncSensor();
         sensor.scrollIntoView({behavior:"instant", block:"start"});
         return;
       }

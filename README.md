@@ -106,6 +106,8 @@ In a fresh chat, ask “Use the openscilang skill to run `audit --demo --json`. 
 <details>
 <summary>Plugin and MCP setup</summary>
 
+[Try MCP without an editor or model](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&example=probe&check=local#mcp). Extract the test ZIP and run `node check.cjs` with Node.js 20+. The local server should list six tools, return both L3 challenge IDs and preserve an arXiv edition. Check the editor connection separately.
+
 [Using MCP?](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&example=reference#mcp) Ask your agent to call `audit_reference` with `{"reference":"1109.4897v2","lang":"en"}` and return only `input`. Substitute your own DOI or arXiv version. No catalog match is required.
 
 - **Install a plugin** · [Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp) · [Source and removal](plugins/). Get two skills and six read-only tools. Use only one OpenSciLang MCP connection.

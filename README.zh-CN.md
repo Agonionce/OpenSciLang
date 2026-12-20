@@ -106,6 +106,8 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 <details>
 <summary>插件与 MCP 接入</summary>
 
+[先在本机试用 MCP](https://ephemeral6.github.io/OpenSciLang/zh/research.html?example=probe&check=local#mcp)。完整解压自检包，用 Node.js 20 或更高版本运行 `node check.cjs zh`。本地服务应列出 6 个工具、返回两个 L3 题号并保留 arXiv 版本号。无需编辑器和模型，客户端连接另行验证。
+
 [已接入 MCP？](https://ephemeral6.github.io/OpenSciLang/zh/research.html?example=reference#mcp) 让 Agent 调用 `audit_reference`，传入 `{"reference":"1109.4897v2","lang":"zh"}`，只返回 `input`。可换成自己的 DOI 或带版本的 arXiv 编号，题库外的论文也能出题。
 
 - **安装插件**　[Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&example=probe#mcp) · [源码与卸载方法](plugins/#中文)。内含两个技能与六个只读 MCP 工具。已有 OpenSciLang MCP 时请只保留一种接入方式。

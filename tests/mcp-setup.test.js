@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const {spawnSync} = require("node:child_process");
-const {config, preset} = require("../web/research/mcp-setup.js");
+const {config, preset, setupPath} = require("../web/research/mcp-setup.js");
 const api = require("../mcp/operations.cjs");
 const read = p => fs.readFileSync(path.join(__dirname,"..",p),"utf8");
 const version = JSON.parse(read("mcp/package.json")).version;
@@ -104,5 +104,38 @@ test("setup, live probe and proof task are present in both languages", () => {
       assert.ok(read(doc).includes("client="+code+"&example=probe#mcp"));
     assert.deepEqual(api.list({lang,level:3}).challenges.map(c=>c.id),["mixed-samples","tank-order"]);
     assert.match(api.challenge({lang,id:"entropy-flux"}).input,/L4/);
+  }
+});
+
+test("shared setup links retain only the selected public options", () => {
+  const clients = ["codex","claude","copilot","vscode","cursor","json","docker","desktop","codex-plugin","claude-plugin"];
+  const examples = ["probe","challenge","reference","proof","paper"];
+  for (const client of clients) for (const example of examples) {
+    const path = setupPath(client,"zip",example,true);
+    const url = new URL(path,"https://example.org/zh/");
+    assert.equal(url.pathname,"/zh/research.html");
+    assert.equal(url.hash,"#mcp");
+    const expected = {client,example,check:"local"};
+    if (client.endsWith("-plugin")) expected.source = "zip";
+    assert.deepEqual(Object.fromEntries(url.searchParams),expected);
+    assert.equal(setupPath(client,"github",example,false),
+      "research.html?client="+client+"&example="+example+"#mcp");
+  }
+  for (const bad of ["other&source=zip","__proto__","constructor","file:///tmp/token",null,{}])
+    assert.equal(setupPath(bad,bad,bad,bad),"research.html?client=codex&example=challenge#mcp");
+});
+
+test("the homepage opens the connection probe and either locale downloads the same kit", () => {
+  for (const prefix of ["","zh/"]) {
+    const nav = read(prefix+"index.html").split("<nav ")[1].split("</nav>")[0];
+    assert.ok(nav.includes('href="./research.html?example=probe#mcp"'));
+    const html = read(prefix+"research.html");
+    const zip = (prefix ? "../" : "./")+"mcp/clients/openscilang-check-"+version+".zip";
+    for (const suffix of ["",".sha256"]) assert.ok(html.includes('href="'+zip+suffix+'" download'));
+    const cli = "node check.cjs" + (prefix ? " zh" : "");
+    assert.ok(html.includes(">"+cli+"</code>"));
+    const readme = read(prefix ? "README.zh-CN.md" : "README.md");
+    assert.ok(readme.includes("example=probe&check=local#mcp") && readme.includes("`"+cli+"`"));
+    for (const id of ["share-setup","copy-check","next-mcp"]) assert.ok(html.includes('id="'+id+'"'));
   }
 });
