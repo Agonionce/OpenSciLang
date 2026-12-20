@@ -18,7 +18,7 @@
 
 ## Open-ended L5 investigations · 开放式论文审计
 
-**[Eight plain-text tasks in both languages · 八份双语纯文本题面](../prompts/discovery/)**
+**[Nine plain-text tasks in both languages · 九份双语纯文本题面](../prompts/discovery/)**
 
 For an agent that reads URLs, send one TXT link such as [paper 07](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). The public review page includes other material and uses JavaScript to select a task from the URL fragment. A direct request to the text file returns only the instructions and a citation. For a stricter trial, supply the text and a permitted copy of the source in isolation.
 
@@ -26,9 +26,9 @@ For an agent that reads URLs, send one TXT link such as [paper 07](https://ephem
 
 **[Source only](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery) · [只给论文](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery)**
 
-Pick one of eight editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
+Pick one of nine editions. Give the solver just the downloaded text and the source it names in a clean workspace. The agent chooses a claim and a discriminating test. Save the first answer as plain text. Have a second reader assess attribution, assumptions, rival explanations, falsification and control, then reproduction and limits. Give one reason for each judgment. A defensible negative result counts. The website contains solutions elsewhere, so access to the whole site does not isolate an agent.
 
-从八篇论文中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
+从九篇论文中任选一篇，只将下载的题面和对应论文交给独立工作区里的 Agent。让它自行选取主张并设计能区分不同解释的检验。保存纯文本首答，另请读者分别复核原文归属、假设、竞争解释、证伪与对照、复算及局限，每项附一条判断依据。未发现错误也可以是有价值的结论。网站其他部分有公开答案，请勿把整个网站作为隔离环境。
 
 From a current checkout, list the papers and print one standalone prompt. Pass only the output of a numbered command to your solver. The original ten fixed challenges and their scoring protocol are unchanged.
 
@@ -43,6 +43,10 @@ node research.cjs discover 7 zh
 node research.cjs discover 8 en
 node research.cjs discover 8 zh
 ```
+
+[Paper 09](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-9) is a [blind reading](../prompts/discovery/09-en.txt) of Uchiyama et al. (2019). The separate [five-pair audit](../prompts/pairs-en.txt) asks whether 24 statistics identify how the samples were combined. Save the first answer before [replaying three synthetic cases](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pairs/overlap) or reading the [evidence and independent trial](../audits/pairs/).
+
+[第 09 篇](https://ephemeral6.github.io/OpenSciLang/zh/research.html#discovery-9)选用 Uchiyama 等（2019）的论文。先只发送[盲审题](../prompts/discovery/09-zh.txt)。另有[五条记录进阶题](../prompts/pairs-zh.txt)，需要检验 24 项统计量能否确定合并规则。保存首答后再[对照三组合成数据](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pairs/overlap)或阅读[构造证明与独立试答](../audits/pairs/#中文)。
 
 [Paper 08](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-8) uses [Zhang et al., *Sensors* 20 (2020)](https://www.mdpi.com/1424-8220/20/5/1490). For a blind audit send only [the plain prompt](../prompts/discovery/08-en.txt). As a separate task, [design a new experiment](../prompts/sensor-en.txt) and prove a sharp bound over real numbers. After saving the answer, [compare completions](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#sensor). The grid extends [a community counterexample](https://github.com/Ephemeral6/OpenSciLang/pull/410). The replay URL stores only the slider value and selected cell.
 

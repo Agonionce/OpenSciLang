@@ -6,11 +6,11 @@
 
 [Draw one paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw) · [Draw a group with submissions](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en&notes=1#club) · [盲抽一篇](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw) · [抽一组有投稿的论文](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html?notes=1#club)
 
-The [snapshot](../paper-readings.json) pairs 226 public submissions at [fe0644f](https://github.com/Ephemeral6/OpenSciLang/tree/fe0644f20b1faf17143a50e57b0f417ae1ba0033/contributions) with 221 primary DOIs. Excluding five flagged editorials leaves 216 papers with 221 submissions. Each eligible DOI gets one chance per draw. A new draw skips the current paper. Sharing the resulting link preserves the DOI. Save the first response before opening the submissions. The page then requests the whole snapshot without sending the selected DOI or your response. The full evidence links open individual GitHub files.
+The [snapshot](../paper-readings.json) pairs 227 public submissions at [5ce822a](https://github.com/Ephemeral6/OpenSciLang/tree/5ce822aeffcb9a5314e8a6c39533b2f3ee5d6680/contributions) with 222 primary DOIs. Excluding five flagged editorials leaves 217 papers with 222 submissions. Each eligible DOI gets one chance per draw. A new draw skips the current paper. Sharing the resulting link preserves the DOI. Save the first response before opening the submissions. The page then requests the whole snapshot without sending the selected DOI or your response. The full evidence links open individual GitHub files.
 
 Compare the edition, claim, assumptions, control and limitations. A submission can refer to a preprint or test an extension. A negative result can be valuable. Public, contributor-selected papers cannot establish a model's success rate on unseen work.
 
-这份[快照](../paper-readings.json)按主 DOI 对齐 221 篇论文的 226 份投稿。排除其中 5 篇已标注的社论后，可抽 216 篇，对应 221 份投稿。每篇等概率，再抽时跳过当前篇目。分享抽题后的链接即可固定同一篇。保存首答后再展开投稿，此时浏览器请求完整摘要集，不附上所选 DOI 或作答。点击证据链接会访问 GitHub 上的具体文件。
+这份[快照](../paper-readings.json)按主 DOI 对齐 222 篇论文的 227 份投稿。排除其中 5 篇已标注的社论后，可抽 217 篇，对应 222 份投稿。每篇等概率，再抽时跳过当前篇目。分享抽题后的链接即可固定同一篇。保存首答后再展开投稿，此时浏览器请求完整摘要集，不附上所选 DOI 或作答。点击证据链接会访问 GitHub 上的具体文件。
 
 ### Find a paper in your library · 用自己的文献组题
 

@@ -21,9 +21,9 @@ test("bilingual design briefs reproduce the published files", () => {
 
 test("source-only handoffs have one edition and no task-specific hints", () => {
   const list = discovery(cases);
-  assert.equal(list.length, 8);
+  assert.equal(list.length, 9);
   assert.equal(list[0].prompt.en,read("audits/layer/discovery.txt"));
-  assert.equal(new Set(list.map(c => c.id)).size,8);
+  assert.equal(new Set(list.map(c => c.id)).size,9);
   for (const lang of ["en","zh"]) {
     const forms = list.map(c => {
       const prompt = c.prompt[lang], source = c.sources[0];

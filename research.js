@@ -12,6 +12,7 @@
   const layer = window.LayerAudit.item;
   $("tide-task").href = new URL("prompts/tides-" + lang + ".txt", window.OSL.root);
   $("sensor-task").href = new URL("prompts/sensor-" + lang + ".txt", window.OSL.root);
+  $("pairs-task").href = new URL("prompts/pairs-" + lang + ".txt", window.OSL.root);
   const papers = window.LayerAudit.discovery(R.cases.filter(c => c.level === 5));
   const allTasks = [...R.cases, layer, ...papers];
   const auditDrafts = new Map();
@@ -291,7 +292,8 @@
       ["discovery-5", "rain-review", showRain],
       ["discovery-6", "flow-review", showFlow],
       ["discovery-7", "tide-review"],
-      ["discovery-8", "sensor-review", showSensor]
+      ["discovery-8", "sensor-review", showSensor],
+      ["discovery-9", "pairs-review"]
     ]) {
       $(panel).hidden = id !== paper;
       $(panel).open = false;
@@ -595,13 +597,78 @@
   }
   $("sensor-copy").onclick = () => copyPage(sensorHash());
 
+  const pairs = $("pairs-review");
+  let scenario = "overlap";
+  function syncPairs() {
+    if (item.id !== "discovery-9") return;
+    const hash = pairs.open ? "#pairs/" + scenario : "#discovery-9";
+    if (location.hash !== hash) history.replaceState(history.state, "", hash);
+    $("language").href = pageURL("research.html" + hash, lang === "zh" ? "en" : "zh");
+  }
+  function showPairs(choice) {
+    scenario = choice;
+    const {stats, overlap, scatter, residual} = PairAudit.replay(choice);
+    for (const btn of pairs.querySelectorAll("[data-pairs]"))
+      btn.setAttribute("aria-pressed", String(btn.dataset.pairs === choice));
+    $("pairs-story").textContent = {
+      overlap:t("Five pairs appear in both groups. Count each once in the combined row.",
+                "两组共有五对数值。合并时每对只计一次。"),
+      filter:t("Replace five daytime pairs by their reflections about their mean. Now the groups are disjoint. Filter out the five new pairs. Even the unrounded statistics agree with A.",
+               "把日测中的五对数值绕其均值点作中心对称，两组再无重合。合并时剔除这五个新点。所有统计量在舍入前就与 A 完全相同。"),
+      shift:t("Start with A. Subtract 0.0003 from both readings of every combined pair only. Can removing duplicates alone still explain all three rows?",
+              "从 A 出发，只把合并组里每对数值的两个读数各减 0.0003。仅靠去重还能解释三行数据吗？")
+    }[choice];
+    const matches = stats.flatMap(row => row.fields).filter(f => f.match).length;
+    $("pairs-score").textContent = t("Sun and Moon share " + overlap + " pairs · " + matches + "/24 published values match",
+      "日夜重合 " + overlap + " 对 · 与原表相符 " + matches + "/24 项");
+    $("pairs-proof").textContent = t("Assume five duplicates. Their implied sum of squared deviations in x is ",
+      "若只去重五条，反推出这五个 x 的离均差平方和是 ") + scatter.toFixed(6) +
+      (residual < 0n ? t(". A sum of squares cannot be negative. Deduplication alone fails here.",
+                          "。平方和不能为负，仅靠去重无法得到这组合并数据。") :
+                       t(". This test leaves that explanation open. It cannot tell A from B.",
+                         "。这个检验保留了去重解释，但无法区分 A 和 B。"));
+    const labels = [t("Bias","偏差"),"RMSE",t("Correlation","相关系数"),t("Slope","斜率"),
+      t("Slope CI","斜率半宽"),t("Intercept","截距"),t("Intercept CI","截距半宽"),t("Residual RMS","残差均方根")];
+    const digits = $("pairs-digits").checked ? 8 : 4;
+    $("pairs-table").tBodies[0].replaceChildren(...labels.map((label,i) => {
+      const tr = make("tr",""), th = make("th",label);
+      th.scope = "row";
+      tr.append(th);
+      for (const row of stats) {
+        const cell = make("td",row.fields[i].value.toFixed(digits));
+        if (choice === "shift" && digits === 8 && row === stats[2] && (i === 5 || i === 6))
+          cell.className = "changed";
+        tr.append(cell);
+      }
+      return tr;
+    }));
+  }
+  pairs.ontoggle = syncPairs;
+  for (const btn of pairs.querySelectorAll("[data-pairs]")) {
+    btn.onclick = () => { showPairs(btn.dataset.pairs); syncPairs(); };
+  }
+  $("pairs-digits").onchange = () => showPairs(scenario);
+  $("pairs-csv").onclick = () => save("synthetic-" + scenario + ".csv", PairAudit.csv(scenario), "text/csv");
+  $("pairs-copy").onclick = () => copyPage("#pairs/" + scenario);
+
   function route() {
     if (location.hash === "#mcp") $("mcp").open = true;
     if (location.hash === "#skill") $("skill").open = true;
     const replay = FieldAudit.sensorState(location.hash);
-    const requested = find(replay ? "discovery-8" : location.hash.slice(1));
+    const pairMode = PairAudit.modes.find(m => location.hash === "#pairs/" + m);
+    const requested = find(pairMode ? "discovery-9" : replay ? "discovery-8" : location.hash.slice(1));
     const next = requested || find("transit");
     if (next !== item) render(next);
+    if (next.id === "discovery-9") {
+      $("pairs-fields").open = $("pairs-digits").checked = false;
+      showPairs(pairMode || "overlap");
+      pairs.open = !!pairMode;
+      syncPairs();
+      if (pairMode) {
+        pairs.scrollIntoView({behavior:"instant", block:"start"});
+        return;
+      }
+    }
     if (next.id === "discovery-8") {
       $("sensor-proof").open = $("sensor-error").open = false;
       sensor.open = !!replay;

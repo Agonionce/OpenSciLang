@@ -48,6 +48,8 @@ Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/
 
 Two readers can check the same answer independently and compare their reasoning. L5 has no automatic score. The worked examples are public, so this pilot cannot measure performance on unseen problems.
 
+**Were five records counted twice?** A paper reports 1,192 daytime pairs, 702 nighttime pairs and 1,889 combined. Can all 24 statistics identify the merge rule? [Give an agent just the paper](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-en.txt) · [Try the reconstruction](https://ephemeral6.github.io/OpenSciLang/prompts/pairs-en.txt) · [Compare three datasets after answering](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pairs/overlap)
+
 **One more measurement. Where would you take it?** Two tables in a fibre optics paper cover 8 of 20 settings. [Give an agent only the paper and audit brief](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-en.txt) · [Prove the full range](https://ephemeral6.github.io/OpenSciLang/prompts/sensor-en.txt) · [After answering, try the interactive grid](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#sensor)
 
 ## Agent skill
@@ -104,7 +106,7 @@ uvx --default-index https://ephemeral6.github.io/OpenSciLang/simple openscilang@
 - **Review an agent’s first answer.** Can a pendulum start at equilibrium and still give a nonzero numerical error? [Review the three-paper trial](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c) · [Replay the calculations](casebook/pilot/) · [Run your agent on a selection of 79 sources](casebook/RUN.md)
 
 - **Can one point reverse the sign of a derivative?** One reader studied a heat budget. An agent checked a differentiation step in the same paper. [Give it just the paper](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#p/10.3390%2Ffractalfract6060292) or [rerun both signs and a control](notebooks/corner.ipynb).
-- **Let an agent choose a claim.** Give it [paper 07 as plain text](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). Save the first answer on the [review page](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7), then [compare two readings](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en). [All eight prompts](prompts/discovery/) · [Run from the CLI](docs/research.md#open-ended-l5-investigations--开放式论文审计)
+- **Let an agent choose a claim.** Give it [paper 07 as plain text](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). Save the first answer on the [review page](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#discovery-7), then [compare two readings](https://ephemeral6.github.io/OpenSciLang/tides.html?lang=en). [All nine prompts](prompts/discovery/) · [Run from the CLI](docs/research.md#open-ended-l5-investigations--开放式论文审计)
 
 </details>
 

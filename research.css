@@ -41,6 +41,21 @@
 #flow-review svg {max-width:480px;margin:12px auto}
 #flow-review input[type=checkbox] {width:auto}
 #sensor-review {scroll-margin-top:18px}
+#pairs-review {scroll-margin-top:18px}
+.pairs-counts {display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center;text-align:center;margin-bottom:16px;color:#d5ece1}
+.pairs-counts b {display:block;font:clamp(20px,3.4vw,32px)/1.35 var(--mono);color:var(--paper)}
+.pairs-counts div:last-child b {color:#ffdda4}
+#pairs-modes button {font-family:inherit;flex:1 0 auto}
+#pairs-modes button[aria-pressed=true] {background:#ffdda4;color:#153d37;border-color:#ffdda4;font-weight:650}
+#pairs-fields {border-block:1px solid #52756d;margin:12px 0}
+#pairs-fields summary {color:inherit;padding:12px 0}
+.pairs-scroll {overflow-x:auto;margin-top:12px}
+#pairs-table {font:13px var(--mono);font-variant-numeric:tabular-nums;width:100%;border-collapse:collapse}
+#pairs-table th,#pairs-table td {text-align:right;padding:6px 4px;border-bottom:1px solid #3e6259;white-space:nowrap}
+#pairs-table th:first-child {text-align:left;font-weight:400}
+#pairs-table td.changed {color:#ffdda4;text-decoration:underline}
+#pairs-review .layer-plot p {margin:12px 0}
+#pairs-review #pairs-proof {margin-bottom:0}
 #sensor-review details {border-top:1px solid var(--edge)}
 #sensor-review details summary {color:var(--ink);font-weight:600}
 #sensor-grid {width:100%;table-layout:fixed;border-spacing:3px;font:clamp(11px,1.45vw,15px) var(--mono);font-variant-numeric:tabular-nums}

@@ -1,4 +1,4 @@
-# Eight papers for a blind review · 八篇论文独立审读
+# Nine papers for a blind review · 九篇论文独立审读
 
 Give the solver **one TXT link** or paste the text into a fresh session. The file contains the task and the source it names. Verify access to the paper. Save the first answer before opening other material. These public links do not restrict browsing.
 
@@ -14,5 +14,6 @@ Give the solver **one TXT link** or paste the text into a fresh session. The fil
 | 06 | [Bedrikovetsky & Borazjani · Mathematics (2022)](https://www.mdpi.com/2227-7390/10/14/2455) | [TXT 06](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/06-en.txt) | [题面 06](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/06-zh.txt) |
 | 07 | [Susanto, Pan & Devlin · Remote Sensing 11 (2019)](https://www.mdpi.com/2072-4292/11/1/5) | [TXT 07](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt) | [题面 07](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt) |
 | 08 | [Zhang et al. · Sensors (2020)](https://www.mdpi.com/1424-8220/20/5/1490) | [TXT 08](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-en.txt) | [题面 08](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/08-zh.txt) |
+| 09 | [Uchiyama et al. · Atmospheric Measurement Techniques (2019)](https://amt.copernicus.org/articles/12/6465/2019/amt-12-6465-2019.pdf) | [TXT 09](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-en.txt) | [题面 09](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-zh.txt) |
 
 Regenerate with `node tools/discovery-prompts.cjs` from the repository root. Run `node --test tests/research-field.test.js` to compare each file with the CLI.
