@@ -1,11 +1,12 @@
 """Build a small Gemini extension from committed files. No network, install or upload."""
 import argparse
+from gzip import GzipFile
 from hashlib import sha256
 from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import tarfile
 
 if __package__:
     from .package_plugin import CONTENTS, PLUGIN, ROOT
@@ -45,12 +46,16 @@ def archive(files):
     }:
         raise ValueError("Check the extension entry point")
     buffer = BytesIO()
-    with ZipFile(buffer, "w") as package:
+    # Gemini CLI 0.74.1's ZIP extractor can stall on the bundled server on
+    # Windows. Use its tar path, with no build timestamps or local paths.
+    with GzipFile(fileobj=buffer, mode="wb", mtime=0) as compressed, tarfile.open(
+        mode="w", fileobj=compressed, format=tarfile.USTAR_FORMAT
+    ) as package:
         for name in sorted(files):
-            entry = ZipInfo(name)
-            entry.create_system = 3
-            entry.external_attr = 0o100644 << 16
-            package.writestr(entry, files[name], compress_type=ZIP_DEFLATED)
+            entry = tarfile.TarInfo(name)
+            entry.size = len(files[name])
+            entry.mode = 0o644
+            package.addfile(entry, BytesIO(files[name]))
     return buffer.getvalue()
 
 
@@ -62,7 +67,7 @@ def build(destination):
     # With several release assets the CLI selects by OS prefix. All three
     # names carry the same portable Node and Python files.
     for platform in ("darwin", "linux", "win32"):
-        name = f"{platform}.openscilang.zip"
+        name = f"{platform}.openscilang.tar.gz"
         (destination / name).write_bytes(payload)
         print(f"{digest}  {name}")
 
