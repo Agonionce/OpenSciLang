@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Benchmark six symbolic-regression post-merger BNS disk-mass equations and three literature fits across all 119 Nedora et al. (2021) numerical-relativity simulations." data-zh-content="在 119 组 Nedora 等（2021）数值相对论双中子星并合模拟上，交互式复核 6 条符号回归吸积盘质量公式与 3 条文献经验公式。">
+  <title data-zh="符号回归会算出负吸积盘质量吗？双中子星并合基准 · OpenSciLang">Can symbolic regression predict negative disk mass? BNS Benchmark · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk-cusp.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Can symbolic regression predict negative disk mass? BNS Benchmark · OpenSciLang">
+  <meta property="og:description" content="Benchmark six symbolic-regression post-merger BNS disk-mass equations and three literature fits across all 119 Nedora et al. (2021) numerical-relativity simulations.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/bns-disk-cusp-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Ten post-merger BNS disk-mass models across 119 simulations, 56/63 vs 48/71 calibration splits, and Eq. (11)’s C₁ compactness V-cusp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/bns-disk-cusp.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/experiments/bns-disk-cusp-model.js"></script>
+  <script defer src="./web/experiments/bns-disk-cusp.js"></script>
+</head>
+<body id="top" class="bns-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/bns-disk-cusp.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="lab-grid">
+      <div class="intro">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="相对论天体物理　/　119 组数值相对论模拟">RELATIVISTIC ASTROPHYSICS　/　119 NR SIMULATIONS</span></p>
+        <h1><span data-zh="符号回归会算出">Can symbolic regression predict</span><br><em data-zh="负吸积盘质量吗？">negative disk mass?</em></h1>
+        <p class="lead" data-zh="Darc 等人（arXiv:2511.08784v1）在论文所述的 56 组校准模拟上拟合出 6 条双中子星并合后吸积盘质量公式，并在含校准样本的 119 组 Nedora21 汇编上评估。切换模型、来源代理拆分（56/63 对比 48/71）与非负截断，看看哪些公式在域内算出负质量，以及脱离校准代理集后误差如何跃升。">Darc et al. (arXiv:2511.08784v1) fit six symbolic-regression formulas for post-merger binary neutron star disk mass on a reported 56-simulation calibration set and evaluate them on 119 Nedora21 simulations. Switch models, source-proxy splits (56/63 vs. 48/71), and negative-mass clamping to test in-domain negativity and out-of-calibration degradation.</p>
+        <p class="sources">
+          <a href="https://arxiv.org/abs/2511.08784v1" target="_blank" rel="noopener" data-zh="论文原文 · v1 ↗">Read arXiv:2511.08784v1 ↗</a>
+          <a href="https://doi.org/10.5281/zenodo.4283517" target="_blank" rel="noopener" data-zh="Nedora21 数据集 ↗">Nedora21 dataset ↗</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/bns-disk-eq-3/pyoperon-periodicity-negativity-and-leakage-audit.json" target="_blank" rel="noopener" data-zh="式 (3) 复核记录 ↗">Eq. (3) audit record ↗</a>
+        </p>
+        <div class="controls" id="controls" hidden>
+          <label class="field" for="model">
+            <span data-zh="公式模型">Equation / baseline</span>
+            <select id="model">
+              <option value="eq-3" data-zh="式 (3) · PyOperon">Eq. (3) · PyOperon</option>
+              <option value="eq-11" selected data-zh="式 (11) · PySR_Free_Core">Eq. (11) · PySR_Free_Core</option>
+              <option value="eq-12" data-zh="式 (12) · PySR_Free_Ext">Eq. (12) · PySR_Free_Ext</option>
+              <option value="eq-13" data-zh="式 (13) · PySR_Free_All">Eq. (13) · PySR_Free_All</option>
+              <option value="eq-14" data-zh="式 (14) · PySR_Free_M12">Eq. (14) · PySR_Free_M12</option>
+              <option value="eq-15" data-zh="式 (15) · LLM 原文印刷">Eq. (15) · LLM (printed)</option>
+              <option value="eq-15+" data-zh="式 (15)+ · 符号翻转">Eq. (15)+ · sign-flip</option>
+              <option value="lund25" data-zh="Lund25 · 式 (10)">Lund25 · Eq. (10)</option>
+              <option value="kruger20" data-zh="Krüger20 · 式 (6)">Krüger20 · Eq. (6)</option>
+              <option value="radice18" data-zh="Radice18 · 式 (4)">Radice18 · Eq. (4)</option>
+            </select>
+          </label>
+          <div class="split-block">
+            <span class="field-label" data-zh="样本子集 / 代理拆分">Subset / split</span>
+            <div class="split-group" role="group" aria-label="Subset or calibration split" data-zh-aria-label="样本子集或校准拆分">
+              <button type="button" data-split="all" aria-pressed="true" data-zh="全部 119">All 119</button>
+              <button type="button" data-split="q1" aria-pressed="false" data-zh="等质量 q = 1 (53)">q = 1 (53)</button>
+              <button type="button" data-split="qlt1" aria-pressed="false" data-zh="不等质量 q &lt; 1 (66)">q &lt; 1 (66)</button>
+              <button type="button" data-split="split-56-63" aria-pressed="false" data-zh="56 vs 63 拆分">56 vs 63</button>
+              <button type="button" data-split="split-48-71" aria-pressed="false" data-zh="48 vs 71 敏感性">48 vs 71</button>
+            </div>
+          </div>
+          <label class="switch" for="clamp">
+            <input id="clamp" type="checkbox">
+            <span id="clamp-label" data-zh="施加非负截断 max(0, M_disk)（关闭为原式输出）">Clamp negative predictions with max(0, M_disk)</span>
+          </label>
+          <p class="formula-box"><span class="formula-tag" id="formula-tag"></span><code id="formula-text"></code></p>
+          <p class="model-note" id="model-note"></p>
+        </div>
+      </div>
+
+      <section id="results" class="panel" hidden aria-labelledby="result-label">
+        <div class="cap">
+          <span id="result-label" data-zh="预测 vs 数值相对论吸积盘质量">Predicted vs. NR disk mass</span>
+          <span id="scope"></span>
+        </div>
+        <div class="stat-strip" aria-live="polite" aria-atomic="true">
+          <div class="stat">
+            <span class="stat-name">MSE</span>
+            <strong id="stat-mse"></strong>
+          </div>
+          <div class="stat">
+            <span class="stat-name">R²</span>
+            <strong id="stat-r2"></strong>
+          </div>
+          <div class="stat">
+            <span class="stat-name" id="stat-bic-label">BIC</span>
+            <strong id="stat-bic"></strong>
+          </div>
+          <div class="stat">
+            <span class="stat-name" data-zh="负质量条数">Neg. rows</span>
+            <strong id="stat-neg"></strong>
+          </div>
+        </div>
+        <p class="table1-line" id="table1-line"></p>
+        <div class="split-cards" id="split-cards" hidden>
+          <div class="split-card">
+            <span class="split-card-title" id="cal-title"></span>
+            <strong id="cal-stats"></strong>
+          </div>
+          <div class="split-card">
+            <span class="split-card-title" id="rem-title"></span>
+            <strong id="rem-stats"></strong>
+          </div>
+          <p class="split-summary" id="split-summary"></p>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-key" id="chart-key"></div>
+          <svg id="scatter-plot" xmlns="http://www.w3.org/2000/svg" tabindex="0" role="group" aria-roledescription="interactive scatter plot" data-zh-aria-roledescription="交互式散点图" aria-label="Predicted versus numerical-relativity disk mass scatter plot. Use Left and Right arrow keys or the Previous and Next simulation buttons to cycle simulations." data-zh-aria-label="预测吸积盘质量与数值相对论结果散点图。使用左右方向键或上/下一个模拟按钮依次查看各模拟点。" aria-describedby="point-readout"></svg>
+          <div class="sim-nav-row">
+            <div class="sim-nav" role="group" aria-label="Step through plotted simulations" data-zh-aria-label="逐一浏览散点图模拟">
+              <button id="sim-prev" type="button" data-zh="上一个模拟">Prev simulation</button>
+              <span class="sim-counter" id="sim-counter"></span>
+              <button id="sim-next" type="button" data-zh="下一个模拟">Next simulation</button>
+            </div>
+            <p class="point-readout" id="point-readout" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="share">
+          <button id="copy-state" type="button" data-zh="复制实验链接">Copy experiment link</button>
+          <button id="save-result" type="button" data-zh="导出无舍入 JSON ↓">Snapshot · JSON ↓</button>
+          <button id="reset" type="button" data-zh="重置">Reset</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <textarea id="manual" hidden readonly rows="3" aria-label="Link to copy" data-zh-aria-label="待复制的链接"></textarea>
+      </section>
+    </div>
+
+    <noscript><p data-zh="启用 JavaScript 可交互切换 10 条公式、样本拆分、非负截断与致密性探针。下方保留主要科学边界说明与文献链接。">Enable JavaScript to interact with all 10 models, data splits, negative-mass clamping, and the compactness probe. Provenance and evidence boundaries are summarized below.</p></noscript>
+
+    <section class="probe-section" id="probe-section" hidden aria-labelledby="probe-heading">
+      <div class="probe-copy">
+        <p class="eyebrow" data-zh="式 (11) 致密性探针">EQ. (11) COMPACTNESS PROBE</p>
+        <h2 id="probe-heading" data-zh="绝对值尖点、负质量窗口与极点外推">V-cusp negativity and boundary extrapolation</h2>
+        <p data-zh="式 (11) M_disk(C₁) = |0.1126 / C₁ − 0.6026| − 0.0177 在精确有理区间 (1126/6203, 1126/5849) 内为负，在尖点 C₁* = 1126/6026（= 563/3013 ≈ 0.186857）达到全局最小值 −0.0177 M☉。拖动致密性或点选关键节点，对比单调正定的 Lund25 基线。">Eq. (11), M_disk(C₁) = |0.1126 / C₁ − 0.6026| − 0.0177, turns strictly negative on the exact rational interval (1126/6203, 1126/5849), attaining −0.0177 M☉ at the V-cusp C₁* = 1126/6026 (= 563/3013 ≈ 0.186857). Drag C₁ or pick a landmark below to compare against monotone positive Lund25.</p>
+        <div class="probe-slider-row">
+          <div class="probe-label-row">
+            <label for="probe-c1" data-zh="较轻中子星致密性 C₁">Lighter-star compactness C₁</label>
+            <output for="probe-c1" id="probe-c1-value"></output>
+          </div>
+          <input id="probe-c1" type="range" min="0.05" max="0.5" step="any" value="0.18685695320278793" aria-valuetext="1126/6026 ≈ 0.186857 (exact V-cusp)" data-zh-aria-valuetext="1126/6026 ≈ 0.186857（精确 V 形尖点）">
+        </div>
+        <div class="landmarks" role="group" aria-label="Compactness landmarks" data-zh-aria-label="致密性关键节点">
+          <button type="button" data-c1="low-c" data-zh="C₁ = 0.05（外推 1.63 M☉）">C₁ = 0.05 (1.63 M☉)</button>
+          <button type="button" data-c1="zero-lo" data-zh="左零点 1126/6203">Left zero 1126/6203</button>
+          <button type="button" data-c1="cusp" data-zh="尖点 1126/6026 (−0.0177)">Cusp 1126/6026 (−0.0177)</button>
+          <button type="button" data-c1="zero-hi" data-zh="右零点 1126/5849">Right zero 1126/5849</button>
+          <button type="button" data-c1="0.205" data-zh="LS220_M171171_LK (0.205)">LS220_M171171_LK (0.205)</button>
+          <button type="button" data-c1="buchdahl" data-zh="Buchdahl 4/9">Buchdahl 4/9</button>
+          <button type="button" data-c1="schwarzschild" data-zh="黑洞 1/2">Schwarzschild 1/2</button>
+        </div>
+        <div class="probe-readout" id="probe-readout" aria-live="polite"></div>
+      </div>
+      <div class="probe-chart">
+        <div class="cusp-toolbar">
+          <div class="cusp-view-toggle" role="group" aria-label="Compactness chart view" data-zh-aria-label="致密性曲线视图">
+            <button type="button" data-cusp-view="full" aria-pressed="true" data-zh="全区间 + V 形尖点放大图">Full + V-cusp inset</button>
+            <button type="button" data-cusp-view="zoom" aria-pressed="false" data-zh="仅放大 V 形尖点 [0.172, 0.202]">Zoom V-cusp [0.172, 0.202]</button>
+          </div>
+          <div class="chart-key cusp-key" id="cusp-key"></div>
+        </div>
+        <svg id="cusp-plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Eq. (11) disk mass versus compactness C1 with magnified V-cusp inset showing negative dip and rebound" data-zh-aria-label="式 (11) 吸积盘质量随致密性 C1 变化曲线及 V 形尖点局部放大图，标出负质量谷值与反弹"></svg>
+      </div>
+    </section>
+
+    <section class="tables-section" id="tables-section" hidden aria-labelledby="tables-heading">
+      <p class="eyebrow" data-zh="完整数据核查">NUMERICAL LEDGERS</p>
+      <h2 id="tables-heading" data-zh="逐模型指标与负质量模拟行">All ten models and negative-mass rows</h2>
+
+      <details id="details-models">
+        <summary><span data-zh="全部 10 个模型在当前拆分下的指标对照（含论文表 1 刊印值）">All 10 models on the active split (with Table 1 printed values)</span></summary>
+        <p class="fine" id="models-table-note"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Model benchmark metrics table" data-zh-aria-label="十模型基准指标表">
+          <table>
+            <thead id="models-head"></thead>
+            <tbody id="models-body"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details id="details-negatives">
+        <summary><span id="negatives-summary-label" data-zh="当前模型算出的负吸积盘质量模拟行">Simulations with negative raw predictions for the selected model</span></summary>
+        <p class="fine" id="negatives-note"></p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Negative predicted disk mass rows" data-zh-aria-label="负预测吸积盘质量模拟行表">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col" data-zh="模拟 ID">Simulation</th>
+                <th scope="col">q</th>
+                <th scope="col">C₁</th>
+                <th scope="col">M₁</th>
+                <th scope="col">M₂</th>
+                <th scope="col">Λ̃</th>
+                <th scope="col" data-zh="NR 质量">NR M_disk</th>
+                <th scope="col" data-zh="原式预测">Raw pred</th>
+                <th scope="col" data-zh="截断后">Clamped</th>
+              </tr>
+            </thead>
+            <tbody id="negatives-body"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details id="details-findings">
+        <summary><span data-zh="关键发现：q = 1 负质量聚集、48 vs 71 重叠与表 1 内部差异">Key findings: q = 1 negativity, 48 vs 71 overlap, and Table 1 discrepancies</span></summary>
+        <div class="findings-grid">
+          <article>
+            <h3 data-zh="等质量 q = 1 与不等质量 q &lt; 1">Equal-mass (q = 1) vs. unequal-mass (q &lt; 1)</h3>
+            <p data-zh="在全部 119 组模拟中，等质量行有 53 组，不等质量行有 66 组。所有工作中的符号回归公式出现的负质量预测（式 (11) 共 8 组、式 (3) 共 7 组、式 (14) 共 6 组、式 (15)+ 共 7 组）全部落在 q = 1 子集内；在 66 组 q &lt; 1 模拟上，上述模型均为 0 负预测。">Across the 119 Nedora21 rows (53 equal-mass q = 1 and 66 unequal-mass q &lt; 1), every negative prediction produced by the working SR models — 8 for Eq. (11), 7 for Eq. (3), 6 for Eq. (14), and 7 for Eq. (15)+ — occurs inside the q = 1 subset. On the 66 unequal-mass rows, all working SR models yield 0 negative predictions.</p>
+          </article>
+          <article>
+            <h3 data-zh="56 vs 63 与 48 vs 71 代理拆分及来源冲突">56 vs 63 proxy split, 48 vs 71 sensitivity, and provenance conflict</h3>
+            <p data-zh="Darc 等人第 2 节说明评估集包含 56 组校准模拟及 63 组其余模拟。按来源重建的 56 组代理集（26 组 Radice LK + 8 组 Radice M0 + 22 组 Kiuchi）恰好匹配第 2 节所述的 56 组校准数；然而 Krüger &amp; Foucart（2020，第 2–3 页）明确排除了 Radice 中的中微子加热模拟并描述为 57 组模拟，且 Nedora 等人（2021）将 M0/M1 中微子吸收模拟与纯漏出模拟加以区分，从而形成排除 8 组 Radice M0 后的 48 组代理集（26 组 Radice LK + 22 组 Kiuchi）。在 56/63 拆分下，两组无完整四变量 (M₁, M₂, C₁, Λ̃) 元组重合，但按各模型实际自变量仍有精确重合：对一维 C₁ 模型有 4 组剩余行与 56 组代理集共享两个精确 C₁ 值（0.161 与 0.164）；其中剩余行 ALF2-137137-R2s 与校准行 G2.640_P34.5_1.000 具有完全相同的 (M₁ = 1.375, M₂ = 1.375, C₁ = 0.164)，因此对式 (12)、式 (15)、式 (15)+ 及 Krüger20 均给出完全相同的模型输入（式 (14) 与 Radice18 为 0 组重合）。在此拆分下，式 (3) 与式 (11) 的剩余集 MSE 跃升约 6–7 倍，式 (11) 与式 (15)+ 的剩余集 R² 跌为负值（−0.0819 与 −0.0224）。一旦将这 8 组 Radice M0 移入 71 组剩余集（48/71 敏感性拆分），其中 6 组唯一的 (M₁, M₂, C₁, Λ̃) 预测元组与校准集重合（按各模型自变量计，C₁ 模型共 12 组行重合，(C₁, M₁) 与 (C₁, M₂) 模型共 9 组行重合，式 (14) 与 Radice18 为 8 组行重合），剩余集 R² 随之从 −0.0819 翻正至 +0.0162（式 (11)），并从 −0.0224 翻正至 +0.0708（式 (15)+）。">The 56-row proxy (26 Radice LK + 8 Radice M0 + 22 Kiuchi) matches Darc et al. §2’s stated 56-simulation calibration count, whereas Krüger &amp; Foucart (2020, pp. 2–3) explicitly excluded neutrino-heating simulations from Radice and described 57 simulations, and Nedora et al. (2021) distinguish M0/M1 neutrino-absorption runs from leakage-only runs (giving the 48-row M0-excluded proxy: 26 Radice LK + 22 Kiuchi). Under the 56/63 proxy split, there are 0 shared 4-predictor (M₁, M₂, C₁, Λ̃) tuples, while model-specific predictor overlap remains: 4 remaining rows share two exact C₁ values (0.161 and 0.164) with the 56-row proxy for 1D C₁ models, and 1 remaining row (ALF2-137137-R2s) shares identical (M₁ = 1.375, M₂ = 1.375, C₁ = 0.164) with calibration row G2.640_P34.5_1.000 — giving identical inputs for Eq. (12), Eq. (15), Eq. (15)+, and Krüger20 (0 overlap for Eq. (14) and Radice18). Remaining-set MSE jumps ~6–7× for Eqs. (3) and (11) and remaining R² turns negative for Eq. (11) (−0.0819) and Eq. (15)+ (−0.0224). Moving those 8 Radice M0 rows into the 71-row complement (48/71 split) introduces 6 shared unique (M₁, M₂, C₁, Λ̃) predictor tuples (plus lower-dimensional matches: 12 rows for C₁, 9 for (C₁, M₁) or (C₁, M₂), and 8 for Eq. (14) and Radice18), flipping remaining-set R² from −0.0819 to +0.0162 for Eq. (11) and from −0.0224 to +0.0708 for Eq. (15)+.</p>
+          </article>
+          <article>
+            <h3 data-zh="式 (3) 绝对值、式 (15) 符号差异与 Krüger20 内层截断">Eq. (3) |pred|, Eq. (15) sign discrepancy, and Krüger20 inner clamp</h3>
+            <p data-zh="对式 (3)（PyOperon）取绝对值 |pred| 可同时复现表 1 刊印的全部四项指标（MSE 0.002697、MAE 0.035435、R² 0.611964、BIC −660.945373）。相比之下，附录 B 原文印刷的式 (15) 在 −0.017214041 × 432.73465 项取负号，导致全部 119 组预测值约为 −14.9 M☉（R² ≈ −31,949）；仅将该项符号翻转为正号（式 (15)+ 诊断版）后，原式在全部 119 组上复现表 1 刊印的 MSE（0.003156）、MAE（0.037854）与 R²（0.545986），但 BIC_k 存在差异（−589.688430 对比表 1 刊印值 −589.732988）；对预测取绝对值 |pred| 可复现刊印的 BIC_k（−589.732988），却会使 MSE（0.003154）、MAE（0.037700）与 R²（0.546156）偏离表 1。因此对于式 (15)+，没有任何单一已检验后处理约定（原式、非负截断或 |pred|）能同时复现表 1 全部四项数值——作者表 1 的确切计算方式仍待确认。对于 Krüger20，在 1.7784 次幂前施加的内层 max(0, −8.1324 C₁ + 1.4820) 截断（影响 11 组行）属于公开披露的实数实现约定，符合 Krüger &amp; Foucart (2020) 第 3 页关于无吸积盘物理区间的讨论，但未显式刊印在式 (6) 内。">For Eq. (3) (PyOperon), applying |pred| reproduces all four printed Table 1 metrics simultaneously (MSE 0.002697, MAE 0.035435, R² 0.611964, BIC −660.945373). By contrast, printed Eq. (15) in Appendix B carries a minus sign on −0.017214041 × 432.73465, yielding ≈ −14.9 M☉ on all 119 rows (R² ≈ −31,949). Flipping that single sign (Eq. (15)+ diagnostic) gives raw predictions that reproduce Table 1’s printed MSE (0.003156), MAE (0.037854), and R² (0.545986) to 6 decimals, while differing on BIC_k (−589.688430 vs. printed −589.732988); taking |pred| reproduces printed BIC_k (−589.732988), while shifting MSE (0.003154), MAE (0.037700), and R² (0.546156) away from Table 1. Therefore no single tested post-processing convention (raw, clamped, or |pred|) simultaneously reproduces all four printed Table 1 entries for Eq. (15)+ — the authors’ exact Table 1 computation remains unresolved. For Krüger20, the inner max(0, −8.1324 C₁ + 1.4820) clamp before the 1.7784 exponent (affecting 11 rows) is a disclosed real-valued implementation convention supported by Krüger &amp; Foucart (2020) p. 3’s physical no-disk discussion, though not explicitly printed inside Eq. (6).</p>
+          </article>
+        </div>
+      </details>
+    </section>
+
+    <section class="methods" id="methods">
+      <div>
+        <h2 data-zh="数据来源与复核口径">Data provenance and conventions</h2>
+        <p data-zh="浏览器内嵌全部 119 组含非空 M_disk 的 Nedora et al. (2021) summary_table.csv 模拟元组（Zenodo 10.5281/zenodo.4283517，CC-BY-4.0，SHA-256 0c623e19…3321ff1e）。较轻星记为星 1（M₁ ≤ M₂，当同时提供双星质量时对所有模型强制校验，且质量比按 q = M₁ / M₂ ≤ 1 重新计算）。低于 0.1198 或高于 0.205 的致密性探针点（如 C₁ = 0.05、0.4、4/9、1/2）属于公式外推检验，不代表存在对应数值相对论模拟。">All 119 non-NaN M_disk rows from Nedora et al. (2021) summary_table.csv (Zenodo 10.5281/zenodo.4283517, CC-BY-4.0, SHA-256 0c623e19…3321ff1e) are embedded directly with star 1 labeled as the lighter star (M₁ ≤ M₂, enforced across all models whenever both masses are supplied, with q recomputed as M₁ / M₂ ≤ 1). Compactness probes below 0.1198 or above 0.205 (such as C₁ = 0.05, 0.4, 4/9, 1/2) are formal extrapolation tests beyond the Nedora21 dataset and do not imply NR simulations at those inputs.</p>
+        <p class="fine" data-zh="高斯残差口径 BIC_k = n ln(MSE) + k ln(n) 使用表 1 刊印的复杂度 k；子集上的 BIC 仅作固定预测敏感性参考，并非重新极大似然拟合。">Gaussian residual score BIC_k = n ln(MSE) + k ln(n) uses the printed Table 1 complexity k. Subset BIC values are fixed-prediction sensitivity diagnostics, not independent refits.</p>
+      </div>
+      <div>
+        <h2 data-zh="证据边界">What this checks</h2>
+        <p data-zh="本实验独立复算 arXiv:2511.08784v1 刊印的 6 条封闭形式符号回归公式与 3 条文献公式（表 1 中另 3 条模板行未在附录 B 刊出表达式，因此未纳入）。由于所引论文未附确切训练拆分成员名单与评估脚本，56/63 拆分（26 组 Radice LK + 8 组 Radice M0 + 22 组 Kiuchi，对应 Darc 等人第 2 节所述的 56 组校准数）与 48/71 拆分（依据 Krüger &amp; Foucart 2020 第 2–3 页排除中微子加热模拟及 Nedora 等人 2021 区分 M0/M1 中微子吸收与纯漏出模拟而排除 8 组 Radice M0）均为基于来源键的代理重建；负预测截断或 |pred| 后处理仅作为可复现的灵敏度约定展示。">This experiment independently evaluates the six printed closed-form SR expressions and three literature fits from arXiv:2511.08784v1 (three additional template rows in Table 1 have no printed formulas in Appendix B and are omitted). Because the exact training-split membership and evaluation scripts are not included in the cited manuscript, both the 56/63 split (26 Radice LK + 8 Radice M0 + 22 Kiuchi, matching Darc et al. §2’s 56-simulation count) and the 48/71 split (excluding the 8 Radice M0 neutrino-absorption runs per Krüger &amp; Foucart 2020, pp. 2–3, and Nedora et al. 2021) are source-based proxy reconstructions, and negative-prediction clamping or |pred| post-processing are shown as reproducible sensitivity conventions.</p>
+        <p><a href="./bsm.html" data-zh="查看 BSM Atlas 实验 →">BSM Atlas experiment →</a> · <a href="./orbit.html" data-zh="查看 HD 80606 b 轨道实验 →">HD 80606 b orbit experiment →</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments" data-zh="更多实验 →">More experiments →</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener" data-zh="在 GitHub 收藏项目 ↗">Star on GitHub ↗</a>
+  </footer>
+</body>
+</html>
