@@ -1,0 +1,103 @@
+-- First-principles specifications for Series & Parallel Hookean Spring Composition
+-- (R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London, 1678, pp. [1]-[4];
+-- OpenStax College Physics 2e §16.1 Eq. 16.1; Featured Task #19, spring-compose).
+--
+-- Anti-cheating design (every physical contract is stated directly in native.Rat
+-- using unsimplified physical laws rather than pre-cleared implementation formulas):
+--   * `ExactComplianceMmPerN`: states `c / 1000 == 1 / k` directly in `native.Rat`
+--     without writing `k * c == 1000`.
+--   * `SeriesStiffnessRat`: states the unsimplified compliance-sum reciprocal law
+--     `1 / (num / den) == 1 / k1 + 1 / k2` directly in `native.Rat` without writing
+--     `k1 * k2` or `k1 + k2`.
+--   * `SeriesStretchRat`: states equal-force additive extension
+--     `num / den == f / k1 + f / k2` directly in `native.Rat` without clearing denominators.
+--   * `ParallelStretchRat`: states equal-displacement force equilibrium
+--     `k1 * (num / den) + k2 * (num / den) == f` directly in `native.Rat` without
+--     writing `k1 + k2` or `f / (k1 + k2)`.
+--   * `ParallelLoadShareRat`: states both physical parallel axioms directly in `native.Rat`:
+--     additive forces `(f1n / den) + (f2n / den) == f` and equal extensions
+--     `(f1n / den) * (1 / k1) == (f2n / den) * (1 / k2)`.
+--   * `RigidBarPureTranslationRat`: states equal unit-load end extensions
+--     `((a_den - a_num) / a_den) * (1 / k1) == (a_num / a_den) * (1 / k2)` directly in
+--     `native.Rat` without clearing to `(a_den - a_num) * k2 == a_num * k1`.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from native.Rat use inv, nat, ℚ, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌//◌
+from std.Path use ◌≡◌
+
+-- ---- 1. Integer compliance-sum interface (mm/N, N -> mm) ----
+
+abbrev pub series_compliance : ℕ → ℕ → ℕ
+series_compliance c1 c2 = c1 + c2
+
+abbrev pub series_stretch_compliance : ℕ → ℕ → ℕ → ℕ
+series_stretch_compliance f c1 c2 = f * (c1 + c2)
+
+-- Anti-cheating exact stiffness-to-compliance conversion: c (mm/N) = 1000 / k (N/m)
+-- stated directly as (c / 1000) == 1 / k in Q.
+unfoldable pub ExactComplianceMmPerN : ℕ → ℕ → Type 0
+ExactComplianceMmPerN k c =
+    (0 < k) × (0 < c) × ((c // 1000) ≡ inv (nat k))
+
+-- ---- 2. Rational series & parallel spring laws (native.Rat) ----
+
+-- Unsimplified series compliance c_s = 1/k1 + 1/k2 and stiffness k_s = (1/k1 + 1/k2)^(-1).
+abbrev pub series_compliance_rat : ℕ → ℕ → ℚ
+series_compliance_rat k1 k2 = inv (nat k1) +ℚ inv (nat k2)
+
+abbrev pub series_stiffness_rat : ℕ → ℕ → ℚ
+series_stiffness_rat k1 k2 = inv (series_compliance_rat k1 k2)
+
+-- Unsimplified series stretch x_s = F/k1 + F/k2 and parallel stretch x_p = F * (1/(k1 + k2)).
+abbrev pub series_stretch_rat : ℕ → ℕ → ℕ → ℚ
+series_stretch_rat f k1 k2 = (f // k1) +ℚ (f // k2)
+
+abbrev pub parallel_stretch_rat : ℕ → ℕ → ℕ → ℚ
+parallel_stretch_rat f k1 k2 = nat f *ℚ inv (nat k1 +ℚ nat k2)
+
+-- Unsimplified elastic potential energy E = (1/2) * F * x in Q.
+abbrev pub elastic_energy_fx_rat : ℕ → ℚ → ℚ
+elastic_energy_fx_rat f x = (1 // 2) *ℚ (nat f *ℚ x)
+
+-- Unsimplified rigid-bar load-point unit compliance: (1 - a)^2 / k1 + a^2 / k2
+-- for load fraction a = p / q in (0, 1).
+abbrev pub bar_compliance_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+bar_compliance_rat k1 k2 p q =
+    (((q - p) // q) *ℚ ((q - p) // q)) *ℚ inv (nat k1)
+    +ℚ ((p // q) *ℚ (p // q)) *ℚ inv (nat k2)
+
+-- Anti-cheating series stiffness contract: 1 / (num / den) == 1/k1 + 1/k2 with num, den > 0.
+unfoldable pub SeriesStiffnessRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SeriesStiffnessRat k1 k2 num den =
+    (0 < k1) × (0 < k2) × (0 < num) × (0 < den)
+    × (inv (num // den) ≡ inv (nat k1) +ℚ inv (nat k2))
+
+-- Anti-cheating series stretch contract: num / den == f/k1 + f/k2 (equal force, additive stretch).
+unfoldable pub SeriesStretchRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SeriesStretchRat f k1 k2 num den =
+    (0 < k1) × (0 < k2) × (0 < den)
+    × ((num // den) ≡ (f // k1) +ℚ (f // k2))
+
+-- Parallel stiffness contract: k_eq = k1 + k2 > max(k1, k2) for positive springs.
+unfoldable pub ParallelStiffnessSpec : ℕ → ℕ → ℕ → Type 0
+ParallelStiffnessSpec k1 k2 k_eq =
+    (0 < k1) × (0 < k2) × (nat k_eq ≡ nat k1 +ℚ nat k2) × (k1 < k_eq) × (k2 < k_eq)
+
+-- Anti-cheating parallel stretch contract: equal displacement x = num/den satisfying k1*x + k2*x = f.
+unfoldable pub ParallelStretchRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ParallelStretchRat f k1 k2 num den =
+    (0 < k1) × (0 < k2) × (0 < den)
+    × (nat k1 *ℚ (num // den) +ℚ nat k2 *ℚ (num // den) ≡ nat f)
+
+-- Anti-cheating parallel load sharing contract: F1 + F2 = F and F1/k1 = F2/k2.
+unfoldable pub ParallelLoadShareRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ParallelLoadShareRat f k1 k2 f1n f2n den =
+    (0 < k1) × (0 < k2) × (0 < den)
+    × ((f1n // den) +ℚ (f2n // den) ≡ nat f)
+    × ((f1n // den) *ℚ inv (nat k1) ≡ (f2n // den) *ℚ inv (nat k2))
+
+-- Anti-cheating rigid-bar pure translation contract: equal end extensions (1 - a)/k1 == a/k2.
+unfoldable pub RigidBarPureTranslationRat : ℕ → ℕ → ℕ → ℕ → Type 0
+RigidBarPureTranslationRat k1 k2 a_num a_den =
+    (0 < k1) × (0 < k2) × (0 < a_num) × (a_num < a_den)
+    × (((a_den - a_num) // a_den) *ℚ inv (nat k1) ≡ (a_num // a_den) *ℚ inv (nat k2))
