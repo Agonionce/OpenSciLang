@@ -66,6 +66,8 @@
   const tabs = [...document.querySelectorAll(".chips a")];
   const blocks = tabs.map(tab=>get(tab.hash.slice(1)));
   const input = get("value"), choices = get("choices");
+  const frameHeading = get("frames-title");
+  const originalQuestion = frameHeading.textContent;
   let active, value;
 
   function address() {
@@ -88,7 +90,12 @@
     for(const button of choices.children) button.setAttribute("aria-pressed",String(n===Number(button.value)));
     get("notice").textContent = get("manual").value = "";
     get("manual").hidden = true;
-    const [a,b,c,d,note] = spec.report(calculate(key,n));
+    const result = calculate(key,n);
+    if (key==="frames") {
+      frameHeading.textContent = result.match==="both-shifted" ?
+        t("Both tracks agree. Is the valley right?", "两路一致，跟对波谷了吗？") : originalQuestion;
+    }
+    const [a,b,c,d,note] = spec.report(result);
     get("numbers").replaceChildren(...[[a,b],[c,d]].map(([label,result])=>{
       const div = document.createElement("div"), strong = document.createElement("strong");
       strong.textContent = result;
@@ -188,6 +195,7 @@
       report: checks[slug].report(calculate(slug,value)),
       doi: sources.querySelector(".paper").href,
       credit: sources.querySelector('a[href*="#pr-"]').textContent.replace(" →","") +
+        (slug==="frames" ? " · #479" : "") +
         (slug==="energy" ? " · Schottler et al. CC BY-NC 4.0" : "")
     };
     get("image").disabled = true;
