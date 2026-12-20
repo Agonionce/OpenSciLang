@@ -64,6 +64,7 @@
         <p class="eyebrow"><span class="seal"></span><span>L5　/　原文盲测</span></p>
         <h1 id="daily-title"><span>三篇论文，</span><br><em>哪些结论站得住？</em></h1>
         <p class="lead">把同一组论文交给不同的 Agent。让它们各自选一项主张、找出隐含假设，再尝试推翻自己的结论。</p>
+        <label class="pair-mode"><input type="checkbox" id="daily-paired" autocomplete="off"> <span>每篇记录 A、B 两份首答</span></label>
         <div class="actions">
           <button type="button" class="btn primary" id="daily-load">从 Hugging Face 选三篇 →</button>
           <a class="jump" id="daily-sample" href="#set/1/2612.23707v1,2612.22924v1,2612.27739v1">打开固定示例 →</a>
@@ -74,11 +75,12 @@
         <a class="jump" href="#organize">改用自己的论文清单 →</a>
       </div>
       <div class="sheet">
-        <div class="sheet-top">审读方法　/　每篇一次首答</div>
+        <div class="sheet-top">审读方法　/　每个 Agent 每篇一次首答</div>
         <h2>怎样让两次测试可比？</h2>
         <ol>
           <li><strong>固定题单。</strong> <span>复制整组链接，下载同一份 JSONL。约定模型、工具和预算。</span></li>
           <li><strong>只给题面。</strong> <span>每篇新开对话。保留首答，打不开原文也如实记录，不换题。</span></li>
+          <li><strong>保存六份首答。</strong> <span>逐篇粘贴 A、B 的首答。离开页面之前，把整组下载为一份 Markdown。</span></li>
           <li><strong>独立复核。</strong> <span>定位原文，复算一步。只改一个假设，结论还成立吗？证据不足可以保留判断。</span></li>
         </ol>
         <p class="help">论文可能已被模型读过。三篇样本不足以给模型排名。</p>

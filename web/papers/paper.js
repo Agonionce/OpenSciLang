@@ -108,6 +108,7 @@
 
   function mode() {
     const on = paired.checked;
+    get("daily-paired").checked = on;
     for (const id of ["pair-help","pair-label","pair-second","pair-status","save-pair"]) get(id).hidden = !on;
     get("solo-label").hidden = get("save").hidden = on;
     get("save-pair").textContent = group ? t("Download all pairs ↓","下载整组首答对照 ↓") :
@@ -116,6 +117,10 @@
   }
 
   paired.onchange = mode;
+  get("daily-paired").onchange = event => {
+    paired.checked = event.target.checked;
+    mode();
+  };
   get("jump-response").onclick = () => {
     (paired.checked ? answer : paired).focus({preventScroll:true});
     get("record-source").scrollIntoView({block:"start"});
