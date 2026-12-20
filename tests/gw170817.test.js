@@ -3,6 +3,7 @@ const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const path=require("node:path");
+const vm=require("node:vm");
 const {createHash}=require("node:crypto");
 const {examine,measure,gate}=require("../web/experiments/gw170817-model.js");
 const read=name=>fs.readFileSync(path.join(__dirname,"..",name));
@@ -25,6 +26,94 @@ test("GW170817 release alignment, quality flags and literal gate prediction",()=
   zeroed.L1.v2.samples[3].fill(0,103,922);
   assert.deepEqual(gate(zeroed),{count:819,nonzero:0});
   assert.throws(()=>examine({...data,firstSample:1082},"L1",4));
+});
+
+test("reject a missing control sample before subtraction and a null gate sample before counting",()=>{
+  const control=structuredClone(data);
+  control.L1.v2.samples[0][512]=null; // Coercion to zero flips the sin² ratio below one.
+  assert.throws(()=>examine(control,"L1",2));
+  const center=structuredClone(data);
+  center.L1.v2.samples[3][512]=null;
+  assert.throws(()=>gate(center));
+
+  const other=structuredClone(data);
+  other.H1.v1.samples[6][1023]="0";
+  assert.throws(()=>examine(other,"H1",2));
+  assert.deepEqual(examine(other,"L1",2),examine(data,"L1",2));
+});
+
+test("a bad H1 switch hides the old L1 result until a valid hash redraws it",async()=>{
+  const slices=structuredClone(data);
+  slices.H1.v2.samples[0][512]=null;
+  const location=new URL("https://example.test/gw170817.html#L1/0/0");
+  const window={OSL:{t:en=>en,root:location,locale:"en",pageURL:p=>new URL(p,location)},
+    addEventListener(name,fn){this[name]=fn;}};
+  const radios=["L1","H1","0","2","4"].map(value=>({name:["L1","H1"].includes(value)?"site":"taper",value}));
+  const lab={addEventListener:window.addEventListener,querySelectorAll:()=>radios,
+    querySelector:q=>radios.find(r=>r.checked && q.includes('"'+r.name+'"'))};
+  const elements={"gw-lab":lab,"gw-plot":{replaceChildren(){},append(){}},
+    "gw-table":{replaceChildren(){},insertRow:()=>({insertCell:()=>({})})}};
+  const get=id=>elements[id]??={};
+  await vm.runInNewContext(read("web/experiments/gw170817.js").toString(),{
+    window,location,URL,GW170817:{gate,examine},fetch:async()=>({ok:true,json:async()=>slices}),
+    history:{replaceState:(_,__,hash)=>{location.hash=hash;}},
+    document:{getElementById:get,createElement:()=>({style:{},append(){}})}
+  });
+  const loading=get("gw-loading"), ratio=get("gw-ratio");
+  assert.deepEqual([lab.hidden,loading.hidden,ratio.textContent],[false,true,"0.7453×"]);
+  for(const r of radios) if(r.name==="site") r.checked=r.value==="H1";
+  lab.change();
+  assert.equal(location.hash,"#H1/0/0"); // Returning to L1 must fire hashchange.
+  assert.deepEqual([lab.hidden,loading.hidden],[true,false]);
+  assert.match(loading.textContent,/load the samples/);
+  location.hash="#L1/2/0";
+  window.hashchange();
+  assert.deepEqual([lab.hidden,loading.hidden,ratio.textContent],[false,true,"103,152×"]);
+});
+
+test("gate needs only L1 v2 and the grid, including all seven complete windows",()=>{
+  const {rate,gpsSecond,firstSample,offsets,L1:{v2}}=data;
+  assert.deepEqual(gate({rate,gpsSecond,firstSample,offsets,L1:{v2}}),{count:819,nonzero:819});
+  for(const change of [
+    {rate:4095},{gpsSecond:gpsSecond+1},{firstSample:firstSample+1},{offsets:offsets.slice().reverse()}
+  ]) {
+    assert.throws(()=>gate({...data,...change}));
+    assert.throws(()=>examine({...data,...change},"L1",2));
+  }
+  function rejectEdit(edit) {
+    const copy=structuredClone(data);
+    edit(copy.L1.v2.samples);
+    assert.throws(()=>gate(copy));
+    assert.throws(()=>examine(copy,"L1",2));
+  }
+  rejectEdit(rows=>rows.pop());
+  rejectEdit(rows=>rows.push(rows[0]));
+  rejectEdit(rows=>delete rows[0]);
+  rejectEdit(rows=>rows[6].pop());
+  rejectEdit(rows=>rows[6].push(0));
+  rejectEdit(rows=>delete rows[6][0]);
+  for(const x of [false,"0",NaN,Infinity]) rejectEdit(rows=>{rows[6][0]=x;});
+});
+
+test("measure accepts numeric typed arrays and rejects coercion, holes and invalid options",()=>{
+  const row=data.L1.v2.samples[0];
+  const typed=Float64Array.from(row);
+  assert.equal(measure(typed,2,true),measure(row,2,true));
+  typed[1023]=NaN;
+  assert.throws(()=>measure(typed,2,true));
+  for(const x of [null,false,"0",NaN,-Infinity]) {
+    const copy=row.slice();
+    copy[512]=x;
+    assert.throws(()=>measure(copy,2));
+  }
+  const sparse=row.slice();
+  delete sparse[512];
+  for(const x of [sparse,row.slice(1),row.concat(0),"0".repeat(1024)]) assert.throws(()=>measure(x,2));
+  for(const p of [1,"2",null]) assert.throws(()=>measure(row,p));
+  for(const flag of [0,"false",null]) {
+    assert.throws(()=>measure(row,2,flag));
+    assert.throws(()=>examine(data,"L1",2,flag));
+  }
 });
 
 test("include 80 Hz and exclude 160 Hz, normalize a unit sinusoid and remove a pure ramp",()=>{
