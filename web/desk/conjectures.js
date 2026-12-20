@@ -283,6 +283,11 @@ function startCatalog(data) {
     }
     const links = element("div","","resources");
     links.append(link(t("Read original ↗","查看原文 ↗"),row.url));
+    if (window.OSL.review) links.append(window.OSL.review.button(() => ({
+      target:window.OSL.trail.conjecture(row), title:row[lang], url:row.url, acceptDraft:true,
+      byline:c.name + " · " + c.accessed + "　" + t("Source · ","原站 · ") + data.statuses[row.status][lang] +
+        "　OpenSciLang · " + data.reviews[row.reviewStatus][lang]
+    })));
     const locator = row.locator || row.guide?.locator;
     if (locator) links.append(element("span",locator,"fine"));
     if (c.url !== row.url) links.append(link(t("Collection ↗","来源目录 ↗"),c.url));
