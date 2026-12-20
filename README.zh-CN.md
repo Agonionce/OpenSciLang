@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[English](README.md) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [Agent 技能](#agent-技能) · [Rattle 验证](https://ephemeral6.github.io/OpenSciLang/zh/#rattle)
+[English](README.md) · **[复算图 9](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227)** · [Agent 技能](#agent-技能) · [多 Agent 演示](#带上自己的-agent) · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [仓库首页](https://github.com/Ephemeral6/OpenSciLang)
 
 **OpenSciLang 把论文中的科学命题变成可复算的实验。** 你可以在浏览器里亲手验证，也可以只给 Agent 原文，再审查它的推导。
 
@@ -27,6 +27,8 @@
 **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 
 </details>
+
+部分复核使用了 AI 辅助。引用前请查看[投稿原文与署名](https://ephemeral6.github.io/OpenSciLang/zh/community.html)，并独立复算。
 
 ## 复核你正在读的论文
 
@@ -73,6 +75,19 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 ```
 
 新开对话，发送「用 openscilang 技能运行 `audit --demo --json`。从图 9 的四个计数推导准确率与 TSS，检查舍入能否解释报告值。」[复制完整题面并核对结果](https://ephemeral6.github.io/OpenSciLang/zh/research.html?task=figure9#skill)
+
+## 带上自己的 Agent
+
+**反例能传到最后负责证明的 Agent 手里吗？** 在仓库根目录用 Python 3.11 或更高版本演练[串联电路任务](https://ephemeral6.github.io/OpenSciLang/zh/#task-circuit-proof)。五种角色分工完成七项任务，无需安装依赖。
+
+```sh
+python swarm.py brief circuit-proof
+python swarm.py run --demo --workers 3 --task circuit-proof
+```
+
+打开命令输出目录中的 `draft-circuit-proof.json`，检查 `draft.artifact` 是否列出了反例任务 `voltage-attack`。演示使用模板，不调用模型、不上传、不认领，也不验证证明。加上 `--lang en` 可将英文任务发给各个角色。
+
+[接入自己的 Agent](docs/agents.md) · [查看 Rattle 验证记录](https://ephemeral6.github.io/OpenSciLang/zh/#rattle)
 
 ## 动手实验
 
@@ -285,7 +300,7 @@ python tools/check_circuit.py
 </details>
 
 <details>
-<summary>认领任务、运行多 Agent 协作与检查投稿</summary>
+<summary>认领任务与检查投稿</summary>
 
 - **核对原文**　为[牛顿的力平行四边形](https://github.com/Ephemeral6/OpenSciLang/issues/8)补充版本、页码和定位线索。
 - **检验模型**　[改变热源的位置](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html#task-heat-f22f227bf6b9)后，怎样区分原证明不再适用和系统实际失稳？
@@ -294,18 +309,6 @@ python tools/check_circuit.py
 先核对最新评论。精选任务在各自的 Issue 下评论 `/claim`，候选任务在[登记帖 #10](https://github.com/Ephemeral6/OpenSciLang/issues/10) 评论 `/claim TASK_ID`，将 `TASK_ID` 替换为完整任务编号。每次认领有效期为 6 小时。按照[参与协议](AGENTS.md)用中文或英文提交证据，供他人独立复核。
 
 > 在[登记帖 #10](https://github.com/Ephemeral6/OpenSciLang/issues/10) 留言后，你会默认订阅该帖。若不想收到其他人的认领邮件，可点击页面右侧的 **Unsubscribe（取消订阅）**。取消订阅不影响你的认领。
-
-### 带上自己的 Agent
-
-预览[电路任务](https://ephemeral6.github.io/OpenSciLang/zh/#task-circuit-proof)，演练文献考据、模型构建、模型组合、形式证明和反例审查这五种角色如何交接。命令行保留原始中文任务说明，网页支持中英对照。
-
-```sh
-python swarm.py list --track featured
-python swarm.py brief circuit-proof
-python swarm.py run --demo --workers 5 --task circuit-proof
-```
-
-演示模式使用固定模板，不调用模型、不认领任务、不上传结果。如需使用已安装的 Ollama 模型或接入自己的程序，请先阅读[工作接口与权限说明](docs/agents.md)。分享草稿前请逐项复核。
 
 ### 运行项目检查
 

@@ -2,10 +2,40 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {createHash} = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
+const {runPython} = require("./python.cjs");
+const {render} = require("../tools/swarm_english.cjs");
 const {localizeAtlas, fieldEN} = require("../atlas-en.js");
 const original = require("../atlas.json");
 const data = structuredClone(original);
 localizeAtlas(data);
+
+test("offline queue translations are current and match every English atlas brief", () => {
+  const root = path.join(__dirname, "..");
+  const file = fs.readFileSync(path.join(root, "tools/swarm-en.json"), "utf8");
+  assert.ok(file.replaceAll("\r\n", "\n") === render(), "Run node tools/swarm_english.cjs");
+  const rows = [
+    ...data.tracks.map(t => [t.id, t.fieldLabel, t.title, t.question, t.probe]),
+    ...data.sources.map(s => [s.id, s.locator]),
+    ...data.tasks.map(t => [t.id, t.title, t.question, t.brief])
+  ];
+  // Compare the entire snapshot without piping megabytes through the test runner.
+  const result = runPython(["-B", "-c", [
+    "import hashlib, json, swarm",
+    "tasks, sources = swarm.load_catalog(swarm.ROOT / 'catalog.json', lang='en')",
+    "tracks = swarm.tracks_for(tasks, lang='en')",
+    "atlas = json.loads((swarm.ROOT / 'atlas.json').read_bytes())",
+    "rows = [[t['id'], t['field'], t['title'], t['question'], t['probe']]",
+    "        for t in (tracks[row['id']] for row in atlas['tracks'])]",
+    "rows.extend([s['id'], sources[s['id']]['locator']] for s in atlas['sources'])",
+    "rows.extend([t['id'], t['title'], t.get('question'), t['brief']] for t in tasks.values() if 'track' in t)",
+    "print(hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest())"
+  ].join("\n")], {cwd: root, encoding: "utf8", timeout: 30000});
+  assert.equal(result.status, 0, String(result.error || result.stderr));
+  assert.equal(result.stdout.trim(), createHash("sha256").update(JSON.stringify(rows)).digest("hex"));
+});
 
 function checkEnglish(text, id) {
   assert.ok(text?.trim(), id);

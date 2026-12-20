@@ -1,8 +1,10 @@
 # 让多个 Agent 协作
 
-[复跑 100 进程实验与 50 主题文献核对](parallel.md) · [电路构建负对照](negative-control.md)
+[English](agents-en.md) · [复跑 100 进程实验与 50 主题文献核对](parallel.md) · [电路构建负对照](negative-control.md)
 
 在仓库根目录用 Python 3.11 或更新版本运行。调度器读取本地[精选目录](../catalog.json)、[候选目录](../atlas.json)和[猜想库](../conjectures.json)，无需安装第三方包。它不会自动认领 GitHub 任务、上传结果或运行生成的代码。
+
+在 `tracks`、`list`、`brief` 或 `run` 子命令后加 `--lang en` 即可使用英文任务说明，例如 `python swarm.py brief --lang en circuit-proof`。默认使用中文（`--lang zh`）。语言选项也适用于发给 worker 的精选、候选和猜想阅读任务。引文、证据和用户提交保留原语言。外部运行时，请把 `--agent` 及其后的程序和参数放在整条命令的最后。
 
 猜想库的考据任务可用 `python swarm.py list --track claude-gg` 检索，用 `python swarm.py brief claude-gg-22` 定位来源。它们没有认领 Issue，默认运行不包含猜想。原站的实验标注、项目导读和独立评审分别记录。详见[来源与扩展规则](conjectures.md)。
 

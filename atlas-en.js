@@ -250,6 +250,6 @@
     }
   }
 
-  if (typeof module !== "undefined") module.exports = {fieldEN, localizeAtlas};
+  if (typeof module !== "undefined") module.exports = {fieldEN, localizeAtlas, topics, cues, spotlight};
   else Object.assign(window, {fieldEN, localizeAtlas});
 })();
