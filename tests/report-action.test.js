@@ -109,6 +109,41 @@ test("the download, bilingual setup and checked-in workflow agree, including for
   assert.equal((base.match(/uses: [\w/-]+@[\da-f]{40}\b/g) || []).length, 2);
 });
 
+test("README links share only the selected rule in both languages", () => {
+  for (const rule of ["compatible","total","unique"]) for (const matrix of [true,false]) {
+    for (const lang of ["en","zh"]) {
+      const link = ci.markdown(rule,matrix,lang);
+      const url = new URL(link.match(/\]\(([^)]+)\)$/)[1]);
+      assert.equal(url.origin,"https://ephemeral6.github.io");
+      assert.equal(url.pathname,"/OpenSciLang/" + (lang === "zh" ? "zh/" : "") + "classification-report.html");
+      assert.equal(url.hash,"#ci");
+      assert.deepEqual(ci.readRule(url.search),{rule,matrix});
+      assert.equal(url.search,(lang === "zh" ? "?" : "?lang=en&")+"check="+rule+(matrix?"-matrix":""));
+      assert.doesNotMatch(link,/passed|failed|\d\.\d|通过|失败/i);
+    }
+    const base = ci.workflow(rule);
+    const joined = base.replace("report: evaluation/report.txt\n","report: evaluation/report.txt\n          matrix: evaluation/matrix.json\n");
+    assert.equal(ci.workflow(rule,matrix),matrix ? joined : base);
+  }
+  for (const invalid of ["","?check=total-matrix-matrix","?check=unique&check=total","?check=total%0A","?check=../../test"])
+    assert.equal(ci.readRule(invalid),null);
+  assert.throws(() => ci.markdown("total/extra",false,"en"),RangeError);
+});
+
+test("only two allocations preserve all 13 scores when accuracy stays fixed", () => {
+  const r = audit.parse(audit.decode(ci.examples[2]));
+  const matching = [];
+  for (let x=0;x<=9;x++) {
+    const m = [[123-x,x],[9-x,119+x]];
+    const conflicts = audit.compareMatrix(r,JSON.stringify(m));
+    if (!conflicts.length) matching.push(x);
+    assert.ok(conflicts.every(c => c.field !== "accuracy"));
+    if (x === 4) assert.deepEqual(conflicts.find(c => c.field === "a.recall"),
+      {field:"a.recall", expected:"0.98",num:119n,den:123n});
+  }
+  assert.deepEqual(matching,[2,3]);
+});
+
 test("each browser rule matches the Action on downloaded examples and failed checks", t => {
   const examples = ci.examples.map(audit.decode);
   assert.deepEqual(examples, ["digits-2","digits-4","same-total"].map(name =>

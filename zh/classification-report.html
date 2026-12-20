@@ -85,6 +85,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
           <button id="run" type="button" class="btn primary">反推矩阵 →</button>
           <button id="clear" type="button" class="quiet">清空</button>
           <a href="#ci" class="guide">试跑 PR 检查</a>
+          <a href="#matrix" class="guide">核对实际矩阵</a>
           <a href="#format" class="guide">输入格式</a>
         </div>
         <p id="privacy">只需汇总表。类别名按顺序替换为 A、B。请勿粘贴样本明细。</p>
@@ -113,6 +114,39 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
       <p id="copy-note" role="status"></p>
       <textarea id="fallback" rows="4" readonly hidden aria-label="手动复制内容"></textarea>
     </div>
+    <section class="report-notes" id="matrix" aria-labelledby="matrix-title">
+      <div>
+        <p class="eyebrow">合成实验　/　251 个样本</p>
+        <h2 id="matrix-title">同样错了 9 个，报告还对吗？</h2>
+        <p>一份报告写着准确率 0.96。把 9 次误判重新分给 A、B 两类，能让所有 13 项分数都符合报告吗？</p>
+        <div id="split-panel" hidden>
+          <label for="split">A 类错几个？</label>
+          <input type="range" id="split" min="0" max="9" value="4" step="1">
+          <div class="split-scale"><span id="split-a"></span><span id="split-b"></span></div>
+          <table class="split-table">
+            <thead><tr><th>真实类别</th><th scope="col">预测 A</th><th scope="col">预测 B</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td id="aa"></td><td id="ab" class="miss"></td></tr>
+              <tr><th scope="row">B</th><td id="ba" class="miss"></td><td id="bb"></td></tr>
+            </tbody>
+          </table>
+          <p class="split-constant"><span>准确率始终为</span> 242 / 251 ≈ 0.96</p>
+        </div>
+        <noscript><p>A 类错 2 或 3 个时，所有分数都相符。错 4 个时，A 类召回率为 119/123，无法舍入成 0.98。</p></noscript>
+      </div>
+      <div class="split-result">
+        <div role="status" aria-atomic="true">
+          <h3 id="split-verdict"></h3>
+          <div id="split-diff"></div>
+        </div>
+        <p>对照的是下方合成报告。行是真实类别，列是预测类别。分数相符仍无法确认两者来自同一次评估。</p>
+        <div class="report-buttons">
+          <a class="guide" id="split-report" download="report.txt" hidden>下载示例报告</a>
+          <a class="guide" id="split-json" download="matrix.json" hidden>下载当前矩阵</a>
+        </div>
+        <p><a href="#ci" id="split-try" class="guide">用自己的报告和矩阵核对 ↓</a></p>
+      </div>
+    </section>
     <section class="report-notes" id="ci" aria-labelledby="ci-title">
       <div>
         <p class="eyebrow">GitHub Actions</p>
@@ -124,10 +158,17 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
             <option value="total" selected>错误总数唯一</option>
             <option value="unique">混淆矩阵唯一</option>
           </select>
+          <label class="compare-option"><input id="ci-observed" type="checkbox"> <span>同时核对评估导出的矩阵</span></label>
+          <div id="ci-pair" hidden>
+            <label for="ci-matrix">与上方报告配对的 matrix.json</label>
+            <textarea id="ci-matrix" autocomplete="off" rows="2" spellcheck="false" aria-describedby="matrix-order" translate="no" placeholder="[[121,2],[7,121]]"></textarea>
+            <p id="matrix-order" class="ci-hint">请粘贴 2×2 非负整数数组，行是真实类别，列是预测类别，两轴均按报告类别顺序排列。</p>
+          </div>
           <p id="ci-current" role="status" aria-atomic="true"></p>
+          <div id="ci-diff" aria-live="polite"></div>
           <p class="ci-hint"><a href="#workbench" class="guide">换一份报告复算 ↑</a></p>
           <table>
-            <caption>点击合成示例下载 report.txt</caption>
+            <caption>以下仅检查报告精度。点击示例下载 report.txt。</caption>
             <thead><tr><th scope="col">示例</th><th scope="col">矩阵数</th><th scope="col">错误数</th><th scope="col">检查</th></tr></thead>
             <tbody id="ci-examples"></tbody>
           </table>
@@ -137,6 +178,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
       <div class="ci-setup">
         <h3>把规则用于你的仓库</h3>
         <p><span>把工作流保存为 </span><code>.github/workflows/check-report.yml</code><span>，同时提交 </span><code>evaluation/report.txt</code><span>。示例会检查每个 PR 和合并队列。缺少报告会失败。</span></p>
+        <p id="ci-path" hidden><span>另需提供 </span><code>evaluation/matrix.json</code><span>，可在同一个作业中生成这两个文件。</span></p>
         <div id="ci-config" hidden>
           <details id="ci-details"><summary>查看工作流 YAML</summary><pre><code id="ci-yaml"></code></pre></details>
           <div class="report-buttons">
@@ -144,6 +186,13 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
             <button type="button" class="btn" id="ci-copy">复制 YAML</button>
           </div>
           <p id="ci-note" role="status"></p>
+          <details id="ci-readme">
+            <summary>在 README 中说明检查规则</summary>
+            <p class="ci-hint">链接只保存规则，打开时使用合成示例。它不含报告、矩阵或运行结果。</p>
+            <pre><code id="ci-markdown"></code></pre>
+            <button type="button" class="btn" id="ci-copy-rule">复制 Markdown</button>
+            <p id="rule-note" role="status"></p>
+          </details>
         </div>
         <p class="ci-hint">预览在本机计算，YAML 不含报告数据。实际运行需联网。请使用 16 KiB 以内的 UTF-8 报告，勿将私有数据提交到公开仓库。</p>
         <p><a class="guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report">查看示例工作流与适用条件 ↗</a></p>
