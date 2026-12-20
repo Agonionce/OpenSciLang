@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="../site.css">
   <link rel="stylesheet" href="../metrics.css">
   <script defer src="../lang.js"></script>
+  <script defer src="../transit-image.js"></script>
   <script defer src="../metrics.js"></script>
   <script defer src="../paper-checks.js"></script>
 </head>
@@ -87,9 +88,26 @@
     <section id="test" aria-labelledby="try-title">
       <div class="controls">
         <div class="trial-intro">
-          <p class="eyebrow">01　/　30 万条模拟光变曲线</p>
+          <div class="replay-cite">
+            <a href="./">OpenSciLang</a><span aria-hidden="true">/</span>
+            <a href="https://mdpi-res.com/d_attachment/axioms/axioms-12-00348/article_deploy/axioms-12-00348-v4.pdf#page=11">原论文 · 图 9 与式（12） ↗</a>
+          </div>
           <h2 id="try-title">能同时复现两个数吗？</h2>
-          <p>先调整错误总数和漏报数。再拖动第三个滑块，改变实际有凌日的样本比例。</p>
+          <p>用同一阈值检验 30 万条模拟光变曲线，每条等权。试着改变错误数或样本比例。</p>
+          <details id="trial-compare">
+            <summary>对照论文原表</summary>
+            <table>
+              <caption>行星凌日识别 · 计数对照</caption>
+              <thead><tr><th scope="col">预测结果</th><th scope="col">原表</th><th scope="col">当前</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">正确排除 (TN)</th><td>149,310</td><td id="now-tn">149,310</td></tr>
+                <tr><th scope="row">误报 (FP)</th><td>463</td><td id="now-fp">463</td></tr>
+                <tr><th scope="row">漏报 (FN)</th><td>2,475</td><td id="now-fn">2,475</td></tr>
+                <tr><th scope="row">命中 (TP)</th><td>147,752</td><td id="now-tp">147,752</td></tr>
+              </tbody>
+            </table>
+            <a href="https://doi.org/10.3390/axioms12040348">Iglesias Álvarez et al. · Axioms 12, 348 (2023) ↗</a>
+          </details>
         </div>
         <div class="matrix-adjust">
           <label for="total"><span>错误总数</span><output id="num-total" for="total">2,938</output></label>
@@ -131,6 +149,13 @@
             <strong id="score">0.980434</strong><b id="tss-check"></b>
           </div>
         </div>
+        <div class="replay-actions">
+          <button class="btn primary" type="button" hidden id="share-trial">复制链接</button>
+          <button class="btn" type="button" hidden id="trial-evidence">复制证据</button>
+          <button class="btn" type="button" hidden id="trial-png">保存图片</button>
+        </div>
+        <p id="trial-notice" role="status"></p>
+        <textarea id="trial-fallback" readonly hidden rows="6" aria-label="待复制的复算内容"></textarea>
         <div class="trial-math">
           <p class="equation"><span>准确率</span> = <span id="acc-eq">100 × (149310 + 147752) / 300000</span></p>
           <p class="equation">TSS = <span id="tss-eq">147752 / 150227 − 463 / 149773</span></p>
@@ -138,13 +163,7 @@
         </div>
         <p class="fine" id="bound" hidden></p>
         <p class="fine">用精确的整数比值判断，屏幕上的小数仅供参考。复算链接会保留计数与显示规则。</p>
-        <div class="sample-links">
-          <button class="btn primary" type="button" hidden id="share-trial">复制复算链接</button>
-          <button class="btn" type="button" hidden id="trial-evidence">复制证据 Markdown</button>
-          <a class="matrix-source" href="#replay" id="save" hidden download="counts.json">计数 JSON ↓</a>
-        </div>
-        <p id="trial-notice" role="status"></p>
-        <textarea id="trial-fallback" readonly hidden rows="6" aria-label="待复制的复算内容"></textarea>
+        <a class="matrix-source" href="#replay" id="save" hidden download="counts.json">计数 JSON ↓</a>
         <noscript><p>请启用 JavaScript 调整计数，或直接阅读下方证明。</p></noscript>
       </div>
     </section>
