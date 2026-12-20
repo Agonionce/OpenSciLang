@@ -191,6 +191,14 @@
           <p data-zh="六位小数最近舍入时，向两侧各放宽 0.0000005。式 (11) 的 MSE 至少为 0.0033395，但从 R² 换算的 MSE 至多约 0.003330416。即使允许两个中点也没有交集。作为对照，式 (3) 的两个区间有交集。">Allow ±0.0000005 for rounding each score to the nearest sixth decimal place. For Eq. (11) the MSE must be at least 0.0033395. Its R² implies an MSE of at most about 0.003330416. Even including both ties leaves a gap. As a control, Eq. (3) has overlapping ranges.</p>
           <p data-zh="以上检验要求两个指标共用同一组目标、预测和权重。不同样本、不同预处理或其他指标定义可能改变结果。仅凭表格无法还原作者的实际流程。">This test requires identical targets, predictions and weights across both scores. Different samples, transformations or metric definitions can change the result. The table alone cannot tell us how the authors computed it.</p>
         </details>
+        <details id="table-only">
+          <summary data-zh="进阶 · 如果拿不到模拟数据呢？">What if the simulation data are missing?</summary>
+          <p data-zh="两个模型可以给出不同的预测，只要它们对同一批等权目标评分，目标方差就必须相同。每个模型的两项评分仍须共用该模型的预测。用表中两项分数反推方差，给每个数的末位留出半个单位。">The models can make different predictions. The variance of the targets must still agree if both use the same equally weighted sample and each uses one prediction vector for both metrics. Allow half a unit in each last place and solve for the variance.</p>
+          <p class="identity">Var(y) = MSE / (1 − R²)</p>
+          <p>PySR_Free_Core · 0.006969394 – 0.006971495 M☉²<br>PyOperon · 0.006949089 – 0.006951684 M☉²</p>
+          <p data-zh="这里显示近似值。按精确分数，第一行的下界 6679/958333 大于第二行的上界 5395/776071。两个区间不相交。仅凭这一步，无法判断具体哪一行有出入。">The displayed bounds are approximate. The first lower bound, 6679/958333, exceeds the second upper bound, 5395/776071. The ranges are disjoint. This check alone cannot identify which row differs.</p>
+          <a class="text" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/bns-disk/check.py" data-zh="仅用表 1 复算 · Python ↗">Recheck with Table 1 alone · Python ↗</a>
+        </details>
         <details>
           <summary data-zh="两位投稿者的复算与 Python 代码">Two community checks and Python code</summary>
           <p><a class="text" href="./community.html#pr-318">@Monkeypox966 · #318</a> <span data-zh="式 (3) 与标定样本">Eq. (3) and calibration overlap</span></p>

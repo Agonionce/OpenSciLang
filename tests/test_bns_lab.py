@@ -1,4 +1,5 @@
 import json
+import runpy
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,37 @@ class BNSLabTests(unittest.TestCase):
             page = (ROOT / path).read_text(encoding="utf-8")
             self.assertEqual(page.count('id="bns-rows"'), 1)
             self.assertIn(self.payload, page)
+
+    def test_table_only_check_separates_the_two_models_without_a_csv(self):
+        check = ROOT / "audits/bns-disk/check.py"
+        implied = runpy.run_path(str(check))["implied_variance"]
+        core = implied("0.003340", "0.520834")
+        operon = implied("0.002697", "0.611964")
+        self.assertGreater(core[0], operon[1])
+        self.assertEqual(core[0], Fraction(6679, 958333))
+        self.assertEqual(operon[1], Fraction(5395, 776071))
+        ys = [Fraction(r[3]) for r in self.rows]
+        mean = sum(ys) / len(ys)
+        variance = sum((y - mean)**2 for y in ys) / len(ys)
+        self.assertLess(operon[0], variance)
+        self.assertLess(variance, operon[1])
+        for path in ("bns-disk.html", "zh/bns-disk.html"):
+            text = (ROOT / path).read_text(encoding="utf-8")
+            for lo, hi in (core, operon):
+                self.assertIn(f"{float(lo):.9f} – {float(hi):.9f}", text)
+        result = subprocess.check_output([sys.executable, "-I", "-O", str(check)], text=True)
+        self.assertIn(f"Disjoint by {core[0] - operon[1]}", result)
+
+    def test_variance_positive_control_and_singular_domains(self):
+        implied = runpy.run_path(str(ROOT / "audits/bns-disk/check.py"))["implied_variance"]
+        # Distinct predictions against the same unit-variance targets.
+        for mse, r2 in [("0.125000", "0.875000"), ("2.000000", "-1.000000")]:
+            lo, hi = implied(mse, r2)
+            self.assertLess(lo, 1)
+            self.assertGreater(hi, 1)
+        for mse, r2 in [("0.000000", "0.125000"), ("0.125000", "1.000000")]:
+            with self.assertRaises(ValueError):
+                implied(mse, r2)
 
     def test_incomplete_tables_or_computed_fields_are_rejected(self):
         with self.assertRaises(ValueError):

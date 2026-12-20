@@ -41,11 +41,26 @@ On all 119 rows V ≈ 0.006950435557 M☉². For nearest rounding at six decimal
 
 For (11), the smallest permissible MSE is 0.0033395. The gap rules out a common vector under these assumptions, even with unrounded coefficients. For (3), taking absolute values after evaluating the printed expression with angles in radians gives a concrete match to both printed scores. This control shows one possible calculation. The actual scoring procedure, weights, evaluation rows and preprocessing require confirmation from the authors or their code. Neither outcome establishes a physical law.
 
+## What if the evaluation rows are unknown?
+
+Run `python audits/bns-disk/check.py` without a CSV. The two models can make different predictions. If they use the same targets with equal weights, their target variance V must agree. Each model must also use its own predictions consistently across both metrics. For printed values m and r and half-width h = 0.0000005, both denominators below are positive. Monotonicity in m and r gives
+
+```text
+(m − h) / (1 − r + h) ≤ V ≤ (m + h) / (1 − r − h)
+
+PySR_Free_Core    [6679/958333, 6681/958331]
+PyOperon          [5393/776073, 5395/776071]
+```
+
+The first lower bound exceeds the second upper bound. No single choice of evaluation targets can reconcile both rows under these assumptions. Without the archive this argument cannot isolate which row differs or explain why. A separate AI reader derived this additional check from the paper and data before seeing the project solutions.
+
 ## 中文复核要点
 
 下载上面的原始 CSV，用第一条命令核对文件，再与内置数据比对。仅保留有盘质量记录的行，将较轻星排在前面，等质量时保留原顺序。网页的复算单列出样本原序号、输入、原始预测和处理后的预测，便于逐行核查。用质量比筛选时，本节表格仍检验全部 119 行。
 
 若两项指标对同一组预测和目标等权打分，均方误差必定等于目标的总体方差乘以 1 − R²。允许末位向两边各浮动半个单位，式（11）的两个区间仍无交集。对照式（3），给原始预测取绝对值后确实能重现两个分数。这只能说明存在一种可行处理，作者实际采用的流程仍待核实。
+
+不下载数据也能做一次交叉核对。运行 `python audits/bns-disk/check.py`，用每行的 MSE 和 R² 反推允许的目标方差。模型可以各自给出不同预测，但同一行的两项评分必须用相同预测。两个模型若共用同一批等权目标，方差应相同。两个区间不相交，说明在这些条件下两行无法同时成立。仅靠这一步还不能判断具体哪一行有出入。
 
 ## Credits and data terms
 

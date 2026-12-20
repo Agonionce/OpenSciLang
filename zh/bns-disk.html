@@ -192,6 +192,14 @@
           <p>六位小数最近舍入时，向两侧各放宽 0.0000005。式 (11) 的 MSE 至少为 0.0033395，但从 R² 换算的 MSE 至多约 0.003330416。即使允许两个中点也没有交集。作为对照，式 (3) 的两个区间有交集。</p>
           <p>以上检验要求两个指标共用同一组目标、预测和权重。不同样本、不同预处理或其他指标定义可能改变结果。仅凭表格无法还原作者的实际流程。</p>
         </details>
+        <details id="table-only">
+          <summary>进阶 · 如果拿不到模拟数据呢？</summary>
+          <p>两个模型可以给出不同的预测，只要它们对同一批等权目标评分，目标方差就必须相同。每个模型的两项评分仍须共用该模型的预测。用表中两项分数反推方差，给每个数的末位留出半个单位。</p>
+          <p class="identity">Var(y) = MSE / (1 − R²)</p>
+          <p>PySR_Free_Core · 0.006969394 – 0.006971495 M☉²<br>PyOperon · 0.006949089 – 0.006951684 M☉²</p>
+          <p>这里显示近似值。按精确分数，第一行的下界 6679/958333 大于第二行的上界 5395/776071。两个区间不相交。仅凭这一步，无法判断具体哪一行有出入。</p>
+          <a class="text" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/bns-disk/check.py">仅用表 1 复算 · Python ↗</a>
+        </details>
         <details>
           <summary>两位投稿者的复算与 Python 代码</summary>
           <p><a class="text" href="./community.html#pr-318">@Monkeypox966 · #318</a> <span>式 (3) 与标定样本</span></p>
