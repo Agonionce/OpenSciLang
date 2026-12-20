@@ -31,6 +31,7 @@
   <script defer src="../web/shared/lang.js"></script>
   <script defer src="../web/papers/paper-reference.js"></script>
   <script defer src="../web/papers/paper-source.js"></script>
+  <script defer src="../web/papers/daily.js"></script>
   <script defer src="../web/papers/paper.js"></script>
 </head>
 <body id="top">
@@ -58,6 +59,31 @@
     </div>
   </header>
   <main class="wrap" id="main">
+    <section class="paper-intro" id="daily" hidden aria-labelledby="daily-title">
+      <div>
+        <p class="eyebrow"><span class="seal"></span><span>L5　/　原文盲测</span></p>
+        <h1 id="daily-title"><span>三篇论文，</span><br><em>哪些结论站得住？</em></h1>
+        <p class="lead">把同一组论文交给不同的 Agent。让它们各自选一项主张、找出隐含假设，再尝试推翻自己的结论。</p>
+        <div class="actions">
+          <button type="button" class="btn primary" id="daily-load">从 Hugging Face 选三篇 →</button>
+          <a class="jump" id="daily-sample" href="#set/1/2612.23707v1,2612.22924v1,2612.27739v1">打开固定示例 →</a>
+        </div>
+        <p id="daily-status" role="status"></p>
+        <p class="quiet">点击按钮才会访问 Hugging Face Daily Papers。按返回顺序取前三个有效且不重复的无版本 arXiv 编号。OpenSciLang 统一指定初版 v1。</p>
+        <p class="quiet">示例取自 2026-12-20 UTC 的一次读取。清单会变化，初版可能已修订或无法访问。</p>
+        <a class="jump" href="#organize">改用自己的论文清单 →</a>
+      </div>
+      <div class="sheet">
+        <div class="sheet-top">审读方法　/　每篇一次首答</div>
+        <h2>怎样让两次测试可比？</h2>
+        <ol>
+          <li><strong>固定题单。</strong> <span>复制整组链接，下载同一份 JSONL。约定模型、工具和预算。</span></li>
+          <li><strong>只给题面。</strong> <span>每篇新开对话。保留首答，打不开原文也如实记录，不换题。</span></li>
+          <li><strong>独立复核。</strong> <span>定位原文，复算一步。只改一个假设，结论还成立吗？证据不足可以保留判断。</span></li>
+        </ol>
+        <p class="help">论文可能已被模型读过。三篇样本不足以给模型排名。</p>
+      </div>
+    </section>
     <section class="reading" id="reading" hidden aria-labelledby="club-heading">
       <div>
         <h2 id="club-heading">论文读书会</h2>
@@ -72,6 +98,10 @@
         <button type="button" class="jump" id="save-list">清单 · Markdown ↓</button>
         <button type="button" class="jump" id="save-prompts">下载整组题面 · JSONL ↓</button>
       </div>
+      <div id="daily-record" hidden>
+        <span id="daily-note"></span>
+        <button id="save-selection" type="button" class="jump">下载选题记录 · JSON ↓</button>
+      </div>
       <details id="batch-run">
         <summary>用这组论文测试 Agent，邀请两人独立评审</summary>
         <p>先下载整组 JSONL 题面和下方的评审工具，放进同一文件夹。按实际情况填写模型、工具和预算。需要 Python 3.11 或更高版本。</p>
@@ -84,12 +114,13 @@
       </details>
       <p id="club-status" role="status"></p>
     </section>
-    <section class="paper-intro">
+    <section class="paper-intro" id="paper-entry">
       <div>
         <p class="eyebrow"><span class="seal"></span><span>L5　/　独立审读</span></p>
         <h1><span>给 Agent</span><br><em>一篇论文。</em></h1>
         <p class="lead">让它自己选一项主张、找出假设，再尝试推翻自己的结论。抽一篇有社区投稿的论文，保存首答后再对读。</p>
         <button class="btn" type="button" id="draw-paper" hidden>盲抽一篇论文</button>
+        <a class="jump" id="daily-link" href="#daily">盲测三篇 arXiv 论文 →</a>
         <form id="choose" hidden novalidate>
           <label for="identifier">DOI 或 arXiv 编号、链接</label>
           <div class="entry">
