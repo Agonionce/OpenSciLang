@@ -80,9 +80,9 @@ Two fresh AI sessions each saw one numbered prompt, with access to the specified
 
 **[Batch review](../casebook/RUN.md) · [批量复核](../casebook/RUN.md#中文)**
 
-For a repeatable selection from 79 sources, use the local paper runner. It keeps missing responses and source failures visible and compares the reasons of two independent reviewers. [Try the three-paper review](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c).
+Use `--papers 02 03 04` for those exact handout prompts, `--papers all` for all nine, or draw a separate sample from the 79-source casebook. The runner preserves missing responses and access failures. Two readers can compare their reasons offline. [Try the casebook review](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=en#ref-bcfed489d60c).
 
-从 79 份来源中按固定编号或种子抽取一批题。工具会保留缺答与原文访问失败的数量，支持两位评审分别填写依据、对照分歧。[试评三篇论文的首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c)。
+用 `--papers 02 03 04` 指定题单上的三篇原题，或用 `--papers all` 选取全部九篇。也可从另一套 79 份来源的案例库抽样。工具会保留缺答与原文访问失败的数量，支持两位评审分别填写依据、离线对照分歧。[试评案例库首答](https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c)。
 
 **[The matching layer](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#layer) · [匹配层](https://ephemeral6.github.io/OpenSciLang/zh/research.html#layer)**
 

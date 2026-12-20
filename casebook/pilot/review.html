@@ -150,7 +150,13 @@ const checks = {
 const keys = Object.keys(checks), grades = ["supported","partial","missing"];
 const rows = run.rows.filter(r => r.status === "reply");
 const reviews = Object.fromEntries(rows.map(r => [r.id,Object.fromEntries(keys.map(k => [k,{rating:"",reason:""}]))]));
-const paper = r => r.input.split("\n",1)[0];
+// Both prompt sets put the citation directly above the primary source URL.
+const citations = new Map(run.rows.map(r => {
+  const lines = r.input.split("\n");
+  const i = lines.findIndex(line => line.startsWith("https://"));
+  return [r.id, {title:lines[i-1] || lines[0], url:lines[i]}];
+}));
+const paper = r => citations.get(r.id).title;
 const criterion = k => t(...checks[k].slice(0,2));
 const node = (tag,text,cls="") => {
   const el = document.createElement(tag); el.textContent = text; el.className = cls; return el;
@@ -166,7 +172,7 @@ function show() {
   $("item").textContent = ($("source").selectedIndex+1)+" / "+run.rows.length+"   ·   "+r.id;
   $("title").textContent = paper(r);
   $("prompt").textContent = r.input;
-  const url = r.input.split("\n",2)[1];
+  const url = citations.get(r.id).url;
   $("source-url").hidden = true;
   try {
     const target = new URL(url);

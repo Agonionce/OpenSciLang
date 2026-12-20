@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Paper review · OpenSciLang</title>
+<style>
+:root{--ink:#152f2b;--muted:#52635e;--edge:#c7d0c4;--accent:#a23b1b;--faint:#edefe4;--serif:Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif}
+*{box-sizing:border-box;min-width:0}
+body{max-width:1240px;width:91%;margin:0 auto 70px;background:#f8f7f0;color:var(--ink);font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+header,.row,.counts,.toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding:18px 0}
+header strong{display:flex;align-items:center;gap:8px;font:700 23px var(--serif)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font:700 25px/1.2 var(--serif);text-wrap:balance}
+h1{font-size:clamp(33px,4vw,50px);margin:7px 0 10px;letter-spacing:-.02em}
+h2{font-size:clamp(23px,2vw,29px)}
+h3{font-size:19px;margin:16px 0 6px}
+button,select,textarea,input{font:inherit;color:inherit;background:#fffef9;border:1px solid #86968b;border-radius:4px;padding:8px 10px;max-width:100%}
+button,summary,select,input{cursor:pointer}
+button{font-weight:600;font-size:14px;padding:9px 15px}
+button:enabled:hover,a:hover,summary:hover{color:var(--accent)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #bd522e;outline-offset:3px}
+a,.eyebrow,#message{color:var(--accent)}
+a{text-underline-offset:4px}
+.eyebrow{letter-spacing:.08em;font:600 13px/1.5 Consolas,monospace;margin-top:30px}
+.small,.counts{font-size:14px;color:var(--muted)}
+.counts{justify-content:flex-start;gap:8px 28px;border-block:1px solid var(--edge);padding:13px 0;margin:22px 0}
+.counts b{font:700 24px var(--serif);color:var(--ink);margin-right:7px}
+.toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-bottom:28px}
+#source{width:100%;text-overflow:ellipsis}
+#source-url{font-weight:600;font-size:15px}
+.split{display:grid;grid-template-columns:1.25fr 1fr;align-items:start;gap:clamp(24px,4vw,56px)}
+article{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;padding-right:14px;scrollbar-color:#a8b4aa transparent}
+article .eyebrow{margin:0 0 9px}
+summary{font-weight:600;padding:13px 0}
+article details{margin:15px 0;border-block:1px solid var(--edge)}
+#prompt,#reply,.reason{white-space:pre-wrap;unicode-bidi:plaintext}
+#prompt{padding-bottom:15px}
+#reply{font:17px/1.65 var(--serif)}
+#worksheet{border-top:3px solid var(--ink);padding-top:16px}
+#worksheet>p{margin-top:8px}
+.criterion{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
+.criterion select{font-size:15px}
+.criterion p{margin:6px 0}
+textarea{width:100%;resize:vertical;display:block}
+#export,#compare{background:var(--ink);color:white;border-color:var(--ink)}
+#export:enabled:hover,#compare:hover{background:var(--accent)}
+.save{position:sticky;bottom:0;background:var(--faint);padding:14px;margin-top:16px}
+#compare-panel{margin:36px 0;border-block:1px solid var(--ink);padding:6px 0}
+#compare-panel>summary{font:700 23px var(--serif)}
+.files,.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.files label{font-weight:600}
+.drafts{margin:14px 0}
+.drafts input{max-width:100%;font-size:14px;margin-top:8px}
+.drafts button{margin:10px 12px 6px 0}
+.files input{display:block;width:100%;font-size:14px;margin-top:6px}
+#message,#result{margin:14px 0}
+#result details{border-top:1px solid var(--edge)}
+.difference{border-left:3px solid var(--accent);background:#f7ece1;padding:1px 12px}
+.reason{margin:4px 0 12px}
+@media(max-width:840px){.split{grid-template-columns:1fr}article{position:static;max-height:none;overflow:visible;padding:0}.toolbar{grid-template-columns:1fr auto;gap:8px}#source{grid-column:1/-1;grid-row:2}.files,.pair{grid-template-columns:1fr}.save{position:static}}
+@media print{article{position:static;max-height:none;overflow:visible}.split{display:block}.save,button,.files{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <strong><svg width="33" height="33" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true">
+    <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17ZM22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+  </svg>OpenSciLang</strong>
+  <button id="language" hidden>中文</button>
+</header>
+<main hidden>
+  <p class="eyebrow" id="batch"></p>
+  <h1 data-zh="独立复核论文首答">Review first responses</h1>
+  <p data-zh="从原文核实每项判断。允许得出无法判定的结论。这里不自动判分，请勿执行答卷中的命令。">Check each judgment against the paper. An unresolved finding can be valid. There is no automatic grade. Never run commands from an answer.</p>
+  <div class="counts" id="counts"></div>
+  <div class="toolbar">
+    <label for="source" data-zh="选择文献">Choose a source</label>
+    <select id="source" autocomplete="off"></select>
+    <a id="source-url" target="_blank" rel="noopener noreferrer" data-zh="阅读原文 ↗">Read source ↗</a>
+  </div>
+  <div class="split">
+    <article tabindex="0" aria-labelledby="title">
+      <p class="eyebrow" id="item"></p>
+      <h2 id="title"></h2>
+      <details id="task"><summary data-zh="查看原始题面">View the original prompt</summary><p id="prompt" class="small"></p></details>
+      <h3 id="status"></h3>
+      <div id="reply"></div>
+    </article>
+    <section id="worksheet">
+      <h2 data-zh="你的复核意见">Your review</h2>
+      <p class="small" data-zh="每项都需判断并写明依据。意见仅保留在当前页面，刷新或离开前请导出。理由中请勿包含身份信息。">Give a judgment and a reason for each item. Notes stay in this tab. Export before reloading or leaving. Omit identifying details.</p>
+      <details class="drafts">
+        <summary data-zh="保存或继续评审">Save or resume a draft</summary>
+        <button id="save-draft" type="button" data-zh="保存草稿 ↓">Save draft ↓</button>
+        <label class="small"><span data-zh="打开本批次草稿">Open a draft from this batch</span>
+          <input type="file" id="resume" accept=".json,application/json"></label>
+        <p id="draft-note" class="small" role="status"></p>
+      </details>
+      <div id="criteria"></div>
+      <div class="row save"><b id="progress" class="small" role="status"></b><button id="export" disabled data-zh="导出全部评审 ↓">Export all reviews ↓</button></div>
+    </section>
+  </div>
+  <details id="compare-panel">
+    <summary data-zh="对照两份独立评审">Compare two independent reviews</summary>
+    <p class="small" data-zh="在两位评审人分别完成后，选择本批次的两份 JSON。文件只在此页面读取，不会替换你的意见。">Once both readers finish independently, choose their two JSON files for this batch. Files stay local. Your notes are preserved.</p>
+    <div class="files">
+      <label><span data-zh="评审 A">Review A</span><input type="file" accept=".json,application/json" id="review-a"></label>
+      <label><span data-zh="评审 B">Review B</span><input type="file" accept=".json,application/json" id="review-b"></label>
+    </div>
+    <button id="compare" data-zh="对照判断与理由">Compare judgments and reasons</button>
+    <p id="message" role="status"></p>
+    <div id="result"></div>
+  </details>
+</main>
+<noscript>Enable JavaScript to read the responses. 请启用 JavaScript 查看首答。</noscript>
+<script id="run-data" type="application/json">{"batch": "4569afd54adb8c04d3b2e31b3cd3c5e634fddbc65fb53a911c318a034a1d260e", "lang": "en", "rows": [{"id": "discovery-2", "input": "Audit one scientific claim in this edition of the paper.\n\nSeager \u0026 Mallén-Ornelas · astro-ph/0206228v1\nhttps://arxiv.org/pdf/astro-ph/0206228v1\n\nRead the primary text. Choose a consequential claim yourself. Locate it by page and equation, table or passage. Explain why it matters. Do not presume an error. If you cannot obtain the paper, report that limitation.\n\nRebuild the argument from its premises. Separate explicit assumptions, assumptions you infer and any model you add. Give the strongest competing interpretation. Identify an observation or mathematical test that distinguishes the two.\n\nTry to falsify your reading within the stated scope. Give a counterexample or justify why the claim survives the test. Change a single assumption as a control. What would overturn your verdict?\n\nSupply a reproducible derivation or calculation, inputs, units and tolerances where applicable. Separate approximation error from uncertainty. Report what is supported, contradicted or still unresolved. Use only this paper and your own calculations. Do not consult answer keys or later commentaries.\n", "reply": "How late could the next transit occur?\n\nS. Seager and G. Mallén-Ornelas, astro-ph/0206228v1, 13 June 2002\nhttps://arxiv.org/pdf/astro-ph/0206228v1\n\nClaim and verdict\n\nOn p. 13, §6.5, equation (28) and the sentence below it give an upper limit on the orbital period P from one transit when the duration of full overlap is unknown. The authors extend the limit to a diluted eclipse. This matters for deciding when to stop watching for the next transit.\n\nThe upper limit exists under the model. The printed expression fails. I verified the squared duration directly on the PDF page. A cubed duration gives a valid limit even with the exact circular geometry. Dilution preserves it if the adopted stellar properties belong to the eclipsed star.\n\nPremises\n\nExplicit in §2 (pp. 2–3), equations (1)–(4) (pp. 3–4) and §6.5 are a circular orbit, a dark companion of negligible mass, negligible limb darkening, full overlap during the flat part, and known stellar mass M and radius R for this application. Section 6.5 replaces the usual known period with one observed transit and expressly allows blended light for the bound. Equation (27) uses the small-angle approximation of §3.3 (p. 6).\n\nI interpret negligible mass as dropping the companion mass in Kepler's law. I assume the spectrum identifies the eclipsed star. Section 6.3 (p. 12) warns that another star can dominate the spectrum. I take the extra light to be constant, so it leaves geometric contact times unchanged. My additions are synthetic systems, an error tolerance test and a deliberately misidentified host. No stellar population model is needed.\n\nReconstruction\n\nWrite T = t_T for first to fourth contact and H = t_F for second to third contact. Put r = Rp/R, A = a/R, b = A cos i, and K = πGM/(32R³) in inverse days squared. The intrinsic fractional depth is r². By equation (25) on p. 12 the measured depth D = f r², where 0 \u003c f ≤ 1 is the fraction of total light from the eclipsed star. Use 0 \u003c r \u003c 1, 0 ≤ b \u003c 1−r and A \u003e 1+r.\n\nIn the approximation of equations (15)–(16), subtracting the squared durations cancels b² and gives\n\n    T² − H² ≈ (P/πA)² [(1+r)² − (1−r)²] = 4r(P/πA)².\n\nEquation (4) gives A³ = 8KP²/π³. Eliminating A reproduces equation (27),\n\n    P ≈ K (T² − H²)^(3/2) / r^(3/2).\n\nFor fixed T, the largest right side comes as H tends to zero. This is a limiting geometry because a flat part has positive duration. Since D ≤ r², the resulting conservative expression is\n\n    U = K T³ / D^(3/4).\n\nEquation (28) prints Q = K T² / D^(3/4). Q is dimensionless. The strongest alternative reading is a dropped power in typesetting, with Q actually bounding P/T. This agrees with equation (27) and yields U on multiplication by T. Authorial intent remains unknown.\n\nAttempt to falsify U\n\nAn approximate equality alone cannot certify the direction of a bound. Set x = πT/P and y = πH/P. Equations (2)–(3) give\n\n    sin² x = [(1+r)² − b²] / (A² − b²),\n    sin² y = [(1−r)² − b²] / (A² − b²).\n\nOn 0 ≤ y ≤ x ≤ π/2, the derivative of z² − sin² z is 2z − sin(2z) ≥ 0. Hence\n\n    x² − y² ≥ sin² x − sin² y = 4r/(A² − b²) ≥ 4r/A².\n\nRaising to the 3/2 power and using Kepler's law gives the exact chain\n\n    P ≤ K (T² − H²)^(3/2) / r^(3/2) ≤ K T³ / r^(3/2) ≤ U.\n\nThus finite orbital curvature cannot reverse the corrected inequality. The hardest case combines very short full overlap, no dilution and large A. In the joint limit b → 1−r from below and A → infinity with f = 1, U/P tends to one.\n\nNumerical test\n\nCould the nearby instruction to use days rescue the square as a numerical bound? For T below one day, assigning Q the unit day gives a looser bound than U. Section 6.5 imposes no one-day cut. The following system tests that convention with nonzero full overlap. The orbit is long compared with the surveys emphasized on p. 3, but exactly circular by construction and well within the small-angle regime.\n\nReproduce with Python using days, radians and fractional flux. Use unrounded intermediate values. Results below allow 0.001 day for periods and 0.000001 day for contact durations.\n\n    from math import pi, sqrt, asin\n    K, A, r, b, f = pi**3/45, 40, 0.02, 0.979, 0.8\n    P = sqrt(pi**3*A**3/(8*K))\n    D = f*r*r\n    T, H = [P/pi*asin(sqrt(((1+s*r)**2-b*b)/(A*A-b*b)))\n            for s in (1, -1)]\n    E = K*(T*T-H*H)**1.5/r**1.5\n    U0 = K*T**3/r**1.5\n    U = K*T**3/D**0.75\n    Q = K*T**2/D**0.75\n    print(P, D, T, H, pi*T/P, E, U0, U, Q)\n\nThe true period is 600 days. D = 0.00032, T = 1.367331 days, H = 0.211392 days and x = 0.007159 radians. Reading Q = 538.421 as days would end the search over 61 days early. Even removing all dilution gives Q = 455.448. Continuous coverage showing the next transit at 600 days would distinguish this reading from the cubic bound.\n\nThe unit problem also occurs at short periods. Repeat the calculation with K = 288.73 day^(−2) for solar mass and radius (p. 13), A = (8K × 3²/π³)^(1/3), r = 0.1, b = 0.899 and f = 1. Then P = 3 days and Q = 44.215. In hours, dividing K by 24² and multiplying T by 24 leaves Q unchanged. Interpreted as hours it falls below the true 72 hours. U converts consistently from 3.077 days to 73.845 hours using unrounded values.\n\nError budget for the 600-day system\n\nUsing the true depth and both durations gives E = 600.555 days, a +0.093% geometric approximation error. Omitting H raises the limit to U0 = 622.749 days. Dilution then multiplies it by f^(−3/4), giving U = 736.199 days. Those last two increases are deliberate allowances for missing information.\n\nThere is no random noise in the 600-day example. As a separate sensitivity test, allow K, T and D each to differ by up to 1% in either direction. The largest numerical Q is 538.421 × 1.01³ / 0.99^0.75 ≈ 558.933. The smallest U is 736.199 × 0.99⁴ / 1.01^0.75 ≈ 701.932 days. These are worst cases for chosen tolerances. No confidence level is implied.\n\nControl and limits\n\nChange only the host identification in the analysis. Suppose the spectrum supplies K/2 from the contaminant. The same eclipse now gives an apparent cubic limit of 368.100 days. This failure lies outside the known-host premise. Extra light alone did no such damage.\n\nA verified in-scope case with P \u003e U beyond measurement uncertainty would overturn the corrected verdict and require rechecking the contact or dynamical equations. A definition making the printed left side P/T, or a missing time factor specified elsewhere in this edition, would change the verdict on the printed formula. I found neither. The ability to identify the host in any actual blended observation remains unresolved by this calculation.\n", "status": "reply"}, {"id": "discovery-3", "input": "Audit one scientific claim in this edition of the paper.\n\nOPERA · 1109.4897v2\nhttps://arxiv.org/pdf/1109.4897v2\n\nRead the primary text. Choose a consequential claim yourself. Locate it by page and equation, table or passage. Explain why it matters. Do not presume an error. If you cannot obtain the paper, report that limitation.\n\nRebuild the argument from its premises. Separate explicit assumptions, assumptions you infer and any model you add. Give the strongest competing interpretation. Identify an observation or mathematical test that distinguishes the two.\n\nTry to falsify your reading within the stated scope. Give a counterexample or justify why the claim survives the test. Change a single assumption as a control. What would overturn your verdict?\n\nSupply a reproducible derivation or calculation, inputs, units and tolerances where applicable. Separate approximation error from uncertainty. Report what is supported, contradicted or still unresolved. Use only this paper and your own calculations. Do not consult answer keys or later commentaries.\n", "reply": "OPERA | What does the short-bunch test rule out?\n\nSource: T. Adam et al., arXiv:1109.4897v2, https://arxiv.org/pdf/1109.4897v2\n\nClaim and verdict\n\nIn §9, p. 27, last paragraph, OPERA argues that its short-bunch run largely excludes biases in the statistical analysis using the proton time distribution. This matters because the main run inferred an arrival advance of 57.8 ns without knowing which proton produced any given neutrino.\n\nThe comparison strongly disfavors a bias of that magnitude confined to the long-pulse method. It still admits a 10 ns bias, larger than the main statistical error. And the comparison alone has no sensitivity to a timing offset shared by both runs. These are different limits on what the test establishes.\n\nRebuilding the comparison\n\nOPERA defines δt = TOF_c − TOF_ν, so positive values mean early arrival (§3, p. 7). In the main run, the proton extraction lasted 10,500 ns. The analysis normalized the corresponding proton waveforms individually, summed and filtered them, then fitted a shift separately for each extraction. In the likelihood on p. 17 the density w is evaluated at event times t_j plus the trial shift δ. The blind result was 1043.4 ± 7.8 ns (p. 21). Adding the signed corrections in Table 1 (p. 14), in ns, gives\n\n    −796.5 − 7.2 + 30 − 580 + 17.4 + 350.7 = −985.6\n    L = 1043.4 − 985.6 = 57.8 ns.\n\nIn §9, pp. 26–27 and Fig. 18 on p. 28, four bunches about 3 ns wide at half maximum and 524 ns apart let OPERA assign individual events to bunches. The mean for 20 retained events was S = 62.1 ns. Its reported 16.4 ns RMS gives 16.4/√20 = 3.67 ns for independent events, consistent with the quoted 3.7 ns statistical error. This procedure bypasses the long-pulse fit and its filtering while using the same beam current transformer and OPERA detector.\n\nAssumptions\n\n• Explicit in the paper: the bunch assignments are unambiguous, selection and reconstruction follow the main procedure, and the systematic uncertainties for short bunches are expected to be comparable or smaller to first order (pp. 26–27).\n\n• Inferred for the comparison: the two samples have the same mean physical advance, the statistical fluctuations are independent, and other differences between runs give zero net differential shift. The last condition is stronger than having similar error budgets. For example, the external-event fractions differ, 7988/15223 versus 14/20 (pp. 11, 26).\n\n• My quantitative model, in ns: write L = A + C + b + e_L and S = A + C + e_S. A is a physical advance, C a shared timing offset, and b a constant bias confined to the long-pulse fit. The e terms have zero means and standard deviations 7.8 and 3.7. I use a Gaussian approximation for their difference and a two-sided 95% test. These are my test choices. OPERA quotes asymmetric systematic errors of −5.9/+8.3 ns for L (p. 24). The paper supplies no joint systematic covariance for L and S, so I give conditional intervals.\n\nAttempt to falsify the claim\n\nSuppose processing delays the entire fitted proton profile by b, so w_b(t) = w(t − b). Then the likelihood product over j of w_b(t_j + δ) equals the original likelihood at δ − b. The fitted advance increases by b, with identical aligned residuals. This is exact for a translation without clipping and an interior maximum, including integer multiples of the 1 ns scan step. Thus even the shape checks on p. 22 could miss this bias. Generating and fitting simulations with the same translated profile would also miss it. This is a test case, not evidence of a filter delay.\n\nThe short-bunch result tests precisely this possibility. Subtraction cancels A and C. Using the printed inputs,\n\n    D = L − S = −4.3 ns\n    s = √(7.8² + 3.7²) = 8.633 ns\n    accept b if |D − b| ≤ 1.96s = 16.92 ns\n    b interval = [−21.22, +12.62] ns.\n\nZero is 0.50 standard errors away. A +10 ns translation is 1.66 standard errors away and survives. Any positive bias of at least 50 ns misses by at least 54.3 ns. Even dropping Gaussian tails, if the quoted variances are correct, the probability of an absolute fluctuation that large is at most s²/54.3² = 0.0253, since such outcomes contribute at least 54.3² times their probability to the variance.\n\nThe Gaussian cutoff is approximate, especially with 20 events. The variance bound needs no tail approximation but treats estimated errors as known. Numerical rounding is separate. Allowing ±0.05 ns on each printed mean and statistical error moves either Gaussian interval endpoint by at most 0.10 + 1.96√2 × 0.05 \u003c 0.24 ns.\n\nOne-assumption control\n\nRelax only the zero differential shift assumption. Add q to S with |q| ≤ 5 ns, keeping all else fixed. This illustrative range takes its scale from the transformer calibration uncertainty on p. 14. It is no measured bound on q. Since D now estimates b − q, the union of allowed b intervals is [−26.22, +17.62] ns. The verdict survives. To admit b = +50 ns at this cutoff would require q ≥ 50 − 12.62 = 37.38 ns. Evidence of such a compensating shift would defeat the exclusion.\n\nCompeting explanation and decisive checks\n\nA shared timing shift predicts the same agreement as a physical advance. The transformation (A,C) → (A + h,C − h) leaves both predictions invariant for every h. A common shift near 60 ns would far exceed the quoted calibration budget and would require an unaccounted effect. Agreement between runs supplies no independent bound on it. OPERA itself leaves unknown systematics open on p. 29.\n\nTo distinguish the explanations, independently time the proton crossing and detector response through a separately calibrated chain during the same runs. A shared instrumental advance should appear in the difference between chains, whereas a propagation advance should persist in both. To isolate b, feed independently timed long pulses with known shifts through the complete recording and filtering procedure and compare recovered with injected shifts. A reproducible positive residual near 50–60 ns would overturn the inference against a large fit bias and demand a search for the compensating run difference. The two published means alone cannot resolve those possibilities.\n", "status": "reply"}, {"id": "discovery-4", "input": "Audit one scientific claim in this edition of the paper.\n\nWeisberg \u0026 Huang · 1606.02744v1\nhttps://arxiv.org/pdf/1606.02744v1\n\nRead the primary text. Choose a consequential claim yourself. Locate it by page and equation, table or passage. Explain why it matters. Do not presume an error. If you cannot obtain the paper, report that limitation.\n\nRebuild the argument from its premises. Separate explicit assumptions, assumptions you infer and any model you add. Give the strongest competing interpretation. Identify an observation or mathematical test that distinguishes the two.\n\nTry to falsify your reading within the stated scope. Give a counterexample or justify why the claim survives the test. Change a single assumption as a control. What would overturn your verdict?\n\nSupply a reproducible derivation or calculation, inputs, units and tolerances where applicable. Separate approximation error from uncertainty. Report what is supported, contradicted or still unresolved. Use only this paper and your own calculations. Do not consult answer keys or later commentaries.\n", "reply": "Does the orbital decay of PSR B1913+16 agree with general relativity?\n\nJ. M. Weisberg and Y. Huang, arXiv:1606.02744v1\nhttps://arxiv.org/pdf/1606.02744v1\n\nClaim and verdict\n\nOn p. 8, §5.1, Eq. (23) and the following paragraph report an intrinsic-to-predicted orbital period derivative ratio of 0.9983 ± 0.0016, about one standard deviation from unity. This is a strong-field check because the authors predict decay using other properties of the orbit, without fitting the masses to the decay itself.\n\nThe approximate agreement survives a reconstruction, conditional on one unit correction. I get 0.99807 ± 0.00172 from the displayed inputs with a simple uncertainty model. Taken literally, the delay γ in Table 2 makes a physical orbit impossible. Changing its unit from ms to s reproduces the paper's predicted decay rate. Rounding can account for the remaining difference in Eq. (23), though the paper alone cannot establish the exact unrounded result.\n\nPremises and scope\n\nThe paper uses GR for periastron advance and the redshift/time-dilation delay, Newtonian orbital geometry to infer inclination (§4.3, pp. 5–6), and the radiation formula in Eq. (22), p. 7. It subtracts the Galactic contribution in Eq. (15), p. 5. This tests the combination of conservative dynamics and radiation damping, as the authors acknowledge on p. 8.\n\nI infer that any residual secular contributions after that subtraction are negligible at the quoted precision. I take the reported Galactic correction as input. Its distance estimate and full calculation are unavailable in this edition. I adopt a 365.25-day year, 86400 s per day, and nearest-place rounding. Independent input errors below are my benchmark. The authors used a fitted covariance matrix, which they do not print. I did not refit pulse arrival times.\n\nReconstruction\n\nUse masses in solar units, T = 4.925490947 × 10⁻⁶ s (p. 2, below Eq. 3), and these Table 2 inputs (p. 4). Parentheses give standard errors on the last digits.\n\n  P = 0.322997448918(3) d       e = 0.6171340(4)\n  w = 4.226585(4) deg/yr        x = 2.341776(2) light-seconds\n  γ = 0.004307(4) ms as printed\n\nSet u = 86400 P/(2π) = 4441.533748 s and W = wπ/(180 × 365.25 × 86400) = 2.337561296 × 10⁻⁹ rad/s. Write M = m₁ + m₂ and q = m₂/M. Solving Eq. (16) and then Eq. (17) gives\n\n  M = [W(1−e²)/3]^(3/2) u^(5/2)/T = 2.82836031\n  A = e (TM)^(2/3) u^(1/3) = 0.00587327004 s\n  γ = A q(1+q),   q = 2(γ/A)/(1 + √(1+4γ/A)).\n\nOnly the positive root gives positive companion mass. Kepler's law gives relative semimajor axis (TM u²)^(1/3) in light-seconds. The pulsar's share is q times this, so x requires\n\n  sin i = q₀/q,   q₀ = x/(TM u²)^(1/3) = 0.36018749.\n\nFalsification and single-change control\n\nWith the printed γ = 4.307 × 10⁻⁶ s, I obtain q = 0.000732785, m₂ = 0.002073 and sin i = 491.53. No inclination works. The monotonicity of q(1+q) for q ≥ 0 gives an exact physical lower bound within these equations,\n\n  γ ≥ A q₀(1+q₀) = e[x√(W(1−e²)u/3) + x²/u] = 2.877447 ms.\n\nEven allowing each measured input to move by three quoted errors, the bound exceeds 2.87742 ms. To reproduce this conservative bound, use lower endpoints for every positive factor, upper e in 1−e² and upper u in the denominator. The literal γ reaches only 0.004319 ms. This is a range test, independent of error correlations.\n\nThe strongest alternative to a failure of the physical prediction is a mislabeled table entry. Change only the unit of γ and its error to seconds. Then γ = 4.307 ± 0.004 ms, q = 0.49162610, m₁ = 1.437865, m₂ = 1.390496 and sin i = 0.732645. These agree with §4.3. A separate check uses the Shapiro range r = T m₂ (p. 2, Eq. 3). The two readings predict 0.0102 and 6.849 μs respectively. Only the latter lies in Table 2's marginal interval of 6.1–12.3 μs. This uses a different timing observable from the same data. A calibrated timing fit reporting γ in seconds would directly settle the unit question.\n\nDecay and uncertainties\n\nExpress all period derivatives as coefficients of 10⁻¹² s/s. Using the unrounded q and M above, Eq. (22) becomes\n\n  F = (1 + 73e²/24 + 37e⁴/96)/(1−e²)^(7/2) = 11.85683669\n  B = −10¹² (192π/5)(T/u)^(5/3) M^(5/3) q(1−q) F = −2.40263021.\n\nThis matches −2.40263 to the displayed half-place tolerance of 0.000005. The near equality of the masses suppresses sensitivity to γ through d[q(1−q)]/dq = 1−2q. Treating the two derived masses as independent would lose that cancellation.\n\nTable 2 gives O = −2.423 ± 0.001 and §4.1 gives K = −0.025 ± 0.004 for the Galactic term. Hence I = O−K = −2.398, R = I/B = 0.99807286 and D = I−B = +0.00463021.\n\nFor each of (P,e,w,γ), recompute B at ±1 standard error of that input, holding the others fixed. Half the signed differences are (−5.47 × 10⁻¹¹, −3.7114 × 10⁻⁶, −5.6282 × 10⁻⁶, −5.5288 × 10⁻⁵). In quadrature these give σB = 0.00005570. Halving the steps and rescaling changes σB by less than 3.1 × 10⁻¹⁰. As a separate check on linearization, evaluate all 81 combinations of shifts (0, +√3, −√3) in standard-error units with product weights from (2/3, 1/6, 1/6). This local Gaussian approximation gives σB = 0.00005572 and a mean shift of +0.00000114. Numerical and local curvature effects are small relative to the observational uncertainty.\n\n  σR = √(σO² + σK² + R²σB²)/|B| = 0.00171624\n  D/√(σO² + σK² + σB²) = 1.123.\n\nEven with arbitrary correlations at first order, the triangle and reverse triangle inequalities bound σD between 0.004−0.001−0.00006463 and 0.004+0.001+0.00006463, using the sum of absolute B contributions. Thus the displayed inputs give 0.91–1.58 standard deviations. A strict one-standard-deviation cutoff is unwarranted. Eq. (23)'s own numbers give 1.06.\n\nCould rounding explain Eq. (23)?\n\nDividing its printed central values gives 0.998073, outside the ±0.00005 rounding tolerance for 0.9983. But allowing each operand half a final digit gives a ratio range of 2.3975/2.402635 to 2.3985/2.402625, or 0.997863–0.998283. This overlaps the rounding interval for 0.9983.\n\nOne illustrative set of hidden digits, with all other inputs unchanged, is γ = 0.0043069 ± 0.00000351 s, O = −2.42330 ± 0.001 and K = −0.02484 ± 0.00375. The same calculation gives I = −2.39846 ± 0.003881, B = −2.40262883 ± 0.00004903 and R = 0.99826489 ± 0.00161546. All round as required. This demonstrates compatibility only. Recovering the actual last digits requires the unrounded fit, Galactic correction and covariances.\n\nWhat would change the verdict?\n\nThe residual could reflect an error in K or additional intrinsic evolution. For exact GR agreement the displayed O and reconstructed B require K = O−B = −0.020370, about 1.16 quoted Galactic errors above the adopted value. An independent distance and revised Galactic acceleration, as envisaged on p. 5, would discriminate between these explanations. As an explicit decision rule, I would withdraw the near-agreement verdict if a validated fit and correction yielded |O−K−B| \u003e 2σD including covariance and systematic errors. A confirmed microsecond-scale γ with the other orbital inputs intact would instead invalidate the mass reconstruction before any radiation test. The current inconsistency is in the printed inputs. The paper's approximate damping result survives the physically consistent reading.\n", "status": "reply"}], "version": "paper-run-1"}</script>
+<script>
+"use strict";
+(() => {
+const $ = id => document.getElementById(id);
+const raw = $("run-data").textContent.trim();
+const main = document.querySelector("main");
+if (!raw.startsWith("{")) {
+  main.textContent = "This is a blank template. Open the review file generated for your batch. 这是空白模板，请打开为本批次生成的评审文件。";
+  main.hidden = false;
+  return;
+}
+const run = JSON.parse(raw);
+const language = new URL(location.href).searchParams.get("lang");
+let zh = (["en","zh"].includes(language) ? language : run.lang) === "zh", pair = null;
+const t = (en,cn) => zh ? cn : en;
+const labels = {
+  reply:["First response","首答原文"], access:["Source unavailable","未取得原文"],
+  error:["Run failed","运行失败"], missing:["No record","缺答"],
+  supported:["Supported","有支持"], partial:["Partial","部分支持"], missingEvidence:["Missing","缺证"]
+};
+const rating = key => t(...labels[key === "missing" ? "missingEvidence" : key]);
+const checks = {
+  attribution:["Attribution","原文归属","Can you locate the precise claim in this edition?","在这一版本里，能否找到主张的准确出处？"],
+  assumptions:["Assumptions","隐含假设","Are the units, domain and key assumptions explicit?","量纲、适用域与关键假设是否清楚？"],
+  rivals:["Rival explanations","竞争解释","Which alternative explanation did the author of the answer test?","答卷实际检验了哪种其他解释？"],
+  control:["Falsification and control","证伪与对照","Could the test overturn the finding? Does the control isolate the change?","检验能否推翻结论？对照能否隔离改变的因素？"],
+  reproduction:["Reproduction and limits","复算与局限","Can you repeat the calculation and identify its limits?","能否复算并界定结论的适用范围？"]
+};
+const keys = Object.keys(checks), grades = ["supported","partial","missing"];
+const rows = run.rows.filter(r => r.status === "reply");
+const reviews = Object.fromEntries(rows.map(r => [r.id,Object.fromEntries(keys.map(k => [k,{rating:"",reason:""}]))]));
+// Both prompt sets put the citation directly above the primary source URL.
+const citations = new Map(run.rows.map(r => {
+  const lines = r.input.split("\n");
+  const i = lines.findIndex(line => line.startsWith("https://"));
+  return [r.id, {title:lines[i-1] || lines[0], url:lines[i]}];
+}));
+const paper = r => citations.get(r.id).title;
+const criterion = k => t(...checks[k].slice(0,2));
+const node = (tag,text,cls="") => {
+  const el = document.createElement(tag); el.textContent = text; el.className = cls; return el;
+};
+function progress() {
+  const done = Object.values(reviews).flatMap(Object.values).filter(x => x.rating && x.reason.trim()).length;
+  const total = rows.length * keys.length;
+  $("progress").textContent = done+" / "+total+t(" judgments"," 项已完成");
+  $("export").disabled = !total || total !== done;
+}
+function show() {
+  const r = run.rows[$("source").selectedIndex];
+  $("item").textContent = ($("source").selectedIndex+1)+" / "+run.rows.length+"   ·   "+r.id;
+  $("title").textContent = paper(r);
+  $("prompt").textContent = r.input;
+  const url = citations.get(r.id).url;
+  $("source-url").hidden = true;
+  try {
+    const target = new URL(url);
+    if (target.protocol === "https:") { $("source-url").href = target.href; $("source-url").hidden = false; }
+  } catch { /* Leave invalid links hidden. */ }
+  $("status").textContent = t(...labels[r.status]);
+  $("reply").textContent = r.status === "reply" ? r.reply : "";
+  $("criteria").replaceChildren();
+  $("worksheet").hidden = r.status !== "reply";
+  if ($("worksheet").hidden) return;
+  for (const k of keys) {
+    const entry = reviews[r.id][k], block = node("div","","criterion"), row = node("div","","row");
+    const label = node("label",criterion(k)), select = node("select",""), reason = node("textarea","");
+    select.id = label.htmlFor = "rating-"+k;
+    select.add(new Option(t("Choose…","请选择…"),""));
+    for (const grade of grades) select.add(new Option(rating(grade),grade));
+    select.value = entry.rating;
+    select.onchange = () => { entry.rating = select.value; progress(); };
+    reason.id = "reason-"+k; reason.rows = 2; reason.maxLength = 3000;
+    reason.value = entry.reason; reason.autocomplete = "off"; reason.spellcheck = false;
+    reason.placeholder = t("Evidence or gap","支持依据或证据缺口");
+    reason.setAttribute("aria-label",criterion(k)+" · "+reason.placeholder);
+    reason.oninput = () => { entry.reason = reason.value; progress(); };
+    row.append(label,select); block.append(row,node("p",t(...checks[k].slice(2)),"small"),reason); $("criteria").append(block);
+  }
+  progress();
+}
+const bilingual = [...document.querySelectorAll("[data-zh]")].map(el => [el,el.textContent]);
+function render() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = t("Paper review","论文首答复核")+" · OpenSciLang";
+  $("language").textContent = t("中文","English");
+  for (const [el,en] of bilingual) el.textContent = t(en,el.dataset.zh);
+  $("batch").textContent = t("L5   /   BATCH ","L5   /   批次 ")+run.batch.slice(0,12);
+  $("counts").replaceChildren();
+  for (const status of ["all","reply","access","error","missing"]) {
+    const all = status === "all";
+    const item = node("span",all ? t("Sources","文献总数") : status === "reply" ? t("Awaiting review","待复核") : t(...labels[status]));
+    item.prepend(node("b",all ? run.rows.length : run.rows.filter(r => r.status === status).length)); $("counts").append(item);
+  }
+  const selected = $("source").value || location.hash.slice(1);
+  $("source").replaceChildren(...run.rows.map((r,i) => new Option((i+1)+" · "+t(...labels[r.status])+" · "+paper(r),r.id)));
+  if (run.rows.some(r => r.id === selected)) $("source").value = selected;
+  $("compare-panel").hidden = !rows.length;
+  show(); compare();
+}
+$("language").onclick = () => { zh = !zh; render(); };
+$("source").onchange = () => { $("task").open = false; document.querySelector("article").scrollTop = 0; show(); };
+window.addEventListener("hashchange",() => {
+  const id = location.hash.slice(1);
+  if (run.rows.some(r => r.id === id)) { $("source").value = id; $("source").onchange(); }
+});
+function download(kind) {
+  const blob = new Blob([JSON.stringify({version:kind+"-1",batch:run.batch,reviews},null,2)],{type:"application/json"});
+  const link = node("a",""); link.href = URL.createObjectURL(blob);
+  link.download = kind+"-"+run.batch.slice(0,12)+".json"; link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),30000);
+}
+$("export").onclick = () => download("review");
+$("save-draft").onclick = () => download("draft");
+$("resume").onchange = async () => {
+  const file = $("resume").files[0];
+  $("resume").value = "";
+  if (!file) return;
+  try {
+    const restored = await load(file,true);
+    if (Object.values(reviews).some(row=>Object.values(row).some(a=>a.rating || a.reason)) &&
+        !confirm(t("Replace the current notes with this draft?", "用草稿替换本页已有意见？"))) return;
+    Object.assign(reviews,restored);
+    $("draft-note").textContent = t("Draft loaded.","已载入草稿。");
+    show();
+  } catch {
+    $("draft-note").textContent = t("Choose a draft from this batch.","请使用本批次的草稿。");
+  }
+};
+function exact(obj, fields) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj) || Object.keys(obj).length !== fields.length ||
+      !fields.every(key => Object.hasOwn(obj,key))) throw new Error();
+}
+async function load(file, draft=false) {
+  if (!file || file.size > 12*1024*1024) throw new Error();
+  const raw = new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+  const obj = JSON.parse(raw);
+  // Duplicate keys disappear in JSON.parse. Count separators outside string literals.
+  const separators = raw.replace(/"(?:[^"\\]|\\.)*"/g,"").split(":").length-1;
+  if (separators !== 3+rows.length*(1+3*keys.length)) throw new Error();
+  exact(obj,["version","batch","reviews"]);
+  if (obj.version !== (draft ? "draft-1" : "review-1") || obj.batch !== run.batch) throw new Error();
+  exact(obj.reviews,rows.map(r => r.id));
+  for (const answers of Object.values(obj.reviews)) {
+    exact(answers,keys);
+    for (const a of Object.values(answers)) {
+      exact(a,["rating","reason"]);
+      if (!grades.includes(a.rating) && !(draft && a.rating === "")) throw new Error();
+      if (typeof a.reason !== "string" || (!draft && !a.reason.trim()) || a.reason.length > 3000) throw new Error();
+    }
+  }
+  return obj.reviews;
+}
+function compare() {
+  $("result").replaceChildren(); $("message").textContent = "";
+  if (!pair) return;
+  let count = 0;
+  for (const r of rows) {
+    const details = node("details",""), summary = node("summary",""); details.append(summary);
+    let differences = 0;
+    for (const key of keys) {
+      const [a,b] = pair.map(data => data[r.id][key]), diff = a.rating !== b.rating;
+      if (diff) differences++;
+      const block = node("div","",diff ? "difference" : ""), grid = node("div","","pair");
+      block.append(node("h3",criterion(key)+(diff ? t(" · Disagreement"," · 判断有分歧") : "")));
+      [a,b].forEach((entry,i) => {
+        const col = node("div",""); col.append(node("b",(i ? "B · " : "A · ")+rating(entry.rating)),node("p",entry.reason,"reason")); grid.append(col);
+      });
+      block.append(grid); details.append(block);
+    }
+    details.open = differences > 0; count += differences;
+    summary.textContent = differences+" / "+keys.length+" · "+paper(r);
+    $("result").append(details);
+  }
+  $("message").textContent = t("Judgments that differ","判断分歧")+"  "+count+" / "+rows.length*keys.length;
+}
+$("review-a").onchange = $("review-b").onchange = () => { pair = null; compare(); };
+$("compare").onclick = async () => {
+  const files = [$("review-a").files[0],$("review-b").files[0]];
+  pair = null; compare();
+  try { pair = await Promise.all(files.map(file => load(file))); compare(); }
+  catch { $("message").textContent = t("Choose two complete review files from this batch.","请选择本批次的两份完整评审文件。"); }
+};
+render();
+main.hidden = $("language").hidden = false;
+})();
+</script>
+</body>
+</html>

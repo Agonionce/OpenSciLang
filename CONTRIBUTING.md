@@ -87,4 +87,4 @@ GitHub 默认折叠下表中的生成文件。请修改源文件，在仓库根�
 | `lesson/guide-*.html`, `lesson/transit-*.html` | `tools/transit_lesson.py` | `python tools/transit_lesson.py` |
 | `agent-data.js` | `openscilang/cli.py`, `openscilang/problems.py` | `python tools/agent_data.py` |
 | `openscilang/sources.py`, `skills/openscilang/scripts/lab.py` | `casebook/sources-*.jsonl`, `openscilang/` | `python tools/sync_skill.py` |
-| `casebook/pilot/review.html` | `casebook/review-template.html`, `casebook/run.py`, `casebook/pilot/first-answers.jsonl` | `python tools/package_paper_run.py --refresh` |
+| `casebook/{pilot,arxiv}/review.html` | `casebook/review-template.html`, `casebook/run.py`, each example's `first-answers.jsonl` | `python tools/package_paper_run.py --refresh` |
