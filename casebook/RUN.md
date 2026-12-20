@@ -46,6 +46,21 @@ Then follow steps 2–5. Each paper gets a number such as `paper-01`. The tool c
 
 For a group discussion, select **QR cards · A4**. Open the downloaded HTML and print or save as PDF. Each code opens one paper in the selected language. Cards exclude import notes, filenames and answers. Check the identifiers before distributing them. Record the exact edition you used, especially when an arXiv version is missing. Familiarity with a paper or its solutions is still possible.
 
+## Review two agents
+
+Open the [three-paper comparison](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#daily), enable **Record two first replies per paper** and choose a list. You can also enable **Compare two agents** on any paper. Keep A and B in the same order. Record a reply, a note about an unavailable source or a run error for each. Leave missing entries blank.
+
+Under **Prepare for independent review**, save **Prompts**, **Agent A** and **Agent B** in the same folder as [the offline runner](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3.1/openscilang-papers.pyz). Use the same prompt file for both runs. Replace each model, tool and budget description with the actual conditions. Use fresh directories.
+
+```sh
+python openscilang-papers.pyz prepare study-a --prompts openscilang-prompts-en.jsonl --lang en --model "A and version" --tools "papers and Python" --budget "one reply per paper"
+python openscilang-papers.pyz prepare study-b --prompts openscilang-prompts-en.jsonl --lang en --model "B and version" --tools "papers and Python" --budget "one reply per paper"
+python openscilang-papers.pyz review study-a out-a --jsonl openscilang-agent-a-en.jsonl
+python openscilang-papers.pyz review study-b out-b --jsonl openscilang-agent-b-en.jsonl
+```
+
+Keep Markdown and raw agent files private. They include failure notes. Check both `review.html` files for identifying details before giving each to two independent readers. For each batch, compare the two readers’ judgments as in step 5. For A versus B, first check whether they chose the same claim. Keep separate conclusions when their claims differ.
+
 ## Connect an existing runner
 
 Each line in `study/prompts.jsonl` has `id`, `key` and `input`. Forward only `input`. Preserve `id` and `key` verbatim in the wrapper. Return one UTF-8 JSON line per recorded result with exactly one string field named `reply`, `access` or `error` in addition to those two identifiers. For example, in Python:
@@ -91,6 +106,21 @@ python openscilang-papers.pyz prepare study --prompts openscilang-prompts-zh.jso
 工具会核对清单顺序、文献链接和题面原文，保留本批次的选题与指纹。准备好后，复核无需原始导出文件。批量调用请用带 `key` 的 `study/prompts.jsonl`。自选题按 `paper-01` 等编号，与下文固定九篇题单的题面不同。
 
 读书会可点击“整组扫码题卡 · A4”，打开下载的 HTML，打印或另存为 PDF。每个二维码指向对应语言的单篇题面，卡片不含导入笔记、文件名或首答。分发前请检查编号，记录实际阅读的版本。自选论文也可能在模型训练中出现过。
+
+### 复核两个 Agent
+
+打开[三篇论文盲测](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#daily)，勾选「每篇记录 A、B 两份首答」再选题。也可以在任意论文页勾选「对照两个 Agent 的首答」。各篇保持 A、B 顺序一致，选择作答状态并填入原答或失败说明，缺答留空。
+
+展开「交给独立评审」，依次下载「题面」「Agent A」「Agent B」，与[离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3.1/openscilang-papers.pyz)放在同一目录。两次使用同一份题面。按实情填写各自的模型、工具和预算，使用新目录。
+
+```sh
+python openscilang-papers.pyz prepare study-a --prompts openscilang-prompts-zh.jsonl --lang zh --model "A 的模型和版本" --tools "原文与 Python" --budget "每篇一次首答"
+python openscilang-papers.pyz prepare study-b --prompts openscilang-prompts-zh.jsonl --lang zh --model "B 的模型和版本" --tools "原文与 Python" --budget "每篇一次首答"
+python openscilang-papers.pyz review study-a out-a --jsonl openscilang-agent-a-zh.jsonl
+python openscilang-papers.pyz review study-b out-b --jsonl openscilang-agent-b-zh.jsonl
+```
+
+Markdown 和原始作答文件含失败说明，请留在本地。检查两份 `review.html` 中的身份线索，再让两位评审独立复核。每一批都能按第 5 步对比两位评审的判断。比较 A 与 B 时，先看两者检验的是否是同一主张。若选题不同，应分别记录结论。
 
 ### 使用固定题单
 

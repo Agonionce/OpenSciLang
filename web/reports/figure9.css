@@ -1,10 +1,14 @@
 * {box-sizing:border-box}
+[hidden] {display:none!important}
 body {margin:0;background:#f8f7f0;color:#152f2b;font:15px/1.42 system-ui,"Microsoft YaHei",sans-serif}
 main {max-width:660px;margin:0 auto;padding:clamp(12px,3vw,22px)}
 header,footer,.legend {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 header {border-bottom:1px solid #aab9ae;padding-bottom:2px}
 a,#swap {display:inline-flex;align-items:center;min-height:40px;color:#136056;text-underline-offset:3px;font-size:14px;font-weight:600}
 #language {min-width:40px;justify-content:center}
+#share,#open-quiz {margin-left:auto;font-size:13px;min-height:40px;color:#136056;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#share-note:empty {display:none}
+#manual-link {width:100%;padding:8px;font-size:16px}
 .brand {font:bold 20px Georgia,serif;color:#152f2b;text-decoration:none}
 h1 {font:normal clamp(23px,5vw,32px)/1.16 Georgia,"Songti SC",serif;margin:14px 0 0;letter-spacing:-.02em;text-wrap:balance}
 p {margin:7px 0;color:#435853;font-size:14px}
@@ -36,6 +40,8 @@ footer {margin-top:12px;padding-top:6px;border-top:1px solid #c6d0c6}
   footer {margin-top:8px}
 }
 @media(max-width:360px) {
+  .brand {font-size:17px}
+  #share,#open-quiz {font-size:12px}
   .legend {font-size:11px}
   footer {gap:0;margin-top:5px;padding-top:2px}
   footer a,#swap {font-size:12px}

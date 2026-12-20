@@ -262,11 +262,25 @@
       <div>
         <p id="record-source"></p>
         <label class="pair-mode"><input type="checkbox" id="paired" autocomplete="off" aria-controls="pair-help pair-second pair-status"> <span data-zh="对照两个 Agent 的首答">Compare two agents</span></label>
-        <p id="pair-help" class="quiet" hidden data-zh="把同一题面分别发到两个新对话。每篇都用相同的 A、B 顺序粘贴原文，无法查阅时也保留原答。">Send the same prompt to two fresh chats. Keep A and B in the same order across papers. Paste both first replies, including access failures.</p>
-        <label for="response"><span id="solo-label" data-zh="首答原文（可选）">First response (optional)</span><span id="pair-label" hidden data-zh="Agent A · 首答原文">Agent A · First response</span></label>
+        <p id="pair-help" class="quiet" hidden data-zh="把同一题面分别发到两个新对话，保持 A、B 顺序一致。粘贴首答或填写失败说明。留空计为缺答。">Send the same prompt to two fresh chats. Keep A and B in the same order. Paste each reply or describe the failure. Blank entries count as missing.</p>
+        <div class="response-heading">
+          <label for="response"><span id="solo-label" data-zh="首答原文（可选）">First response (optional)</span><span id="pair-label" hidden>Agent A</span></label>
+          <select data-outcome="a" hidden aria-label="Outcome for A" data-zh-aria-label="A 的作答状态" autocomplete="off">
+            <option value="reply" data-zh="首答原文">First response</option>
+            <option value="access" data-zh="无法查阅原文">Source unavailable</option>
+            <option value="error" data-zh="运行错误">Run error</option>
+          </select>
+        </div>
         <textarea id="response" rows="5" autocomplete="off" spellcheck="false" placeholder="Paste the original answer here, or download a blank review." data-zh-placeholder="粘贴原始回答，或直接下载空白复核表。"></textarea>
         <div id="pair-second" hidden>
-          <label for="response-b" data-zh="Agent B · 首答原文">Agent B · First response</label>
+          <div class="response-heading">
+            <label for="response-b">Agent B</label>
+            <select data-outcome="b" aria-label="Outcome for B" data-zh-aria-label="B 的作答状态" autocomplete="off">
+              <option value="reply" data-zh="首答原文">First response</option>
+              <option value="access" data-zh="无法查阅原文">Source unavailable</option>
+              <option value="error" data-zh="运行错误">Run error</option>
+            </select>
+          </div>
           <textarea id="response-b" rows="5" autocomplete="off" spellcheck="false" placeholder="Paste the other agent’s original answer." data-zh-placeholder="粘贴另一位 Agent 的原始回答。"></textarea>
         </div>
         <div id="pair-status" hidden>
@@ -276,6 +290,17 @@
         <p class="quiet" data-zh="作答仅保留在当前页面，不会上传或自动判分。切换语言或离开前请下载。">Responses stay on this page with no upload or automatic grading. Download before switching language or leaving.</p>
         <button type="button" class="btn" id="save" data-zh="下载复核草稿 ↓">Download review draft ↓</button>
         <button type="button" class="btn" id="save-pair" hidden></button>
+        <details id="offline-pair" hidden>
+          <summary data-zh="交给独立评审 · 导出 JSONL">Prepare for independent review · JSONL</summary>
+          <p class="quiet" data-zh="同一组题面下载一次，A、B 各下载一份记录。每条最多 128 KiB。Markdown 和作答文件含失败说明，请留在本地。">Download the prompts once and the two records separately. Each entry can use up to 128 KiB. Keep Markdown and response files private because they include failure notes.</p>
+          <div class="pair-files">
+            <button type="button" class="jump" id="pair-prompts" data-zh="题面 ↓">Prompts ↓</button>
+            <button type="button" class="jump" id="pair-a">Agent A ↓</button>
+            <button type="button" class="jump" id="pair-b">Agent B ↓</button>
+          </div>
+          <p role="status" id="pair-message"></p>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#review-two-agents" data-zh-href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#复核两个-agent" target="_blank" rel="noopener" data-zh="用 Python 生成两份评审页 ↗">Build both review sheets with Python ↗</a>
+        </details>
       </div>
     </section>
     <footer>
