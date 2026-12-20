@@ -11,12 +11,13 @@ const coarse = example("digits-2");
 const ci = require("../web/reports/report-ci.js");
 const audit = require("../web/reports/report-core.js");
 
-function check(t, content, extra = {}, file = "input report.txt") {
+function check(t, content, extra = {}, file = "input report.txt", matrix) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),"osl-ci-"));
   t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
   const root = path.join(dir,"work");
   fs.mkdirSync(root);
   fs.writeFileSync(path.join(root,"input report.txt"), content);
+  if (matrix !== undefined) fs.writeFileSync(path.join(root,"matrix.json"),matrix);
   fs.writeFileSync(path.join(dir,"outside.txt"), coarse);
   if (file === "shortcut/outside.txt") {
     fs.symlinkSync(dir, path.join(root,"shortcut"), process.platform === "win32" ? "junction" : "dir");
@@ -31,7 +32,7 @@ function check(t, content, extra = {}, file = "input report.txt") {
   assert.ifError(r.error);
   assert.equal(r.stderr, "");
   const lines=fs.readFileSync(out,"utf8").trimEnd().split("\n");
-  assert.equal(lines.length, 7);
+  assert.equal(lines.length, 9);
   const outputs = Object.fromEntries(lines.map(s=>[s.slice(0,s.indexOf("=")),s.slice(s.indexOf("=")+1)]));
   return {code:r.status, outputs, summary:fs.readFileSync(summary,"utf8"), stdout:r.stdout};
 }
@@ -42,6 +43,7 @@ test("action counts matrices, reports ambiguity and enforces an optional span li
     const result = check(t,text,{"INPUT_MAX-ERROR-SPAN":span});
     assert.equal(result.code,0);
     assert.deepEqual(result.outputs,{status:"compatible",policy:"passed",count,
+      "matrix-status":"not-requested",conflicts:"",
       "min-errors":"0","max-errors":span,"error-span":span,"replay-url":""});
     assert.ok(result.summary.includes("| " + count + " | 0 | " + span + " | " + span + " |"));
   }
@@ -60,6 +62,34 @@ test("fixed total errors do not imply a unique table", t => {
   const strict = check(t,report,{"INPUT_REQUIRE-UNIQUE":"true"});
   assert.equal(strict.code,1);
   assert.equal(strict.outputs.policy,"failed");
+});
+
+test("compare a supplied matrix even when the total, accuracy and supports agree", t => {
+  const run = (matrix,report = example("same-total"),extra = {}) => check(t,report,
+    {INPUT_MATRIX:"matrix.json","INPUT_MAX-ERROR-SPAN":"0",...extra},undefined,matrix);
+  const json = name => fs.readFileSync(path.join(folder,"examples",name+".json"),"utf8");
+  for (const value of [json("matrix"), "[[120,3],[6,122]]"]) {
+    const r = run(value);
+    assert.deepEqual([r.code,r.outputs["matrix-status"],r.outputs.conflicts],[0,"matched",""]);
+    assert.match(r.summary,/Supplied matrix · matched/);
+    const strict = run(value, undefined, {"INPUT_REQUIRE-UNIQUE":"true"});
+    assert.deepEqual([strict.code,strict.outputs["matrix-status"],strict.outputs.policy],[1,"matched","failed"]);
+  }
+  const stale = run(json("stale"));
+  assert.deepEqual([stale.code,stale.outputs.status,stale.outputs.policy,stale.outputs["matrix-status"]],
+    [1,"compatible","failed","mismatch"]);
+  assert.equal(stale.outputs.conflicts,"a.precision,b.precision,a.recall,b.recall");
+  assert.doesNotMatch(JSON.stringify(stale),/119|123|matrix\.json|0\.95/);
+  assert.equal(run("[[121,2],[5,122]]").outputs.conflicts,"b.support");
+  const big = "A 1 1 1 1000000000\nB 1 1 1 1000000000\naccuracy 0.90 2000000000";
+  const r = run("[[900000000,100000000],[100000000,900000000]]",big);
+  assert.deepEqual([r.code,r.outputs.status,r.outputs["matrix-status"]],[3,"unresolved","matched"]);
+  for (const value of [undefined,"bad secret","[]","[[0,0],[0,-1]]",json("matrix")+" ".repeat(16384)]) {
+    const invalid = run(value);
+    assert.deepEqual([invalid.code,invalid.outputs["matrix-status"]],[2,"invalid"]);
+    assert.doesNotMatch(JSON.stringify(invalid),/secret/);
+  }
+  assert.equal(run(undefined,undefined,{INPUT_MATRIX:"../outside.txt"}).code,2);
 });
 
 test("the download, bilingual setup and checked-in workflow agree, including for unrelated PRs", () => {

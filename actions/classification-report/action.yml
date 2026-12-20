@@ -5,6 +5,10 @@ inputs:
   report:
     description: Workspace-relative path to a UTF-8 binary classification report (up to 16 KiB).
     required: true
+  matrix:
+    description: Optional workspace-relative path to a 2x2 JSON array of integer counts in report order, actual rows and predicted columns.
+    required: false
+    default: ''
   max-error-span:
     description: Maximum allowed difference between largest and smallest compatible total errors. Leave blank for no limit.
     required: false
@@ -21,7 +25,11 @@ outputs:
   status:
     description: compatible, incompatible, unresolved or invalid
   policy:
-    description: passed or failed for compatible reports, otherwise not-evaluated
+    description: passed or failed for compatible reports, including any requested matrix check, otherwise not-evaluated
+  matrix-status:
+    description: not-requested, not-evaluated, invalid, matched or mismatch
+  conflicts:
+    description: Comma-separated names of conflicting fields, support first. Blank if none or not evaluated.
   count:
     description: Number of compatible matrices in decimal, blank if unknown
   min-errors:
