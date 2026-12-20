@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T08:36:00Z</updated>
+  <updated>2026-12-20T09:24:43Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html</id>
+    <title>模拟降温时，读数之和能一步增加 50% 吗？</title>
+    <updated>2026-12-20T09:24:43Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html" type="text/html" />
+    <category term="热扩散" />
+    <summary>两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？</summary>
+    <content type="html">&lt;p&gt;两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比三种舍入规则，找出抛物线初值下累计误差首次严格小于上界的步数。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/521"&gt;@GavinNull · #521&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/dublin.html</id>
     <title>潮位真的上涨了 199 毫米吗？</title>
