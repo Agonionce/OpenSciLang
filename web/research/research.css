@@ -191,7 +191,7 @@ textarea:focus,select:focus {outline:2px solid #337260;outline-offset:1px}
 .verify input {flex:none}
 @media(max-width:960px) {
   .intro {grid-template-columns:1fr;gap:10px;margin:30px 0 24px}
-  #levels a {padding:10px 12px;font-size:14px}
+  #levels a {padding:10px 5px;font-size:14px}
   #levels svg {width:40px}
   .study {gap:3%;grid-template-columns:1.2fr 1fr}
   #choices {gap:14px}
@@ -200,7 +200,9 @@ textarea:focus,select:focus {outline:2px solid #337260;outline-offset:1px}
   .study {grid-template-columns:minmax(0,1fr);gap:22px}
   #levels a {display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:12px 1px;font-size:12px;line-height:1.4}
   #levels span {overflow-wrap:anywhere}
-  :lang(en) #levels span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #levels:lang(en) {grid-template-columns:repeat(6,minmax(0,1fr))}
+  #levels:lang(en) a {grid-column:span 2;display:grid;grid-template-columns:auto auto;gap:3px 8px;padding:8px 2px}
+  #levels:lang(en) a:nth-child(-n+2) {grid-column:span 3}
   #levels b {font-size:16px}
   #levels svg {width:35px}
   #choices {flex-direction:column;gap:0;padding:10px 0;margin-bottom:13px}

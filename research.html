@@ -180,9 +180,9 @@
           <select id="mcp-task">
             <option value="challenge" data-zh="L3 · 混合样本实验">L3 · Mixed samples</option>
             <option value="probe" data-zh="检查连接 · 只读取两道题的编号">Check connection · List two IDs</option>
-            <option value="proof" data-zh="L4 · 证明周期网格上的最优界">L4 · Prove a sharp bound on periodic meshes</option>
-            <option value="reference" data-zh="指定论文 · DOI 或 arXiv 版本">Your paper · DOI or arXiv edition</option>
-            <option value="paper" data-zh="独立审读 · 随机抽取原文">Independent audit · Draw a source</option>
+            <option value="proof" data-zh="L4 · 证明周期网格上的最优界">L4 · Sharp periodic mesh bound</option>
+            <option value="reference" data-zh="指定论文 · DOI 或 arXiv 版本">Your DOI or arXiv version</option>
+            <option value="paper" data-zh="独立审读 · 随机抽取原文">Audit a random source</option>
           </select>
           <pre id="mcp-example" data-zh="用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？">Use OpenSciLang’s get_challenge for mixed-samples in English. Solve it independently and preserve the first answer. Then use check_submission on the certificate. Which proof steps still need review?</pre>
           <button class="btn" type="button" id="copy-example" data-zh="复制试用提示词">Copy example prompt</button>
@@ -205,7 +205,7 @@
           </select>
           <label for="skill-source" data-zh="安装来源">Install from</label>
           <select id="skill-source" disabled>
-            <option value="repo">GitHub · Ephemeral6/OpenSciLang</option>
+            <option value="repo">GitHub · OpenSciLang</option>
             <option value="site" selected data-zh="项目网站 · 只下载技能">Project site · Skill only</option>
           </select>
           <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
@@ -218,12 +218,12 @@
           <p><a class="jump" href="./paper.html" data-zh="无需安装，直接用 DOI 或 arXiv 编号生成题面 →">Use a DOI or arXiv ID without installing anything →</a></p>
           <label for="skill-task" data-zh="2　新开对话，选择复核任务">2　Try one check in a fresh chat</label>
           <select id="skill-task" disabled>
-            <option value="report" data-zh="复算一份满分报告 · 合成示例">Audit a perfect-looking report · Synthetic</option>
-            <option value="figure9" data-zh="从图 9 复算行星检测的两项指标">Recalculate two planet detection scores from Figure 9</option>
-            <option value="digits" data-zh="从精确率和召回率反推手写数字识别结果">Recover accuracy for handwritten digits</option>
+            <option value="report" data-zh="复算一份满分报告 · 合成示例">Perfect scores · Synthetic</option>
+            <option value="figure9" data-zh="图 9 · 行星检测的两项指标">Figure 9 · Planet detection</option>
+            <option value="digits" data-zh="反推手写数字识别准确率">Digits · Recover accuracy</option>
             <option value="diffusion" data-zh="独立审读 · 一篇扩散方程论文">Review a paper on diffusion</option>
             <option value="paper" data-zh="复核自己提供的论文">Check a paper you supply</option>
-            <option value="draw" data-zh="从 79 份来源中抽一道独立审读题">Draw a source-only task from 79 sources</option>
+            <option value="draw" data-zh="从 79 份来源中抽一道独立审读题">Draw from 79 sources</option>
           </select>
           <pre id="skill-example" data-zh="使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。">Use the openscilang skill and run its built-in reconstruct --demo --json. Every score reads 1.00. Count the compatible confusion matrices and bound the number of mistakes. Construct the worst case and independently prove why one more mistake is impossible.</pre>
           <button class="btn" type="button" id="copy-skill-example" hidden data-zh="复制题面">Copy prompt</button>
