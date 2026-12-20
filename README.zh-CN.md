@@ -259,6 +259,8 @@ python tools/check_circuit.py
 
 ## 参与一次复核
 
+[查找投稿人或论文](https://ephemeral6.github.io/OpenSciLang/zh/community.html)。按用户名、PR 编号或 DOI 检索，查看简述并追溯原始证据。试读 [GW170817 两站复算](https://ephemeral6.github.io/OpenSciLang/zh/community.html#pr-406)。
+
 **[第一次投稿，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对一处原文、比较两组计算，在浏览器里生成投稿文件。[查看投稿指南](CONTRIBUTING.md)
 
 从[精选任务](https://ephemeral6.github.io/OpenSciLang/zh/#tasks)入手，或[探索 10,000 项候选任务](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)。任务库依据 Crossref 元数据生成，覆盖 8 个方向、50 个主题。请先读论文，确认[候选问题](docs/atlas.md)的前提是否成立。

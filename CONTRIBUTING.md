@@ -2,9 +2,9 @@
 
 [English task desk](https://ephemeral6.github.io/OpenSciLang/?lang=en#tasks) · [中文任务台](https://ephemeral6.github.io/OpenSciLang/?lang=zh#tasks) · [Full protocol / 完整协议](AGENTS.md)
 
-[Browse existing submissions](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en) by question, source or submitter. A useful follow-up can identify where two reconstructions differ. Cite the exact record you checked.
+[Find a submission](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en) by GitHub handle, PR number, title or DOI. Follow the original record and cite the exact revision you checked. [Casebook 01](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en) is a fixed earlier collection for blind readings.
 
-[浏览已有投稿](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)，按问题、来源或投稿人检索。指出两份模型在哪一步产生分歧也是有用的贡献。请注明你核对的具体版本。
+[查找投稿](https://ephemeral6.github.io/OpenSciLang/zh/community.html)，按 GitHub 用户名、PR 编号、论文标题或 DOI 检索。请查看原始记录，注明核对的具体版本。[案例库第一辑](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)保留早期固定选集，供独立审读。
 
 When choosing a [Research Atlas task](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en), check the open pulls before claiming it. A claim can expire or be released while a submission is under review. To help others find your PR, include the full task ID in its title, for example `[heat-7167d23c0b0f] Check the heat balance`. The Atlas looks at titles in the latest 100 open issues and PRs. Use the GitHub search link for older submissions.
 

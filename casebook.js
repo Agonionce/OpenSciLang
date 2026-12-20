@@ -82,6 +82,13 @@
     const matches = [...records.values()].filter(r => (!field || field === r.area) &&
       (!kind || kind === r.kind) && words.every(w => r.search.includes(w)));
     const pages = Math.ceil(matches.length/pageSize);
+    $("all-notes").hidden = matches.length > 0;
+    if (!matches.length) {
+      const terms = $("terms").value.trim();
+      const target = pageURL("community.html");
+      if (terms) target.hash = new URLSearchParams({q:terms}).toString();
+      $("all-notes").href = target;
+    }
     page = resetPage ? 1 : Math.max(1,Math.min(page,pages));
     const entries = $("entries");
     entries.replaceChildren(...matches.slice((page-1)*pageSize,page*pageSize).map(card));

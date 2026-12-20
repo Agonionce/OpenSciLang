@@ -24,6 +24,7 @@
   async function readings() {
     const url = new URL("paper-readings.json",window.OSL.root);
     url.searchParams.set("v",pool.revision);
+    url.searchParams.set("edition","bilingual");
     const response = await fetch(url,{credentials:"omit",referrerPolicy:"no-referrer"});
     if (!response.ok) throw Error("Unavailable");
     const data = await response.json();
@@ -47,7 +48,26 @@
     link.target = "_blank";
     link.href = "https://github.com/Ephemeral6/OpenSciLang/blob/" + pool.revision + "/" + path;
     link.textContent = t("Evidence and limits","证据与局限") + " · " + pool.revision.slice(0,7) + " ↗";
-    article.append(title,text,link);
+    article.append(title);
+    const guide = row.guide;
+    if (guide && typeof guide[lang] === "string" && guide[lang].trim()) {
+      const note = document.createElement("p");
+      note.textContent = guide[lang];
+      const credit = document.createElement("a");
+      credit.className = "jump";
+      credit.href = pageURL("community.html#note/" + path.slice("contributions/".length,-5));
+      credit.target = "_blank";
+      credit.rel = "noopener noreferrer";
+      credit.textContent = guide.pr ? "@" + guide.submitted_by + " · #" + guide.pr + " ↗"
+        : t("Initial example ↗","初始示例 ↗");
+      const original = document.createElement("details");
+      const label = document.createElement("summary");
+      label.textContent = t("Contributor’s original summary", "投稿原摘要");
+      original.append(label,text);
+      article.append(note,original,link,credit);
+    } else {
+      article.append(text,link);
+    }
     return article;
   }
   get("notes").ontoggle = async () => {
