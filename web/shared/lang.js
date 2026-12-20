@@ -11,6 +11,8 @@
     valid(preferred) ? preferred : (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
   const zh = lang === "zh";
   const t = (en, cn) => zh ? cn : en;
+  const englishCount = (n, one, many = one + "s") =>
+    n.toLocaleString("en-US") + " " + (n === 1 || n === 1n ? one : many);
   document.documentElement.lang = t("en","zh-CN");
   function pageURL(file, language = lang) {
     const destination = new URL(file, language === "zh" ? new URL("zh/", root) : root);
@@ -18,7 +20,7 @@
     return destination;
   }
   const briefCommand = id => "python swarm.py brief " + id + t(" --lang en", "");
-  window.OSL = {lang, zh, t, root, pageURL, briefCommand, locale: document.documentElement.lang};
+  window.OSL = {lang, zh, t, englishCount, root, pageURL, briefCommand, locale: document.documentElement.lang};
   if (zh && !chinesePage) {
     const atom = document.querySelector('link[type="application/atom+xml"]');
     if (atom) {

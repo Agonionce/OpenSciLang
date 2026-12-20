@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const {t: tr, zh, lang, locale, root, pageURL, briefCommand} = window.OSL;
+  const {t: tr, englishCount, zh, lang, locale, root, pageURL, briefCommand} = window.OSL;
   const $ = id => document.getElementById(id);
   const P = window.PaperSource;
   const repo = "https://github.com/Ephemeral6/OpenSciLang";
@@ -145,7 +145,7 @@
     const pool = $("with-notes").checked ? all.filter(r=>withNotes.has(r.paper.id)) : all;
     const n = pool.length;
     $("pool-size").textContent = tr(
-      count(n) + " of " + count(matches.length) + " results available for sampling.",
+      count(n) + " of " + englishCount(matches.length, "result") + " available for sampling.",
       "当前 " + count(matches.length) + " 项结果中，可抽取 " + count(n) + " 篇。");
     const size = $("club-count");
     size.max = String(Math.max(2,Math.min(n,P.limit)));
@@ -309,8 +309,10 @@
     page = Math.max(1,Math.min(limit,Number.isInteger(targetPage) ? targetPage : 1));
     const start = (page-1)*size;
     const visible = matches.slice(start,start+size);
+    const range = count(start+1) + "–" + count(start+visible.length) + " / ";
     $("result-count").textContent = matches.length
-      ? count(start+1)+"–"+count(start+visible.length)+" / "+count(matches.length)+tr(" tasks", " 项")
+      ? tr((matches.length === 1 ? "" : range) + englishCount(matches.length, "task"),
+           range + count(matches.length) + " 项")
       : tr("No matching tasks", "没有匹配的任务");
     $("page").max = limit;
     $("page").value = page;

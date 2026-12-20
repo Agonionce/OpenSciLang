@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const {t, lang, root, pageURL} = window.OSL;
+  const {t, englishCount, lang, root, pageURL} = window.OSL;
   const $ = id => document.getElementById(id);
   const repo = "https://github.com/Ephemeral6/OpenSciLang";
   const revision = "4fa1d15483de1f87835064f65a3fb8f47d6ee095";
@@ -92,9 +92,10 @@
     page = resetPage ? 1 : Math.max(1,Math.min(page,pages));
     const entries = $("entries");
     entries.replaceChildren(...matches.slice((page-1)*pageSize,page*pageSize).map(card));
+    const sources = new Set(matches.map(r => r.source)).size;
     $("total").textContent = matches.length ?
-      t(matches.length + " submissions · " + new Set(matches.map(r=>r.source)).size + " sources",
-        matches.length + " 份投稿 · " + new Set(matches.map(r=>r.source)).size + " 份来源") :
+      t(englishCount(matches.length, "submission") + " · " + englishCount(sources, "source"),
+        matches.length + " 份投稿 · " + sources + " 份来源") :
       t("No matches. Try a shorter query or reset the filters.","没有找到结果。请缩短关键词或清空筛选。");
     $("pager").hidden = pages < 2;
     $("prev").disabled = page === 1;

@@ -1,7 +1,7 @@
 "use strict";
 
 (() => {
-  const {t, zh} = window.OSL;
+  const {t, englishCount, zh} = window.OSL;
   const {parse, solve, decode, encode, normalized} = ReportAudit;
   const $ = id => document.getElementById(id);
   const input = $("report");
@@ -16,6 +16,7 @@
 weighted avg       0.88    0.88      0.87       40`;
   const fmt = n => n.toLocaleString("en-US");
   const errors = tab => tab[0][1] + tab[1][0];
+  const errorCount = n => t(englishCount(n, "error"), fmt(n) + " 个错误");
   const base = "https://ephemeral6.github.io/OpenSciLang/" +
     (zh ? "zh/classification-report.html" : "classification-report.html?lang=en");
   let current;
@@ -122,8 +123,8 @@ weighted avg       0.88    0.88      0.87       40`;
       }
       const low = errors(z.best), high = errors(z.worst);
       $("copy-card").disabled = $("copy-card").hidden = false;
-      const range = low === high ? fmt(low) : fmt(low) + t(" to "," 至 ") + fmt(high);
-      $("verdict").textContent = range + t(high === 1 && low === 1 ? " error" : " errors", " 个错误");
+      $("verdict").textContent = low === high ? errorCount(low) :
+        fmt(low) + t(" to "," 至 ") + fmt(high) + t(" errors", " 个错误");
       $("summary").textContent = z.count === 1n ? t("Exactly one integer matrix fits every displayed score.", "只有一张整数矩阵符合全部显示值。") :
         fmt(z.count) + t(" integer matrices fit all displayed scores.", " 张整数矩阵符合全部显示值。");
       $("axis").hidden = false;
@@ -193,7 +194,7 @@ weighted avg       0.88    0.88      0.87       40`;
     if (z.count) {
       lines.push(t("Actual rows, predicted columns, both in A/B order.", "行是真实类别，列是预测类别，均按 A、B 排列。"));
       for (const tab of z.count === 1n ? [z.best] : [z.best, z.worst]) {
-        lines.push("`" + JSON.stringify(tab) + "` · " + errors(tab) + t(" errors", " 个错误"));
+        lines.push("`" + JSON.stringify(tab) + "` · " + errorCount(errors(tab)));
       }
     }
     lines.push(t("Arithmetic compatibility cannot establish the original counts or identify a cause.", "算术相容性无法确认原始计数或差异成因。"),

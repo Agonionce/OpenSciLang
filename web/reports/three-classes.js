@@ -1,6 +1,6 @@
 "use strict";
 (() => {
-  const {t, zh} = window.OSL;
+  const {t, englishCount, zh} = window.OSL;
   const $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString("en-US");
   const letters = "ABC";
@@ -27,7 +27,7 @@
       group.querySelector("text").textContent = n;
     }
     $("cycle-title").textContent = t(
-      "A to B, B to C and C to A each have " + x + " errors. Each reverse direction has " + (10-x) + ".",
+      "A to B, B to C and C to A each have " + englishCount(x, "error") + ". Each reverse direction has " + (10-x) + ".",
       "A 到 B、B 到 C、C 到 A 各错 " + x + " 次，三个反方向各错 " + (10-x) + " 次。");
   }
   $("card").href = new URL("art/social/three-classes-" + (zh ? "zh" : "en") + ".png", window.OSL.root);

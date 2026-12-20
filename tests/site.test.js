@@ -6,6 +6,34 @@ const path = require("node:path");
 const vm = require("node:vm");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
+test("English labels agree with each count independently, including grouped search results", () => {
+  const window = {};
+  vm.runInNewContext(read("web/shared/lang.js"), {
+    URL, window, location:{href:"https://example.org/conjectures.html?lang=en"},
+    document:{
+      documentElement:{lang:"en"},
+      querySelectorAll:() => [],
+      getElementById:() => ({addEventListener(){}})
+    }
+  });
+  const {englishCount} = window.OSL;
+  const {catalogRows, filterRows, groupedRows} = require("../web/desk/conjectures.js");
+  const rows = catalogRows(JSON.parse(read("conjectures.json")));
+  const counts = q => {
+    const hits = filterRows(rows, {q});
+    return [englishCount(groupedRows(hits).length, "group"), englishCount(hits.length, "record")];
+  };
+  assert.deepEqual(counts("rlmrf-30-2"), ["1 group", "1 record"]);
+  assert.deepEqual(counts("cosmogen-2"), ["1 group", "2 records"]);
+  assert.deepEqual(counts("missing-search-term"), ["0 groups", "0 records"]);
+  assert.equal(englishCount(1, "source"), "1 source");
+  assert.equal(englishCount(1200, "task"), "1,200 tasks");
+  assert.equal(englishCount(0, "error"), "0 errors");
+  assert.equal(englishCount(1, "error"), "1 error");
+  assert.equal(englishCount(1n, "matrix", "matrices"), "1 matrix");
+  assert.equal(englishCount(2n, "matrix", "matrices"), "2 matrices");
+});
+
 test("README navigation reaches the experiment and an expanded local handoff", () => {
   for (const zh of [false, true]) {
     const file = read(zh ? "README.zh-CN.md" : "README.md").replaceAll("\r\n", "\n");
