@@ -9,7 +9,9 @@ import re
 import sys
 from zipfile import ZipFile
 
-VERSION = "paper-run-1"
+VERSION = "paper-run-2"
+REVIEW_FORMAT = "paper-run-1"  # Preserve batch IDs and drafts for unchanged inputs.
+PAPERS = {f"{n:02}": "discovery" if n == 1 else f"discovery-{n}" for n in range(1, 10)}
 LIMIT = 128 * 1024
 KINDS = ("reply", "access", "error")
 
@@ -18,7 +20,10 @@ def resource(name):
     if getattr(__loader__, "archive", None):
         with ZipFile(__loader__.archive) as archive:
             return archive.read(name).decode("utf-8")
-    return Path(__file__).with_name(name).read_text(encoding="utf-8")
+    base = Path(__file__).resolve().parent
+    if name.startswith("tasks-"):
+        base = base.parent / "prompts" / "discovery"
+    return (base / name).read_text(encoding="utf-8")
 
 
 def encode(value):
@@ -53,10 +58,11 @@ def write(path, text):
         stream.write(text)
 
 
-def sources(lang):
+def sources(lang, discovery=False):
     if lang not in ("en", "zh"):
         raise ValueError("Unknown language")
-    rows = resource(f"sources-{lang}.jsonl").splitlines()
+    collection = "tasks" if discovery else "sources"
+    rows = resource(f"{collection}-{lang}.jsonl").splitlines()
     result = {}
     for row in rows:
         item = json.loads(row, object_pairs_hook=unique)
@@ -64,6 +70,8 @@ def sources(lang):
         if key in result or not re.fullmatch("[a-z0-9-]+", key):
             raise ValueError("Invalid source ID in edition")
         result[key] = item["input"]
+    if discovery and set(result) != set(PAPERS.values()):
+        raise ValueError("Unexpected paper IDs in the nine-paper edition")
     return result
 
 
@@ -85,16 +93,30 @@ def select(pool, selection):
 
 
 def tasks(lang, selection):
-    pool = sources(lang)
-    return [{"id": key, "input": pool[key], "key": digest(pool[key])}
-            for key in select(pool, selection)]
+    if isinstance(selection, dict) and set(selection) == {"papers"}:
+        numbers = selection["papers"]
+        if (not isinstance(numbers, list) or not numbers or
+                not all(isinstance(n, str) and n in PAPERS for n in numbers) or
+                len(set(numbers)) != len(numbers)):
+            raise ValueError("Use distinct paper numbers from 01 to 09 or 'all'")
+        pool = sources(lang, discovery=True)
+        ids = [PAPERS[n] for n in numbers]
+    else:
+        pool = sources(lang)
+        ids = select(pool, selection)
+    return [{"id": key, "input": pool[key], "key": digest(pool[key])} for key in ids]
 
 
 def prepare(args):
-    if args.ids and args.seed is not None:
-        raise ValueError("Choose explicit IDs or seeded sampling")
-    selection = ({"ids": args.ids} if args.ids else
-                 {"count": args.count, "seed": args.seed if args.seed is not None else 0})
+    if (args.ids or args.papers) and args.seed is not None:
+        raise ValueError("Use --seed only for casebook sampling")
+    if args.papers:
+        selection = {"papers": list(PAPERS) if args.papers == ["all"] else
+                     [n.zfill(2) for n in args.papers]}
+    elif args.ids:
+        selection = {"ids": args.ids}
+    else:
+        selection = {"count": args.count, "seed": args.seed if args.seed is not None else 0}
     rows = tasks(args.lang, selection)
     run = args.run
     settings = {field: getattr(args, field) for field in ("model", "tools", "budget")}
@@ -117,7 +139,7 @@ def prepare(args):
 
 def load_tasks(run):
     manifest = json.loads(read(run / "run.json", LIMIT), object_pairs_hook=unique)
-    if not isinstance(manifest, dict) or manifest.get("version") != VERSION:
+    if not isinstance(manifest, dict) or manifest.get("version") not in ("paper-run-1", VERSION):
         raise ValueError("Unknown run version")
     for field in ("model", "tools", "budget", "prepared"):
         if not isinstance(manifest.get(field), str) or not manifest[field].strip():
@@ -180,11 +202,11 @@ def review(args):
         status, text = result.get(task["id"], ("missing", ""))
         public.append({"id": task["id"], "input": task["input"], "status": status,
                        "reply": text if status == "reply" else ""})
-    data = {"version": VERSION, "lang": lang, "rows": public}
+    data = {"version": REVIEW_FORMAT, "lang": lang, "rows": public}
     data["batch"] = digest(encode(data))
     counts = Counter(row["status"] for row in public)
     totals = {key: counts[key] for key in (*KINDS, "missing")}
-    summary = {"version": VERSION, "lang": lang, "batch": data["batch"],
+    summary = {"version": REVIEW_FORMAT, "lang": lang, "batch": data["batch"],
                "total": len(rows), "counts": totals,
                "outcomes": {row["id"]: row["status"] for row in public}}
     template = resource("review-template.html")
@@ -208,7 +230,8 @@ def main(argv=None):
     draw.add_argument("run", type=Path)
     draw.add_argument("--lang", choices=("en", "zh"), default="en")
     group = draw.add_mutually_exclusive_group()
-    group.add_argument("--ids", nargs="+", help="fixed source IDs in the requested order")
+    group.add_argument("--papers", nargs="+", help="L5 handout numbers in order (01 to 09), or all")
+    group.add_argument("--ids", nargs="+", help="fixed casebook IDs in the requested order")
     group.add_argument("--count", type=int, default=3, help="number of distinct sources (default 3)")
     draw.add_argument("--seed", type=int, help="reproducible draw across languages (default 0)")
     for field in ("model", "tools", "budget"):

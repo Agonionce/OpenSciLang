@@ -37,7 +37,8 @@ class PaperRunTests(unittest.TestCase):
     def test_public_replay_and_distribution(self):
         with ZipFile(self.app) as archive:
             self.assertEqual(set(archive.namelist()), {
-                "__main__.py", "sources-en.jsonl", "sources-zh.jsonl", "review-template.html", "LICENSE"})
+                "__main__.py", "sources-en.jsonl", "sources-zh.jsonl", "review-template.html", "LICENSE",
+                "tasks-en.jsonl", "tasks-zh.jsonl"})
         for name, data in release.replay(self.app).items():
             self.assertTrue((release.PILOT / name).read_text("utf-8") == data, name)
         raw = rows(release.PILOT / "first-answers.jsonl")
@@ -46,6 +47,61 @@ class PaperRunTests(unittest.TestCase):
         self.assertEqual(report["counts"], {"access": 0, "error": 0, "reply": 3, "missing": 0})
         subprocess.run([sys.executable, "-I", "-X", "utf8", str(release.PILOT / "replay.py")],
                        cwd=self.work, stdout=subprocess.PIPE, check=True)
+
+    def test_arxiv_replay(self):
+        report = release.replay(self.app, release.ARXIV)
+        for name, data in report.items():
+            self.assertTrue((release.ARXIV / name).read_text("utf-8") == data, name)
+        self.assertEqual(json.loads(report["summary.json"])["outcomes"],
+                         {f"discovery-{i}": "reply" for i in (2, 3, 4)})
+        subprocess.run([sys.executable, "-I", "-X", "utf8", str(release.ARXIV / "replay.py")],
+                       cwd=self.work, stdout=subprocess.PIPE, check=True)
+
+    def test_handout_matches_both_public_editions(self):
+        directory = release.ROOT / "prompts" / "discovery"
+        for lang in ("en", "zh"):
+            run = self.draw(lang, "--lang", lang, "--papers", "all")
+            prompts = rows(run / "prompts.jsonl")
+            self.assertEqual(len(prompts), 9)
+            public = rows(directory / f"tasks-{lang}.jsonl")
+            self.assertEqual([dict(id=r["id"], input=r["input"]) for r in prompts], public)
+            for n, row in enumerate(prompts, 1):
+                handout = (directory / f"{n:02}-{lang}.txt").read_text("utf-8")
+                self.assertEqual((run / "prompts" / (row["id"] + ".txt")).read_bytes(), handout.encode())
+                self.assertEqual(row["input"], handout)
+        self.assertEqual(self.cli("--version").strip(), "paper-run-2")
+
+    def test_handout_order_failures_and_translation_guard(self):
+        run = self.draw("study", "--papers", "09", "1", "04")
+        prompts = rows(run / "prompts.jsonl")
+        ids = ["discovery-9", "discovery", "discovery-4"]
+        self.assertEqual([r["id"] for r in prompts], ids)
+        (run / "reply" / "discovery.txt").write_text("evidence", "utf-8")
+        (run / "access" / "discovery-9.txt").write_text("private failure", "utf-8")
+        self.cli("review", "study", "report", code=1)
+        html = (self.work / "report" / "review.html").read_text("utf-8")
+        data = json.loads(html.split('id="run-data" type="application/json">')[1].split("</script>")[0])
+        self.assertNotIn("private failure", html)
+        self.assertEqual([row["id"] for row in data["rows"]], ids)
+        self.assertEqual([row["status"] for row in data["rows"]], ["access", "reply", "missing"])
+        self.draw("other", "--papers", "09", "--lang", "zh")
+        wrong = dict(id=ids[0], key=prompts[0]["key"], reply="different language")
+        (self.work / "batch").write_text(json.dumps(wrong), "utf-8")
+        self.cli("review", "other", "out", "--jsonl", "batch", code=2)
+
+    def test_handout_selection_and_legacy_study(self):
+        for args in (["all", "2"], ["1", "01"], ["10"], ["00"], ["1", "--seed", "0"],
+                     ["1", "--count", "2"], ["1", "--ids", "boyle"]):
+            self.draw("bad", "--papers", *args, code=2)
+            self.assertFalse((self.work / "bad").exists())
+        run = self.draw("legacy", "--ids", *release.IDS)
+        path = run / "run.json"
+        info = json.loads(path.read_text("utf-8"))
+        info["version"] = "paper-run-1"
+        path.write_text(json.dumps(info), "utf-8")
+        self.cli("review", "legacy", "out", "--jsonl", str(release.PILOT / "first-answers.jsonl"))
+        self.assertEqual((self.work / "out" / "summary.json").read_text("utf-8"),
+                         (release.PILOT / "summary.json").read_text("utf-8"))
 
     def test_reproducible_identical_sources_and_exact_prompts(self):
         draws = []
