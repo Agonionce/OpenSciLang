@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T07:30:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html</id>
+    <title>Within ½ ULP, does the rod still cool?</title>
+    <updated>2026-12-20T07:30:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html?lang=en" type="text/html" />
+    <category term="Heat diffusion" />
+    <summary>Every interior step of the pinned r = 1/4 u16 heat kernel stays within 1/2 ULP and obeys the maximum principle. Can discrete energy rise by +50%, or can an entire parabolic arch freeze permanently?</summary>
+    <content type="html">&lt;p&gt;Every interior step of the pinned r = 1/4 u16 heat kernel stays within 1/2 ULP and obeys the maximum principle. Can discrete energy rise by +50%, or can an entire parabolic arch freeze permanently?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare ties-up, floor, and half-to-even on spikes [0,1,0,1,0] and parabolic arches j(N−j) against exact discrete FTCS and the continuous Fourier heat solution.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/src/lib.rt"&gt;Stage 2 · kernel/heat&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>
     <title>Two paths agree. Did they track the right valley?</title>

@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T07:30:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html</id>
+    <title>误差不超 ½ ULP，这根杆还会降温吗？</title>
+    <updated>2026-12-20T07:30:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html" type="text/html" />
+    <category term="热扩散" />
+    <summary>固定 r = 1/4 的 u16 定点热扩散核函数每步误差不超 1/2 ULP 且满足极值原理。离散能量还会反增 50%，或者整条抛物拱永久冻结吗？</summary>
+    <content type="html">&lt;p&gt;固定 r = 1/4 的 u16 定点热扩散核函数每步误差不超 1/2 ULP 且满足极值原理。离散能量还会反增 50%，或者整条抛物拱永久冻结吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;在双峰 [0,1,0,1,0] 与抛物拱 j(N−j) 上对照 ties-up、floor 与 half-to-even，并与精确离散 FTCS 及连续傅里叶热方程解比较。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/src/lib.rt"&gt;阶段 2 · kernel/heat&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>两条路径结果相同，跟对了波谷吗？</title>

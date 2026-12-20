@@ -1,5 +1,24 @@
 [
   {
+    "path": "heat-dissipation.html",
+    "updated": "2026-12-20T07:30:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/src/lib.rt",
+    "en": {
+      "topic": "Heat diffusion",
+      "title": "Within ½ ULP, does the rod still cool?",
+      "question": "Every interior step of the pinned r = 1/4 u16 heat kernel stays within 1/2 ULP and obeys the maximum principle. Can discrete energy rise by +50%, or can an entire parabolic arch freeze permanently?",
+      "check": "Compare ties-up, floor, and half-to-even on spikes [0,1,0,1,0] and parabolic arches j(N−j) against exact discrete FTCS and the continuous Fourier heat solution.",
+      "credit": "Stage 2 · kernel/heat"
+    },
+    "zh": {
+      "topic": "热扩散",
+      "title": "误差不超 ½ ULP，这根杆还会降温吗？",
+      "question": "固定 r = 1/4 的 u16 定点热扩散核函数每步误差不超 1/2 ULP 且满足极值原理。离散能量还会反增 50%，或者整条抛物拱永久冻结吗？",
+      "check": "在双峰 [0,1,0,1,0] 与抛物拱 j(N−j) 上对照 ties-up、floor 与 half-to-even，并与精确离散 FTCS 及连续傅里叶热方程解比较。",
+      "credit": "阶段 2 · kernel/heat"
+    }
+  },
+  {
     "path": "bsm.html",
     "updated": "2026-12-20T06:19:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm",
