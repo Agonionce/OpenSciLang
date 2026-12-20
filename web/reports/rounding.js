@@ -49,8 +49,11 @@
     });
     const b = panel[index];
     $("subset").textContent = t("Mistakes", "错误次数") + "  " + index + " / 12";
+    const matches = b.total === 1
+      ? (b.shared ? "The only matrix has a match" : "The only matrix has no match")
+      : b.shared + " of " + b.total + " matrices have a match";
     $("ratio").textContent = t(
-      b.shared + " of " + b.total + " matrices have a match (" + percent(b) + ").",
+      matches + " (" + percent(b) + ").",
       b.total + " 张中有 " + b.shared + " 张与其他矩阵的报告相同（" + percent(b) + "）。");
     $("witness").replaceChildren(matrix(b.first));
     if (b.second) $("witness").append(matrix(b.second));

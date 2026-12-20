@@ -91,7 +91,7 @@ function proportion(extra) {
 }
 
 function startCatalog(data) {
-  const {lang, t, locale, briefCommand} = window.OSL;
+  const {lang, t, englishCount, locale, briefCommand} = window.OSL;
   const $ = id => document.getElementById(id);
   const rows = catalogRows(data);
   const fields = ["q", "collection", "field", "topic", "kind", "status", "review", "mode", "view"];
@@ -118,10 +118,10 @@ function startCatalog(data) {
     b.addEventListener("click", action);
     return b;
   }
-  const n = format(rows.length);
-  const groupCount = format(groupedRows(rows).length);
-  $("scope").textContent = t(n + " records · " + groupCount + " groups · " + data.collections.length + " sources",
-    data.collections.length + " 个来源 · " + n + " 条记录 · 归并为 " + groupCount + " 组");
+  const groupCount = groupedRows(rows).length;
+  $("scope").textContent = t(
+    [englishCount(rows.length, "record"), englishCount(groupCount, "group"), englishCount(data.collections.length, "source")].join(" · "),
+    data.collections.length + " 个来源 · " + format(rows.length) + " 条记录 · 归并为 " + format(groupCount) + " 组");
   for (const [key, label] of Object.entries(data.fields)) {
     const count = rows.filter(r => r.source.field === key).length;
     if (!count) continue;
@@ -350,8 +350,9 @@ function startCatalog(data) {
     $("next").disabled = page >= pages;
     $("page").parentElement.hidden = pages < 2;
     $("count").textContent = grouped
-      ? t(format(shown.length) + " groups · " + format(raw) + " records",format(shown.length) + " 组 · " + format(raw) + " 条记录")
-      : format(raw) + " / " + n;
+      ? t(englishCount(shown.length, "group") + " · " + englishCount(raw, "record"),
+          format(shown.length) + " 组 · " + format(raw) + " 条记录")
+      : format(raw) + " / " + format(rows.length);
     $("message").textContent = target && index < 0 ? t("Entry not found in these results.","当前结果中找不到这条猜想。") :
       shown.length ? "" : t("No matches. Try fewer filters.","没有匹配的条目，请减少筛选条件。");
     $("entries").replaceChildren(...shown.slice((page-1)*perPage, page*perPage).map(card));
