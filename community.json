@@ -1,5 +1,5 @@
 {
-  "revision": "b6d01d7ff1bcb0b1baedde386e7e6e1994118720",
+  "revision": "b9e4906c26591282876edae8a6ae7b3e76a6d0b5",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -1178,6 +1178,17 @@
       "en": "Replacing the tabulated stellar radius with the value from equation (9) changes the central transit duration from 2.649 to 6.743 hours. One example cannot identify the simulator’s actual inputs.",
       "zh": "把表列恒星半径换成式（9）的估值，中心凌星时长从 2.649 小时变为 6.743 小时。单个例子无法确定模拟器实际采用的输入。"
     },
+    "contributions/exoplanet-c7fec5f5751c/eccentric-amplitude.json": {
+      "sha256": "d53a786858aaa50331c205e11b64b3e0f58348605165d1c3a970accb4a87ca8f",
+      "pr": 435,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "replication",
+      "title": "Exoplanets Catalogue Analysis: The Distribution of Exoplanets at FGK Stars by Mass and Orbital Period Accounting for the Observational Selection in the Radial Velocity Method",
+      "url": "https://doi.org/10.3390/atmos14020353",
+      "en": "Adjust the projected mass and two orbits can give the same radial velocity amplitude for HD 80606 b. Their predicted times between extrema differ by weeks. The shorter gap is 1.67 days in the eccentric fit and 55.718 days in the circular model.",
+      "zh": "调整投影质量后，两种轨道都能给出 HD 80606 b 的径向速度半振幅。相邻峰谷间的较短间隔却相差数周。偏心轨道拟合预测为 1.67 天，圆轨道为 55.718 天。"
+    },
     "contributions/exoplanet-cb391d2f3a6e/ephemeris-contrast.json": {
       "sha256": "74aef9ce92c1356073fe8565c2062787a8b37c44e310a8596c99d127c23685e1",
       "pr": 357,
@@ -1419,6 +1430,17 @@
       "url": "https://doi.org/10.5194/hess-26-5971-2022",
       "en": "In a synthetic June, warming only the last day by 0.1 K pushes the first allocation to −19 m³. Clipping negative allocations to zero adds 19 m³ to the monthly total.",
       "zh": "合成六月中，仅将月末最后一天升温 0.1 K，首日分配量就从零降到 −19 立方米。逐日截零使月总量增加 19 立方米。"
+    },
+    "contributions/glacier-6ed51cf83303/disappeared-outlines.json": {
+      "sha256": "7e6e7eab690787051641339a2cc1c263e1b2ce40f51e7466b6769ae7e7586f6a",
+      "pr": 434,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "proposal",
+      "title": "Halving of Swiss glacier volume since 1931 observed from terrestrial image photogrammetry",
+      "url": "https://doi.org/10.5194/tc-16-3249-2022",
+      "en": "Which Swiss glaciers disappeared? Checking overlap with the modern map and checking for missing IDs disagree on 101 old outlines. Both groups account for 3.6% of net ice loss after rounding.",
+      "zh": "哪些瑞士冰川消失了？按新旧轮廓有无交叠和按现代编号有无缺失筛选，101 个旧轮廓的归属不同。两组净冰损失占比四舍五入后却同为 3.6%。"
     },
     "contributions/glacier-8f88e545faa3/shear-modes.json": {
       "sha256": "619e1957b50afcb8ec36a01d6e5013744c92c8be6f43fe89a5fa20f0a69bcb82",
@@ -3080,6 +3102,17 @@
       "url": "https://doi.org/10.3390/en15061984",
       "en": "Two wind speeds give the same drag coefficient, 0.70. Three synthetic curves through both points yield three different local damping terms when the full force is linearized.",
       "zh": "两档风速下的阻力系数均为 0.70。让三条合成曲线穿过相同两点，对总阻力做局部线性化，得到三种不同的阻尼项。"
+    },
+    "contributions/turbine-8cb04dae93de/decay-peaks.json": {
+      "sha256": "8e35f9ecbaa7329af3ca5cbbf31ef2720bd638964d9ea13d2ba95a87300662a0",
+      "pr": 436,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "proposal",
+      "title": "Numerical Modelling of a Floating Wind Turbine Semi-Submersible Platform",
+      "url": "https://doi.org/10.3390/app112311270",
+      "en": "The final heave peak in a floating platform experiment looks five pixels taller than the previous one. The rise survives two pixels of reading error per peak. At three pixels even its sign is uncertain.",
+      "zh": "浮式平台实验中，末次升沉峰比前一次高约五个像素。若每峰容许两像素读图偏差，仍能判定回升。放宽到三像素后，连变化方向都不确定。"
     },
     "contributions/turbine-b36098664f95/betz-momentum-wake-and-shape-factor-audit.json": {
       "sha256": "1fa1b167e9aa95a18807f7841e130230ee1d5cd950728c5c1665073d4f960ba8",

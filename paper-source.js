@@ -24,6 +24,8 @@
   const comparisons = new Map([
     ...practice,
     [example, "metrics.html#independent"],
+    ["10.3390/atmos14020353", "orbit.html"],
+    ["10.3847/1538-3881/ac8dee", "orbit.html"],
     ["10.1103/physrevlett.119.161101", "gw170817.html"],
     ["1710.05832v1", "gw170817.html"],
     ["10.3390/fractalfract6060292", "https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/corner.ipynb"]

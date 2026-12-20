@@ -1,5 +1,5 @@
 {
-  "revision": "b6d01d7ff1bcb0b1baedde386e7e6e1994118720",
+  "revision": "b9e4906c26591282876edae8a6ae7b3e76a6d0b5",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -1225,6 +1225,20 @@
         }
       }
     ],
+    "10.3390/atmos14020353": [
+      {
+        "path": "contributions/exoplanet-c7fec5f5751c/eccentric-amplitude.json",
+        "kind": "replication",
+        "summary": "HD 80606 b 的拟合周期为 111.436 天，径向速度半振幅为 472 m/s。固定这两项及宿主质量 0.98 M☉，偏心率 0.934 与圆轨道都能匹配振幅，小质量近似下却分别给出 3.94 和 11.03 M_J 的投影质量。按拟合轨道，两次速度极值间的短间隔约 1.67 天，圆轨道必为 55.718 天。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 435,
+          "via": null,
+          "en": "Adjust the projected mass and two orbits can give the same radial velocity amplitude for HD 80606 b. Their predicted times between extrema differ by weeks. The shorter gap is 1.67 days in the eccentric fit and 55.718 days in the circular model.",
+          "zh": "调整投影质量后，两种轨道都能给出 HD 80606 b 的径向速度半振幅。相邻峰谷间的较短间隔却相差数周。偏心轨道拟合预测为 1.67 天，圆轨道为 55.718 天。"
+        }
+      }
+    ],
     "10.1093/mnras/stae854": [
       {
         "path": "contributions/exoplanet-cb391d2f3a6e/ephemeris-contrast.json",
@@ -1502,6 +1516,20 @@
           "via": null,
           "en": "In a synthetic June, warming only the last day by 0.1 K pushes the first allocation to −19 m³. Clipping negative allocations to zero adds 19 m³ to the monthly total.",
           "zh": "合成六月中，仅将月末最后一天升温 0.1 K，首日分配量就从零降到 −19 立方米。逐日截零使月总量增加 19 立方米。"
+        }
+      }
+    ],
+    "10.5194/tc-16-3249-2022": [
+      {
+        "path": "contributions/glacier-6ed51cf83303/disappeared-outlines.json",
+        "kind": "proposal",
+        "summary": "用瑞士历史轮廓和 SGI2016 逐面检查，2491 个旧面中有 1221 个与任何现代面都没有面积交叠。按 1931–2016 年校正厚度率和历史面积积分，净损失 2.256 km³，占全样本 3.614%，与论文 §5.2 的显示精度相符。历史面积合计 68.600 km²，按最近整数未复现 68 km²。改用现代编号缺失筛选会换掉 101 个成员，即使份额仍显示为 3.6%。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 434,
+          "via": null,
+          "en": "Which Swiss glaciers disappeared? Checking overlap with the modern map and checking for missing IDs disagree on 101 old outlines. Both groups account for 3.6% of net ice loss after rounding.",
+          "zh": "哪些瑞士冰川消失了？按新旧轮廓有无交叠和按现代编号有无缺失筛选，101 个旧轮廓的归属不同。两组净冰损失占比四舍五入后却同为 3.6%。"
         }
       }
     ],
@@ -3152,6 +3180,20 @@
           "via": 423,
           "en": "Two wind speeds give the same drag coefficient, 0.70. Three synthetic curves through both points yield three different local damping terms when the full force is linearized.",
           "zh": "两档风速下的阻力系数均为 0.70。让三条合成曲线穿过相同两点，对总阻力做局部线性化，得到三种不同的阻尼项。"
+        }
+      }
+    ],
+    "10.3390/app112311270": [
+      {
+        "path": "contributions/turbine-8cb04dae93de/decay-peaks.json",
+        "kind": "proposal",
+        "summary": "无系泊半潜平台自由衰减时，末次升沉正峰是否回升？Galera-Calero 等图 6 中末两峰相差约 5 像素，每峰容许偏差从 2 增到 3 像素，回升就不再确定。图 7、8 实验散点的线性斜率随末两点的删除从约 0.53 降至 0.16，图中直线也支持这一变化，正文的 0.11 和 0.0467 尚未复现。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 436,
+          "via": null,
+          "en": "The final heave peak in a floating platform experiment looks five pixels taller than the previous one. The rise survives two pixels of reading error per peak. At three pixels even its sign is uncertain.",
+          "zh": "浮式平台实验中，末次升沉峰比前一次高约五个像素。若每峰容许两像素读图偏差，仍能判定回升。放宽到三像素后，连变化方向都不确定。"
         }
       }
     ],

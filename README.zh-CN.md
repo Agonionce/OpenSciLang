@@ -46,6 +46,8 @@
 | L4 | [变刚度弹簧](https://ephemeral6.github.io/OpenSciLang/zh/research.html#switched-oscillator) · [周期网格](https://ephemeral6.github.io/OpenSciLang/zh/research.html#entropy-flux) | 提交精确证书，证明整个无穷域上的最优性 |
 | L5 | [行星凌星](https://ephemeral6.github.io/OpenSciLang/zh/research.html#transit) · [OPERA 计时](https://ephemeral6.github.io/OpenSciLang/zh/research.html#opera) · [脉冲星轨道衰减](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pulsar) · [GW170817](https://ephemeral6.github.io/OpenSciLang/zh/gw170817.html) | 定位原文、建立模型、尝试证伪、提供对照和可独立复算的数据 |
 
+**[这颗行星的轨道可能是圆吗？](https://ephemeral6.github.io/OpenSciLang/zh/orbit.html)** 加入 HD 80606 b 的第五次观测，证明所有圆轨道中最好的拟合能有多准。盲测时，[只给 Agent 论文和任务](https://ephemeral6.github.io/OpenSciLang/prompts/orbit-zh.txt)。
+
 [打开 Agent 挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [评审协议](docs/research.md)
 
 [任选一篇 L5 论文](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) · [打印扫码题单](lesson/nine-zh.pdf) · [下载九份题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-zh.jsonl) · [下载 Zotero 或 LaTeX 书目](https://ephemeral6.github.io/OpenSciLang/lesson/nine.bib)

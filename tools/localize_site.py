@@ -14,6 +14,7 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "orbit": ("HD 80606 b, seven radial velocities and the best circular fit", "HD 80606 b 的七次径向速度观测与最优圆轨道拟合"),
     "paper-audits": ("Nine scientific papers to audit. Scan the code for the acoustic waves prompt.",
                      "九篇真实论文独立审读，扫码获取第一篇声波传播题面。"),
     "community": ("Find research checks by contributor, paper or pull request", "按投稿人、论文或 PR 查找社区复核记录"),

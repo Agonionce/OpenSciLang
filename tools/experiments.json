@@ -1,5 +1,24 @@
 [
   {
+    "path": "orbit.html",
+    "updated": "2026-12-20T03:42:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/435",
+    "en": {
+      "topic": "Exoplanets",
+      "title": "Could the orbit be circular?",
+      "question": "Can one curve fit seven velocity measurements of the star HD 80606?",
+      "check": "Add the fifth reading. Give the orbit any amplitude and phase. Use four weights to prove the smallest possible error, then let the period vary.",
+      "credit": "Amplitude comparison by @UknownPerson · #435"
+    },
+    "zh": {
+      "topic": "系外行星",
+      "title": "这颗行星的轨道可能是圆吗？",
+      "question": "一条曲线能解释恒星 HD 80606 的七次速度观测吗？",
+      "check": "加入第五次观测，允许振幅和相位任意调整。用四个权重证明最小误差，再试着放宽周期。",
+      "credit": "@UknownPerson 的振幅对照 · #435"
+    }
+  },
+  {
     "path": "gw170817.html",
     "updated": "2026-12-19T22:14:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/406",

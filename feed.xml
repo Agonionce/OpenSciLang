@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-19T22:14:00Z</updated>
+  <updated>2026-12-20T03:42:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/orbit.html</id>
+    <title>Could the orbit be circular?</title>
+    <updated>2026-12-20T03:42:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/orbit.html?lang=en" type="text/html" />
+    <category term="Exoplanets" />
+    <summary>Can one curve fit seven velocity measurements of the star HD 80606?</summary>
+    <content type="html">&lt;p&gt;Can one curve fit seven velocity measurements of the star HD 80606?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/orbit.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Add the fifth reading. Give the orbit any amplitude and phase. Use four weights to prove the smallest possible error, then let the period vary.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/435"&gt;Amplitude comparison by @UknownPerson · #435&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/gw170817.html</id>
     <title>Can a window hide a glitch?</title>
