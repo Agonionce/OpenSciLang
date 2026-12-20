@@ -1,0 +1,212 @@
+//! Streaming verified Series/Parallel Linear Spring Composition, Energy Conservation,
+//! Compliance Admissibility, & Eccentric Rigid-Bar Equilibrium executable
+//! (compiled in dual proved profiles: `spring_io` at o3=False and `spring_io.o3`
+//! at o3=True, whole_program=True from identical source, specs, and proofs;
+//! Featured Task #19 `spring-compose`, Hooke 1678 pp. [1]-[4], OpenStax §16.1 & §10.2).
+//!
+//! Reads a binary stream of 10-byte input frames on stdin (fd 0):
+//!   [0..2]  k1:     u16 LE (spring 1 linear stiffness, N/m; 1 <= k1 <= 65535)
+//!   [2..4]  k2:     u16 LE (spring 2 linear stiffness, N/m; 1 <= k2 <= 65535)
+//!   [4..6]  force:  u16 LE (applied static load F, N; 1 <= force <= 65535)
+//!   [6..8]  load_a: u16 LE (load attachment position along bar from spring 1; 0 <= load_a <= beam_l)
+//!   [8..10] beam_l: u16 LE (rigid massless bar length L; 1 <= beam_l <= 16383)
+//!
+//! For each complete 10-byte frame, writes a 33-byte output frame on stdout (fd 1):
+//!   [0]      flags:      u8     (8 exact `native.Rat` status bits)
+//!   [1..9]   k_ser_num:  u64 LE (k1 * k2 when ValidSpringSystem, else 0)
+//!   [9..17]  k_ser_den:  u64 LE (k1 + k2 when ValidSpringSystem, else 0)
+//!   [17..25] x_load_num: u64 LE (force * (k2*(L-a)^2 + k1*a^2) when ValidSpringSystem, else 0)
+//!   [25..33] x_load_den: u64 LE (k1 * k2 * L^2 when ValidSpringSystem, else 0)
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 10; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..9 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+#[total]
+fn write_u64_le(v: u64, dst: &mut [u8], pos: usize)
+    requires { pos + 8 ≤ length dst.old }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × ((i : ℕ) → i < pos → specs.get_or dst.new i 0 ≡ specs.get_or dst.old i 0)
+        × ((k : ℕ) → k < 8
+            → specs.get_or dst.new (pos + k) 0 ≡ specs.get_or (specs.encode_u64_bytes v) k 0)
+    }
+{
+    let q1: u64 = v / 256u64;
+    let b0: u64 = v - 256u64 * q1;
+    let q2: u64 = q1 / 256u64;
+    let b1: u64 = q1 - 256u64 * q2;
+    let q3: u64 = q2 / 256u64;
+    let b2: u64 = q2 - 256u64 * q3;
+    let q4: u64 = q3 / 256u64;
+    let b3: u64 = q3 - 256u64 * q4;
+    let q5: u64 = q4 / 256u64;
+    let b4: u64 = q4 - 256u64 * q5;
+    let q6: u64 = q5 / 256u64;
+    let b5: u64 = q5 - 256u64 * q6;
+    let b7: u64 = q6 / 256u64;
+    let b6: u64 = q6 - 256u64 * b7;
+    dst[pos] = b0 as u8;
+    dst[pos + 1] = b1 as u8;
+    dst[pos + 2] = b2 as u8;
+    dst[pos + 3] = b3 as u8;
+    dst[pos + 4] = b4 as u8;
+    dst[pos + 5] = b5 as u8;
+    dst[pos + 6] = b6 as u8;
+    dst[pos + 7] = b7 as u8;
+}
+
+#[total]
+fn write_spring_frame(
+    flags: u8,
+    k_ser_num: u64,
+    k_ser_den: u64,
+    x_load_num: u64,
+    x_load_den: u64,
+    dst: &mut [u8],
+    out_base: usize,
+)
+    requires { out_base + 33 ≤ length dst.old }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × ((i : ℕ) → i < out_base → specs.get_or dst.new i 0 ≡ specs.get_or dst.old i 0)
+        × ((k : ℕ) → k < 33
+            → specs.get_or dst.new (out_base + k) 0
+              ≡ specs.get_or (specs.encode_spring_out flags k_ser_num k_ser_den x_load_num x_load_den) k 0)
+    }
+{
+    dst[out_base] = flags;
+    write_u64_le(k_ser_num, dst, out_base + 1);
+    write_u64_le(k_ser_den, dst, out_base + 9);
+    write_u64_le(x_load_num, dst, out_base + 17);
+    write_u64_le(x_load_den, dst, out_base + 25);
+}
+
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 10 * frames) × (length dst.old ≡ 33 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < frames {
+        let p: usize = 10 * index;
+        let q: usize = 33 * index;
+        let k1 = openscilang_spring_core::decode_u16_le(src[p], src[p + 1]);
+        let k2 = openscilang_spring_core::decode_u16_le(src[p + 2], src[p + 3]);
+        let force = openscilang_spring_core::decode_u16_le(src[p + 4], src[p + 5]);
+        let load_a = openscilang_spring_core::decode_u16_le(src[p + 6], src[p + 7]);
+        let beam_l = openscilang_spring_core::decode_u16_le(src[p + 8], src[p + 9]);
+
+        let flags = openscilang_spring_core::evaluate_spring_flags(k1, k2, force, load_a, beam_l);
+        let k_ser_num = openscilang_spring_core::k_ser_num_u64(k1, k2, force, load_a, beam_l);
+        let k_ser_den = openscilang_spring_core::k_ser_den_u64(k1, k2, force, load_a, beam_l);
+        let x_load_num = openscilang_spring_core::x_load_num_u64(k1, k2, force, load_a, beam_l);
+        let x_load_den = openscilang_spring_core::x_load_den_u64(k1, k2, force, load_a, beam_l);
+
+        write_spring_frame(flags, k_ser_num, k_ser_den, x_load_num, x_load_den, dst, q);
+        index += 1;
+    }
+}
+
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 13200) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4000-byte chunks (400 frames), carrying 0..9 trailing bytes across reads.
+fn stream_spring() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4000];
+    let mut out_buf = [0u8; 13200];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 10;
+        let consumed = 10 * frames;
+        let out_len = 33 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(out_len).0, frames);
+            match write_all(out_buf.split_at(out_len).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_spring() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}
