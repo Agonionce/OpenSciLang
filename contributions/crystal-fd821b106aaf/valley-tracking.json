@@ -1,0 +1,17 @@
+{
+  "task": "crystal-fd821b106aaf",
+  "source": "ref-fd821b106aaf",
+  "kind": "proposal",
+  "draft": {
+    "summary": "空芯光纤干涉仪 A 的甲烷、氦气谱谷相对氮气分别移 −440、+780 pm。若局部谷距固定为 1700 pm，仅用最近谷匹配，保留中间氮气帧可累计出 +1220 pm，跳过它则得到 −480 pm。该预测可用同一组光谱抽帧检验，未判定原实验跟错级次。",
+    "artifact": "先判级次。建议保存传感器 A 三个谷及邻谷的连续光谱，用足够密的帧和独立谷形特征标注同级轨迹。取 CH₄、回到 N₂、He 三个稳定帧，复制一份仅删中帧。两份均从同一谷出发，每步选离上次波长最近的谷。哪一份会把红移判成蓝移？以密集轨迹核对末帧谷号，若谷消失、分裂或无法独立标注则不评分。\n\n观测输入。室温常压下，SM125（分辨率 1 pm）记录透射谱，FBG 监测温度。图 3 画的是 C（纤长 3.30 mm，谷距 1.91 nm）；旁文给 A（4.97 mm）谷距 1.70 nm。§4.1 图 6a 单气体实验每阶段 7 min，以氮气为零，红移为正。A 的 Ar、CH₄、He 位移分别为 +45±1、−440±3、+780±6 pm，来自不同波长三谷的均值与误差估计。图 6b 顺序为 N₂→Ar→N₂→CH₄→N₂→He→N₂，重复三次。下文借用单气体中心值合成帧，假定回程归零，未从曲线读出逐谷时序。\n\n解法。在局部波长窗内假设谷列刚性平移、等距 P，两侧候选都可见。同级步长 d 的候选为 d+kP（k 为整数），最近谷取绝对值最小者。仅当 2|d|<P 才唯一保级，等号时两谷并列。A 分步为 +440、+780 pm；跳帧为 +1220 pm，最近者却是 1220−1700=−480 pm。反向跳帧得 +480 pm。仅凭该周期谱无法排除整周期多解，三个谷若一起错级，平均也无济于事。表 1 的 C 从 N₂ 到 He 已有 +1300 pm，同一简化规则给 −610 pm。实际可利用中间帧。式 (5) 以带符号位移除以正灵敏度再从氮气折射率扣除，错级会反转折射率变化方向。这里 P 是光谱间距，不能当作晶格常数；未假设全谱无色散。\n\n界限。若把 ± 暂当硬界，且只计端点估计误差，跳步在 [1211,1229] pm，仍落在 (850,1700) 内。He 步最坏 786 pm，额外相对漂移须严格小于 64 pm 才能保证保级。§4.3 图 10 给 A 在 35–65 °C 的系数 33.1 pm/°C；若外推到室温且帧间温差至多 1 °C，786+33.1=819.1 pm。图 6b 约 1 °C 波动仅作情景依据，不能把三谷误差当各谷保证或重复计入已有温漂。对读图 6–7 的 CO₂ 装置用 10 pm/°C 的 FBG 识别 1 °C 温升，干涉仪按自身 31.67 pm/°C 估约 32 pm 漂移。可复用独立测温方法，系数须逐器件标定。\n\n```python\nif not __debug__:\n    raise RuntimeError(\"run without -O or -OO\")\n\ndef nearest(d, p):\n    if p <= 0:\n        raise ValueError(\"spacing\")\n    r = d % p\n    if 2*r == p:\n        raise ValueError(\"tie\")\n    return r if 2*r < p else r-p\n\ndef track(xs, p):\n    return [nearest(b-a, p) for a,b in zip(xs, xs[1:])]\n\np = 1700  # pm\nframes = [0,45,0,-440,0,780,0]\nassert track(frames,p) == [45,-45,-440,440,780,-780]\nx = frames[3:6]\nassert sum(track(x,p)) == 1220\nassert track(x[::2],p) == [-480] and track(x[::-2],p) == [480]\nassert nearest(-480,p) == nearest(1220,p)\nassert nearest(1300,1910) == -610\nfor d in range(1220-9,1220+10):\n    assert nearest(d,p) == d-p\nfor args in [(850,p),(-850,p),(0,0)]:\n    try: nearest(*args)\n    except ValueError: continue\n    raise AssertionError(args)\nassert 2*(7860+331) < 17000 == 2*(7860+640)\nprint(track(x,p), track(x[::2],p), 850-786)\n```\n\nRattle 草案只判单步是否保证保级。调用方以 0.1 pm 为格，a 为独立预测的同级步长绝对值，e 为总附加误差上界，p 为正的局部谷距下界，须向保守方向取整。不得把已折回的位移喂作 a。无正下界或越域拒绝，false 表示不能保证。AnTT 按 kernel/specs/Lib.antt 的 ℕ 加法表达严格界，最大左项 262141，u32 足够。\n\n```rattle\n#[total]\npub fn keep(a: u16, e: u16, p: u16) -> bool\n    requires { 1 ≤ p }\n    ensures { (result ≡ true) ↔ ((a + e) + (a + e) + 1 ≤ p) }\n{\n    let b: u32 = (a as u32) + (e as u32);\n    b + b < (p as u32)\n}\n```",
+    "evidence": [
+      "Kaveh Nazeri 等，Sensors 20 (2020) 2807，2020-05-15 出版版，图 3 及前文、§3.3、§4.1 图 6 与表 1、式 (5)、§4.3 图 10。https://www.mdpi.com/1424-8220/20/10/2807",
+      "ref-b94729f35505，Farid Ahmed 等，Sensors 19 (2019) 3357，2019-07-31 出版版，§4.1 图 6–7 及温漂讨论。https://www.mdpi.com/1424-8220/19/15/3357"
+    ],
+    "limitations": [
+      "未取得逐帧原谱、三谷各自的最小间距和回程残差。印刷谷距仅作模型输入，最近谷规则不代表原文软件实现。",
+      "Python 验证合成抽帧和整数边界，Rattle/AnTT 未编译或机证。"
+    ]
+  }
+}
