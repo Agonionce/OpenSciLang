@@ -1,0 +1,36 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_galileo_io_h2dpnxgz/app:galileo_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_galileo_io_h2dpnxgz/app:galileo_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_galileo_io_h2dpnxgz/app:galileo_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_galileo_io_h2dpnxgz/core/BUILD.bazel:3:15: Checking the theorem of //osc_galileo_io_h2dpnxgz/core:openscilang_galileo_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_galileo_io_h2dpnxgz/core:openscilang_galileo_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_galileo_core --output bazel-out/k8-fastbuild/bin/osc_galileo_io_h2dpnxgz/core/openscilang_galileo_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `odd_step_doubled` has goals that its tactic doesn't prove
+  --> osc_galileo_io_h2dpnxgz/core/src/lib.rt:40:1
+   |
+40 | pub fn odd_step_doubled(a: u8, dt: u8, k: u8) -> u64
+   | ^
+      this-call : ThisCall
+      args : { a : ℕ; dt : ℕ; k : ℕ; }
+      ranges : { a : args.a < (2 ^ 8); dt : args.dt < (2 ^ 8); k : args.k < (2 ^ 8); }
+      first_step : { result : ℕ; is : first_step.result ≡ args.a * (args.dt * args.dt); range : first_step.result < (2 ^ 64); }
+      odd_factor : { result : ℕ; is : odd_factor.result ≡ (2 * args.k) + 2; range : odd_factor.result < (2 ^ 64); }
+    goal returns, line 45 : ⟦result ≡ specs.step_doubled_disp 0 a dt k⟧ where a = args.a, dt = args.dt, k = args.k, result = odd_factor.result * first_step.result
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_galileo_core.crate.needs use odd_step_doubled-returns-goal
+      pub odd_step_doubled-returns {𝓁} : odd_step_doubled-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      odd_step_doubled-returns known = grind_qf
+
+found 1 error
+Target //osc_galileo_io_h2dpnxgz/app:galileo_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.727s, Critical Path: 1.59s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

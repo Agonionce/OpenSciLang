@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "galileo_io",
+    deps = ["//openscilang_galileo_core:openscilang_galileo_core", "//library/std"],
+    proved = True,
+    fallback = False,
+)

@@ -1,0 +1,17 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_galileo_io_8nq_1zjz/app:galileo_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_galileo_io_8nq_1zjz/app:galileo_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_galileo_io_8nq_1zjz/app:galileo_io (2 packages loaded, 13 targets configured).
+[9 / 16] [Prepa] Checking the theorem of //osc_galileo_io_8nq_1zjz/core:openscilang_galileo_core ... (3 actions, 0 running)
+[11 / 16] Checking the theorem of //osc_galileo_io_8nq_1zjz/app:galileo_io; 1s linux-sandbox ... (2 actions, 1 running)
+[13 / 16] [Prepa] Checking the verdict of //osc_galileo_io_8nq_1zjz/app:galileo_io
+[13 / 16] Checking the verdict of //osc_galileo_io_8nq_1zjz/app:galileo_io; 1s linux-sandbox
+INFO: Found 1 target...
+Target //osc_galileo_io_8nq_1zjz/app:galileo_io up-to-date:
+  bazel-bin/osc_galileo_io_8nq_1zjz/app/galileo_io
+INFO: Elapsed time: 5.574s, Critical Path: 5.40s
+INFO: 16 processes: 5 internal, 11 linux-sandbox.
+INFO: Build completed successfully, 16 total actions
