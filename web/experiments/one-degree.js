@@ -74,8 +74,9 @@ if (typeof document !== "undefined") {
     el("marker").setAttribute("transform","translate("+x(u)+",0)");
     el("dot-a").setAttribute("cy",y(heat(u,4500)));
     el("dot-b").setAttribute("cy",y(heat(u,4600)));
-    el("chart-desc").textContent = t("At the selected start and nominal parameters, A and B in kJ: ","选定起点的名义吸热量，A、B 分别为（kJ） ")+
-      kj(heat(u,4500))+", "+kj(heat(u,4600));
+    el("chart-desc").textContent = t("At the selected starting temperature and nominal parameters, a 1 °C rise requires ",
+      "在选定的起始温度和标称参数下，升温 1 °C 时，模型 A 的吸热量为 ") +
+      kj(heat(u,4500)) + t(" kJ in model A and ", " kJ，模型 B 为 ") + kj(heat(u,4600)) + t(" kJ in model B.", " kJ。");
   }
   function link() {
     const url = window.OSL.pageURL("one-degree.html");

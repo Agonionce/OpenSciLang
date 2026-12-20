@@ -214,14 +214,14 @@
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/82",
     "en": {
       "topic": "Mechanics",
-      "title": "Two rods vibrate at 1,000 Hz. Which is stiffer?",
+      "title": "Two rods vibrate at 1,000 Hz. Which has the higher Young’s modulus?",
       "question": "Two uniform, isotropic circular rods are each a metre long and have Poisson’s ratio 0.25. Their first free–free torsional frequencies agree. Must their Young’s moduli agree too?",
       "check": "The measurement fixes the ratio of Young’s modulus to density. In this model, doubling the density from 2,500 to 5,000 kg/m³ while doubling the modulus from 25 to 50 GPa leaves the frequency unchanged. Try the synthetic pair before checking the aluminium example in Leon and Chen’s paper.",
       "credit": "Proposal by @UknownPerson · #82"
     },
     "zh": {
       "topic": "力学",
-      "title": "圆杆扭振频率相同，哪根更硬？",
+      "title": "两根圆杆的扭振频率都是 1,000 Hz，哪根的杨氏模量更大？",
       "question": "两根均匀、各向同性的圆杆长一米，泊松比均为 0.25。两端自由时，一阶扭振频率相同。它们的杨氏模量一定相同吗？",
       "check": "测量可以确定杨氏模量与密度的比值。按题设把密度从 2,500 提高到 5,000 kg/m³，同时把杨氏模量从 25 提高到 50 GPa，频率保持不变。可以先试这组合成数据，再核对 Leon 和 Chen 论文中的铝杆算例。",
       "credit": "@UknownPerson 的提案 · #82"

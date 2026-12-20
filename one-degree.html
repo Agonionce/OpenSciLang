@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Two models of melting agree within 0.2 kJ across six degrees. Choose one degree to tell them apart, even with an uncertain thermometer." data-zh-content="两种熔化模型在六度升温中只差 0.2 kJ。只测一度，怎样在温度计有误差时区分它们？">
-  <title data-zh="只升温一度，在哪测？ · OpenSciLang">Which degree tells the models apart? · OpenSciLang</title>
+  <title data-zh="只升温 1 °C，从几度开始测？ · OpenSciLang">Which degree tells the models apart? · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/one-degree.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/one-degree.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/one-degree.html">
@@ -55,8 +55,8 @@
     <section class="experiment" aria-labelledby="headline">
       <div class="setup">
         <p class="eyebrow"><i class="seal"></i><span data-zh="社区实验　/　储热">COMMUNITY LAB　/　HEAT</span></p>
-        <h1 id="headline" data-zh="只升温一度，在哪测？">Which degree tells them apart?</h1>
-        <p class="intro" data-zh="把 2 kg 材料从 44 °C 加热到 50 °C，两种熔化模型预测吸热 443.6 和 443.4 kJ。只让温度升高一度，怎样把它们分得最开？">Heat a 2 kg sample from 44 to 50 °C. Two melting models predict 443.6 and 443.4 kJ. If you can heat it by just one degree, where should you start?</p>
+        <h1 id="headline" data-zh="只升温 1 °C，从几度开始测？">Which degree tells them apart?</h1>
+        <p class="intro" data-zh="把 2 kg 材料从 44 °C 加热到 50 °C，两种熔化模型预测的吸热量分别为 443.6 kJ 和 443.4 kJ。若只升温 1 °C，从几度开始能让预测值相差最大？">Heat a 2 kg sample from 44 to 50 °C. Two melting models predict 443.6 and 443.4 kJ. If you can heat it by just one degree, where should you start?</p>
         <div class="probe-inputs">
           <div><label for="probe" data-zh="测量温区">Heating window</label><output id="from" for="probe">46.00 → 47.00 °C</output></div>
           <input type="range" id="probe" min="4400" max="4900" step="5" value="4600">
@@ -77,7 +77,7 @@
         </div>
         <p class="axis" data-zh="升高 1 °C 所需热量（kJ）">Heat for a 1 °C rise (kJ)</p>
         <svg viewBox="0 0 680 278" role="img" aria-labelledby="chart-desc">
-          <desc id="chart-desc">Heat against starting temperature</desc>
+          <desc id="chart-desc" data-zh="横轴为起始温度（°C），纵轴为升温 1 °C 所需的热量（kJ）。">Starting temperature (°C) on the horizontal axis and heat required for a 1 °C rise (kJ) on the vertical axis.</desc>
           <path d="M50 42H652M50 142H652M50 242H652" class="gridline"/>
           <text x="22" y="49">200</text><text x="22" y="149">100</text><text x="22" y="249">0</text>
           <text x="50" y="267">43</text><text x="136" y="267">44</text><text x="222" y="267">45</text><text x="308" y="267">46</text><text x="394" y="267">47</text><text x="480" y="267">48</text><text x="566" y="267">49</text><text x="652" y="267">50</text>
@@ -89,7 +89,7 @@
             <circle id="dot-a" cy="28.1" r="10"/><circle id="dot-b" cy="28.1" r="5"/>
           </g>
         </svg>
-        <p class="axis caption" data-zh="实际起温（°C） · 阴影为可能起点 · 曲线和整段示例取 210 kJ/kg">Actual start (°C) · Shaded uncertainty · Curves and six-degree example use 210 kJ/kg</p>
+        <p class="axis caption" data-zh="实际起始温度（°C） · 阴影表示可能的起始温度范围 · 曲线和升温 6 °C 的示例均取潜热 210 kJ/kg">Actual start (°C) · Shaded uncertainty · Curves and six-degree example use 210 kJ/kg</p>
         <div class="readings">
           <p><span class="key-a" data-zh="A 的可能读数">A can read</span><strong id="range-a">171.92–216.9 kJ</strong></p>
           <p><span class="key-b" data-zh="B 的可能读数">B can read</span><strong id="range-b">171.88–216.9 kJ</strong></p>

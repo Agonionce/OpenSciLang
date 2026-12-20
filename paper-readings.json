@@ -2494,8 +2494,8 @@
           "submitted_by": "UknownPerson",
           "pr": 399,
           "via": 423,
-          "en": "How far apart are three directions? At Ischia station ESI21 the largest gap between pairs of low-frequency axes is 37°. None is more than 25.56° from their equal-weight mean axis.",
-          "zh": "Ischia 岛 ESI21 站的三条低频主轴，两两最大夹角为 37°。改为各自与等权均轴比较，最大偏离约 25.55°。两种读法会给出不同的 30° 判断。"
+          "en": "At Ischia station ESI21, the widest pair of low-frequency axes spans 37°. The largest angle to the equal-weight mean axis is about 25.55°. Only the pairwise maximum exceeds 30°.",
+          "zh": "伊斯基亚岛 ESI21 站三条低频主轴的两两最大夹角为 37°，各轴与等权平均轴的最大夹角约为 25.55°。只有前者超过 30°。"
         }
       }
     ],

@@ -93,8 +93,8 @@
     </article>
     <article id="axes" aria-labelledby="axes-title">
       <div class="intro">
-        <h2 id="axes-title" data-zh="与谁相差不到 30°？">Within 30° of what?</h2>
-        <p data-zh="三个测量结果都是没有箭头的轴。转动 180° 后仍是同一条轴。若每条轴与均轴的夹角都在 30° 内，任意两条轴之间也一定如此吗？">Three measurements give axes without arrows. A half-turn leaves an axis unchanged. Does staying within 30° of the mean keep every pair within 30°?</p>
+        <h2 id="axes-title" data-zh="相对哪条轴不超过 30°？">Within 30° of what?</h2>
+        <p data-zh="三个测量结果都是没有箭头的轴。转动 180° 后仍是同一条轴。若每条轴与平均轴的夹角都不超过 30°，任意两条轴的夹角也一定不超过 30° 吗？">Three measurements give axes without arrows. A half-turn leaves an axis unchanged. Does staying within 30° of the mean keep every pair within 30°?</p>
       </div>
       <div class="evidence">
         <div>
@@ -159,7 +159,7 @@
       </div>
       <div class="evidence">
         <div>
-          <p class="limit" data-zh="这项对照使用后来的海温数据。结果仅限这 14 年，没有复现降雨相关性，也不能预测未来事件。">This uses a later temperature dataset. It neither reproduces the rainfall correlation nor predicts future events.</p>
+          <p class="limit" data-zh="这项对照使用后来的海温数据。结果仅限这 14 年，没有复现降雨相关性，也不能预测未来事件。">This check covers only 14 years in a later sea temperature dataset. It neither reproduces the rainfall correlation nor predicts future events.</p>
           <details>
             <summary data-zh="复算方法">How to check it</summary>
             <p data-zh="用 EPW 组最小值减去 CPW 组最大值。只有差值为正，才能严格分开。这里用 NOAA PSL ERSST V6，以 1981–2010 年为基期。Python 笔记本列出全部 84 个月度差值。">Subtract the highest CPW value from the lowest EPW value. Only a positive margin allows strict separation. Use NOAA PSL ERSST V6 and the 1981–2010 baseline. The Python notebook lists all 84 monthly differences.</p>

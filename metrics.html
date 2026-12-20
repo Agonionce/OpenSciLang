@@ -95,7 +95,7 @@
           <h2 id="try-title" data-zh="能同时复现两个数吗？">Can both scores match?</h2>
           <p data-zh="用同一阈值检验 30 万条模拟光变曲线，每条等权。试着改变错误数或样本比例。">Test 300,000 simulated light curves at one threshold with equal weights. Change the errors or class balance.</p>
           <details id="trial-compare">
-            <summary data-zh="对照论文原表">Compare with Figure 9</summary>
+            <summary data-zh="对照论文图 9">Compare with Figure 9</summary>
             <table>
               <caption data-zh="行星凌日识别 · 计数对照">Transit detection · event counts</caption>
               <thead><tr><th scope="col" data-zh="预测结果">Outcome</th><th scope="col" data-zh="原表">Paper</th><th scope="col" data-zh="当前">Current</th></tr></thead>
@@ -213,7 +213,7 @@
         <div class="sample-board">
           <p data-zh="阳性数　/　总数 300,000">POSITIVES　/　300,000 TOTAL</p>
           <div class="sample-pair"><div>A <strong>146,999</strong></div><div>B <strong>147,000</strong></div></div>
-          <p data-zh="目标　/　两位截断">TARGETS　/　TRUNCATE TO 2 PLACES</p>
+          <p data-zh="目标　/　截断到小数点后 2 位">TARGETS　/　TRUNCATE TO 2 PLACES</p>
           <div class="sample-pair"><div><small data-zh="准确率">Accuracy</small><strong>99.02%</strong></div><div><small>TSS</small><strong>0.97</strong></div></div>
           <div id="sample-vote" hidden role="group" aria-labelledby="sample-title">
             <button type="button" value="a" data-zh="只有 A">A only</button>
@@ -255,14 +255,14 @@
     <section class="paper-trials" id="independent" aria-labelledby="independent-title">
       <p class="eyebrow" data-zh="独立选题　/　同一篇论文">INDEPENDENT AUDITS　/　SAME PAPER</p>
       <h2 id="independent-title" data-zh="只给原文，两次首答查了什么？">What did two agents choose to check?</h2>
-      <p data-zh="同一模型的两次独立会话，分别收到中、英文纯题面。两次都选择了图 9 之外的公式。以下为复算实验，不能用来比较语言或评估模型能力。">Two fresh sessions of the same model got the source-only task, one in each language. Each chose a different equation. These reconstructions illustrate the choices. Two runs cannot measure ability or a language effect.</p>
+      <p data-zh="同一模型的两次独立会话，分别收到中、英文纯题面。两次选取的公式不同，且都不在图 9 中。以下为复算实验，不能用来比较语言或评估模型能力。">Two fresh sessions of the same model got the source-only task, one in each language. Each chose a different equation outside Figure 9. These reconstructions illustrate the choices. Two runs cannot measure ability or a language effect.</p>
       <div class="trial-grid">
         <article>
           <b data-zh="英文首答 · 式（11）">ENGLISH RUN · EQ. (11)</b>
           <h3 data-zh="损失值能是正的 0.03 吗？">Can the loss be positive 0.03?</h3>
           <p data-zh="令 y 为 0 或 1，p 为介于 0 和 1 之间的凌日概率。印出的两项合在一起必为负。">Let y be 0 or 1 and p the transit probability strictly between 0 and 1. The printed terms sum to a negative number.</p>
           <div class="trial-eq">y ln p + (1 + y) ln(1 − p) &lt; 0</div>
-          <p data-zh="换用标准二元交叉熵。合成 30 万次预测，正确率固定为 99.02%。错误时给真实类别 0.4 的概率。调节正确时的概率 q，使损失显示为 0.03。">Try conventional binary cross-entropy on 300,000 synthetic predictions at 99.02% accuracy. Give the true class probability 0.4 on errors. Change q on correct predictions to make the loss round to 0.03.</p>
+          <p data-zh="换用标准二元交叉熵。合成 30 万次预测，准确率固定为 99.02%。预测错误时，给真实类别赋予 0.4 的概率。调节正确时的概率 q，使损失显示为 0.03。">Try conventional binary cross-entropy on 300,000 synthetic predictions at 99.02% accuracy. Give the true class probability 0.4 on errors. Change q on correct predictions to make the loss round to 0.03.</p>
           <div class="trial-eq">−0.9902 ln q − 0.0098 ln 0.4</div>
           <div class="trial-knob" hidden>
             <label for="probability"><span data-zh="正确时的概率 q">True class on correct predictions · q</span> <output id="probability-display" for="probability">0.950</output></label>
@@ -286,7 +286,7 @@
             <p>C = 4π²　<strong id="orbit-scale" aria-live="polite"></strong></p>
           </div>
           <noscript>3.207 M☉ · C = 4π² → 27.08948</noscript>
-          <p data-zh="只读成比例关系时，式（8）没有定出系数。仅靠表 1 无法判断模拟器实际用了哪条公式。">A proportionality alone leaves the normalization open. Table 1 cannot tell us which formula the simulator used.</p>
+          <p data-zh="只读成比例关系时，式（8）没有定出系数。仅靠表 1 无法判断模拟器实际用了哪条公式。">Read as a proportionality, Eq. (8) leaves the normalization open. Table 1 cannot tell us which formula the simulator used.</p>
           <a class="matrix-source" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/transit-metrics/first-answers/zh.md" data-zh="读中文首答和时长推导 ↗">Read the first answer in Chinese ↗</a>
         </article>
       </div>
@@ -305,6 +305,6 @@
       </div>
     </section>
   </main>
-  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html" data-zh="五级 Agent 挑战 →">Agent challenges · L1–L5 →</a><a href="./#experiments" data-zh="选读与订阅">Follow experiments</a></footer>
+  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html" data-zh="Agent 挑战 · L1–L5 →">Agent challenges · L1–L5 →</a><a href="./#experiments" data-zh="选读与订阅">Follow experiments</a></footer>
 </body>
 </html>

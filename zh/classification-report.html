@@ -68,7 +68,7 @@
       <div class="input-card">
         <label for="report">分类报告</label>
         <div class="samples">
-          <button id="perfect" type="button">满分示例</button>
+          <button id="perfect" type="button">各项均显示 1.00</button>
           <button id="unique" type="button">唯一解</button>
           <button id="conflict" type="button">指标冲突</button>
         </div>
@@ -116,7 +116,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <h2>如何复核自己的报告</h2>
         <p><span>复制 </span><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html">classification_report</a><span> 的文本输出。两行类别数据依次为类别名、精确率、召回率、F1 和真实样本数。可附带准确率、宏平均和加权平均。</span></p>
         <p>假定每个样本只有一个类别，两个类别都有真实样本，所有分数来自同一次无权重测试。某类没有任何预测时，精确率按零处理。跨折均值和加权样本需要另建模型。</p>
-        <p>每类最多十亿个样本。若只靠边界无法得出结论，且两类错误数的候选区间宽度之和超过十万，页面会提示暂未判定。</p>
+        <p>每类最多 10 亿个样本。若仅检查区间端点仍无法得出结论，且两类错误数的候选区间宽度之和超过 100,000，页面会提示暂未判定。</p>
         <p>按保留的小数位取最近舍入，两个中点逐项独立计入。可能存在只在中点处理不统一时才符合的解。这里检查的是显示精度下的相容性，无法据此确认原始计数或判断差异成因。</p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md">Python 安装与用法 ↗</a> · <a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb">在 Colab 比较两到四位小数 ↗</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report">在 GitHub Actions 中检查报告精度 ↗</a></p>
@@ -141,6 +141,6 @@ python -m openscilang reconstruct --demo</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html">五级 Agent 挑战 →</a><a href="./#experiments">选读与订阅</a></footer>
+  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html">Agent 挑战 · L1–L5 →</a><a href="./#experiments">选读与订阅</a></footer>
 </body>
 </html>

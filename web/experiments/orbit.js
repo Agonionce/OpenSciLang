@@ -63,8 +63,8 @@
     const ok = fit.radius <= allowed;
     $("verdict").classList.toggle("outside", !ok);
     $("verdict").textContent = ok
-      ? t("Fits within ±", "可以拟合，误差不超过 ±") + allowed + " m/s"
-      : t("No fit within ±", "无法拟合到 ±") + allowed + " m/s" + t("", " 以内");
+      ? t("Fits within ±", "可以拟合，绝对误差不超过 ") + allowed + " m/s"
+      : t("No fit within ±", "无法将绝对误差控制在 ") + allowed + " m/s" + t("", " 以内");
   }
 
   function display(n) {
