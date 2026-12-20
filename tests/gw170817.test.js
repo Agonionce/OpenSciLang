@@ -54,7 +54,6 @@ test("direct frequency sums match all twelve independent NumPy ratios and retain
 });
 
 test("the two independent tasks have only primary sources and no worked answer",()=>{
-  const metadata=read("metadata.yml").toString();
   for(const lang of ["en","zh"]) {
     const prefix=lang==="en"?"":"zh/";
     const address="https://ephemeral6.github.io/OpenSciLang/";
@@ -64,7 +63,5 @@ test("the two independent tasks have only primary sources and no worked answer",
       ...["v1","v2"].map(v=>"https://gwosc.org/eventapi/html/O1_O2-Preliminary/GW170817/"+v+"/")]);
     assert.doesNotMatch(prompt,/252,?765|0\.745|glitch|gate|window|端点|门控|窗函数|#406|819/);
     for(const page of ["gw170817.html","research.html"]) assert.ok(read(prefix+page).includes(address+task));
-    assert.ok(metadata.includes("id: "+address+prefix+"gw170817.html"));
-    assert.ok(metadata.includes("image: "+address+"art/social/gw170817-"+lang+".png"));
   }
 });

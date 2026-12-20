@@ -47,7 +47,7 @@ Some checks use AI assistance. Review the [original submissions and credits](htt
 
 ## Choose an experiment
 
-**[Give two agents the same three arXiv papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#daily)** · Pick three papers from Hugging Face Daily Papers or [replay a fixed set](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/2612.23707v1,2612.22924v1,2612.27739v1). Each agent chooses what to test in v1. Save the first replies and [check their evidence independently](casebook/RUN.md#bring-your-own-papers).
+**[Give two agents the same three arXiv papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#daily)** · Pick three papers from Hugging Face Daily Papers or [replay a fixed set](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/2612.23707v1,2612.22924v1,2612.27739v1). Each agent chooses what to test in v1. Select **Compare two agents**, paste both first replies per paper and download all six in one Markdown file. [Check their evidence independently](casebook/RUN.md#bring-your-own-papers).
 
 After paper 3, [replay two agents’ calculations](https://ephemeral6.github.io/OpenSciLang/bsm.html?lang=en) and [check the counts in Python](casebook/bsm/).
 

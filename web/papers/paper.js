@@ -6,6 +6,7 @@
   const template = get("paper-" + lang).textContent;
   get("locate-link").href = new URL("zotero/locate.html?lang=" + lang,window.OSL.root);
   const input = get("identifier"), answer = get("response");
+  const second = get("response-b"), paired = get("paired");
   const neutral = get("input-note").textContent;
   const drafts = new Map();
   const pool = JSON.parse(get("paper-pool").textContent);
@@ -93,8 +94,44 @@
     get("manual").value = "";
   }
 
+  function remember() {
+    if (current) drafts.set(current.url, [answer.value,second.value]);
+  }
+
+  function progress() {
+    if (!current || !paired.checked) return;
+    const {filled,total,next} = P.pairProgress(group?.items || [current],drafts,group?.number || 1);
+    const message = t("First replies · ", "已填首答 ") + filled + "/" + total;
+    if (get("pair-count").textContent !== message) get("pair-count").textContent = message;
+    get("pair-next").hidden = !next;
+  }
+
+  function mode() {
+    const on = paired.checked;
+    for (const id of ["pair-help","pair-label","pair-second","pair-status","save-pair"]) get(id).hidden = !on;
+    get("solo-label").hidden = get("save").hidden = on;
+    get("save-pair").textContent = group ? t("Download all pairs ↓","下载整组首答对照 ↓") :
+      t("Download both replies ↓","下载首答对照 ↓");
+    progress();
+  }
+
+  paired.onchange = mode;
+  get("jump-response").onclick = () => {
+    (paired.checked ? answer : paired).focus({preventScroll:true});
+    get("record-source").scrollIntoView({block:"start"});
+  };
+  answer.oninput = second.oninput = () => { remember(); progress(); };
+  get("pair-next").onclick = () => {
+    const {next} = P.pairProgress(group.items,drafts,group.number);
+    if (next) {
+      openList(P.listLink(group.items,lang,next));
+      get("copy").focus({preventScroll:true});
+      get("task-heading").scrollIntoView({block:"center"});
+    }
+  };
+
   function show(item) {
-    if (current) drafts.set(current.url, answer.value);
+    remember();
     current = item;
     feedback();
     get("preview").open = get("compare").open = get("notes").open = false;
@@ -102,7 +139,10 @@
     get("notes-list").replaceChildren();
     get("ready").hidden = get("record").hidden = !item;
     get("no-task").hidden = !!item;
-    answer.value = item ? drafts.get(item.url) || "" : "";
+    const replies = item && drafts.get(item.url);
+    answer.value = replies?.[0] || "";
+    second.value = replies?.[1] || "";
+    mode();
     get("task").textContent = prompt = item ? P.task(item, template) : "";
     if (!item) {
       for (const button of document.querySelectorAll("[data-id]")) button.setAttribute("aria-pressed","false");
@@ -112,6 +152,7 @@
     }
     get("source").href = item.url;
     get("source").textContent = item.label + " ↗";
+    get("record-source").textContent = (group ? group.number + "/" + group.items.length + " · " : "") + item.label;
     get("edition").textContent = P.needsEdition(item)
       ? t("This may open the latest version. Enter the arXiv ID with a version such as v1 to fix the edition.",
           "这可能指向最新版。要固定版本，请直接输入带 v1 等后缀的 arXiv 编号。")
@@ -601,5 +642,9 @@
   };
   get("badge").onclick = () => copy(P.badge(current,lang), t("Badge copied. Paste the Markdown into your README.", "已复制徽章。把 Markdown 粘贴进你的 README。"));
   get("save").onclick = () => save("review-" + lang + (group ? "-" + group.number : "") + ".md", P.review(current,lang,prompt,answer.value), "text/markdown");
+  get("save-pair").onclick = () => {
+    remember();
+    save("paired-review-" + lang + ".md",P.pairedReview(group?.items || [current],lang,template,drafts),"text/markdown");
+  };
   load();
 })();

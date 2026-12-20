@@ -225,7 +225,8 @@
             <button type="button" id="badge">复制 README 徽章</button>
             <button type="button" id="copy-mcp">复制 MCP 审读指令</button>
           </div>
-          <p class="help">分享链接包含论文编号，不含你的作答。</p>
+          <p class="help">分享链接只包含论文编号。</p>
+          <button type="button" class="jump" id="jump-response">记录首答或对照两个 Agent ↓</button>
         </div>
         <div id="no-task">
           <p>用一个公开编号生成题面，或选择示例论文。</p>
@@ -245,7 +246,7 @@
       <div>
         <p class="eyebrow">02　/　独立复核</p>
         <h2 id="record-title">保存首答，复查证据。</h2>
-        <p>下载的 Markdown 草稿包含原文链接、完整题面、首答与五项复核问题。复核前别执行答卷中附带的代码。</p>
+        <p>Markdown 草稿按论文列出原文链接、完整题面、首答与五项复核问题。复核前别执行答卷中附带的代码。</p>
         <details id="compare" hidden>
           <summary>首答后再看对照实验</summary>
           <p>对照实验只核查了其中一个命题。若你的 Agent 另选了问题，请按它的证据评审。</p>
@@ -258,10 +259,22 @@
         </details>
       </div>
       <div>
-        <label for="response">首答原文（可选）</label>
+        <p id="record-source"></p>
+        <label class="pair-mode"><input type="checkbox" id="paired" autocomplete="off" aria-controls="pair-help pair-second pair-status"> <span>对照两个 Agent 的首答</span></label>
+        <p id="pair-help" class="quiet" hidden>把同一题面分别发到两个新对话。每篇都用相同的 A、B 顺序粘贴原文，无法查阅时也保留原答。</p>
+        <label for="response"><span id="solo-label">首答原文（可选）</span><span id="pair-label" hidden>Agent A · 首答原文</span></label>
         <textarea id="response" rows="5" autocomplete="off" spellcheck="false" placeholder="粘贴原始回答，或直接下载空白复核表。"></textarea>
+        <div id="pair-second" hidden>
+          <label for="response-b">Agent B · 首答原文</label>
+          <textarea id="response-b" rows="5" autocomplete="off" spellcheck="false" placeholder="粘贴另一位 Agent 的原始回答。"></textarea>
+        </div>
+        <div id="pair-status" hidden>
+          <strong id="pair-count" role="status"></strong>
+          <button type="button" class="jump" id="pair-next">去下一篇待填论文 →</button>
+        </div>
         <p class="quiet">作答仅保留在当前页面，不会上传或自动判分。切换语言或离开前请下载。</p>
         <button type="button" class="btn" id="save">下载复核草稿 ↓</button>
+        <button type="button" class="btn" id="save-pair" hidden></button>
       </div>
     </section>
     <footer>
