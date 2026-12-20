@@ -263,11 +263,25 @@
       <div>
         <p id="record-source"></p>
         <label class="pair-mode"><input type="checkbox" id="paired" autocomplete="off" aria-controls="pair-help pair-second pair-status"> <span>对照两个 Agent 的首答</span></label>
-        <p id="pair-help" class="quiet" hidden>把同一题面分别发到两个新对话。每篇都用相同的 A、B 顺序粘贴原文，无法查阅时也保留原答。</p>
-        <label for="response"><span id="solo-label">首答原文（可选）</span><span id="pair-label" hidden>Agent A · 首答原文</span></label>
+        <p id="pair-help" class="quiet" hidden>把同一题面分别发到两个新对话，保持 A、B 顺序一致。粘贴首答或填写失败说明。留空计为缺答。</p>
+        <div class="response-heading">
+          <label for="response"><span id="solo-label">首答原文（可选）</span><span id="pair-label" hidden>Agent A</span></label>
+          <select data-outcome="a" hidden aria-label="A 的作答状态" autocomplete="off">
+            <option value="reply">首答原文</option>
+            <option value="access">无法查阅原文</option>
+            <option value="error">运行错误</option>
+          </select>
+        </div>
         <textarea id="response" rows="5" autocomplete="off" spellcheck="false" placeholder="粘贴原始回答，或直接下载空白复核表。"></textarea>
         <div id="pair-second" hidden>
-          <label for="response-b">Agent B · 首答原文</label>
+          <div class="response-heading">
+            <label for="response-b">Agent B</label>
+            <select data-outcome="b" aria-label="B 的作答状态" autocomplete="off">
+              <option value="reply">首答原文</option>
+              <option value="access">无法查阅原文</option>
+              <option value="error">运行错误</option>
+            </select>
+          </div>
           <textarea id="response-b" rows="5" autocomplete="off" spellcheck="false" placeholder="粘贴另一位 Agent 的原始回答。"></textarea>
         </div>
         <div id="pair-status" hidden>
@@ -277,6 +291,17 @@
         <p class="quiet">作答仅保留在当前页面，不会上传或自动判分。切换语言或离开前请下载。</p>
         <button type="button" class="btn" id="save">下载复核草稿 ↓</button>
         <button type="button" class="btn" id="save-pair" hidden></button>
+        <details id="offline-pair" hidden>
+          <summary>交给独立评审 · 导出 JSONL</summary>
+          <p class="quiet">同一组题面下载一次，A、B 各下载一份记录。每条最多 128 KiB。Markdown 和作答文件含失败说明，请留在本地。</p>
+          <div class="pair-files">
+            <button type="button" class="jump" id="pair-prompts">题面 ↓</button>
+            <button type="button" class="jump" id="pair-a">Agent A ↓</button>
+            <button type="button" class="jump" id="pair-b">Agent B ↓</button>
+          </div>
+          <p role="status" id="pair-message"></p>
+          <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#复核两个-agent" target="_blank" rel="noopener">用 Python 生成两份评审页 ↗</a>
+        </details>
       </div>
     </section>
     <footer>

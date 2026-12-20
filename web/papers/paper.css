@@ -158,6 +158,13 @@ summary:hover {color:var(--accent)}
 .pair-mode input {width:18px;height:18px;accent-color:var(--ink);margin:0}
 .pair-mode span {flex:1;min-width:0}
 #pair-help {margin-bottom:12px}
+.response-heading,.pair-files {display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.response-heading select {font:inherit;font-size:16px;background:var(--paper);max-width:100%;color:inherit;border:1px solid #8a9c94;padding:6px;border-radius:4px}
+#offline-pair {margin-top:16px;border-block:1px solid var(--edge);padding-bottom:4px}
+#offline-pair[open] {padding-bottom:14px}
+.pair-files {justify-content:flex-start;margin:6px 0}
+.pair-files .jump {min-height:40px}
+#pair-message:not(:empty) {margin-bottom:12px;color:var(--accent);font-size:14px}
 #pair-status {justify-content:space-between;font-size:14px}
 .record .btn,#compare {margin-top:16px}
 #compare {border-block:1px solid var(--edge)}

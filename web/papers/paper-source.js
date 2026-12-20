@@ -248,13 +248,19 @@
     ];
   }
 
-  function review(item, lang, prompt, reply) {
+  function outcomeLabel(kind, zh) {
+    if (kind === "access") return zh ? "无法查阅原文" : "Source unavailable";
+    if (kind === "error") return zh ? "运行错误" : "Run error";
+    return zh ? "首答原文（未经核验）" : "First response (unverified)";
+  }
+
+  function review(item, lang, prompt, reply, kind = "reply") {
     const zh = lang === "zh";
     return [
       zh ? "# 论文复核草稿" : "# Paper review draft", item.url,
       "[" + (zh ? "独立试答" : "Try independently") + "](" + link(item,lang) + ")",
       zh ? "## 题面" : "## Task", fence(prompt),
-      zh ? "## 首答原文（未经核验）" : "## First response (unverified)",
+      "## " + outcomeLabel(kind, zh),
       fence(reply), zh ? "## 复核记录" : "## Independent review",
       ...questions(zh).map(q => "- [ ] " + q), ""
     ].join("\n\n");
@@ -263,7 +269,7 @@
   // Count replies, never judge their content. Navigation wraps once and skips
   // the active paper. A draft for a different edition or list cannot add to the count.
   function pairProgress(items, drafts, number) {
-    const counts = items.map(item => (drafts.get(item.url) || []).filter(text => text.trim()).length);
+    const counts = items.map(item => (drafts.get(item.url) || []).filter(entry => entry.text.trim()).length);
     const filled = counts.reduce((sum,n) => sum + n, 0);
     let next = null;
     for (let i = 0; i < items.length - 1; i++) {
@@ -278,7 +284,7 @@
     const {filled,total} = pairProgress(items, drafts, 1);
     const lines = [
       zh ? "# 两个 Agent 的首答复核" : "# Two-agent review",
-      (zh ? "已填首答 " : "First responses recorded · ") + filled + "/" + total,
+      (zh ? "已填记录 " : "Outcomes recorded · ") + filled + "/" + total,
       zh ? "先分别核查 A 和 B 的证据。两者是否检验了同一主张？若主张不同，分别记录结论。"
          : "Check A and B independently. Did they test the same claim? If the claims differ, record separate conclusions."
     ];
@@ -288,8 +294,10 @@
         "[" + (zh ? "独立试答" : "Try independently") + "](" + link(item,lang) + ")",
         zh ? "### 题面" : "### Task", fence(task(item,template)));
       for (const [j,name] of ["A","B"].entries()) {
-        lines.push("### Agent " + name + (zh ? " · 首答原文（未经核验）" : " · First response (unverified)"),
-          replies[j]?.trim() ? fence(replies[j]) : zh ? "*缺少首答*" : "*No response recorded*");
+        const entry = replies[j];
+        const filled = entry?.text.trim();
+        lines.push("### Agent " + name + (filled ? " · " + outcomeLabel(entry.kind,zh) : ""),
+          filled ? fence(entry.text) : zh ? "*缺少首答*" : "*No response recorded*");
       }
       lines.push(zh ? "### 独立复核" : "### Independent review",
         ...questions(zh).map(q => "- [ ] " + q),
@@ -345,10 +353,34 @@
     ].join("\n\n");
   }
 
+  function promptRow(item, i, template) {
+    return {id:"paper-" + String(i+1).padStart(2,"0"), input:task(item,template)};
+  }
+
   function promptJSONL(items, template) {
-    return items.map((item,i) => JSON.stringify({
-      id:"paper-" + String(i+1).padStart(2,"0"), input:task(item,template)
-    }) + "\n").join("");
+    return items.map((item,i) => JSON.stringify(promptRow(item,i,template)) + "\n").join("");
+  }
+
+  // One private JSONL per agent. Keep gaps in the numbering so the runner
+  // can count missing results against the original list of prompts.
+  async function agentJSONL(items, template, drafts, side) {
+    if (side !== 0 && side !== 1) throw RangeError("Unknown agent");
+    const bytes = new TextEncoder();
+    const lines = items.map(async (item,i) => {
+      const entry = drafts.get(item.url)?.[side];
+      if (!entry) return "";
+      const {kind,text} = entry;
+      if (!["reply","access","error"].includes(kind)) throw RangeError("Unknown outcome");
+      if (!text.trim()) return "";
+      if (bytes.encode(text).length > 128 * 1024) {
+        throw Object.assign(new RangeError("Response exceeds 128 KiB"), {paper:i+1});
+      }
+      const {id,input} = promptRow(item,i,template);
+      const hash = await globalThis.crypto.subtle.digest("SHA-256", bytes.encode(input));
+      const key = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,"0")).join("");
+      return JSON.stringify({id,key,[kind]:text}) + "\n";
+    });
+    return (await Promise.all(lines)).join("");
   }
 
   // Sampling is for assigning readings, never a benchmark or a scientific verdict.
@@ -371,7 +403,7 @@
   }
 
   const api = {example, source, fromHash, link, badge, task, review, pairedReview, pairProgress, comparison, readingLabel, readRIS, readBibTeX, risBytes,
-    quickCopy, needsEdition, limit, listOf, listLink, readList, readingSheet, promptJSONL, eligible, drawOne, draw};
+    quickCopy, needsEdition, limit, listOf, listLink, readList, readingSheet, promptJSONL, agentJSONL, eligible, drawOne, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;
 })(globalThis);

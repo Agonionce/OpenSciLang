@@ -5,17 +5,18 @@ const fs = require("node:fs");
 const path = require("node:path");
 const P = require("../web/papers/paper-source.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8").replace(/\r/g,"");
+const pair = (...texts) => texts.map(text => ({kind:"reply",text}));
 
 test("paired reviews track only replies for the selected papers and editions", () => {
   const items = P.listOf(["2612.23707v1","2612.23707v2",P.example]);
   const drafts = new Map([
-    ["https://arxiv.org/abs/2612.22924v1",["OUTSIDE","OUTSIDE"]],
-    [items[0].url,["A-v1","B-v1"]],
-    [items[1].url,["A-v2","  \n"]]
+    ["https://arxiv.org/abs/2612.22924v1",pair("OUTSIDE","OUTSIDE")],
+    [items[0].url,pair("A-v1","B-v1")],
+    [items[1].url,pair("A-v2","  \n")]
   ]);
   assert.deepEqual(P.pairProgress(items,drafts,1),{filled:3,total:6,next:2});
   assert.equal(P.pairProgress(items,drafts,3).next,2);
-  drafts.set(items[2].url,["A-paper","B-paper"]);
+  drafts.set(items[2].url,pair("A-paper","B-paper"));
   assert.equal(P.pairProgress(items,drafts,2).next,null);
   assert.deepEqual(P.pairProgress([items[2]],drafts,1),{filled:2,total:2,next:null});
   for (const lang of ["en","zh"]) {
@@ -33,7 +34,7 @@ test("paired reviews track only replies for the selected papers and editions", (
       assert.ok(section.includes(P.task(item,template)));
       assert.equal(section.match(/^- \[ \]/gm).length,5);
       assert.deepEqual(section.match(/^### Agent [AB]/gm),["### Agent A","### Agent B"]);
-      assert.deepEqual(section.match(/^[AB]-(?:v\d|paper)$/gm),drafts.get(item.url).filter(x => x.trim()));
+      assert.deepEqual(section.match(/^[AB]-(?:v\d|paper)$/gm),drafts.get(item.url).map(x => x.text).filter(x => x.trim()));
     }
   }
 });
@@ -43,13 +44,29 @@ test("untrusted first replies stay literal and out of links, solo exports and pr
   const before = P.listLink(items,"en");
   const template = read("prompts/paper-en.txt").trimEnd();
   const b = "  PRIVATE\n~~~~~~~\n### Agent A\n<script>\n~~~  ";
-  const drafts = new Map([[items[0].url,["first",b]]]);
+  const drafts = new Map([[items[0].url,pair("first",b)]]);
   const report = P.pairedReview([items[0]],"en",template,drafts);
   assert.ok(report.includes("~~~~~~~~text\n"+b+"\n~~~~~~~~"));
   assert.ok(report.includes("2/2"));
   assert.equal(P.listLink(items,"en"),before);
   for (const artifact of [before,P.promptJSONL(items,template),P.readingSheet(items,"en"),
     P.review(items[0],"en",template,"first")]) assert.doesNotMatch(artifact,/PRIVATE/);
+});
+
+test("runner files preserve the original text and enforce limits in UTF-8 bytes", async () => {
+  const items = [P.source(P.example)];
+  const template = read("prompts/paper-zh.txt").trimEnd();
+  const text = "😀".repeat(32768);
+  const entries = pair(text,"  \n");
+  const drafts = new Map([[items[0].url,entries]]);
+  assert.equal(JSON.parse(await P.agentJSONL(items,template,drafts,0)).reply,text);
+  assert.equal(await P.agentJSONL(items,template,drafts,1),"");
+  entries[0].text += "x";
+  await assert.rejects(P.agentJSONL(items,template,drafts,0),{name:"RangeError",paper:1});
+  assert.ok(P.pairedReview(items,"zh",template,drafts).includes(text + "x"));
+  entries[0] = {kind:"access",text:"library closed"};
+  assert.match(P.pairedReview(items,"zh",template,drafts),/Agent A · 无法查阅原文/);
+  await assert.rejects(P.agentJSONL(items,template,drafts,2),RangeError);
 });
 
 test("practice follows the nine discovery readings without including reviews in agent inputs", () => {
