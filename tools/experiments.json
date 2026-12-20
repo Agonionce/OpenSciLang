@@ -1,5 +1,24 @@
 [
   {
+    "path": "six-checks.html",
+    "updated": "2026-12-20T04:59:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/405",
+    "en": {
+      "topic": "Optical sensing",
+      "title": "Can one missing frame reverse a redshift?",
+      "question": "A sensor tracks the nearest spectral valley. Which valley wins if you skip the middle frame?",
+      "check": "Move the helium offset and find both ties. Then try five more experiments, from measuring angles to classifying warm events.",
+      "credit": "Valley tracking by @UknownPerson · #405"
+    },
+    "zh": {
+      "topic": "光学传感",
+      "title": "少一帧，红移会变成蓝移吗？",
+      "question": "传感器每次跟踪最近的光谱波谷。如果跳过中间一帧，会选中哪个谷？",
+      "check": "调整氦气偏移量，找到两处并列。再试试另外五个实验，从测量主轴夹角到区分暖事件年份。",
+      "credit": "@UknownPerson 的波谷跟踪提案 · #405"
+    }
+  },
+  {
     "path": "orbit.html",
     "updated": "2026-12-20T03:42:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/435",

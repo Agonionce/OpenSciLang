@@ -180,7 +180,9 @@ python tools/check_circuit.py
 
 [查找投稿人或论文](https://ephemeral6.github.io/OpenSciLang/zh/community.html)。按用户名、PR 编号或 DOI 检索，查看简述并追溯原始证据。试读 [GW170817 两站复算](https://ephemeral6.github.io/OpenSciLang/zh/community.html#pr-406)。
 
-**少一帧，红移会变成蓝移吗？** [用 Python 复算六份社区投稿](../notebooks/six-checks.ipynb) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb)。每个例子都能独立运行，只用标准库。
+**少一帧，红移会变成蓝移吗？** [在浏览器复算六份社区投稿](https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html#frames) · [Python 笔记本](../notebooks/six-checks.ipynb) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb)。每个 Python 例子都能独立运行，只用标准库。
+
+任选一个实验，改变一项设置，点击“保存复算图 · PNG”，让同伴扫码复算。试试[比较两种夹角判据](https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html#axes/1)或[移动季节窗口](https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html#season/10)。点击署名回到投稿，核对假设和适用范围。[按投稿人查找更多实验](https://ephemeral6.github.io/OpenSciLang/zh/community.html#lab=1)。
 
 **[第一次参与，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对原文、比较两组计算。如果有新证据，可以直接整理 Issue 讨论稿，无需 Fork，也可以生成 JSON 文件投稿。[查看参与指南](../CONTRIBUTING.md)
 

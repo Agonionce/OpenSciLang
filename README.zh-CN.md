@@ -34,6 +34,8 @@
 
 部分复核使用了 AI 辅助。引用前请查看[投稿原文与署名](https://ephemeral6.github.io/OpenSciLang/zh/community.html)，并独立复算。
 
+**[少一帧，红移会变成蓝移吗？](https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html#frames)** 调节氦气偏移，找出两处并列，再把带二维码的复算图交给同伴。[更多社区实验](https://ephemeral6.github.io/OpenSciLang/zh/community.html#lab=1)
+
 ## 选择实验
 
 | 你想做什么 | 从这里开始 |

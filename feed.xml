@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T03:42:00Z</updated>
+  <updated>2026-12-20T04:59:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>
+    <title>Can one missing frame reverse a redshift?</title>
+    <updated>2026-12-20T04:59:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en" type="text/html" />
+    <category term="Optical sensing" />
+    <summary>A sensor tracks the nearest spectral valley. Which valley wins if you skip the middle frame?</summary>
+    <content type="html">&lt;p&gt;A sensor tracks the nearest spectral valley. Which valley wins if you skip the middle frame?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Move the helium offset and find both ties. Then try five more experiments, from measuring angles to classifying warm events.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/405"&gt;Valley tracking by @UknownPerson · #405&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/orbit.html</id>
     <title>Could the orbit be circular?</title>

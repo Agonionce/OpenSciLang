@@ -34,6 +34,8 @@ For a slide or a group chat, choose **Save PNG** next to the scores. The image l
 
 Some checks use AI assistance. Review the [original submissions and credits](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en) and repeat the calculation before citing a result.
 
+**[Can one missing frame reverse a redshift?](https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en#frames)** Move the helium offset, find both ties and share the exact experiment with a QR code. [More community experiments](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#lab=1)
+
 ## Choose an experiment
 
 | If you want to… | Start here |

@@ -3,6 +3,7 @@ from collections import Counter
 from html import escape
 import json
 import unittest
+from urllib.parse import urlsplit
 
 from tools import community
 from tools.community import ROOT
@@ -62,6 +63,14 @@ class CommunityTests(unittest.TestCase):
                 self.assertIn(escape(note[lang],quote=False),card)
                 self.assertIn('href="' + escape(note["url"]) + '"',card)
                 self.assertIn("/blob/" + self.index["revision"] + "/" + path,card)
+                lab = community.LABS.get(path)
+                self.assertEqual(card.count('class="lab-link"'), int(lab is not None))
+                if lab:
+                    sha, href, en, zh = lab
+                    self.assertEqual(sha, note["sha256"])
+                    self.assertIn('class="lab-link" href="' + escape(href) + '"', card)
+                    self.assertIn(escape(zh if lang == "zh" else en, quote=False), card)
+                    self.assertTrue((folder / urlsplit(href).path).is_file(), href)
                 for n in (note["pr"],note["via"]):
                     if n:
                         self.assertIn(f'/pull/{n}"',card)
@@ -69,6 +78,26 @@ class CommunityTests(unittest.TestCase):
                     self.assertIn("@" + note["submitted_by"],card)
             for entry in ("index","casebook"):
                 self.assertIn('href="./community.html"',(folder / (entry + ".html")).read_text(encoding="utf-8"))
+
+    def test_experiments_follow_one_evidence_revision(self):
+        expected = {
+            82: "./rods.html", 193: "./one-degree.html#try=4500,0", 246: "./metrics.html#one-sample",
+            305: "./research.html#discovery-6", 309: "./research.html#discovery-5",
+            353: "./tides.html?h1=12&h2=2&twice=1#plan", 403: "./research.html#pairs/overlap",
+            406: "./gw170817.html#L1/4/0", 410: "./research.html#sensor/254/4/3", 435: "./orbit.html",
+            405: "./six-checks.html#frames", 399: "./six-checks.html#axes", 400: "./six-checks.html#drag",
+            402: "./six-checks.html#soil", 407: "./six-checks.html#season", 409: "./six-checks.html#energy",
+        }
+        for path, (sha, href, en, zh) in community.LABS.items():
+            row = self.records[path]
+            with self.subTest(path=path):
+                self.assertEqual(sha, row["sha256"])
+                self.assertEqual(expected.pop(row["pr"]), href)
+                self.assertRegex(en, r"[A-Za-z]{3}")
+                self.assertRegex(zh, r"[\u4e00-\u9fff]")
+                stale = community.card(path, {**row, "sha256": "0"*64}, self.index["revision"])
+                self.assertNotIn('class="lab-link"', stale)
+        self.assertFalse(expected)
 
     def test_same_paper_notes_have_original_and_guide_only_after_reveal(self):
         readings = json.loads((ROOT / "paper-readings.json").read_bytes())
@@ -106,6 +135,17 @@ class CommunityTests(unittest.TestCase):
             self.assertEqual([o["output_type"] for o in cell["outputs"]], ["stream"])
         for folder in (ROOT, ROOT / "zh"):
             page = (folder / "community.html").read_text(encoding="utf-8")
+            self.assertIn('href="./six-checks.html"', page)
+            labs = (folder / "six-checks.html").read_text(encoding="utf-8")
+            self.assertIn('href="./community.html#lab=1"', labs)
+            for path, (_, href, _, _) in community.LABS.items():
+                if self.records[path]["via"] != 423:
+                    continue
+                anchor = urlsplit(href).fragment
+                self.assertIn(f'<article id="{anchor}"', labs)
+                section = labs.split(f'<article id="{anchor}"', 1)[1].split("</article>", 1)[0]
+                self.assertIn(f'./community.html#pr-{self.records[path]["pr"]}"', section)
+                self.assertIn(self.records[path]["url"], section)
             self.assertIn('href="' + community.REPO + '/blob/main/notebooks/six-checks.ipynb"', page)
             self.assertIn('https://colab.research.google.com/github/Ephemeral6/OpenSciLang/'
                           'blob/main/notebooks/six-checks.ipynb', page)

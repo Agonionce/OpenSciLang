@@ -3,15 +3,18 @@
   const {t, lang, pageURL} = window.OSL;
   const get = id => document.getElementById(id);
   const input = get("filter"), kind = get("kind"), pageSize = 12;
+  const labs = get("lab-only");
   const normalize = text => text.normalize("NFKC").toLowerCase().trim();
   const records = [...get("results").querySelectorAll("article")].map(node => ({
-    node, id:node.id, ...node.dataset,
+    node, id:node.id, ...node.dataset, lab:!!node.querySelector("a.lab-link"),
     text:normalize([node.id, node.textContent, node.querySelector("h2 a").href].join(" "))
   }));
   const members = [...get("authors").querySelectorAll("a")];
+  get("lab-count").textContent = "(" + records.filter(row => row.lab).length + ")";
   let page = 1;
 
   function matches(row, query) {
+    if (labs.checked && !row.lab) return false;
     if (kind.value && row.kind !== kind.value) return false;
     if (query.startsWith("note/")) return row.id === query;
     if (/^#?\d+$/.test(query)) {
@@ -22,19 +25,19 @@
     return query.split(/\s+/).every(word => row.text.includes(word));
   }
 
-  function destination() {
+  function destination(query = input.value.trim(), number = page) {
     const url = pageURL("community.html");
-    const query = input.value.trim();
     const author = members.find(a => normalize(a.textContent) === normalize(query));
-    if (page === 1 && !kind.value) {
-      if (author) return new URL(author.hash,url);
+    if (number === 1 && !kind.value && !labs.checked) {
+      if (author) return new URL("#by/" + author.textContent.slice(1),url);
       if (/^#\d+$/.test(query)) return new URL("#pr-" + query.slice(1),url);
       if (records.some(r=>r.id === query)) return new URL("#" + query,url);
     }
     const fields = new URLSearchParams();
     if (query) fields.set("q",query);
     if (kind.value) fields.set("type",kind.value);
-    if (page > 1) fields.set("page",page);
+    if (labs.checked) fields.set("lab","1");
+    if (number > 1) fields.set("page",number);
     url.hash = fields.toString();
     return url;
   }
@@ -48,6 +51,7 @@
     const visible = new Set(found.slice(start,end));
     for (const row of records) row.node.hidden = !visible.has(row);
     for (const author of members) {
+      author.setAttribute("href",destination(author.textContent,1).hash);
       if (normalize(author.textContent) === query) author.setAttribute("aria-current","true");
       else author.removeAttribute("aria-current");
     }
@@ -76,6 +80,7 @@
     input.value = query.slice(0, input.maxLength);
     kind.value = fields.get("type") || "";
     if (kind.selectedIndex < 0) kind.value = "";
+    labs.checked = fields.get("lab") === "1";
     page = Number.parseInt(fields.get("page"),10) || 1;
     render();
   }
@@ -88,7 +93,9 @@
   }
   input.addEventListener("input", edit);
   kind.addEventListener("change", edit);
+  labs.addEventListener("change", edit);
   get("clear").onclick = () => {
+    labs.checked = false;
     input.value = kind.value = "";
     edit();
     input.focus();

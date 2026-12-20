@@ -25,6 +25,76 @@ KINDS = {
 }
 GUIDE = ("submitted_by", "pr", "via", "en", "zh")
 
+# A shared paper or PR number is not enough to credit a particular result.
+# Pin each experiment to the exact record that inspired it. The labels describe
+# what the site implements, including synthetic controls and narrower checks.
+LABS = {
+    "contributions/aerosol-4e244aca83a1/paired-aod.json": (
+        "33d8bdcc3ccfc766ce516dc1d769b4aec797154cbf1566abb6717e3be04806f1",
+        "./research.html#pairs/overlap",
+        "Extension · Compare synthetic overlap and filtering", "延伸实验 · 用合成数据比较重叠与筛选"),
+    "contributions/crystal-d6e6b2ac8d87/crossed-settings.json": (
+        "7513a2d2092284bb5c04c9572acb318d7dc4bf7094c2b52c2513e1414038fb40",
+        "./research.html#sensor/254/4/3",
+        "Compare two predictions for the missing corner", "对比未测角点的两种预测"),
+    "contributions/crystal-fd821b106aaf/valley-tracking.json": (
+        "84540641bfbc00b9952ac95b3a5dda37b9dfedb0096af13175758eb3047fea86",
+        "./six-checks.html#frames",
+        "Skip a frame in a synthetic spectrum", "在合成光谱中跳过一帧"),
+    "contributions/elastic-88988747ee18/density-identifiability.json": (
+        "d8f2aff4cb822730287d6ef4d7a8caab128cc37196bd43c9c26ca526daa36f12",
+        "./rods.html",
+        "Predict which rod is stiffer, then vary density", "先判断哪根杆更硬，再改变密度"),
+    "contributions/exoplanet-c4f1b6670ac4/independent-metric-and-formula-audit.json": (
+        "1b796389f6cd12d9f5fec4c60401e0b956b75b2fb6fd14659dbc7858910d94d9",
+        "./metrics.html#one-sample",
+        "Check the 146,999 cutoff under truncation", "复算直接截断时的 146,999 条上限"),
+    "contributions/exoplanet-c7fec5f5751c/eccentric-amplitude.json": (
+        "d53a786858aaa50331c205e11b64b3e0f58348605165d1c3a970accb4a87ca8f",
+        "./orbit.html",
+        "Extension · Fit a circular orbit to velocity data", "延伸实验 · 用速度观测拟合圆轨道"),
+    "contributions/gravity-cc6d6bbef33f/livingston-transient.json": (
+        "0870fa3578afda467e3fe980f08eb116d5a66c1fa70a94ffcc7c1616490f6d21",
+        "./gw170817.html#L1/4/0",
+        "Recalculate the Livingston ratio with a sin⁴ window", "用 sin⁴ 窗复算利文斯顿的比值"),
+    "contributions/moisture-5081c4410865/dielectric-loss.json": (
+        "6c865ae3ef9f83b19b5f1cff60d92cb7822059326a1229d91cedf56753426e78",
+        "./six-checks.html#soil",
+        "Compare reflectivity with and without loss", "比较有损和无损时的反射率"),
+    "contributions/moisture-e6a32f623305/rain-temperature.json": (
+        "4e2d34b78c8ee04d3b342632db1c89d571226c8a3f00d17bcf226e7759551a68",
+        "./research.html#discovery-5",
+        "Open the community check and vary soil depth", "展开社区复核，改变土层厚度"),
+    "contributions/ocean-fffa0725e8b6/tidal-alias.json": (
+        "8f96e66a3b844595c0e14f5d312dcc7f9f291c97fc79461317b6a3998c2b65ff",
+        "./tides.html?h1=12&h2=2&twice=1#plan",
+        "Compare sampling at noon and 02:00", "比较正午与凌晨两点的采样"),
+    "contributions/porous-664d11b70093/moving-front.json": (
+        "061aa1a173eb000c6668899ca87eebb3753b48ad13c0643a9ed02eaa4399ca13",
+        "./research.html#discovery-6",
+        "Open the community check and switch frames", "展开社区复核，切换参考系"),
+    "contributions/quake-908bbf75e17e/polarization-axes.json": (
+        "42840eb0a63398d936c8259992d80f7ee13206496f7d32f43568796e2152890a",
+        "./six-checks.html#axes",
+        "Check the two angle rules against 30°", "用两种夹角判据检验 30° 阈值"),
+    "contributions/rain-3199a85b0a98/seasonal-contrast.json": (
+        "dc3a1c2d52843a06f89334bb4201688cae614392c1e400cc1c86abda2bde5f8f",
+        "./six-checks.html#season",
+        "Change the season for the same 14 years", "固定 14 个年份，改变季节窗口"),
+    "contributions/storage-cb502398f253/latent-energy.json": (
+        "2502f4c41c3d4bf52c6c36072b8228d4db50dfc0b84c33a90c76309ed7a66e12",
+        "./one-degree.html#try=4500,0",
+        "Check heating from 45 to 46 °C", "复算从 45 升到 46 °C 的吸热量"),
+    "contributions/turbine-093d577e09a2/transverse-variance.json": (
+        "231298d739f30040a7756552e76afb3d08417d7b789a67debd9f4fff1575e1a5",
+        "./six-checks.html#energy",
+        "Test the energy estimate under a reconstruction", "检验重建假设下的湍动能估计"),
+    "contributions/turbine-87e8903aab2a/drag-slope.json": (
+        "99751f68e6a5a38fbf3b79085be2600fa30671717fb7476d88e2c83622bca52d",
+        "./six-checks.html#drag",
+        "Change the shape of a synthetic drag curve", "改变合成阻力曲线的弯曲程度"),
+}
+
 
 def read():
     data = json.loads((ROOT / "community.json").read_bytes())
@@ -104,12 +174,18 @@ def card(path, row, revision):
     if source.startswith("https://doi.org/"):
         doi = quote(source.removeprefix("https://doi.org/"), safe="")
         links.append(f'<a href="./paper.html#p/{doi}">{dual("Try this paper", "独立审读这篇论文")} →</a>')
+    action = ""
+    lab = LABS.get(path)
+    if lab and lab[0] == row["sha256"]:
+        _, href, en, zh = lab
+        action = f'            <a class="lab-link" href="{escape(href)}">{dual(en, zh)} →</a>\n'
     return (
         f'        <article id="note/{record}" data-kind="{kind}" data-user="{name or ""}" '
         f'data-pr="{pr or ""}" data-via="{via or ""}">\n'
         f'          <div class="credit">{credit}{dual(*KINDS[kind])}</div>\n'
         f'          <div class="finding"><h2><a href="{escape(source)}">{escape(row["title"])} ↗</a></h2>\n'
         f'            <p>{dual(row["en"], row["zh"])}</p>\n'
+        f'{action}'
         f'            <div class="trail">{" ".join(links)} '
         f'<a class="permalink" href="#note/{record}">{dual("Permalink", "固定链接")}</a></div></div>\n'
         '        </article>'

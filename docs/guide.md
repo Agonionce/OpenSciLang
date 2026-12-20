@@ -180,7 +180,9 @@ A proof can check a program against a specification under stated assumptions. Th
 
 [Find a contributor or paper](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en). Search by handle, PR or DOI, then follow the evidence back to the original submission. Try [the GW170817 comparison](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#pr-406).
 
-**Can a missing frame turn a redshift into a blueshift?** [Try six community checks in Python](../notebooks/six-checks.ipynb) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb). Each example runs independently with the standard library.
+**Can a missing frame turn a redshift into a blueshift?** [Try six checks in your browser](https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en#frames) · [Python notebook](../notebooks/six-checks.ipynb) · [Run in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb). Each Python example runs independently with the standard library.
+
+Choose an experiment, change one setting and select **Save PNG**. Ask someone else to scan the figure and repeat it. For example, [compare two angle conventions](https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en#axes/1) or [shift the season](https://ephemeral6.github.io/OpenSciLang/six-checks.html?lang=en#season/10). Follow the credited submission to inspect assumptions and limits. [Find more experiments by contributor](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en#lab=1).
 
 **[Start with pencil and paper →](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en)** What changes if you start Galileo’s clock half a second late? You can also check two springs in series or two resistors in parallel. Trace the source and compare two calculations. If you have new evidence, draft an issue comment without a fork or prepare a JSON file for review. [How to contribute](../CONTRIBUTING.md)
 
