@@ -1,6 +1,10 @@
 .introduction {display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6%;padding:46px 0 36px}
 .introduction h1 {font-size:clamp(40px,4.4vw,57px);line-height:1.1;margin:15px 0 18px;text-wrap:balance}
 .introduction p:not(.eyebrow),.guide {color:var(--muted);max-width:65ch}
+.sample-checks {margin:18px 0 0;font-size:15px}
+.sample-checks strong {color:var(--ink);font-size:16px}
+.sample-checks a {color:var(--ink);text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.sample-checks a:hover {color:var(--accent)}
 .find {background:#173e36;color:var(--paper);padding:22px 26px;border-radius:7px;min-width:0}
 .find label {font-weight:600}
 .find input,#manual {display:block;width:100%;font-size:16px;background:var(--paper);color:var(--ink);border-radius:4px;border:1px solid var(--edge);padding:10px 12px;margin:9px 0}

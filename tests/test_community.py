@@ -88,6 +88,27 @@ class CommunityTests(unittest.TestCase):
                         self.assertNotIn(note["guide"][lang],page)
         self.assertTrue(all("community.json" not in page for page in pages))
 
+    def test_six_checks_credit_and_notebook(self):
+        book = json.loads((ROOT / "notebooks/six-checks.ipynb").read_bytes())
+        prose = "\n".join("".join(c["source"]) for c in book["cells"] if c["cell_type"] == "markdown")
+        cells = [c for c in book["cells"] if c["cell_type"] == "code"]
+        batch = [note for note in self.records.values() if note["via"] == 423]
+        self.assertEqual(sorted(r["pr"] for r in batch), [399, 400, 402, 405, 407, 409])
+        self.assertEqual(len(cells), len(batch))
+        self.assertIn("#pr-423", prose)
+        for note in batch:
+            self.assertEqual(note["submitted_by"], "UknownPerson")
+            self.assertIn(note["url"], prose)
+            self.assertIn(f'/pull/{note["pr"]})', prose)
+        for i, cell in enumerate(cells, 1):
+            self.assertEqual(cell["execution_count"], i)
+            self.assertEqual([o["output_type"] for o in cell["outputs"]], ["stream"])
+        for folder in (ROOT, ROOT / "zh"):
+            page = (folder / "community.html").read_text(encoding="utf-8")
+            self.assertIn('href="' + community.REPO + '/blob/main/notebooks/six-checks.ipynb"', page)
+            self.assertIn('https://colab.research.google.com/github/Ephemeral6/OpenSciLang/'
+                          'blob/main/notebooks/six-checks.ipynb', page)
+
     def test_metadata_cannot_inject_markup(self):
         path, row = next(iter(self.records.items()))
         snippet = '<img src=x onerror="alert(1)">'
