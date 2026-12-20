@@ -49,6 +49,8 @@ python -m openscilang audit --demo --lang zh
 
 **[让两个 Agent 盲读同三篇 arXiv 论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#daily)** · 从 Hugging Face Daily Papers 选取三篇，或[复现固定题单](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/2612.23707v1,2612.22924v1,2612.27739v1)。双方都读初版，自行选取要检验的主张。保留首答，交给两位读者[独立复核](casebook/RUN.md#用自选论文组题)。
 
+做完第 3 篇，试试[复算两份 Agent 首答](https://ephemeral6.github.io/OpenSciLang/zh/bsm.html)，再用 [Python 独立核对](casebook/bsm/#中文)。
+
 | 你想做什么 | 从这里开始 |
 | --- | --- |
 | 核对手边的论文 | [DOI 或 arXiv](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) · [BibTeX 或 RIS](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris) · [九篇论文题单](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) |

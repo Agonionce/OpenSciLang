@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T04:59:00Z</updated>
+  <updated>2026-12-20T06:19:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/bsm.html</id>
+    <title>同一组场，系数变少了？</title>
+    <updated>2026-12-20T06:19:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/bsm.html" type="text/html" />
+    <category term="粒子物理" />
+    <summary>加入第二个希格斯双重态让系数个数从 61 增至 127。如果要求仅第二个双重态变号时理论不变，系数个数还能翻倍吗？</summary>
+    <content type="html">&lt;p&gt;加入第二个希格斯双重态让系数个数从 61 增至 127。如果要求仅第二个双重态变号时理论不变，系数个数还能翻倍吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/bsm.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;复算允许的相互作用，再改变物质粒子的代数。对照两份 Agent 首答，并用独立的 Python 算法复核。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm"&gt;两份 BSM Atlas 初版审读记录&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>少一帧，红移会变成蓝移吗？</title>
