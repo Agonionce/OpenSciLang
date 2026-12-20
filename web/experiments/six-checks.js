@@ -7,14 +7,18 @@
   const checks = {
     frames: {
       name:t("Helium offset","氦气偏移量"), title:t("Nearest valley · wavelength offset","最近波谷 · 波长偏移量"),
-      presets:[[410,"410 pm"],[780,"780 pm"],[850,"850 pm"]],
+      presets:[[410,"410 pm"],[780,"780 pm"],[850,"850 pm"],[900,"900 pm"]],
       label:v=>signed(v)+" pm",
-      report:({via,direct})=>{
+      report:({via,direct,sameOrder,match})=>{
         const distances = list => list.map(n=>signed(n)).join(" / ")+" pm";
+        const reference = signed(sameOrder)+" pm";
         return [t("Via nitrogen","经氮气"),distances(via),t("Skipped frame","跳过中间帧"),distances(direct),
-          via.length+direct.length>2 ? t("A half-spacing step has two equally close matches.","这一步正好跨过半个间距，有两个同样近的谷。")
-          : via[0]!==direct[0] ? t("The two tracks differ by one valley. Their signs are opposite.","两条路径相差一个谷间距，位移符号相反。")
-          : t("Both paths select the same final valley.","两条路径选中同一个终点波谷。")];
+          match==="tie" ? t("A half-spacing step has two equally close matches.","这一步正好跨过半个间距，有两个同样近的谷。")
+          : match==="different" ? t("The two tracks differ by one valley. Their signs are opposite.","两条路径相差一个谷间距，位移符号相反。")
+          : match==="both-shifted" ? t("Both tracks slip by one valley. The original valley moves "+reference+".",
+              "两条路径都错了一级。原来那条谷实际移动 "+reference+"。")
+          : t("Both paths follow the original valley.","两条路径都跟住了原来那条谷。"),
+          match==="both-shifted" ? t("Both one order low. Same order: "+reference,"两路均低一级，同级位移 "+reference) : ""];
       }
     },
     axes: {
