@@ -6,7 +6,7 @@ const MCPSetup = (() => {
   const name = "openscilang";
   const command = "npx";
   const args = ["-y", "--ignore-scripts",
-    "--package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz",
+    "--package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz",
     "openscilang-mcp"];
   const cli = [command, ...args].join(" ");
   const local = {command, args};
@@ -25,10 +25,10 @@ const MCPSetup = (() => {
       url:"cursor://anysphere.cursor-deeplink/mcp/install?name=" + name +
         "&config=" + encodeURIComponent(btoa(JSON.stringify(local)))},
     docker: {
-      build:"docker build --network=none -t openscilang-mcp:0.1.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11",
+      build:"docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11",
       text:json("mcpServers", {command:"docker", args:["run","--rm","-i","--pull=never",
         "--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges=true",
-        "openscilang-mcp:0.1.0"]})
+        "openscilang-mcp:0.2.0"]})
     },
     json: {text:json("mcpServers", local)}
   };
@@ -38,7 +38,7 @@ const MCPSetup = (() => {
   function config(client, source) {
     const setup = {...modes[preset(client)]};
     if (setup.plugin && source === "zip") {
-      setup.text = setup.text.replace("Ephemeral6/OpenSciLang", "./openscilang-plugin-0.2.0");
+      setup.text = setup.text.replace("Ephemeral6/OpenSciLang", "./openscilang-plugin-0.3.0");
     }
     return setup;
   }

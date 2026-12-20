@@ -83,5 +83,5 @@ test("version and entry point match across the desktop and npm packages", () => 
   assert.equal(manifest.server.entry_point,"server/index.cjs");
   assert.equal(manifest.server.mcp_config.command,"node");
   assert.deepEqual(manifest.server.mcp_config.args,["${__dirname}/server/index.cjs"]);
-  assert.deepEqual(manifest.tools.map(t=>t.name),["list_challenges","get_challenge","check_submission","list_sources","audit_source"]);
+  assert.deepEqual(manifest.tools.map(t=>t.name),["list_challenges","get_challenge","check_submission","list_sources","audit_source","audit_reference"]);
 });

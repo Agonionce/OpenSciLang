@@ -2,7 +2,7 @@
 
 [中文](#中文) · [Plugin files](openscilang/) · [Server source](../mcp/) · [Open a paper in the browser](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw)
 
-**Ask your agent to find a counterexample, then inspect its proof.** The project hosts a plugin for [Codex CLI](https://developers.openai.com/plugins/build/plugins) and [Claude Code](https://code.claude.com/docs/en/plugins/install). Two skills guide independent paper reviews and structured challenges. Five read-only MCP tools run locally with Node.js 20+. The plugin includes the server and public prompts, with no hooks, package install scripts, API keys or extra startup download.
+**Ask your agent to find a counterexample, then inspect its proof.** The project hosts a plugin for [Codex CLI](https://developers.openai.com/plugins/build/plugins) and [Claude Code](https://code.claude.com/docs/en/plugins/install). Two skills guide independent paper reviews and structured challenges. Six read-only MCP tools run locally with Node.js 20+. The plugin includes the server and public prompts, with no hooks, package install scripts, API keys or extra startup download.
 
 ## Install once
 
@@ -27,32 +27,38 @@ For a local checkout, replace `Ephemeral6/OpenSciLang` with the path to the **re
 
 ### Install from a ZIP
 
-[Plugin 0.2.0 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip) · [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip.sha256) · [Release notes](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.2.0)
+[Plugin 0.3.0 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip) · [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip.sha256) · [Release notes](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.3.0)
 
 Check the ZIP against the published SHA-256, then extract it. Keep the directory containing `.agents` and `.claude-plugin` in place. Open a terminal in its parent directory. Choose one client and reopen it after installation.
 
 **[Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&source=zip&example=probe#mcp)**
 
 ```sh
-claude plugin install openscilang --marketplace ./openscilang-plugin-0.2.0
+claude plugin install openscilang --marketplace ./openscilang-plugin-0.3.0
 ```
 
 **[Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&source=zip&example=probe#mcp)**
 
 ```sh
-codex plugin marketplace add ./openscilang-plugin-0.2.0
+codex plugin marketplace add ./openscilang-plugin-0.3.0
 codex plugin add openscilang@ephemeral6
 ```
 
+## Bring your own DOI
+
+> Use paper-referee to call audit_reference with {"reference":"10.3847/1538-3881/ac8dee","lang":"en"}. Give me only the returned input.
+
+Substitute any supported public DOI or versioned arXiv ID. This works offline even for unlisted citations. Read the paper separately before making claims. Use [Copy MCP request](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) to send only the selected identifier and language from a bibliography.
+
 ## Run an L5 paper audit
 
-Choose one of [nine papers](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en#choose-03). The numbers match the [QR handout](../lesson/nine-en.pdf). Try this request in a fresh chat with plugin 0.2.0.
+Choose one of [nine papers](https://ephemeral6.github.io/OpenSciLang/paper-audits.html?lang=en#choose-03). The numbers match the [QR handout](../lesson/nine-en.pdf). Try this request in a fresh chat with plugin 0.3.0.
 
 > Use paper-referee to give me only the English prompt for paper 03 in the nine-paper set. Do not open the paper or solve it.
 
 Expect the [original prompt](openscilang/skills/paper-referee/references/03-en.txt) for arXiv 1109.4897v2. To run the investigation, ask a fresh agent to audit paper 03 using the same edition. Save its first response before opening the review.
 
-The [18 plain text files](openscilang/skills/paper-referee/references/) contain the prompts in both languages. They are local to the plugin. The separate MCP tools `list_sources` and `audit_source` still use the 79 casebook prompts. A numbered paper audit has no automatic score.
+The [18 plain text files](openscilang/skills/paper-referee/references/) contain the exact handout prompts in both languages. A DOI or arXiv request generates the general browser prompt. A numbered paper audit has no automatic score.
 
 ## Test the connection
 
@@ -82,10 +88,10 @@ Reopen the client and check the installed list. Claude Code can retain cached fi
 
 The [portable manifest](openscilang/plugin.json) uses [Agent Plugins 1.0](https://agent-plugins.org/specification). The [Claude manifest](openscilang/.claude-plugin/plugin.json) names the same local entry point. Inspect the [Codex](../.agents/plugins/marketplace.json) and [Claude Code](../.claude-plugin/marketplace.json) catalogs. Neither catalog configures a project to run the plugin automatically.
 
-Download the [MCP 0.1.0 bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb). From this repository, run the following with Python 3.11+. The verifier first checks the archive SHA-256, then compares each server, input and license file byte for byte.
+Download the [MCP 0.2.0 bundle](https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb). From this repository, run the following with Python 3.11+. The verifier first checks the archive SHA-256, then compares each server, input and license file byte for byte.
 
 ```sh
-python tools/sync_plugin.py openscilang-0.1.0.mcpb --check
+python tools/sync_plugin.py openscilang-0.2.0.mcpb --check
 python tools/localize_site.py --check
 node --test tests/plugin.test.js
 ```
@@ -96,15 +102,17 @@ To build the plugin ZIP and checksum from the checked-out commit, run `python to
 
 ## 中文
 
-**按题号独立审读**　[九篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html#choose-03)与[扫码题单](../lesson/nine-zh.pdf)的编号相同。在装有 0.2.0 插件的新对话里试一下。
+**指定论文**　让 paper-referee 调用 `audit_reference`，传入 `{"reference":"10.3847/1538-3881/ac8dee","lang":"zh"}`，只返回 input 字段。也可从[自己的文献库](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)选择论文，复制 MCP 审读指令。支持库外 DOI 和指定版本的 arXiv 编号。
+
+**按题号独立审读**　[九篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html#choose-03)与[扫码题单](../lesson/nine-zh.pdf)的编号相同。在装有 0.3.0 插件的新对话里试一下。
 
 > 请用 paper-referee 只给我九篇题单中第 03 篇的中文题面。不要打开论文或解题。
 
-核对[第 03 篇题面](openscilang/skills/paper-referee/references/03-zh.txt)，原文版本应为 1109.4897v2。另开对话要求 Agent 按题面独立审读，先保留首答再对照评审页。插件内置 18 份双语题面，读取题面无需联网，阅读论文需要另行访问原文。MCP 的 `list_sources` 与 `audit_source` 仍使用原有的 79 份来源题面。
+核对[第 03 篇题面](openscilang/skills/paper-referee/references/03-zh.txt)，原文版本应为 1109.4897v2。另开对话要求 Agent 按题面独立审读，先保留首答再对照评审页。插件内置 18 份双语题面，读取题面无需联网，阅读论文需要另行访问原文。按 DOI 或 arXiv 编号生成的是普通审读题面，按题号才能取得原题。
 
-需要 Node.js 20+ 和支持插件的客户端。选择固定版本 ZIP 或下方 Git 命令安装，二者都会添加用户级插件源 `ephemeral6`。请先核对来源。已有手动配置的 OpenSciLang MCP 时只保留一种接入方式。插件内含两个技能与五个只读工具，启动时无需另行下载服务包。
+需要 Node.js 20+ 和支持插件的客户端。选择固定版本 ZIP 或下方 Git 命令安装，二者都会添加用户级插件源 `ephemeral6`。请先核对来源。已有手动配置的 OpenSciLang MCP 时只保留一种接入方式。插件内含两个技能与六个只读工具，启动时无需另行下载服务包。
 
-**固定版本**　[下载 0.2.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip)，核对 [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip.sha256) 后完整解压。保留含有 `.agents` 和 `.claude-plugin` 的目录，在其上一级目录打开终端，按 [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&source=zip&example=probe#mcp) 或 [Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&source=zip&example=probe#mcp) 的本地命令安装。
+**固定版本**　[下载 0.3.0 插件 ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip)，核对 [SHA-256](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip.sha256) 后完整解压。保留含有 `.agents` 和 `.claude-plugin` 的目录，在其上一级目录打开终端，按 [Claude Code](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=claude-plugin&source=zip&example=probe#mcp) 或 [Codex CLI](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=codex-plugin&source=zip&example=probe#mcp) 的本地命令安装。
 
 **从 GitHub 安装**　准备 Git，选择下面一组命令。
 

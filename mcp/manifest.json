@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "openscilang",
   "display_name": "OpenSciLang",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Find counterexamples, check exact certificates and audit scientific sources in English or Chinese.",
-  "long_description": "Try ten public science challenges, or give an agent one of 79 citations and ask it to choose a claim independently. The local tools read only the bundled prompt files. No sign-in or API key. Reading the original papers requires separate access. Proofs and source interpretations need independent review.",
+  "long_description": "Give an agent a DOI or arXiv edition to review independently. Browse 235 readings, draw from 79 sources or try ten science challenges. The tools work locally without sign-in or API keys. Reading the original papers requires separate access. Proofs and source interpretations need independent review.",
   "author": {
     "name": "OpenSciLang contributors",
     "url": "https://github.com/Ephemeral6/OpenSciLang"
@@ -48,11 +48,15 @@
     },
     {
       "name": "list_sources",
-      "description": "Find sources by citation or DOI."
+      "description": "Browse two collections or look up a DOI or arXiv edition."
     },
     {
       "name": "audit_source",
-      "description": "Choose a source for an independent audit."
+      "description": "Choose a source by ID or draw from the original 79."
+    },
+    {
+      "name": "audit_reference",
+      "description": "Create a blind review prompt for a DOI or arXiv ID."
     }
   ],
   "compatibility": {

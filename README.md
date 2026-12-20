@@ -95,9 +95,11 @@ In a fresh chat, ask “Use the openscilang skill to run `audit --demo --json`. 
 <details>
 <summary>Plugin and MCP setup</summary>
 
-- **Install a plugin** · [Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp) · [Source and removal](plugins/). Get two skills and five read-only tools. Use only one OpenSciLang MCP connection.
+[Using MCP?](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&example=reference#mcp) Ask your agent to call `audit_reference` with `{"reference":"1109.4897v2","lang":"en"}` and return only `input`. Substitute your own DOI or arXiv version. No catalog match is required.
 
-Use Node.js 20+. With Git installed, run the commands for your client below. You can also [download the 0.2.0 plugin ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip) and follow the [checksum and local setup instructions](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.2.0).
+- **Install a plugin** · [Codex CLI](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=codex-plugin&example=probe#mcp) · [Claude Code](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=claude-plugin&example=probe#mcp) · [Source and removal](plugins/). Get two skills and six read-only tools. Use only one OpenSciLang MCP connection.
+
+Use Node.js 20+. With Git installed, run the commands for your client below. You can also [download the 0.3.0 plugin ZIP](https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip) and follow the [checksum and local setup instructions](https://github.com/Ephemeral6/OpenSciLang/releases/tag/plugin-0.3.0).
 
 **Claude Code**
 

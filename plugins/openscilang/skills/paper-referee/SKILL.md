@@ -31,6 +31,8 @@ For the OpenSciLang nine-paper set, select the requested row and language below.
 ## Select a source
 
 - Prefer the user's supplied paper, version, excerpt or public DOI. You can audit an unlisted source. Keep private material out of search queries and links.
+- For a supplied DOI or arXiv identifier, call `audit_reference` with `reference` and `lang`. This returns the same general task as the browser. For a numbered handout request use the exact local file above. If `needsEdition` is true, record the edition actually inspected before comparing answers. A valid identifier format alone says nothing about availability.
+- For a title search in the release reading list, use `list_sources` with `collection` set to `readings`. Confirm the citation before selecting an ID. Never substitute a nearby title or a random paper for a missing reference.
 - To draw from the bundled citations, use the OpenSciLang MCP tool `audit_source` with `lang` set to `en` or `zh`. Omit `id` for a random draw. To find a specific item use `list_sources` with a public `query`, check the citation and pass its source ID to `audit_source`. The server supplies metadata and instructions, never a full paper.
 - For a prompt request, give only the returned `input` and stop. If the tools are unavailable, say so. For an independent task with a later comparison, offer the [browser draw](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#draw) or [中文盲抽](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#draw).
 

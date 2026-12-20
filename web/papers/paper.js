@@ -476,6 +476,14 @@
   get("copy").onclick = () => copy(prompt, t("Task copied. Paste it into a fresh chat.", "题面已复制。请粘贴到新对话中。"));
   get("download").onclick = () => save("paper-" + lang + (group ? "-" + group.number : "") + ".txt", prompt + "\n", "text/plain");
   get("share").onclick = () => copy(P.link(current,lang), t("Challenge link copied.", "已复制挑战链接。"));
+  get("copy-mcp").onclick = () => {
+    if (!current) return;
+    const args = JSON.stringify({reference:current.id,lang});
+    const request = t(
+      "Call OpenSciLang’s audit_reference with " + args + ". Return only the input field. If the tool is unavailable, say so. Do not switch papers or editions.",
+      "调用 OpenSciLang 的 audit_reference，参数为 " + args + "。只返回 input 字段。若工具不可用，请直接说明。保留原论文和版本。");
+    copy(request, t("Request copied. Use OpenSciLang MCP 0.2.0 or later.", "指令已复制，请使用 OpenSciLang MCP 0.2.0 或更高版本。"));
+  };
   get("badge").onclick = () => copy(P.badge(current,lang), t("Badge copied. Paste the Markdown into your README.", "已复制徽章。把 Markdown 粘贴进你的 README。"));
   get("save").onclick = () => save("review-" + lang + (group ? "-" + group.number : "") + ".md", P.review(current,lang,prompt,answer.value), "text/markdown");
   load();

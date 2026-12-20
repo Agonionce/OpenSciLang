@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "openscilang",
-  "version": "0.2.0",
-  "description": "Audit a paper from its source, find a counterexample or check a science challenge with five local MCP tools.",
+  "version": "0.3.0",
+  "description": "Audit a paper from its source, find a counterexample or check a science challenge with six local MCP tools.",
   "author": {
     "name": "OpenSciLang contributors",
     "url": "https://github.com/Ephemeral6/OpenSciLang"

@@ -1,6 +1,6 @@
 # OpenSciLang MCP · Local editor kit
 
-[中文](#中文) · [Source and client guide](https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp) · [Original release](https://github.com/Ephemeral6/OpenSciLang/releases/tag/mcp-0.1.0)
+[中文](#中文) · [Source and client guide](https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp) · [Original release](https://github.com/Ephemeral6/OpenSciLang/releases/tag/mcp-0.2.0)
 
 Extract the whole ZIP to a permanent folder. With Node.js 20 or later, open a terminal in that folder and run **one** command. It only prints JSON. The server uses the bundled code and data. No npm install, network request or API key is needed for these tools. Your editor, model or access to papers may need a connection.
 

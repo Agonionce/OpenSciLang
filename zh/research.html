@@ -112,11 +112,11 @@
               <label for="native-source">安装来源</label>
               <select id="native-source">
                 <option value="github">GitHub 仓库 · 需要 Git</option>
-                <option value="zip">本地 ZIP · 固定版本 0.2.0</option>
+                <option value="zip">本地 ZIP · 固定版本 0.3.0</option>
               </select>
               <div id="native-zip" hidden>
-                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip">下载插件 ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.2.0/openscilang-plugin-0.2.0.zip.sha256">SHA-256</a>
-                <p><span>核对 SHA-256 后完整解压，保留</span> <code>openscilang-plugin-0.2.0</code> <span>目录，在其上一级目录打开终端。</span></p>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip">下载插件 ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip.sha256">SHA-256</a>
+                <p><span>核对 SHA-256 后完整解压，保留</span> <code>openscilang-plugin-0.3.0</code> <span>目录，在其上一级目录打开终端。</span></p>
               </div>
               <p>需要 Node.js 20+ 和支持插件的客户端。核对来源后运行命令，重新打开客户端。已有 OpenSciLang MCP 时请只保留一种接入方式。</p>
               <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins">查看插件内容和卸载方法 ↗</a>
@@ -125,24 +125,24 @@
               <p><span>在项目根目录使用</span> <code id="mcp-path"></code></p>
               <p id="mcp-guidance"></p>
             </div>
-            <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-mcp-0.1.0.tgz openscilang-mcp</pre>
+            <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz openscilang-mcp</pre>
             <div class="mcp-buttons">
               <a class="btn primary" id="open-editor" hidden></a>
               <button class="btn" type="button" id="copy-command">复制配置</button>
               <button class="btn" type="button" id="save-config" hidden>下载 JSON ↓</button>
             </div>
             <p id="mcp-fetch"><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
-            <p id="native-skills" hidden><span>插件已包含五个本机工具和两个技能</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
+            <p id="native-skills" hidden><span>插件已包含六个本机工具和两个技能</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
           </div>
           <details id="mcp-local" hidden>
             <summary>在本地启动，跳过 npx</summary>
-            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip">下载编辑器离线包 ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-editors-0.1.0.zip.sha256">SHA-256</a></p>
+            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip">下载编辑器离线包 ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip.sha256">SHA-256</a></p>
             <p>核对校验和后完整解压到固定目录。在该目录用 Node.js 20+ 运行下方命令。它只打印配置。</p>
             <pre id="local-command"></pre>
             <p>把输出中的 openscilang 项合并到上方所示项目文件。绝对路径可能含本机用户名，请勿公开。</p>
           </details>
           <div id="mcp-desktop" hidden>
-            <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.1.0/openscilang-0.1.0.mcpb">下载桌面扩展 ↓</a>
+            <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb">下载桌面扩展 ↓</a>
             <p>在 Claude Desktop 扩展的高级设置中安装下载的 .mcpb。此包未签名，组织策略可能限制安装。</p>
           </div>
           <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">源码、校验和与移除步骤 ↗</a> · <a class="jump" href="https://registry.modelcontextprotocol.io/?q=OpenSciLang">MCP 官方目录 ↗</a></p>
@@ -153,10 +153,12 @@
             <option value="challenge">L3 · 混合样本实验</option>
             <option value="probe">检查连接 · 只读取两道题的编号</option>
             <option value="proof">L4 · 证明周期网格上的最优界</option>
+            <option value="reference">指定论文 · DOI 或 arXiv 版本</option>
             <option value="paper">独立审读 · 随机抽取原文</option>
           </select>
           <pre id="mcp-example">用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？</pre>
           <button class="btn" type="button" id="copy-example">复制试用提示词</button>
+          <p id="reference-result" hidden><span>核对返回链接的末尾是否为 1109.4897v2。使用自己的论文时，</span><a class="jump" href="./paper.html">输入编号，点「复制 MCP 审读指令」 →</a></p>
           <p id="probe-result" hidden><span>在客户端核对实际工具调用，结果应包含</span> <code>mixed-samples</code> <span>和</span> <code>tank-order</code>.</p>
           <p id="proof-result" hidden>证书通过后，仍要复核推导是否覆盖任意网格和实数状态。</p>
           <p>工具在本机核验。查阅文献需要另行访问原文。L5 只查格式，科学结论需独立复核。</p>
