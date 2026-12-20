@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {sample, check} = require("../afterglow-model.js");
+const {sample, check} = require("../web/experiments/afterglow-model.js");
 
 test("independent integer scaling checks every displayed sample and both quartic bounds", () => {
   for (let step = 0; step <= 64; step++) {
@@ -67,7 +67,7 @@ test("link from both entry points, copy the prompt without the solution", () => 
     assert.match(prompt, /512.+192.+80.+36/);
     assert.match(prompt, /0⁰ = 1/);
     assert.doesNotMatch(prompt, /131|17|11\/28/);
-    assert.ok(page.includes("afterglow-model.js"));
+    assert.ok(page.includes("web/experiments/afterglow-model.js"));
     assert.ok(read(dir+"index.html").includes("afterglow.html#bench"));
     assert.ok(read(dir+"research.html").includes("afterglow.html#agent-proof"));
     assert.ok(read(zh?"README.zh-CN.md":"README.md").includes(dir+"afterglow.html"));

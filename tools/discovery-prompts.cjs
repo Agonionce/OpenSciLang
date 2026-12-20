@@ -2,8 +2,8 @@
 // The source-only CLI, desk and these files must name the same editions.
 const fs = require("node:fs");
 const path = require("node:path");
-const {discovery} = require("../research-layer.js");
-const {cases} = require("../research-l5.js");
+const {discovery} = require("../web/research/research-layer.js");
+const {cases} = require("../web/research/research-l5.js");
 const dir = path.join(__dirname, "..", "prompts", "discovery");
 const base = "https://ephemeral6.github.io/OpenSciLang/prompts/discovery/";
 const papers = discovery(cases);

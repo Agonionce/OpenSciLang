@@ -4,7 +4,7 @@
 
 ## English
 
-These are two constructed, dimensionless models. The certificates below contain the solutions. [The local checker](../research-l4.js) uses integer arithmetic on the uploaded numbers. It verifies identities and inequalities that imply the stated results by the arguments below. A reviewer still needs to check the submitted reasoning, its assumptions and any interpretation of the physics.
+These are two constructed, dimensionless models. The certificates below contain the solutions. [The local checker](../web/research/research-l4.js) uses integer arithmetic on the uploaded numbers. It verifies identities and inequalities that imply the stated results by the arguments below. A reviewer still needs to check the submitted reasoning, its assumptions and any interpretation of the physics.
 
 ### 1. A spring that changes every step
 
@@ -103,7 +103,7 @@ The checker multiplies out the identity and compares **all five** degree-four co
 
 ## 中文
 
-这两道题使用自行设计的无量纲模型。下文包含完整答案。[本地核验器](../research-l4.js) 用整数算术验证证书中的恒等式和不等式。它们为何足以覆盖无限输入域，由下文证明。提交者的文字推导、建模假设与物理解释仍需人工评阅。
+这两道题使用自行设计的无量纲模型。下文包含完整答案。[本地核验器](../web/research/research-l4.js) 用整数算术验证证书中的恒等式和不等式。它们为何足以覆盖无限输入域，由下文证明。提交者的文字推导、建模假设与物理解释仍需人工评阅。
 
 ### 1. 每一步都能改变刚度的弹簧
 

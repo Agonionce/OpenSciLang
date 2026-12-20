@@ -77,7 +77,7 @@ def conjecture_host(url):
 
 
 def english_atlas(tracks, references, tasks, en):
-    """Mirror localizeAtlas in atlas-en.js using the same cue, not a new classification."""
+    """Mirror localizeAtlas in web/desk/atlas-en.js using the same cue, not a new classification."""
     for track in tracks.values():
         track["field"] = en["fieldEN"][track["field"]]
         track["title"], track["question"], track["probe"] = en["topics"][track["id"]]

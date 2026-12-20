@@ -18,7 +18,7 @@ python replay.py --source data
 python replay.py --source data --export fresh.json
 ```
 
-The [browser](../../gw170817-model.js) evaluates the relevant Fourier sums directly. Python independently uses NumPy’s real FFT. Both compute the center mean square divided by the **largest** of the six shifted values. Values in each output row follow the offsets −16, −8, −4, 0, 4, 8, 16 seconds.
+The [browser](../../web/experiments/gw170817-model.js) evaluates the relevant Fourier sums directly. Python independently uses NumPy’s real FFT. Both compute the center mean square divided by the **largest** of the six shifted values. Values in each output row follow the offsets −16, −8, −4, 0, 4, 8, 16 seconds.
 
 | Site and preprocessing | Flat | sin² | sin⁴ |
 | --- | ---: | ---: | ---: |

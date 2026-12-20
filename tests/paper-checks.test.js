@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {testLoss, orbitScale} = require("../paper-checks.js");
+const {testLoss, orbitScale} = require("../web/reports/paper-checks.js");
 
 test("a synthetic cross-entropy control can display 0.03 at 99.02% accuracy", () => {
   const hits = [];
@@ -46,7 +46,7 @@ test("both languages link the first answers after the guided check", () => {
   for (const prefix of ["","zh/"]) {
     const paper = read(prefix + "metrics.html");
     assert.ok(read(prefix + "index.html").includes("metrics.html#independent"));
-    for (const [,id] of read("paper-checks.js").matchAll(/(?:get|show)\("([^"]+)"/g))
+    for (const [,id] of read("web/reports/paper-checks.js").matchAll(/(?:get|show)\("([^"]+)"/g))
       assert.ok(paper.includes('id="' + id + '"'), id);
     for (const doc of ["en","zh","README"]) {
       const url = "audits/transit-metrics/first-answers/" + doc + ".md";

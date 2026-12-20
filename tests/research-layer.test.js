@@ -3,8 +3,8 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {item, power, discovery} = require("../research-layer.js");
-const {cases} = require("../research-l5.js");
+const {item, power, discovery} = require("../web/research/research-layer.js");
+const {cases} = require("../web/research/research-l5.js");
 const read = name => fs.readFileSync(path.resolve(__dirname,"..",name),"utf8").replace(/\r/g,"").trimEnd();
 
 test("bilingual design briefs reproduce the published files", () => {
@@ -12,8 +12,8 @@ test("bilingual design briefs reproduce the published files", () => {
     const zh = lang === "zh";
     assert.equal(item.prompt[lang],read("audits/layer/open"+(zh?".zh":"")+".txt"));
     const html = read((zh?"zh/":"")+"research.html");
-    assert.ok(html.indexOf("research-layer.js") > 0);
-    assert.ok(html.indexOf("research-layer.js") < html.indexOf("research.js"));
+    assert.ok(html.indexOf("web/research/research-layer.js") > 0);
+    assert.ok(html.indexOf("web/research/research-layer.js") < html.indexOf("web/research/research.js"));
     for (const link of ["notebooks/layer.ipynb","audits/layer/derivation.md","#discovery"])
       assert.ok(html.includes(link));
   }

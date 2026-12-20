@@ -44,7 +44,7 @@ For class A, precision is (a − x)/(a − x + y), recall is (a − x)/a and F1 
 4. Otherwise, at each x the upper score limits impose a minimum y. The lower limits impose a maximum y. As x increases, neither boundary can move to the right. Start both pointers at the high end and move them only downward. Each x contributes the length of the intersection, counting both endpoints. Its first and last y give the extreme totals for that x.
 5. The sweep takes linear time in the **sum** of the two range widths and constant auxiliary space. For responsiveness a combined width above 100,000 steps returns unresolved unless the corners already suffice. No incomplete search is reported as a contradiction.
 
-The [implementation](../report-core.js) uses BigInt for decimal comparisons, ratios and solution counts. Index coordinates stay within the exact integer range of JavaScript numbers.
+The [implementation](../web/reports/report-core.js) uses BigInt for decimal comparisons, ratios and solution counts. Index coordinates stay within the exact integer range of JavaScript numbers.
 
 ## Reproduce the checks
 

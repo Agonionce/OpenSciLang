@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const {cases} = require("../research-l4.js");
+const {cases} = require("../web/research/research-l4.js");
 const [spring, transport] = cases;
 const cycle = {rate: [81, 100], metric: [8, -3, 3], word: [41, 55], state: [9, 19]};
 const face = {
@@ -21,7 +21,7 @@ function rejects(problem, bad) {
 test("both standalone challenges have bilingual prompts and non-solving format examples", () => {
   assert.deepEqual(cases.map(c => c.id), ["switched-oscillator", "entropy-flux"]);
   const window = {};
-  vm.runInNewContext(fs.readFileSync(require.resolve("../research-l4.js"), "utf8"), {window});
+  vm.runInNewContext(fs.readFileSync(require.resolve("../web/research/research-l4.js"), "utf8"), {window});
   for (const [i, problem] of cases.entries()) {
     assert.equal(problem.level, 4);
     assert.ok(problem.time);

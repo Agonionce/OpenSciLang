@@ -1,5 +1,5 @@
 // Uchiyama et al. (2019), Table 4. See audits/pairs/ for assumptions and proof.
-// Node: node research-pairs.js overlap|filter|shift > synthetic.csv
+// Node: node web/research/research-pairs.js overlap|filter|shift > synthetic.csv
 (() => {
   "use strict";
   const unit = 10000000000n;

@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const {createHash} = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const {localizeAtlas} = require("../atlas-en.js");
+const {localizeAtlas} = require("../web/desk/atlas-en.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const HEADER = "task_id,field_en,field_zh,topic_id,topic_en,topic_zh,role,year,doi,paper_title," +

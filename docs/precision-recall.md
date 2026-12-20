@@ -1,6 +1,6 @@
 # Can precision and recall determine accuracy?
 
-[Interactive calculator](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en) · [Give an agent the problem alone](../prompts/precision-recall-en.txt) · [中文](#中文) · [Source](../precision-core.js)
+[Interactive calculator](https://ephemeral6.github.io/OpenSciLang/precision-recall.html?lang=en) · [Give an agent the problem alone](../prompts/precision-recall-en.txt) · [中文](#中文) · [Source](../web/reports/precision-core.js)
 
 With 100 test cases, precision and recall each printed as 0.80 allow **37 different confusion matrices**. They produce **18 distinct accuracies**. Two of the possible answers are 66% and 98%. What happens in between?
 

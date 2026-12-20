@@ -7,7 +7,7 @@ const read = file => fs.readFileSync(path.join(__dirname,"..",file),"utf8");
 const atlas = require("../atlas.json");
 const flags = require("../atlas-flags.json");
 const releaseFlags = require("../tools/atlas-2026-12-19-flags.json");
-const P = require("../paper-source.js");
+const P = require("../web/papers/paper-source.js");
 const {revision,papers} = require("../paper-readings.json");
 const rows = Object.values(papers).flat();
 const byTask = new Map(atlas.tasks.map(t=>[t.id,t]));

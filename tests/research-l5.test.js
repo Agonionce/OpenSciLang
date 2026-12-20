@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
-const { cases } = require("../research-l5.js");
+const { cases } = require("../web/research/research-l5.js");
 const read = name => fs.readFileSync(path.resolve(__dirname, "..", name), "utf8");
 const notes = read("docs/research-l5.md");
 const pi = Math.PI;
@@ -15,7 +15,7 @@ function near(actual, expected, tolerance) {
 }
 
 test("browser and CommonJS expose the same three bilingual research prompts", () => {
-  const source = read("research-l5.js");
+  const source = read("web/research/research-l5.js");
   const browser = { window: {} };
   vm.runInNewContext(source, browser);
   assert.deepEqual(JSON.parse(JSON.stringify(browser.window.ResearchL5)), { cases });

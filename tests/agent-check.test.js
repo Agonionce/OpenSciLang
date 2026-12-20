@@ -5,14 +5,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const {runPython} = require("./python.cjs");
-const {prompt, grade} = require("../agent-check.js");
+const {prompt, grade} = require("../web/research/agent-check.js");
 const root = path.join(__dirname, "..");
 const correct = '{"x024":[64],"velocity":[6,11],"threshold":null}';
 
 test("browser scripts work without network access, a DOM or a module loader", () => {
   const browser = vm.createContext({TextEncoder});
   browser.window = browser;
-  for (const file of ["rules.js", "agent-data.js", "agent-check.js"]) {
+  for (const file of ["web/research/rules.js", "web/research/agent-data.js", "web/research/agent-check.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), browser);
   }
   const api = browser.window.AgentCheck;

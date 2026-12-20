@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const {lease,loadClaims,replay} = require('../live.js');
+const {lease,loadClaims,replay} = require('../web/desk/live.js');
 const {select,lookup} = require('../desk.cjs');
 function comment(id,login,body,h=0) {
   const time = new Date(h*3600000).toISOString();

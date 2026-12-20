@@ -76,7 +76,7 @@ async function loadRecords() {
   const live = await liveRecords().catch(() => null);
   if (live) return {records: live, cached: false};
   // Resolve against this module so both / and /zh/ use the same snapshot.
-  const response = await fetch(new URL("./record-index.json", import.meta.url), {
+  const response = await fetch(new URL("../../record-index.json", import.meta.url), {
     credentials: "omit", referrerPolicy: "no-referrer"
   });
   if (!response.ok) return null;

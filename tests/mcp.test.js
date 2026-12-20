@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const api = require("../mcp/operations.cjs");
-const lab = require("../research-core.js");
+const lab = require("../web/research/research-core.js");
 const read = file => fs.readFileSync(path.resolve(__dirname,"..",file),"utf8");
 
 test("both languages use the exact ten research prompts", () => {

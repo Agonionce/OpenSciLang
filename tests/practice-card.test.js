@@ -8,7 +8,7 @@ const path = require("node:path");
 // Capture the labels sent to the canvas without giving the renderer access
 // to a browser document, session, network or submitted answers.
 const context = {Path2D: class {}};
-vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../practice-card.js"), "utf8"), context);
+vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../web/research/practice-card.js"), "utf8"), context);
 for (const lang of ["en", "zh"]) {
   test("practice card exports only public labels and aggregate scores in " + lang, () => {
     const labels = [];

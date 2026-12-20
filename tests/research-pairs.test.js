@@ -1,7 +1,7 @@
 "use strict";
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
-const {modes, replay, csv} = require("../research-pairs.js");
+const {modes, replay, csv} = require("../web/research/research-pairs.js");
 
 test("all table entries match, including the impossible merge control", () => {
   const [a,b,c] = modes.map(replay);

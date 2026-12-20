@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {solve, link, fromHash, modelCard, csv} = require("../precision-core.js");
+const {solve, link, fromHash, modelCard, csv} = require("../web/reports/precision-core.js");
 
 // Compare counts directly with the printed digits. All products in this small
 // table oracle are exact integers in Number, including percentage conversions.

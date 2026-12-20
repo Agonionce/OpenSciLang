@@ -1,7 +1,7 @@
 // Authenticated read-only alternative to the public desk. gh handles credentials.
 'use strict';
 const {execFileSync} = require('node:child_process');
-const {replay,commentPages,completeHistory} = require('./live.js');
+const {replay,commentPages,completeHistory} = require('./web/desk/live.js');
 const catalog = require('./catalog.json');
 function get(path) {
   const args=['api','--hostname','github.com','--method','GET',

@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {catalogRows, filterRows, groupedRows, proportion} = require("../conjectures.js");
+const {catalogRows, filterRows, groupedRows, proportion} = require("../web/desk/conjectures.js");
 const data = require("../conjectures.json");
 const rows = catalogRows(data).filter(r => r.source.id === "claude-gg");
 

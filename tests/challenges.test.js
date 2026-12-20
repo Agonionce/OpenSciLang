@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {grade, evaluate} = require("../rules.js");
+const {grade, evaluate} = require("../web/research/rules.js");
 
 test("X024: only the midpoint hides the lost variable at total 1/2", () => {
   for (let k = 0; k <= 256; k++) {

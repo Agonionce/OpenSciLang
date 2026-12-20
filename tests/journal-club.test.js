@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const P = require("../paper-source.js");
+const P = require("../web/papers/paper-source.js");
 const {tasks,sources} = require("../atlas.json");
 const flags = require("../atlas-flags.json");
 const ids = ["10.3390/axioms12040348", "10.5194/acp-19-5005-2019", "10.3390/math10142455"];
@@ -149,7 +149,7 @@ test("printed exercises and launch links address the same ordered papers", () =>
     const page = read((lang==="zh"?"zh/":"")+"paper.html");
     assert.ok(page.includes('href="'+(lang==="zh"?"../":"./")+'lesson/club.ris"'));
     assert.ok(page.includes('href="'+(lang==="zh"?"../":"./")+'lesson/club.bib"'));
-    for(const [,id] of read("paper.js").matchAll(/get\("((?:ris|bib|save-)[^"]*)"\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
+    for(const [,id] of read("web/papers/paper.js").matchAll(/get\("((?:ris|bib|save-)[^"]*)"\)/g)) assert.ok(page.includes('id="'+id+'"'),id);
     assert.ok(read(lang==="en" ? "README.md" : "README.zh-CN.md").includes(lang==="en" ? "paper.html?lang=en#ris" : "zh/paper.html#ris"));
     const link = P.listLink(items, lang);
     const sheet = read("lesson/club-"+lang+".html");

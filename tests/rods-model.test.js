@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {model, modulus, aluminium} = require("../rods-model.js");
+const {model, modulus, aluminium} = require("../web/experiments/rods-model.js");
 
 test("different moduli give the same first torsional frequency across the slider", () => {
   assert.equal(model(2500), 25);

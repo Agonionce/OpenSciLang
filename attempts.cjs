@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
-const A = require("./attempts.js");
+const A = require("./web/research/attempts.js");
 const fs = require("node:fs");
 const [command,lang,file,id] = process.argv.slice(2);
 try {

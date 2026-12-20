@@ -173,7 +173,7 @@
   {
     "path": "afterglow.html",
     "updated": "2026-12-19T12:59:20Z",
-    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/afterglow-model.js",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/web/experiments/afterglow-model.js",
     "en": {
       "topic": "Inverse problems",
       "title": "Do four brightness readings fix the fifth?",
