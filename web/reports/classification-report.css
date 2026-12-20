@@ -49,8 +49,36 @@
 .report-notes pre code {font-size:clamp(12px,3.3vw,14px);line-height:1.65}
 #python-note {font-size:14px;color:var(--muted)}
 .math-line {background:var(--faint);border-left:3px solid var(--accent);padding:13px 16px;font-family:var(--mono)}
-#ci > div {min-width:0}
-#ci .eyebrow {margin:0 0 10px}
+#ci > div,#matrix > div {min-width:0}
+#ci .eyebrow,#matrix .eyebrow {margin:0 0 10px}
+#matrix .eyebrow {font-size:13px;letter-spacing:.08em}
+#split-panel {margin-top:20px}
+#split-panel label {font-weight:600}
+#split {display:block;width:100%;margin:5px 0 0;cursor:pointer}
+.split-scale,.split-constant {font:15px/1.48 var(--mono)}
+.split-scale {display:flex;justify-content:space-between;color:var(--accent)}
+.split-table {width:100%;border-spacing:4px;margin-top:10px;text-align:center}
+.split-table th {font-weight:500;font-size:14px}
+.split-table th:first-child {text-align:left}
+.split-table td {background:var(--verified-bg);color:var(--verified);font:600 21px/1.5 var(--mono);padding:6px;border-radius:3px}
+.split-table td.miss {background:var(--err-soft);color:var(--err)}
+.split-result {background:var(--paper);border:1px solid var(--edge);border-radius:6px;padding:clamp(16px,2.2vw,30px);align-self:start}
+#split-verdict {color:var(--err);font-size:clamp(24px,2.4vw,32px)}
+#split-verdict[data-state="passed"] {color:var(--verified)}
+.split-result p {font-size:15px;color:var(--ink-soft)}
+.split-result .report-buttons {margin:18px 0 0;gap:18px}
+.split-result .guide {margin:0}
+#split-try {color:var(--accent)}
+.conflicts,#ci .conflicts {width:100%;margin-top:12px;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.conflicts th,.conflicts td,#ci .conflicts td,#ci .conflicts th {padding:6px 3px;border-bottom:1px solid var(--edge);font-weight:500;text-align:right;overflow-wrap:anywhere}
+.conflicts th:first-child {width:36%;text-align:left}
+.conflicts th:last-child {width:40%}
+.conflicts thead {color:var(--muted)}
+.conflicts td {font-family:var(--mono)}
+.conflicts td:last-child {color:var(--err)}
+#ci-matrix {font:15px/1.5 var(--mono);padding:10px 12px;resize:vertical}
+#ci-controls .compare-option {display:flex;align-items:center;gap:9px;cursor:pointer}
+#ci-observed {flex-shrink:0;width:18px;height:18px;margin:0}
 #ci-controls label {display:block;margin:18px 0 6px;font-weight:600}
 #ci-policy {display:block;width:100%;border-radius:5px;padding:10px;background:var(--paper);border:1px solid var(--edge-strong)}
 #ci-current {padding:11px 14px;border-left:3px solid currentColor;background:var(--faint);font-weight:600}
@@ -69,8 +97,12 @@
 #ci pre {padding:12px;background:var(--faint);margin-top:1px;user-select:all}
 #ci code {font-family:var(--mono);font-size:14px}
 #ci .btn {text-decoration:none}
-#ci-note:empty {display:none}
+#ci-note:empty,#rule-note:empty {display:none}
 @media(max-width:570px) {
+ .conflicts,#ci .conflicts {font-size:13px}
+ .split-table th {font-size:13px}
+ .split-table td {font-size:18px}
+ .split-constant {font-size:14px}
  #ci table {font-size:13px}
  #ci th,#ci td {padding:8px 4px}
  #ci .btn {flex-basis:100%}

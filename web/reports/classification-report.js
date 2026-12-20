@@ -91,6 +91,8 @@ weighted avg       0.88    0.88      0.87       40`;
   }
 
   const policy = $("ci-policy");
+  const observed = $("ci-observed");
+  const counts = $("ci-matrix");
   const fixtures = ReportCI.examples.map((hash, i) => {
     const text = decode(hash) + "\n";
     const titles = [t("2 decimals", "两位小数"), t("4 decimals", "四位小数"), t("9 errors", "错 9 个")];
@@ -105,6 +107,81 @@ weighted avg       0.88    0.88      0.87       40`;
     const z = solve(parse(text));
     return {z, text, count:row.insertCell(), range:row.insertCell(), status:row.insertCell()};
   });
+
+  function differences(target, conflicts) {
+    target.replaceChildren();
+    if (!conflicts.length) return;
+    const table = document.createElement("table");
+    table.className = "conflicts";
+    const heading = table.createTHead().insertRow();
+    for (const name of [t("Conflict","冲突项"),t("Report","报告"),t("Matrix","矩阵算得")]) {
+      const th = cell("th", name);
+      th.scope = "col";
+      heading.append(th);
+    }
+    const body = table.createTBody();
+    const sections = {a:"A", b:"B", macro:t("Macro","宏平均"), weighted:t("Weighted","加权平均")};
+    const fields = {precision:t("precision","精确率"), recall:t("recall","召回率"), f1:"F1", support:t("support","样本数")};
+    for (const {field,expected,num,den} of conflicts) {
+      const [key,score] = field.split(".");
+      const th = cell("th", score ? sections[key] + " " + fields[score] : t("Accuracy","准确率"));
+      th.scope = "row";
+      const row = body.insertRow();
+      row.append(th, cell("td",expected), cell("td",den === 1n ? String(num) : num + "/" + den));
+    }
+    target.append(table);
+  }
+
+  const split = $("split");
+  const reference = parse(fixtures[2].text);
+  function redistribute() {
+    const x = Number(split.value), y = 9 - x;
+    const matrix = [[reference.a.n-x, x],[y, reference.b.n-y]];
+    const json = JSON.stringify(matrix);
+    const conflicts = ReportAudit.compareMatrix(reference, json);
+    ["aa","ab","ba","bb"].forEach((id,i) => $(id).textContent = matrix[i >> 1][i % 2]);
+    $("split-a").textContent = "A · " + errorCount(x);
+    $("split-b").textContent = "B · " + errorCount(y);
+    const title = $("split-verdict");
+    title.dataset.state = conflicts.length ? "failed" : "passed";
+    title.textContent = conflicts.length ?
+      t((13-conflicts.length) + " of 13 scores match", "13 项中有 " + (13-conflicts.length) + " 项相符") :
+      t("All 13 scores match", "13 项分数全部相符");
+    differences($("split-diff"), conflicts);
+    if (!conflicts.length) $("split-diff").append(cell("p",
+      t("Can you find a second split that fits the same report?", "还能找到另一种同样相符的分配吗？")));
+    $("split-json").href = "data:application/json;charset=utf-8," + encodeURIComponent(json + "\n");
+  }
+  $("split-report").href = $("ci-examples").rows[2].querySelector("a").href;
+  $("split-panel").hidden = $("split-report").hidden = $("split-json").hidden = false;
+  split.oninput = redistribute;
+  redistribute();
+
+  function updateMatrix(message) {
+    $("ci-diff").replaceChildren();
+    if (!observed.checked || (!current && issue !== "budget")) return;
+    const original = message.dataset.state;
+    const note = (state, text) => {
+      if (state === "pending" && original !== "passed") state = original;
+      const label = {passed:t("Pass", "通过"), pending:t("Pending", "待核对")};
+      message.dataset.state = state;
+      message.textContent = (label[state] || t("Fail","失败")) + " · " + text + " · " + message.textContent;
+    };
+    if (!counts.value.trim()) {
+      note("pending",t("Paste matrix.json to check both files.", "请粘贴 matrix.json 以核对两个文件。"));
+      return;
+    }
+    try {
+      const conflicts = ReportAudit.compareMatrix(current?.r || parse(input.value), counts.value);
+      if (conflicts.length) {
+        note("failed", t("Matrix mismatch", "矩阵不符"));
+        differences($("ci-diff"), conflicts);
+      } else note(message.dataset.state,t("Matrix matches","矩阵相符"));
+    } catch (e) {
+      if (!(e instanceof RangeError)) throw e;
+      note("invalid", t("Invalid matrix. Check the 2×2 integer array.", "矩阵格式错误，请核对 2×2 整数数组。"));
+    }
+  }
 
   function updatePolicy() {
     const policyName = policy.value;
@@ -127,19 +204,50 @@ weighted avg       0.88    0.88      0.87       40`;
     };
     const message = $("ci-current");
     message.dataset.state = p.status;
-    message.textContent = notes[p.status] || badge(p) + " · " +
-      t("Report above", "上方报告") + " · " + t(englishCount(p.count, "matrix", "matrices"), fmt(p.count) + " 张矩阵") +
+    const title = observed.checked ?
+      (p.status === "passed" ? t("Report meets precision rule", "报告符合精度要求") :
+        t("Report fails precision rule","报告未达到精度要求")) :
+      badge(p) + " · " + t("Report above", "上方报告");
+    message.textContent = notes[p.status] || title + " · " +
+      t(englishCount(p.count, "matrix", "matrices"), fmt(p.count) + " 张矩阵") +
       " · " + (p.low === p.high ? errorCount(p.low) : span(p) + t(" errors", " 个错误"));
+    updateMatrix(message);
   }
 
   function configure() {
-    const yaml = ReportCI.workflow(policy.value);
+    const yaml = ReportCI.workflow(policy.value, observed.checked);
+    $("ci-pair").hidden = $("ci-path").hidden = !observed.checked;
+    $("ci-markdown").textContent = ReportCI.markdown(policy.value, observed.checked, window.OSL.lang);
+    $("rule-note").textContent = "";
     $("ci-yaml").textContent = yaml;
     $("ci-save").href = "data:text/yaml;charset=utf-8," + encodeURIComponent(yaml);
     $("ci-note").textContent = "";
     updatePolicy();
   }
-  policy.onchange = configure;
+  policy.onchange = observed.onchange = () => {
+    const url = new URL(location.href);
+    if (url.searchParams.has("check")) {
+      url.searchParams.delete("check");
+      history.replaceState(null,"",url);
+    }
+    configure();
+  };
+  counts.oninput = updatePolicy;
+  $("split-try").onclick = () => {
+    observed.checked = true;
+    observed.onchange();
+  };
+  $("ci-copy-rule").onclick = async () => {
+    const code = $("ci-markdown"), text = code.textContent;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text === code.textContent) $("rule-note").textContent = t("Markdown copied.", "已复制 Markdown。");
+    } catch {
+      if (text !== code.textContent) return;
+      window.getSelection()?.selectAllChildren(code);
+      $("rule-note").textContent = t("Copy the selected Markdown.", "请手动复制选中的 Markdown。");
+    }
+  };
   $("ci-copy").onclick = async () => {
     const code = $("ci-yaml"), yaml = code.textContent;
     try {
@@ -317,7 +425,13 @@ weighted avg       0.88    0.88      0.87       40`;
     return true;
   }
   window.addEventListener("hashchange", replay);
-  if (!replay()) {
+  const shared = ReportCI.readRule(location.search);
+  if (shared && location.hash === "#ci") {
+    policy.value = shared.rule;
+    observed.checked = shared.matrix;
+    counts.value = shared.matrix ? "[[121,2],[7,121]]" : "";
+    fill(fixtures[2].text,demo);
+  } else if (!replay()) {
     source = input.value === sample ? demo : personal;
     run();
   }
