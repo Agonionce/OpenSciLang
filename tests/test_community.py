@@ -46,9 +46,8 @@ class CommunityTests(unittest.TestCase):
         names = {r["pr"]: r["submitted_by"] for r in self.records.values()}
         for pr in (246,327):
             self.assertEqual(names[pr],"Monkeypox966")
-        self.assertEqual(names[406],"UknownPerson")
-        self.assertEqual(names[428],"UknownPerson")
-        self.assertEqual(names[429],"UknownPerson")
+        for pr in (406,428,429,431,432):
+            self.assertEqual(names[pr],"UknownPerson")
         self.assertEqual(names[87],"ExamineeRedBamboo")
 
     def test_every_source_and_credit_works_without_scripts(self):

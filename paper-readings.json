@@ -1,5 +1,5 @@
 {
-  "revision": "8616096aa69619622edf53b915fc201a2e253fea",
+  "revision": "b6d01d7ff1bcb0b1baedde386e7e6e1994118720",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -96,6 +96,20 @@
           "via": null,
           "en": "For a free elastic plate 4 mm thick, Table 1 gives a first shear-horizontal cutoff near 187.989 kHz. The sign of the squared wavenumber distinguishes propagation from evanescence.",
           "zh": "取表 1 中心值与 4 mm 自由板厚度，水平剪切波一阶截止频率约为 187.989 kHz。波数平方的符号可区分传播与倏逝。"
+        }
+      }
+    ],
+    "10.3390/s22166238": [
+      {
+        "path": "contributions/acoustic-b76017dd97bc/calibration-delay.json",
+        "kind": "replication",
+        "summary": "Guo、Li 与 Gao（Sensors 2022，doi:10.3390/s22166238）表1中，两组均温同列 37.8 °C，参考相对湿度从 67.3% 到 81.3%，平均声时缩短 5.2 μs。只用另三行标定，按表2理论声速预测，等效声程模型给 4.523 μs，固定传感器间距 0.4 m 的模型给 1.668 μs。前者更接近留出差值，但不能据此认定几何声程变长，或把同表回算当作独立湿度验证。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 432,
+          "via": null,
+          "en": "Two readings at a displayed 37.8 °C differ by 5.20 μs. A path fitted to three other readings predicts 4.52 μs. The microphone spacing predicts 1.67 μs. A constant delay cancels in this comparison.",
+          "zh": "显示温度同为 37.8 °C 的两条记录相差 5.20 微秒。用其余三条记录拟合声程后预测相差 4.52 微秒，按麦克风间距预测则是 1.67 微秒。常数延迟在相减时抵消。"
         }
       }
     ],
@@ -566,6 +580,20 @@
           "via": null,
           "en": "A Hall-type tensor with a nonzero skew part has positive dissipation and determinant 65. This example shows that invertibility alone cannot establish symmetry.",
           "zh": "一个含非零反对称部分的霍尔型张量保持正耗散，行列式为 65。该算例说明仅凭可逆性无法推出张量对称。"
+        }
+      }
+    ],
+    "10.3390/polym13020286": [
+      {
+        "path": "contributions/conductivity-adae9d56b16b/reheating-history.json",
+        "kind": "proposal",
+        "summary": "环氧/氮化硼试样 S5 经 2.0 MPa 固化，常压复热后再带压热循环，室温热导率依次为 6.86、5.44、6.76 W/(m·K)。同件恢复了前次降幅的 92.96%。若三次读数各可独立偏离至多 0.021 W/(m·K)，仍保证恢复至少九成。S5 无法单独验证从未加压固化的试样能否靠事后加压获得同样效果。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 431,
+          "via": null,
+          "en": "One specimen recovered 93% of the thermal conductivity it lost after reheating. Using another specimen cured at the same pressure as the baseline gives 59%. Neither calculation tests whether pressure helps a specimen initially cured at ambient pressure.",
+          "zh": "同一试样复热后损失的热导率恢复了约 93%。若借用另一块同压力固化的试样作基线，结果变成约 59%。这两种算法都无法检验常压固化件事后加压的效果。"
         }
       }
     ],
