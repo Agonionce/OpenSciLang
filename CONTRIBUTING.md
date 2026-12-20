@@ -12,9 +12,15 @@ When choosing a [Research Atlas task](https://ephemeral6.github.io/OpenSciLang/e
 
 ## Make a first record · 第一份投稿
 
-[Choose one of three checks](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Follow the source link, work independently and compare with the linked record. Enter your finding, calculation, source and limits. Preview a `replication` record and copy or download it. The page never claims a task or submits your draft.
+[Choose one of three checks](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Follow the source link, work independently and compare with the linked record. Cite only the edition you read. Both formats use the same finding, calculation, source and limitations. The page never claims a task or submits your draft.
 
-[三道入门题任选其一](https://ephemeral6.github.io/OpenSciLang/zh/first.html)。核对原文、独立复算，再对照相关记录。填写结论、计算过程、证据和局限即可预览或下载 `replication` 类型的文件。页面不会替你认领任务或提交草稿。
+[三道入门题任选其一](https://ephemeral6.github.io/OpenSciLang/zh/first.html)。核对原文、独立复算，再对照相关记录。只引用实际读过的版本。两种格式共用结论、计算过程、证据和局限。页面不会替你认领任务或提交草稿。
+
+**Issue comment.** Read the existing discussion about [Galileo](https://github.com/Ephemeral6/OpenSciLang/issues/22), [springs](https://github.com/Ephemeral6/OpenSciLang/issues/19) or [resistors](https://github.com/Ephemeral6/OpenSciLang/issues/20). If you can add evidence, copy the comment, check the preview on GitHub and post it there. You can also write a short correction directly. No claim or fork is needed for a comment.
+
+**Issue 讨论稿。** 先看[伽利略](https://github.com/Ephemeral6/OpenSciLang/issues/22)、[弹簧](https://github.com/Ephemeral6/OpenSciLang/issues/19)或[电阻](https://github.com/Ephemeral6/OpenSciLang/issues/20)的已有讨论。如有新证据，复制草稿，在 GitHub 核对预览后自行发布。简短的勘误也可以直接写在讨论中。评论无需认领或 Fork。
+
+**PR file · JSON 文件。** For a `replication` record, select the PR file option, enter a filename and preview the JSON. 如要提交 `replication` 记录，选择 PR 文件，填写文件名并预览 JSON。
 
 On GitHub, choose **Add file → Create new file** at the repository root, enter the full path shown in the preview and paste the JSON. Check that the filename is unused. Commit to your fork or a new branch and open a pull request with the suggested issue reference. [GitHub's file creation guide](https://docs.github.com/en/repositories/working-with-files/managing-files/creating-new-files) covers the browser workflow.
 

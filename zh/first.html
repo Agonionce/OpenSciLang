@@ -78,7 +78,10 @@
           <img src="../art/first-springs.svg" alt="两根串联的弹簧受到相同拉力" width="480" height="160">
         </a>
         <p class="problem">两根劲度系数为 120 和 360 N/m 的理想弹簧串联，静态拉力为 9 N。算出各自和总伸长量。直接相加劲度系数会预测多大伸长量？什么条件下才能这样相加？</p>
-        <a class="jump" href="https://openstax.org/books/college-physics-2e/pages/16-1-hookes-law-stress-and-strain-revisited" target="_blank" rel="noopener noreferrer">OpenStax ·《大学物理》第 2 版 §16.1 ↗</a>
+        <div class="sources">
+          <a class="jump" href="https://archive.org/details/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678/page/n2/mode/1up" target="_blank" rel="noopener noreferrer">原典 · 胡克，1678 年，第 1–4 页 ↗</a>
+          <a class="jump" href="https://openstax.org/books/college-physics-2e/pages/16-1-hookes-law-stress-and-strain-revisited" target="_blank" rel="noopener noreferrer">现代教材 · OpenStax 第 2 版 §16.1 ↗</a>
+        </div>
         <p class="links"><a href="https://github.com/Ephemeral6/OpenSciLang/issues/19" target="_blank" rel="noopener noreferrer">查看任务 #19 ↗</a><a href="https://github.com/Ephemeral6/OpenSciLang/pull/41" target="_blank" rel="noopener noreferrer">对照提案 #41 ↗</a></p>
       </article>
       <article id="parallel-model" data-source="resistors" data-issue="20" data-example="shared-voltage">
@@ -99,26 +102,48 @@
         <h2 id="selected"></h2>
         <p id="reminder"></p>
         <p><a class="jump" id="claim" target="_blank" rel="noopener noreferrer"></a></p>
-        <p>先在 Issue 核对最新认领情况。空闲时单独评论 /claim 可认领六小时，交接后单独评论 /release。只想提供线索时，可以直接在 Issue 讨论。</p>
+        <p>补充新证据可直接在已有 Issue 讨论，无需认领或 Fork。准备文件投稿时，先核对认领状态。空闲时单独评论 /claim 可认领六小时，交接后单独评论 /release。</p>
         <p>草稿只在当前页面中处理。刷新或切换语言会清空内容。请勿写入个人信息、密钥或受限全文。</p>
       </aside>
       <form id="draft" autocomplete="off">
         <h2>写下你的复核过程</h2>
+        <fieldset class="format">
+          <legend>选择草稿格式</legend>
+          <label><input type="radio" name="format" value="note" checked><span>Issue 讨论稿</span></label>
+          <label><input type="radio" name="format" value="file"><span>PR 文件 · JSON</span></label>
+        </fieldset>
         <label for="finding">一句话结论</label>
         <textarea id="finding" rows="2" required placeholder="写明结果和影响结论的条件。"></textarea>
         <label for="steps">计算与对照</label>
         <textarea id="steps" rows="4" required placeholder="列出输入、单位、步骤和两组结果，解释差异。"></textarea>
         <label for="evidence">原文依据与复现方法</label>
-        <textarea id="evidence" rows="3" required placeholder="列出实际核对的版本、页码或公式，以及如何复算。"></textarea>
+        <textarea id="evidence" rows="3" required placeholder="只列出亲自读过的版本和页码或公式。别人怎样复算？"></textarea>
         <label for="limits">局限与辅助工具</label>
         <textarea id="limits" rows="2" required placeholder="有哪些假设？还有哪些未检验的情形？说明是否使用了工具或 AI。"></textarea>
-        <label><span>文件名</span>
-          <span class="filename"><input name="stem" required maxlength="64" spellcheck="false" autocapitalize="none" aria-describedby="naming"><code>.json</code></span>
-        </label>
-        <p id="naming">自取短名，以小写英文字母或数字开头，其余可加连字符。</p>
+        <div id="file-options" hidden>
+          <label><span>文件名</span>
+            <span class="filename"><input name="stem" maxlength="64" spellcheck="false" autocapitalize="none" aria-describedby="naming"><code>.json</code></span>
+          </label>
+          <p id="naming">自取短名，以小写英文字母或数字开头，其余可加连字符。</p>
+        </div>
         <p id="error" role="alert"></p>
-        <button type="submit" class="btn primary">预览投稿文件 →</button>
+        <button type="submit" class="btn primary" id="prepare">预览讨论稿 →</button>
       </form>
+    </section>
+    <section id="note-preview" class="write" aria-labelledby="note-heading" hidden>
+      <aside>
+        <h2 id="note-heading" tabindex="-1">发布前先核对</h2>
+        <p>草稿还在本机。先看已有讨论，核对计算和引用，删去隐私信息。只补充新证据，请勿发布练习分数或未经复核的 AI 输出。</p>
+        <p>如有新内容，复制草稿到对应 Issue，在 GitHub 预览后自行决定是否公开。</p>
+      </aside>
+      <div>
+        <textarea id="note" rows="14" readonly spellcheck="false" aria-label="Markdown 讨论稿预览"></textarea>
+        <div class="actions">
+          <button class="btn primary" type="button" id="copy-note">复制讨论稿</button>
+          <a class="btn" id="discussion" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <p role="status" id="note-message"></p>
+      </div>
     </section>
     <section id="preview" aria-labelledby="review" hidden>
       <div>

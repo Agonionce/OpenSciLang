@@ -48,7 +48,7 @@
 
 [打开 Agent 挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [评审协议](docs/research.md)
 
-[任选一篇 L5 论文](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) · [打印扫码题单](lesson/nine-zh.pdf) · [下载九份题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-zh.jsonl)
+[任选一篇 L5 论文](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) · [打印扫码题单](lesson/nine-zh.pdf) · [下载九份题面](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/tasks-zh.jsonl) · [下载 Zotero 或 LaTeX 书目](https://ephemeral6.github.io/OpenSciLang/lesson/nine.bib)
 
 在新对话里只发送一道题，保存首答后再看对照实验。也可[按 DOI 或 arXiv 编号分组审读](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#practice)。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
 
@@ -282,7 +282,7 @@ python tools/check_circuit.py
 
 **少一帧，红移会变成蓝移吗？** [用 Python 复算六份社区投稿](notebooks/six-checks.ipynb) · [在 Colab 运行](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/six-checks.ipynb)。每个例子都能独立运行，只用标准库。
 
-**[第一次投稿，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对一处原文、比较两组计算，在浏览器里生成投稿文件。[查看投稿指南](CONTRIBUTING.md)
+**[第一次参与，纸笔即可 →](https://ephemeral6.github.io/OpenSciLang/zh/first.html)** 把伽利略的秒表晚按半秒，奇数律还成立吗？也可以选弹簧串联或电阻并联。核对原文、比较两组计算。如果有新证据，可以直接整理 Issue 讨论稿，无需 Fork，也可以生成 JSON 文件投稿。[查看参与指南](CONTRIBUTING.md)
 
 从[精选任务](https://ephemeral6.github.io/OpenSciLang/zh/#tasks)入手，或[探索 10,000 项候选任务](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)。任务库依据 Crossref 元数据生成，覆盖 8 个方向、50 个主题。请先读论文，确认[候选问题](docs/atlas.md)的前提是否成立。
 

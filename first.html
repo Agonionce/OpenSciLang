@@ -77,7 +77,10 @@
           <img src="./art/first-springs.svg" alt="Two springs in series under the same tensile load" data-zh-alt="两根串联的弹簧受到相同拉力" width="480" height="160">
         </a>
         <p class="problem" data-zh="两根劲度系数为 120 和 360 N/m 的理想弹簧串联，静态拉力为 9 N。算出各自和总伸长量。直接相加劲度系数会预测多大伸长量？什么条件下才能这样相加？">Two ideal springs of 120 and 360 N/m are in series under a static 9 N pull. Find each extension and the total. What would adding the stiffnesses predict? Explain when that shortcut would work.</p>
-        <a class="jump" href="https://openstax.org/books/college-physics-2e/pages/16-1-hookes-law-stress-and-strain-revisited" target="_blank" rel="noopener noreferrer" data-zh="OpenStax ·《大学物理》第 2 版 §16.1 ↗">OpenStax · College Physics 2e, §16.1 ↗</a>
+        <div class="sources">
+          <a class="jump" href="https://archive.org/details/bim_early-english-books-1641-1700_lectures-de-potentia-res_hooke-robert_1678/page/n2/mode/1up" target="_blank" rel="noopener noreferrer" data-zh="原典 · 胡克，1678 年，第 1–4 页 ↗">Original · Hooke, 1678, pp. 1–4 ↗</a>
+          <a class="jump" href="https://openstax.org/books/college-physics-2e/pages/16-1-hookes-law-stress-and-strain-revisited" target="_blank" rel="noopener noreferrer" data-zh="现代教材 · OpenStax 第 2 版 §16.1 ↗">Textbook · OpenStax 2e, §16.1 ↗</a>
+        </div>
         <p class="links"><a href="https://github.com/Ephemeral6/OpenSciLang/issues/19" target="_blank" rel="noopener noreferrer" data-zh="查看任务 #19 ↗">Issue #19 ↗</a><a href="https://github.com/Ephemeral6/OpenSciLang/pull/41" target="_blank" rel="noopener noreferrer" data-zh="对照提案 #41 ↗">Compare with the proposal in #41 ↗</a></p>
       </article>
       <article id="parallel-model" data-source="resistors" data-issue="20" data-example="shared-voltage">
@@ -98,26 +101,48 @@
         <h2 id="selected"></h2>
         <p id="reminder"></p>
         <p><a class="jump" id="claim" target="_blank" rel="noopener noreferrer"></a></p>
-        <p data-zh="先在 Issue 核对最新认领情况。空闲时单独评论 /claim 可认领六小时，交接后单独评论 /release。只想提供线索时，可以直接在 Issue 讨论。">Check the latest issue comments. If available, post /claim on its own for six hours and /release after handoff. For a short lead, just discuss it on the issue.</p>
+        <p data-zh="补充新证据可直接在已有 Issue 讨论，无需认领或 Fork。准备文件投稿时，先核对认领状态。空闲时单独评论 /claim 可认领六小时，交接后单独评论 /release。">You can discuss new evidence on the existing issue without claiming it or forking the repository. For a pull request, check availability first. Post /claim on its own for six hours and /release after handoff.</p>
         <p data-zh="草稿只在当前页面中处理。刷新或切换语言会清空内容。请勿写入个人信息、密钥或受限全文。">Drafts stay on this page. Reloading or switching languages clears them. Omit personal data, secrets and restricted text.</p>
       </aside>
       <form id="draft" autocomplete="off">
         <h2 data-zh="写下你的复核过程">Record your check</h2>
+        <fieldset class="format">
+          <legend data-zh="选择草稿格式">Choose a draft format</legend>
+          <label><input type="radio" name="format" value="note" checked><span data-zh="Issue 讨论稿">Issue comment</span></label>
+          <label><input type="radio" name="format" value="file"><span data-zh="PR 文件 · JSON">PR file · JSON</span></label>
+        </fieldset>
         <label for="finding" data-zh="一句话结论">What did you find?</label>
         <textarea id="finding" rows="2" required placeholder="State the result and the condition that matters." data-zh-placeholder="写明结果和影响结论的条件。"></textarea>
         <label for="steps" data-zh="计算与对照">Calculation and comparison</label>
         <textarea id="steps" rows="4" required placeholder="Include the inputs, units, steps and both results. Explain any difference." data-zh-placeholder="列出输入、单位、步骤和两组结果，解释差异。"></textarea>
         <label for="evidence" data-zh="原文依据与复现方法">Source and reproduction</label>
-        <textarea id="evidence" rows="3" required placeholder="Give the edition, page or equation you checked. How can someone repeat the calculation?" data-zh-placeholder="列出实际核对的版本、页码或公式，以及如何复算。"></textarea>
+        <textarea id="evidence" rows="3" required placeholder="Cite only the edition and page or equation you read. How can someone repeat your check?" data-zh-placeholder="只列出亲自读过的版本和页码或公式。别人怎样复算？"></textarea>
         <label for="limits" data-zh="局限与辅助工具">Limits and assistance</label>
         <textarea id="limits" rows="2" required placeholder="What did you assume? What remains untested? Mention any tools or AI used." data-zh-placeholder="有哪些假设？还有哪些未检验的情形？说明是否使用了工具或 AI。"></textarea>
-        <label><span data-zh="文件名">File name</span>
-          <span class="filename"><input name="stem" required maxlength="64" spellcheck="false" autocapitalize="none" aria-describedby="naming"><code>.json</code></span>
-        </label>
-        <p id="naming" data-zh="自取短名，以小写英文字母或数字开头，其余可加连字符。">Choose a short name using lowercase letters, digits and hyphens. Start with a letter or digit.</p>
+        <div id="file-options" hidden>
+          <label><span data-zh="文件名">File name</span>
+            <span class="filename"><input name="stem" maxlength="64" spellcheck="false" autocapitalize="none" aria-describedby="naming"><code>.json</code></span>
+          </label>
+          <p id="naming" data-zh="自取短名，以小写英文字母或数字开头，其余可加连字符。">Choose a short name using lowercase letters, digits and hyphens. Start with a letter or digit.</p>
+        </div>
         <p id="error" role="alert"></p>
-        <button type="submit" class="btn primary" data-zh="预览投稿文件 →">Preview record →</button>
+        <button type="submit" class="btn primary" id="prepare" data-zh="预览讨论稿 →">Preview comment →</button>
       </form>
+    </section>
+    <section id="note-preview" class="write" aria-labelledby="note-heading" hidden>
+      <aside>
+        <h2 id="note-heading" tabindex="-1" data-zh="发布前先核对">Review your comment</h2>
+        <p data-zh="草稿还在本机。先看已有讨论，核对计算和引用，删去隐私信息。只补充新证据，请勿发布练习分数或未经复核的 AI 输出。">This draft is local. Read the discussion, verify the calculation and citations, and remove private details. Share only new evidence. Leave out practice scores and unchecked AI output.</p>
+        <p data-zh="如有新内容，复制草稿到对应 Issue，在 GitHub 预览后自行决定是否公开。">If you have something to add, paste the draft into the issue and preview it on GitHub before deciding whether to post publicly.</p>
+      </aside>
+      <div>
+        <textarea id="note" rows="14" readonly spellcheck="false" aria-label="Markdown comment preview" data-zh-aria-label="Markdown 讨论稿预览"></textarea>
+        <div class="actions">
+          <button class="btn primary" type="button" id="copy-note" data-zh="复制讨论稿">Copy comment</button>
+          <a class="btn" id="discussion" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <p role="status" id="note-message"></p>
+      </div>
     </section>
     <section id="preview" aria-labelledby="review" hidden>
       <div>
