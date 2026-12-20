@@ -25,7 +25,7 @@ const MCPSetup = (() => {
       url:"cursor://anysphere.cursor-deeplink/mcp/install?name=" + name +
         "&config=" + encodeURIComponent(btoa(JSON.stringify(local)))},
     docker: {
-      build:"docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11",
+      build:"docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#a6180d67e61d2a2a0526ba3ed90681bdb627842a",
       text:json("mcpServers", {command:"docker", args:["run","--rm","-i","--pull=never",
         "--network=none","--read-only","--cap-drop=ALL","--security-opt=no-new-privileges=true",
         "openscilang-mcp:0.2.0"]})

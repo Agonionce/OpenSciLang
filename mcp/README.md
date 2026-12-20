@@ -72,12 +72,12 @@ b0eb76b6e246dcaa3b7d2128ae308893558dc77af8f34e85ac0115fca5f5532d  openscilang-0.
 
 ### Docker
 
-[Copy the build command and client JSON](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=docker&example=probe#mcp) · [Dockerfile](https://github.com/Ephemeral6/OpenSciLang/blob/24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11/Dockerfile) · [Client file](clients/docker.json)
+[Copy the build command and client JSON](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&client=docker&example=probe#mcp) · [Dockerfile](https://github.com/Ephemeral6/OpenSciLang/blob/a6180d67e61d2a2a0526ba3ed90681bdb627842a/Dockerfile) · [Client file](clients/docker.json)
 
 With Docker running Linux containers, build once on the machine that will run your MCP client. Docker fetches a pinned public Git revision and Node base image. The image includes the released server, both prompt files and licenses. It needs no package install.
 
 ```sh
-docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#a6180d67e61d2a2a0526ba3ed90681bdb627842a
 ```
 
 Merge the `openscilang` entry in [docker.json](clients/docker.json) under `mcpServers`. Your client must be able to start Docker with access to that local image. Keep `-i` for stdio and leave the TTY off. The command disables image pulls, external networking and root filesystem writes. It passes no host files or API keys. The model client runs separately and may still send prompts to its provider.
@@ -182,12 +182,12 @@ The [release snapshot](readings.json) contains only IDs, citations and links. Si
 
 ### Docker 本地运行
 
-[复制构建命令和客户端配置](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=docker&example=probe#mcp) · [查看 Dockerfile](https://github.com/Ephemeral6/OpenSciLang/blob/24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11/Dockerfile) · [配置文件](clients/docker.json)
+[复制构建命令和客户端配置](https://ephemeral6.github.io/OpenSciLang/zh/research.html?client=docker&example=probe#mcp) · [查看 Dockerfile](https://github.com/Ephemeral6/OpenSciLang/blob/a6180d67e61d2a2a0526ba3ed90681bdb627842a/Dockerfile) · [配置文件](clients/docker.json)
 
 在运行 MCP 客户端的电脑上启动 Docker，选择 Linux 容器。首次构建需要联网拉取固定版本的公开仓库和 Node 基础镜像。本机无需另装 Node.js。
 
 ```sh
-docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#a6180d67e61d2a2a0526ba3ed90681bdb627842a
 ```
 
 构建成功后，将 [docker.json](clients/docker.json) 中的 `openscilang` 项合并到客户端的 `mcpServers` 中。客户端需要能启动 Docker 并找到这个本地镜像。保留 `-i`，不要加 `-t`。工具容器使用只读根文件系统，禁用外网和自动拉取镜像，未挂载本机目录或传入密钥。模型客户端仍可能将对话发给服务商。

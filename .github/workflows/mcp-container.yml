@@ -46,5 +46,5 @@ jobs:
           node mcp/verify.cjs --docker
       - name: Repeat with the exact public build command
         run: |
-          docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#24ecff87bf4d2496ef73b7e6b2e1ed06760b4b11
+          docker build --network=none -t openscilang-mcp:0.2.0 https://github.com/Ephemeral6/OpenSciLang.git#a6180d67e61d2a2a0526ba3ed90681bdb627842a
           node mcp/verify.cjs --docker
