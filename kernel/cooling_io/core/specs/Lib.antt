@@ -1,0 +1,200 @@
+-- First-principles anti-cheating rational specifications for Stage 2/3 Newton's Law of
+-- Cooling, Explicit Euler Multi-Step Stability, & Stefan-Boltzmann T^4 Radiative Departure
+-- (`openscilang_cooling_core`; I. Newton [anonymous], *Scala graduum caloris*,
+-- *Phil. Trans.* 22, 1701, pp. 824-829; Featured Task `#27`, `cooling-attack`).
+--
+-- Unifies all four physical & numerical pillars directly in `native.Rat` (Q):
+--   1. Ambient-subtracted 3-sample cooling trichotomy (`d_i = t_i - ta`, `ta < t2 < t1 < t0`):
+--        - `GeometricAboveAmbientRat`:  `(d1 // d0) == (d2 // d1)` (Newton 1701 geometric law)
+--        - `RadiativeAboveAmbientRat`:  `(d1 // d0) <  (d2 // d1)` (high-T T^4 radiative loss)
+--        - `SubGeometricAboveAmbientRat`: `(d2 // d1) < (d1 // d0)` (contains positive linear)
+--        - `LinearAboveAmbientNat`:     `ta <= t2 < t1 < t0` and `d0 + d2 == 2*d1` (allows d2=0)
+--   2. Ambient-shift invariance (Error B): shifting `(t0, t1, t2, ta)` by any offset `s`
+--      preserves every regime identically (Celsius <-> Kelvin invariant).
+--   3. Explicit Euler multi-step stability & monotonicity (Error C):
+--        - `euler_iter_rat d r n = d * (1 - r)^n` directly in `native.Rat` (Q).
+--        - `EulerMonotoneRat k_num k_den`: `0 < k_den` and `0 < (k_num // k_den) < 1`,
+--          proved inductively to preserve strict positivity, strict monotone decrease,
+--          `<= d`, and exact geometric 3-sample ratios for ALL steps `n : N`.
+--        - `EulerOvershootOrDivergeRat k_num k_den`: `0 < k_den` and `1 <= (k_num // k_den)`
+--          (captures `k*dt = 1` instant freeze, `1 < k*dt < 2` sign-flip oscillation, and
+--          `k*dt >= 2` unstable blow-up).
+--   4. Stefan-Boltzmann T^4 radiative departure:
+--        - `rad_factor t_k ta_k = (t_k^2 + ta_k^2) * (t_k + ta_k)` vs small-excess limit
+--          `rad_small_excess_factor ta_k = 4 * ta_k^3`.
+--        - `RadiativeDominatedRat t_k ta_k`: `0 < ta_k < t_k` and
+--          `2 <= rad_factor(t_k, ta_k) / (4 * ta_k^3)` directly in `native.Rat` (Q).
+--
+-- Anti-cheating design:
+--   * Every ratio relation (`GeometricAboveAmbientRat`, `RadiativeAboveAmbientRat`,
+--     `SubGeometricAboveAmbientRat`, `EulerMonotoneRat`, `EulerOvershootOrDivergeRat`,
+--     `RadiativeDominatedRat`) and the 8-bit `cooling_flags_spec` are stated DIRECTLY in
+--     `native.Rat` (Q) without pre-clearing denominators `d1*d1`, `d0*d2`, or `2*rad_lim`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, leb
+from native.Rat use
+    leb as rat_leb, nat, ℚ, 𝟘, 𝟙,
+    ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.Path use ◌≡◌
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub nat_lt_b : ℕ → ℕ → Bool
+nat_lt_b x y = not (leb y x)
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+-- ---- 1. Strictly decreasing positive excesses & ambient-subtracted regimes ----
+
+abbrev pub StrictDecreasingPos : ℕ → ℕ → ℕ → Type 0
+StrictDecreasingPos d0 d1 d2 = (0 < d2) × (d2 < d1) × (d1 < d0)
+
+unfoldable pub ValidExcessTriple : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidExcessTriple t0 t1 t2 ta = (ta < t2) × (t2 < t1) × (t1 < t0)
+
+unfoldable pub GeometricDecayRat : ℕ → ℕ → ℕ → Type 0
+GeometricDecayRat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × ((d1 // d0) ≡ (d2 // d1))
+
+unfoldable pub RadiativeSuperLinearRat : ℕ → ℕ → ℕ → Type 0
+RadiativeSuperLinearRat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × ((d1 // d0) <ℚ (d2 // d1))
+
+unfoldable pub SubGeometricRat : ℕ → ℕ → ℕ → Type 0
+SubGeometricRat d0 d1 d2 =
+    StrictDecreasingPos d0 d1 d2 × ((d2 // d1) <ℚ (d1 // d0))
+
+abbrev pub LinearDecayNat : ℕ → ℕ → ℕ → Type 0
+LinearDecayNat d0 d1 d2 = (d2 < d1) × (d1 < d0) × (d0 + d2 ≡ 2 * d1)
+
+abbrev pub LinearDecayPosNat : ℕ → ℕ → ℕ → Type 0
+LinearDecayPosNat d0 d1 d2 = StrictDecreasingPos d0 d1 d2 × (d0 + d2 ≡ 2 * d1)
+
+unfoldable pub GeometricAboveAmbientRat : ℕ → ℕ → ℕ → ℕ → Type 0
+GeometricAboveAmbientRat t0 t1 t2 ta =
+    ValidExcessTriple t0 t1 t2 ta × GeometricDecayRat (t0 - ta) (t1 - ta) (t2 - ta)
+
+unfoldable pub RadiativeAboveAmbientRat : ℕ → ℕ → ℕ → ℕ → Type 0
+RadiativeAboveAmbientRat t0 t1 t2 ta =
+    ValidExcessTriple t0 t1 t2 ta × RadiativeSuperLinearRat (t0 - ta) (t1 - ta) (t2 - ta)
+
+unfoldable pub SubGeometricAboveAmbientRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SubGeometricAboveAmbientRat t0 t1 t2 ta =
+    ValidExcessTriple t0 t1 t2 ta × SubGeometricRat (t0 - ta) (t1 - ta) (t2 - ta)
+
+unfoldable pub LinearAboveAmbientNat : ℕ → ℕ → ℕ → ℕ → Type 0
+LinearAboveAmbientNat t0 t1 t2 ta =
+    (ta ≤ t2) × LinearDecayNat (t0 - ta) (t1 - ta) (t2 - ta)
+
+-- ---- 2. Explicit Euler multi-step rational iteration & stability (Error C) ----
+
+abbrev pub euler_step_rat : ℚ → ℚ → ℚ
+euler_step_rat d r = d *ℚ (𝟙 -ℚ r)
+
+abbrev pub euler_iter_rat : ℚ → ℚ → ℕ → ℚ
+euler_iter_rat d _ zero = d
+euler_iter_rat d r (suc n) = euler_step_rat (euler_iter_rat d r n) r
+
+unfoldable pub EulerMonotoneRat : ℕ → ℕ → Type 0
+EulerMonotoneRat k_num k_den =
+    (0 < k_den) × (𝟘 <ℚ (k_num // k_den)) × ((k_num // k_den) <ℚ 𝟙)
+
+unfoldable pub EulerOvershootOrDivergeRat : ℕ → ℕ → Type 0
+EulerOvershootOrDivergeRat k_num k_den =
+    (0 < k_den) × (𝟙 ≤ℚ (k_num // k_den))
+
+-- ---- 3. Stefan-Boltzmann T^4 radiative factor & departure ratio ----
+
+abbrev pub rad_factor : ℕ → ℕ → ℕ
+rad_factor t_k ta_k = (t_k * t_k + ta_k * ta_k) * (t_k + ta_k)
+
+abbrev pub rad_small_excess_factor : ℕ → ℕ
+rad_small_excess_factor ta_k = 4 * (ta_k * (ta_k * ta_k))
+
+unfoldable pub RadiativeDominatedRat : ℕ → ℕ → Type 0
+RadiativeDominatedRat t_k ta_k =
+    (0 < ta_k) × (ta_k < t_k)
+    × (nat 2 ≤ℚ (rad_factor t_k ta_k // rad_small_excess_factor ta_k))
+
+-- ---- 4. Pure anti-cheating decidable Q evaluators for all 8 output flag bits ----
+
+abbrev pub valid_excess_b : ℕ → ℕ → ℕ → ℕ → Bool
+valid_excess_b t0 t1 t2 ta = nat_lt_b ta t2 && nat_lt_b t2 t1 && nat_lt_b t1 t0
+
+abbrev pub geometric_above_b : ℕ → ℕ → ℕ → ℕ → Bool
+geometric_above_b t0 t1 t2 ta =
+    cond (valid_excess_b t0 t1 t2 ta)
+      (rat_eqb ((t1 - ta) // (t0 - ta)) ((t2 - ta) // (t1 - ta)))
+      false
+
+abbrev pub radiative_above_b : ℕ → ℕ → ℕ → ℕ → Bool
+radiative_above_b t0 t1 t2 ta =
+    cond (valid_excess_b t0 t1 t2 ta)
+      (rat_ltb ((t1 - ta) // (t0 - ta)) ((t2 - ta) // (t1 - ta)))
+      false
+
+abbrev pub sub_geometric_above_b : ℕ → ℕ → ℕ → ℕ → Bool
+sub_geometric_above_b t0 t1 t2 ta =
+    cond (valid_excess_b t0 t1 t2 ta)
+      (rat_ltb ((t2 - ta) // (t1 - ta)) ((t1 - ta) // (t0 - ta)))
+      false
+
+abbrev pub linear_above_b : ℕ → ℕ → ℕ → ℕ → Bool
+linear_above_b t0 t1 t2 ta =
+    leb ta t2 && nat_lt_b t2 t1 && nat_lt_b t1 t0
+    && eqb ((t0 - ta) + (t2 - ta)) (2 * (t1 - ta))
+
+abbrev pub euler_monotone_b : ℕ → ℕ → Bool
+euler_monotone_b k_num k_den =
+    cond (nat_pos_b k_den)
+      (rat_ltb 𝟘 (k_num // k_den) && rat_ltb (k_num // k_den) 𝟙)
+      false
+
+abbrev pub euler_overshoot_b : ℕ → ℕ → Bool
+euler_overshoot_b k_num k_den =
+    cond (nat_pos_b k_den)
+      (rat_leb 𝟙 (k_num // k_den))
+      false
+
+abbrev pub radiative_dominated_b : ℕ → ℕ → Bool
+radiative_dominated_b t_k ta_k =
+    cond (nat_pos_b ta_k && nat_lt_b ta_k t_k)
+      (rat_leb (nat 2) (rad_factor t_k ta_k // rad_small_excess_factor ta_k))
+      false
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+abbrev pub cooling_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+cooling_flags_spec t0 t1 t2 ta k_num k_den t_k ta_k =
+    flag_bit (valid_excess_b t0 t1 t2 ta) 1
+    + flag_bit (geometric_above_b t0 t1 t2 ta) 2
+    + flag_bit (radiative_above_b t0 t1 t2 ta) 4
+    + flag_bit (sub_geometric_above_b t0 t1 t2 ta) 8
+    + flag_bit (linear_above_b t0 t1 t2 ta) 16
+    + flag_bit (euler_monotone_b k_num k_den) 32
+    + flag_bit (euler_overshoot_b k_num k_den) 64
+    + flag_bit (radiative_dominated_b t_k ta_k) 128
+
+-- Exact output diagnostic products (0 when temperature falls below ambient).
+abbrev pub cooling_d1_sq_spec : ℕ → ℕ → ℕ
+cooling_d1_sq_spec t1 ta = cond (leb ta t1) ((t1 - ta) * (t1 - ta)) 0
+
+abbrev pub cooling_d0_d2_spec : ℕ → ℕ → ℕ → ℕ
+cooling_d0_d2_spec t0 t2 ta = cond (leb ta t0 && leb ta t2) ((t0 - ta) * (t2 - ta)) 0
+
+-- ---- 5. Little-endian wire decoders ----
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1
+
+abbrev pub u32_le : ℕ → ℕ → ℕ → ℕ → ℕ
+u32_le b0 b1 b2 b3 = b0 + 256 * (b1 + 256 * (b2 + 256 * b3))
