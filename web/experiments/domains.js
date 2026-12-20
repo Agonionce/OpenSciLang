@@ -64,7 +64,8 @@
     $("classical").textContent = (sum/256).toFixed(6)+" c";
     $("einstein").textContent = (sum*256/(65536+product)).toFixed(6)+" c";
     $("error").textContent = sum===0 ? t("Undefined", "未定义") : (product*100/65536).toFixed(5)+"%";
-    $("decision").textContent = pass ? t("Within 0.1%", "满足千分之一条件") : t("Exceeds 0.1%", "超出千分之一");
+    $("decision").textContent = sum === 0 ? t("Zero absolute error", "绝对误差为零") :
+      pass ? t("Within 0.1%", "相对误差不超过 0.1%") : t("Exceeds 0.1%", "相对误差超过 0.1%");
     $("decision").parentElement.classList.toggle("over",!pass);
     $("comparison").textContent = "pq = "+product+(pass?" ≤ 65":" > 65");
     $("why").textContent = sum===0 ? t("Both results are zero at the origin. Absolute error is zero and relative error is undefined.", "原点处两种结果均为零，绝对误差为零。相对误差的分母为零，不能相除。")

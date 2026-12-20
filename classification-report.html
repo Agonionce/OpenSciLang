@@ -67,7 +67,7 @@
       <div class="input-card">
         <label for="report" data-zh="分类报告">Classification report</label>
         <div class="samples">
-          <button id="perfect" type="button" data-zh="满分示例">All 1.00</button>
+          <button id="perfect" type="button" data-zh="各项均显示 1.00">All 1.00</button>
           <button id="unique" type="button" data-zh="唯一解">One solution</button>
           <button id="conflict" type="button" data-zh="指标冲突">Conflicting scores</button>
         </div>
@@ -115,7 +115,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <h2 data-zh="如何复核自己的报告">Check your own report</h2>
         <p><span data-zh="复制 ">Copy the text from </span><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.classification_report.html">classification_report</a><span data-zh=" 的文本输出。两行类别数据依次为类别名、精确率、召回率、F1 和真实样本数。可附带准确率、宏平均和加权平均。">. Include two class names with precision, recall, F1 and support. Accuracy, macro and weighted rows are optional.</span></p>
         <p data-zh="假定每个样本只有一个类别，两个类别都有真实样本，所有分数来自同一次无权重测试。某类没有任何预测时，精确率按零处理。跨折均值和加权样本需要另建模型。">Use one unweighted test set with exactly two observed classes and one label per sample. Precision is zero for a class with no predictions. Fold averages and sample weights require a different model.</p>
-        <p data-zh="每类最多十亿个样本。若只靠边界无法得出结论，且两类错误数的候选区间宽度之和超过十万，页面会提示暂未判定。">Supports may reach one billion per class. If the error ranges span more than 100,000 steps combined and the corners do not settle the result, the check returns unresolved.</p>
+        <p data-zh="每类最多 10 亿个样本。若仅检查区间端点仍无法得出结论，且两类错误数的候选区间宽度之和超过 100,000，页面会提示暂未判定。">Supports may reach one billion per class. If the error ranges span more than 100,000 steps combined and the corners do not settle the result, the check returns unresolved.</p>
         <p data-zh="按保留的小数位取最近舍入，两个中点逐项独立计入。可能存在只在中点处理不统一时才符合的解。这里检查的是显示精度下的相容性，无法据此确认原始计数或判断差异成因。">Each printed value admits both nearest rounding ties independently. Some solutions may require different tie choices. The result checks decimal compatibility. It cannot establish the original table or diagnose a discrepancy.</p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md" data-zh="Python 安装与用法 ↗">Install for Python ↗</a> · <a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb" data-zh="在 Colab 比较两到四位小数 ↗">Compare rounding in Colab ↗</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report" data-zh="在 GitHub Actions 中检查报告精度 ↗">Check report precision in GitHub Actions ↗</a></p>
@@ -140,6 +140,6 @@ python -m openscilang reconstruct --demo</code></pre>
       </div>
     </section>
   </main>
-  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html" data-zh="五级 Agent 挑战 →">Agent challenges · L1–L5 →</a><a href="./#experiments" data-zh="选读与订阅">Follow experiments</a></footer>
+  <footer class="wrap"><a href="./">OpenSciLang</a><a href="./research.html" data-zh="Agent 挑战 · L1–L5 →">Agent challenges · L1–L5 →</a><a href="./#experiments" data-zh="选读与订阅">Follow experiments</a></footer>
 </body>
 </html>

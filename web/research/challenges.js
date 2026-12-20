@@ -51,7 +51,7 @@
       : t("Let a = p/256 and b = q/256 be velocities in successive inertial frames along the same axis and direction. Classical G = a + b and relativistic E = G/(1 + ab) satisfy G − E = Eab. The test " + d + " × |G − E| ≤ E reduces to the integer inequality above. At the origin both vanish.",
           "在相继的惯性系中，取同向共线速度 a = p/256 和 b = q/256。经典结果 G = a + b，相对论参考值 E = G/(1 + ab)。由 G − E = Eab 可知，要求 " + d + " × |G − E| ≤ E 等价于上面的整数判据。原点两者都为零。");
     $("experiment").href = pageURL(index ? "domains.html" : "x024.html");
-    $("experiment").textContent = index ? t("Explore the 0.1% boundary →", "探索千分之一误差边界 →") : t("Explore X024 →", "探索 X024 →");
+    $("experiment").textContent = index ? t("Explore the 0.1% boundary →", "探索 0.1% 的相对误差边界 →") : t("Explore X024 →", "探索 X024 →");
     $("paper").href = index ? "https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/parallel.md"
       : "https://link.aps.org/pdf/10.1103/PhysRevD.97.036001#page=13";
     $("paper").textContent = index ? t("Reference tests ↗", "对照实验 ↗") : t("Original paper, §V ↗", "原论文第 V 节 ↗");

@@ -279,9 +279,7 @@ function startCatalog(data) {
       $("exercises").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
       $("workbench").scrollIntoView({block:"center"});
     }));
-    const permalink = new URL(location.href);
-    permalink.search = "";
-    if (!window.OSL.zh) permalink.searchParams.set("lang","en");
+    const permalink = window.OSL.pageURL("conjectures.html");
     permalink.hash = row.id;
     const direct = element("a",t("Permalink","条目链接"),"jump");
     direct.href = permalink.href;

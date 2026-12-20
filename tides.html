@@ -67,7 +67,7 @@
       <div class="scope">
         <div class="scope-key">
           <span class="fast" data-zh="快波 · 12.42 小时">Fast · 12.42 h</span>
-          <span class="slow" data-zh="慢波 · 约 14.79 天">Slow · 14.79 d</span>
+          <span class="slow" data-zh="慢波 · 约 14.79 天">Slow · ≈14.79 d</span>
         </div>
         <svg id="trace" viewBox="0 0 640 288" role="img" aria-labelledby="wave-title wave-desc">
           <title id="wave-title" data-zh="一天内两种模型预测的海温">Predicted temperatures over one day</title>
@@ -99,7 +99,7 @@
           <label for="h2"><span data-zh="第二次加测">Second reading</span><output id="out-h2" for="h2">18:00</output></label>
           <input id="h2" type="range" min="1" max="23" value="18">
         </div>
-        <label for="phase"><span data-zh="快波的零点相位">Fast wave phase at midnight</span><output id="out-phase" for="phase">60°</output></label>
+        <label for="phase"><span data-zh="快波在午夜的相位">Fast wave phase at midnight</span><output id="out-phase" for="phase">60°</output></label>
         <input id="phase" type="range" min="0" max="360" step="any" value="60">
         <div class="actions">
           <button class="btn primary" type="button" id="worst" data-zh="试试最不利的初相">Try the worst phase</button>
@@ -118,7 +118,7 @@
     <article class="study">
       <section id="proof">
         <p class="eyebrow" data-zh="01　/　社区投稿">01　/　COMMUNITY SUBMISSION</p>
-        <h2 data-zh="为什么每天的读数都一样？">Why do the midnight readings agree?</h2>
+        <h2 data-zh="为什么两种模型在每天零点的读数相同？">Why do the midnight readings agree?</h2>
         <p><a class="jump" href="https://www.mdpi.com/2072-4292/11/1/5">Susanto, Pan &amp; Devlin · Remote Sensing 11, 5</a> <span data-zh="的第 2.1 节讨论潮流平方产生的差频。取文中印出的 M₂ 和 S₂ 周期 0.5175 天与 0.5000 天。由此算出的差频周期是 207/14 天，和文中 14.77 天略有差异。">§2.1 discusses the difference frequency produced when a tidal current is squared. The printed M₂ and S₂ periods of 0.5175 and 0.5000 days give a beat period of 207/14 days, slightly different from the reported 14.77 days.</span></p>
         <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/pull/353">@UknownPerson · #353</a> <span data-zh="用这两个频率构造了一对合成海温信号。t 以天计，φ 是初相，图中均温为 25 °C，振幅 A = 0.1 K。">uses a synthetic pair of temperature signals. Time t is in days, φ is the starting phase, the mean is 25 °C and the plotted amplitude A is 0.1 K.</span></p>
         <div class="eq">f = 400/207,　g = 2 − f = 14/207<br>X(t) = 25 + A cos(2πft + φ)<br>Y(t) = 25 + A cos(2πgt − φ)</div>

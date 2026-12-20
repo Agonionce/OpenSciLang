@@ -56,7 +56,7 @@
     <div class="pr-layout">
       <section aria-labelledby="question">
         <p class="eyebrow"><span class="seal"></span><span>二分类　/　反推混淆矩阵</span></p>
-        <h1 id="question">准确率能有多高？</h1>
+        <h1 id="question">准确率有哪些可能的取值？</h1>
         <p class="intro">论文只给了正类的精确率和召回率？输入你知道的数字，看看哪些混淆矩阵符合报告。</p>
         <form id="inputs" novalidate autocomplete="off">
           <div class="required">
@@ -153,7 +153,7 @@
       </div>
       <div>
         <h3>0.925 打印成什么？</h3>
-        <p>仅给两项分数时，允许两端中点可得 21,357 张表。Python 浮点格式化只留下 21,259 张。相差的 98 张表的召回率都恰好为 37/40。转成浮点数后略大于 0.925，保留两位小数显示 0.93。</p>
+        <p>仅给两项分数时，允许两端中点可得 21,357 张表。Python 浮点格式化只留下 21,259 张。相差的 98 张表的召回率都恰好为 37/40。转成 binary64 双精度浮点数后略大于 0.925，保留两位小数显示 0.93。</p>
         <p>把分数含义切换到 Python 浮点格式化，再试一次。补充准确率 0.99 还剩 28 张表。改为只补充实际正类数 88，唯一相容的表是 81 个真阳性、5 个假阳性、7 个假阴性、806 个真阴性。</p>
         <p><a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/digits.ipynb">在 Colab 中复现 12 个误判 ↗</a> · <a href="./research.html?task=digits#skill">交给 Agent →</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md#precision-and-recall-without-a-full-report">使用 OpenSciLang 0.5.0 在本地复算 ↗</a></p>
@@ -171,7 +171,7 @@
       <section>
         <h2>使用条件</h2>
         <p>单次无权重二分类，两类各有至少一个真实样本，正类相同，阈值相同。没有预测为正时，精确率按 0 处理。请勿输入跨折平均、宏平均、目标检测 AP 或多标签分数。</p>
-        <p>样本数为 2 到 100 万。分数支持小数或百分数，最多六位小数。舍入按最后一位四舍五入的区间计算，包含两端中点。无解只排除这些假设下的整数表。相容表不超过一万张时可全部导出。</p>
+        <p>样本数为 2 至 1,000,000。分数支持小数或百分数，最多六位小数。按显示的末位取最近值，恰好位于两数中点时允许向任一侧舍入。无解只排除这些假设下的整数表。相容表不超过 10,000 张时，可全部导出为 CSV。</p>
         <p><a id="challenge" data-lesson href="https://ephemeral6.github.io/OpenSciLang/prompts/precision-recall-zh.txt">只发题面给 Agent · 样本数 10⁶⁰ + 37 ↗</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/precision-recall.md">查看计数证明和参考解答 ↗</a></p>
         <p><a href="./classification-report.html">有完整的 scikit-learn 报告？粘贴复算 →</a></p>

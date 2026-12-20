@@ -41,7 +41,7 @@ PAGES = {
     "conjectures": ("Scientific conjectures and three ways to check their evidence", "科学猜想库与三道证据复核题"),
     "x024": ("A variable lost in a parameter split in X024", "X024 参数分配中消失的积分变量"),
     "domains": ("Compare classical and relativistic velocity addition", "对比经典与相对论速度合成公式"),
-    "rods": ("Two rods vibrate at 1,000 Hz. Which material is stiffer?", "两根圆杆的扭振频率都是 1,000 Hz，哪种材料的杨氏模量更大？"),
+    "rods": ("Two rods vibrate at 1,000 Hz. Which material has the higher Young’s modulus?", "两根圆杆的扭振频率都是 1,000 Hz，哪种材料的杨氏模量更大？"),
 }
 
 

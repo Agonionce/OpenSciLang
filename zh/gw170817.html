@@ -96,7 +96,7 @@
           <p id="gw-outcome"></p>
         </div>
         <div id="gw-plot" aria-hidden="true"></div>
-        <figcaption><p>横轴为相对干扰中心的秒数。纵轴为两版应变之差在 80 至 160 Hz（不含 160）的均方，对数刻度。</p>
+        <figcaption><p>横轴为相对干扰中心的秒数。纵轴为两版应变之差在 80 Hz 至 160 Hz（不含 160 Hz）频带内的均方值，对数刻度。</p>
         <p>橙色菱形为中心窗，浅色圆点为六个错时对照。</p></figcaption>
       </figure>
       <details class="gw-numbers">
@@ -120,7 +120,7 @@
         <p class="eyebrow">02　检验解释</p>
         <h2>清理等于置零吗？</h2>
         <p>论文图 2 区分了搜索时的门控和估计参数时的小波扣除。如果清理版只是把搜索门函数乘到原始发布数据上，那么干扰中心前后各 0.1 秒内，每个样本都该恰好为零。</p>
-        <details><summary>检查未加窗的 L1 清理版样本</summary>
+        <details><summary>检查 v2 中未加窗的 L1 样本</summary>
           <p id="gw-gate">门芯里的 819 个样本全部非零。只要一个非零点就能否定等同关系。</p>
           <p>两个台站还进行了其他降噪处理。六个错时窗不能代表独立噪声总体。这里无法评估探测显著性、啁啾保真度或原论文结论的真伪。</p>
         </details>

@@ -50,6 +50,51 @@ test("README navigation reaches the experiment and an expanded local handoff", (
   }
 });
 
+test("both languages carry the experiment units and distinguish the two axis angles", () => {
+  const {radius,pair} = require("../web/experiments/six-model.js").calculate("axes",0);
+  const notes = JSON.parse(read("community.json")).records;
+  const axes = notes["contributions/quake-908bbf75e17e/polarization-axes.json"];
+  for (const [lang,folder] of [["en",""],["zh","zh/"]]) {
+    assert.ok(axes[lang].includes(radius.toFixed(2) + "°"));
+    assert.ok(axes[lang].includes(pair + "°"));
+    for (const page of ["index.html","feed.xml","rods.html"]) {
+      assert.ok(read(folder + page).includes("1,000 Hz"), folder + page);
+    }
+    const chart = read(folder + "one-degree.html").match(/<desc id="chart-desc"[^>]*>([^<]+)/)[1];
+    assert.match(chart, /°C.*kJ/);
+    assert.equal(/[\u4e00-\u9fff]/.test(chart), lang === "zh");
+    assert.match(read(folder + "orbit.html"), /20 m\/s.*40 m\/s/);
+  }
+});
+
+test("the speed experiment distinguishes zero absolute error from an undefined percentage", () => {
+  for (const zh of [false,true]) {
+    const elements = {};
+    const get = id => elements[id] ??= {
+      addEventListener(name, fn) { this[name] = fn; },
+      setAttribute(){}, append(){}, style:{setProperty(){}}, parentElement:{classList:{toggle(){}}}
+    };
+    const set = (p,q) => {
+      get("p").valueAsNumber = p;
+      get("q").valueAsNumber = q;
+      get("p").input?.();
+    };
+    set(0,0);
+    vm.runInNewContext(read("web/experiments/domains.js"), {
+      window:{OSL:{t:(en,cn) => zh ? cn : en}},
+      document:{getElementById:get, querySelectorAll:() => [], createElementNS:() => ({setAttribute(){}})}
+    });
+    assert.equal(get("error").textContent, zh ? "未定义" : "Undefined");
+    assert.equal(get("decision").textContent, zh ? "绝对误差为零" : "Zero absolute error");
+    set(0,1);
+    assert.equal(get("error").textContent, "0.00000%");
+    set(5,13);
+    assert.equal(get("decision").textContent, zh ? "相对误差不超过 0.1%" : "Within 0.1%");
+    set(6,11);
+    assert.equal(get("decision").textContent, zh ? "相对误差超过 0.1%" : "Exceeds 0.1%");
+  }
+});
+
 test("featured tasks, sources and field notes have an English reading guide", () => {
   const {tasks, sources} = JSON.parse(read("catalog.json"));
   const window = {};
