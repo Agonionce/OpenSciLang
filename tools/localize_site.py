@@ -14,6 +14,8 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "cosmogen": ("Twenty CosmoGen dark-energy formulas: singularities, Big Rip times and a 5-stage background cascade",
+                 "二十个 CosmoGen 暗能量公式：奇点、大撕裂时间与五级背景筛选级联"),
     "bsm": ("Two Higgs doublets and one change in symmetry. Does the coefficient count still double?",
             "两个希格斯双重态，增加一项对称性要求。系数个数还能翻倍吗？"),
     "six-checks": ("Three spectral frames with two different paths to the nearest valley", "三帧光谱中两条不同的波谷跟踪路径"),

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Explore all twenty CosmoGen dark-energy models from Table 2 of arXiv:2509.15453v2. Inspect equation of state w(a), normalized density R(a), finite-a poles, Big Rip times, and the 5-stage background cascade." data-zh-content="探索 arXiv:2509.15453v2 表 2 全部 20 个 CosmoGen 暗能量模型。交互查看状态方程 w(a)、归一化密度 R(a)、有限尺度因子奇点、大撕裂时间与五级背景筛选级联。">
+  <title data-zh="二十个暗能量公式，能活过几关？CosmoGen · OpenSciLang">Twenty dark-energy formulas: how many survive? CosmoGen · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Twenty dark-energy formulas: how many survive? CosmoGen · OpenSciLang">
+  <meta property="og:description" content="Explore all twenty CosmoGen dark-energy models from Table 2 of arXiv:2509.15453v2. Inspect equation of state w(a), normalized density R(a), finite-a poles, Big Rip times, and the 5-stage background cascade.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/cosmogen.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/cosmogen-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Twenty CosmoGen dark-energy formulas: singularities, Big Rip times and a 5-stage background cascade">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/cosmogen.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/experiments/cosmogen-model.js"></script>
+  <script defer src="./web/experiments/cosmogen.js"></script>
+</head>
+<body id="top" class="cosmogen-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/cosmogen.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="cg-intro">
+      <p class="eyebrow"><span class="seal"></span><span data-zh="宇宙学　/　COSMOGEN 表 2 基准">COSMOLOGY　/　COSMOGEN TABLE 2 BENCHMARK</span></p>
+      <h1><span data-zh="二十个暗能量公式，">Twenty dark-energy formulas,</span><br><em data-zh="能活过几关？">how many survive?</em></h1>
+      <p class="lead" data-zh="CosmoGen 通过符号回归演化出 20 个暗能量密度函数（arXiv:2509.15453v2 表 2）。按式 (6) 归一化后，它们化为 16 个不同函数族：第 20 名在过去就出现负密度奇点，第 14 名在今天已经减速，第 12 名与第 17 名分别将在 51.5 Gyr 与 55.8 Gyr 后引发大撕裂。">CosmoGen evolved twenty dark-energy density functions by symbolic regression (arXiv:2509.15453v2, Table 2). Normalized by Eq. (6), they collapse into 16 distinct families: one hides a past pole with negative density, one decelerates today, and two end in a Big Rip (51.5 Gyr for Rank 12, 55.8 Gyr for Rank 17).</p>
+      <p class="sources"><a href="https://arxiv.org/pdf/2509.15453v2#page=7" data-zh="论文表 2 · 第 7 页 ↗">Paper Table 2 · p. 7 ↗</a><a href="./community.html#note/cosmogen-5/dark-energy-sound-speed-and-table3-audit" data-zh="第 5 名声速与表 3 审计 →">Rank 5 sound-speed &amp; Table 3 audit →</a><a href="./conjectures.html?collection=cosmogen&amp;view=records" data-zh="猜想库中的全部 20 条 →">All 20 entries in conjectures →</a></p>
+    </div>
+
+    <noscript><p data-zh="启用 JavaScript 可交互查看全部 20 个模型、拖动 log₁₀(D) 滑块、切换视图并导出 JSON 快照。下方仍保留完整方法说明与文献定位。">Enable JavaScript to explore all 20 models, sweep log₁₀(D), switch views, and export unrounded JSON snapshots. Method notes and source links remain below.</p></noscript>
+
+    <section class="cg-lab" id="lab" hidden aria-label="CosmoGen interactive dark-energy lab" data-zh-aria-label="CosmoGen 暗能量交互实验">
+      <div class="cg-stage">
+        <div class="cg-bar">
+          <div class="view-tabs" role="group" aria-label="Plot view" data-zh-aria-label="视图切换">
+            <button type="button" data-view="w" aria-pressed="true" data-zh="状态方程 w(a)">Equation of state w(a)</button>
+            <button type="button" data-view="rho" aria-pressed="false" data-zh="归一化密度 R(a)">Normalized density R(a)</button>
+            <button type="button" data-view="cascade" aria-pressed="false" data-zh="五级筛选 20→2">5-stage cascade 20→2</button>
+          </div>
+          <span class="scope-pill" id="scope-pill"></span>
+        </div>
+
+        <div class="chart-key" id="chart-key" aria-hidden="true"></div>
+        <svg id="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-describedby="summary-line"></svg>
+        <p class="summary-line" id="summary-line" aria-live="polite" aria-atomic="true"></p>
+        <div id="cascade-detail" class="cascade-detail" hidden></div>
+      </div>
+
+      <div class="cg-controls">
+        <div class="archetypes" role="group" aria-label="Key model archetypes" data-zh-aria-label="关键典型模型">
+          <button type="button" data-preset="rank-1" data-zh="#1 旗舰">#1 Flagship</button>
+          <button type="button" data-preset="rank-14" data-zh="#14 今日减速">#14 Decelerating</button>
+          <button type="button" data-preset="rank-20" data-zh="#20 过去奇点">#20 Past pole</button>
+          <button type="button" data-preset="rank-12" data-zh="#12 大撕裂">#12 Big Rip</button>
+          <button type="button" data-preset="rank-5" data-zh="#5 幸存者">#5 Survivor</button>
+        </div>
+
+        <label class="field" for="model">
+          <span data-zh="选择表 2 模型（全部 20 个）">Table 2 model (all 20)</span>
+          <select id="model"></select>
+        </label>
+
+        <div class="slider-block">
+          <div class="slider-head">
+            <label for="log10d">log₁₀(D)</label>
+            <output for="log10d" id="d-readout"></output>
+          </div>
+          <input id="log10d" type="range" min="-3.0" max="2.0" step="0.005" value="-0.130" aria-describedby="d-hint">
+          <p class="fine" id="d-hint"></p>
+          <div class="param-actions">
+            <button type="button" id="reset-fit" data-zh="恢复表 2 拟合值">Reset to Table 2 fit</button>
+            <button type="button" id="snap-crit" data-zh="吸附到临界值 D_crit">Snap to D_crit</button>
+            <button type="button" id="snap-crit-hi" hidden data-zh="吸附到上临界值 D_crit,hi">Snap to D_crit,hi</button>
+          </div>
+        </div>
+
+        <dl class="metrics-grid" aria-live="polite" aria-atomic="true">
+          <div><dt>w₀</dt><dd id="m-w0"></dd></div>
+          <div><dt>q₀</dt><dd id="m-q0"></dd></div>
+          <div><dt>w∞</dt><dd id="m-winf"></dd></div>
+          <div><dt id="m-extra-label">R(0.5)</dt><dd id="m-extra"></dd></div>
+        </dl>
+
+        <p class="diag-box" id="diag-box"></p>
+
+        <div class="share">
+          <button id="copy-state" type="button" data-zh="复制实验链接">Copy experiment link</button>
+          <button id="save-json" type="button" data-zh="保存快照 · JSON ↓">Snapshot · JSON ↓</button>
+          <button id="reset-all" type="button" data-zh="重置">Reset</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <textarea id="manual" hidden readonly rows="2" aria-label="Link to copy" data-zh-aria-label="待复制的链接"></textarea>
+      </div>
+    </section>
+
+    <section class="cg-details" aria-labelledby="table-heading">
+      <details id="all-models-panel">
+        <summary id="table-heading" data-zh="展开全部 20 个模型对照表（含 w₀、q₀、w∞、极小极大间隙与等价类）">All 20 Table 2 models: w₀, q₀, w∞, minimax gap, poles &amp; equivalence classes</summary>
+        <p class="fine" data-zh="点击任意一行即可在上方实验室加载该模型。等价类标注了式 (6) 归一化后完全同构的三组公式：{8, 10, 16}、{2, 20}、{12, 17}（共 16 个独立函数族）。第 10、16 名论文刊印的 Score 与 χ²min + Complexity 存在 −0.01 舍入差。">Click any row to load that model in the lab above. Equivalence classes mark the three normalized identities {8, 10, 16}, {2, 20}, and {12, 17} (16 distinct families). Ranks 10 and 16 show a −0.01 printed Score vs χ²min + Complexity discrepancy in Table 2.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Twenty CosmoGen models table" data-zh-aria-label="二十个 CosmoGen 模型表">
+          <table>
+            <caption data-zh="arXiv:2509.15453v2 表 2（第 7 页）拟合点处的背景物理量（表中数值为显示舍入，完整双精度见 JSON 导出）">Table 2 (p. 7) fitted background quantities (rounded for display; export JSON for full IEEE-754 precision)</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-zh="名次">#</th>
+                <th scope="col" data-zh="暗能量密度公式">Expression</th>
+                <th scope="col">log₁₀D</th>
+                <th scope="col">w₀</th>
+                <th scope="col">q₀</th>
+                <th scope="col">w∞</th>
+                <th scope="col" data-zh="w→−1 间隙">Δ(w+1)</th>
+                <th scope="col" data-zh="奇点 / 命运">Poles / fate</th>
+                <th scope="col" data-zh="等价类">Class</th>
+              </tr>
+            </thead>
+            <tbody id="model-rows"></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details id="notes-panel">
+        <summary data-zh="归一化公式、极点阈值与五级筛选的证据边界">Normalization, pole thresholds, and evidence boundaries</summary>
+        <div class="notes-grid">
+          <article>
+            <h3 data-zh="精确背景方程">Exact background identities</h3>
+            <p data-zh="按原文式 (3)–(6)，归一化常数 A 由今日条件 ρ(1) = ρ_DE,0 固定，因此比值 R(a) = Ω_DE(a)/Ω_DE,0 = f(1; D)/f(a; D) 与 A 的整体符号无关。由平坦宇宙守恒方程（使用修正后的尺度因子导数 d/da，而非原文式 (1) 误写为共形时间导数）给出：">By Eqs. (3)–(6), the constant A is fixed by present density ρ(1) = ρ_DE,0, so R(a) = Ω_DE(a)/Ω_DE,0 = f(1; D)/f(a; D) cancels any overall sign on A. Continuity with scale-factor derivatives (correcting the conformal-time wording in Sec. 3.2 Eq. 1) gives:</p>
+            <p class="proof">R(a) = f(1; D) / f(a; D)<br>w(a) = −1 + a f′(a; D) / (3 f(a; D))<br>q₀ = ½ [Ω_m + (1 + 3 w₀)(1 − Ω_m)]</p>
+            <p data-zh="对 p 族模型 f(a) = k·a^p − ln a（第 1、4、6、8、10、15、16 名），在 x = ln a 空间中当 p·k = 1/e 时出现二重未来极点：第 1 名 D_crit = (3e)^(−1/3) ≈ 0.4968，第 4 名 (2e)^(−1/2) ≈ 0.4289，第 10、15 名 e^(−1/3)，第 6、16 名 e^(−1/2)，第 8 名则为反转阈值 D_crit = e。">For the p-family f(a) = k·a^p − ln a (Ranks 1, 4, 6, 8, 10, 15, 16), a double future pole occurs at p·k = 1/e: D_crit = (3e)^(−1/3) for Rank 1, (2e)^(−1/2) for Rank 4, e^(−1/3) for Ranks 10 &amp; 15, e^(−1/2) for Ranks 6 &amp; 16, and reversed D_crit = e for Rank 8.</p>
+          </article>
+          <article>
+            <h3 data-zh="证据边界与绝热声速说明">Scope boundaries &amp; adiabatic sound speed</h3>
+            <p data-zh="本页的五级筛选（20 → 19 → 18 → 10 → 3 → 2）属于基准自定义的背景物理判据，并非论文原设的筛选标准。其中 F4 检验的是过去状态方程的一致极限 inf_D sup_(0,1] |w(a; D) + 1| = 0，而不是密度 R(a) 一致趋近于 1。14 个模型的间隙有解析推导：6 个为零（第 12、17 名在 D = 1 恒有 w ≡ −1；第 5、11、14、19 名在 D → 0⁺ 时于 (0, 1] 一致趋于 −1），3 个恒为 1/3（第 2、3、20 名在任意非退化 D 下恒满足 w(1) = −2/3，且随 D → ∞ 或 0⁺ 逼近该下界），5 个固定 p 族模型（第 1、4、8、10、16 名，f = k a^p − ln a）由等波纹条件 y e^y = (y+1)(y+2) 给出精确间隙 p Δ₁，其中 Δ₁ = 1 / [3(1+y)] ≈ 0.120109。其余 6 个非初等模型（第 6、7、9、13、15、18 名）的间隙为有界参数与尺度因子区间上的数值优化估计，而非全局数学证明。">The 5-stage cascade (20 → 19 → 18 → 10 → 3 → 2) is a benchmark-defined set of background criteria, not a filter imposed by the paper. Stage F4 tests the uniform past equation-of-state limit inf_D sup_(0,1] |w(a; D) + 1| = 0 rather than uniform density convergence R → 1. Fourteen gaps are proved analytically: six vanish (Ranks 12, 17 give w ≡ −1 at D = 1; Ranks 5, 11, 14, 19 converge uniformly to −1 on (0, 1] as D → 0⁺), three equal 1/3 (Ranks 2, 3, 20 satisfy w(1) = −2/3 identically and approach this lower bound as D → ∞ or 0⁺), and the five fixed-p models (Ranks 1, 4, 8, 10, 16; f = k a^p − ln a) satisfy equioscillation y e^y = (y+1)(y+2), yielding exact gap p Δ₁ with Δ₁ = 1 / [3(1+y)] ≈ 0.120109. The six non-elementary gaps (Ranks 6, 7, 9, 13, 15, 18) are numerical optimization estimates over bounded parameter and scale-factor intervals rather than global proofs.</p>
+            <p data-zh="幸存的第 5 名与第 11 名在背景层面全局无奇点，但二者在绝热正压声速 c_s² = dp/dρ 中均存在极点（第 5 名在 a = 1/D，第 11 名在 a = 1）。论文第 4.1 节在 CLASS 中关闭了暗能量微扰（仅模拟均匀流体），因此该极点未进入原文的均匀背景计算。大撕裂时间（第 12 名 51.4527 Gyr、第 17 名 55.7544 Gyr）基于平坦无辐射近似与表 2 刊印点估计的数值积分，不含参数误差传播。">Ranks 5 and 11 survive all five background stages, yet both exhibit simple poles in the adiabatic barotropic sound speed c_s² = dp/dρ (at a = 1/D for Rank 5 and a = 1 for Rank 11). Section 4.1 disables dark-energy perturbations in CLASS (homogeneous fluid only), so those poles do not enter the paper's background runs. Big Rip times (51.4527 Gyr for Rank 12; 55.7544 Gyr for Rank 17) integrate the flat radiation-free Friedmann equation at Table 2 point estimates without posterior uncertainty propagation.</p>
+          </article>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments" data-zh="更多实验 →">More experiments →</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏项目 ↗">Star on GitHub ↗</a>
+  </footer>
+</body>
+</html>

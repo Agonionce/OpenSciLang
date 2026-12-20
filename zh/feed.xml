@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T08:00:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html</id>
+    <title>二十个暗能量公式，能活过几关？</title>
+    <updated>2026-12-20T08:00:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html" type="text/html" />
+    <category term="宇宙学" />
+    <summary>CosmoGen 在 arXiv:2509.15453v2 表 2 中演化出 20 个暗能量密度函数。有多少个能同时保持过去正密度、当今加速膨胀、避开大撕裂并在所有 D &gt; 0 下无奇点？</summary>
+    <content type="html">&lt;p&gt;CosmoGen 在 arXiv:2509.15453v2 表 2 中演化出 20 个暗能量密度函数。有多少个能同时保持过去正密度、当今加速膨胀、避开大撕裂并在所有 D &amp;gt; 0 下无奇点？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;交互检验全部 20 个模型的状态方程 w(a)、归一化密度 R(a)、对数空间奇点与大撕裂时间。拖动 log₁₀(D) 至临界值 D_crit，追踪 20 → 2 五级背景筛选（仅剩第 5、11 名）。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/web/experiments/cosmogen-model.js"&gt;CosmoGen 二十模型基准 · arXiv:2509.15453v2&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>两条路径结果相同，跟对了波谷吗？</title>

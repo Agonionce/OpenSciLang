@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T08:00:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/cosmogen.html</id>
+    <title>Twenty dark-energy formulas: how many survive?</title>
+    <updated>2026-12-20T08:00:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en" type="text/html" />
+    <category term="Cosmology" />
+    <summary>CosmoGen evolved twenty dark-energy density functions in Table 2 of arXiv:2509.15453v2. How many stay positive in the past, accelerate today, avoid a Big Rip, and stay pole-free for every positive parameter D?</summary>
+    <content type="html">&lt;p&gt;CosmoGen evolved twenty dark-energy density functions in Table 2 of arXiv:2509.15453v2. How many stay positive in the past, accelerate today, avoid a Big Rip, and stay pole-free for every positive parameter D?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Inspect w(a), normalized density R(a), exact log-space poles, and Big Rip times across all twenty models. Sweep log10(D) to D_crit and trace the 5-stage background cascade from 20 down to Ranks 5 and 11.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/web/experiments/cosmogen-model.js"&gt;CosmoGen 20-model benchmark · arXiv:2509.15453v2&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>
     <title>Two paths agree. Did they track the right valley?</title>

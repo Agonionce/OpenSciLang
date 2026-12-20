@@ -1,5 +1,24 @@
 [
   {
+    "path": "cosmogen.html",
+    "updated": "2026-12-20T08:00:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/web/experiments/cosmogen-model.js",
+    "en": {
+      "topic": "Cosmology",
+      "title": "Twenty dark-energy formulas: how many survive?",
+      "question": "CosmoGen evolved twenty dark-energy density functions in Table 2 of arXiv:2509.15453v2. How many stay positive in the past, accelerate today, avoid a Big Rip, and stay pole-free for every positive parameter D?",
+      "check": "Inspect w(a), normalized density R(a), exact log-space poles, and Big Rip times across all twenty models. Sweep log10(D) to D_crit and trace the 5-stage background cascade from 20 down to Ranks 5 and 11.",
+      "credit": "CosmoGen 20-model benchmark · arXiv:2509.15453v2"
+    },
+    "zh": {
+      "topic": "宇宙学",
+      "title": "二十个暗能量公式，能活过几关？",
+      "question": "CosmoGen 在 arXiv:2509.15453v2 表 2 中演化出 20 个暗能量密度函数。有多少个能同时保持过去正密度、当今加速膨胀、避开大撕裂并在所有 D > 0 下无奇点？",
+      "check": "交互检验全部 20 个模型的状态方程 w(a)、归一化密度 R(a)、对数空间奇点与大撕裂时间。拖动 log₁₀(D) 至临界值 D_crit，追踪 20 → 2 五级背景筛选（仅剩第 5、11 名）。",
+      "credit": "CosmoGen 二十模型基准 · arXiv:2509.15453v2"
+    }
+  },
+  {
     "path": "bsm.html",
     "updated": "2026-12-20T06:19:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm",
