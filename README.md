@@ -13,7 +13,7 @@ A [planet detection study](https://doi.org/10.3390/axioms12040348) tested a mode
 | No transit | 149,310 | **463** |
 | Transit | **2,475** | 147,752 |
 
-Use one threshold and equal weights. TSS is the hit rate minus the false alarm rate. Round only at the end.
+Use one threshold and equal weights. TSS is the hit rate minus the false alarm rate. Round only at the end. **[Make a prediction before seeing the scores →](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=en#m1/nearest/2938/2475/150227)**
 
 **[Recalculate Figure 9](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227)**　·　**[Give an agent only the paper](https://ephemeral6.github.io/OpenSciLang/prompts/paper-en.txt)**
 
@@ -35,7 +35,7 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 
 [Try Figure 9 in your browser →](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227) · [Lowest TSS at the same class sizes](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2955/0/150227) · [Synthetic control](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2940/2940/98000)
 
-For a slide or a group chat, choose **Save PNG** next to the scores. The image labels synthetic counts and includes a QR code that reopens your table and rounding rule.
+[Embed the quiz](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#embed) in a lesson or [check the proof in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/figure9.ipynb). For a slide, choose **Save PNG** next to the scores. The QR code reopens your table and rounding rule.
 
 **Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 

@@ -64,6 +64,30 @@ function trialLink(row, zh) {
     "#m1/" + [row.rule, fp+fn, fn, tp+fn].join("/");
 }
 
+function figureCard(input, zh, format) {
+  // Rebuild the table before constructing HTML or executable notebook text.
+  const {fp, fn, tp} = input.counts;
+  const row = transitTable(fp + fn, fn, tp + fn, input.rule);
+  const t = (en, cn) => zh ? cn : en;
+  const link = new URL(trialLink(row, zh));
+  const url = "https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=" +
+    t("en", "zh") + link.hash;
+  const label = row.published ? t("Figure 9", "图 9 原表") : t("Synthetic table", "合成表");
+  const title = label + t(" · Can 99.02% accuracy and 0.97 TSS both fit?", " · 准确率 99.02% 和 TSS 0.97 能同时成立吗？");
+  const frame = '<iframe title="' + title + '"\n  src="' + url +
+    '"\n  width="100%" height="620" style="border:0" loading="lazy" referrerpolicy="no-referrer"' +
+    '\n  sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>\n' +
+    '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' +
+    t("Open the quiz separately", "单独打开题卡") + '</a>';
+  switch (format) {
+    case "link": return url;
+    case "html": return frame;
+    case "jupyter": return "from IPython.display import HTML, display\ndisplay(HTML('''" + frame + "'''))";
+    case "markdown": return "[" + title + "](" + url + ") · [OpenSciLang](https://github.com/Ephemeral6/OpenSciLang)";
+    default: throw RangeError("Unknown card format");
+  }
+}
+
 function editedTrialHash(hash, row) {
   if (hash !== "#test" && !hash.startsWith("#m1/")) return hash;
   return new URL(trialLink(row, false)).hash;
@@ -114,8 +138,8 @@ function evidence(row, zh) {
   ].join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, displayTSS, auditCommand});
-if (typeof window !== "undefined") {
+if (typeof module !== "undefined") module.exports = Object.assign(transitTable, {boundary, examples, parseTrial, trialLink, editedTrialHash, evidence, displayTSS, auditCommand, figureCard});
+if (typeof window !== "undefined" && document.getElementById("trial-cases")) {
   const { t } = window.OSL;
   const get = id => document.getElementById(id);
   const total = get("total"), miss = get("miss"), positives = get("positives");
@@ -129,6 +153,14 @@ if (typeof window !== "undefined") {
   const rule = get("rule");
   const original = examples().reset.counts;
   let current;
+  function updateCard() {
+    const zh = window.OSL.zh;
+    get("card-code").textContent = figureCard(current, zh, get("card-format").value);
+    get("card-preview").href = figureCard(current, zh, "link");
+    get("card-notice").textContent = "";
+    get("card-fallback").hidden = true;
+    get("card-fallback").value = "";
+  }
   function refresh() {
     get("trial-notice").textContent = "";
     get("trial-fallback").hidden = true;
@@ -170,6 +202,7 @@ if (typeof window !== "undefined") {
     get("pip-notice").textContent = "";
     get("pip-fallback").hidden = true;
     get("pip-fallback").value = "";
+    updateCard();
     const save = get("save");
     save.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(row.counts, null, 2));
     save.hidden = false;
@@ -184,6 +217,10 @@ if (typeof window !== "undefined") {
   }
 
   function route() {
+    if (location.hash === "#embed") {
+      get("embed").open = true;
+      get("embed").scrollIntoView();
+    }
     if (!location.hash.startsWith("#m1/")) return false;
     const row = parseTrial(location.hash);
     if (row) {
@@ -255,6 +292,11 @@ if (typeof window !== "undefined") {
     button.addEventListener("click", () => copy(source.textContent, "pip-notice", "pip-fallback", source));
   }
   get("trial-python").hidden = false;
+  get("embed").hidden = false;
+  get("card-format").addEventListener("change", updateCard);
+  const code = get("card-code");
+  get("copy-card").addEventListener("click", () =>
+    copy(code.textContent, "card-notice", "card-fallback", code));
   if (window.TransitImage) {
     const button = get("trial-png");
     button.hidden = false;

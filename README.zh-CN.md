@@ -13,7 +13,7 @@
 | 实际无凌星 | 149,310 | **463** |
 | 实际有凌星 | **2,475** | 147,752 |
 
-假设判定阈值相同、每条样本等权。用命中率减去误报率得到 TSS，最后再舍入。
+假设判定阈值相同、每条样本等权。用命中率减去误报率得到 TSS，最后再舍入。**[先猜两个分数能否同时成立，再看计算 →](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=zh#m1/nearest/2938/2475/150227)**
 
 **[在浏览器复算图 9](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227)**　·　**[只给 Agent 原文和任务](https://ephemeral6.github.io/OpenSciLang/prompts/paper-zh.txt)**
 
@@ -35,7 +35,7 @@ python -m openscilang audit --demo --lang zh
 
 [在浏览器里复算图 9 →](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2938/2475/150227) · [固定两类样本数，求最低 TSS](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2955/0/150227) · [改变类别比例的合成对照](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#m1/nearest/2940/2940/98000)
 
-在分数旁点**保存图片**，就能把结果放进课件或发给同事。图中会标明是否为合成对照，扫码可复现同一组计数和舍入规则。
+可以[把互动题嵌入课程网页](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#embed)，也可以[在 Colab 中复核证明](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/figure9.ipynb)。在分数旁点**保存图片**就能放进课件，扫码可复现同一组计数和舍入规则。
 
 **复核同一篇论文。** 两个独立的 Agent 分别选择了[损失函数和轨道重建](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#independent)。复算后，再对照[贡献者对凌日时长的分析](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch)。
 
