@@ -5,7 +5,7 @@
 .sets {border-top:1px solid var(--ink);padding:16px 0 20px;gap:12px 26px}
 #share {margin-left:auto}
 #choose {font-size:14px;gap:10px}
-#seed {width:76px;background:transparent}
+#seed {width:6em;background:transparent}
 #seed,#generate {border:1px solid #94a296;border-radius:4px;padding:6px 10px;font-size:14px;line-height:1.5}
 #seed-error:not(:empty),#error:not(:empty) {color:var(--accent);margin-bottom:12px;font-weight:600;font-size:15px}
 .bench,.notes,#cases {display:grid;gap:clamp(16px,2vw,32px);grid-template-columns:repeat(2,minmax(0,1fr))}

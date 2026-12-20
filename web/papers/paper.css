@@ -172,5 +172,6 @@ footer {flex-wrap:wrap;gap:12px 24px}
   .sheet-top {font-size:12px}
   .sheet-top svg {width:60px}
   .sheet .btn {font-size:14px;padding:10px}
+  .entry {display:grid;grid-template-columns:minmax(0,1fr)}
   .entry .btn {font-size:14px;padding:8px 10px}
 }

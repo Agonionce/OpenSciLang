@@ -36,6 +36,7 @@
   function show(mode, index) {
     digits = mode;
     errors = index;
+    $("mistakes").value = index;
     const panel = panels[mode];
     modes.forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === mode));
     const total = panel.reduce((n, b) => n + b.shared, 0);
@@ -79,6 +80,7 @@
     alternate.hash = hash;
     $("language").href = alternate.href;
   }
+  $("mistakes").oninput = event => select(digits, event.target.valueAsNumber);
   modes.forEach(b => b.onclick = () => select(b.dataset.mode, errors));
   $("copy-state").onclick = async () => {
     const link = pageURL("./rounding.html");

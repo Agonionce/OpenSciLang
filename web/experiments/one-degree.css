@@ -63,7 +63,7 @@ footer {justify-content:space-between;gap:18px;flex-wrap:wrap}
  .probe-inputs div {font-size:14px}
  .probe-inputs input[type=range] {margin-bottom:0}
  .instrument {padding:15px}
- .instrument text {font-size:25px}
+ .instrument text {font-size:32px}
  .axis {font-size:12px}
  .legend {font-size:14px;gap:8px 16px;margin-bottom:12px}
  .legend span::before {width:18px}

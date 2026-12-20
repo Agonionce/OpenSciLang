@@ -126,7 +126,7 @@ pre {white-space:pre-wrap;font:15px/1.55 var(--mono);background:#fffefa;border:1
  .quiz {padding:24px 0}
  .lab-title h2 {font-size:16px}
  .lab-title {font-size:13px}
- #plot {margin:8px 0;font-size:18px}
+ #plot {margin:8px 0;font-size:20px}
  #state {font-size:13px}
  #totals {gap:8px}
  #totals div {padding:0 8px;font-size:13px}

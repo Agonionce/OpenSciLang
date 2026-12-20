@@ -182,7 +182,9 @@ textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;f
 @media(max-width:800px) {
   .wrap {width:min(90%,625px)}
   .masthead {flex-wrap:wrap;gap:0;padding-top:14px}
-  .masthead nav {order:3;width:100%;padding:14px 0;justify-content:space-between;gap:10px;font-size:14px}
+  .masthead nav {order:3;width:100%;padding:4px 0;justify-content:space-between;gap:10px;font-size:14px}
+  .masthead nav a,.utilities a {display:flex;align-items:center;min-height:42px}
+  .masthead #language {min-width:36px;justify-content:center}
   .hero,.board {grid-template-columns:1fr}
   h1 {font-size:clamp(39px,8.3vw,52px);margin:14px 0}
   .question {max-width:29em}
@@ -210,10 +212,11 @@ textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;f
   .lab-title h2 {font-size:16px;gap:8px}
   .lab-title h2 span:first-child,.reset {font-size:12px}
   .diagram {margin:12px 0}
+  .diagram g[font-size] {font-size:22px}
   .adjust {grid-template-columns:1fr;gap:4px}
   .adjust label {grid-template-columns:62px 1fr 49px;gap:8px}
   .adjust span {grid-column:3}
-  input[type=range] {grid-area:1/2;height:30px}
+  input[type=range] {grid-area:1/2}
   .result {padding-top:12px}
   .result span {font-size:13px;gap:6px}
   .result output {font-size:18px}
@@ -240,6 +243,19 @@ textarea {display:block;width:100%;margin:16px 0;background:white;padding:10px;f
   .lab-title h2 span:first-child {display:none}
   .lab-note {flex-wrap:wrap}
   .result span {display:grid}
+}
+@media(max-width:800px), (pointer:coarse) {
+  /* Keep form fields large enough to focus without mobile Safari zooming in. */
+  :is(input:not([type=range],[type=checkbox],[type=radio],[type=file]),textarea,select) {font-size:16px!important}
+  input[type=range] {min-height:38px}
+  input[type=range]::-webkit-slider-thumb {width:18px;height:18px}
+  input[type=range]::-moz-range-thumb {width:18px;height:18px}
+  select,.search,button,details>summary {min-height:40px}
+  .actions>a,.links>a {display:inline-flex;align-items:center;min-height:40px}
+}
+@media(max-width:475px) {
+  .criteria {flex-wrap:wrap}
+  .criteria select {width:100%}
 }
 @media(prefers-reduced-motion:reduce) {
   html {scroll-behavior:auto}
