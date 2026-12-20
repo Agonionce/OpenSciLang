@@ -1,0 +1,39 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_parallel_io_6979ed_6_5dow1rqb/app:parallel_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_parallel_io_6979ed_6_5dow1rqb/app:parallel_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_parallel_io_6979ed_6_5dow1rqb/app:parallel_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_parallel_io_6979ed_6_5dow1rqb/core/BUILD.bazel:3:15: Checking the theorem of //osc_parallel_io_6979ed_6_5dow1rqb/core:openscilang_parallel_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_parallel_io_6979ed_6_5dow1rqb/core:openscilang_parallel_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_parallel_core --output bazel-out/k8-fastbuild/bin/osc_parallel_io_6979ed_6_5dow1rqb/core/openscilang_parallel_core.theorem --threads ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `p_num_u64` has goals that its tactic doesn't prove
+   --> osc_parallel_io_6979ed_6_5dow1rqb/core/src/lib.rt:185:1
+    |
+185 | pub fn p_num_u64(r1: u16, r2: u16, current: u16) -> u64
+    | ^
+      this-call : ThisCall
+      args : { r1 : ℕ; r2 : ℕ; current : ℕ; }
+      ranges : { r1 : args.r1 < (2 ^ 16); r2 : args.r2 < (2 ^ 16); current : args.current < (2 ^ 16); }
+      is_parallel_defined : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ParallelDefined r1 r2⟧ where r1 = args.r1, r2 = args.r2, result = is_parallel_defined.result; }; }
+      if-is_parallel_defined : { is : is_parallel_defined.result ≡ true; }
+      p : { result : ℕ; is : p.result ≡ args.r1 * args.r2; range : p.result < (2 ^ 64); }
+      i_sq : { result : ℕ; is : i_sq.result ≡ args.current * args.current; range : i_sq.result < (2 ^ 32); }
+    goal overflow_mul-result, line 191 : (i_sq.result * p.result) < (2 ^ 32)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_parallel_core.crate.needs use p_num_u64-overflow_mul-result-goal
+      pub p_num_u64-overflow_mul-result {𝓁} : p_num_u64-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      p_num_u64-overflow_mul-result known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_parallel_io_6979ed_6_5dow1rqb/app:parallel_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.783s, Critical Path: 1.64s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully
