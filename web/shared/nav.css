@@ -63,6 +63,7 @@
 @media (max-width: 800px) {
   .masthead .site-navigation { justify-content: flex-start; gap: 30px; padding: 5px 0 8px; }
   .site-navigation .nav-menu { top: calc(100% + 2px); max-height: min(65vh, 500px); }
+  .site-navigation .nav-group:first-child .nav-menu { left: 0; }
   .site-navigation .nav-group:last-child .nav-menu { left: auto; right: -12px; }
 }
 @media (prefers-reduced-motion: reduce) {

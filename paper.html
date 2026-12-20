@@ -63,6 +63,7 @@
         <p class="eyebrow"><span class="seal"></span><span data-zh="L5　/　原文盲测">L5　/　SOURCE-ONLY TEST</span></p>
         <h1 id="daily-title"><span data-zh="三篇论文，">Three papers.</span><br><em data-zh="哪些结论站得住？">Which claims hold up?</em></h1>
         <p class="lead" data-zh="把同一组论文交给不同的 Agent。让它们各自选一项主张、找出隐含假设，再尝试推翻自己的结论。">Give each agent the same three papers. Let it pick a claim, uncover a hidden assumption and try to overturn its own conclusion.</p>
+        <label class="pair-mode"><input type="checkbox" id="daily-paired" autocomplete="off"> <span data-zh="每篇记录 A、B 两份首答">Record two first replies per paper</span></label>
         <div class="actions">
           <button type="button" class="btn primary" id="daily-load" data-zh="从 Hugging Face 选三篇 →">Get three from Hugging Face →</button>
           <a class="jump" id="daily-sample" href="#set/1/2612.23707v1,2612.22924v1,2612.27739v1" data-zh="打开固定示例 →">Open a fixed example →</a>
@@ -73,11 +74,12 @@
         <a class="jump" href="#organize" data-zh="改用自己的论文清单 →">Use your own list →</a>
       </div>
       <div class="sheet">
-        <div class="sheet-top" data-zh="审读方法　/　每篇一次首答">PROTOCOL　/　ONE REPLY PER PAPER</div>
+        <div class="sheet-top" data-zh="审读方法　/　每个 Agent 每篇一次首答">PROTOCOL　/　ONE REPLY PER AGENT PER PAPER</div>
         <h2 data-zh="怎样让两次测试可比？">How do you compare two runs?</h2>
         <ol>
           <li><strong data-zh="固定题单。">Freeze the list.</strong> <span data-zh="复制整组链接，下载同一份 JSONL。约定模型、工具和预算。">Copy the list link and save one JSONL file. Agree on the models, tools and budget.</span></li>
           <li><strong data-zh="只给题面。">Send just the task.</strong> <span data-zh="每篇新开对话。保留首答，打不开原文也如实记录，不换题。">Start fresh for each paper. Keep the first answer. Record access failures without replacing papers.</span></li>
+          <li><strong data-zh="保存六份首答。">Save all six replies.</strong> <span data-zh="逐篇粘贴 A、B 的首答。离开页面之前，把整组下载为一份 Markdown。">Paste A and B for each paper. Download the full set as one Markdown file before leaving the page.</span></li>
           <li><strong data-zh="独立复核。">Check the evidence.</strong> <span data-zh="定位原文，复算一步。只改一个假设，结论还成立吗？证据不足可以保留判断。">Locate the claim and repeat a calculation. Does changing one assumption reverse it? Unresolved is a valid outcome.</span></li>
         </ol>
         <p class="help" data-zh="论文可能已被模型读过。三篇样本不足以给模型排名。">A model may have seen these papers. Three readings cannot establish a ranking.</p>

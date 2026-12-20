@@ -135,6 +135,7 @@
         ["classification-report.html", t("Classification report tool", "分类报告工具")],
         ["paper-audits.html", t("Paper audits", "论文审计")],
         ["paper.html", t("Read a paper", "阅读论文")],
+        ["paper.html#daily", t("Compare two agents", "对照两个 Agent")],
         ["./#notes", t("Featured research", "精选研究")],
         ["featured.html#sources", t("Primary sources", "原始文献")],
         ["./#principle-title", t("Scope of verification", "核验边界")]
@@ -167,6 +168,8 @@
         const li = document.createElement("li");
         const a = document.createElement("a");
         a.href = href.startsWith("https://") ? href : pageURL(href);
+        // Keep the in-memory replies when opening the comparison from a bare paper URL.
+        if (href === "paper.html#daily" && a.pathname === location.pathname) a.href = "#daily";
         a.textContent = text;
         if (!a.hash && a.pathname === location.pathname) a.setAttribute("aria-current", "page");
         if (href.startsWith("https://")) {
