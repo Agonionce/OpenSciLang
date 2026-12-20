@@ -156,6 +156,8 @@ python swarm.py run --demo --workers 3 --task circuit-proof
 
 [接入自己的 Agent](docs/agents.md) · [查看 Rattle 验证记录](https://ephemeral6.github.io/OpenSciLang/zh/#rattle) · [技能示例](https://ephemeral6.github.io/OpenSciLang/zh/research.html#skill)
 
+**[14 个 Rattle 科学计算目标完成跨主机源码复现](evidence/rattle/kernel-review/)** · [GitHub 托管机](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50576926014/job/156061293183)从源码重建编译器、12 个库和 2 个程序。14 项主定理和 2 份机器码的摘要均与本机一致，68 个错误变体均在预期的定理检查步骤被拒绝。检查范围限于给定契约，物理模型仍需实证检验。
+
 ## 参与一次复核
 
 [第一次参与，纸笔即可](https://ephemeral6.github.io/OpenSciLang/zh/first.html)。选一个命题，注明原文位置，给出输入、计算过程和适用范围。[查看投稿指南](CONTRIBUTING.md)或[浏览已有投稿](contributions/)。

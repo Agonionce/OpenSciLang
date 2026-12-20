@@ -156,6 +156,8 @@ Open `draft-circuit-proof.json` in the printed directory. Look for the critic’
 
 [Connect your own worker](docs/agents-en.md) · [Inspect the Rattle verification records](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle) · [Agent examples](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#skill)
 
+**[14 Rattle science targets rebuilt from source](evidence/rattle/kernel-review/)** · A [fresh GitHub runner](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50576926014/job/156061293183) rebuilt the compiler, 12 libraries and 2 programs. All 14 main theorem digests and both executable digests matched the local records. All 68 negative controls failed at the expected theorem step. The checks cover stated contracts. The underlying physical models still need empirical tests.
+
 ## Contribute one check
 
 [Start with pencil and paper](https://ephemeral6.github.io/OpenSciLang/first.html?lang=en). Pick one claim, cite the exact passage and include inputs, a calculation and its limits. [Read the contribution guide](CONTRIBUTING.md) or [browse existing records](contributions/).
