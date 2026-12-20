@@ -1,0 +1,286 @@
+{
+  "repository": "Wang-Group/Reasoning-Language-Model-as-Rule-Finder",
+  "branch_tip": "66cee5ac0d371d78e16ff625de4d83f211c11bd0",
+  "method": "git log --reverse --format=%H %T %cs HEAD; git ls-tree -r <revision> for each reachable commit, restricted output to the named data tables. No checkout.",
+  "selected_paths": [
+    "agent/data/data.csv",
+    "agent/data/all_targets.csv",
+    "agent/data/name.csv",
+    "agent/data/del_and_exp_features.csv",
+    "agent/data/catalyst_loading.csv",
+    "agent/data/data_yield.csv"
+  ],
+  "commits": [
+    {
+      "commit": "479340bd15a398a3f0b82f9ecf9e6b8b4ca4a124",
+      "tree": "6a4e0e2e6481aca4b1d034ecb7bd959d49ff293d",
+      "date": "2025-02-27",
+      "blobs": {}
+    },
+    {
+      "commit": "c3321d8633b252cddac5e8f4ae85cf1c400f70b2",
+      "tree": "b77bd1b745928a1ba49879da57a4ba31aa0abb22",
+      "date": "2025-02-28",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "d4f6172b09718eab74a32fe8cf1040ecc079a195",
+      "tree": "6acfb7fdc13d595c1e4412e50da26243d4c58aad",
+      "date": "2025-02-28",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "9e75916b36815b060042796f62e99912d652537a",
+      "tree": "b88375c80ddadea9e7df31d3526b0bffa973bbfe",
+      "date": "2025-03-03",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "889de3b00f19ccb085a5aa70ac66001c65effcea",
+      "tree": "bfd44e5c6e1bf366b7bc263e57fe9984d6f3203e",
+      "date": "2025-03-03",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "78026da25fc673a65bb32024538342020fa44722",
+      "tree": "92c2971ef5c983a6cc769c99c09de88cb03fb767",
+      "date": "2025-03-07",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "e63a78a28c18588dea828fd487e21518bf1911b1",
+      "tree": "6cf7be9139513d7226d7c837562e502c7c9f4e11",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "3d789a50ca96710bd352564d8360bc397619ac11",
+      "tree": "b0abb48c529d9841262e4a8921a2d44ae88c8ff2",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "60649d2bd04cfef3da3f0e239426e147fbe66cf9",
+      "tree": "90f1728ff25fe7bab199aaf8508ee95a9f89e131",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "2dfc2563e2d019493bac1699fc9cce3320b2fb76",
+      "tree": "e9be0b92d1fc944e249245bc399bd9f2f300c4f4",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "f6d5a93be1cfe0f3f69a8148165eae6ac48679da",
+      "tree": "95f95ab562b2877bedcac868f711568a8e8f6bff",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "59917dcb60be28b0378cf1b09e12739bd86e3348",
+      "tree": "c4156ba3c2494474f3de59cad40ed686ecb79a48",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "78b30b8794e860b9d8837df8bbdccfe88fcd68d5",
+      "tree": "d8c7c6d9d2adc6686f78c126fb11b240c02af717",
+      "date": "2025-03-10",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "24b6ccaab85999f1233f966e63115afa75704f3e",
+      "tree": "6f9cc20f6c4303cb76ad5996cb8b829459ebd26d",
+      "date": "2025-03-11",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "885cbc1a14d9209b7a76a6a0e9067e51943f8691",
+      "tree": "01f6d398bc2c2847f29e24accf8e68faa1a54e66",
+      "date": "2025-03-11",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "a62c30ae92be0a838bf0ce782a7c91150fcc55a2",
+      "tree": "e049de870a93ae5b283d8a343524ae7b5d406a58",
+      "date": "2025-03-11",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "541c7ad38b31dcb7188e7b5afef6becd03a14a6b",
+      "tree": "c494a884c94cbde16cd7403d68a32c6ad24b4f5d",
+      "date": "2025-03-11",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "37285fe8d9b6950afedfb96fa87f06f8b6bee02e",
+      "tree": "edbf17aae02142eee1747f1f23025e6ac393b8a7",
+      "date": "2025-03-11",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/catalyst_loading.csv": "8bbdc7fb22c4b47b44f5c3ef901d9d9357e88698",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/data_yield.csv": "d8bf55a289b773725b654ef2fc3e42af053b1048",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "da380cd75a3bd931b5e66d556806eb865f771617",
+      "tree": "296e5e2bb2ebcc326f62c9d097e1a6a1c73f8bfa",
+      "date": "2025-03-12",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "a5f8002c6b88bcf5d8a4f054da06172ac506ea2b",
+      "tree": "146ccbbd38de11a7f9cfa0b5ac994852432c477c",
+      "date": "2025-03-12",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "1e5d429426753cb636d9847b519573fd7cfd3031",
+      "tree": "6df67b0b8626e08cb0847f428b23d241f0d56e7e",
+      "date": "2025-03-12",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    },
+    {
+      "commit": "66cee5ac0d371d78e16ff625de4d83f211c11bd0",
+      "tree": "4db7f35b01e38b8f1bbaba136856cecf9a08ccf8",
+      "date": "2025-03-18",
+      "blobs": {
+        "agent/data/all_targets.csv": "95e828ffcbae91a53a7c571b399c94e9efeef1df",
+        "agent/data/data.csv": "304883988e8dc5484bddaa52e1eba3efd84cacb2",
+        "agent/data/del_and_exp_features.csv": "2384a57d02342c9ab08dfdf8f9d528bb8bb31e22",
+        "agent/data/name.csv": "c0e28d69b15479e9f4b8062bcd9dec0340e0ca89"
+      }
+    }
+  ]
+}
