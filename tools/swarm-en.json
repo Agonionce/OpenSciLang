@@ -1,0 +1,427 @@
+{
+  "featured": {
+    "tasks": {
+      "hooke-source": {
+        "title": "Read Hooke’s law in the original",
+        "brief": "Locate Ut tensio sic vis and the three experiments on pp. 1–4. Trace Power, Tension and space. Distinguish force from extension, and describe the baseline, proportional limit and elastic limit. Give one linear example and one broken assumption."
+      },
+      "spring-compose": {
+        "title": "Connect two springs in series and parallel",
+        "brief": "Check N, m, N/m and m/N. Compare series resistors with spring compliance. State when force or extension is shared. Give a correct example and a failed series calculation that adds stiffnesses."
+      },
+      "parallel-model": {
+        "title": "When does the parallel resistance rule apply?",
+        "brief": "Specify the common voltage, units and representation. Address fractional ohms, a zero-resistance short and an input that exposes accidental use of the series rule."
+      },
+      "kirchhoff-source": {
+        "title": "Trace Kirchhoff’s circuit laws",
+        "brief": "Find the network propositions in the 1845 paper. Record sign conventions and symbols. Relate the loop law to Ohm’s linear tension and S = A/L. Test a bridge and a failure of steady-state or contact assumptions."
+      },
+      "galileo-attack": {
+        "title": "Break Galileo’s odd-number rule",
+        "brief": "Use exact rational inputs to break the 1:3:5:7 pattern. Distinguish initial velocity, unequal intervals and drag from integration defects. Report inputs, expected and observed outputs and reproduction steps."
+      },
+      "boyle-source": {
+        "title": "Recalculate Boyle’s air compression table",
+        "brief": "Trace columns A–E on pp. 60 and 64. Identify column E as a prediction. Recompute PV and separate rounding or misprints from leaks and temperature changes. List assumptions including fixed gas quantity and absolute pressure."
+      },
+      "snell-model": {
+        "title": "When does Snell’s law admit a refracted ray?",
+        "brief": "Use Descartes’ lengths to specify n₁h₁ = n₂h₂, units and domain. For n₁ > n₂ give an input above the critical angle, and distinguish this physical limit from numerical error."
+      },
+      "coulomb-source": {
+        "title": "Recheck Coulomb’s three torsion balance readings",
+        "brief": "Find the readings on pp. 573–574. Verify total torsion, recompute τd² and the power exponent. Check leakage, zero offset, arc versus chord and finite sphere size separately from rounding."
+      },
+      "kepler-model": {
+        "title": "Where does the period–distance law hold?",
+        "brief": "Find the sesquialtera claim in book V, ch. III. Specify years, AU, semimajor axis and fixed-point cross multiplication. Explain the common central body and negligible mass assumptions. Give a cross-system failure."
+      },
+      "cooling-attack": {
+        "title": "Test Newton’s geometric cooling rule",
+        "brief": "Distinguish geometric decay from a linear temperature drop with a minimal example. Check ambient subtraction and stability of the time step. Separate implementation bugs from model failure when radiation dominates."
+      },
+      "kernel-vacuity-attack": {
+        "title": "Could a faulty circuit pass the specification?",
+        "brief": "Review preconditions, postconditions, assumptions and widening in lib.rt, specs and proofs. Build a Python witness that passes a weak lemma yet returns the wrong voltage. Separate code, contract and physical failures. Cite a receipt for the exact version tested. Mark untested variants as pending."
+      },
+      "ohm-source": {
+        "title": "Recover the three symbols in Ohm’s original law",
+        "brief": "Compare the 1827 German text with the 1841 translation, p. 478. Record the meaning, page and modern analogue of S, A and L. Flag uncertain translations and distinguish a whole circuit from one component."
+      },
+      "series-model": {
+        "title": "When do two resistances add?",
+        "brief": "Specify the series assumptions for two ideal resistors, units in ohms and integer representation. Explain why zero resistance is allowed at fixed current. Give an input where current branches and the rule fails."
+      },
+      "voltage-model": {
+        "title": "From a whole circuit to one component",
+        "brief": "Explain the assumptions behind moving from S = A/L to V = IR. Separate algebra from physics. Address non-ohmic elements and integer approximation."
+      },
+      "series-proof": {
+        "title": "Can the sum of two resistances overflow?",
+        "brief": "Check the AnTT contract for series in a trusted, isolated environment. Test two 255 Ω inputs. Record pinned versions, full build logs, unresolved goals and axioms."
+      },
+      "circuit-compose": {
+        "title": "Compose resistance and voltage drop",
+        "brief": "Connect the output of series to the resistance input of voltage. Check amperes, ohms and volts. Compare adding first with adding the individual drops. List domains, upper bounds and proof obligations."
+      },
+      "voltage-attack": {
+        "title": "Find a plausible input that breaks the implementation",
+        "brief": "Give a minimal counterexample. Distinguish numeric overflow from a broken physical assumption. Include inputs, expected and actual results, and reproduction steps."
+      },
+      "circuit-proof": {
+        "title": "Independently review the composed AnTT contract",
+        "brief": "Check circuit against natural-number addition and multiplication. Review intermediate types, external assumptions and build flags. Supply reproducible evidence and preserve the original goal on failure."
+      },
+      "newton-source": {
+        "title": "Revisit Newton’s parallelogram of forces",
+        "brief": "Locate the construction in Corollary I. Distinguish forces from displacements over equal times. Give a perpendicular example and list the assumptions a formalization must keep."
+      },
+      "velocity-attack": {
+        "title": "When does adding velocities fail?",
+        "brief": "Extract the collinear, same-direction composition rule from §5. Use dimensionless rational numbers to distinguish classical addition from relativistic composition. State the reference frames, domain and denominator conditions."
+      }
+    },
+    "sources": {
+      "hooke": "London, 1678, pp. 1–4 (microfilm n2–n5). The anagram Ut tensio sic vis, three spring experiments and the Rule or Law of Nature.",
+      "kirchhoff": "Annalen der Physik und Chemie, vol. 64, no. 4, pp. 513–514 (PDF 17–18). See plate V, fig. 4 (PDF 19).",
+      "galileo": "Crew and de Salvio, Third Day, Naturally Accelerated Motion, Theorem II, Proposition II, Corollary I, around pp. 209–210. Search for odd numbers, then see Sagredo’s argument (Sagr.) and Fig. 49.",
+      "boyle": "London, 1662, part II, ch. V, pp. 58–68. Compression table on p. 60, rarefaction on p. 64. Column E predicts pressure under the inverse relation.",
+      "descartes": "Cousin, vol. V, Paris, 1824. La Dioptrique, discourse II, p. 25 on the AH/IG ratio and p. 23 on reflection. First-edition pagination unconfirmed.",
+      "coulomb": "Bachelier offprints, 1789, with 1785 pagination, pp. 569–577. Readings on p. 573, total torsion on p. 574 and notes on pp. 574–576.",
+      "kepler": "Linz, book V, ch. III, item VIII, pp. 189–190 (n280–n281). Search for proportio temporum periodicorum sesquialtera mediarum distantiarum.",
+      "newton-cooling": "Philosophical Transactions 22, pp. 824–829. See the end of p. 827 and the geometric progression for hot iron in steady wind on p. 828.",
+      "newton": "Motte translation, Axioms, or Laws of Motion, Corollary I. Parallelogram of forces.",
+      "ohm": "First Berlin edition, §24, TextGrid pp. 177–179. Search for ganze reduzirte Länge and compare the 1841 translation, p. 478.",
+      "memoir": "Scientific Memoirs, vol. II, p. 478. S = A/L and the definitions of A and L.",
+      "einstein": "1920 translation of the 1905 paper, §5, Addition-Theorem of Velocities. Collinear case.",
+      "resistors": "§10.2, Resistors in Series and Parallel. Series circuits share current and parallel branches share voltage. See Figs. 10.11 and 10.14.",
+      "ohmic": "§9.4, Ohm’s Law. Linearity and its limits for ohmic components."
+    }
+  },
+  "fieldEN": {
+    "数学物理": "Mathematical physics",
+    "流体力学": "Fluid mechanics",
+    "非线性系统": "Nonlinear systems",
+    "材料科学": "Materials science",
+    "凝聚态物理": "Condensed matter physics",
+    "能源科学": "Energy science",
+    "天体物理": "Astrophysics",
+    "地球与气候": "Earth and climate"
+  },
+  "topics": {
+    "wave": [
+      "Wave equation",
+      "How can we separate wave propagation in the model from phase drift caused by the numerical grid?",
+      "Hold the wave number fixed and compare phase shifts at two step sizes."
+    ],
+    "heat": [
+      "Heat equation",
+      "Can we account separately for the contributions of boundary flux and internal heat sources to total heat?",
+      "With no internal sources, check total heat with and without an insulated boundary."
+    ],
+    "ns": [
+      "Navier–Stokes equations",
+      "Which conservation properties of the continuous equations are lost in the discrete solution?",
+      "Distinguish viscous dissipation, work at the boundary and numerical dissipation."
+    ],
+    "schrodinger": [
+      "Schrödinger equation",
+      "When does the system preserve the norm, and which potentials or boundaries break that property?",
+      "Compare the change in norm for a real potential and for a system with a dissipative term."
+    ],
+    "maxwell": [
+      "Maxwell’s equations",
+      "Does time evolution preserve the initial divergence constraints?",
+      "Start with a source-free case and identify the conditions at material interfaces."
+    ],
+    "diffusion": [
+      "Diffusion equation",
+      "Can a scheme maintain the prescribed flux, conserve mass and keep the solution nonnegative?",
+      "Start with a localized nonnegative pulse and check the minimum value after one step."
+    ],
+    "boltzmann": [
+      "Lattice Boltzmann method",
+      "When collision and streaming are separate steps, which step changes mass or momentum?",
+      "Check the zeroth and first moments in one cell before and after collision."
+    ],
+    "oscillator": [
+      "Oscillators",
+      "In what limit does the relation between amplitude, frequency and damping reduce to a linear model?",
+      "Compare the periods of free and weakly driven oscillations."
+    ],
+    "fracture": [
+      "Fracture mechanics",
+      "Do measurements of the same fracture property remain comparable across specimen sizes?",
+      "Keep geometric ratios fixed and record crack length and specimen width."
+    ],
+    "turbulence": [
+      "Turbulence",
+      "Can we separate an observed scaling law from the effects of finite resolution?",
+      "Vary the fitting interval and compare the exponents and their uncertainties."
+    ],
+    "convection": [
+      "Natural convection",
+      "How do geometry and boundary conditions affect the link between temperature difference and stronger flow?",
+      "Compare dimensionless heat fluxes at the same Rayleigh number."
+    ],
+    "porous": [
+      "Porous media",
+      "What information is lost when averaging from pore scale to continuum scale?",
+      "Hold porosity fixed and compare geometries with different connectivity."
+    ],
+    "elastic": [
+      "Elastic moduli",
+      "Can we reproduce the reported modulus over the same strain and load ranges?",
+      "Compare tangent and secant moduli. Give their dimensions and the intervals used."
+    ],
+    "conductivity": [
+      "Thermal conductivity",
+      "How can we distinguish apparent thermal conductivity from contact resistance and finite-size effects?",
+      "Fix the temperature difference and check the predicted heat flow when thickness doubles."
+    ],
+    "superconductivity": [
+      "Superconductivity",
+      "Do different criteria yield comparable scales for the superconducting transition?",
+      "Distinguish onset, midpoint, zero-resistance and thermodynamic definitions."
+    ],
+    "graphene": [
+      "Graphene",
+      "Do layer count and substrate conditions affect how the observable should be normalized?",
+      "Distinguish single from multiple layers and quantities per unit area from quantities per unit volume."
+    ],
+    "perovskite": [
+      "Perovskite photovoltaics",
+      "How much of the difference in device performance can measurement conditions explain?",
+      "Check the active area, scan direction and steady-state power separately."
+    ],
+    "ferro": [
+      "Ferroelectricity",
+      "Does the present field determine polarization uniquely, or does the response depend on field history?",
+      "Compare the rising and falling branches at the same field strength."
+    ],
+    "thermoelectric": [
+      "Thermoelectric transport",
+      "Do the transport coefficients being combined refer to the same temperature and direction?",
+      "Check the units of electrical conductivity, thermal conductivity and the Seebeck coefficient."
+    ],
+    "phonon": [
+      "Phonons",
+      "At what scales can we reproduce the dependence of frequency or lifetime on wave vector?",
+      "Distinguish angular frequency from ordinary frequency and check the long-wavelength limit."
+    ],
+    "blackhole": [
+      "Black holes",
+      "How does the choice of coordinates or units affect the interpretation of characteristic black hole scales?",
+      "Check the conversion from geometric to physical units and track dimensionless quantities."
+    ],
+    "gravity": [
+      "Gravitational waves",
+      "When can different source parameters explain the same waveform features?",
+      "Distinguish frequencies and times in the source and observer frames."
+    ],
+    "dark": [
+      "Dark matter",
+      "How sensitive are the inferences to the background model and the prior on normalization?",
+      "Change one background assumption and distinguish upper limits from point estimates."
+    ],
+    "galaxy": [
+      "Galaxy formation",
+      "How can we separate evolutionary trends from selection effects across samples?",
+      "Apply the same mass threshold to two redshift intervals."
+    ],
+    "exoplanet": [
+      "Exoplanets",
+      "Which assumptions about the host star or orbit affect the inferred planetary parameters?",
+      "Vary one stellar parameter and track how its error propagates to the planetary parameters."
+    ],
+    "pulsar": [
+      "Pulsars",
+      "How do the time reference and observing window affect the detection of periodic signals?",
+      "Check the units and signs of the period, frequency and their time derivatives."
+    ],
+    "lensing": [
+      "Gravitational lensing",
+      "Can different mass distributions produce the same lensing observables?",
+      "Fix the source and lens distances. Identify a parameter degeneracy or a condition that breaks it."
+    ],
+    "solar": [
+      "Solar wind",
+      "Can we separate spatial structure from changes over time at the observation point?",
+      "Specify the observing location, propagation delay and sampling interval."
+    ],
+    "sea": [
+      "Sea level change",
+      "Where do absolute and relative sea levels give different conclusions?",
+      "Account explicitly for vertical land motion and check the reference year and rates."
+    ],
+    "glacier": [
+      "Glaciers",
+      "Are changes in area, thickness and mass consistent over the same time window?",
+      "Distinguish ice thickness change, water equivalent and the area of integration."
+    ],
+    "moisture": [
+      "Soil moisture",
+      "How much of the bias between point measurements and remote estimates comes from sampling scale?",
+      "Compare measurements at the same time, matching depth, footprint and volumetric water content."
+    ],
+    "rain": [
+      "Precipitation",
+      "Does aggregation over time hide changes in precipitation frequency or intensity?",
+      "Compare events with equal totals but different durations."
+    ],
+    "evap": [
+      "Evapotranspiration",
+      "Can independent estimates from energy and water balances be compared?",
+      "Identify the valid ranges of potential, reference and actual evapotranspiration."
+    ],
+    "aerosol": [
+      "Aerosol optical depth",
+      "Do instruments agree when wavelength and viewing geometry match?",
+      "Record the wavelength and collocation window, then compare dimensionless optical depths."
+    ],
+    "quake": [
+      "Ground motion",
+      "Can observations distinguish site response from attenuation with distance?",
+      "Hold magnitude fixed and check the distance definition and units of peak values."
+    ],
+    "ocean": [
+      "Sea surface temperature",
+      "Do anomalies persist across climate baselines and spatial aggregation methods?",
+      "Use two reference periods for the same observation and distinguish absolute temperatures from anomalies."
+    ],
+    "turbine": [
+      "Wind turbines",
+      "In which operating regimes does the relation between wind, rotor speed and power output change?",
+      "Check the regimes before and after reaching rated power and the windows used to average wind speed."
+    ],
+    "photovoltaic": [
+      "Photovoltaic systems",
+      "Which step in estimating energy production from irradiance is most sensitive to changes in input?",
+      "Distinguish instantaneous power from integrated energy and check area and time step."
+    ],
+    "battery": [
+      "Lithium-ion batteries",
+      "How sensitive is the capacity estimate to operating conditions and the definition of a cycle?",
+      "Match C-rate, temperature and reference capacity before comparing normalized results."
+    ],
+    "storage": [
+      "Thermal energy storage",
+      "Can we account for each difference between nominal stored heat and recoverable heat?",
+      "Check mass and temperature difference and look for double counting of sensible and latent heat."
+    ],
+    "entropy": [
+      "Entanglement entropy",
+      "How do subsystem choice and finite size affect the scaling of entropy?",
+      "Fix the partition and logarithm base and compare two system sizes."
+    ],
+    "chaos": [
+      "Chaotic dynamics",
+      "Do trajectories diverge because of the dynamics or because of integration error?",
+      "Vary the step size and initial perturbation separately and compare finite-time growth rates."
+    ],
+    "bifurcation": [
+      "Bifurcations",
+      "Can we independently locate a change in stability as a parameter varies?",
+      "Compare states on both sides of the critical value to distinguish a bifurcation from a transient."
+    ],
+    "fluid": [
+      "Fluid dynamics",
+      "How do the control volume and boundary conditions change the balance equations?",
+      "Identify the contributions from inlets, outlets, walls and source terms."
+    ],
+    "shallow": [
+      "Shallow water equations",
+      "Can a discrete update preserve both a lake at rest and nonnegative water depth?",
+      "Check still water over a flat bed and the wet–dry interface separately."
+    ],
+    "acoustic": [
+      "Acoustic waves",
+      "How do frequency, boundaries and material properties affect propagation or reflection?",
+      "Compare incident, transmitted and reflected energy fluxes in a lossless case."
+    ],
+    "crystal": [
+      "Photonic crystals",
+      "Does rescaling the geometry preserve dimensionless spectral features?",
+      "Distinguish vacuum wavelength, lattice constant and material dispersion."
+    ],
+    "magnetic": [
+      "Magnetic anisotropy",
+      "How do direction and the energy reference affect the inferred strength of anisotropy?",
+      "Swap two directions and check the sign of the energy difference and the volume used for normalization."
+    ],
+    "cloud": [
+      "Cloud radiation",
+      "Does the sign of the radiative effect depend on altitude, spectral band and flux convention?",
+      "State the positive direction for longwave, shortwave and net fluxes separately."
+    ],
+    "stellar": [
+      "Stellar evolution",
+      "Can observables at different evolutionary stages distinguish the effects of mass and age?",
+      "Fix the initial composition and compare two hypotheses about mass or age."
+    ]
+  },
+  "cues": {
+    "追溯依据": [
+      "Trace a claim to its source",
+      "Trace a citation back to its original evidence. Compare the definitions and identify any assumptions lost in citation."
+    ],
+    "检验命题的前提": [
+      "Test the assumptions",
+      "Choose a decidable necessary condition. Write an AnTT proposition and a Rattle contract. Check that the assumptions admit an input and list remaining proof obligations."
+    ],
+    "重建解析特例": [
+      "Reconstruct an analytic special case",
+      "Choose an exactly representable case. State an AnTT equality and Rattle preconditions. Show the substitution into the original relation and list any missing lemmas."
+    ],
+    "核对耦合接口": [
+      "Check coupled interfaces",
+      "Divide one relation into two Rattle interfaces. Match intermediate variables, units and assumptions. Show one worked composition and one rejected input."
+    ],
+    "寻找失效边界": [
+      "Find the failure boundary",
+      "Vary one condition in a checkable prediction. Provide baseline and perturbed inputs, an error threshold and a failure criterion. Report the search domain even if you find no counterexample."
+    ],
+    "区分拟合和外推": [
+      "Distinguish fitting from extrapolation",
+      "Select a testable prediction and give an in-domain baseline and an out-of-domain input. Separate physical constraints, training range and evaluation metrics."
+    ],
+    "复核观测量": [
+      "Check an observable",
+      "Trace an observable from a figure or table. Recover the units, uncertainties and processing steps. Distinguish direct readings from model inferences."
+    ],
+    "检查跨尺度映射": [
+      "Check a mapping across scales",
+      "Map inputs to intermediate quantities and then to outputs. Supply composable Rattle function signatures and test rejection with a dimensionally inconsistent input."
+    ],
+    "还原计算步骤": [
+      "Reconstruct a computation",
+      "Draft a runnable Rattle function for one update or data processing rule. Specify precision, truncation and overflow handling. Check one output by hand."
+    ],
+    "分离混杂因素": [
+      "Isolate a confounding factor",
+      "Identify a main effect and a competing explanation. Design paired inputs that vary only one factor. Give a criterion and the evidence needed to distinguish the explanations."
+    ],
+    "提取最小模型": [
+      "Extract a minimal model",
+      "Select a quantitative relation. Define Rattle inputs, a return type and an AnTT postcondition. Provide a valid example with units and an input that should be rejected."
+    ]
+  },
+  "spotlight": {
+    "10.3390/math8060874": {
+      "title": "Can a fractional derivative use a finite history?",
+      "question": "For a time derivative of order between 1 and 2, how does the error bound depend on the number of past steps retained?",
+      "brief": "Check the derivative definition and both initial conditions. Choose a time function you can evaluate by hand and compare full and truncated histories. Supply a discrete Rattle state, a rounding policy, an AnTT proposition about one-step error and a counterexample. Keep the numerical approximation distinct from an exact continuous solution."
+    },
+    "10.3390/math9080834": {
+      "title": "How sensitive is boundary feedback to misplaced heat sources?",
+      "question": "Which assumption behind the stability result fails first when several point sources shift position?",
+      "brief": "Locate the separate assumptions for state and output feedback. Hold other parameters fixed and supply input sets for the original and perturbed source locations. Distinguish loss of a proof guarantee from actual divergence of the numerical trajectory. Give a reproducible error measure."
+    },
+    "10.3390/app9142899": {
+      "title": "Can we test law discovery and candidate evaluation separately?",
+      "question": "If the electromagnetic field is represented differently, will the algorithm still select an equivalent Maxwell relation?",
+      "brief": "Reconstruct a candidate equation and its data constraints. Propose independent interfaces for generating and judging candidates. Describe a finite input check in Rattle. Construct an incorrect candidate that fits the sample almost as well and give an extra observation or boundary condition to distinguish it."
+    }
+  }
+}

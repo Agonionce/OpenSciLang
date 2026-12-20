@@ -17,6 +17,7 @@ class Page(HTMLParser):
         self.ids = []
         self.alternates = {}
         self.feeds = []
+        self.repo_links = []
         self.meta = {}
         self.feed(html)
         self.close()
@@ -37,6 +38,8 @@ class Page(HTMLParser):
                     self.alternates[attrs["hreflang"]] = attrs["href"]
         if attrs.get("id") == "language":
             self.switch = attrs["href"]
+        if tag == "a" and "repo" in attrs.get("class", "").split():
+            self.repo_links.append(attrs)
         if tag == "meta":
             self.meta[attrs.get("property") or attrs.get("name")] = attrs.get("content")
         for attr in ("src", "href"):
@@ -91,6 +94,26 @@ class DiscoveryTests(unittest.TestCase):
                     local = urlsplit(target.removeprefix(ORIGIN)).path
                     self.assertTrue((ROOT / (local or "index.html")).exists(), ref)
         self.assertEqual(len(images), len(links))
+
+    def test_github_navigation_opens_localized_readme_or_star_control(self):
+        repo = "https://github.com/Ephemeral6/OpenSciLang"
+        self.assertRegex((ROOT / "README.md").read_text(encoding="utf-8"), r"(?im)^# OpenSciLang$")
+        self.assertTrue((ROOT / "README.zh-CN.md").is_file())
+        for page in PAGES:
+            for zh in (False, True):
+                path = (ROOT / "zh" if zh else ROOT) / (page + ".html")
+                with self.subTest(file=path):
+                    html = path.read_text(encoding="utf-8")
+                    links = Page(html).repo_links
+                    self.assertEqual(len(links), 1)
+                    link = links[0]
+                    if 'class="star-label"' in html:
+                        self.assertEqual(link["href"], repo)
+                        continue
+                    self.assertEqual(link["href"], repo + ("/blob/main/README.zh-CN.md" if zh else "#openscilang"))
+                    for attr in ("title", "aria-label"):
+                        self.assertIn("GitHub", link[attr])
+                        self.assertIn("中文 README" if zh else "README", link[attr])
 
     def test_experiments_are_readable_in_both_feeds(self):
         ns = {"a": "http://www.w3.org/2005/Atom"}

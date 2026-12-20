@@ -76,7 +76,41 @@ def conjecture_host(url):
     return parsed.netloc.lower()
 
 
-def merge_atlas(path, tasks, sources):
+def english_atlas(tracks, references, tasks, en):
+    """Mirror localizeAtlas in atlas-en.js using the same cue, not a new classification."""
+    for track in tracks.values():
+        track["field"] = en["fieldEN"][track["field"]]
+        track["title"], track["question"], track["probe"] = en["topics"][track["id"]]
+    for source in references.values():
+        source["locator"] = (source["locator"]
+                             .replace("Crossref 许可标记 CC BY 4.0（出版版）",
+                                      "Crossref license tag CC BY 4.0 (version of record)")
+                             .replace("Crossref 许可标记 CC BY 4.0（接受稿）",
+                                      "Crossref license tag CC BY 4.0 (accepted manuscript)"))
+    for task in tasks.values():
+        source = references[task["source"]]
+        track = task["track_info"]
+        focus = re.search(r" 对读线索（([a-z0-9 /]+)）：", task["brief"], re.I)
+        if task.get("question"):
+            special = en["spotlight"][source["url"].removeprefix("https://doi.org/")]
+            for field in ("title", "question", "brief"):
+                task[field] = special[field]
+        else:
+            label, instruction = en["cues"][task["title"].rsplit(" · ", 1)[-1]]
+            task["title"] = f'{track["title"]} · {label}'
+            task["brief"] = (
+                f'Check the relevant equation, figure, table or passage in “{source["title"]}” '
+                f'and cite its location. {instruction} {track["probe"]} '
+                "If this check does not apply, identify the conflicting assumption in the paper and propose an alternative."
+            )
+        if focus:
+            task["brief"] += (
+                f'\nCompare the papers’ variable definitions using the shared terms “{focus[1]}”. '
+                "State when one contract could cover both, or give evidence of an incompatibility."
+            )
+
+
+def merge_atlas(path, tasks, sources, *, en=None):
     """Load candidate tasks from a local snapshot. Never fetch metadata URLs."""
     if path.is_symlink():
         raise ValueError("unexpected atlas symlink")
@@ -116,6 +150,8 @@ def merge_atlas(path, tasks, sources):
         task["track_info"] = tracks[task["track"]]
     if assigned != references.keys():
         raise ValueError("unused atlas source")
+    if en is not None:
+        english_atlas(tracks, references, additions, en)
     tasks.update(additions)
     sources.update(references)
 
@@ -161,7 +197,7 @@ def conjecture_metadata(data, meta, entry):
                 method=meta.get("method"), evidence=links, review_record=entry.get("review"))
 
 
-def merge_conjectures(path, tasks, sources):
+def merge_conjectures(path, tasks, sources, *, lang="zh"):
     """Expose catalog entries as local reading tasks, outside the DOI atlas."""
     if path.is_symlink():
         raise ValueError("unexpected conjectures symlink")
@@ -186,7 +222,9 @@ def merge_conjectures(path, tasks, sources):
         origin = conjecture_host(meta["url"])
         if "announcement" in meta:
             conjecture_host(meta["announcement"])
-        info = dict(id=collection, title=meta["name"], field=field["zh"])
+        info = dict(id=collection, title=meta["name"], field=field[lang])
+        fallback = ("Check the original statement, evidence and scope. Record unresolved questions."
+                    if lang == "en" else "核对原始表述、证据来源与适用范围，记录尚未解决的疑问。")
         members = {}
         originals = {}
         for entry in meta["entries"]:
@@ -222,6 +260,8 @@ def merge_conjectures(path, tasks, sources):
                 if "exercise" in guide and guide["exercise"] not in ("share", "baseline", "independence"):
                     raise ValueError(f"{key}: unknown exercise")
             location = entry.get("locator", guide.get("locator", "Title"))
+            if lang == "en":
+                location = location.replace("P4 提名模型数 ", "P4 nominating models ")
             sources[ref] = dict(id=ref, title=entry["en"], url=entry["url"], year=published.year,
                                 locator=f'{meta["name"]} #{entry["key"]} · {location}',
                                 publisher=meta["publisher"], model=entry.get("model", meta["model"]),
@@ -229,9 +269,9 @@ def merge_conjectures(path, tasks, sources):
                                 published=meta["published"], collection=collection, external_id=entry["key"],
                                 collection_url=meta["url"], topic=topic, field=field,
                                 **conjecture_metadata(data, meta, entry))
-            tasks[key] = dict(id=key, title=entry["zh"], collection=collection, track_info=info,
+            tasks[key] = dict(id=key, title=entry[lang], collection=collection, track_info=info,
                               role="reader", source=ref, depends=[],
-                              brief=guide.get("zh", "核对原始表述、证据来源与适用范围，记录尚未解决的疑问。"))
+                              brief=guide.get(lang, fallback))
         # Link records only after indexing the whole collection. Never inherit a review.
         for entry in meta["entries"]:
             key = f'{collection}-{entry["key"]}'
@@ -242,23 +282,34 @@ def merge_conjectures(path, tasks, sources):
             source["related_ids"] = [other for other in members[claim] if other != key]
 
 
-def load_catalog(path):
+def load_catalog(path, *, lang="zh"):
+    if lang not in ("zh", "en"):
+        raise ValueError("expected language zh or en")
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     sources, tasks = index(data["sources"]), index(data["tasks"])
     if not tasks:
         raise ValueError("catalog has no tasks")
+    en = None
+    if lang == "en":
+        translations = ROOT / "tools" / "swarm-en.json"
+        en = json.loads(translations.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+        for key, source in sources.items():
+            source["locator"] = en["featured"]["sources"][key]
+        for key, task in tasks.items():
+            entry = en["featured"]["tasks"][key]
+            task["title"], task["brief"] = entry["title"], entry["brief"]
     if "atlas" in data:
         if data["atlas"] != "atlas.json":
             raise ValueError("expected sibling atlas.json")
         if any("track" in task for task in tasks.values()):
             raise ValueError("featured entries cannot override atlas tracks")
-        merge_atlas(path.with_name("atlas.json"), tasks, sources)
+        merge_atlas(path.with_name("atlas.json"), tasks, sources, en=en)
     if any("collection" in t for t in tasks.values()):
         raise ValueError("collection is reserved for conjectures")
     if "conjectures" in data:
         if data["conjectures"] != "conjectures.json":
             raise ValueError("expected sibling conjectures.json")
-        merge_conjectures(path.with_name("conjectures.json"), tasks, sources)
+        merge_conjectures(path.with_name("conjectures.json"), tasks, sources, lang=lang)
     for key, task in tasks.items():
         if task["source"] not in sources or task["role"] not in ROLES:
             raise ValueError(f"{key}: unknown source or role")
@@ -512,12 +563,13 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
     return 0 if len(drafts) == len(tasks) else 1
 
 
-def tracks_for(tasks):
+def tracks_for(tasks, *, lang="zh"):
     groups = {}
+    field, title = ("Featured", "Original research tasks") if lang == "en" else ("精选", "原始协作任务")
     for task in tasks.values():
         key = group_id(task)
         if key not in groups:
-            info = task.get("track_info", {"id": key, "field": "精选", "title": "原始协作任务"})
+            info = task.get("track_info", {"id": key, "field": field, "title": title})
             groups[key] = {**info, "count": 0}
         groups[key]["count"] += 1
     return groups
@@ -585,7 +637,9 @@ def list_page(tasks, sources, args):
         if row["depends"]:
             label += '  <- ' + ", ".join(row["depends"])
         if row["track"] != "featured":
-            label += f'  · {paper["year"]} {paper["title"]}'
+            label += f'  · {paper["year"]}'
+            if paper["title"] != row["title"]:
+                label += " " + paper["title"]
         print(" ".join(label.splitlines()))
     if matches > args.limit or not page:
         print(f"{matches} matches | page {args.page} of {pages} | {len(page)} shown", file=sys.stderr)
@@ -619,13 +673,16 @@ def main(argv=None):
     mode = runner.add_mutually_exclusive_group(required=True)
     mode.add_argument("--demo", action="store_true", help="offline routing only, no model calls")
     mode.add_argument("--agent", nargs=argparse.REMAINDER, help="last option, followed by executable and arguments")
+    for parser in (cli, *commands.choices.values()):
+        parser.add_argument("--lang", choices=("zh", "en"), default="zh" if parser is cli else argparse.SUPPRESS,
+                            help="task language for browsing and worker requests (default: zh)")
     args = cli.parse_args(argv)
     try:
-        tasks, sources = load_catalog(ROOT / "catalog.json")
+        tasks, sources = load_catalog(ROOT / "catalog.json", lang=args.lang)
         if args.action == "list":
             list_page(tasks, sources, args)
         elif args.action == "tracks":
-            groups = tracks_for(tasks).values()
+            groups = tracks_for(tasks, lang=args.lang).values()
             if args.json:
                 print(json.dumps(list(groups), ensure_ascii=False))
             else:

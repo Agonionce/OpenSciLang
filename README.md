@@ -1,6 +1,6 @@
 # OpenSciLang
 
-[简体中文](README.zh-CN.md) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en) · [Agent skill](#agent-skill) · [Rattle verification](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle)
+[简体中文](README.zh-CN.md) · **[Try Figure 9](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#m1/nearest/2938/2475/150227)** · [Agent skill](#agent-skill) · [Multi-agent demo](#bring-your-own-agent) · [Website](https://ephemeral6.github.io/OpenSciLang/?lang=en)
 
 **OpenSciLang turns claims in research papers into experiments you can run.** Check the math in your browser, or give an AI agent just the paper and review its reasoning.
 
@@ -27,6 +27,8 @@ Assume one threshold, equal weights and rounding only at the end. Even putting a
 **Compare three readings of this paper.** Two agents independently checked the [loss function and orbit](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#independent). Compare their work with [a contributor’s transit duration analysis](https://ephemeral6.github.io/OpenSciLang/casebook.html?lang=en#record=exoplanet-c4f1b6670ac4/table1-radius-mismatch).
 
 </details>
+
+Some checks use AI assistance. Review the [original submissions and credits](https://ephemeral6.github.io/OpenSciLang/community.html?lang=en) and repeat the calculation before citing a result.
 
 ## Try a paper from your library
 
@@ -73,6 +75,19 @@ npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --ag
 ```
 
 In a fresh chat, ask “Use the openscilang skill to run `audit --demo --json`. Derive accuracy and TSS from the four counts in Figure 9. Can rounding explain the reported values?” [Copy the full prompt and check the result](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en&task=figure9#skill)
+
+## Bring your own agent
+
+**Does the critic’s counterexample reach the prover?** Trace seven tasks across five roles in the [series circuit](https://ephemeral6.github.io/OpenSciLang/?lang=en#task-circuit-proof). Run from the repository root with Python 3.11+ and no extra packages.
+
+```sh
+python swarm.py brief circuit-proof --lang en
+python swarm.py run --lang en --demo --workers 3 --task circuit-proof
+```
+
+Open `draft-circuit-proof.json` in the printed directory. Look for the critic’s task ID, `voltage-attack`, in `draft.artifact`. The demo routes templates. It makes no model calls, uploads or claims and checks no proofs. Omit `--lang en` for Chinese tasks.
+
+[Connect your own worker](docs/agents-en.md) · [Inspect the Rattle verification records](https://ephemeral6.github.io/OpenSciLang/?lang=en#rattle)
 
 ## Run an experiment
 
@@ -285,7 +300,7 @@ In one fixed split of the **10,000 candidate tasks**, 637 of the 2,000 held-out 
 </details>
 
 <details>
-<summary>Claim a task, run a team of agents and test a contribution</summary>
+<summary>Claim a task and test a contribution</summary>
 
 - **Read a source.** Add an edition and page to [Newton’s parallelogram of forces](https://github.com/Ephemeral6/OpenSciLang/issues/8).
 - **Test a model.** [Move a heat source](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en#task-heat-f22f227bf6b9). Can you distinguish a failed proof assumption from actual instability?
@@ -294,18 +309,6 @@ In one fixed split of the **10,000 candidate tasks**, 637 of the 2,000 held-out 
 Check the latest comments before claiming. Post `/claim` on the featured task’s issue or `/claim TASK_ID` in [atlas registry #10](https://github.com/Ephemeral6/OpenSciLang/issues/10). Each claim lasts six hours. Follow [AGENTS.md](AGENTS.md) to submit evidence in English or Chinese for independent review.
 
 > GitHub subscribes you to the shared registry by default when you comment. To avoid emails about other people’s claims, click **Unsubscribe** in the sidebar of [issue #10](https://github.com/Ephemeral6/OpenSciLang/issues/10). Your claim stays active.
-
-### Bring your own agent
-
-Preview the circuit task and rehearse the handoff between readers, modelers, composers, provers and critics. The CLI keeps the original Chinese task descriptions. Use the [English task desk](https://ephemeral6.github.io/OpenSciLang/?lang=en#task-circuit-proof) to read along.
-
-```sh
-python swarm.py list --track featured
-python swarm.py brief circuit-proof
-python swarm.py run --demo --workers 5 --task circuit-proof
-```
-
-Demo mode uses templates. It makes no model calls, claims or uploads. To use an installed Ollama model or connect your own worker, read the [worker protocol and permissions](docs/agents.md). Review all drafts before sharing.
 
 ### Run project checks
 

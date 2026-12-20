@@ -6,6 +6,22 @@ const path = require("node:path");
 const vm = require("node:vm");
 const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
+test("README navigation reaches the experiment and an expanded local handoff", () => {
+  for (const zh of [false, true]) {
+    const file = read(zh ? "README.zh-CN.md" : "README.md").replaceAll("\r\n", "\n");
+    const nav = file.split("\n")[2];
+    const heading = zh ? "带上自己的 Agent" : "Bring your own agent";
+    assert.ok(nav.includes(zh ? "/zh/metrics.html#m1/" : "/metrics.html?lang=en#m1/"));
+    assert.ok(nav.includes(`](#${heading.toLowerCase().replaceAll(" ", "-")})`));
+    const [intro, body] = file.split("## " + heading + "\n");
+    assert.ok(intro.lastIndexOf("</details>") > intro.lastIndexOf("<details>"));
+    const section = body.split("\n## ")[0];
+    assert.ok(section.includes(zh ? "swarm.py run --demo" : "swarm.py run --lang en --demo"));
+    assert.ok(section.includes(zh ? "docs/agents.md" : "docs/agents-en.md"));
+    assert.ok(section.includes("draft-circuit-proof.json"));
+  }
+});
+
 test("featured tasks, sources and field notes have an English reading guide", () => {
   const {tasks, sources} = JSON.parse(read("catalog.json"));
   const window = {};
