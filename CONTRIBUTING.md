@@ -65,6 +65,21 @@ Keep secrets and restricted texts out of submissions. Read proposed code before 
 
 请勿上传密钥、受限全文或个人信息。先审查他人提交的代码，再在隔离环境中运行。分别标明数值检验、形式证明和实验证据。
 
+### Cite a passage in a local submission · 定位本地投稿中的一段
+
+Read the source first. Then use `view` to see the summary, evidence, limitations and numbered text of a local record. Cite the local file's SHA-256 with the line range so a second reader can check the same version.
+
+先读原文，再用 `view` 查看本地记录的摘要、证据、局限和带行号的正文。引用时带上本地文件的 SHA-256 和行号，方便第二位读者核对同一版本。
+
+```sh
+python contribute.py view contributions/shallow-0e641e426151/dry-front-negative-depth.json --blocks
+python contribute.py view contributions/shallow-0e641e426151/dry-front-negative-depth.json
+```
+
+This example has three Python blocks. `--blocks` lists simple backtick or tilde fences in order, including unlabelled blocks. A `?` marks a missing closing fence. Lines start at 1 in the decoded `draft.artifact` and include the fences. Read the intervening assumptions before comparing results. Neither command runs the code.
+
+本例有三段 Python。`--blocks` 按顺序列出反引号或波浪线围栏，保留未标记的段落，用 `?` 标明缺少结束围栏。行号从解码后的 `draft.artifact` 第 1 行开始计算，含首尾围栏。比较结果前请先读各段之间的假设。两条命令均不执行投稿代码。
+
 ## Website translations · 官网翻译
 
 Keep page scripts and styles together under [web/](web/) by feature. See the [repository map](docs/README.md#repository-map) for the CLI, tests, datasets and evidence.
