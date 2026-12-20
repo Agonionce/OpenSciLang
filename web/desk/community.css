@@ -42,6 +42,15 @@ select {font:inherit;padding:6px 24px 6px 8px;background:var(--paper);border:1px
 .paging button:disabled {opacity:.48;cursor:default}
 .guide {margin:18px 0 50px;max-width:80ch}
 .guide p {margin-top:10px}
+.tr-profile {background:var(--paper);padding:20px 24px;margin-top:16px;border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.tr-profile h2 {font-size:clamp(21px,2.5vw,28px)}
+.tr-profile p {margin:8px 0;color:var(--ink-soft);font-size:14px}
+.tr-totals,.tr-profile details div {display:flex;gap:4px 18px;flex-wrap:wrap}
+.tr-profile a {font-size:14px;color:var(--accent);text-underline-offset:4px}
+.tr-profile a:hover {text-decoration:underline}
+.tr-profile details {margin-top:12px;border-top:1px solid var(--edge)}
+.tr-profile summary {display:flex;justify-content:space-between;padding:10px 0;font-size:15px;font-weight:600}
+.tr-profile details div {padding:5px 0}
 @media(max-width:850px) {
   .introduction {grid-template-columns:1fr;gap:18px;padding:26px 0}
   .introduction p:not(.eyebrow) {max-width:unset}

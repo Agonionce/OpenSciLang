@@ -1,0 +1,118 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const {spawnSync} = require("node:child_process");
+const {catalogRows} = require("../web/desk/conjectures.js");
+const trail = require("../web/desk/trail.js");
+const {context} = require("../tools/trail.cjs");
+const target = context("pysr-cutoff","en").target;
+const reading = {actor:"person", kind:"reading", finding:"Checked the reference", evidence:"Table 2",
+  remaining:"Which rounding convention?"};
+const comparison = {actor:"agent", kind:"comparison", finding:"Decimal check", evidence:"0.3 - 0.1",
+  remaining:"Independent source?",values:{expected:"0.3",observed:"0.1",tolerance:"0.2",unit:"mm"}};
+const blocked = {actor:"team",kind:"blocked",finding:"Missing edition",evidence:"Index only",
+  remaining:"Locate the original table."};
+const log = trail.append(trail.empty(target),reading);
+const draft = {task:target.id,source:"src-" + target.id,kind:"proposal",
+  draft:{summary:"Check",evidence:["page 3","table 2"],limitations:["unclear"],artifact:"<script>bad()</script>"}};
+
+test("one target per source entry, including alternate variants and all 270 original inputs", () => {
+  const rows = catalogRows(require("../conjectures.json"));
+  const targets = rows.map(trail.conjecture);
+  assert.equal(targets.filter(s => s.id.startsWith("claude-gg-")).length,270);
+  assert.equal(new Set(targets.map(s => s.id)).size,rows.length);
+  for (const id of ["cosmogen-16","cosmogen-8","claude-gg-233","pysr-cutoff"]) {
+    assert.deepEqual(context(id,"zh").target,targets.find(s => s.id === id));
+  }
+  const row = rows.find(s => s.id === target.id);
+  for (const change of [{locator:"p.5"},{status:"new"},{reviewStatus:"new"},{review:{date:"new"}}]) {
+    assert.throws(() => trail.check(log,trail.conjecture({...row,...change})),/target/);
+  }
+  assert.throws(() => trail.check(log,{...target,id:"cosmogen-8"}),/target/);
+});
+
+test("signed, same-unit decimal comparison is exact at the boundary", () => {
+  const compare = values => trail.check(trail.append(log,
+    {...comparison,values:{...comparison.values,...values}}),target).at(-1);
+  assert.deepEqual(compare({}),{difference:"0.2",outcome:"within"});
+  assert.deepEqual(compare({expected:"-39",observed:"+199",tolerance:"0"}),{difference:"238",outcome:"outside"});
+  assert.equal(compare({observed:"0.099999999999999999"}).outcome,"outside");
+  for (const values of [{tolerance:"-1"},{unit:" "},{unit:"x\nmm"},{observed:0.1},
+    {observed:"NaN"},{expected:"1e-2"},{observed:"0."+"1".repeat(19)},{assumed:true}]) {
+    assert.throws(() => compare(values));
+  }
+});
+
+test("a handoff can extend existing checks without rewriting or voting on them", () => {
+  const next = trail.append(trail.append(log,comparison),blocked);
+  assert.deepEqual(trail.check(next,target).map(r=>r.outcome),["unreviewed","within","waiting"]);
+  assert.deepEqual(trail.extend(log,JSON.stringify(next)),next);
+  assert.deepEqual(trail.resume(next,[reading,comparison]),next);
+  assert.deepEqual(trail.resume(next,[{...reading,finding:"Found correction"}]).steps.slice(0,3),next.steps);
+  assert.throws(() => trail.extend(log,JSON.stringify(log)),/history/);
+  assert.throws(() => trail.extend(log,JSON.stringify({...next,steps:[comparison,blocked]})),/history/);
+  assert.throws(() => trail.append(log,{...reading,actor:"agent"}),/duplicate/);
+  assert.throws(() => trail.append(log,{...comparison,outcome:"within"}),/fields/);
+  assert.throws(() => trail.append(log,{...blocked,values:comparison.values}),/fields/);
+  assert.throws(() => trail.append(log,{...blocked,remaining:" "}),/remaining/);
+});
+
+test("limit bytes and steps, reject duplicate keys and tolerate colons in literal text", () => {
+  assert.throws(() => trail.parse(" ".repeat(trail.limit + 1),target),/size/);
+  assert.throws(() => trail.append(log,{...blocked,evidence:"字".repeat(50000)}),/size/);
+  assert.throws(() => trail.check({...log,steps:Array(65).fill(reading)},target),/size/);
+  assert.throws(() => trail.decode('{"a":1,"\\u0061":2}'),/fields/);
+  const value = {x:['a":b',"https://example.org","\\:"]};
+  assert.deepEqual(trail.decode(JSON.stringify(value)),value);
+});
+
+test("draft imports retain limitations and omit the artifact, with no verdict", () => {
+  const step = trail.fromDraft(draft,target,"agent");
+  assert.deepEqual(step,{kind:"reading",actor:"agent",finding:"Check",evidence:"page 3\ntable 2",remaining:"unclear"});
+  assert.throws(() => trail.fromDraft({...draft,source:"other"},target,"person"),/target/);
+  assert.throws(() => trail.fromDraft({...draft,draft:{...draft.draft,summary:"[DEMO]"}},target,"person"),/fields/);
+  assert.throws(() => trail.fromDraft({...draft,draft:{...draft.draft,evidence:[]}},target,"person"),/fields/);
+});
+
+test("offline pages escape notes, metadata, units and summaries, accepting HTTPS sources only", () => {
+  const attack = '</style><script>alert("hi")</script>';
+  const unsafe = trail.append(log,{...comparison,evidence:attack,values:{...comparison.values,unit:"<img src=x>"}});
+  const recap = trail.report(unsafe,{target,title:attack,byline:attack},"zh","");
+  const author = trail.portfolio(attack,attack,[attack],[{title:attack,credit:attack,summary:attack,
+    url:"https://example.org",lab:{title:attack,url:"javascript:bad()"}}],"en","");
+  for (const page of [recap,author]) {
+    assert.doesNotMatch(page,/<script|<img|javascript:/);
+    assert.match(page,/&lt;script&gt;/);
+    assert.match(page,/Content-Security-Policy/);
+  }
+  assert.match(recap,/差值在容差内/);
+  assert.match(author,/href="https:\/\/example.org"/);
+  assert.throws(() => trail.report(trail.empty(target),{target},"en",""),/fields/);
+});
+
+test("the CLI uses pinned community records and round-trips a draft, an agent step and a Chinese report", t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(),"osl-trail-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  function run(args,input="",ok=true) {
+    const result = spawnSync(process.execPath,[require.resolve("../tools/trail.cjs"),...args],
+      {input,encoding:"utf8",cwd:dir});
+    assert.equal(result.status,ok ? 0 : 1,result.stderr);
+    if (!ok) assert.equal(result.stdout,"");
+    return result.stdout;
+  }
+  const note = "note/sea-516dfcf328d6/datum-shift";
+  const version = JSON.parse(run(["new",note])).target.version;
+  assert.ok(version.endsWith(require("../community.json").revision + "/contributions/" + note.slice(5) + ".json"));
+  const file = path.join(dir,"original.json");
+  const first = run(["draft",target.id,"person"],JSON.stringify(draft));
+  fs.writeFileSync(file,first);
+  const second = run(["append",file],JSON.stringify(comparison));
+  assert.deepEqual(trail.extend(JSON.parse(first),second).steps.at(-1),comparison);
+  assert.equal(JSON.parse(run(["check"],second)).results.at(-1).outcome,"within");
+  assert.match(run(["html","zh"],second),/下一步/);
+  run(["new","no-such-entry"],"",false);
+  run(["check"],second.replace(target.version,"stale"),false);
+});

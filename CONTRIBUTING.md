@@ -6,6 +6,10 @@
 
 [查找投稿](https://ephemeral6.github.io/OpenSciLang/zh/community.html)，按 GitHub 用户名、PR 编号、论文标题或 DOI 检索。请查看原始记录，注明核对的具体版本。[案例库第一辑](https://ephemeral6.github.io/OpenSciLang/zh/casebook.html)保留早期固定选集，供独立审读。
 
+Select your handle to download a summary of your contributions and linked experiments. A [local review trail](docs/trail.md) lets you save a printable recap or hand an open question to another person or agent.
+
+点击署名可下载投稿足迹和关联实验。在[复核手记](docs/trail.md)中保存可打印的复盘，或把未解问题交给下一位参与者或 Agent。
+
 When choosing a [Research Atlas task](https://ephemeral6.github.io/OpenSciLang/explorer.html?lang=en), check the open pulls before claiming it. A claim can expire or be released while a submission is under review. To help others find your PR, include the full task ID in its title, for example `[heat-7167d23c0b0f] Check the heat balance`. The Atlas looks at titles in the latest 100 open issues and PRs. Use the GitHub search link for older submissions.
 
 在[研究任务库](https://ephemeral6.github.io/OpenSciLang/zh/explorer.html)认领前，先看看有没有待审稿。即使认领已到期或释放，投稿仍可能在评审中。提交 PR 时可在标题中写完整任务编号，例如 `[heat-7167d23c0b0f] 复核热量收支`。任务页只匹配最近创建且仍开放的 100 条 Issue 和 PR 的标题，较早的投稿可通过页面上的 GitHub 搜索链接查找。
