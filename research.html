@@ -82,6 +82,35 @@
     </section>
     <details id="mcp">
       <summary><span data-zh="安装 Agent 插件或接入 MCP">Install a plugin or connect via MCP</span><small>Codex · Claude · VS Code · Cursor</small></summary>
+      <div class="mcp-start">
+        <details id="mcp-check">
+          <summary data-zh="无需编辑器，先在本机自检">Test locally without an editor</summary>
+          <div class="mcp-test">
+            <div>
+              <p data-zh="核对 SHA-256，完整解压，在解压目录运行。需要 Node.js 20 或更高版本。">Check the ZIP’s SHA-256, extract all files and run this in the extracted folder with Node.js 20+.</p>
+              <div class="mcp-buttons">
+                <a class="btn primary" id="check-zip" href="./mcp/clients/openscilang-check-0.2.0.zip" download data-zh="下载自检包 · ZIP ↓">Download test ZIP ↓</a>
+                <a class="jump" href="./mcp/clients/openscilang-check-0.2.0.zip.sha256" download>SHA-256 ↓</a>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/mcp/clients/check.cjs" data-zh="查看源码 ↗">Source ↗</a>
+              </div>
+              <div class="check-cmd">
+                <code id="check-command" data-zh="node check.cjs zh">node check.cjs</code>
+                <button class="jump" id="copy-check" type="button" hidden data-zh="复制命令">Copy command</button>
+              </div>
+            </div>
+            <div>
+              <p data-zh="核对终端返回的三项结果">Look for three results in the terminal</p>
+              <ul>
+                <li data-zh="OpenSciLang MCP 0.2.0 返回 6 个工具。">OpenSciLang MCP 0.2.0 lists six tools.</li>
+                <li>L3 · <code>mixed-samples</code> + <code>tank-order</code></li>
+                <li><span data-zh="文献链接保留版本号">The reference keeps its edition</span> · <code>1109.4897v2</code></li>
+              </ul>
+              <p data-zh="自检在本机启动并关闭包内服务。无需联网或调用模型，不改配置。要核对客户端连接，请继续完成下方两步。">The check starts and closes the bundled server offline. It uses no model and changes no settings. To test your client, follow the two steps below.</p>
+            </div>
+          </div>
+        </details>
+        <button class="jump" type="button" id="share-setup" hidden data-zh="复制接入链接">Copy setup link</button>
+      </div>
       <div class="connect">
         <div>
           <label for="mcp-client" data-zh="1　选择客户端">1　Choose a client</label>
@@ -158,7 +187,7 @@
           <pre id="mcp-example" data-zh="用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？">Use OpenSciLang’s get_challenge for mixed-samples in English. Solve it independently and preserve the first answer. Then use check_submission on the certificate. Which proof steps still need review?</pre>
           <button class="btn" type="button" id="copy-example" data-zh="复制试用提示词">Copy example prompt</button>
           <p id="reference-result" hidden><span data-zh="核对返回链接的末尾是否为 1109.4897v2。使用自己的论文时，">Check that the returned URL ends in 1109.4897v2. To try another paper, </span><a class="jump" href="./paper.html" data-zh="输入编号，点「复制 MCP 审读指令」 →">enter an identifier and choose Copy MCP request →</a></p>
-          <p id="probe-result" hidden><span data-zh="在客户端核对实际工具调用，结果应包含">In the client's tool history, check for a call returning</span> <code>mixed-samples</code> <span data-zh="和">and</span> <code>tank-order</code>.</p>
+          <p id="probe-result" hidden><span data-zh="在客户端核对实际工具调用，结果应包含">In the client's tool history, check for a call returning</span> <code>mixed-samples</code> <span data-zh="和">and</span> <code>tank-order</code>. <button class="jump" id="next-mcp" type="button" data-zh="下一步，试试混合样本实验 →">Next, try mixed samples →</button></p>
           <p id="proof-result" hidden data-zh="证书通过后，仍要复核推导是否覆盖任意网格和实数状态。">After the certificate passes, check whether the proof covers arbitrary meshes and real states.</p>
           <p data-zh="工具在本机核验。查阅文献需要另行访问原文。L5 只查格式，科学结论需独立复核。">Tools run locally. Reading papers requires separate access. L5 checks format only. Scientific conclusions need independent review.</p>
         </div>

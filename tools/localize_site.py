@@ -201,7 +201,7 @@ class ChinesePage(HTMLParser):
         if (tag in ("img", "script", "link") or
                 href in ("./atlas.json", "./conjectures.json", "./codemeta.json", "./CITATION.cff") or
                 href.startswith(("./evidence/", "./casebook/", "./rounding/", "./audits/", "./citation/",
-                                 "./lesson/nine-", "./prompts/discovery/"))):
+                                 "./lesson/nine-", "./prompts/discovery/", "./mcp/clients/"))):
             raw = raw.replace('src="./', 'src="../').replace('href="./', 'href="../')
         if raw != self.get_starttag_text():
             self.edits.append((start, before, raw))

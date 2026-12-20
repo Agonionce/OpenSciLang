@@ -42,6 +42,14 @@ const MCPSetup = (() => {
     }
     return setup;
   }
-  return {preset,config};
+  function setupPath(client, source, example, check) {
+    const target = preset(client);
+    const task = ["challenge","probe","proof","reference","paper"].includes(example) ? example : "challenge";
+    const fields = new URLSearchParams({client:target, example:task});
+    if (modes[target].plugin && source === "zip") fields.set("source","zip");
+    if (check === true) fields.set("check","local");
+    return "research.html?" + fields + "#mcp";
+  }
+  return {preset,config,setupPath};
 })();
 if (typeof module !== "undefined") module.exports = MCPSetup;
