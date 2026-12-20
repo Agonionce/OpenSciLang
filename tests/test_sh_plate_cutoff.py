@@ -1,10 +1,52 @@
 from fractions import Fraction as F
 import unittest
 
-from tools.sh_plate_cutoff import SHMode, classify_sh_mode, shear_speed_squared
+from tools.sh_plate_cutoff import SHMode, classify_sh_mode, shear_speed_squared, torsional_speed_squared
 
 
 class SHCutoffTests(unittest.TestCase):
+    def test_same_torsional_frequency_does_not_require_a_unique_modulus(self):
+        # The two rods in the density exercise have different E but the same G/rho.
+        speed_sq = torsional_speed_squared(1, 1000)
+        self.assertEqual(speed_sq, 4_000_000)
+        for density, young in [(2700, 27_000_000_000), (7800, 78_000_000_000)]:
+            self.assertEqual(shear_speed_squared(young, F(1, 4), density), speed_sq)
+        self.assertEqual(classify_sh_mode(250_000, ".004", 1, speed_sq).regime, "cutoff")
+
+    def test_from_rod_measurements_to_a_hypothetical_plate(self):
+        # Leon & Chen, Tables 7-8 (doi:10.3390/vibration2010010). Only the
+        # rod inputs are measured. Assume the same material in a free 4 mm plate.
+        aluminium = torsional_speed_squared(".73660", "2083.02")
+        steel = torsional_speed_squared(".2794", "5686.97")
+        self.assertEqual(aluminium, F("3068.705064")**2)
+        self.assertEqual(steel, F("3177.878836")**2)
+        self.assertEqual(classify_sh_mode(390_000, ".004", 1, aluminium).regime, "propagating")
+        self.assertEqual(classify_sh_mode(390_000, ".004", 1, steel).regime, "evanescent")
+
+        # At the printed central values, the exact first cutoff is L*f_T/d.
+        # Rounding the intermediate speed to whole m/s reverses a nearby decision.
+        for hz, expected in [(383_588, "evanescent"), ("383588.133", "cutoff"), (383_589, "propagating")]:
+            self.assertEqual(classify_sh_mode(hz, ".004", 1, aluminium).regime, expected)
+        self.assertEqual(classify_sh_mode(383_594, ".004", 1, aluminium).regime, "propagating")
+        self.assertEqual(classify_sh_mode(383_594, ".004", 1, 3069**2).regime, "evanescent")
+        # Vary just the reported frequency by ±0.45 Hz. The sign is no longer fixed.
+        for f, expected in [("2082.57", "propagating"), ("2083.47", "evanescent")]:
+            c2 = torsional_speed_squared(".73660", f)
+            self.assertEqual(classify_sh_mode(383_594, ".004", 1, c2).regime, expected)
+
+    def test_second_sh_mode_from_rod_torsion(self):
+        # c = 1800 m/s, so q = (150² - 200²) m⁻². Using n instead of n² gives +2500.
+        c2 = torsional_speed_squared(".4", 2250)
+        mode = classify_sh_mode(270_000, ".005", 2, c2)
+        self.assertEqual(mode.k_over_2pi_squared_per_m2, -17_500)
+        self.assertEqual(mode.regime, "evanescent")
+
+    def test_torsional_inputs_use_the_same_positive_exact_domain(self):
+        for bad in (True, 1.0, 0, -1, "-0.1", "NaN", "1/0"):
+            for args in ((bad, 1), (1, bad)):
+                with self.subTest(args=args), self.assertRaises((TypeError, ValueError)):
+                    torsional_speed_squared(*args)
+
     def test_direct_construction_preserves_exact_sign(self):
         for value in (float("nan"), float("inf"), 0.0, True):
             with self.subTest(value=value), self.assertRaises(TypeError):

@@ -33,6 +33,22 @@ def shear_speed_squared(young_pa, poisson, density_kg_m3):
     return young / (2 * (1 + nu) * density)
 
 
+def torsional_speed_squared(length_m, fundamental_hz):
+    """Return squared shear speed (m²/s²) from rod length L (m) and frequency f (Hz).
+
+    Use the first nonzero torsional mode of a uniform, isotropic circular rod
+    with both ends free. Dividing Leon & Chen (2019), Eq. (10), by 2 rho (1 + nu)
+    gives G/rho = (2 L f)². Apply this to a traction-free plate only if the
+    material is the same and its bulk shear speed is nondispersive across
+    both frequencies.
+
+    >>> c2 = torsional_speed_squared("0.73660", "2083.02")
+    >>> classify_sh_mode("383588.133", "0.004", 1, c2).regime
+    'cutoff'
+    """
+    return (2 * _positive(length_m) * _positive(fundamental_hz)) ** 2
+
+
 @dataclass(frozen=True)
 class SHMode:
     k_over_2pi_squared_per_m2: F
