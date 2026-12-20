@@ -1,5 +1,5 @@
 {
-  "revision": "a7d76a2270628ee8b12ed7c506853d7039a4d4ac",
+  "revision": "fe6a7eed3bf89f3b932c5b9e5833a08dd6c54d56",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -308,6 +308,17 @@
       "url": "https://doi.org/10.1103/mxdb-2j39",
       "en": "Inserting an inverse length directly into the exponential in equation (3.38) makes the result depend on units. Multiplying by a reference length yields a dimensionless exponent.",
       "zh": "将长度倒数直接代入式 (3.38) 的指数会使结果依赖长度单位。引入参考长度并与之相乘，可使指数无量纲。"
+    },
+    "contributions/bns-disk-eq-11/bns-six-equation-benchmark.json": {
+      "sha256": "64e1ecdaf14b32a665bdb65973855545c3a0d97af37290b15bd5630b6d0aebbe",
+      "pr": 519,
+      "submitted_by": "GavinNull",
+      "via": null,
+      "kind": "counterexample",
+      "title": "Disk mass · Absolute inverse-compactness offset",
+      "url": "https://arxiv.org/pdf/2511.08784v1#page=8",
+      "en": "Equation (11) predicts negative disk masses in 8 of 119 simulations, all at q = 1. With equal weights and standard R², no single set of predictions reproduces both MSE and R² in Table 1 to six decimal places. Taking absolute values and clipping negatives to zero give different R² values.",
+      "zh": "式（11）在 119 次模拟中给出 8 个负盘质量预测，均出现在等质量双星（q = 1）中。若样本等权且采用常用的 R² 定义，同一组预测无法同时复现表 1 中保留六位小数的均方误差和 R²。取绝对值与把负值置零会得到不同的 R²。"
     },
     "contributions/bns-disk-eq-3/pyoperon-periodicity-negativity-and-leakage-audit.json": {
       "sha256": "58ea7f660a94eb8b1472704b60af838046c8e09f555d02fddb4a851d1e2639b9",
@@ -726,6 +737,17 @@
       "url": "https://arxiv.org/pdf/2509.15453v2#page=7",
       "en": "Recomputing the cosmogen-5 equation of state gives w below −1 for scale factors below 1/D. At 1/D the fluid exits the phantom regime, reversing the reported crossing direction.",
       "zh": "复算 cosmogen-5 的状态方程，尺度因子小于 1/D 时 w 低于 −1。到达 1/D 时流体退出幻影区，穿越方向与文中描述相反。"
+    },
+    "contributions/coulomb-source/primary-scan-and-kernel-audit.json": {
+      "sha256": "a33dfe74b6f6ac27b7b6de80cd6aa2fe8f296d8f5d052725e71d8a6d6e316f38",
+      "pr": 527,
+      "submitted_by": "GavinNull",
+      "via": null,
+      "kind": "counterexample",
+      "title": "C.-A. Coulomb · Premier Mémoire sur l'Électricité et le Magnétisme",
+      "url": "https://www.academie-sciences.fr/pdf/dossiers/Coulomb/Coulomb_pdf/Mem1785_p569.pdf#page=5",
+      "en": "Multiplying each micrometer reading by squared separation gives a ratio of 289/288 for trial 3 divided by trial 2, within 5% of one. Adding the angular separation to each reading before multiplying gives 332639/373248, outside that tolerance.",
+      "zh": "对第 2、3 组，若只用测微计读数乘角距平方，后者与前者之比为 289/288，与 1 相差不到 5%。先把角距加回测微计读数，再乘角距平方，比值为 332639/373248，超出容差。"
     },
     "contributions/coulomb-source/rattle-coulomb-kernel.json": {
       "sha256": "5cde5b342b30d0a8c4ba7bc6199fd22a2bc294d1654f4740bf96a4170e951c28",

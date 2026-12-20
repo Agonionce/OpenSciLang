@@ -3,8 +3,10 @@
 Evaluates all six printed symbolic-regression formulas (Eqs. 3, 11-15) plus
 three literature baselines (Lund25, Kruger20, Radice18) on the 119 non-NaN
 simulations from Nedora et al. (2021) summary_table.csv (Zenodo
-10.5281/zenodo.4283517, CC-BY-4.0, SHA-256 0c623e19...ff1e). Pure stdlib,
-zero bare asserts (-I -O safe).
+https://doi.org/10.5281/zenodo.4283517, SHA-256 0c623e19...ff1e).
+The embedded excerpt retains CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+It selects columns and rows, orders the stars by mass and adds proxy group codes.
+Pure stdlib, zero bare asserts (-I -O safe).
 """
 import argparse, csv, hashlib, io, json, math, sys
 from pathlib import Path

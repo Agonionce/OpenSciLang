@@ -1,5 +1,6 @@
 """Render credited, versioned reading notes. The Casebook release stays frozen."""
 import argparse
+from collections import Counter
 from html import escape
 import hashlib
 import io
@@ -162,7 +163,19 @@ def dual(en, zh):
     return f'<span data-zh="{escape(zh)}">{escape(en, quote=False)}</span>'
 
 
-def card(path, row, revision):
+def task_counts(records):
+    return Counter(path.split("/")[1] for path in records)
+
+
+def conjecture_counts(counts):
+    catalog = json.loads((ROOT / "conjectures.json").read_bytes())
+    ids = {collection["id"] + "-" + entry["key"]
+           for collection in catalog["collections"] for entry in collection["entries"]}
+    # Keep a variant's submissions separate even when the catalog groups claims.
+    return {task: count for task, count in counts.items() if task in ids}
+
+
+def card(path, row, revision, count=1, conjecture=False):
     name, pr, via = row["submitted_by"], row["pr"], row["via"]
     kind = row["kind"]
     source = row["url"]
@@ -175,6 +188,14 @@ def card(path, row, revision):
         links.append(f'<a href="{REPO}/pull/{pr}">PR #{pr} ↗</a>')
     if via:
         links.append(f'<a href="{REPO}/pull/{via}">{dual("Merged via", "经此合并")} #{via} ↗</a>')
+    task = record.split("/")[0]
+    if count > 1:
+        label = dual(f"Compare {count} submissions", f"对照同题 {count} 份投稿")
+        links.append(f'<a class="compare-link" href="#task/{task}" hidden>{label} →</a>')
+    else:
+        links.append(f'<a class="sheet-link" href="#task/{task}" hidden>{dual("Review worksheet", "复核单")} →</a>')
+    if conjecture:
+        links.append(f'<a href="./conjectures.html#{task}">{dual("View conjecture", "查看猜想")} →</a>')
     if source.startswith("https://doi.org/"):
         doi = quote(source.removeprefix("https://doi.org/"), safe="")
         links.append(f'<a href="./paper.html#p/{doi}">{dual("Try this paper", "独立审读这篇论文")} →</a>')
@@ -205,7 +226,10 @@ def render(html):
     names = sorted({row["submitted_by"] for row in records.values() if row["submitted_by"]}, key=str.casefold)
     authors = " ".join(f'<a href="#by/{name}">@{name}</a>' for name in names)
     rows = sorted(records.items(), key=lambda pair: (-(pair[1]["pr"] or 0), pair[0]))
-    cards = "\n".join(card(path, row, rev) for path, row in rows)
+    counts = task_counts(records)
+    conjectures = conjecture_counts(counts)
+    cards = "\n".join(card(path, row, rev, counts[path.split("/")[1]], path.split("/")[1] in conjectures)
+                      for path, row in rows)
     count = len(rows)
     pin = f'<a href="{REPO}/tree/{rev}/contributions">{rev[:7]} ↗</a>'
     sections = {

@@ -142,6 +142,10 @@ def metadata(page, html, zh):
         tags.append(f'<link rel="describedby" href="{ORIGIN}codemeta.json" type="application/ld+json">')
     if page in {"paper", "explorer"}:
         tags.append(paper_pool(page))
+    if page == "conjectures":
+        counts = community.conjecture_counts(community.task_counts(community.read()["records"]))
+        tags.append('<script type="application/json" id="submission-counts">' +
+                    json.dumps(counts, separators=(",", ":"), sort_keys=True) + '</script>')
     if page == "explorer":
         tags.extend(atlas_metadata(html, url, zh))
     if page == "rounding":
