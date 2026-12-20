@@ -1,0 +1,55 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_pendulum_io_sp6d6pyq/app:pendulum_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_pendulum_io_sp6d6pyq/app:pendulum_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_pendulum_io_sp6d6pyq/app:pendulum_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_pendulum_io_sp6d6pyq/core:openscilang_pendulum_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_pendulum_io_sp6d6pyq/core/BUILD.bazel:3:15: Checking the theorem of //osc_pendulum_io_sp6d6pyq/core:openscilang_pendulum_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_pendulum_io_sp6d6pyq/core:openscilang_pendulum_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_pendulum_core --output bazel-out/k8-fastbuild/bin/osc_pendulum_io_sp6d6pyq/core/openscilang_pendulum_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_point_mass_valid` has goals that its tactic doesn't prove
+  --> osc_pendulum_io_sp6d6pyq/core/src/lib.rt:76:1
+   |
+76 | pub fn is_point_mass_valid(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { l_top : ℕ; r : ℕ; tn : ℕ; td : ℕ; tol : ℕ; }
+      ranges : { l_top : args.l_top < (2 ^ 16); r : args.r < (2 ^ 16); tn : args.tn < (2 ^ 16); td : args.td < (2 ^ 16); tol : args.tol < (2 ^ 16); }
+      valid_pendulum_input : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ValidPendulumInput l_top r tn td tol⟧ where l_top = args.l_top, r = args.r, tn = args.tn, td = args.td, tol = args.tol, result = valid_pendulum_input.result; }; }
+      if-valid_pendulum_input : { is : valid_pendulum_input.result ≡ true; }
+      lc : { result : ℕ; is : lc.result ≡ args.l_top + args.r; range : lc.result < (2 ^ 64); }
+      rq : { result : ℕ; is : rq.result ≡ args.r; range : rq.result < (2 ^ 64); }
+      tq : { result : ℕ; is : tq.result ≡ args.tol; range : tq.result < (2 ^ 64); }
+      lhs : { result : ℕ; is : lhs.result ≡ (0 * (rq.result * rq.result)) * (tq.result * tq.result); range : lhs.result < (2 ^ 64); }
+      -- no longer known: if-valid_pendulum_input, lc, rq, tq, lhs
+      if-valid_pendulum_input : { value : Bool; branch :
+      | inl way
+        if-valid_pendulum_input : { is : valid_pendulum_input.result ≡ true; }
+        lc : { result : ℕ; is : lc.result ≡ args.l_top + args.r; range : lc.result < (2 ^ 64); }
+        rq : { result : ℕ; is : rq.result ≡ args.r; range : rq.result < (2 ^ 64); }
+        tq : { result : ℕ; is : tq.result ≡ args.tol; range : tq.result < (2 ^ 64); }
+        lhs : { result : ℕ; is : lhs.result ≡ (0 * (rq.result * rq.result)) * (tq.result * tq.result); range : lhs.result < (2 ^ 64); }
+        rhs : { result : ℕ; is : rhs.result ≡ (5 * (lc.result * lc.result)) * ((2 * tq.result) + 1); range : rhs.result < (2 ^ 64); }
+        value-is : if-valid_pendulum_input.value ≡ leb lhs.result rhs.result
+      | inr way
+        if-valid_pendulum_input : { is : valid_pendulum_input.result ≡ false; }
+        value-is : if-valid_pendulum_input.value ≡ false
+      }
+    goal returns, line 88 : ⟦(result ≡ true) ↔ specs.PointMassValidRat l_top r tn td tol⟧ where l_top = args.l_top, r = args.r, tn = args.tn, td = args.td, tol = args.tol, result = if-valid_pendulum_input.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_pendulum_core.crate.needs use is_point_mass_valid-returns-goal
+      pub is_point_mass_valid-returns {𝓁} : is_point_mass_valid-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_point_mass_valid-returns known = grind_qf
+
+found 1 error
+Target //osc_pendulum_io_sp6d6pyq/app:pendulum_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.617s, Critical Path: 2.49s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully
