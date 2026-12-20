@@ -68,9 +68,21 @@
       </label>
       <div class="actions">
         <button type="button" class="btn" id="copy-list">复制整组链接</button>
-        <button type="button" class="jump" id="save-list">下载分发单 ↓</button>
+        <button type="button" class="jump" id="save-qr">整组扫码题卡 · A4 ↓</button>
+        <button type="button" class="jump" id="save-list">清单 · Markdown ↓</button>
         <button type="button" class="jump" id="save-prompts">下载整组题面 · JSONL ↓</button>
       </div>
+      <details id="batch-run">
+        <summary>用这组论文测试 Agent，邀请两人独立评审</summary>
+        <p>先下载整组 JSONL 题面和下方的评审工具，放进同一文件夹。按实际情况填写模型、工具和预算。需要 Python 3.11 或更高版本。</p>
+        <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz">下载离线评审工具 ↓</a>
+           · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md" target="_blank" rel="noopener">评审指南 ↗</a></p>
+        <pre id="prepare-command">python openscilang-papers.pyz prepare study --prompts openscilang-prompts-zh.jsonl --lang zh --model "模型和版本" --tools "原文与 Python" --budget "每篇一次首答"</pre>
+        <p>工具不会调用模型。每篇开新对话，只发 study/prompts/ 中的一份题面。把首答按原文件名存进 study/reply/，无法获取原文的说明存进 study/access/，运行错误存进 study/error/。</p>
+        <pre>python openscilang-papers.pyz review study out</pre>
+        <p>检查 out/review.html 中的首答是否暴露身份或隐私，再分别交给两位评审。缺答也计入总数。</p>
+      </details>
+      <p id="club-status" role="status"></p>
     </section>
     <section class="paper-intro">
       <div>
@@ -171,9 +183,14 @@
           <details id="preview">
             <summary>预览完整题面</summary>
             <pre id="task"></pre>
+            <div id="single-run" class="share">
+              <button type="button" id="save-one-jsonl">单篇题面 · JSONL ↓</button>
+              <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md" target="_blank" rel="noopener">离线评审指南 ↗</a>
+            </div>
           </details>
           <div class="share">
             <button type="button" id="share">复制挑战链接</button>
+            <button type="button" id="save-card">扫码题卡 · A4 ↓</button>
             <button type="button" id="badge">复制 README 徽章</button>
             <button type="button" id="copy-mcp">复制 MCP 审读指令</button>
           </div>

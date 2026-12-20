@@ -1,6 +1,7 @@
 """Exercise the L5 distribution in clean directories, without network access."""
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -38,7 +39,7 @@ class PaperRunTests(unittest.TestCase):
         with ZipFile(self.app) as archive:
             self.assertEqual(set(archive.namelist()), {
                 "__main__.py", "sources-en.jsonl", "sources-zh.jsonl", "review-template.html", "LICENSE",
-                "tasks-en.jsonl", "tasks-zh.jsonl"})
+                "tasks-en.jsonl", "tasks-zh.jsonl", "paper-en.txt", "paper-zh.txt"})
         for name, data in release.replay(self.app).items():
             self.assertTrue((release.PILOT / name).read_text("utf-8") == data, name)
         raw = rows(release.PILOT / "first-answers.jsonl")
@@ -69,7 +70,7 @@ class PaperRunTests(unittest.TestCase):
                 handout = (directory / f"{n:02}-{lang}.txt").read_text("utf-8")
                 self.assertEqual((run / "prompts" / (row["id"] + ".txt")).read_bytes(), handout.encode())
                 self.assertEqual(row["input"], handout)
-        self.assertEqual(self.cli("--version").strip(), "paper-run-2")
+        self.assertEqual(self.cli("--version").strip(), "paper-run-3")
 
     def test_handout_order_failures_and_translation_guard(self):
         run = self.draw("study", "--papers", "09", "1", "04")
@@ -163,6 +164,70 @@ class PaperRunTests(unittest.TestCase):
         (self.work / "batch").write_text(json.dumps(dict(item, reply="new")), "utf-8")
         self.cli("review", "study", "new", "--jsonl", "batch")
         self.assertNotEqual(first, (self.work / "new" / "summary.json").read_bytes())
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the website comparison")
+    def test_custom_papers_from_the_website(self):
+        script = r"""
+const P = require("./web/papers/paper-source.js");
+const lang = process.argv[1];
+const html = require("node:fs").readFileSync((lang==="zh"?"zh/":"")+"paper.html","utf8");
+const template = html.split('<pre id="paper-'+lang+'" hidden>')[1].split("</pre>")[0].replace(/\r\n/g,"\n");
+const ids = ["10.3847/1538-3881/ac8dee",P.example,"1109.4897v2","astro-ph/0206228v1",
+             "10.1234/example(2):fig","math.AG/0301001v2"];
+process.stdout.write(P.promptJSONL(P.listOf(ids),template));
+"""
+        for lang in ("en", "zh"):
+            data = subprocess.check_output(["node", "-e", script, lang], cwd=release.ROOT)
+            source = self.work / "private-bibliography.jsonl"
+            source.write_bytes(data)
+            prompts = rows(source)
+            run = self.draw(lang, "--lang", lang, "--prompts", source)
+            self.assertEqual([dict(id=r["id"], input=r["input"]) for r in rows(run / "prompts.jsonl")], prompts)
+            for row in prompts:
+                self.assertEqual((run / "prompts" / (row["id"] + ".txt")).read_bytes(), row["input"].encode())
+            self.draw("wrong", "--lang", "zh" if lang == "en" else "en", "--prompts", source, code=2)
+            source.unlink()  # A run is self-contained after preparation.
+            for outcome, n in zip(("reply", "access", "error"), (1, 2, 3)):
+                (run / outcome / f"paper-{n:02}.txt").write_bytes(("sample-" + outcome).encode())
+            report = self.work / (lang + "-out")
+            self.cli("review", run, report, code=1)
+            summary = json.loads((report / "summary.json").read_bytes())
+            self.assertEqual(summary["counts"], {"access": 1, "error": 1, "reply": 1, "missing": 3})
+            html = (report / "review.html").read_text("utf-8")
+            self.assertIn("sample-reply", html)
+            for secret in ("private-model", "private-bibliography", "quiet-budget", "sample-access", "sample-error"):
+                self.assertNotIn(secret, html)
+            manifest = run / "run.json"
+            info = json.loads(manifest.read_bytes())
+            info["selection"]["references"].reverse()
+            manifest.write_text(json.dumps(info), "utf-8")
+            self.cli("review", run, "altered", code=2)
+
+    def test_custom_export_limits_and_rejections(self):
+        path = self.work / "export.jsonl"
+        template = (release.ROOT / "prompts/paper-en.txt").read_text("utf-8").rstrip()
+
+        def row(url, n=1):
+            return dict(id=f"paper-{n:02}", input=url + "\n\n" + template.split("\n\n", 1)[1])
+
+        def export(records):
+            path.write_bytes(b"".join((json.dumps(r) + "\n").encode() for r in records))
+
+        url = "https://doi.org/10.1234/A"
+        records = [row(url + str(n), n) for n in range(1, 22)]
+        for count in [1, 20]:
+            export(records[:count])
+            run = self.draw(str(count), "--prompts", path)
+            self.assertEqual(len(rows(run / "prompts.jsonl")), count)
+        self.draw("bad", "--prompts", path, "--seed", "1", code=2)
+        self.draw("bad", "--prompts", path, "--papers", "1", code=2)
+        for bad in [[], records, [row(url, 2)], [row(url), row(url.lower(), 2)], [dict(row(url), extra=True)],
+                    [dict(row(url), input=row(url)["input"] + "\nExtra instructions")],
+                    [row("https://example.org/10.1234/foo")], [row(url + "/../x")], [row(url + "%2F")],
+                    [row("https://arxiv.org/abs/1109.4897v0")], [row("https://arxiv.org/abs/2013.01234")]]:
+            export(bad)
+            self.draw("bad", "--prompts", path, code=2)
+            self.assertFalse((self.work / "bad").exists())
 
     def test_selection_integrity(self):
         for args in (["--ids", "missing"], ["--ids", "boyle", "boyle"], ["--count", "80"],

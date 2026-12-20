@@ -22,7 +22,7 @@
  */
 // Upstream source at https://github.com/nayuki/QR-Code-generator/blob/9a217d443937f60cc56c1458c39a211d7f2d3af5/typescript-javascript/qrcodegen.ts
 // Compiled using TypeScript 5.9.3 with --module none --target ES2018 --removeComments.
-// The original license above is retained. Used only for local Figure 9 PNG export.
+// The original license above is retained. Used for local PNG and paper handout exports.
 "use strict";
 var qrcodegen;
 (function (qrcodegen) {

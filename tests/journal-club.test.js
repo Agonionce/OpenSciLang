@@ -2,6 +2,20 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const P = require("../web/papers/paper-source.js");
+
+test("an existing 1,800-character list opens its tenth paper in both languages", () => {
+  const ids = Array.from({length:10}, (_,i) => "10.1234/" + i + "a".repeat(i ? 167 : 171));
+  const items = P.listOf(ids);
+  for (const lang of ["en","zh"]) {
+    const first = new URL(P.listLink(items,lang)).hash;
+    assert.equal(first.length,1800);
+    const last = new URL(P.listLink(P.readList(first).items,lang,10)).hash;
+    assert.equal(last.length,1801);
+    assert.deepEqual(P.fromHash(last),items[9]);
+    assert.equal(P.readList(first + "x"),null);
+    assert.equal(P.readList(last + "x"),null);
+  }
+});
 const {tasks,sources} = require("../atlas.json");
 const flags = require("../atlas-flags.json");
 const ids = ["10.3390/axioms12040348", "10.5194/acp-19-5005-2019", "10.3390/math10142455"];

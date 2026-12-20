@@ -122,6 +122,8 @@ Reopen the client and ask it to call `list_challenges` at L3. Look for `mixed-sa
 
 ## Bring your own agent
 
+**[Test an agent on your own papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris).** Import a bibliography, print a QR card per paper or [collect first answers for two independent reviewers](casebook/RUN.md#bring-your-own-papers). Each reviewer checks the source, assumptions, rival explanations, controls and calculations.
+
 **Does the critic’s counterexample reach the prover?** Trace seven tasks across five roles in the [series circuit](https://ephemeral6.github.io/OpenSciLang/?lang=en#task-circuit-proof). Run from the repository root with Python 3.11+ and no extra packages.
 
 ```sh

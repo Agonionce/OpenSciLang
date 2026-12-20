@@ -122,6 +122,8 @@ codex plugin add openscilang@ephemeral6
 
 ## 带上自己的 Agent
 
+**[拿自己的论文清单考 Agent](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris)**。导入书目，每篇打印一张扫码题卡，或[把首答交给两位读者独立评审](casebook/RUN.md#用自选论文组题)，对照原文出处、隐含假设、竞争解释、对照实验和复算过程。
+
 **反例能传到最后负责证明的 Agent 手里吗？** 在仓库根目录用 Python 3.11 或更高版本演练[串联电路任务](https://ephemeral6.github.io/OpenSciLang/zh/#task-circuit-proof)。五种角色分工完成七项任务，无需安装依赖。
 
 ```sh
