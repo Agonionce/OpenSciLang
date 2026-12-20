@@ -4,6 +4,34 @@
   const site = "https://ephemeral6.github.io/OpenSciLang/";
   const example = "10.3390/axioms12040348";
 
+  // In prompts/discovery order. Match preprints only at the edition we read.
+  // The shared #set URL always expands the IDs so the assignment stays fixed.
+  const practice = [
+    ["10.3390/acoustics2010012", "research.html#layer", "Bschorr & Raida"],
+    ["astro-ph/0206228v1", "research.html#transit", "Seager & Mallén-Ornelas"],
+    ["1109.4897v2", "research.html#opera", "OPERA · v2"],
+    ["1606.02744v1", "research.html#pulsar", "Weisberg & Huang"],
+    ["10.5194/acp-19-5005-2019", "research.html#discovery-5", "Zhang et al. (2019)"],
+    ["10.3390/math10142455", "research.html#discovery-6", "Bedrikovetsky & Borazjani"],
+    ["10.3390/rs11010005", "tides.html", "Susanto et al."],
+    ["10.3390/s20051490", "research.html#sensor", "Zhang et al. (2020)"],
+    ["10.5194/amt-12-6465-2019", "research.html#pairs/overlap", "Uchiyama et al."]
+  ];
+  const key = item => item.kind === "doi" ? item.id.toLowerCase() : item.id;
+  function readingLabel(item) {
+    return practice.find(([id]) => id === key(item))?.[2] || item.label;
+  }
+  const comparisons = new Map([
+    ...practice,
+    [example, "metrics.html#independent"],
+    ["10.1103/physrevlett.119.161101", "gw170817.html"],
+    ["1710.05832v1", "gw170817.html"],
+    ["10.3390/fractalfract6060292", "https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/corner.ipynb"]
+  ]);
+  function comparison(item) {
+    return comparisons.get(key(item));
+  }
+
   // Keep Markdown delimiters out of generated links, including parentheses in DOIs.
   const encode = s => encodeURIComponent(s).replace(/[()]/g, c => c === "(" ? "%28" : "%29");
   function source(text) {
@@ -211,7 +239,7 @@
 
   function fromHash(hash) {
     if (!hash) return source(example);
-    if (hash.startsWith("#set/")) {
+    if (hash === "#practice" || hash.startsWith("#set/")) {
       const list = readList(hash);
       return list ? list.items[list.number - 1] : null;
     }
@@ -282,6 +310,7 @@
     return site + (lang === "zh" ? "zh/paper.html" : "paper.html?lang=en") + hash;
   }
   function readList(hash) {
+    if (hash === "#practice") return {items:practice.map(([id]) => source(id)), number:1};
     if (typeof hash !== "string" || hash.length > 1800) return null;
     const fields = hash.match(/^#set\/([1-9]\d?)\/([^?#\s]+)$/);
     if (!fields) return null;
@@ -333,7 +362,7 @@
     return copy.slice(0,count);
   }
 
-  const api = {example, source, fromHash, link, badge, task, review, readRIS, readBibTeX, risBytes,
+  const api = {example, source, fromHash, link, badge, task, review, comparison, readingLabel, readRIS, readBibTeX, risBytes,
     quickCopy, needsEdition, limit, listOf, listLink, readList, readingSheet, promptJSONL, eligible, drawOne, draw};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PaperSource = api;

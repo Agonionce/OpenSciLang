@@ -46,7 +46,7 @@ Drop in a [sample bibliography](https://ephemeral6.github.io/OpenSciLang/lesson/
 
 [Open the agent challenges](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) · [Review protocol](docs/research.md)
 
-Two readers can check the same answer independently and compare their reasoning. L5 has no automatic score. The worked examples are public, so this pilot cannot measure performance on unseen problems.
+[Open the nine-paper L5 reading list](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#practice). Send just one prompt or download all nine as JSONL. Save the first response, then open the comparison experiment. The examples are public. L5 has no automatic score and cannot measure performance on unseen problems.
 
 **Were five records counted twice?** A paper reports 1,192 daytime pairs, 702 nighttime pairs and 1,889 combined. Can all 24 statistics identify the merge rule? [Give an agent just the paper](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-en.txt) · [Try the reconstruction](https://ephemeral6.github.io/OpenSciLang/prompts/pairs-en.txt) · [Compare three datasets after answering](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en#pairs/overlap)
 

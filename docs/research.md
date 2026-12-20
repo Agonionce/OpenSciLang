@@ -20,6 +20,10 @@
 
 **[Nine plain-text tasks in both languages · 九份双语纯文本题面](../prompts/discovery/)**
 
+The [reading list](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#practice) assigns the same nine papers in order, using a common audit brief and each DOI or versioned arXiv ID. Download the handout for readers or JSONL for agents. Keep the first response before opening a comparison. Each experiment follows one possible claim. Another claim needs its own evidence. The OPERA exercise compares a later revision with the assigned v2.
+
+[读书会清单](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#practice)按相同顺序选用九篇论文，用统一审读要求和每篇的 DOI 或带版本号的 arXiv 编号组题。可下载分发单或给 Agent 的 JSONL。保存首答后再看对照实验。每个实验只跟进一个命题，另选命题须独立审证。OPERA 的对照还会用到指定 v2 之后的修订版。
+
 For an agent that reads URLs, send one TXT link such as [paper 07](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-en.txt). The public review page includes other material and uses JavaScript to select a task from the URL fragment. A direct request to the text file returns only the instructions and a citation. For a stricter trial, supply the text and a permitted copy of the source in isolation.
 
 支持读取链接的 Agent 可以直接接收[第 07 篇中文 TXT](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/07-zh.txt) 等单个题面链接。评审页靠脚本选题，而且含有复核提示。直接请求 TXT 只会收到题面和对应版本的原文链接。严格盲审可在隔离环境中只提供题面和有权使用的论文副本。

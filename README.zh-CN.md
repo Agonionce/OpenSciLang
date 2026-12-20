@@ -46,7 +46,7 @@
 
 [打开 Agent 挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html) · [评审协议](docs/research.md)
 
-两位读者可以独立核对同一份回答，再比较推导。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
+[打开 L5 九篇论文清单](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#practice)。只发一道题，或下载整组 JSONL。保存首答后再展开对照实验。L5 不自动打分。试行题和参考解均公开，不能据此衡量模型面对未见问题的表现。
 
 **少了五条，能断定是去重吗？** 论文列出日测 1,192 对，夜测 702 对，合并后 1,889 对。24 项统计量能确定合并规则吗？[只给 Agent 论文与盲审任务](https://ephemeral6.github.io/OpenSciLang/prompts/discovery/09-zh.txt) · [挑战全表重建](https://ephemeral6.github.io/OpenSciLang/prompts/pairs-zh.txt) · [保存首答后，比较三套数据](https://ephemeral6.github.io/OpenSciLang/zh/research.html#pairs/overlap)
 

@@ -2,7 +2,7 @@
 .reading h2 {margin:0 0 4px;font-size:25px}
 .reading p,.reading label,#organize .jump {font-size:14px}
 .reading label {min-width:0}
-.reading select {display:block;max-width:100%;width:100%;font:15px var(--mono);background:var(--paper);color:inherit;text-overflow:ellipsis;margin-top:6px;padding:10px;border-radius:4px;border:1px solid #a0ad9f}
+.reading select {display:block;max-width:100%;width:100%;font:inherit;font-size:15px;background:var(--paper);color:inherit;text-overflow:ellipsis;margin-top:6px;padding:10px;border-radius:4px;border:1px solid #a0ad9f}
 .reading .actions {margin:0;max-width:310px;flex-wrap:wrap;gap:6px 16px;font-size:14px}
 .reading .btn,#organize .btn {padding:8px 14px;font-size:14px}
 #ris {border-top:1px solid var(--edge);margin-top:18px}
