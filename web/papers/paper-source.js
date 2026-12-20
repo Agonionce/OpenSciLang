@@ -269,12 +269,13 @@
     if (!Number.isInteger(number) || number < 1 || number > items.length ||
         !listOf(items.map(item => item.id))) return null;
     const hash = "#set/" + number + "/" + items.map(item => encode(item.id)).join(",");
-    if (hash.length > 1800) return null;
+    // Keep the original first-paper limit even when the selected number gains a digit.
+    if (hash.length - String(number).length > 1799) return null;
     return site + (lang === "zh" ? "zh/paper.html" : "paper.html?lang=en") + hash;
   }
   function readList(hash) {
     if (hash === "#practice") return {items:practice.map(([id]) => source(id)), number:1};
-    if (typeof hash !== "string" || hash.length > 1800) return null;
+    if (typeof hash !== "string" || hash.length > 1801) return null;
     const fields = hash.match(/^#set\/([1-9]\d?)\/([^?#\s]+)$/);
     if (!fields) return null;
     const number = Number(fields[1]);

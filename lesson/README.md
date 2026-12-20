@@ -16,6 +16,10 @@ To rebuild the handouts with the optional Python `qrcode` package installed, run
 
 ## Journal club · 论文读书会
 
+[Make your own cards](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) from a Zotero, BibTeX or RIS export. Choose **QR cards · A4**, open the local HTML, then print or save as PDF. Give each reader a numbered card. Scan to get the task, record a claim and assumption on paper, then trade cards and try to disprove the other reader's interpretation. [Review agent replies on the same list](../casebook/RUN.md#bring-your-own-papers).
+
+[用自己的书目制作题卡](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris)。导入文献，点击“整组扫码题卡 · A4”，打开本地 HTML 打印或存成 PDF。每人按编号领一张，扫码看题，记下命题和假设，再交换题卡，尝试推翻对方的解读。[用同一组题评审 Agent 首答](../casebook/RUN.md#用自选论文组题)。
+
 [Open three papers](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [Print the A4 handout](club-en.pdf) · [Editable HTML](club-en.html) · [打开三篇论文](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [中文 A4 讲义](club-zh.pdf) · [可编辑网页版](club-zh.html)
 
 Give each group a number. Share the same link or project the QR code. Ask students to choose a claim and save their first answer before comparing work. Swap with a second reader. For examples after the activity, see [the planet detector](../audits/transit-metrics/) and [the soil and gravity-current notebook](../notebooks/first-readings.ipynb). Students can legitimately choose different claims.

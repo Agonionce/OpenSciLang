@@ -5,6 +5,14 @@
 .reading select {display:block;max-width:100%;width:100%;font:inherit;font-size:15px;background:var(--paper);color:inherit;text-overflow:ellipsis;margin-top:6px;padding:10px;border-radius:4px;border:1px solid #a0ad9f}
 .reading .actions {margin:0;max-width:310px;flex-wrap:wrap;gap:6px 16px;font-size:14px}
 .reading .btn,#organize .btn {padding:8px 14px;font-size:14px}
+#batch-run,#club-status {grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+#batch-run {border-top:1px solid var(--edge)}
+@media(max-width:720px) {#batch-run {margin-top:12px}}
+#batch-run p {max-width:82ch;margin:6px 0 10px}
+#batch-run a,#single-run a {text-decoration:underline;text-underline-offset:3px}
+#batch-run pre {font:14px/1.6 var(--mono);background:var(--paper);padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+#single-run {padding-bottom:14px}
+#club-status:empty {display:none}
 #ris {border-top:1px solid var(--edge);margin-top:18px}
 #ris label,#ris .jump,#ris .btn {font-size:14px}
 #ris input:not([type=checkbox]) {min-width:0;max-width:100%;margin:4px 0}

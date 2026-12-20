@@ -156,6 +156,8 @@
     if (get("ris").nextElementSibling !== next) next.before(get("ris"));
     group = P.readList(location.hash);
     get("reading").hidden = !group;
+    get("save-card").hidden = get("single-run").hidden = !!group;
+    get("club-status").textContent = "";
     get("pick").replaceChildren();
     if (importing) {
       get("ris").open = true;
@@ -428,7 +430,50 @@
   get("copy-list").onclick = () => copy(P.listLink(group.items,lang),
     t("Reading list copied. Everyone starts at paper 1.", "已复制整组链接。打开时默认显示第 1 篇。"));
   get("save-list").onclick = () => save("journal-club-" + lang + ".md", P.readingSheet(group.items,lang), "text/markdown");
-  get("save-prompts").onclick = () => save("prompts-" + lang + ".jsonl", P.promptJSONL(group.items,template), "application/x-ndjson");
+  get("save-prompts").onclick = () => {
+    savePrompts(group.items);
+    get("batch-run").open = true;
+  };
+  get("save-one-jsonl").onclick = () => savePrompts([current]);
+  function savePrompts(items) {
+    save("prompts-" + lang + ".jsonl", P.promptJSONL(items,template), "application/x-ndjson");
+  }
+
+  // Load the local encoder only on demand. Neither URL contains the reading list.
+  function loadScript(path) {
+    return new Promise((resolve,reject) => {
+      const script = document.createElement("script");
+      script.src = new URL(path,window.OSL.root);
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+  let handout;
+  async function cards(button, items, status) {
+    const selected = current;
+    if (!selected) return;
+    if (status === get("notice")) feedback();
+    button.disabled = true;
+    status.textContent = t("Making QR cards…","正在生成扫码题卡…");
+    try {
+      await (handout ||= Promise.all([
+        loadScript("vendor/qrcodegen.js"), loadScript("web/papers/paper-handout.js")
+      ]).catch(error => { handout = null; throw error; }));
+      if (selected !== current) return;
+      const sheet = window.PaperHandout.render(items,lang);
+      save("cards-" + lang + ".html",sheet,"text/html");
+      status.textContent = t("Open the downloaded HTML to print on A4 or save as PDF. Each QR code opens one paper.",
+        "打开下载的 HTML，按 A4 打印或另存为 PDF。每个二维码对应一篇论文。");
+    } catch {
+      if (selected === current) status.textContent = t("Could not make cards. Retry or copy the link.",
+        "题卡生成失败，请重试或复制链接。");
+    } finally {
+      button.disabled = false;
+    }
+  }
+  get("save-qr").onclick = event => cards(event.currentTarget,group.items,get("club-status"));
+  get("save-card").onclick = event => cards(event.currentTarget,[current],get("notice"));
 
   const draw = get("draw-paper");
   draw.hidden = pool.eligible.length < 2;

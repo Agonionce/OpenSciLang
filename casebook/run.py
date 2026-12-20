@@ -7,13 +7,16 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import quote, unquote
 from zipfile import ZipFile
 
-VERSION = "paper-run-2"
+VERSION = "paper-run-3"
 REVIEW_FORMAT = "paper-run-1"  # Preserve batch IDs and drafts for unchanged inputs.
 PAPERS = {f"{n:02}": "discovery" if n == 1 else f"discovery-{n}" for n in range(1, 10)}
 LIMIT = 128 * 1024
 KINDS = ("reply", "access", "error")
+DOI = "https://doi.org/"
+ARXIV = "https://arxiv.org/abs/"
 
 
 def resource(name):
@@ -23,6 +26,8 @@ def resource(name):
     base = Path(__file__).resolve().parent
     if name.startswith("tasks-"):
         base = base.parent / "prompts" / "discovery"
+    elif name.startswith("paper-"):
+        base = base.parent / "prompts"
     return (base / name).read_text(encoding="utf-8")
 
 
@@ -92,7 +97,71 @@ def select(pool, selection):
     return sorted(pool, key=lambda k: digest(f"{seed}/{k}"))[:count]
 
 
+def valid_reference(url):
+    """Accept only canonical URLs produced by web/papers/paper-reference.js."""
+    if not isinstance(url, str) or len(url) > 1024 or not url.isascii():
+        return False
+    if url.startswith(DOI):
+        identifier = unquote(url[len(DOI):])
+        return (len(identifier) <= 320 and
+                bool(re.fullmatch(r"10\.[0-9]{4,9}/[-._;()/:A-Za-z0-9]+", identifier)) and
+                not {".", ".."}.intersection(identifier.split("/")) and
+                url == DOI + quote(identifier))
+    if not url.startswith(ARXIV) or len(url[len(ARXIV):]) > 320:
+        return False
+    match = re.fullmatch(r"(?:([a-z]+(?:-[a-z]+)*(?:\.[A-Z]{2})?)/)?"
+                         r"(\d\d(?:0[1-9]|1[012]))(\.?)(\d{3,5})(?:v[1-9]\d*)?", url[len(ARXIV):])
+    if not match:
+        return False
+    archive, date, dot, number = match.groups()
+    if int(number) == 0:
+        return False
+    if archive:
+        return not dot and len(number) == 3 and (date <= "0703" or date >= "9108")
+    return dot == "." and date >= "0704" and len(number) == (4 if date < "1501" else 5)
+
+
+def custom_tasks(lang, urls):
+    if not isinstance(urls, list) or not 1 <= len(urls) <= 20:
+        raise ValueError("Expected 1 to 20 papers")
+    template = resource(f"paper-{lang}.txt").rstrip("\n")
+    citation, instructions = template.split("\n\n", 1)
+    example = citation.splitlines()[-1]
+    rows, seen = [], set()
+    for n, url in enumerate(urls, 1):
+        if not valid_reference(url) or url.lower() in seen:
+            raise ValueError(f"Invalid or duplicate paper {n}. Export distinct identifiers from the paper page.")
+        seen.add(url.lower())
+        text = template if url == example else url + "\n\n" + instructions
+        rows.append({"id": f"paper-{n:02}", "input": text, "key": digest(text)})
+    return rows
+
+
+def import_prompts(path, lang):
+    # Never accept arbitrary instructions, titles or file paths from the export.
+    records = []
+    urls = []
+    for n, line in enumerate(read(path, LIMIT).splitlines(), 1):
+        record = json.loads(line, object_pairs_hook=unique)
+        if not isinstance(record, dict) or not isinstance(record.get("input"), str):
+            raise ValueError(f"Expected an exported paper prompt on line {n}")
+        urls.append(record["input"].partition("\n\n")[0].split("\n")[-1])
+        records.append(record)
+    for n, task in enumerate(custom_tasks(lang, urls), 1):
+        if records[n-1] != {"id": task["id"], "input": task["input"]}:
+            raise ValueError(f"Changed prompt or ID on line {n}. Check --lang and the website export.")
+        url = urls[n-1]
+        if ((url.startswith(ARXIV) and not re.search(r"v\d+$", url)) or
+                url.lower().startswith(DOI + "10.48550/arxiv.")):
+            print(f"Warning: {task['id']} may change. Record the exact arXiv version.", file=sys.stderr)
+    return {"references": urls}
+
+
 def tasks(lang, selection):
+    if lang not in ("en", "zh"):
+        raise ValueError("Unknown language")
+    if isinstance(selection, dict) and set(selection) == {"references"}:
+        return custom_tasks(lang, selection["references"])
     if isinstance(selection, dict) and set(selection) == {"papers"}:
         numbers = selection["papers"]
         if (not isinstance(numbers, list) or not numbers or
@@ -108,9 +177,11 @@ def tasks(lang, selection):
 
 
 def prepare(args):
-    if (args.ids or args.papers) and args.seed is not None:
+    if (args.ids or args.papers or args.prompts) and args.seed is not None:
         raise ValueError("Use --seed only for casebook sampling")
-    if args.papers:
+    if args.prompts:
+        selection = import_prompts(args.prompts, args.lang)
+    elif args.papers:
         selection = {"papers": list(PAPERS) if args.papers == ["all"] else
                      [n.zfill(2) for n in args.papers]}
     elif args.ids:
@@ -139,8 +210,11 @@ def prepare(args):
 
 def load_tasks(run):
     manifest = json.loads(read(run / "run.json", LIMIT), object_pairs_hook=unique)
-    if not isinstance(manifest, dict) or manifest.get("version") not in ("paper-run-1", VERSION):
+    if not isinstance(manifest, dict) or manifest.get("version") not in ("paper-run-1", "paper-run-2", VERSION):
         raise ValueError("Unknown run version")
+    if (manifest["version"] != VERSION and isinstance(manifest.get("selection"), dict)
+            and "references" in manifest["selection"]):
+        raise ValueError("Custom prompts require paper-run-3")
     for field in ("model", "tools", "budget", "prepared"):
         if not isinstance(manifest.get(field), str) or not manifest[field].strip():
             raise ValueError("Missing run notes")
@@ -230,6 +304,7 @@ def main(argv=None):
     draw.add_argument("run", type=Path)
     draw.add_argument("--lang", choices=("en", "zh"), default="en")
     group = draw.add_mutually_exclusive_group()
+    group.add_argument("--prompts", type=Path, help="OpenSciLang paper page JSONL export in the selected language")
     group.add_argument("--papers", nargs="+", help="L5 handout numbers in order (01 to 09), or all")
     group.add_argument("--ids", nargs="+", help="fixed casebook IDs in the requested order")
     group.add_argument("--count", type=int, default=3, help="number of distinct sources (default 3)")

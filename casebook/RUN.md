@@ -6,7 +6,7 @@ Give each fresh agent session one primary source and a question that leaves the 
 
 ## Run your own agent
 
-Download [openscilang-papers.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-2/openscilang-papers.pyz) and use Python 3.11 or newer. From a checkout use `python casebook/run.py` instead. The program works offline and never calls a model. Your agent will need access to the papers.
+Download [openscilang-papers.pyz](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz) and use Python 3.11 or newer. From a checkout use `python casebook/run.py` instead. The program works offline and never calls a model. Your agent will need access to the papers.
 
 1. Choose your model, tools, budget and sample **before** starting. Replace the example values with the actual conditions.
 
@@ -29,6 +29,18 @@ python openscilang-papers.pyz review study out
 5. Each reader works separately. Check source attribution, assumptions, rival explanations, falsification and control, and reproduction and limits. Give a reason for each judgment. Save a local draft before closing the tab. Export a complete review from each reader, then load the two JSON files under **Compare two independent reviews**. Discuss the reasons even where ratings agree. The file compares the same visible batch only.
 
 Use a new directory for each run or report. **Exit 0** means every source has a reply, **1** means the report was produced with gaps, and **2** means the input or file operation failed. A reply can be wrong. All requested sources stay in the denominator.
+
+## Bring your own papers
+
+Start with [a bibliography](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#ris) or [paste DOI and arXiv IDs](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en#organize). Choose 2–20 papers and click **All prompts · JSONL**. For one paper, expand **Preview the full prompt** and choose **One prompt · JSONL**. In the same folder as the download and runner, use this command in place of step 1 above.
+
+```sh
+python openscilang-papers.pyz prepare study --prompts openscilang-prompts-en.jsonl --lang en --model "model and version" --tools "papers and Python" --budget "one reply per paper"
+```
+
+Then follow steps 2–5. Each paper gets a number such as `paper-01`. The tool checks the ordered IDs, source URLs and exact English or Chinese instructions before preparing any files. It stores the selection, so the original export is no longer required for review. Give your batch client the resulting `study/prompts.jsonl` with its content keys. A handout number like `--papers 03` refers to a separate fixed prompt, even if the source is the same.
+
+For a group discussion, select **QR cards · A4**. Open the downloaded HTML and print or save as PDF. Each code opens one paper in the selected language. Cards exclude import notes, filenames and answers. Check the identifiers before distributing them. Record the exact edition you used, especially when an arXiv version is missing. Familiarity with a paper or its solutions is still possible.
 
 ## Connect an existing runner
 
@@ -54,11 +66,25 @@ Use either JSONL or individual files. The limits are 128 KiB per response and 16
 
 For the [79-source casebook](METHOD.md), a fixed seed orders distinct source IDs by SHA-256 of `seed/id`, so translations stay paired. To repeat the casebook trial, replace `--papers 02 03 04` with `--ids ref-06b1e978e6c8 ref-bcfed489d60c ref-c79db889c7b4`. For an exact replay use [first-answers.jsonl](pilot/first-answers.jsonl) with `--jsonl` and English prompts. Some editions are hard to access and multiple sources may share a mechanism. A new seed cannot establish novelty or independence.
 
-Use `python openscilang-papers.pyz --version` to check for `paper-run-2`. It can still read earlier studies. Review files retain the `paper-run-1` data format so drafts for an unchanged batch still work.
+Use `python openscilang-papers.pyz --version` to check for `paper-run-3`. It can still read earlier studies. Review files retain the `paper-run-1` data format so drafts for an unchanged batch still work.
 
 ## 中文
 
-[试评第 02–04 题英文首答](https://ephemeral6.github.io/OpenSciLang/casebook/arxiv/review.html?lang=zh) · [复算这次试验](arxiv/#中文) · [另一组案例库试验](pilot/#中文) · [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-2/openscilang-papers.pyz)
+[试评第 02–04 题英文首答](https://ephemeral6.github.io/OpenSciLang/casebook/arxiv/review.html?lang=zh) · [复算这次试验](arxiv/#中文) · [另一组案例库试验](pilot/#中文) · [下载离线工具](https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz)
+
+### 用自选论文组题
+
+[导入 Zotero、BibTeX 或 RIS](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris)，也可以[直接粘贴论文编号](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#organize)。选 2 到 20 篇后点击“下载整组题面 · JSONL”。单篇可以展开“预览完整题面”，下载单篇 JSONL。将题面和评审工具放在同一文件夹，按实际情况改写下方命令。完成后从第 2 步开始记录首答。
+
+```sh
+python openscilang-papers.pyz prepare study --prompts openscilang-prompts-zh.jsonl --lang zh --model "模型和版本" --tools "原文与 Python" --budget "每篇一次首答"
+```
+
+工具会核对清单顺序、文献链接和题面原文，保留本批次的选题与指纹。准备好后，复核无需原始导出文件。批量调用请用带 `key` 的 `study/prompts.jsonl`。自选题按 `paper-01` 等编号，与下文固定九篇题单的题面不同。
+
+读书会可点击“整组扫码题卡 · A4”，打开下载的 HTML，打印或另存为 PDF。每个二维码指向对应语言的单篇题面，卡片不含导入笔记、文件名或首答。分发前请检查编号，记录实际阅读的版本。自选论文也可能在模型训练中出现过。
+
+### 使用固定题单
 
 需要 Python 3.11 或更高版本。无需安装依赖。工具本身离线运行，Agent 需要另行取得所选版本的论文。使用仓库源码时将命令开头替换为 `python casebook/run.py`。
 
@@ -66,7 +92,7 @@ Use `python openscilang-papers.pyz --version` to check for `paper-run-2`. It can
 python openscilang-papers.pyz prepare study --lang zh --papers 02 03 04 --model "实际模型及版本" --tools "原文访问与 Python" --budget "每篇一次首答，限时十分钟"
 ```
 
-按[九篇论文题单](../prompts/discovery/)的编号任选，工具保留输入顺序。将 `--papers 02 03 04` 改为 `--papers all` 即可选取全部九篇。若要从另一套 79 份来源的案例库抽样，改用 `--count 3 --seed 19`。用 `--version` 确认工具为 `paper-run-2`。它能读取旧批次，评审文件仍沿用 `paper-run-1` 格式，相同批次可以载入原来的草稿。
+按[九篇论文题单](../prompts/discovery/)的编号任选，工具保留输入顺序。将 `--papers 02 03 04` 改为 `--papers all` 即可选取全部九篇。若要从另一套 79 份来源的案例库抽样，改用 `--count 3 --seed 19`。用 `--version` 确认工具为 `paper-run-3`。它能读取旧批次，评审文件仍沿用 `paper-run-1` 格式，相同批次可以载入原来的草稿。
 
 1. 先确定抽样、模型、工具权限和预算，按实际设置填写。相同种子在中英文题库中抽到相同的来源。保留本地的 `study/run.json` 和实际消耗记录。
 2. 每篇论文开一个新会话，只发送 `study/prompts/` 下对应文件的正文。由 Agent 自行选择主张、建模并寻找反例。首答前不提供其他答卷、仓库内容或反馈。

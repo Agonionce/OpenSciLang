@@ -20,6 +20,8 @@ def build(path):
         files[name] = BOOK / name
     for name in ("tasks-en.jsonl", "tasks-zh.jsonl"):
         files[name] = ROOT / "prompts" / "discovery" / name
+    for name in ("paper-en.txt", "paper-zh.txt"):
+        files[name] = ROOT / "prompts" / name
     with ZipFile(path, "w") as archive:
         for name, source in files.items():
             archive.writestr(ZipInfo(name), source.read_text(encoding="utf-8"), compress_type=ZIP_DEFLATED)
