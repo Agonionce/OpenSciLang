@@ -6,6 +6,49 @@ const path = require("node:path");
 const P = require("../paper-source.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8").replace(/\r/g,"");
 
+test("practice follows the nine discovery readings without including reviews in agent inputs", () => {
+  const {items,number} = P.readList("#practice");
+  assert.equal(items.length,9);
+  assert.equal(new Set(items.map(P.readingLabel)).size,9);
+  assert.equal(number,1);
+  assert.deepEqual(P.fromHash("#practice"),items[0]);
+  const targets = ["research.html#layer", "research.html#transit", "research.html#opera", "research.html#pulsar",
+    "research.html#discovery-5", "research.html#discovery-6", "tides.html", "research.html#sensor",
+    "research.html#pairs/overlap"];
+  assert.deepEqual(items.map(P.comparison),targets);
+  for (const lang of ["en","zh"]) {
+    const prefix = lang === "en" ? "" : "zh/";
+    assert.match(read(prefix+"paper.html"), /href="#practice"/);
+    const template = read("prompts/paper-"+lang+".txt").trim();
+    const input = P.promptJSONL(items,template).trim().split("\n").map(line=>JSON.parse(line));
+    assert.equal(input.length,9);
+    items.forEach((item,i) => {
+      const prompt = read("prompts/discovery/0"+(i+1)+"-"+lang+".txt");
+      assert.equal(P.readingLabel(item).split(" ")[0], prompt.split("\n")[2].split(/[ ,]/)[0]);
+      if (item.kind === "arxiv") assert.ok(prompt.includes(item.id));
+      const hash = new URL(P.listLink(items,lang,i+1)).hash;
+      assert.ok(hash.startsWith("#set/"));
+      assert.deepEqual(P.fromHash(hash),item);
+      assert.deepEqual(P.readList(hash).items,items);
+      assert.equal(input[i].input,item.url + template.slice(template.indexOf("\n\n")));
+      assert.ok(!input[i].input.includes(targets[i]));
+      assert.ok(read(prefix+targets[i].split("#")[0]).includes("<html"));
+    });
+  }
+});
+
+test("comparison links tolerate DOI case but require the specified arXiv edition", () => {
+  for (const ref of ["10.1103/PhysRevLett.119.161101","1710.05832v1"]) {
+    assert.equal(P.comparison(P.source(ref)),"gw170817.html");
+  }
+  for (const ref of ["1109.4897", "1109.4897v4", "1606.02744v2", "1710.05832v2","10.1234/other"]) {
+    assert.equal(P.comparison(P.source(ref)),undefined);
+  }
+  assert.equal(P.comparison(P.source("10.5194/AMT-12-6465-2019")), "research.html#pairs/overlap");
+  assert.equal(P.comparison(P.source(P.example)), "metrics.html#independent");
+  assert.match(P.comparison(P.source("10.3390/fractalfract6060292")), /corner\.ipynb$/);
+});
+
 test("DOIs retain case and punctuation, leaving browser tracking and fragments behind", () => {
   const doi = P.source("10.1016/A(B)/C;D:7");
   assert.equal(doi.url, "https://doi.org/10.1016/A%28B%29/C%3BD%3A7");

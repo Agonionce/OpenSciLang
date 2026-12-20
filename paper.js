@@ -11,15 +11,6 @@
   const pool = JSON.parse(get("paper-pool").textContent);
   const identifiers = new Map(Object.keys(pool.titles).map(doi => [doi.toLowerCase(), doi]));
   const doiFor = item => item?.kind === "doi" && identifiers.get(item.id.toLowerCase());
-  const corner = "10.3390/fractalfract6060292";
-  const comparisons = new Map([
-    [P.example, "metrics.html#independent"],
-    ["10.5194/acp-19-5005-2019","research.html#discovery-5"],
-    ["10.3390/math10142455","research.html#discovery-6"],
-    ["10.3390/rs11010005","tides.html"],
-    ["10.3390/s20051490","research.html#sensor"],
-    ["astro-ph/0206228v1","research.html#transit"]
-  ]);
   let current, prompt, noticeTimer, group;
   if (location.hash && P.fromHash(location.hash)) document.body.classList.add("shared");
 
@@ -105,10 +96,9 @@
       ? t("This may open the latest version. Enter the arXiv ID with a version such as v1 to fix the edition.",
           "这可能指向最新版。要固定版本，请直接输入带 v1 等后缀的 arXiv 编号。")
       : item.id === P.example ? template.split("\n")[0] : pool.titles[doiFor(item)] || "";
-    const id = doiFor(item) || item.id;
-    get("compare").hidden = !comparisons.has(id) && id !== corner;
-    if (id === corner) get("reference").href = "https://github.com/Ephemeral6/OpenSciLang/blob/main/notebooks/corner.ipynb";
-    else if (comparisons.has(id)) get("reference").href = pageURL(comparisons.get(id));
+    const target = P.comparison(item);
+    get("compare").hidden = !target;
+    if (target) get("reference").href = target.startsWith("https:") ? target : pageURL(target);
     else get("reference").removeAttribute("href");
     for (const button of document.querySelectorAll("[data-id]")) {
       button.setAttribute("aria-pressed", String(button.dataset.id === item.id));
@@ -161,8 +151,11 @@
     if (group) {
       get("organize").open = false;
       const {items, number} = group;
-      get("pick").replaceChildren(...items.map((item, index) =>
-        new Option((index + 1) + " / " + items.length + " · " + item.label, String(index + 1))));
+      get("pick").replaceChildren(...items.map((item, index) => {
+        const option = new Option((index + 1) + "/" + items.length + " · " + P.readingLabel(item), String(index + 1));
+        option.title = item.label;
+        return option;
+      }));
       get("pick").value = String(number);
       get("list-input").value = items.map(item => item.id).join("\n");
       get("list-error").textContent = "";
