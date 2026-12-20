@@ -1,5 +1,7 @@
 # 让多个 Agent 协作
 
+已有投稿或猜想时，可用 [`swarm.py follow` 接力复核](followup.md)。[第 233 条实跑](../audits/claude-gg-233/README.md)展示了参与者如何改变追问，以及程序何时停下来等证据。
+
 [English](agents-en.md) · [复跑 100 进程实验与 50 主题文献核对](parallel.md) · [电路构建负对照](negative-control.md)
 
 在仓库根目录用 Python 3.11 或更新版本运行。调度器读取本地[精选目录](../catalog.json)、[候选目录](../atlas.json)和[猜想库](../conjectures.json)，无需安装第三方包。它不会自动认领 GitHub 任务、上传结果或运行生成的代码。

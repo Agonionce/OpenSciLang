@@ -37,6 +37,8 @@ select {font:inherit;padding:6px 24px 6px 8px;background:var(--paper);border:1px
 .lab-link:hover {color:var(--paper);background:var(--ink)}
 .trail {margin-top:14px;gap:8px 22px}
 .trail .permalink {color:var(--muted);margin-left:auto}
+.tr-open.tr-follow {display:block;color:#145745;background:#e6f1ea;border-radius:4px;padding:6px 10px}
+.tr-profile .tr-follow {margin-top:12px}
 .trail .compare-link {color:var(--accent);font-weight:600}
 #comparison {display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:22px 26px;margin:0 0 14px;background:var(--faint);border-left:4px solid #173e36;scroll-margin-top:88px}
 #comparison>div:first-child {flex:1 1 390px;min-width:0;max-width:65ch}
