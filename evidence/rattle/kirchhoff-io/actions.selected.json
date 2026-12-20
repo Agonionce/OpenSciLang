@@ -1,0 +1,528 @@
+[
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "5b74eda6454580b0b23952aa323dd6b58e17e57d5a84dfb53f779709c9a01711",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2150834"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/core:openscilang_kirchhoff_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "549691e5d8df0bfe2f68ab101e10098ba9decde71192590848780e3b1d20e6b4",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2331832"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.typing"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "5b74eda6454580b0b23952aa323dd6b58e17e57d5a84dfb53f779709c9a01711",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2150834"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.theorem"
+      }
+    ],
+    "mnemonic": "RattleTyping",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/core:openscilang_kirchhoff_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "c2f961736471f0ff14f13c6ec827049a56f35e8a284e595a58d17a999a5c9bce",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2936788"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/app:kirchhoff_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "6431543d88e12eac7c82979e004cb555a7df2cc403a8af256864438dcdcea514",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83976"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "kirchhoff_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "549691e5d8df0bfe2f68ab101e10098ba9decde71192590848780e3b1d20e6b4",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2331832"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "c2f961736471f0ff14f13c6ec827049a56f35e8a284e595a58d17a999a5c9bce",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2936788"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/app:kirchhoff_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "6431543d88e12eac7c82979e004cb555a7df2cc403a8af256864438dcdcea514",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83976"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "6431543d88e12eac7c82979e004cb555a7df2cc403a8af256864438dcdcea514",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83976"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/app:kirchhoff_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "c2f961736471f0ff14f13c6ec827049a56f35e8a284e595a58d17a999a5c9bce",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2936788"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/app:kirchhoff_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "215ad606bc44b997817849b5fd5928d74740fdbf00dec301a017bb7f7c53459d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "63528"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "kirchhoff_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "-O3",
+      "--whole-program",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "549691e5d8df0bfe2f68ab101e10098ba9decde71192590848780e3b1d20e6b4",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2331832"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/core/openscilang_kirchhoff_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "c2f961736471f0ff14f13c6ec827049a56f35e8a284e595a58d17a999a5c9bce",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2936788"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/app:kirchhoff_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "215ad606bc44b997817849b5fd5928d74740fdbf00dec301a017bb7f7c53459d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "63528"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "215ad606bc44b997817849b5fd5928d74740fdbf00dec301a017bb7f7c53459d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "63528"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_681cp284/app/kirchhoff_io.o3.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_kirchhoff_io_681cp284/app:kirchhoff_io.o3"
+  }
+]
