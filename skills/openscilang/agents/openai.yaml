@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenSciLang"
   short_description: "Audit papers and reproduce scientific claims"
-  default_prompt: "Use $openscilang to audit one claim in my paper, reproduce the calculation and test a competing explanation."
+  default_prompt: "Use $openscilang to run reconstruct --demo --json with the bundled synthetic data. How many errors can this report hide? Show a table and check it."

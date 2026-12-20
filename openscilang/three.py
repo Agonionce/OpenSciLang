@@ -48,12 +48,14 @@ class ThreeReconstruction:
         tables = self._min_tables if side == "min" else self._max_tables
         return tables[3*i + j]
 
+    # package-only: browser
     def replay_url(self, lang: str = "en") -> str:
         """Build a local link containing scores and supports without class names."""
         if lang not in ("en", "zh"):
             raise ValueError("Choose en or zh")
         page = "zh/three-classes.html" if lang == "zh" else "three-classes.html?lang=en"
         return "https://ephemeral6.github.io/OpenSciLang/" + page + "#t1/" + "/".join(self._numbers)
+    # end package-only
 
     def as_dict(self) -> dict:
         """Return JSON-compatible fields without labels or a sharing URL."""

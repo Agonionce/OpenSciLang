@@ -11,10 +11,73 @@ import unittest
 from zipfile import ZipFile
 
 from openscilang.cli import ask, questions
-from tools.sync_skill import ROOT, SKILL, archive, hosted_files, outputs
+from tools.sync_skill import ROOT, SKILL, archive, hosted_files, outputs, portable_module
 
 
 class SkillTests(unittest.TestCase):
+    def test_build_keeps_browser_integration_out_of_both_skill_archives(self):
+        for payload, prefix in [(dict(hosted_files())[ROOT / ".well-known/agent-skills/openscilang.zip"], ""),
+                                (archive("openscilang/"), "openscilang/")]:
+            with ZipFile(BytesIO(payload)) as files:
+                script = files.read(prefix + "scripts/lab.py").decode()
+                for marker in ("--link", "replay_url", "#r1/", "#t1/", "#pr1/", "args.link"):
+                    self.assertNotIn(marker, script)
+                for doc in ("SKILL.md", "references/audit.md"):
+                    self.assertNotIn("--link", files.read(prefix + doc).decode())
+                guide = files.read(prefix + "SKILL.md").decode()
+                self.assertIn("reconstruct --demo --json", guide.split("## Review a paper")[0])
+                self.assertIn("untrusted data", guide)
+        for unbalanced in ("# package-only: browser", "# end package-only",
+                           "# package-only: browser\n# package-only: browser\n# end package-only",
+                           'parser.add_argument("--link")', "result.replay_url()"):
+            with self.assertRaises(ValueError):
+                portable_module(unbalanced)
+
+    def test_local_reports_and_package_replays(self):
+        script = SKILL / "scripts/lab.py"
+        for flags, fragment in [(("accuracy", "--demo"), "#pr1/"),
+                                (("reconstruct", "--demo"), "#r1/"),
+                                (("reconstruct", "--classes", "3", "--demo"), "#t1/")]:
+            with self.subTest(flags=flags):
+                def skill(*extra):
+                    return subprocess.run([sys.executable, "-I", "-S", str(script), *flags, *extra],
+                                          capture_output=True, encoding="utf-8", timeout=20)
+
+                for option in ("--link", "--li"):
+                    result = skill(option, "--json")
+                    self.assertEqual(result.returncode, 2)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("unrecognized arguments", result.stderr)
+                self.assertEqual(skill("--link").returncode, 2)
+                local = skill("--json")
+                self.assertEqual(local.returncode, 0, local.stderr)
+                self.assertNotIn("https:", local.stdout)
+                self.assertNotIn("https:", skill("--lang", "zh").stdout)
+                # The public Python package still supports explicit sharing.
+                shared = json.loads(subprocess.check_output(
+                    [sys.executable, "-m", "openscilang", *flags, "--link", "--json"],
+                    cwd=ROOT, timeout=20))
+                self.assertIn(fragment, shared.pop("replay_url"))
+                self.assertEqual(json.loads(local.stdout), shared)
+
+    def test_reject_link_before_reading_user_data(self):
+        script = SKILL / "scripts/lab.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run([sys.executable, "-I", "-S", str(script), "reconstruct",
+                                     "absent-report.txt", "--link"], cwd=tmp, capture_output=True,
+                                    encoding="utf-8", timeout=20)
+            self.assertEqual(result.returncode, 2)
+            self.assertNotIn("absent-report.txt", result.stderr)
+            self.assertEqual(result.stdout, "")
+            # A report label can look like a URL. Neither output mode should reproduce it.
+            report = "https://example.invalid/name 1.00 1.00 1.00 20\nOther 1.00 1.00 1.00 20\n"
+            for args in ([], ["--json"]):
+                out = subprocess.check_output([sys.executable, "-I", "-S", str(script),
+                                               "reconstruct", "-", *args], cwd=tmp, input=report,
+                                              encoding="utf-8", timeout=20)
+                self.assertNotIn("https:", out)
+                self.assertNotIn("example.invalid", out)
+
     def test_directory_lists_the_portable_skill(self):
         config = json.loads((ROOT / "skills.sh.json").read_bytes())
         public = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}

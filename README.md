@@ -58,6 +58,8 @@ Send one prompt in a fresh chat. Save the first response before comparing experi
 
 [Inspect the openscilang skill](skills/openscilang/), then run one command in your project. Installation uses Node.js. The offline checks use Python 3.11+. [Manual setup and removal](docs/lab.md#install) · [Plugin with MCP tools](plugins/)
 
+For sensitive reports, [run the script locally](docs/lab.md#local-reports) outside a model session. The current standalone skill keeps scores out of URLs.
+
 **Codex**
 
 ```sh
