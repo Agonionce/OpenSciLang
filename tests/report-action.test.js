@@ -8,6 +8,8 @@ const path = require("node:path");
 const folder = path.join(__dirname, "../actions/classification-report");
 const example = name => fs.readFileSync(path.join(folder,"examples",name+".txt"),"utf8");
 const coarse = example("digits-2");
+const ci = require("../web/reports/report-ci.js");
+const audit = require("../web/reports/report-core.js");
 
 function check(t, content, extra = {}, file = "input report.txt") {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),"osl-ci-"));
@@ -58,6 +60,51 @@ test("fixed total errors do not imply a unique table", t => {
   const strict = check(t,report,{"INPUT_REQUIRE-UNIQUE":"true"});
   assert.equal(strict.code,1);
   assert.equal(strict.outputs.policy,"failed");
+});
+
+test("the download, bilingual setup and checked-in workflow agree, including for unrelated PRs", () => {
+  const read = file => fs.readFileSync(path.join(folder,file),"utf8").replaceAll("\r\n","\n");
+  const defaultYaml = read("examples/check-report.yml");
+  assert.equal(ci.workflow("total"), defaultYaml);
+  assert.ok(read("README.md").includes("```yaml\n" + defaultYaml + "```"));
+  const base = defaultYaml.replace("          max-error-span: '0'\n","");
+  assert.equal(ci.workflow("compatible"),base);
+  assert.equal(ci.workflow("unique"),base + "          require-unique: 'true'\n");
+  assert.throws(() => ci.workflow("total\nrun: echo"), RangeError);
+  assert.match(base,/^on:\n  pull_request:\n  merge_group:\n  workflow_dispatch:\n/m);
+  assert.doesNotMatch(base,/paths|branches|if:|include-replay|\$\{\{/);
+  assert.match(base,/permissions:\n  contents: read\n/);
+  assert.match(base,/persist-credentials: false/);
+  assert.match(base,/name: OpenSciLang report precision/);
+  assert.equal((base.match(/uses: [\w/-]+@[\da-f]{40}\b/g) || []).length, 2);
+});
+
+test("each browser rule matches the Action on downloaded examples and failed checks", t => {
+  const examples = ci.examples.map(audit.decode);
+  assert.deepEqual(examples, ["digits-2","digits-4","same-total"].map(name =>
+    audit.normalized(audit.parse(example(name)))));
+  const label = coarse.replace(" A ", " 私有 ");
+  const atLimit = label + " ".repeat(16384 - Buffer.byteLength(label));
+  const cases = [...examples, atLimit, atLimit+" ", "bad text", coarse.replace(/accuracy +1\.00/,"accuracy 0.60"),
+    "A 1 1 1 1000000000\nB 1 1 1 1000000000\naccuracy 0.90 2000000000"];
+  for (const text of cases) {
+    let solved, issue;
+    try { solved = audit.solve(audit.parse(text)); }
+    catch (e) { assert.ok(e instanceof RangeError); issue = e.message; }
+    for (const rule of ["compatible","total","unique"]) {
+      const options = Object.fromEntries(Array.from(ci.workflow(rule).matchAll(/^          ([a-z-]+): '(.+)'$/gm),
+        ([,key,value]) => ["INPUT_"+key.toUpperCase(), value]));
+      const {outputs,code} = check(t,text,options);
+      const p = ci.preview(rule,solved,text,issue);
+      const status = outputs.status === "compatible" ? outputs.policy : outputs.status;
+      assert.equal(p.status,text === atLimit+" " ? "oversize" : status);
+      assert.equal(p.status === "passed",code === 0);
+      if (p.count) assert.deepEqual([String(p.count),String(p.low),String(p.high)],
+        [outputs.count,outputs["min-errors"],outputs["max-errors"]]);
+    }
+  }
+  for (const issue of ["edited","link"])
+    assert.equal(ci.preview("total",null,"",issue).status,"pending");
 });
 
 test("outputs preserve big integers and distinguish contradictions from search limits", t => {

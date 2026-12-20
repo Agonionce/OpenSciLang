@@ -28,6 +28,7 @@
   <script defer src="./web/shared/lang.js"></script>
   <script defer src="./web/reports/report-core.js"></script>
   <script defer src="./web/reports/model-card.js"></script>
+  <script defer src="./web/reports/report-ci.js"></script>
   <script defer src="./web/reports/classification-report.js"></script>
 </head>
 <body id="top">
@@ -82,6 +83,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <div class="report-buttons">
           <button id="run" type="button" class="btn primary" data-zh="反推矩阵 →">Reconstruct →</button>
           <button id="clear" type="button" class="quiet" data-zh="清空">Clear</button>
+          <a href="#ci" class="guide" data-zh="试跑 PR 检查">Try a PR check</a>
           <a href="#format" class="guide" data-zh="输入格式">Input guide</a>
         </div>
         <p id="privacy" data-zh="只需汇总表。类别名按顺序替换为 A、B。请勿粘贴样本明细。">Use summary rows only. Labels become A and B in order. Leave out individual records.</p>
@@ -110,6 +112,42 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
       <p id="copy-note" role="status"></p>
       <textarea id="fallback" rows="4" readonly hidden aria-label="Text to copy" data-zh-aria-label="手动复制内容"></textarea>
     </div>
+    <section class="report-notes" id="ci" aria-labelledby="ci-title">
+      <div>
+        <p class="eyebrow">GitHub Actions</p>
+        <h2 id="ci-title" data-zh="这份报告能通过检查吗？">Would this report pass?</h2>
+        <div id="ci-controls" hidden>
+          <label for="ci-policy" data-zh="合并前需要满足什么条件？">What should a pull request require?</label>
+          <select id="ci-policy">
+            <option value="compatible" data-zh="至少存在一张相容矩阵">At least one possible matrix</option>
+            <option value="total" selected data-zh="错误总数唯一">An unambiguous error count</option>
+            <option value="unique" data-zh="混淆矩阵唯一">Exactly one possible matrix</option>
+          </select>
+          <p id="ci-current" role="status" aria-atomic="true"></p>
+          <p class="ci-hint"><a href="#workbench" class="guide" data-zh="换一份报告复算 ↑">Check another report ↑</a></p>
+          <table>
+            <caption data-zh="点击合成示例下载 report.txt">Select an example to download a synthetic report.txt</caption>
+            <thead><tr><th scope="col" data-zh="示例">Example</th><th scope="col" data-zh="矩阵数">Matrices</th><th scope="col" data-zh="错误数">Errors</th><th scope="col" data-zh="检查">Check</th></tr></thead>
+            <tbody id="ci-examples"></tbody>
+          </table>
+          <p class="ci-hint" data-zh="前两行来自同一批预测。最后一行能确定错了 9 个，但无法唯一确定各类错几个。">The first two examples use the same predictions. In the last one, two different matrices each give nine errors.</p>
+        </div>
+      </div>
+      <div class="ci-setup">
+        <h3 data-zh="把规则用于你的仓库">Use this rule in your repository</h3>
+        <p><span data-zh="把工作流保存为 ">Save the workflow as </span><code>.github/workflows/check-report.yml</code><span data-zh="，同时提交 "> and commit </span><code>evaluation/report.txt</code><span data-zh="。示例会检查每个 PR 和合并队列。缺少报告会失败。"> with it. Every pull request and merge group runs the check. A missing report fails.</span></p>
+        <div id="ci-config" hidden>
+          <details id="ci-details"><summary data-zh="查看工作流 YAML">Review workflow YAML</summary><pre><code id="ci-yaml"></code></pre></details>
+          <div class="report-buttons">
+            <a class="btn primary" id="ci-save" download="check-report.yml" data-zh="下载工作流">Download workflow</a>
+            <button type="button" class="btn" id="ci-copy" data-zh="复制 YAML">Copy YAML</button>
+          </div>
+          <p id="ci-note" role="status"></p>
+        </div>
+        <p class="ci-hint" data-zh="预览在本机计算，YAML 不含报告数据。实际运行需联网。请使用 16 KiB 以内的 UTF-8 报告，勿将私有数据提交到公开仓库。">This local preview keeps report data out of the YAML. GitHub Actions needs network access. Use a UTF-8 report up to 16 KiB and keep private data out of public repositories.</p>
+        <p><a class="guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report" data-zh="查看示例工作流与适用条件 ↗">See the example workflow and assumptions ↗</a></p>
+      </div>
+    </section>
     <section class="report-notes" id="format">
       <div>
         <h2 data-zh="如何复核自己的报告">Check your own report</h2>
@@ -118,7 +156,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <p data-zh="每类最多 10 亿个样本。若仅检查区间端点仍无法得出结论，且两类错误数的候选区间宽度之和超过 100,000，页面会提示暂未判定。">Supports may reach one billion per class. If the error ranges span more than 100,000 steps combined and the corners do not settle the result, the check returns unresolved.</p>
         <p data-zh="按保留的小数位取最近舍入，两个中点逐项独立计入。可能存在只在中点处理不统一时才符合的解。这里检查的是显示精度下的相容性，无法据此确认原始计数或判断差异成因。">Each printed value admits both nearest rounding ties independently. Some solutions may require different tie choices. The result checks decimal compatibility. It cannot establish the original table or diagnose a discrepancy.</p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md" data-zh="Python 安装与用法 ↗">Install for Python ↗</a> · <a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb" data-zh="在 Colab 比较两到四位小数 ↗">Compare rounding in Colab ↗</a></p>
-        <p><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report" data-zh="在 GitHub Actions 中检查报告精度 ↗">Check report precision in GitHub Actions ↗</a></p>
+        <p><a href="#ci" data-zh="试跑 GitHub Actions 精度检查 ↑">Preview a GitHub Actions check ↑</a></p>
         <p><a href="./rounding.html" data-zh="小数位越多，报告就越明确吗？查看 5,978 份合成报告 →">Do extra digits help? Explore 5,978 synthetic reports →</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md" data-zh="算法证明、输入上限与测试 ↗">Proof, input limits and tests ↗</a></p>
       </div>

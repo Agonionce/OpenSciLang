@@ -56,7 +56,7 @@ python -m openscilang audit --demo --lang zh
 | 核对手边的论文 | [DOI 或 arXiv](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) · [BibTeX 或 RIS](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#ris) · [九篇论文题单](https://ephemeral6.github.io/OpenSciLang/zh/paper-audits.html) |
 | 组织课堂或读书会 | [三篇论文共读](https://ephemeral6.github.io/OpenSciLang/zh/paper.html#set/1/10.3390%2Faxioms12040348,10.5194%2Facp-19-5005-2019,10.3390%2Fmath10142455) · [课堂讲义](lesson/#中文) · [两根圆杆](https://ephemeral6.github.io/OpenSciLang/zh/rods.html) |
 | 找一个反例 | [消失的维度](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#x024) · [速度合成](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#velocity) · [阈值边界](https://ephemeral6.github.io/OpenSciLang/zh/challenges.html#threshold) |
-| 检查分类报告 | [二分类](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [三分类](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html) · [Python 接口](docs/python.md#中文) |
+| 检查分类报告 | [二分类](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [三分类](https://ephemeral6.github.io/OpenSciLang/zh/three-classes.html) · [Python 接口](docs/python.md#中文) · [试跑 PR 检查](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html#ci) |
 | 复核 Agent 的答卷 | [测试自己的 Agent](https://ephemeral6.github.io/OpenSciLang/zh/agent.html) · [比较两份解答](https://ephemeral6.github.io/OpenSciLang/zh/replay.html) · [余辉证明](https://ephemeral6.github.io/OpenSciLang/zh/afterglow.html) |
 
 **[实验与复现指南](docs/guide.zh-CN.md)** · [项目官网](https://ephemeral6.github.io/OpenSciLang/zh/) · [仓库目录](docs/README.md#repository-map) · [GitHub](https://github.com/Ephemeral6/OpenSciLang)

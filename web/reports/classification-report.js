@@ -21,6 +21,7 @@ weighted avg       0.88    0.88      0.87       40`;
     (zh ? "zh/classification-report.html" : "classification-report.html?lang=en");
   let current;
   let source;
+  let issue;
   const messages = {
     binary: t("Include two distinct class rows followed only by optional accuracy, macro avg and weighted avg rows.",
               "请提供两行不同类别的数据，后面只可附加 accuracy、macro avg 和 weighted avg 各一行。"),
@@ -89,8 +90,72 @@ weighted avg       0.88    0.88      0.87       40`;
     return intro + t("These ranges rule out the reported " + name + ".", "在这些范围内无法得到报告的" + name + "。");
   }
 
+  const policy = $("ci-policy");
+  const fixtures = ReportCI.examples.map((hash, i) => {
+    const text = decode(hash) + "\n";
+    const titles = [t("2 decimals", "两位小数"), t("4 decimals", "四位小数"), t("9 errors", "错 9 个")];
+    const link = cell("a", titles[i]);
+    link.href = "data:text/plain;charset=utf-8," + encodeURIComponent(text);
+    link.download = "report.txt";
+    const row = $("ci-examples").insertRow();
+    const th = cell("th", "");
+    th.scope = "row";
+    th.append(link);
+    row.append(th);
+    const z = solve(parse(text));
+    return {z, text, count:row.insertCell(), range:row.insertCell(), status:row.insertCell()};
+  });
+
+  function updatePolicy() {
+    const policyName = policy.value;
+    const span = p => p.low === p.high ? fmt(p.low) : fmt(p.low) + "–" + fmt(p.high);
+    const badge = p => p.status === "passed" ? t("Pass", "通过") : t("Fail", "失败");
+    for (const row of fixtures) {
+      const p = ReportCI.preview(policyName, row.z, row.text);
+      row.count.textContent = fmt(p.count);
+      row.range.textContent = span(p);
+      row.status.textContent = badge(p);
+      row.status.dataset.state = p.status;
+    }
+    const p = ReportCI.preview(policyName, current?.z, input.value, issue);
+    const notes = {
+      pending:t("Reconstruct the report above to preview the check.", "请先复算上方报告，再查看检查结果。"),
+      oversize:t("Fail · This text exceeds the Action’s 16 KiB file limit.", "失败 · 文本超过工作流的 16 KiB 文件上限。"),
+      unresolved:t("Fail · Search limit reached. Compatibility is unknown.", "失败 · 超出求解预算，相容性未知。"),
+      invalid:t("Fail · Check the report format.", "失败 · 请核对报告格式。"),
+      incompatible:t("Fail · No integer matrix fits all the scores.", "失败 · 没有整数矩阵能同时满足所有分数。")
+    };
+    const message = $("ci-current");
+    message.dataset.state = p.status;
+    message.textContent = notes[p.status] || badge(p) + " · " +
+      t("Report above", "上方报告") + " · " + t(englishCount(p.count, "matrix", "matrices"), fmt(p.count) + " 张矩阵") +
+      " · " + (p.low === p.high ? errorCount(p.low) : span(p) + t(" errors", " 个错误"));
+  }
+
+  function configure() {
+    const yaml = ReportCI.workflow(policy.value);
+    $("ci-yaml").textContent = yaml;
+    $("ci-save").href = "data:text/yaml;charset=utf-8," + encodeURIComponent(yaml);
+    $("ci-note").textContent = "";
+    updatePolicy();
+  }
+  policy.onchange = configure;
+  $("ci-copy").onclick = async () => {
+    const code = $("ci-yaml"), yaml = code.textContent;
+    try {
+      await navigator.clipboard.writeText(yaml);
+      if (yaml === code.textContent) $("ci-note").textContent = t("Workflow copied.", "已复制工作流。");
+    } catch {
+      if (yaml !== code.textContent) return;
+      $("ci-details").open = true;
+      window.getSelection()?.selectAllChildren(code);
+      $("ci-note").textContent = t("Copy the selected YAML above.", "请手动复制上方选中的 YAML。");
+    }
+  };
+
   function reset() {
     current = null;
+    issue = "edited";
     $("copy-card").disabled = $("copy-card").hidden = true;
     $("exports").hidden = true;
     $("fallback").hidden = true;
@@ -102,6 +167,8 @@ weighted avg       0.88    0.88      0.87       40`;
   }
   function invalid(code) {
     reset();
+    issue = code;
+    updatePolicy();
     $("result-tag").textContent = t("CHECK PAUSED", "复核暂停");
     $("verdict").textContent = code === "budget" ? t("Unresolved", "暂未判定") : t("Check the input", "请检查输入");
     $("summary").textContent = messages[code] || messages.format;
@@ -111,6 +178,8 @@ weighted avg       0.88    0.88      0.87       40`;
     try {
       const r = parse(input.value), z = solve(r);
       current = {r, z};
+      issue = null;
+      updatePolicy();
       $("result-tag").textContent = source;
       $("n").textContent = "n = " + fmt(r.a.n+r.b.n);
       $("exports").hidden = false;
@@ -164,6 +233,7 @@ weighted avg       0.88    0.88      0.87       40`;
   function edit() {
     discardReplay();
     reset();
+    updatePolicy();
     source = personal;
     $("result-tag").textContent = source;
     $("verdict").textContent = t("Ready to check", "等待复算");
@@ -251,4 +321,6 @@ weighted avg       0.88    0.88      0.87       40`;
     source = input.value === sample ? demo : personal;
     run();
   }
+  configure();
+  $("ci-controls").hidden = $("ci-config").hidden = false;
 })();
