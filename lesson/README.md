@@ -56,6 +56,10 @@ for paper in papers:
 
 ## A 20-minute paper audit
 
+[Start with a vote](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=en#m1/nearest/2938/2475/150227) before showing the worksheet. Each reader sees the scores after answering. Votes stay in the browser. Ask the group to change the class balance and explain why their answer changes.
+
+To reuse the exercise, [choose a table and copy the quiz](https://ephemeral6.github.io/OpenSciLang/metrics.html?lang=en#embed). Paste HTML into a course page, the Jupyter snippet into a Python cell or the Markdown link into a README. Embeds need internet and permission to load frames from GitHub Pages. A direct link is included. [Open the bilingual notebook in Colab](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/figure9.ipynb) or [download it](../notebooks/figure9.ipynb) and skip the optional online quiz for offline calculation.
+
 [Open the student worksheet](https://ephemeral6.github.io/OpenSciLang/lesson/transit-en.html) · [Open the teacher guide](https://ephemeral6.github.io/OpenSciLang/lesson/guide-en.html) · [中文](#中文)
 
 Can the same confusion matrix give both scores in a planet detection paper? Students need ratios, rounding and a calculator. They compute two scores, reason about all possible allocations of errors and build their own counterexample to an overbroad conclusion.
@@ -72,6 +76,10 @@ Can the same confusion matrix give both scores in a planet detection paper? Stud
 [Original paper](https://doi.org/10.3390/axioms12040348) · [Transcription, assumptions and proof](../audits/transit-metrics/). The counts are from Figure 9. The alternative table in the guide is synthetic. The timing is a suggested allocation.
 
 ## 中文
+
+发练习前先[请每人独立判断](https://ephemeral6.github.io/OpenSciLang/web/reports/figure9.html?lang=zh#m1/nearest/2938/2475/150227)，作答后才显示计算。选择只在当前页面生效。再换一张表，请大家解释改变类别比例为什么会改变结论。
+
+[选好计数和舍入规则，复制题卡](https://ephemeral6.github.io/OpenSciLang/zh/metrics.html#embed)。HTML 可贴进课程网页，Jupyter 代码可放进 Python 单元格，Markdown 链接可放进 README。嵌入需要联网，并允许加载 GitHub Pages 页面，也可使用附带的直达链接。[用 Colab 打开双语笔记本](https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/figure9.ipynb)或[下载笔记本](../notebooks/figure9.ipynb)，跳过可选的在线题卡即可离线复算。
 
 [学生练习](https://ephemeral6.github.io/OpenSciLang/lesson/transit-zh.html) · [教师讲义](https://ephemeral6.github.io/OpenSciLang/lesson/guide-zh.html)
 

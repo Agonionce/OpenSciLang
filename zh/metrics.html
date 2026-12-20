@@ -157,6 +157,24 @@
         </div>
         <p id="trial-notice" role="status"></p>
         <textarea id="trial-fallback" readonly hidden rows="6" aria-label="待复制的复算内容"></textarea>
+        <details id="embed" hidden>
+          <summary>把这张表做成互动题</summary>
+          <p>先作答，再看计算。题卡保留当前计数和舍入规则。网页与 Jupyter 需联网加载嵌入页。若平台不允许嵌入，请用题卡链接。</p>
+          <label for="card-format">分享方式</label>
+          <select id="card-format">
+            <option value="link">题卡链接</option>
+            <option value="html">网页嵌入代码（HTML）</option>
+            <option value="jupyter">Jupyter 代码单元格</option>
+            <option value="markdown">Markdown 链接</option>
+          </select>
+          <div class="trial-snippet">
+            <code id="card-code"></code>
+            <button type="button" id="copy-card" aria-label="复制题卡链接或嵌入代码"><svg class="icon" aria-hidden="true"><use href="#copy-icon"/></svg></button>
+          </div>
+          <p id="card-notice" role="status"></p>
+          <textarea id="card-fallback" readonly hidden rows="4" aria-label="待复制的题卡内容"></textarea>
+          <a id="card-preview" class="matrix-source" target="_blank" rel="noopener noreferrer">预览互动题 ↗</a>
+        </details>
         <details id="trial-python" hidden>
           <summary>用 Python 复算当前表格</summary>
           <p>在 Python 3.11 及以上版本的虚拟环境中，从项目索引安装一次。</p>
