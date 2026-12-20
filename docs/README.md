@@ -7,6 +7,7 @@
 | Goal · 目标 | Guide · 阅读 | Try it · 动手 |
 | --- | --- | --- |
 | Check a paper · 复算论文 | [Figure 9](../audits/transit-metrics/) · [图 9](../audits/transit-metrics/zh.md) | [Paper desk](https://ephemeral6.github.io/OpenSciLang/paper.html?lang=en) · [论文复核](https://ephemeral6.github.io/OpenSciLang/zh/paper.html) |
+| Compare observations · 核对观测值 | [Labels and negative controls · 标签与负对照](check-observations.md) | [Heat and gravitational waves · 热学与引力波](../tests/test_observation_examples.py) |
 | Teach a class · 上课与读书会 | [Lesson plans · 讲义](../lesson/) | [Notebooks](../notebooks/) · [Zotero](../zotero/) |
 | Reconstruct a report · 复原分类报告 | [Two classes · 二分类](classification-report.md) · [Three classes · 三分类](three-classes.md) · [Precision and recall · 精确率与召回率](precision-recall.md) | [Python](python.md) · [GitHub Action](../actions/classification-report/) |
 | Run an agent · 接入 Agent | [Offline lab · 离线工具](lab.md) · [Worker protocol](agents-en.md) · [协作协议](agents.md) | [Skills](../skills/) · [MCP](../mcp/) · [Plugins](../plugins/) |
