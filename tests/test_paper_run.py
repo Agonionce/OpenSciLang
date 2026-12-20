@@ -94,7 +94,8 @@ for trig in (2**-20, 2**-21):
                 handout = (directory / f"{n:02}-{lang}.txt").read_text("utf-8")
                 self.assertEqual((run / "prompts" / (row["id"] + ".txt")).read_bytes(), handout.encode())
                 self.assertEqual(row["input"], handout)
-        self.assertEqual(self.cli("--version").strip(), "paper-run-3")
+            self.assertEqual(json.loads((run / "run.json").read_text("utf-8"))["version"], "paper-run-3")
+        self.assertEqual(self.cli("--version").strip(), "paper-run-3.1")
 
     def test_handout_order_failures_and_translation_guard(self):
         run = self.draw("study", "--papers", "09", "1", "04")

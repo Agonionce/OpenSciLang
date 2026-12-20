@@ -35,18 +35,33 @@ test("every frame step returns all nearest orders including both distinct half-p
     const all = [-2,-1,0,1,2].map(k => d + k * 1700);
     return all.filter(x => all.every(y => Math.abs(x) <= Math.abs(y)));
   }
+  // Direct reaches half a period at 850 - 440 pm, via nitrogen at 850 pm.
+  // Classify by these physical thresholds independently of the returned tracks.
+  const counts = {"same-order":0, tie:0, different:0, "both-shifted":0};
   for (let d=0; d<=1000; d+=10) {
-    const {via,last,direct} = calculate("frames",d);
+    const {via,last,direct,sameOrder,match} = calculate("frames",d);
+    const expected = d < 410 ? "same-order" : d === 410 ? "tie"
+      : d < 850 ? "different" : d === 850 ? "tie" : "both-shifted";
+    assert.equal(sameOrder,d - (-440),d+" pm reference");
+    assert.equal(match,expected,d+" pm order");
+    counts[match]++;
     assert.deepEqual(last,nearest(d));
     assert.deepEqual(via,nearest(440).flatMap(x => nearest(d).map(y => x+y)));
     assert.deepEqual(direct,nearest(d+440));
   }
+  assert.deepEqual(counts,{"same-order":41, tie:2, different:43, "both-shifted":15});
+  for (const [d,reference,endpoint] of [[860,1300,-400],[900,1340,-360]]) {
+    const {sameOrder,via,direct,match} = calculate("frames",d);
+    assert.deepEqual([sameOrder,via,direct,match],[reference,[endpoint],[endpoint],"both-shifted"]);
+  }
   assert.deepEqual(calculate("frames",410).direct,[-850,850]);
   assert.deepEqual(calculate("frames",850).via,[-410,1290]);
-  for (const d of [780,850]) {
+  for (const d of [780,850,900]) {
     const {last,direct} = calculate("frames",d);
     assert.ok(saved("valley").includes("[440] ["+last.join(", ")+"]\ndirect / 跳帧 ["+direct.join(", ")+"]"));
   }
+  const row = calculate("frames",900);
+  assert.ok(saved("valley").includes("Original / 原谷 "+row.sameOrder+" pm · Both tracks / 两条路径 "+row.via[0]+" pm"));
 });
 
 test("pair distance and axial radius can disagree, and a zero resultant has no mean", () => {

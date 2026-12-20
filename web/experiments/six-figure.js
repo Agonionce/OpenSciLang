@@ -61,7 +61,7 @@
     }
     label(t("Scan to replay","扫码复算"),222,504,"bold 25px "+sans,ink,365);
     label("ephemeral6.github.io/OpenSciLang/",222,543,"19px "+mono,ink,372);
-    label("six-checks.html#"+slug+"/"+value,222,574,"19px "+mono,accent,372);
+    label(url.split("/OpenSciLang/")[1],222,574,"19px "+mono,accent,372);
     label(heading,685,64,"600 23px "+sans,paper,548);
     ctx.drawImage(image,674,98,572,273);
     box(686,395,546,1,"#80a596");

@@ -10,7 +10,8 @@ import sys
 from urllib.parse import quote, unquote
 from zipfile import ZipFile
 
-VERSION = "paper-run-3"
+VERSION = "paper-run-3.1"
+RUN_FORMAT = "paper-run-3"  # Template fixes do not change the studies readers can exchange.
 REVIEW_FORMAT = "paper-run-1"  # Preserve batch IDs and drafts for unchanged inputs.
 PAPERS = {f"{n:02}": "discovery" if n == 1 else f"discovery-{n}" for n in range(1, 10)}
 LIMIT = 128 * 1024
@@ -193,7 +194,7 @@ def prepare(args):
     settings = {field: getattr(args, field) for field in ("model", "tools", "budget")}
     if any(not v.strip() or len(v.encode("utf-8")) > 2048 for v in settings.values()):
         raise ValueError("Use a short nonempty description of the model, tools and budget")
-    manifest = dict(version=VERSION, lang=args.lang, selection=selection, **settings,
+    manifest = dict(version=RUN_FORMAT, lang=args.lang, selection=selection, **settings,
                     prepared=datetime.now(timezone.utc).isoformat(),
                     prompts={row["id"]: row["key"] for row in rows})
     run.mkdir()
@@ -210,9 +211,9 @@ def prepare(args):
 
 def load_tasks(run):
     manifest = json.loads(read(run / "run.json", LIMIT), object_pairs_hook=unique)
-    if not isinstance(manifest, dict) or manifest.get("version") not in ("paper-run-1", "paper-run-2", VERSION):
+    if not isinstance(manifest, dict) or manifest.get("version") not in ("paper-run-1", "paper-run-2", RUN_FORMAT):
         raise ValueError("Unknown run version")
-    if (manifest["version"] != VERSION and isinstance(manifest.get("selection"), dict)
+    if (manifest["version"] != RUN_FORMAT and isinstance(manifest.get("selection"), dict)
             and "references" in manifest["selection"]):
         raise ValueError("Custom prompts require paper-run-3")
     for field in ("model", "tools", "budget", "prepared"):

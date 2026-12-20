@@ -44,6 +44,24 @@
     if (!target.pathname.endsWith("/") && !target.pathname.endsWith(".html")) continue;
     link.href = pageURL(link.getAttribute("href"));
   }
+  // Skip to the content without replacing the experiment state in the URL.
+  for (const link of document.querySelectorAll('a.skip[href="#main"]')) {
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey) return;
+      const main = document.getElementById("main");
+      if (!main) return;
+      event.preventDefault();
+      if (!main.hasAttribute("tabindex")) {
+        main.setAttribute("tabindex", "-1");
+        main.addEventListener("blur", () => {
+          if (main.getAttribute("tabindex") === "-1") main.removeAttribute("tabindex");
+        }, {once:true});
+      }
+      main.focus({preventScroll:true});
+      main.scrollIntoView();
+    });
+  }
   const toggle = document.getElementById("language");
   toggle.textContent = t("中文", "English");
   toggle.lang = t("zh-CN","en");

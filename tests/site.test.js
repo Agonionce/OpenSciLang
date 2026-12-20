@@ -146,3 +146,56 @@ test("the community experiment is discoverable and controls have unique targets"
   assert.ok(html.includes("task-elastic-88988747ee18"));
   assert.ok(read("art/rods.png").length > 0);
 });
+
+test("skip links focus the content without losing the experiment setting", () => {
+  for (const page of ["six-checks.html?lang=en#drag/-15","zh/six-checks.html#soil/228"]) {
+    const html = read(page.split(/[?#]/)[0]);
+    const href = "https://example.org/OpenSciLang/" + page;
+    const location = new URL(href);
+    const skip = new EventTarget();
+    skip.hash = html.match(/<a class="skip" href="(#[^"]+)"/)[1];
+    skip.href = new URL(skip.hash,href).href;
+    skip.getAttribute = name => name === "href" ? skip.hash : null;
+    assert.equal(skip.hash,"#main");
+    assert.match(html,/<main [^>]*id="main"/);
+    const calls = [];
+    const attrs = new Map();
+    const main = Object.assign(new EventTarget(), {
+      getAttribute:name => attrs.get(name),
+      hasAttribute:name => attrs.has(name),
+      setAttribute:(name,value) => attrs.set(name,String(value)),
+      removeAttribute:name => attrs.delete(name),
+      focus() { calls.push(attrs.has("tabindex") ? "focus" : "unfocusable"); },
+      scrollIntoView() { calls.push("scroll"); }
+    });
+    const elements = {language:new EventTarget(), main};
+    const document = {
+      documentElement:{lang:html.match(/<html lang="([^"]+)"/)[1]},
+      getElementById:id => elements[id] || null,
+      querySelectorAll:selector => selector.includes(".skip") ? [skip] : []
+    };
+    vm.runInNewContext(read("web/shared/lang.js"), {URL,window:{},location,document});
+    function activate(options,handled) {
+      calls.length = 0;
+      const event = Object.assign(new Event("click",{cancelable:true}),{button:0,detail:1},options);
+      skip.dispatchEvent(event);
+      assert.equal(event.defaultPrevented,handled,page + JSON.stringify(options));
+      assert.deepEqual(calls.sort(),handled ? ["focus","scroll"] : []);
+      assert.equal(location.href,href);
+    }
+    activate({detail:0},true); // Enter generates a click with detail zero.
+    main.dispatchEvent(new Event("blur"));
+    assert.equal(attrs.has("tabindex"),false);
+    activate({},true);
+    main.setAttribute("tabindex","0"); // Set by a component while the target has focus.
+    main.dispatchEvent(new Event("blur"));
+    assert.equal(attrs.get("tabindex"),"0");
+    activate({},true);
+    main.dispatchEvent(new Event("blur"));
+    assert.equal(attrs.get("tabindex"),"0");
+    for (const key of ["altKey","ctrlKey","metaKey","shiftKey"]) activate({[key]:true},false);
+    activate({button:1},false);
+    delete elements.main;
+    activate({},false);
+  }
+});

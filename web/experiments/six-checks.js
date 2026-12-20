@@ -7,14 +7,18 @@
   const checks = {
     frames: {
       name:t("Helium offset","氦气偏移量"), title:t("Nearest valley · wavelength offset","最近波谷 · 波长偏移量"),
-      presets:[[410,"410 pm"],[780,"780 pm"],[850,"850 pm"]],
+      presets:[[410,"410 pm"],[780,"780 pm"],[850,"850 pm"],[900,"900 pm"]],
       label:v=>signed(v)+" pm",
-      report:({via,direct})=>{
+      report:({via,direct,sameOrder,match})=>{
         const distances = list => list.map(n=>signed(n)).join(" / ")+" pm";
+        const reference = signed(sameOrder)+" pm";
         return [t("Via nitrogen","经氮气"),distances(via),t("Skipped frame","跳过中间帧"),distances(direct),
-          via.length+direct.length>2 ? t("A half-spacing step has two equally close matches.","这一步正好跨过半个间距，有两个同样近的谷。")
-          : via[0]!==direct[0] ? t("The two tracks differ by one valley. Their signs are opposite.","两条路径相差一个谷间距，位移符号相反。")
-          : t("Both paths select the same final valley.","两条路径选中同一个终点波谷。")];
+          match==="tie" ? t("A half-spacing step has two equally close matches.","这一步正好跨过半个间距，有两个同样近的谷。")
+          : match==="different" ? t("The two tracks differ by one valley. Their signs are opposite.","两条路径相差一个谷间距，位移符号相反。")
+          : match==="both-shifted" ? t("Both tracks agree on the neighboring valley, one spacing short of the original. The original moves "+reference+".",
+              "两条路径都选中了短波侧的相邻波谷。原来那条谷的位移是 "+reference+"。")
+          : t("Both paths follow the original valley.","两条路径都跟住了原来那条谷。"),
+          match==="both-shifted" ? t("Both pick a neighbor. Original shift "+reference,"两路都选了邻谷，原谷位移 "+reference) : ""];
       }
     },
     axes: {
@@ -62,6 +66,8 @@
   const tabs = [...document.querySelectorAll(".chips a")];
   const blocks = tabs.map(tab=>get(tab.hash.slice(1)));
   const input = get("value"), choices = get("choices");
+  const frameHeading = get("frames-title");
+  const originalQuestion = frameHeading.textContent;
   let active, value;
 
   function address() {
@@ -84,7 +90,12 @@
     for(const button of choices.children) button.setAttribute("aria-pressed",String(n===Number(button.value)));
     get("notice").textContent = get("manual").value = "";
     get("manual").hidden = true;
-    const [a,b,c,d,note] = spec.report(calculate(key,n));
+    const result = calculate(key,n);
+    if (key==="frames") {
+      frameHeading.textContent = result.match==="both-shifted" ?
+        t("Both tracks agree. Is the valley right?", "两路一致，跟对波谷了吗？") : originalQuestion;
+    }
+    const [a,b,c,d,note] = spec.report(result);
     get("numbers").replaceChildren(...[[a,b],[c,d]].map(([label,result])=>{
       const div = document.createElement("div"), strong = document.createElement("strong");
       strong.textContent = result;
@@ -184,6 +195,7 @@
       report: checks[slug].report(calculate(slug,value)),
       doi: sources.querySelector(".paper").href,
       credit: sources.querySelector('a[href*="#pr-"]').textContent.replace(" →","") +
+        (slug==="frames" ? " · #479" : "") +
         (slug==="energy" ? " · Schottler et al. CC BY-NC 4.0" : "")
     };
     get("image").disabled = true;

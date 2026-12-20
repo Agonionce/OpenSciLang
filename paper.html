@@ -104,7 +104,7 @@
       <details id="batch-run">
         <summary data-zh="用这组论文测试 Agent，邀请两人独立评审">Test an agent on this list with two independent readers</summary>
         <p data-zh="先下载整组 JSONL 题面和下方的评审工具，放进同一文件夹。按实际情况填写模型、工具和预算。需要 Python 3.11 或更高版本。">Save all prompts as JSONL and put the review tool below in the same folder. Fill in the actual model, tools and budget. Use Python 3.11 or later.</p>
-        <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3/openscilang-papers.pyz" data-zh="下载离线评审工具 ↓">Download the offline runner ↓</a>
+        <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/paper-run-3.1/openscilang-papers.pyz" data-zh="下载离线评审工具 ↓">Download the offline runner ↓</a>
            · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md" data-zh="评审指南 ↗" target="_blank" rel="noopener">Review guide ↗</a></p>
         <pre id="prepare-command" data-zh="python openscilang-papers.pyz prepare study --prompts openscilang-prompts-zh.jsonl --lang zh --model &quot;模型和版本&quot; --tools &quot;原文与 Python&quot; --budget &quot;每篇一次首答&quot;">python openscilang-papers.pyz prepare study --prompts openscilang-prompts-en.jsonl --lang en --model "model and version" --tools "papers and Python" --budget "one reply per paper"</pre>
         <p data-zh="工具不会调用模型。每篇开新对话，只发 study/prompts/ 中的一份题面。把首答按原文件名存进 study/reply/，无法获取原文的说明存进 study/access/，运行错误存进 study/error/。">The runner never calls a model. Send one file from study/prompts/ per fresh chat. Keep the filename and save the first answer in study/reply/, access failures in study/access/ and run errors in study/error/.</p>
