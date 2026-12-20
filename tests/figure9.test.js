@@ -49,12 +49,13 @@ test("the notebook and both readmes use the same published counts", () => {
 });
 
 // Same two scripts as the iframe, with no main-site DOM, network or storage.
-function openFrame(url, {embedded=true, blocked=false}={}) {
+function openFrame(url, {embedded=true, blocked=false, navigator}={}) {
   const html = read("web/reports/figure9.html");
   const elements = new Map();
   for (const [,id] of html.matchAll(/ id="([^"]+)"/g)) {
     elements.set(id,{
-      focus(){document.activeElement=this;}, setAttribute(key,value){this[key]=value;},
+      focus(){document.activeElement=this;}, select(){this.selected=true;},
+      setAttribute(key,value){this[key]=value;},
       addEventListener(name,fn){this[name]=fn;}
     });
   }
@@ -69,7 +70,7 @@ function openFrame(url, {embedded=true, blocked=false}={}) {
     if (blocked) throw new Error("History unavailable");
     location.href = new URL(target,location).href;
   }};
-  const window = {location,history,addEventListener(name,fn){this[name]=fn;}};
+  const window = {location,history,navigator,addEventListener(name,fn){this[name]=fn;}};
   window.self = window;
   window.top = embedded ? {} : window;
   const context = vm.createContext({window,document,location,URL,history,self:window,top:window.top});
@@ -77,6 +78,63 @@ function openFrame(url, {embedded=true, blocked=false}={}) {
     vm.runInContext(read("web/reports/"+file),context);
   return {get:document.getElementById,window,location,document,replacements};
 }
+
+test("invite a second reader to the visible table without forwarding a prediction or URL extras", async () => {
+  for (const zh of [true,false]) for (const rule of ["nearest","truncate","half-up","half-even"]) {
+    const {reset,control}=table.examples(rule);
+    const url=new URL(table.figureCard(reset,zh,"link"));
+    url.searchParams.set("private","note");
+    const copied=[];
+    const {get}=openFrame(url,{embedded:false,blocked:true,navigator:{
+      clipboard:{writeText:value=>copied.push(value)}
+    }});
+    assert.equal(get("share").hidden,false);
+    for (const row of [reset,control]) {
+      get("yes").click();
+      await get("share").click();
+      assert.equal(copied.pop(),table.figureCard(row,zh,"link"));
+      assert.ok(get("share-note").textContent);
+      get("swap").click();
+      assert.equal(get("share-note").textContent,"");
+    }
+    const frame=openFrame(url);
+    assert.equal(frame.get("share").hidden,true);
+    frame.get("swap").click();
+    assert.equal(frame.get("open-quiz").href,table.figureCard(control,zh,"link"));
+  }
+});
+
+test("native cancel leaves the clipboard alone and stale failures never expose another table", async () => {
+  const {reset,control}=table.examples();
+  const url=table.figureCard(reset,false,"link");
+  let sent, copied=false;
+  const {get}=openFrame(url,{embedded:false,navigator:{
+    share:async payload=>{sent=payload;throw {name:"AbortError"};},
+    clipboard:{writeText:()=>{copied=true;}}
+  }});
+  get("swap").click();
+  get("no").click();
+  await get("share").click();
+  assert.equal(sent.url,table.figureCard(control,false,"link"));
+  assert.equal(copied,false);
+  assert.equal(get("manual-link").hidden,true);
+  const manual=openFrame(url,{embedded:false}).get;
+  await manual("share").click();
+  assert.equal(manual("manual-link").value,url);
+  assert.ok(manual("manual-link").selected);
+  manual("swap").click();
+  assert.equal(manual("manual-link").value,"");
+  assert.equal(manual("manual-link").hidden,true);
+  let deny;
+  const stale=openFrame(url,{embedded:false,navigator:{
+    share:()=>new Promise((_,reject)=>{deny=reject;})
+  }}).get;
+  const action=stale("share").click();
+  stale("swap").click();
+  deny(new Error("Denied"));
+  await action;
+  assert.equal(stale("manual-link").hidden,true);
+});
 
 test("an isolated reader can answer, compare, return and change languages near a rounding cut", () => {
   for (const zh of [true,false]) {
