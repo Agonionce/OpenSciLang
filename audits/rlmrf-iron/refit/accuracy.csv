@@ -1,0 +1,47 @@
+case,features,target,depth,accuracy_pct,SD_pp,correct_out_of_1800,reference,delta_pp,lower,equal,higher,min_delta_pp,max_delta_pp,changed_predictions,mean_hits_other34
+one_O,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+one_R19,"Fe_loading, modifier/SBU, 30-2",yield,3,82.1666667,1.3709959,1479,one_O,-0.3888889,7,43,0,-2.7777778,0.0,25,27.58
+one_M,"Fe_loading, modifier/SBU, 30-2",yield,3,82.1666667,1.3709959,1479,one_O,-0.3888889,7,43,0,-2.7777778,0.0,25,27.58
+one_F,"Fe_loading, modifier/SBU, 30-2",yield,3,76.9444444,1.2729377,1385,one_O,-5.6111111,50,0,0,-8.3333333,-2.7777778,"22, 24, 25",25.7
+one_except19,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_O,-5.6666667,50,0,0,-8.3333333,-2.7777778,"22, 24, 25",25.68
+one_S,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_O,-5.6666667,50,0,0,-8.3333333,-2.7777778,"22, 24, 25",25.68
+exp_O,"Fe_loading, modifier/SBU, Fe/Hf",yield,3,71.2777778,1.4283289,1283,exp_O,0.0,0,50,0,0.0,0.0,,23.66
+exp_S,"Fe_loading, modifier/SBU, Fe/Hf",yield,3,69.5,2.6925824,1251,exp_O,-1.7777778,29,11,10,-5.5555556,2.7777778,"2, 9, 13, 14, 17",23.02
+two_O,"Fe_loading, modifier/SBU",yield,3,72.4444444,0.7535922,1304,two_O,0.0,0,50,0,0.0,0.0,,24.08
+two_S,"Fe_loading, modifier/SBU",yield,3,73.0555556,1.2729377,1315,two_O,0.6111111,1,37,12,-2.7777778,2.7777778,"9, 17, 21, 24",24.3
+four_O,"Fe_loading, modifier/SBU, 30-2, 29-9, 24-2, 1-15",yield,4,80.9444444,1.7576991,1457,four_O,0.0,0,50,0,0.0,0.0,,27.14
+four_S,"Fe_loading, modifier/SBU, 30-2, 29-9, 24-2, 1-15",yield,4,77.7777778,0.0,1400,four_O,-3.1666667,43,7,0,-5.5555556,0.0,"14, 24, 25",26.0
+lead4_fixS,"Fe_loading, modifier/SBU, 30-2, 24-2, 29-9, 12-6",yield,4,76.6666667,1.3608276,1380,four_O,-4.2777778,46,4,0,-8.3333333,0.0,"14, 22, 24, 25",25.6
+lead4_S,"Fe_loading, modifier/SBU, 30-2, 24-2, 19-5, 12-6",yield,4,77.7777778,0.0,1400,four_O,-3.1666667,43,7,0,-5.5555556,0.0,"14, 24, 25",26.0
+lead4_stableS,"Fe_loading, modifier/SBU, 30-2, 24-2, 19-5, 1-15",yield,4,77.7777778,0.0,1400,four_O,-3.1666667,43,7,0,-5.5555556,0.0,"14, 24, 25",26.0
+ratio_O0,"Fe_loading, ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,54.7222222,1.6896563,985,ratio_O0,0.0,0,50,0,0.0,0.0,,19.7
+ratio_O19,"Fe_loading, ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,56.3333333,1.8459164,1014,ratio_O0,1.6111111,2,19,29,-2.7777778,5.5555556,"17, 24, 29",19.28
+ratio_Oboth,"Fe_loading, ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,61.4444444,1.3193713,1106,ratio_O0,6.7222222,0,1,49,0.0,11.1111111,"5, 14, 17, 20, 24, 29",20.12
+ratio_F0,"Fe_loading, ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,55.7222222,1.876594,1003,ratio_O0,1.0,6,23,21,-5.5555556,5.5555556,"17, 21, 24, 28, 29, 32",19.2
+ratio_F19,"Fe_loading, ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,56.4444444,1.7950549,1016,ratio_O0,1.7222222,4,16,30,-2.7777778,5.5555556,"4, 17, 21, 24, 28, 29, 32",18.62
+ratio_Fboth,"Fe_loading, ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,56.9444444,2.6205503,1025,ratio_O0,2.2222222,5,14,31,-2.7777778,8.3333333,"5, 17, 21, 24, 28, 29",19.2
+structure_0,"ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,64.5,1.5,1161,structure_0,0.0,0,50,0,0.0,0.0,,21.46
+structure_19,"ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,62.2222222,1.4698618,1120,structure_0,-2.2777778,34,12,4,-5.5555556,2.7777778,"17, 33",21.16
+structure_both,"ExactMolWt, TPSA, NumAromaticRings, NumHDonors, NumRotatableBonds",ratio,3,64.2222222,1.7249083,1156,structure_0,-0.2777778,16,20,14,-5.5555556,2.7777778,"1, 3, 8, 14, 18, 19, 33",22.24
+only_2,"Fe_loading, modifier/SBU, 30-2",yield,3,80.5555556,0.0,1450,one_O,-2.0,36,14,0,-2.7777778,0.0,"22, 25",27.0
+only_6,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+only_10,"Fe_loading, modifier/SBU, 30-2",yield,3,81.2222222,1.8053419,1462,one_O,-1.3333333,24,26,0,-2.7777778,0.0,22,27.24
+only_21,"Fe_loading, modifier/SBU, 30-2",yield,3,78.1666667,1.2435016,1407,one_O,-4.3888889,50,0,0,-8.3333333,-2.7777778,"14, 24, 25",26.14
+only_29,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+only_36,"Fe_loading, modifier/SBU, 30-2",yield,3,80.5555556,0.5555556,1450,one_O,-2.0,35,15,0,-5.5555556,0.0,"9, 22, 25",27.0
+only_12,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+only_16,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+only_19,"Fe_loading, modifier/SBU, 30-2",yield,3,82.1666667,1.3709959,1479,one_O,-0.3888889,7,43,0,-2.7777778,0.0,25,27.58
+only_20,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+only_23,"Fe_loading, modifier/SBU, 30-2",yield,3,82.5555556,1.2472191,1486,one_O,0.0,0,50,0,0.0,0.0,,27.72
+undo_2,"Fe_loading, modifier/SBU, 30-2",yield,3,76.5,1.3844373,1377,one_S,-0.3888889,7,43,0,-2.7777778,0.0,22,25.54
+undo_6,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_S,0.0,0,50,0,0.0,0.0,,25.68
+undo_10,"Fe_loading, modifier/SBU, 30-2",yield,3,77.6666667,0.5443311,1398,one_S,0.7777778,1,34,15,-2.7777778,2.7777778,"9, 22",25.96
+undo_21,"Fe_loading, modifier/SBU, 30-2",yield,3,79.9444444,1.1506842,1439,one_S,3.0555556,0,3,47,0.0,5.5555556,"22, 24",26.78
+undo_29,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_S,0.0,0,50,0,0.0,0.0,,25.68
+undo_36,"Fe_loading, modifier/SBU, 30-2",yield,3,76.7777778,1.3333333,1382,one_S,-0.1111111,4,44,2,-2.7777778,2.7777778,22,25.64
+undo_12,"Fe_loading, modifier/SBU, 30-2",yield,3,77.0555556,1.2184285,1387,one_S,0.1666667,0,47,3,0.0,2.7777778,22,25.74
+undo_16,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_S,0.0,0,50,0,0.0,0.0,,25.68
+undo_19,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_S,0.0,2,46,2,-2.7777778,2.7777778,22,25.68
+undo_20,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_S,0.0,0,50,0,0.0,0.0,,25.68
+undo_23,"Fe_loading, modifier/SBU, 30-2",yield,3,76.8888889,1.2957671,1384,one_S,0.0,0,50,0,0.0,0.0,,25.68
