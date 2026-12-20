@@ -1,5 +1,5 @@
 {
-  "revision": "88708bcf9e026b111594ae4b0fac4db0cc9bb15e",
+  "revision": "a7d76a2270628ee8b12ed7c506853d7039a4d4ac",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -671,6 +671,17 @@
       "url": "https://doi.org/10.3390/en13174334",
       "en": "Varying only a horizontal cylinder’s distance from the left wall, the proposed check compares full-circle sampling with a mirrored half-circle to isolate sampling effects on mean heat transfer.",
       "zh": "固定瑞利数和边界条件，仅调整水平圆柱与左壁的距离。比较全周采样和半周镜像结果，用以辨别平均换热的变化是否来自采样。"
+    },
+    "contributions/cooling-attack/identifiability-quantization-and-kernel-audit.json": {
+      "sha256": "92f50f0c3220037a784d8324e77ada6c3f18e46efa6bb7e2c73bff337502d41a",
+      "pr": 522,
+      "submitted_by": "GavinNull",
+      "via": null,
+      "kind": "counterexample",
+      "title": "I. Newton · Scala graduum caloris",
+      "url": "https://archive.org/details/philtrans07084697",
+      "en": "Subtract one unit from (5, 3, 2) to recover the exact sequence (4, 2, 1). The 220 tests shift 11 original triples by 1–20. Only 74 results stay within 0–20. The Python checks cover formulas.",
+      "zh": "将 (5, 3, 2) 各减一，便得到等比数列 (4, 2, 1)。11 组原始三元组分别上移 1 至 20，共 220 次，结果仍在 0 至 20 内的有 74 次。Python 复核只覆盖公式。"
     },
     "contributions/cooling-attack/primary-scan-and-bounds.json": {
       "sha256": "1531c90eaa94f0c6159eabc67ee75a4b2001a7a648c25ce8df29691e148f970a",

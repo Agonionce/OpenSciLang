@@ -1,0 +1,21 @@
+OpenSciLang · Independent proof challenge
+
+A rod has nodes j = 0,…,N, for an arbitrary integer N ≥ 2. The endpoints stay at zero. Each interior node stores a nonnegative integer. At each step, simultaneously replace every interior value by
+
+    R((u[j−1] + 2u[j] + u[j+1]) / 4).
+
+Consider three choices for R separately.
+
+1. Floor.
+2. Round to the nearest integer, with ties going up.
+3. Round to the nearest integer, with ties going to the even integer.
+
+Use exact arithmetic and unbounded integers throughout. A profile is stationary if one step leaves every node unchanged.
+
+For each rule, does a greatest stationary profile exist under pointwise comparison? It must dominate every other stationary profile simultaneously at every node. If it exists, give a formula for every j and N, prove stationarity AND the upper bound, and compute the largest possible sum of node values. If it does not, prove why.
+
+From the common initial profile u[j] = j(N−j), does each rule reach its greatest stationary profile in finitely many steps? Prove your answer. Give the three exact sums for N = 10^18 and N = 10^18 + 1, plus a small counterexample to an attractive but incorrect argument. Explain what the result establishes about rounding and what it leaves open about physical heat flow.
+
+For ties to even and even N, also determine and prove the first step at which that initial profile reaches the greatest stationary profile, counting the initial state as step 0.
+
+Do not iterate over the large grids. Small cases can test a conjecture but cannot replace the proof. Keep your first answer and state any tools used.

@@ -14,6 +14,8 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "heat-dissipation": ("Within 1/2 ULP, does the rod still cool? Fixed-point heat diffusion freezes parabolic arches and raises spike energy by 50%.",
+                         "误差不超 1/2 ULP，这根杆还会降温吗？定点热扩散令抛物拱永久冻结，并使双峰能量上升 50%。"),
     "dublin": ("Four annual readings from Dublin Port. Did the tide rise by 199 mm?", "都柏林港的四个年度读数。潮位真的上涨了 199 毫米吗？"),
     "bsm": ("Two Higgs doublets and one change in symmetry. Does the coefficient count still double?",
             "两个希格斯双重态，增加一项对称性要求。系数个数还能翻倍吗？"),
