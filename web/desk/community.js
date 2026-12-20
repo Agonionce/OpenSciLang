@@ -60,9 +60,96 @@ else (() => {
     text:normalize([node.id, node.textContent, node.querySelector("h2 a").href].join(" "))
   }));
   const members = [...get("authors").querySelectorAll("a")];
+  // Add controls after indexing to keep localized labels out of search.
+  if (window.OSL.review) for (const row of records) {
+    const find = selector => row.node.querySelector(selector);
+    find(".permalink").before(window.OSL.review.button(() => ({
+      target:window.OSL.trail.submission(row.id,row.sha256),
+      title:find("h2 a").textContent.replace(/ ↗$/, ""), url:find(".trail a").href,
+      byline:[row.user ? "@" + row.user : t("Initial example","初始示例"),
+        row.pr && "PR #" + row.pr, row.via && t("via #","经此合并 #") + row.via,
+        row.lab && find(".lab-link").textContent].filter(Boolean).join(" · "),
+      description:find(".finding p").textContent
+    })));
+  }
   get("lab-count").textContent = "(" + records.filter(row => row.lab).length + ")";
   get("multi-count").textContent = "(" + records.filter(row => row.compare).length + ")";
   let page = 1;
+
+  // These are explicit editorial links at the page's snapshot. Never infer
+  // reuse or corroboration from a shared paper, task id or merge.
+  const profile = document.createElement("section");
+  profile.className = "tr-profile";
+  get("info").before(profile);
+  function authorTrail(query) {
+    const author = members.find(a => normalize(a.textContent) === query);
+    profile.hidden = !author;
+    if (!author || profile.dataset.author === query) return;
+    profile.dataset.author = query;
+    const own = records.filter(r => normalize("@" + r.user) === query);
+    const linked = own.filter(r => r.lab);
+    const heading = document.createElement("h2");
+    heading.textContent = author.textContent + t(" · Contribution trail"," · 投稿足迹");
+    const intro = document.createElement("p");
+    intro.textContent = t(
+      "Across all filters, " + linked.length + " of " + own.length +
+        " submissions have a linked exercise in this snapshot. Independent verification still needs its own evidence.",
+      "本期共收录 " + own.length + " 份投稿，其中 " + linked.length +
+        " 份已关联站内实验。统计包含全部类型，实验关联不代表独立验证。");
+    const totals = document.createElement("div");
+    totals.className = "tr-totals";
+    for (const option of [...kind.options].slice(1)) {
+      const count = own.filter(r => r.kind === option.value).length;
+      if (!count) continue;
+      const link = document.createElement("a");
+      link.href = "#q=" + encodeURIComponent(author.textContent) + "&type=" + option.value;
+      link.textContent = option.textContent + " · " + count;
+      totals.append(link);
+    }
+    profile.replaceChildren(heading,intro,totals);
+    if (window.OSL.review) {
+      const download = document.createElement("button");
+      download.className = "tr-open";
+      download.type = "button";
+      download.textContent = t("Save all contributions · HTML","保存全部投稿足迹 · HTML");
+      download.onclick = () => {
+        // lang.js has already resolved links against the running site, possibly localhost.
+        const base = new URL("./",document.querySelector('link[rel="canonical"]').href);
+        if (base.pathname.endsWith("/zh/")) base.pathname = base.pathname.slice(0,-3);
+        const entries = own.map(row => {
+          const find = selector => row.node.querySelector(selector);
+          const lab = find(".lab-link");
+          return {
+            credit:[find(".credit span").textContent, row.pr && "PR #" + row.pr,
+              row.via && t("via #","经此合并 #") + row.via].filter(Boolean).join(" · "),
+            title:find("h2 a").textContent.replace(/ ↗$/, ""), summary:find(".finding p").textContent,
+            url:find(".trail a").href,
+            lab:lab && {url:lab.href.replace(window.OSL.root.href,base.href), title:lab.textContent}
+          };
+        });
+        window.OSL.review.saveHTML(author.textContent.slice(1) + "-contributions",style =>
+          window.OSL.trail.portfolio(heading.textContent,intro.textContent,
+            [...totals.children].map(a => a.textContent),entries,lang,style));
+      };
+      profile.append(download);
+    }
+    if (!linked.length) return;
+    const list = document.createElement("details");
+    const caption = document.createElement("summary");
+    caption.textContent = t("Trace submissions to experiments","从投稿追溯到实验");
+    list.append(caption);
+    for (const row of linked) {
+      const line = document.createElement("div");
+      const pr = document.createElement("a");
+      pr.href = "#" + row.id;
+      pr.textContent = row.pr ? "#" + row.pr : row.id;
+      const lab = row.node.querySelector(".lab-link").cloneNode(true);
+      lab.removeAttribute("class");
+      line.append(pr,lab);
+      list.append(line);
+    }
+    profile.append(list);
+  }
 
   function matches(row, query) {
     if (labs.checked && !row.lab) return false;
@@ -99,6 +186,7 @@ else (() => {
 
   function render() {
     const query = normalize(input.value);
+    authorTrail(query);
     const found = records.filter(row => matches(row,query));
     const pages = Math.ceil(found.length / pageSize);
     page = Math.max(1,Math.min(pages,page));

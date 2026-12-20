@@ -8,6 +8,42 @@
   const unit = t(" mm/yr", " 毫米/年");
   const signed = (value, digits) => (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value).toFixed(digits);
   let selected = null;
+  let prediction = "", settings = [];
+
+  function recap(includePractice = true) {
+    const expected = Dublin.experiment(238).step;
+    const initial = [];
+    if (prediction) initial.push({
+      actor:"person",kind:"reading",finding:t("First guess · ","初判 · ") + prediction,
+      evidence:t("1977 and 1978 practice readings, 2,137 and 2,336 mm.",
+        "1977 和 1978 年练习读数分别为 2,137 和 2,336 毫米。"),
+      remaining:t("Did both readings use the same zero?","两次读数用的是同一个零点吗？")
+    });
+    for (const shift of settings) {
+      const {heights,step,slope} = Dublin.experiment(shift);
+      initial.push({
+        actor:"person",kind:"comparison",
+        finding:t("Correction ","改正量 ") + shift + " mm · " + t("one year ","一年变化 ") +
+          signed(step,0) + " mm · " + t("four-year slope ","四年斜率 ") + signed(slope,1) + unit,
+        values:{expected:String(expected),observed:String(step),unit:"mm",tolerance:"0"},
+        evidence:heights[2] + " − " + heights[1] + " = " + step + " mm" +
+          t(". Reference from station 432, annual MTL, 6913 − 6952.","。参照值来自 432 站潮位年表，6913 − 6952。"),
+        remaining:step === expected
+          ? t("Why can a falling pair coexist with a rising four-year fit?","相邻两年下降，为什么四年拟合线仍上升？")
+          : t("Which offset reconciles the pair with the annual table?","哪个零点差能让两年之差与年表吻合？")
+      });
+    }
+    return {target:{id:"dublin",version:"PSMSL-432-MTL-2026-12-17"}, initial:includePractice ? initial : [],
+      title:t("Dublin · Did the tide rise by 199 mm?","都柏林 · 潮位真的涨了 199 毫米吗？"),
+      byline:t("Practice · @UknownPerson, PR #511","练习 · 原始投稿 @UknownPerson，PR #511"),
+      description:t("Each replay adds up to six recent settings. Repeated readings appear once.",
+        "每次复盘加入最近六个设置，已记录的读数只显示一次。"),
+      url:"https://github.com/Ephemeral6/OpenSciLang/pull/511"};
+  }
+  if (window.OSL.review) {
+    $("share-view").before(window.OSL.review.button(recap,t("Replay my checks →","复盘我的判断 →")));
+    $("share-question").after(window.OSL.review.button(() => recap(false),t("Continue an earlier review","接着复核已有手记")));
+  }
 
   function svg(name, attributes, content = "") {
     const el = document.createElementNS("http://www.w3.org/2000/svg", name);
@@ -66,8 +102,14 @@
   function path(shift) {
     return "dublin.html" + (shift === null ? "" : "#lab/" + shift);
   }
-  function update(shift, sync = true) {
+  function update(shift, sync = true, record = true) {
     selected = shift;
+    if (shift === null) {
+      prediction = "";
+      settings = [];
+    } else if (record) {
+      settings = settings.filter(s => s !== shift).slice(-5).concat(shift);
+    }
     $("adjust").hidden = $("proof").hidden = shift === null;
     $("manual-url").hidden = true;
     $("copy-note").textContent = "";
@@ -81,14 +123,18 @@
   }
   function route() {
     const s = Dublin.readShift(location.hash);
+    prediction = "";
+    settings = [];
     for (const btn of choices) btn.setAttribute("aria-pressed","false");
     $("verdict").textContent = s === null ? "" : t("Replay a setting. The reference changed in 1978.", "正在复算已分享的设置。1978 年标尺零点发生了变化。");
-    update(s,false);
+    // Opening a shared setting is not an observation by this reader.
+    update(s,false,false);
     if (s !== null && matchMedia("(max-width:900px)").matches) {
       $("plot").scrollIntoView({block:"start",behavior:"instant"});
     }
   }
   for (const btn of choices) btn.onclick = () => {
+    if (!prediction) prediction = btn.textContent;
     for (const other of choices) other.setAttribute("aria-pressed",btn === other);
     $("verdict").textContent = (btn.value === "unknown"
       ? t("Exactly. ", "判断正确。")
@@ -97,7 +143,9 @@
         "港口在 1978 年换了标尺零点。试试减去基准图上的零点差。");
     update(0);
   };
-  $("shift").oninput = () => update(Number($("shift").value));
+  // Do not record every intermediate pixel of one slider drag.
+  $("shift").oninput = () => update(Number($("shift").value),true,false);
+  $("shift").onchange = () => update(Number($("shift").value));
   for (const btn of presets) btn.onclick = () => update(Number(btn.dataset.shift));
   $("interval").onsubmit = event => {
     event.preventDefault();
@@ -110,6 +158,7 @@
   };
   $("interval").oninput = () => { $("feedback").textContent = ""; };
   $("reset").onclick = () => {
+    window.OSL.review?.forget("dublin");
     $("interval").reset();
     $("feedback").textContent = $("verdict").textContent = "";
     for (const btn of choices) btn.setAttribute("aria-pressed","false");

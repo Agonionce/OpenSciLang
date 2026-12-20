@@ -63,6 +63,7 @@ class CommunityTests(unittest.TestCase):
                 self.assertIn(escape(note[lang],quote=False),card)
                 self.assertIn('href="' + escape(note["url"]) + '"',card)
                 self.assertIn("/blob/" + self.index["revision"] + "/" + path,card)
+                self.assertIn('data-sha256="' + note["sha256"] + '"',card)
                 lab = community.LABS.get(path)
                 self.assertEqual(card.count('class="lab-link"'), int(lab is not None))
                 if lab:

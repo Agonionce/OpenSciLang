@@ -209,7 +209,7 @@ def card(path, row, revision, count=1, conjecture=False):
         action = f'            <a class="lab-link" href="{escape(href)}">{dual(en, zh)} →</a>\n'
     return (
         f'        <article id="note/{record}" data-kind="{kind}" data-user="{name or ""}" '
-        f'data-pr="{pr or ""}" data-via="{via or ""}">\n'
+        f'data-pr="{pr or ""}" data-via="{via or ""}" data-sha256="{row["sha256"]}">\n'
         f'          <div class="credit">{credit}{dual(*KINDS[kind])}</div>\n'
         f'          <div class="finding"><h2><a href="{escape(source)}">{escape(row["title"])} ↗</a></h2>\n'
         f'            <p>{dual(row["en"], row["zh"])}</p>\n'
