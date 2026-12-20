@@ -38,6 +38,28 @@ test("explicit arXiv records retain editions, with DOI preferred when both are p
   }
 });
 
+test("a BibTeX URL identifies a preprint only with an unambiguous edition", () => {
+  const url = "https://arxiv.org/abs/1109.4897v2";
+  const u = "url={" + url + "}";
+  const invalid = [
+    'url={https://arxiv.org/abs/1109.4897}', 'url={https://arxiv.org/abs/1109.4897v0}',
+    'url={https://arxiv.org/abs/1113.4897v2}', 'url={https://arxiv.org.unrelated.example/abs/1109.4897v2}',
+    'url={https://arxiv.org/pdf/1109.4897v2}', 'url={http://arxiv.org/abs/1109.4897v2}',
+    'url={' + url + '?note=1}', 'url={' + url + '#part}', 'url={1109.4897v2}',
+    'note={' + u + '}', 'title={' + url + '}', 'note={arXiv: 1109.4897v2}',
+    'url=' + url, 'url=prefix # "' + url + '"', u + ' # suffix', u + ', URL={' + url + '}',
+    u + ',doi={bad}', u + ',eprint={1109.4897v3}', u + ',eprinttype={other}', u + ',archivePrefix={arXiv}'
+  ];
+  for (const fields of invalid) {
+    assert.deepEqual(P.quickCopy('@misc{a,'+fields+'}'),{ids:[],skipped:1,duplicates:0},fields);
+  }
+  assert.deepEqual(P.readBibTeX([
+    '@misc{a,'+u+',doi={10.1234/paper},url={another}}',
+    '@misc{b,'+u+',eprinttype={arxiv},eprint={1109.4897v3}}',
+    '@misc{c,'+u+'}', '@misc{d,'+u+'}'
+  ].join("\n")), {ids:["10.1234/paper","1109.4897v3","1109.4897v2"],skipped:0,duplicates:1});
+});
+
 test("comments, directives, arbitrary prose and nested fields never supply identifiers", () => {
   const hidden = "@article{fake, doi={10.1234/private}}";
   const text = [

@@ -46,6 +46,31 @@ test("the nine source references preserve editions and contain no review links",
   }
 });
 
+test("Zotero BibTeX with eprints moved to notes preserves all nine editions", () => {
+  // Minimal fields after an import/export of lesson/nine.bib. The links,
+  // rather than the human-readable notes, carry the preprint versions.
+  const exported = [
+    '@article{a, doi={10.3390/acoustics2010012}}',
+    '@misc{b, url={https://arxiv.org/abs/astro-ph/0206228v1}, note={Published: arXiv preprint, version 1\narXiv: astro-ph/0206228v1},}',
+    '@misc{c, url={https://arxiv.org/abs/1109.4897v2}, note={arXiv: 1109.4897v2},}',
+    '@misc{d, URL="https://arxiv.org/abs/1606.02744v1"}',
+    '@article{e, doi={10.5194/acp-19-5005-2019}}',
+    '@article{f, doi={10.3390/math10142455}}',
+    '@article{g, doi={10.3390/rs11010005}}',
+    '@article{h, doi={10.3390/s20051490}}',
+    '@article{i, doi={10.5194/amt-12-6465-2019}}'
+  ].join("\r\n");
+  const parsed = P.quickCopy(exported);
+  assert.deepEqual(parsed, P.readBibTeX(bib));
+  const items = P.listOf(parsed.ids);
+  assert.deepEqual(items, practice);
+  for (const [i, item] of items.entries()) {
+    assert.ok(P.comparison(item));
+    const link = new URL(P.listLink(items, "en", i+1));
+    assert.deepEqual(P.fromHash(link.hash), item);
+  }
+});
+
 for (const lang of ["en", "zh"]) {
   test(lang + " bibliography reopens all nine papers and their matching reviews in order", () => {
     const file = (lang === "zh" ? "zh/" : "") + "paper-audits.html";

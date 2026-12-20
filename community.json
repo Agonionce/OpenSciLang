@@ -1,5 +1,5 @@
 {
-  "revision": "8616096aa69619622edf53b915fc201a2e253fea",
+  "revision": "b6d01d7ff1bcb0b1baedde386e7e6e1994118720",
   "records": {
     "contributions/acoustic-556d44424d9e/load-to-time.json": {
       "sha256": "92433d03bf4dba00a2af67be0974db0e0f52942ebe583b7a8877ea2025dce4aa",
@@ -77,6 +77,17 @@
       "url": "https://doi.org/10.3390/act8030064",
       "en": "For a free elastic plate 4 mm thick, Table 1 gives a first shear-horizontal cutoff near 187.989 kHz. The sign of the squared wavenumber distinguishes propagation from evanescence.",
       "zh": "取表 1 中心值与 4 mm 自由板厚度，水平剪切波一阶截止频率约为 187.989 kHz。波数平方的符号可区分传播与倏逝。"
+    },
+    "contributions/acoustic-b76017dd97bc/calibration-delay.json": {
+      "sha256": "8dbe24d6897e3a181ffad287f7bc418c381459c5e674e8381ee046a68cfd7a3b",
+      "pr": 432,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "replication",
+      "title": "Relative Humidity Measurement of Air in Low-Temperature Ranges Using Low-Frequency Acoustic Waves and Correlation Signal Processing Techniques",
+      "url": "https://doi.org/10.3390/s22166238",
+      "en": "Two readings at a displayed 37.8 °C differ by 5.20 μs. A path fitted to three other readings predicts 4.52 μs. The microphone spacing predicts 1.67 μs. A constant delay cancels in this comparison.",
+      "zh": "显示温度同为 37.8 °C 的两条记录相差 5.20 微秒。用其余三条记录拟合声程后预测相差 4.52 微秒，按麦克风间距预测则是 1.67 微秒。常数延迟在相减时抵消。"
     },
     "contributions/acoustic-cda39dc1a2de/ratio-scale-ridge.json": {
       "sha256": "dc776fa3e82259e06dc9ca2d5c8c0a4ddc071c7ee94ed215fe99572cfd57710f",
@@ -583,6 +594,17 @@
       "url": "https://doi.org/10.3390/sym17101744",
       "en": "A Hall-type tensor with a nonzero skew part has positive dissipation and determinant 65. This example shows that invertibility alone cannot establish symmetry.",
       "zh": "一个含非零反对称部分的霍尔型张量保持正耗散，行列式为 65。该算例说明仅凭可逆性无法推出张量对称。"
+    },
+    "contributions/conductivity-adae9d56b16b/reheating-history.json": {
+      "sha256": "1a49241e89eaaec096ccf9526dec4b09b92f35678a818d9d8809c430dbe75c13",
+      "pr": 431,
+      "submitted_by": "UknownPerson",
+      "via": null,
+      "kind": "proposal",
+      "title": "Densification: A Route towards Enhanced Thermal Conductivity of Epoxy Composites",
+      "url": "https://doi.org/10.3390/polym13020286",
+      "en": "One specimen recovered 93% of the thermal conductivity it lost after reheating. Using another specimen cured at the same pressure as the baseline gives 59%. Neither calculation tests whether pressure helps a specimen initially cured at ambient pressure.",
+      "zh": "同一试样复热后损失的热导率恢复了约 93%。若借用另一块同压力固化的试样作基线，结果变成约 59%。这两种算法都无法检验常压固化件事后加压的效果。"
     },
     "contributions/conductivity-bf6779cee717/thermal-identifiability.json": {
       "sha256": "c1ef450bd05e75e1c214904a7aa70360cad8308972d5655772713049e0b79f0a",

@@ -331,12 +331,12 @@
       }
       if (!parsed?.ids.length) {
         if (fromPaste) {
-          status.textContent = t("No IDs found. Set Quick Copy to RIS or BibTeX, then copy again. Check for a DOI or an arXiv eprint in BibTeX.",
-            "未读到编号。请将快速复制格式设为 RIS 或 BibTeX 后重新复制。检查是否有 DOI 或 BibTeX 的 arXiv eprint。");
+          status.textContent = t("No IDs found. Set Quick Copy to RIS or BibTeX, then copy again. For BibTeX, check the DOI, arXiv eprint or versioned arXiv abstract URL.",
+            "未读到编号。请将快速复制格式设为 RIS 或 BibTeX 后重新复制。BibTeX 请检查 DOI、arXiv eprint 或带版本号的 arXiv 摘要页网址。");
           return;
         }
-        status.textContent = bib ? t("No supported IDs found. Check for complete UTF-8 entries with a literal doi or an arXiv eprint.",
-          "未找到可用编号。请检查 UTF-8 条目是否完整，是否直接填写了 doi 或标明 arXiv 的 eprint。") :
+        status.textContent = bib ? t("No supported IDs found. Check for complete UTF-8 entries with a DOI, arXiv eprint or versioned arXiv abstract URL.",
+          "未找到可用编号。请检查 UTF-8 条目是否完整，是否含 DOI、arXiv eprint 或带版本号的 arXiv 摘要页网址。") :
           t("No supported DOI found. Check the UTF-8 RIS export for complete records with a DO field.",
           "没有找到可用的 DOI。请检查 UTF-8 编码的 RIS 文件，确认记录完整且含 DO 字段。");
         return;
