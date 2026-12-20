@@ -60,6 +60,14 @@ class PythonIndexTests(unittest.TestCase):
                 self.assertIsNone(metadata["Requires-Dist"])
         self.assertTrue({"0.3.0", "0.4.0", VERSION} <= versions)
 
+    def test_figure_nine_quick_start(self):
+        install = f"python -m pip install -i {URL} openscilang=={VERSION}"
+        for doc, page, suffix in (("README.md", "metrics.html", ""),
+                                  ("README.zh-CN.md", "zh/metrics.html", " --lang zh")):
+            intro = (ROOT / doc).read_text(encoding="utf-8").split("<details>", 1)[0]
+            self.assertIn(f"{install}\npython -m openscilang audit --demo{suffix}\n", intro)
+            self.assertIn(f'<code id="pip-install">{install}</code>', (ROOT / page).read_text(encoding="utf-8"))
+
     def test_replication_and_quick_start(self):
         for path in PROJECT.glob("*.txt"):
             wheel = PROJECT / f"openscilang-{path.stem}-py3-none-any.whl"
