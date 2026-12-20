@@ -49,6 +49,30 @@ class PaperRunTests(unittest.TestCase):
         subprocess.run([sys.executable, "-I", "-X", "utf8", str(release.PILOT / "replay.py")],
                        cwd=self.work, stdout=subprocess.PIPE, check=True)
 
+    def test_pilot_checks_error_order_under_optimization(self):
+        # Exercise the real decision at 0.01 rad/s without repeating the integration.
+        # Test both a tie and a reversal to distinguish > from >= and !=.
+        probe = """
+import sys
+import unittest
+sys.path.insert(0, sys.argv[1])
+import replay
+
+errors = {0.0: (0, 0), 0.10: (0.00095286, 0.00210528), 0.01: (2**-19, 2**-20)}
+replay.pendulum = lambda speed, step: errors[speed]
+replay.main()
+for trig in (2**-20, 2**-21):
+    errors[0.01] = (trig, 2**-20)
+    with unittest.TestCase().assertRaisesRegex(ValueError, "^Pendulum expected smaller linear error"):
+        replay.main()
+"""
+        for flag in ("-O", "-OO"):
+            with self.subTest(flag=flag):
+                result = subprocess.run([sys.executable, "-IB", flag, "-c", probe, str(release.PILOT)],
+                                        cwd=self.work, capture_output=True, encoding="utf-8")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.count("Heat, S1 sum"), 1)
+
     def test_arxiv_replay(self):
         report = release.replay(self.app, release.ARXIV)
         for name, data in report.items():
