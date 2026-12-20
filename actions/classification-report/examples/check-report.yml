@@ -1,8 +1,7 @@
 name: Check classification report
 on:
   pull_request:
-    paths:
-      - 'evaluation/report.txt'
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -10,6 +9,7 @@ permissions:
 
 jobs:
   check:
+    name: OpenSciLang report precision
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

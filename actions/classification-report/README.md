@@ -18,14 +18,15 @@ A span of zero fixes the total. It says nothing about whether that total is good
 
 ## Add a check to your repository
 
-Save this [workflow](examples/check-report.yml) as `.github/workflows/check-report.yml`. Commit your report as `evaluation/report.txt`. It runs on pull requests that touch that file. You can also run it manually on the default branch. If your CI already generates a report, place the second step after generation in the same job.
+**[Preview the three rules and download a workflow](https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en#ci)**. Try a synthetic report or paste your own into the calculator. The YAML contains only fixed configuration. Your report stays in the browser.
+
+Save this [workflow](examples/check-report.yml) as `.github/workflows/check-report.yml` and commit `evaluation/report.txt` alongside it. If your CI already produces the report, use just the second step after generation in the same job.
 
 ```yaml
 name: Check classification report
 on:
   pull_request:
-    paths:
-      - 'evaluation/report.txt'
+  merge_group:
   workflow_dispatch:
 
 permissions:
@@ -33,6 +34,7 @@ permissions:
 
 jobs:
   check:
+    name: OpenSciLang report precision
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -46,6 +48,8 @@ jobs:
 ```
 
 Try [digits-2.txt](examples/digits-2.txt) to see the check fail, then replace it with [digits-4.txt](examples/digits-4.txt). The example requires a fixed error total. Omit `max-error-span` to report ambiguity without failing on it. Keep `include-replay` off for private data.
+
+The example runs on every pull request, on [merge queue checks](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#merge_group) and manually from the default branch. It checks the report even on a docs-only change. A missing report fails. Before requiring **OpenSciLang report precision**, check a passing report on the base branch and verify a pull request. A workflow-level [path filter](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushpull_requestpull_request_targetpathspaths-ignore) can leave a required check pending on unrelated changes.
 
 To generate a fresh report with scikit-learn, pass your actual labels and predictions. Use the original data when increasing precision. Appending zeros to an existing display changes the claim.
 
@@ -92,10 +96,12 @@ The action uses the GitHub runner's Node.js 24 runtime and the same [solver](../
 
 在发布 scikit-learn 二分类报告前，检查读者仅凭显示出来的分数，能把错误总数确定到什么范围。[浏览器试算](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html) · [可复制工作流](examples/check-report.yml)
 
-1. 将工作流保存为 `.github/workflows/check-report.yml`。报告保存为 `evaluation/report.txt`，或在同一作业生成报告后添加上面的检查步骤。
+1. [在浏览器试跑三种规则](https://ephemeral6.github.io/OpenSciLang/zh/classification-report.html#ci)。将工作流保存为 `.github/workflows/check-report.yml`，与 `evaluation/report.txt` 一起提交。如果已有生成报告的作业，直接在同一作业中加入上面的第二步即可。
 2. 先用[两位小数样例](examples/digits-2.txt)。尽管所有分数都是 1.00，错误总数可以从 0 到 98，无法通过示例设置的 `max-error-span: '0'`。换成[四位小数样例](examples/digits-4.txt)就能通过。实际使用时请用原始预测重新生成报告，不要直接补零。
 3. 删除 `max-error-span` 可只观察歧义。若要求整张混淆矩阵唯一，设置 `require-unique: 'true'`。[这个样例](examples/same-total.txt)有两张可行矩阵，都错 9 个，因此错误总数确定，矩阵仍有歧义。
 
 检查假定同一批样本、两类均存在、样本等权，未定义精确率按零处理，每项最近舍入独立包含两个中点。输入限工作区内 16 KiB 以内的 UTF-8 普通文件。无解、输入错误或超过求解预算都会使步骤失败。请查看 `status` 区分三者，不能把超预算当作发现矛盾。相容性和精度要求分别记录在 `status`、`policy`。
+
+示例会检查每个拉取请求和合并队列中的候选提交，也能在默认分支手动运行。即使只改文档也会检查报告，缺少报告会失败。将 **OpenSciLang report precision** 设为必需检查前，请先确认目标分支的报告能通过，再试一个拉取请求。工作流级别的路径过滤可能让无关改动一直等待必需检查。
 
 默认只展示汇总结果，不展示类别名称和原文。开启 `include-replay` 会把分数、支持数及显示精度放入复算链接，只适用于公开数据。

@@ -29,6 +29,7 @@
   <script defer src="../web/shared/lang.js"></script>
   <script defer src="../web/reports/report-core.js"></script>
   <script defer src="../web/reports/model-card.js"></script>
+  <script defer src="../web/reports/report-ci.js"></script>
   <script defer src="../web/reports/classification-report.js"></script>
 </head>
 <body id="top">
@@ -83,6 +84,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <div class="report-buttons">
           <button id="run" type="button" class="btn primary">反推矩阵 →</button>
           <button id="clear" type="button" class="quiet">清空</button>
+          <a href="#ci" class="guide">试跑 PR 检查</a>
           <a href="#format" class="guide">输入格式</a>
         </div>
         <p id="privacy">只需汇总表。类别名按顺序替换为 A、B。请勿粘贴样本明细。</p>
@@ -111,6 +113,42 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
       <p id="copy-note" role="status"></p>
       <textarea id="fallback" rows="4" readonly hidden aria-label="手动复制内容"></textarea>
     </div>
+    <section class="report-notes" id="ci" aria-labelledby="ci-title">
+      <div>
+        <p class="eyebrow">GitHub Actions</p>
+        <h2 id="ci-title">这份报告能通过检查吗？</h2>
+        <div id="ci-controls" hidden>
+          <label for="ci-policy">合并前需要满足什么条件？</label>
+          <select id="ci-policy">
+            <option value="compatible">至少存在一张相容矩阵</option>
+            <option value="total" selected>错误总数唯一</option>
+            <option value="unique">混淆矩阵唯一</option>
+          </select>
+          <p id="ci-current" role="status" aria-atomic="true"></p>
+          <p class="ci-hint"><a href="#workbench" class="guide">换一份报告复算 ↑</a></p>
+          <table>
+            <caption>点击合成示例下载 report.txt</caption>
+            <thead><tr><th scope="col">示例</th><th scope="col">矩阵数</th><th scope="col">错误数</th><th scope="col">检查</th></tr></thead>
+            <tbody id="ci-examples"></tbody>
+          </table>
+          <p class="ci-hint">前两行来自同一批预测。最后一行能确定错了 9 个，但无法唯一确定各类错几个。</p>
+        </div>
+      </div>
+      <div class="ci-setup">
+        <h3>把规则用于你的仓库</h3>
+        <p><span>把工作流保存为 </span><code>.github/workflows/check-report.yml</code><span>，同时提交 </span><code>evaluation/report.txt</code><span>。示例会检查每个 PR 和合并队列。缺少报告会失败。</span></p>
+        <div id="ci-config" hidden>
+          <details id="ci-details"><summary>查看工作流 YAML</summary><pre><code id="ci-yaml"></code></pre></details>
+          <div class="report-buttons">
+            <a class="btn primary" id="ci-save" download="check-report.yml">下载工作流</a>
+            <button type="button" class="btn" id="ci-copy">复制 YAML</button>
+          </div>
+          <p id="ci-note" role="status"></p>
+        </div>
+        <p class="ci-hint">预览在本机计算，YAML 不含报告数据。实际运行需联网。请使用 16 KiB 以内的 UTF-8 报告，勿将私有数据提交到公开仓库。</p>
+        <p><a class="guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report">查看示例工作流与适用条件 ↗</a></p>
+      </div>
+    </section>
     <section class="report-notes" id="format">
       <div>
         <h2>如何复核自己的报告</h2>
@@ -119,7 +157,7 @@ weighted avg       1.00    1.00      1.00    19998</textarea>
         <p>每类最多 10 亿个样本。若仅检查区间端点仍无法得出结论，且两类错误数的候选区间宽度之和超过 100,000，页面会提示暂未判定。</p>
         <p>按保留的小数位取最近舍入，两个中点逐项独立计入。可能存在只在中点处理不统一时才符合的解。这里检查的是显示精度下的相容性，无法据此确认原始计数或判断差异成因。</p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/python.md">Python 安装与用法 ↗</a> · <a href="https://colab.research.google.com/github/Ephemeral6/OpenSciLang/blob/main/notebooks/reconstruct.ipynb">在 Colab 比较两到四位小数 ↗</a></p>
-        <p><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/actions/classification-report">在 GitHub Actions 中检查报告精度 ↗</a></p>
+        <p><a href="#ci">试跑 GitHub Actions 精度检查 ↑</a></p>
         <p><a href="./rounding.html">小数位越多，报告就越明确吗？查看 5,978 份合成报告 →</a></p>
         <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/classification-report.md">算法证明、输入上限与测试 ↗</a></p>
       </div>
