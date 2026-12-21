@@ -22,7 +22,7 @@
 | Browser experiments · 网页实验 | [Scripts and styles by feature · 按功能组织的脚本和样式](../web/) · [Artwork · 图片](../art/) · [Generated Chinese pages · 中文生成页](../zh/) |
 | Python and command line · 离线工具 | [Python package](../openscilang/) · [Task runner · 任务调度](../swarm.py) · [Workers](../workers/) · [Review CLI · 答卷检查](../research.cjs) |
 | Research records · 研究材料 | [Submissions · 投稿](../contributions/) · [Worked audits · 复算过程](../audits/) · [Prompts · 题面](../prompts/) · [Evaluations · 评测](../evals/) |
-| Verification · 形式验证 | [Rattle and AnTT](../kernel/) · [Build records · 构建回执](../evidence/rattle/) · [Negative controls · 负对照](negative-control.md) |
+| Verification · 形式验证 | [Rattle and AnTT](../kernel/) · [Build records · 构建回执](../evidence/rattle/) · [Negative controls · 负对照](negative-control.md) · [Two algebraic checks · 两项代数复核](../audits/identities/) |
 | Maintenance · 项目维护 | [Tools · 生成工具](../tools/) · [Tests · 测试](../tests/) · [Workflows · 自动检查](../.github/workflows/) · [维护手册](maintenance.md) |
 
 GitHub Pages serves the repository root. The HTML pages, public datasets and feeds stay there so published links continue to work. To change a page, follow the [website guide](../web/).
