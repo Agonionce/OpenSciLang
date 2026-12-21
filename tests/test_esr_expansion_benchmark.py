@@ -271,6 +271,20 @@ class TestEsrExpansionBenchmark(unittest.TestCase):
             self.assertLessEqual(abs(audit["function_dl_expected"] - spec.dl[1]), 0.005)
         self.assertEqual(seen, set(REFERENCE_SPECS))
 
+    def test_lcdm_acceleration_at_the_coasting_boundary(self) -> None:
+        # 2 theta0 == theta1 at x=1. A logarithmic subtraction erases
+        # the difference between the adjacent binary64 coefficients here.
+        for matter, sign in ((math.nextafter(3100., 0.), -1), (3100., 0),
+                             (math.nextafter(3100., math.inf), 1)):
+            fit = replace(LCDM_BASELINES["CC"], theta0=1550., theta1=matter)
+            row = audit_fit(fit)
+            self.assertIs(row["accelerates_at_z0"], sign < 0)
+            if sign == 0:
+                self.assertEqual((row["q0"], row["z_tr"]), (0., 0.))
+            else:
+                self.assertGreater(sign * row["q0"], 0.)
+                self.assertLess(sign * row["z_tr"], 0.)
+
     def test_exact_log_derivatives_and_roots(self) -> None:
         eps = 1e-6
         for spec in (*LCDM_BASELINES.values(), *ESR_FITS):

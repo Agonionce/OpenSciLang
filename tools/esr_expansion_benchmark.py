@@ -452,6 +452,17 @@ def audit_fit(spec: FitSpec) -> dict[str, Any]:
     base = LCDM_BASELINES[spec.dataset]
     ln_y0, s0 = evaluate_log(spec, 1.0)
     x_tr, x_dec = exact_x_for_slope(spec, 2.0), exact_x_for_slope(spec, 6.0)
+    q0 = -1.0 + 0.5 * s0
+    z_tr = None if x_tr is None else x_tr - 1.0
+    if spec.model_key == "lcdm" and spec.theta1 is not None:
+        # q0 = (B/2 - A)/(A + B). Scale by an exact power of two so
+        # neither a large sum nor subtraction of rounded logs changes its sign.
+        scale = math.frexp(max(spec.theta0, spec.theta1))[1]
+        a, b = math.ldexp(spec.theta0, -scale), math.ldexp(spec.theta1, -scale)
+        q0 = (0.5 * b - a) / (a + b)
+        if b > 0 and b / 4 < a < b:
+            # z_tr = (2 A / B)^(1/3) - 1, including the zero-redshift limit.
+            z_tr = math.expm1(math.log1p((2 * a - b) / b) / 3)
     has_phantom, phantom_x_max, w_min, h_fut, w_fut = _future_and_phantom(spec)
     z_obs_max = BENCHMARK_WINDOW_MAX[spec.dataset]
     ln_y_obs, s_obs = evaluate_log(spec, 1.0 + z_obs_max)
@@ -496,9 +507,9 @@ def audit_fit(spec: FitSpec) -> dict[str, Any]:
     return {
         "task_id": spec.task_id, "model_key": spec.model_key, "formula": spec.formula,
         "dataset": spec.dataset, "table": spec.table, "rank": spec.rank if is_published_fit else None,
-        "H0_km_s_Mpc": math.exp(0.5 * ln_y0), "q0": -1.0 + 0.5 * s0, "w_eff_0": -1.0 + s0 / 3.0,
-        "accelerates_at_z0": s0 < 2.0,
-        "z_tr": None if x_tr is None else x_tr - 1.0, "z_dec": None if x_dec is None else x_dec - 1.0,
+        "H0_km_s_Mpc": math.exp(0.5 * ln_y0), "q0": q0, "w_eff_0": -1.0 + s0 / 3.0,
+        "accelerates_at_z0": q0 < 0.0,
+        "z_tr": z_tr, "z_dec": None if x_dec is None else x_dec - 1.0,
         "positive_for_all_x_gt_0": is_strictly_positive_domain(spec),
         "has_phantom_regime": has_phantom, "phantom_x_max": phantom_x_max, "w_eff_min": w_min,
         "H_future_km_s_Mpc": h_fut, "w_eff_future": w_fut, "z_obs_max": z_obs_max,
