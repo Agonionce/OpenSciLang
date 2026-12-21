@@ -1,4 +1,4 @@
-"""Check individual stages, nodes and time labels in two existing models."""
+"""Check individual stages, nodes, beam identities and time labels."""
 import json
 import subprocess
 import unittest
@@ -40,6 +40,42 @@ class ObservationExamples(unittest.TestCase):
         control = list(zip(keys, wrong, strict=True))
         self.assert_detected([(("left",), 310), (("right",), 335)], actual, control, keys)
 
+    def test_synthetic_beam_yaw_transpose(self):
+        # Synthetic #483 case. At 45 degrees zenith and yaw the horizontal
+        # factors are sin(45)*cos(45) = 1/2. Transposing yaw negates its sine.
+        keys = [(f"B{i}",) for i in range(1, 5)]
+        reference = list(zip(keys, [Fraction(5, 4), Fraction(9, 4)] * 2, strict=True))
+
+        def project(sine_sign):
+            # b^T R b with diagonal (4,1,1), Rxy=1, Rxz=Ryz=0 and bz^2=1/2.
+            rows = []
+            for key, (u, v) in zip(keys, [(1, 0), (0, 1), (-1, 0), (0, -1)], strict=True):
+                x = Fraction(u + sine_sign * v, 2)
+                y = Fraction(v - sine_sign * u, 2)
+                rows.append((key, 4 * x**2 + 2 * x * y + y**2 + Fraction(1, 2)))
+            return rows
+
+        actual, control = project(1), project(-1)
+        self.assertEqual([value for _, value in control], [Fraction(9, 4), Fraction(5, 4)] * 2)
+        for rows in (actual, control):
+            self.assertEqual(sum(value for _, value in rows), 7)
+        # After cycling by one, a positional comparison would miss every change.
+        self.assert_detected(reference, actual, control[1:] + control[:1], keys)
+
+        def along_wind(rows, wy):
+            # Opposite pairs isolate Rxy. Hold the known diagonal fixed.
+            beams = dict(rows)
+            b1, b2, b3, b4 = (beams[key] for key in keys)
+            xy = (b2 + b4 - b1 - b3) / 2
+            wx = Fraction(4, 5)
+            return 4 * wx**2 + 2 * wx * wy * xy + wy**2
+
+        wy = Fraction(3, 5)
+        self.assertEqual(along_wind(actual, wy), Fraction(97, 25))
+        self.assertEqual(along_wind(control, wy), Fraction(49, 25))
+        # A second sign error in the wind direction hides the first one.
+        self.assertEqual(along_wind(control, -wy), Fraction(97, 25))
+
     def test_gw170817_window_labels(self):
         # A 100 Hz sinusoid completes 25 cycles per rectangular window. Power = A^2/2.
         inputs = [(-16, 1), (-8, 2), (-4, 3), (0, 4), (4, 7), (8, 6), (16, 5)]
@@ -48,8 +84,9 @@ class ObservationExamples(unittest.TestCase):
           const {examine} = require("./web/experiments/gw170817-model.js");
           const rows = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
           const wave = Array.from({length:1024}, (_,i) => Math.sin(2*Math.PI*100*i/4096));
-          const v1 = {samples: rows.map(([,a]) => wave.map(x => a*1e-22*x))};
-          const v2 = {samples: rows.map(() => Array(1024).fill(0))};
+          // A nonzero second stream at +4 s distinguishes 8 - 1 from 8 + 1 or 8.
+          const v1 = {samples: rows.map(([t,a]) => wave.map(x => (t===4 ? 8 : a)*1e-22*x))};
+          const v2 = {samples: rows.map(([t]) => wave.map(x => t===4 ? 1e-22*x : 0))};
           const data = {H1:{v1,v2}, rate:4096, gpsSecond:1187008881, firstSample:1081,
                         offsets:rows.map(([t]) => t)};
           console.log(JSON.stringify(examine(data, "H1", 0)));

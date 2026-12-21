@@ -72,6 +72,16 @@ Each row is a `(key, value)` pair. Keys are tuples of text labels. For a supplie
 
 **输入错误不能算作负对照命中。** 请独立推导参考值，比较前统一单位。工具不做单位换算，数值吻合也不能证明物理模型成立。
 
+## When two sign errors cancel · 两个符号错误恰好抵消
+
+Take variances (4, 1, 1) in m²/s² with horizontal covariance 1, both vertical cross terms zero and wind direction (4/5, 3/5). The along-wind variance is 4(4/5)² + 2(4/5)(3/5) + (3/5)².
+
+设三个方向的方差为 (4, 1, 1) m²/s²，水平协方差为 1，两个竖直交叉项均为零。风向取 (4/5, 3/5)。同时翻转水平协方差与风向的第二个分量，交叉项的乘积不变。
+
+For a synthetic example inspired by [the beam rotation in Eq. (6)](https://wes.copernicus.org/articles/11/825/2026/), set both zenith and yaw to 45° for exact arithmetic. The four beam variances in m²/s² are (5, 9, 5, 9)/4. Transpose the yaw rotation and they become (9, 5, 9, 5)/4. Both sums are 7. Reversing the lateral wind component as well restores the along-wind variance of 97/25. Pass all four beam IDs as `changed` to test the intermediate result. Opposite beams coincide here, so swapping only those cannot be detected.
+
+按式 (6) 的旋转约定构造合成例。为便于精确复算，天顶角和偏航角均选 45°，没有采用现场仪器的天顶角。四束方差从 (5, 9, 5, 9)/4 变成 (9, 5, 9, 5)/4，总和仍为 7。再反转风向的横向分量，顺风方差也回到 97/25。用四个束号指定 `changed` 才能定位这些中间偏差。本例相对的两束数值相等，单独互换这两束无法检出。
+
 [Regression tests](../tests/test_observation_examples.py) use the actual heat and wave models with synthetic inputs. Run `python -m unittest discover -s tests -p '*observation*.py'` with Node.js available. These checks do not replay the detector recordings or build a formal proof.
 
 [回归测试](../tests/test_observation_examples.py) 把合成输入送入项目的热学和引力波模型。安装 Node.js 的环境可运行 `python -m unittest discover -s tests -p '*observation*.py'`。这些测试未回放探测器实测记录，也未构建形式化证明。
