@@ -44,6 +44,20 @@ def read_json(name: str):
 
 
 class HeatPdeIoEvidenceTests(unittest.TestCase):
+    def test_round_even_does_not_imply_global_decay(self):
+        for n in (5, 63):
+            rod = tuple(j * (n - j) for j in range(n + 1)) + (0,) * (64 - n)
+            status, after = rhpe.exact_heat_pde_fraction(1, 1, 2, n, 2, rod)
+            self.assertEqual(status, 1)
+            self.assertEqual(after, rod)
+
+        initial = (0, 1, 2, 1, 2, 1, 0) + (0,) * 58
+        status, after = rhpe.exact_heat_pde_fraction(1, 1, 2, 6, 1, initial)
+        self.assertEqual(status, 1)
+        self.assertEqual(after, (0, 1, 2, 2, 2, 1, 0) + (0,) * 58)
+        self.assertEqual((sum(initial), sum(after)), (7, 8))
+        self.assertEqual(tuple(sum(v*v for v in x) for x in (initial, after)), (11, 14))
+
     def test_pinned_sources_and_dc_circuit_untouched(self):
         sources = vhpe.sources()
         self.assertEqual(set(sources.keys()), set(vhpe.SOURCES.keys()))
