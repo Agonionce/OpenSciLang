@@ -17,6 +17,24 @@ Let $L$ be the support span, $p$ the centered contact width and $a=(L-p)/2$ the 
 | `.distributed` | Uniform over central width / 中央区段均布 $F/p$ ($p>0$) | Midspan / 跨中 | $L^3/48-p^2(4L-p)/384$ |
 | `.edge` | Same four-point load / 同一四点加载 | Either loading point / 任一加载点 | $a^2(3L-4a)/12$ |
 
+## Ordering the coefficients · 几何系数的排序
+
+Set $x=p/L$ and $K=384C/L^3$. Substituting $a=L(1-x)/2$ gives three successive differences.
+
+令 $x=p/L$，$K=384C/L^3$。代入 $a=L(1-x)/2$，依次相减得
+
+$$
+\begin{aligned}
+K_{\mathrm{three}}-K_{\mathrm{distributed}} &= x^2(4-x),\\
+K_{\mathrm{distributed}}-K_{\mathrm{four}} &= x^2(8-3x),\\
+K_{\mathrm{four}}-K_{\mathrm{edge}} &= 12x^2(1-x).
+\end{aligned}
+$$
+
+For $0<x<1$ all three differences are positive. At $x=0$ all four $K$ equal 8. Only the first three coefficients compare loading models at midspan. For common $F$, $I$ and $w_0>0$, the factor $F/(I w_0)$ cancels in modulus ratios, hiding any shared displacement scale error. The last difference compares two readout positions under the same load.
+
+在 $0<x<1$ 时，三个差值均为正。零宽极限 $x=0$ 时，四个 $K$ 均为 8。只有前三个系数用于比较不同加载模型的跨中挠度。固定相同的 $F$、$I$ 和 $w_0>0$ 时，公共因子 $F/(I w_0)$ 在模量比中消去，因此倍率无法揭示共同的位移尺度误差。最后一项差值比较同一加载下的两个观测位置。
+
 ## Probe edge to midspan · 从探针边缘到跨中
 
 Under symmetric rim contact the TMA probe reads edge motion $w_l$. Check seating, especially on the first cycle. Correct instrument drift using the thick alumina plate baseline, assuming negligible plate deflection. Use the high-load proportional segment at the start of unloading. Baseline correction cannot remove specimen slip at low load. For this contact model Eq. (8) gives $w_0=w_l C_{four}/C_{edge}$.
