@@ -2,20 +2,20 @@
   {
     "path": "bns-disk-cusp.html",
     "updated": "2026-12-20T11:30:00Z",
-    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/bns-disk-eq-3/pyoperon-periodicity-negativity-and-leakage-audit.json",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/552",
     "en": {
       "topic": "Relativistic astrophysics",
       "title": "Where do BNS disk-mass formulas go negative, and how do calibration splits shift?",
       "question": "Ten post-merger disk-mass models are benchmarked across 119 Nedora21 simulations. Where does Eq. (11)’s compactness V-cusp turn negative, and how do scores shift across the 56/63 vs 48/71 calibration-proxy splits?",
       "check": "Compare all six printed symbolic-regression equations, the sign-flipped Eq. (15)+ diagnostic, and three literature fits across equal-mass, unequal-mass, 56/63, and 48/71 splits, then probe Eq. (11)’s C₁ V-cusp at 1126/6026.",
-      "credit": "10-model 119-row benchmark · arXiv:2511.08784v1"
+      "credit": "@GavinNull · #552"
     },
     "zh": {
       "topic": "相对论天体物理",
       "title": "双中子星盘质量公式在何处变负？校准拆分如何改变误差？",
       "question": "十个并合后吸积盘质量模型在 119 组 Nedora21 模拟上对照评测。式（11）的致密度 V 形尖点在何处产生负质量？在 56/63 与 48/71 校准代理拆分下误差如何跃升？",
       "check": "对照全部 6 条刊印符号回归公式、式 (15)+ 符号翻转诊断与 3 条文献基线，切换等质量、不等质量、56/63 与 48/71 拆分，并探测式 (11) 在 1126/6026 处的 C₁ 致密度 V 形尖点。",
-      "credit": "10 模型 119 组基准 · arXiv:2511.08784v1"
+      "credit": "@GavinNull · #552"
     }
   },
   {

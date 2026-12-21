@@ -687,8 +687,9 @@
         out.push(`<circle class="probe-ring-outline" cx="${ipx.toFixed(1)}" cy="${ipy.toFixed(1)}" r="5"/>`);
         out.push(`<circle class="probe-ring" cx="${ipx.toFixed(1)}" cy="${ipy.toFixed(1)}" r="5"><title>${esc(probeTitle)}</title></circle>`);
       } else if (standalone) {
-        const offMsg = t(`Probe C₁ = ${probeC1.toFixed(4)} (outside zoom)`, `探针 C₁ = ${probeC1.toFixed(4)}（在放大窗外）`);
-        out.push(`<text class="cusp-note" x="${right - 4}" y="${plotTop + 13}" text-anchor="end">${esc(offMsg)}</text>`);
+        // Keep the exact value on its own line, even one float beyond the zoom boundary.
+        out.push(`<text class="cusp-note" x="${right - 4}" y="${plotTop + 13}" text-anchor="end">C₁ = ${probeC1}</text>`);
+        out.push(`<text class="cusp-note" x="${right - 4}" y="${plotTop + 26}" text-anchor="end">${esc(t("Probe outside zoom", "探针在放大窗外"))}</text>`);
       }
     };
 
@@ -1194,6 +1195,15 @@
   langLink.addEventListener("pointerdown", flushHistoryWrite);
   langLink.addEventListener("mousedown", flushHistoryWrite);
   langLink.addEventListener("keydown", flushHistoryWrite);
+  // The shared footer's #top fragment would replace the replay hash and reset the experiment.
+  document.querySelector('footer a[href="#top"]')?.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    flushHistoryWrite();
+    document.querySelector(".masthead .brand")?.focus({preventScroll: true});
+    window.scrollTo({top: 0});
+  });
   get("reset").addEventListener("click", () => {
     currentModel = "eq-11";
     currentSplit = "all";

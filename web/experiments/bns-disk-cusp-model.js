@@ -884,7 +884,7 @@
     const probe = probeCompactness(probeC1, clamp);
     const snapshot = {
       schema: "openscilang.bns-disk-cusp.v1",
-      experiment: experimentUrl,
+      experiment: experimentUrl ? experimentUrl.split("#", 1)[0] + formatHash(modelId, splitId, clamp, probeC1) : "",
       paper: DATASET_META.paperUrl,
       dataset: DATASET_META,
       calibration_proxy_provenance: CALIBRATION_PROXY_PROVENANCE,

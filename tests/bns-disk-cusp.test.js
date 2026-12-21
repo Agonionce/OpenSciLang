@@ -887,7 +887,9 @@ test("hash serialization/parsing (with optional C_1), lossless cusp sides, domai
 
   // Paired all_models[] calibration vs remaining MSE must remain distinct and match exact split evaluations
   for (const splitId of ["split-56-63", "split-48-71"]) {
+    // Deliberately reuse the first URL. A cached fragment must not override the exported selection.
     const snapPaired = JSON.parse(JSON.stringify(B.buildSnapshot("eq-11", splitId, false, 1126 / 6026, urlRaw)));
+    assert.equal(snapPaired.experiment, urlRaw.replace("split-56-63", splitId));
     for (const entry of snapPaired.all_models) {
       const refSplit = B.evaluate(entry.id, splitId, false);
       assert.equal(entry.calibration.mse, refSplit.calibration.mse, `${splitId} ${entry.id} calibration.mse`);
@@ -1022,6 +1024,10 @@ function runUiHarness({lang = "en", initialHash = "", clipboardShouldFail = fals
       className: "",
       lang: "",
       dataset: {...(extra.dataset || {})},
+      children: [],
+      append(...nodes) { el.children.push(...nodes); },
+      replaceChildren(...nodes) { el.children = nodes; },
+      cloneNode() { return makeEl(id); },
       classList: {
         toggle(cls, force) {
           if (force) classes.add(cls);
@@ -1119,11 +1125,16 @@ function runUiHarness({lang = "en", initialHash = "", clipboardShouldFail = fals
     }
   };
   const windowListeners = Object.create(null);
+  // Let the real shared language script build the page footer, including its #top link.
+  const footer = html.includes("<footer") ? makeEl("footer") : null;
+  const brand = makeEl("brand");
+  const topLink = () => footer?.children.flatMap(row => row.children).find(a => a.href === "#top");
   const documentObj = {
     documentElement: {lang: lang === "zh" ? "zh-CN" : "en"},
     getElementById: id => elements.get(id) || null,
-    querySelector: () => null,
+    querySelector: sel => sel === ".masthead .brand" ? brand : sel === 'footer a[href="#top"]' ? topLink() : null,
     querySelectorAll: sel => {
+      if (sel === "body:not(.home-page) footer") return footer ? [footer] : [];
       if (sel === "[data-split]") return splitButtons;
       if (sel === "[data-c1]") return landmarkButtons;
       if (sel === "[data-cusp-view]") return cuspViewButtons;
@@ -1179,7 +1190,7 @@ function runUiHarness({lang = "en", initialHash = "", clipboardShouldFail = fals
     localStorage: makeStorage(),
     sessionStorage: makeStorage(),
     scrollY: 0,
-    scrollTo() {},
+    scrollTo({top}) { sandbox.scrollY = top; },
     navigator: {
       language: lang === "zh" ? "zh-CN" : "en-US",
       clipboard: {
@@ -1211,6 +1222,8 @@ function runUiHarness({lang = "en", initialHash = "", clipboardShouldFail = fals
   vm.runInNewContext(read("web/experiments/bns-disk-cusp.js"), sandbox);
   return {
     elements,
+    topLink: topLink(),
+    window: sandbox,
     splitButtons,
     landmarkButtons,
     cuspViewButtons,
@@ -1239,6 +1252,71 @@ function runUiHarness({lang = "en", initialHash = "", clipboardShouldFail = fals
     }
   };
 }
+
+test("footer navigation preserves both legacy and extended experiment links and their snapshots", () => {
+  for (const [lang, hash] of [
+    ["en", "#b1/eq-15+/split-48-71/clamped/0.205"],
+    ["zh", "#b1/eq-14/qlt1/1"]
+  ]) {
+    const ui = runUiHarness({lang, initialHash: hash});
+    assert.ok(ui.topLink, "shared footer must expose its #top link");
+    const snapshot = () => {
+      ui.elements.get("save-result").dispatch("click");
+      return JSON.parse(ui.getLastDownload().body);
+    };
+    const before = snapshot();
+    ui.window.scrollY = 900;
+    const click = {button: 0};
+    ui.topLink.dispatch("click", click);
+    if (!click.defaultPrevented) ui.fireHashChange(ui.topLink.href);
+    const after = snapshot();
+    assert.deepEqual(after.selection, before.selection);
+    assert.equal(after.experiment, before.experiment);
+    assert.equal(ui.location.hash, hash);
+    assert.equal(ui.window.scrollY, 0);
+  }
+});
+
+test("zoom distinguishes off-grid values outside the window from its included endpoints", () => {
+  for (const lang of ["en", "zh"]) {
+    for (const [outside, edge] of [["0.17199", "0.172"], ["0.20201", "0.202"], [String(nextAfter(0.202, 1)), "0.202"]]) {
+      const ui = runUiHarness({lang, initialHash: `#b1/eq-11/all/raw/${outside}`, svgWidth: 268});
+      ui.cuspViewButtons.find(b => b.dataset.cuspView === "zoom").dispatch("click");
+      const plot = ui.elements.get("cusp-plot");
+      const note = lang === "en" ? "outside zoom" : "在放大窗外";
+      assert.ok(plot.innerHTML.includes(note));
+      const notes = [...plot.innerHTML.matchAll(/<text class="cusp-note"[^>]*>([^<]+)<\/text>/g)].map(m => m[1]);
+      assert.ok(notes.some(line => line.includes(`C₁ = ${outside}`)));
+      // Same 10.5px monospace estimate as the cusp annotation check below.
+      assert.ok(notes.every(line => line.length * 6.5 <= 268 - 48 - 18 - 4), notes.join(" / "));
+      assert.ok(!plot.innerHTML.includes('class="probe-ring"'));
+      ui.fireHashChange(`#b1/eq-11/all/raw/${edge}`);
+      assert.ok(!plot.innerHTML.includes(note));
+      assert.ok(plot.innerHTML.includes('class="probe-ring"'));
+    }
+  }
+});
+
+test("Eq. (3) probe shows its own signed and clamped values in both locales and JSON", () => {
+  // Independent Eq. (3) values. At 0.185 Eq. (11) is negative while Eq. (3) stays positive.
+  for (const [c1, raw, printed] of [[0.192, -0.00149359096063055, "−0.001494"], [0.185, 0.00179304882629345, "0.001793"]]) {
+    for (const lang of ["en", "zh"]) {
+      const ui = runUiHarness({lang, initialHash: `#b1/eq-11/all/raw/${c1}`});
+      for (const clamp of [false, true]) {
+        const box = ui.elements.get("clamp");
+        box.checked = clamp;
+        box.dispatch("change");
+        const label = lang === "en" ? "Eq. (3)" : "式 (3)";
+        const expected = clamp && raw < 0 ? "0.000000" : printed;
+        assert.ok(ui.elements.get("probe-readout").innerHTML.includes(`<strong>${label}:</strong> ${expected} M☉`));
+        ui.elements.get("save-result").dispatch("click");
+        const probe = JSON.parse(ui.getLastDownload().body).eq11_probe;
+        near(probe.eq3Raw, raw, 1e-14);
+        near(probe.eq3, clamp ? Math.max(0, raw) : raw, 1e-14);
+      }
+    }
+  }
+});
 
 test("production UI controller restores full hash state (including C_1), renders accessible scatter, and exports unrounded JSON", () => {
   // 1. Restore 4-part hash including probe C_1 = 0.05 (canonical low-c)
@@ -1347,7 +1425,7 @@ test("UI rendering contracts: scatter SVG geometry, mass precision, scope-explic
   };
   const floorRaw = getFloorY(uiRaw.elements.get("scatter-plot").innerHTML);
   const floorClamped = getFloorY(uiClamped.elements.get("scatter-plot").innerHTML);
-  // G3.132_P34.3_1.000 has C1 = 0.185 -> raw Eq. (11) = -0.011646 < 0, clamped = 0.
+  // G3.132_P34.3_1.000 has C1 = 0.185 -> raw Eq. (11) ≈ -0.011651 < 0, clamped = 0.
   const cyRaw = getPointCyById(uiRaw.elements.get("scatter-plot").innerHTML, "G3.132_P34.3_1.000");
   const cyClamped = getPointCyById(uiClamped.elements.get("scatter-plot").innerHTML, "G3.132_P34.3_1.000");
   assert.ok(cyRaw > floorRaw + 5, `raw negative point must plot below y=0 floor (cy=${cyRaw} vs floor=${floorRaw})`);
@@ -2252,6 +2330,15 @@ test("EN and ZH pages share every DOM target, accessible scatter attributes, scr
 
   for (const [prefix, zh] of [["", false], ["zh/", true]]) {
     const html = read(prefix + "bns-disk-cusp.html");
+    const sources = html.match(/<p class="sources">([\s\S]*?)<\/p>/)[1];
+    for (const [author, pr, record] of [
+      ["Monkeypox966", 318, "bns-disk-eq-3/pyoperon-periodicity-negativity-and-leakage-audit.json"],
+      ["GavinNull", 519, "bns-disk-eq-11/bns-six-equation-benchmark.json"]
+    ]) {
+      assert.ok(sources.includes(`/contributions/${record}"`));
+      assert.ok(sources.includes(`/pull/${pr}"`));
+      assert.ok(sources.includes(`${author} #${pr}`));
+    }
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
     assert.equal(new Set(ids).size, ids.length, prefix + "bns-disk-cusp.html duplicate id");
     for (const id of requiredIds) {
