@@ -12,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tools import bns_disk_benchmark as benchmark
 from tools import bns_lab
+from tools.common_scale import common_scale, largest_common_scales
 
 
 class BNSLabTests(unittest.TestCase):
@@ -60,6 +61,29 @@ class BNSLabTests(unittest.TestCase):
                 self.assertIn(f"{float(lo):.9f} – {float(hi):.9f}", text)
         result = subprocess.check_output([sys.executable, "-I", "-O", str(check)], text=True)
         self.assertIn(f"Disjoint by {core[0] - operon[1]}", result)
+
+    def test_table_only_largest_group(self):
+        audit = ROOT / "audits/bns-disk"
+        table = runpy.run_path(str(audit / "table.py"))
+        implied = runpy.run_path(str(audit / "check.py"))["implied_variance"]
+        rows = table["scale_rows"]()
+        self.assertEqual(len(rows), 12)
+        self.assertFalse(common_scale(rows).compatible)
+        for (name, mse, r2), row in zip(table["TABLE"], rows, strict=True):
+            band = common_scale([row])
+            self.assertEqual((band.lower, band.upper), implied(mse, r2), name)
+
+        best, = largest_common_scales(rows)
+        self.assertEqual(best.members, tuple(row[0] for i, row in enumerate(rows, 1)
+                                            if i not in (3, 9)))
+        self.assertEqual((best.lower, best.upper),
+                         (Fraction(5501, 791465), Fraction(6059, 871671)))
+        self.assertEqual((best.lower_row, best.upper_row), ("PySR_Free_Ext", "PySR_Free_All"))
+        # Neither isolated row even intersects a single other row.
+        for i in (2, 8):
+            for j in range(len(rows)):
+                if i != j:
+                    self.assertFalse(common_scale([rows[i], rows[j]]).compatible)
 
     def test_variance_positive_control_and_singular_domains(self):
         implied = runpy.run_path(str(ROOT / "audits/bns-disk/check.py"))["implied_variance"]
