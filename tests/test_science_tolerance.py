@@ -28,6 +28,13 @@ class DirectedToleranceTests(unittest.TestCase):
         self.check_band(80, lambda n, m: ((m, 2), (2 * n, 1)),
                         boyle.exact_boyle_within_tol, boyle.impl_boyle_within_tolerance)
 
+    def test_boyle_just_outside_the_lower_limit(self):
+        # The relative deficit is 2/159, just over 1/80. Truncating to
+        # whole basis points gives 125, which would admit the wrong pair.
+        self.assertEqual(10_000 * 2 // 159, 125)
+        for check in (boyle.exact_boyle_within_tol, boyle.impl_boyle_within_tolerance):
+            self.assertFalse(check(159, 2, 314, 1))
+
     def test_kepler(self):
         # T²/a³ is 1/n and 1/m. Scaling (T, a) by (8, 4) keeps the orbits distinct.
         self.check_band(200, lambda n, m: ((n, n), (8 * m, 4 * m)),
