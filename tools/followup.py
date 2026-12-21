@@ -13,11 +13,22 @@ import swarm
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def trail_bytes(log):
+    """Use the same compact UTF-8 and final newline for validation and resume."""
+    return (json.dumps(log, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n").encode()
+
+
+def has_room(log):
+    # A reply can be larger, but even the shortest valid reading must fit.
+    smallest = dict(actor="agent", kind="reading", finding="x", evidence="x", remaining="?")
+    return len(log["steps"]) < 64 and len(trail_bytes(dict(log, steps=[*log["steps"], smallest]))) <= 128 * 1024
+
+
 def trail(command, argument, log=None):
     """Use the same target registry, decimal arithmetic and renderer as the site."""
     try:
         result = subprocess.run(["node", str(ROOT / "tools/trail.cjs"), command, argument],
-                                input=swarm.encode(log) if log is not None else b"",
+                                input=trail_bytes(log) if log is not None else b"",
                                 capture_output=True, timeout=20, shell=False)
     except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         raise ValueError("follow requires the local Node.js trail CLI (Node 20+)") from exc
@@ -55,7 +66,30 @@ def origin(identifier, tasks, limitation):
 def checked(log, target, lang):
     if not isinstance(log, dict) or log.get("target") != target:
         raise ValueError("different item or edition")
-    return trail("check", lang, log)
+    result = trail("check", lang, log)
+    steps = log["steps"]
+    # A reader may rephrase an old observation. Keep it, but do not restart
+    # automatic work after a hold until there is new evidence or new data.
+    stop = next((i for i in reversed(range(len(steps))) if steps[i]["kind"] == "blocked"), None)
+    if stop is not None and stop + 1 < len(steps):
+        before = steps[:stop + 1]
+        if all(repeated(step, before) for step in steps[stop + 1:]):
+            result["route"] = trail("check", lang, dict(log, steps=before))["route"]
+    return result
+
+
+def repeated(step, history):
+    # ECMAScript trim includes U+FEFF. Preserve printed decimal precision.
+    spaces = ("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006"
+              "\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")
+
+    def values(item):
+        return {k: v.strip(spaces) for k, v in item.get("values", {}).items()}
+
+    evidence, data = step["evidence"].strip(spaces), values(step)
+    # Removing the comparison from an old source supplies no new data.
+    return any(old["evidence"].strip(spaces) == evidence and (not data or data == values(old))
+               for old in history)
 
 
 def extend(previous, returned, lang):
@@ -112,10 +146,8 @@ def advance(log, reply, lang):
     updated = dict(log, steps=[*log["steps"], step])
     result = checked(updated, log["target"], lang)
     # Rewording the next question does not buy more evidence.
-    for old in log["steps"]:
-        if (old["evidence"].strip() == step["evidence"].strip() and
-                old.get("values") == step.get("values")):
-            raise ValueError("repeated evidence and values, ask a reader for a new check")
+    if repeated(step, log["steps"]):
+        raise ValueError("repeated evidence and values, ask a reader for a new check")
     return updated, result
 
 
@@ -141,15 +173,18 @@ def run(args, tasks, sources):
         swarm.publish_local(folder / name, swarm.encode(obj) + b"\n")
 
     for count in range(args.rounds + 1):
-        job = request(task, sources, credit, log, result)
-        save("trail.json", log)
+        full = not has_room(log)
+        job = None if full else request(task, sources, credit, log, result)
+        swarm.publish_local(folder / "trail.json", trail_bytes(log))
         summary = dict(target=log["target"], origin=credit, rounds=count, steps=len(log["steps"]),
                        question=result["remaining"] or credit.get("limitation") or task["brief"],
                        **result["route"])
         if log["steps"]:
             (folder / "feedback.html").write_bytes(trail("html", args.lang, log))
         stop = None
-        if job is None:
+        if full:
+            stop = "full"
+        elif job is None:
             stop = "waiting"
         elif not args.agent:
             stop = "handoff"

@@ -85,6 +85,77 @@ class FollowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "repeated evidence"):
             followup.advance(log, dict(reply, limitations=["same source?"]), "en")
 
+    def test_full_trail_stops_before_dispatch_and_survives_export(self):
+        base = followup.trail("new", ID)
+        def make_steps(count):
+            return [dict(actor="person", kind="reading", finding=f"entry {i}",
+                         evidence=f"source {i}", remaining="Next?") for i in range(count)]
+
+        def encode(log):
+            return (json.dumps(log, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+
+        with tempfile.TemporaryDirectory() as tmp:
+            normal = len(encode(dict(base, steps=make_steps(64))))
+            for count, size in ((64, normal), (64, 131072), (63, 131072), (63, 131072 - 79)):
+                steps = make_steps(count)
+                log = dict(base, steps=steps)
+                left = size - len(encode(log))
+                for i, step in enumerate(steps):
+                    add = left // (len(steps) - i)
+                    step["finding"] += "x" * add
+                    left -= add
+                raw = encode(log)
+                self.assertEqual(len(raw), size)
+                if count == 63 and size == 131072 - 79:
+                    steps[0]["finding"] = steps[0]["finding"][:-1]
+                    self.assertTrue(followup.has_room(log))
+                    steps[0]["finding"] += "x"
+                path = Path(tmp) / "input.json"
+                path.write_bytes(raw)
+                cp = subprocess.run([sys.executable, str(ROOT / "swarm.py"), "follow", ID,
+                                     "--trail", str(path), "--agent", sys.executable, "-c", "raise SystemExit(93)"],
+                                    capture_output=True, encoding="utf-8", cwd=tmp, timeout=30)
+                if cp.stdout:
+                    folder = Path(cp.stdout.splitlines()[0])
+                    self.assertEqual(folder.parent, ROOT / ".runs")
+                    self.assertTrue(folder.name.startswith("follow-"))
+                    self.addCleanup(shutil.rmtree, folder)
+                self.assertEqual(cp.returncode, 0, cp.stderr)
+                result = json.loads((folder / "next.json").read_bytes())
+                self.assertEqual((result["status"], result["rounds"]), ("full", 0))
+                self.assertFalse(list(folder.glob("request-*.json")))
+                saved = folder / "trail.json"
+                self.assertLessEqual(saved.stat().st_size, 128 * 1024)
+                self.assertEqual(followup.contribute.read(saved), log)
+
+    def test_new_question_alone_does_not_unblock_dispatch(self):
+        base = followup.trail("new", ID)
+        first = dict(actor="person", kind="reading", finding="read", evidence="table", remaining="Which row?")
+        pause = dict(first, kind="blocked", evidence="missing row", remaining="Find it?")
+        held = dict(base, steps=[first, pause])
+        for evidence, resumes in (("table", False), ("row 3", True)):
+            returned = dict(base, steps=[first, pause, dict(first, evidence=evidence, remaining="Check units?")])
+            result = followup.extend(held, returned, "en")
+            self.assertEqual(result["route"]["role"] is not None, resumes)
+
+    def test_padding_comparison_fields_cannot_restart_workers(self):
+        prior = PUBLIC["steps"][2]
+        reading = dict(actor="person", evidence=prior["evidence"], kind="reading",
+                       finding="Same row", remaining="Read again?")
+        padded = {key: " " + value + " " for key, value in prior["values"].items()}
+        bom = dict(prior["values"], unit=prior["values"]["unit"] + "\ufeff")
+        for extra in (reading, dict(prior, values=padded, remaining="Next?"),
+                      dict(prior, values=bom, remaining="Units?")):
+            with self.subTest(kind=extra["kind"], remaining=extra["remaining"]):
+                returned = dict(PUBLIC, steps=[*PUBLIC["steps"], extra])
+                result = followup.extend(PUBLIC, returned, "en")
+                self.assertIsNone(result["route"]["role"])
+                self.assertEqual(returned["steps"][-1], extra)
+        # A genuinely different comparison on the same evidence can resume.
+        changed = dict(prior, values=dict(prior["values"], observed="123"), remaining="Check?")
+        returned = dict(PUBLIC, steps=[*PUBLIC["steps"], changed])
+        self.assertIsNotNone(followup.extend(PUBLIC, returned, "en")["route"]["role"])
+
     def test_replay_and_pause(self):
         # Use the executable and browser shape without dispatching a model.
         with tempfile.TemporaryDirectory() as tmp:

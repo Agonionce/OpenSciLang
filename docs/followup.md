@@ -39,9 +39,9 @@ The automatic path takes three calls before it needs a paired standard error. To
 | Outside tolerance · 超出容差 | prover · Bound the discrepancy / 求差异影响结论的边界 |
 | Blocked · 缺少依据 | Wait for a new observation / 停下等新证据 |
 
-The role comes from the latest validated step. The worker or reader supplies the specific next question. The router cannot judge source truth, infer missing values or certify a proof. A person may append a new check after a hold. The default budget is one worker call, capped at eight per invocation and 64 steps or 128 KiB per trail. A failed worker leaves the last valid trail and a failure status. Reuse it as the base for a repair. Consecutive processes need no shared memory.
+The role comes from the latest validated step. The worker or reader supplies the specific next question. The router cannot judge source truth, infer missing values or certify a proof. A person may append a new check after a hold. The reader keeps every valid question, but automatic work waits for new evidence or changed values. Padding fields with spaces does not count. The default budget is one worker call, capped at eight per invocation and 64 steps or 128 KiB per trail. At 64 steps or with too little space for even a minimal reading, `full` saves the trail without requesting another worker call. A failed worker leaves the last valid trail and a failure status. Reuse it as the base for a repair. Consecutive processes need no shared memory.
 
-角色由最新一步的检查结果决定，具体问题来自参与者或 worker 写下的局限。默认每次调用一轮，最多八轮，整份手记最多 64 步、128 KiB。等待时补入新证据才能继续。失败时保留最后一份有效手记，下一次可据此恢复。路由器不判断原文真假、猜测缺失数值或认证证明。
+角色由最新一步的检查结果决定，具体问题来自参与者或 worker 写下的局限。默认每次调用一轮，最多八轮，整份手记最多 64 步、128 KiB。达到 64 步或剩余字节不足以补入最短读数时，以 `full` 状态保存，不再请求下一轮。等待期间可以保留追问。自动派工须等到补入新依据或新的比较值，字段首尾空白不计入变化。失败时保留最后一份有效手记，下一次可据此恢复。路由器不判断原文真假、猜测缺失数值或认证证明。
 
 ## Worker interface
 
