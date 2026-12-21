@@ -80,7 +80,7 @@ Write exactly one UTF-8 JSON object to standard output with only these four fiel
 
 A timeout (default 180 seconds), nonzero worker exit, invalid reply or output over 1 MiB marks a task `failed`. Its dependents become `blocked`. Other branches continue. The scheduler discards worker stderr. Inspect `manifest.json` for details and unfinished IDs. Exit code 0 means every task produced a draft, 1 indicates incomplete work and 2 indicates a command or catalog error.
 
-To resume, repeat the command with `--reuse` before `--agent`. Use trusted run directories only. Reuse checks the draft digest and matches the request, upstream drafts, worker command and `--tag`. Change the tag when model weights, adapter code or context files change.
+To resume, repeat the command with `--reuse` before `--agent`. Use trusted run directories only. If `.runs` cannot be listed or is a symlink or Windows junction, `--reuse` stops before launching workers. Use a regular directory to avoid accidentally paying for the entire batch again. Reuse checks the draft digest and matches the request, upstream drafts, worker command and `--tag`. Change the tag when model weights, adapter code or context files change.
 
 Independently check sources, assumptions and counterexamples. Rattle and AnTT verification requires separate build records. To package a reviewed external draft with evidence, substitute the run directory name for `RUN` and the full ID for `TASK_ID`.
 

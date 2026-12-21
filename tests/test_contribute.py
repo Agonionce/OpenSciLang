@@ -3,6 +3,8 @@ from copy import deepcopy
 from hashlib import sha256
 from io import StringIO
 import json
+import stat
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 from tempfile import TemporaryDirectory
@@ -158,3 +160,32 @@ class EvidenceIntegrityTests(unittest.TestCase):
             self.skipTest(f"Cannot create symlinks: {exc}")
         with self.assertRaises(ValueError):
             self.render(link, blocks=True)
+
+    def test_pack_and_check_reject_malformed_drafts(self):
+        for payload in ("[]", '{"mode":"external","status":"draft"}',
+                        '{"mode":"external","status":"draft","task":["voltage-attack"],"source":"ohmic","draft":{}}'):
+            path = self.root / "bad-draft.json"
+            path.write_text(payload, encoding="utf-8")
+            with self.subTest(payload=payload), self.assertRaises(ValueError):
+                c.export(path, "bad", "proposal", self.tasks)
+        with self.assertRaises(ValueError):
+            c.check(dict(task=["voltage-attack"], source="ohmic", kind="proposal", draft={}), ["voltage-attack"], self.tasks)
+
+    def test_reparse_point_handling_in_audit_export_and_read(self):
+        self.write_note("plain text")
+        orig, reparse = Path.lstat, getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+        rp = lambda mode, tag: SimpleNamespace(st_mode=mode, st_file_attributes=reparse, st_reparse_tag=tag)
+        draft = self.root / "draft.json"
+        draft.write_text(json.dumps(dict(json.loads(self.text), mode="external", status="draft")), encoding="utf-8")
+        with patch.object(c.swarm.stat, "FILE_ATTRIBUTE_REPARSE_POINT", reparse, create=True):
+            with patch.object(Path, "lstat", lambda p: rp(stat.S_IFDIR if p == self.base else stat.S_IFREG, 0x9000001A) if p in (self.base, self.target) else orig(p)):
+                c.audit(self.tasks, self.refs)
+                self.assertEqual(c.read(self.target)["task"], "voltage-attack")
+            with patch.object(Path, "lstat", lambda p: rp(stat.S_IFDIR, 0xA0000003) if p == self.base else orig(p)):
+                with self.assertRaisesRegex(ValueError, "unexpected symlink"):
+                    c.audit(self.tasks, self.refs)
+                with self.assertRaisesRegex(ValueError, "unexpected symlink"):
+                    c.export(draft, "escaped", "proposal", self.tasks)
+            with patch.object(Path, "lstat", lambda p: rp(stat.S_IFREG, 0xA000000C) if p == self.target else orig(p)):
+                with self.assertRaisesRegex(ValueError, "regular file"):
+                    c.read(self.target)

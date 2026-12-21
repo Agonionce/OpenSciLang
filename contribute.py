@@ -16,7 +16,7 @@ STEM = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
 def check(record, task_id, tasks):
     if not isinstance(record, dict) or set(record) != FIELDS:
         raise ValueError("expected only task, source, kind and draft")
-    if task_id not in tasks or record["task"] != task_id:
+    if not isinstance(task_id, str) or task_id not in tasks or record["task"] != task_id:
         raise ValueError("unknown task or incorrect folder")
     if record["source"] != tasks[task_id]["source"]:
         raise ValueError("wrong source ID")
@@ -28,7 +28,7 @@ def check(record, task_id, tasks):
 
 
 def _load(path):
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > 131072:
+    if swarm.is_link(path) or not path.is_file() or path.stat().st_size > 131072:
         raise ValueError(f"need a regular file of at most 128 KiB: {path}")
 
     try:
@@ -107,13 +107,15 @@ def export(path, name, kind, tasks):
     if not STEM.fullmatch(name):
         raise ValueError("use lowercase letters, digits and hyphens for the file stem")
     raw = read(path)
-    if raw.get("mode") != "external" or raw.get("status") != "draft":
+    if not isinstance(raw, dict) or raw.get("mode") != "external" or raw.get("status") != "draft":
         raise ValueError("only external drafts may be packaged")
+    if not all(key in raw for key in ("task", "source", "draft")):
+        raise ValueError("expected task, source and draft in external draft")
     record = {key:raw[key] for key in ("task", "source", "draft")}
     record["kind"] = kind
     check(record, record["task"], tasks)
     directory = ROOT / "contributions" / record["task"]
-    if directory.is_symlink() or directory.parent.is_symlink():
+    if swarm.is_link(directory) or swarm.is_link(directory.parent):
         raise ValueError("unexpected symlink")
     directory.mkdir(exist_ok=True, parents=True)
     target = directory / (name + ".json")
@@ -146,10 +148,10 @@ def audit(tasks, sources):
             examples.add(f"{key}/{stem}.json")
     count = 0
     base = ROOT / "contributions"
-    if base.is_symlink():
+    if swarm.is_link(base):
         raise ValueError("unexpected symlink")
     for file in base.rglob("*"):
-        if file.is_symlink():
+        if swarm.is_link(file):
             raise ValueError("unexpected symlink")
         if file.is_dir():
             continue

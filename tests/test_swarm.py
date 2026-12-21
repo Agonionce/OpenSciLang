@@ -3,9 +3,11 @@ import contextlib
 import io
 import json
 import shutil
+import stat
 import sys
 import tempfile
 import threading
+from types import SimpleNamespace
 import unittest
 import uuid
 from pathlib import Path
@@ -232,6 +234,78 @@ sys.stdout.buffer.write(b'{}'.ljust(1_048_576))
                 with self.assertRaises(ValueError):
                     swarm.load_catalog(self.catalog)
                 self.tasks.pop()
+
+    def test_is_link_distinguishes_surrogates_from_cloud_reparse_points(self):
+        self.assertFalse(swarm.is_link(self.root))
+        self.assertFalse(swarm.is_link(self.root / "missing"))
+        reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+        rp = lambda tag: SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=reparse, st_reparse_tag=tag)
+        with patch.object(swarm.stat, "FILE_ATTRIBUTE_REPARSE_POINT", reparse, create=True):
+            for info, expected in ((rp(0x9000001A), False), (rp(0xA0000003), True), (rp(0xA000000C), True),
+                                   (SimpleNamespace(st_mode=stat.S_IFLNK), True)):
+                with patch.object(Path, "lstat", return_value=info):
+                    self.assertIs(swarm.is_link(self.root), expected)
+            with patch.object(Path, "lstat", return_value=rp(0)), \
+                    patch.object(swarm.os.path, "isjunction", return_value=True, create=True):
+                self.assertTrue(swarm.is_link(self.root))
+
+    def test_run_rejects_bool_and_invalid_workers_or_timeout(self):
+        tasks, sources = swarm.load_catalog(self.catalog)
+        for kwargs in (dict(workers=True), dict(workers=0), dict(workers=1.5),
+                       dict(timeout=True), dict(timeout=0), dict(timeout=-1), dict(timeout=float("nan")), dict(timeout=float("inf"))):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                swarm.run({"a": tasks["a"]}, sources, self.out, **kwargs)
+
+    def test_reuse_ignores_vanished_junction_and_oversized_caches(self):
+        _, folder = self.launch("--demo", "--task", "a")
+        cached = folder / "draft-a.json"
+        orig_iter, orig_stat, orig_lstat = Path.iterdir, Path.stat, Path.lstat
+        only_cached = lambda p: iter([folder]) if p == self.out else orig_iter(p)
+        def run_reuse(stat_fn=orig_stat, lstat_fn=orig_lstat, expect_calls=1):
+            with patch.object(Path, "iterdir", only_cached), patch.object(Path, "stat", stat_fn), \
+                    patch.object(Path, "lstat", lstat_fn), patch.object(swarm, "invoke", wraps=swarm.invoke) as calls:
+                states, _ = self.launch("--demo", "--reuse", "--task", "a")
+            self.assertEqual(states["a"]["status"], "draft")
+            self.assertEqual(len(calls.call_args_list), expect_calls)
+        def vanished(p, *a, **k):
+            if p == cached:
+                raise FileNotFoundError(2, "vanished", str(p))
+            return orig_stat(p, *a, **k)
+        run_reuse(stat_fn=vanished)
+        for fake in (SimpleNamespace(st_mode=stat.S_IFREG, st_size=2 * swarm.MAX_RESPONSE + 1, st_mtime_ns=0),
+                     SimpleNamespace(st_mode=stat.S_IFIFO, st_size=10, st_mtime_ns=0)):
+            run_reuse(stat_fn=lambda p, *a, fs=fake, **k: fs if p == cached else orig_stat(p, *a, **k))
+        reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+        rp = lambda tag: SimpleNamespace(st_mode=stat.S_IFDIR, st_file_attributes=reparse, st_reparse_tag=tag)
+        with patch.object(swarm.stat, "FILE_ATTRIBUTE_REPARSE_POINT", reparse, create=True):
+            run_reuse(lstat_fn=lambda p: rp(0xA0000003) if p == folder else orig_lstat(p), expect_calls=1)
+            run_reuse(lstat_fn=lambda p: rp(0x9000001A) if p == folder else orig_lstat(p), expect_calls=0)
+
+    def test_reuse_rejects_linked_or_unreadable_root_before_starting_workers(self):
+        tasks, sources = swarm.load_catalog(self.catalog)
+        original = Path.lstat
+        for entry in (SimpleNamespace(st_mode=stat.S_IFLNK), denied()):
+            def root_info(path, *args, **kwargs):
+                if path != self.out:
+                    return original(path, *args, **kwargs)
+                if isinstance(entry, OSError):
+                    raise entry
+                return entry
+
+            with self.subTest(entry=entry), patch.object(Path, "lstat", root_info), patch.object(swarm, "invoke") as worker:
+                with self.assertRaises((ValueError, PermissionError)):
+                    swarm.run({"a": tasks["a"]}, sources, self.out, reuse=True)
+                worker.assert_not_called()
+            self.assertFalse(self.out.exists())
+
+    def test_reuse_stops_before_worker_when_run_listing_fails(self):
+        tasks, sources = swarm.load_catalog(self.catalog)
+        self.out.mkdir()
+        with patch.object(Path, "iterdir", side_effect=denied()), patch.object(swarm, "invoke") as worker:
+            with self.assertRaises(PermissionError):
+                swarm.run({"a": tasks["a"]}, sources, self.out, reuse=True, agent=["unused"])
+            worker.assert_not_called()
+        self.assertEqual(list(self.out.iterdir()), [])
 
 
 if __name__ == "__main__":
