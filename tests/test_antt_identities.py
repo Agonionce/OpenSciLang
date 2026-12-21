@@ -44,6 +44,13 @@ class IdentityReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(data, True)
 
+    def test_unrelated_skip_claiming_target(self):
+        data = report(True)
+        data["declarations"][1].update(status="skipped", kernel_checked=False,
+                                       depends_on_unadmitted=["refinement"])
+        with self.assertRaises(ValueError):
+            check(data, True)
+
     def test_unrelated_type_mismatch(self):
         data = report(True)
         data["declarations"][0]["errors"][0]["message"] = "expected a function"

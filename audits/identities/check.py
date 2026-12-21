@@ -51,7 +51,11 @@ def validate(report, code, name, count, target, negative):
         if d["name"] == target:
             require(d["status"] == "rejected", "expected target was not rejected")
         elif d["status"] == "skipped":
-            require(d["depends_on_unadmitted"] == [target], "unrelated declaration skipped")
+            # Only the two corollaries call the changed annular lemma.
+            # No beam declaration uses four_edge_gap.
+            require((name, target) == ("annular", "refinement")
+                    and d["name"] in {"on_line", "only_on_line"}
+                    and d["depends_on_unadmitted"] == [target], "unrelated declaration skipped")
         else:
             require(d["status"] == "admitted" and d["kernel_checked"] and not d["assumed"],
                     "other declaration failed")
