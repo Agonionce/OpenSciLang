@@ -13,6 +13,8 @@ def scan(states=((3, 7, 2), (2, 7, 3), (6, 5, 1), (1, 5, 6))):
     # Factorization in solutions.md gives both possible outer sums.
     readings = {True: [], False: []}
     for a, b, c in states:
+        # Reversing every sign preserves the scan but violates the RMS domain.
+        _check(a > 0 and b > 0 and c > 0, "RMS pressures must be positive")
         _check((a*a + b*b + c*c, 2*b*(a+c), 2*a*c) == (62, 70, 12), f"Bad harmonics: {(a, b, c)}")
         # theta = phi = pi/2, hence phases (0, pi, pi)
         readings[2*b*b > 62].append((a-b-c)**2)

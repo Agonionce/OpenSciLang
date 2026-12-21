@@ -52,8 +52,6 @@ class ExportInspectTests(unittest.TestCase):
         big.write_bytes(b" " * (ei.SOURCE_LIMIT + 1))
         with patch.object(ei, "questions") as q:
             self.assertRaises(ValueError, ei.export, "en", big, out)
-            with patch.object(Path, "is_symlink", lambda p: p == big):
-                self.assertRaises(ValueError, ei.export, "en", big, out)
             q.assert_not_called()
         self.assertFalse(out.exists())
 
@@ -64,6 +62,12 @@ class ExportInspectTests(unittest.TestCase):
                     tasks[1]["id"]: r"Literal \\ud800 and " + chr(0xDC00)}
         receipt, output = self.folder / "receipts.jsonl", self.folder / "exported.jsonl"
         receipt.write_text("".join(json.dumps(dict(t, epoch=1, reply=expected[t["id"]])) + "\n" for t in tasks), "utf-8")
+        # Use the same valid input on both paths so size cannot mask a missing link check.
+        with patch.object(Path, "is_symlink", lambda p: p == receipt), patch.object(
+            Path, "open", side_effect=AssertionError("linked receipt was opened")
+        ):
+            self.assertRaises(ValueError, ei.export, "en", receipt, output)
+        self.assertFalse(output.exists())
         self.assertEqual(ei.export("en", receipt, output), len(expected))
         self.assertEqual({r["id"]: r["reply"] for r in map(json.loads, output.read_text("utf-8").splitlines())}, expected)
         node = ('const fs=require("node:fs"),A=require("./web/research/attempts.js");'

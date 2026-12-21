@@ -124,7 +124,9 @@ class PairedTest(unittest.TestCase):
             "import sys, unittest; sys.path.insert(0, sys.argv[1])",
             "from evals.paired import reproduce as r; tc = unittest.TestCase()",
             "r.scan(); r.switches(); r.decay()",
-            "tc.assertRaises(ValueError, r.scan, ((1, 1, 1),))",
+            "negated = ((-3, -7, -2), (-2, -7, -3), (-6, -5, -1), (-1, -5, -6))",
+            "tc.assertRaisesRegex(ValueError, 'positive', r.scan, negated)",
+            "tc.assertRaisesRegex(ValueError, 'harmonics', r.scan, ((1, 1, 1),))",
             "with patch.object(r, 'comb', lambda n, k: 0): tc.assertRaises(ValueError, r.switches)",
             "with patch.object(r, 'F', lambda a, b=1: Fraction(a + 1, b)): tc.assertRaises(ValueError, r.decay)",
         ])
