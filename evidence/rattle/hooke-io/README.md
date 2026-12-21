@@ -35,7 +35,7 @@ Both `hooke_io.elf` and `hooke_io_o3.elf` were replayed independently on **Host 
 |---|---|---|---:|---:|---|---|
 | `hooke_1678_helical_1_2_spaces` | `(1, 1, 2, 2, 0, 8, 5)` | `0x8f` | `1` | `4` | `4 / 2` | Hooke 1678 helical wire 1→2 spaces (`x_yield = 8`), exact 4× energy |
 | `hooke_1678_watch_wheel_10_50deg` | `(1, 10, 5, 50, 0, 50, 5)` | `0x07` | `10` | `250` | `2,500 / 20` | Hooke 1678 watch balance 10°→50°, superposition exceeds `x_yield` |
-| `steel_wire_elastic_4kg_inside_yield` | `(1, 152, 4, 608, 0, 762, 5)` | `0x0f` | `152` | `2,432` | `369,664 / 304` | Steel wire 1 kg / 4 kg inside `7.62 mm` yield (`0.01 mm` units) |
+| `steel_wire_elastic_4kg_inside_yield` | `(1, 152, 4, 608, 0, 762, 5)` | `0x0f` | `152` | `2,432` | `369,664 / 304` | Synthetic proportional control inside `7.62 mm` yield. In `0.01 mm` units, `608 = 4 × 152`. Rounding the `6.0893 mm` four-kilogram value in `contributions/hooke-source/ut-tensio-sic-vis.json` independently gives `609`, which is within tolerance but no longer exactly proportional. |
 | `steel_wire_past_yield_1143_rejected` | `(1, 152, 15, 1143, 0, 762, 5)` | `0x00` | `0` | `0` | `0 / 0` | Past yield (`1143 > 762`, `11.43 mm > 7.62 mm`) rejected |
 | `baseline_failure_a_tare_100mm` | `(1, 110, 2, 120, 100, 50, 5)` | `0x9f` | `10` | `40` | `400 / 20` | Failure Mode A: tare-subtracted exact Hooke (`0x02`), raw total length distorted (`0x10`) |
 | `baseline_failure_a_pan_untared_15_25` | `(1, 15, 2, 25, 0, 50, 5)` | `0x39` | `15` | `50` | `625 / 30` | Un-tared 5-unit pan offset appears as stiffening (`k2 > k1`, `0x20`) |
