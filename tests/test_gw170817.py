@@ -16,6 +16,16 @@ SLICES = Path(__file__).resolve().parents[1] / "audits" / "gw170817" / "slices.j
 
 @unittest.skipUnless(HAS_NUMPY, "optional numpy dependency")
 class GW170817ReplayTests(unittest.TestCase):
+    def test_one_boolean_cannot_change_the_strongest_control(self):
+        data = json.loads(SLICES.read_bytes())
+        a, b = (data["L1"][v]["samples"] for v in ("v1", "v2"))
+        _, ratio = gw.measures(np.asarray(a) - np.asarray(b), 2, False)
+        self.assertAlmostEqual(ratio, 103152.137495, places=4)
+        # Promoting False to 0.0 here would reduce the ratio to about 0.054.
+        b[0][512] = False
+        with self.assertRaisesRegex(ValueError, "samples"):
+            gw.replay(data)
+
     def test_replay_and_validation(self):
         data = json.loads(SLICES.read_bytes())
         buf = io.StringIO()

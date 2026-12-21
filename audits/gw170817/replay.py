@@ -63,10 +63,18 @@ def _is_int(value):
 
 
 def _samples(raw):
+    # JSON booleans disappear into a float array if we promote the rows first.
+    if not isinstance(raw, np.ndarray) and any(
+        isinstance(v, (bool, np.bool_)) for v in np.asarray(raw, dtype=object).flat
+    ):
+        raise ValueError("Boolean values are invalid strain samples")
     arr = np.asarray(raw)
-    if arr.shape != (len(OFFSETS), N) or arr.dtype.kind not in ("i", "u", "f") or not np.isfinite(arr).all():
-        raise ValueError(f"Expected finite ({len(OFFSETS)}, {N}) real samples")
-    return arr.astype(float, copy=False)
+    if arr.shape != (len(OFFSETS), N) or arr.dtype.kind not in ("i", "u", "f"):
+        raise ValueError(f"Expected ({len(OFFSETS)}, {N}) real samples")
+    arr = arr.astype(float, copy=False)
+    if not np.isfinite(arr).all():
+        raise ValueError("Expected finite strain samples")
+    return arr
 
 
 def measures(x, power, bridge):
@@ -82,6 +90,7 @@ def measures(x, power, bridge):
     f = np.fft.rfftfreq(N, 1 / RATE)
     bins = np.fft.rfft(y)[:, (80 <= f) & (f < 160)]
     p = 2 * (abs(bins) ** 2).sum(axis=1) / (N * np.dot(weights, weights))
+    # Match the browser experiment, which displays each of the seven powers.
     if not (np.isfinite(p).all() and (p > 0).all()):
         raise ValueError("All window band powers must be finite and positive")
     ratio = p[3] / np.delete(p, 3).max()
