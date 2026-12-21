@@ -911,6 +911,11 @@ class RlmrfBenchmarkTests(unittest.TestCase):
                     f11.write_text("\n".join(lines) + "\n", encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, rf"Fold 1 {re.escape(fname)} row 1 yield mismatch"):
                         verify_primary_dir(d11)
+                    parts[0] = "1/0"
+                    lines[1] = ",".join(parts)
+                    f11.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, rf"Fold 1 {re.escape(fname)} row 1 invalid yield"):
+                        verify_primary_dir(d11)
 
                 # 14. Duplicate CSV header columns (prepended duplicate populated with 0.9)
                 for cname, rel, dup_col in (

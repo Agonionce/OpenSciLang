@@ -656,7 +656,7 @@ def verify_primary_dir(data_dir: Path) -> dict:
                     _, exp_y, exp_hi = smiles_to_meta[smi]
                     try:
                         obs_y = Fraction(row_s["yield"].strip())
-                    except (KeyError, ValueError) as exc:
+                    except (KeyError, ValueError, ZeroDivisionError) as exc:
                         raise ValueError(f"Fold {r.fold} {split_name} row {row_i} invalid yield") from exc
                     if obs_y != exp_y:
                         raise ValueError(f"Fold {r.fold} {split_name} row {row_i} yield mismatch")
