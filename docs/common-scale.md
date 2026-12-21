@@ -55,6 +55,24 @@ Both columns average to a factor of 0.286, a change of −71.4%. The mean readin
 
 两列因子的均值都是 0.286，故两列的平均相对变化都是 −71.4%。基准均值为 0.0281，两列读数均值分别为 0.0084 和 0.0078。这组构造能精确复现表中的均值，实际各次读数仍未知。
 
+## How many rows can agree? · 最多有多少行相容？
+
+When the intersection is empty, call `largest_common_scales` with the same arguments. Each result includes the exact bounds, the two labels that set them, and `members` in input order. Results are sorted by lower bound. A broad interval can belong to two tied groups even when their narrow intervals are disjoint.
+
+若所有行没有共同解，可用相同参数调用 `largest_common_scales`。它返回所有行数最多的相容组，按下界递增排列。每组保留精确上下界、决定两端的行和按输入顺序排列的成员。宽区间可以同时属于两个并列组。
+
+```python
+from tools.common_scale import largest_common_scales
+
+rows = [("left", "1.0", "2"), ("wide", "1", "1"), ("right", "2", "1.0")]
+print([g.members for g in largest_common_scales(rows)])
+# [('left', 'wide'), ('wide', 'right')]
+```
+
+The sweep counts arrivals before departures at a shared endpoint. It reports every largest group, so a table with many ties can produce a large output. [Try 12 pairs of scores from a paper](../audits/bns-disk/README.md#table-1).
+
+同一点先计入开始的区间，再移除结束的区间，故恰好相触也算相容。并列组很多时，列出全体成员可能产生大量输出。[用论文中的 12 组评分复算](../audits/bns-disk/README.md#table-1)。
+
 ## Exact check · 精确判据
 
 `tools.common_scale.common_scale(rows, *, percent=False, multiplier=1)`
