@@ -563,6 +563,10 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
         raise ValueError(f"expected 1–{MAX_BATCH} workers and a positive finite timeout")
     if len(tasks) > MAX_BATCH:
         raise ValueError(f"batch exceeds {MAX_BATCH} tasks including dependencies. Split the targets.")
+    # A linked root makes every draft look like a miss. Stop before invoking
+    # a possibly billable worker or writing a new run through that link.
+    if reuse and is_link(output):
+        raise ValueError("--reuse requires a real run directory, not a symlink or junction")
     output.mkdir(parents=True, exist_ok=True)
     prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
     folder = output / (prefix + uuid.uuid4().hex[:12])

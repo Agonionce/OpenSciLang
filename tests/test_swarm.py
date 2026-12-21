@@ -281,16 +281,35 @@ sys.stdout.buffer.write(b'{}'.ljust(1_048_576))
             run_reuse(lstat_fn=lambda p: rp(0xA0000003) if p == folder else orig_lstat(p), expect_calls=1)
             run_reuse(lstat_fn=lambda p: rp(0x9000001A) if p == folder else orig_lstat(p), expect_calls=0)
 
-    def test_reuse_falls_back_on_cache_root_error(self):
+    def test_reuse_rejects_linked_or_unreadable_root_before_starting_workers(self):
+        tasks, sources = swarm.load_catalog(self.catalog)
+        original = Path.lstat
+        for entry in (SimpleNamespace(st_mode=stat.S_IFLNK), denied()):
+            def root_info(path, *args, **kwargs):
+                if path != self.out:
+                    return original(path, *args, **kwargs)
+                if isinstance(entry, OSError):
+                    raise entry
+                return entry
+
+            with self.subTest(entry=entry), patch.object(Path, "lstat", root_info), patch.object(swarm, "invoke") as worker:
+                with self.assertRaises((ValueError, PermissionError)):
+                    swarm.run({"a": tasks["a"]}, sources, self.out, reuse=True)
+                worker.assert_not_called()
+            self.assertFalse(self.out.exists())
+
+    def test_reuse_falls_back_on_cache_listing_error(self):
         self.launch("--demo", "--task", "a")
-        for attr, orig, pat in (("lstat", Path.lstat, ()), ("glob", Path.glob, ("*/draft-a.json",))):
-            def fail(p, *a, o=orig, pat=pat, **k):
-                if p == self.out and a[:1] == pat:
-                    raise denied()
-                return o(p, *a, **k)
-            with self.subTest(attr=attr), patch.object(Path, attr, fail), patch.object(swarm, "invoke", wraps=swarm.invoke) as calls:
-                states, _ = self.launch("--demo", "--reuse", "--task", "a")
-            self.assertEqual((states["a"]["status"], len(calls.call_args_list)), ("draft", 1))
+        original = Path.glob
+
+        def fail(path, pattern, *args, **kwargs):
+            if path == self.out and pattern == "*/draft-a.json":
+                raise denied()
+            return original(path, pattern, *args, **kwargs)
+
+        with patch.object(Path, "glob", fail), patch.object(swarm, "invoke", wraps=swarm.invoke) as worker:
+            states, _ = self.launch("--demo", "--reuse", "--task", "a")
+        self.assertEqual((states["a"]["status"], worker.call_count), ("draft", 1))
 
 
 if __name__ == "__main__":
