@@ -1,5 +1,7 @@
 # Run a multi-agent research task
 
+Use [`swarm.py follow`](followup.md) to continue a conjecture or a submitted check. [Replay #233](../audits/claude-gg-233/README.md) to see how a reader's question changes the calculation and when the workers pause.
+
 [简体中文](agents.md) · [Research protocol](../AGENTS.md) · [Browse tasks online](https://ephemeral6.github.io/OpenSciLang/explorer.html)
 
 Use Python 3.11+ from the repository root. The scheduler needs only the standard library. Start with a circuit problem to see how a counterexample reaches the agent drafting the final proof.

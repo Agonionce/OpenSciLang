@@ -1,5 +1,7 @@
 # Review trails · 复核手记
 
+[Continue a trail with Swarm · 交给 Swarm 接着复核](followup.md) · [Paired contrast example · 配对比较实跑](../audits/claude-gg-233/README.md)
+
 Use the same source ID to take a check from a browser to another person or an agent and back. No account, API key or review service is needed.
 
 同一条记录可以由个人、Agent 或人和 Agent 共同复核。除了现有静态页面，只需在交接时传递文件。

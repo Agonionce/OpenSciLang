@@ -170,6 +170,29 @@
     };
   }
 
+  // Derive the assignment locally. A returned file cannot supply a command or verdict.
+  function route(last, lang) {
+    const [role, en, cn] = {
+      start:["reader","Locate the reported inputs and identify one unresolved assumption.",
+        "找到原文中的输入，指出一个尚待核对的假设。"],
+      unreviewed:["modeler","Check the passage, then quantify one implication under explicit assumptions.",
+        "先复核原文，再写明假设，算出一个可以检验的结果。"],
+      within:["critic","Try changing one assumption. Can the result leave this tolerance?",
+        "改变一个假设，检查结果是否会超出容差。"],
+      outside:["prover","Check units and rounding, then bound when the discrepancy matters.",
+        "核对单位和舍入，再求出差异影响判断的边界。"],
+      waiting:[null,"Wait for a reader to supply new evidence before running another worker.",
+        "等待参与者补充新证据，再继续自动复核。"]
+    }[last?.outcome || "start"];
+    return {role, instruction:lang === "zh" ? cn : en};
+  }
+
+  function advice(context,last,lang) {
+    if (!context.target.id.startsWith("note/") && !context.acceptDraft) return labels(lang).next[last.outcome];
+    const {role,instruction} = route(last,lang);
+    return (role ? role + " · " : "") + instruction;
+  }
+
   // Escape every participant-supplied string, including units, in both renderers.
   const escape = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;")
     .replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
@@ -179,7 +202,10 @@
     const results = check(log,log.target);
     const last = log.steps.length - 1;
     const firstNumber = log.steps.findIndex(s => s.values);
-    const indexes = [...new Set([0,firstNumber,last-1,last].filter(i => i >= 0))].sort((a,b) => a-b);
+    // Keep the first human handoff in a compact recap of an agent-led run.
+    const person = log.steps.findIndex(s => s.actor !== "agent");
+    const start = person > 0 && person < firstNumber ? person : 0;
+    const indexes = [...new Set([start,firstNumber,last-1,last].filter(i => i >= 0))].sort((a,b) => a-b);
     return indexes.map(i => {
       const {values} = log.steps[i];
       return '<div><span>' + String(i+1).padStart(2,"0") + ' · ' + l[log.steps[i].actor] +
@@ -266,11 +292,11 @@
       '<p class="tr-meta">' + returnLink(context.target.id,lang) + ' ' + source + '</p>' + handoffHint(lang) +
       '<p class="tr-fine">' + escape(log.target.id) + ' · ' + escape(log.target.version) +
       '</p><div class="tr-overview">' + overview(log,lang) + '</div><ol class="tr-line">' + timeline(log,lang) + '</ol>' +
-      '<div class="tr-next"><strong>' + l.nextTitle + '</strong> ' + l.next[last.outcome] +
+      '<div class="tr-next"><strong>' + l.nextTitle + '</strong> ' + advice(context,last,lang) +
       '<p>' + escape(log.steps.at(-1).remaining) + '</p></div><p class="tr-fine">' + l.local +
       ' · ' + l.scope + '</p>',lang,style);
   }
 
   return {limit, actors, kinds, conjecture, submission, empty, append, resume, check, decode, parse, fromDraft,
-    extend, labels, overview, timeline, report, portfolio};
+    extend, labels, overview, timeline, report, portfolio, route, advice};
 });

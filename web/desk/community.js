@@ -42,7 +42,15 @@ function reviewSheet(task, rows, revision, zh) {
   return lines.join("\n");
 }
 
-if (typeof module !== "undefined") module.exports = {reviewSheet};
+// Reviewed public returns only. A matching paper, handle or PR alone is insufficient.
+const followups = new Map([
+  ["note/claude-gg-233/larmor-transverse-and-confound-audit", {
+    sha256:"b047615ed25d585f29c88b406900b227a913e02bb36570768455a4d3d827d749",
+    path:"audits/claude-gg-233/trail.json"
+  }]
+]);
+
+if (typeof module !== "undefined") module.exports = {reviewSheet,followups};
 else (() => {
   "use strict";
   const {t, lang, pageURL} = window.OSL;
@@ -63,14 +71,39 @@ else (() => {
   // Add controls after indexing to keep localized labels out of search.
   if (window.OSL.review) for (const row of records) {
     const find = selector => row.node.querySelector(selector);
-    find(".permalink").before(window.OSL.review.button(() => ({
+    const context = () => ({
       target:window.OSL.trail.submission(row.id,row.sha256),
       title:find("h2 a").textContent.replace(/ ↗$/, ""), url:find(".trail a").href,
       byline:[row.user ? "@" + row.user : t("Initial example","初始示例"),
         row.pr && "PR #" + row.pr, row.via && t("via #","经此合并 #") + row.via,
         row.lab && find(".lab-link").textContent].filter(Boolean).join(" · "),
       description:find(".finding p").textContent
-    })));
+    });
+    find(".permalink").before(window.OSL.review.button(context));
+    const item = followups.get(row.id);
+    if (item && item.sha256 === row.sha256) {
+      row.followup = async event => {
+        const view = event.currentTarget;
+        view.disabled = true;
+        try {
+          const info = context();
+          const response = await fetch(new URL(item.path,window.OSL.root),{mode:"same-origin"});
+          if (!response.ok) throw Error("missing trail");
+          const log = window.OSL.trail.parse(await response.text(),info.target);
+          window.OSL.review.open({...info, published:true, initial:log.steps,
+            description:t("Public follow-up · Your additions stay local.",
+              "已公开的接力记录 · 你补充的内容只保留在本页。")});
+        } catch {
+          view.textContent = t("Cannot load this edition. Retry","无法读取本版反馈，点击重试");
+        } finally { view.disabled = false; }
+      };
+      const view = document.createElement("button");
+      view.className = "tr-open tr-follow";
+      view.type = "button";
+      view.textContent = t("Read follow-up (Chinese) →","查看接力反馈 →");
+      view.onclick = row.followup;
+      find(".permalink").before(view);
+    }
   }
   get("lab-count").textContent = "(" + records.filter(row => row.lab).length + ")";
   get("multi-count").textContent = "(" + records.filter(row => row.compare).length + ")";
@@ -107,6 +140,14 @@ else (() => {
       totals.append(link);
     }
     profile.replaceChildren(heading,intro,totals);
+    for (const row of own.filter(r => r.followup)) {
+      const view = document.createElement("button");
+      view.type = "button";
+      view.className = "tr-open tr-follow";
+      view.textContent = t("Follow-up on #","收到接力反馈 · #") + row.pr + " · " + row.task + " →";
+      view.onclick = row.followup;
+      profile.append(view);
+    }
     if (window.OSL.review) {
       const download = document.createElement("button");
       download.className = "tr-open";

@@ -77,7 +77,8 @@ function run([cmd,arg,actor,...extra]) {
   }
   const labels = trail.labels(lang);
   const last = results.at(-1);
-  return {target:log.target, results, scope:labels.scope, next:last ? labels.next[last.outcome] : null,
+  return {target:log.target, results, scope:labels.scope, route:trail.route(last,lang),
+    next:last ? trail.advice(info,last,lang) : null,
     remaining:log.steps.at(-1)?.remaining ?? null};
 }
 
