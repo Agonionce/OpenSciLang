@@ -78,8 +78,13 @@ class BeamComplianceTests(unittest.TestCase):
             with self.subTest(span=span, width=width), self.assertRaises(ValueError):
                 coefficients(span, width)
 
+    def test_rational_text_width(self):
+        self.assertEqual(coefficients("6", "1/2"), coefficients(6, F(1, 2)))
+
     def test_reject_inexact_or_malformed_inputs(self):
-        for args in ((True, 0), (4, False), (4.0, 1), (4, 1.0), ("", 0), (4, "NaN"),
-                     (4, "1e0"), ("1_0", 1), (4, "1/0"), (4, "1/2/3")):
-            with self.subTest(args=args), self.assertRaises((TypeError, ValueError)):
+        for args in ((True, 0), (4, False), (4.0, 1), (4, 1.0)):
+            with self.subTest(args=args), self.assertRaises(TypeError):
+                coefficients(*args)
+        for args in (("", 0), (4, "NaN"), (4, "1e0"), ("1_0", 1), (4, "1/0"), (4, "1/2/3")):
+            with self.subTest(args=args), self.assertRaises(ValueError):
                 coefficients(*args)
