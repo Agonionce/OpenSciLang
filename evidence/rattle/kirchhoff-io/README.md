@@ -53,7 +53,7 @@ Workload: `8 x 65,792 = 526,336` frames (`21,053,440` B input, `17,369,088` B ou
 Key observations:
 - `o3=True, whole_program=True` yields `2.06x` (WSL2) / `1.22x` (bare-metal) verified speedup over `o3=False`, reaching `36.13 M frames/s` (WSL2, ahead of all C baselines) and `18.44 M frames/s` (bare-metal) while shrinking the ELF by `24.3%` (`63,528` vs `83,976` bytes) with byte-identical output.
 - Zero-libc Rattle ELFs (`192–256 KiB`) use `5.3x`–`7.5x` less Peak RSS than dynamic glibc C binaries (`1,336–1,448 KiB`; `5.3x`–`7.0x` on `1,336–1,356 KiB` runs) and `204x`–`355x` less Peak RSS than Python (`52,140–68,128 KiB`).
-- Naive 32-bit wrapping arithmetic (`22,342/65,792`), IEEE-754 `f32` (`26,500/65,792`), and IEEE-754 `f64` (`21,689/65,792`) all exhibit severe silent misclassifications — including `f64` rejecting Kirchhoff's own 1845 `w2 = 21` (`denom = 3203`) bridge via `-1.11e-16` rounding error and falsely accepting `u32` `2^27` near-balanced bridges — while the verified dual-profile ELFs match exact `Fraction` on `65,792 / 65,792` frames.
+- Naive 32-bit wrapping arithmetic (`22,342/65,792`), IEEE-754 `f32` (`26,500/65,792`), and IEEE-754 `f64` (`21,689/65,792`) have the stated numbers of mismatching output frames. The comparison includes residual fields, so a difference need not imply a wrong status. Specific decision errors include `f64` rejecting Kirchhoff's own 1845 `w2 = 21` (`denom = 3203`) bridge via `-1.11e-16` rounding error and falsely accepting `u32` `2^27` near-balanced bridges — while the verified dual-profile ELFs match exact `Fraction` on `65,792 / 65,792` frames.
 
 ## Seven `RattleTheorem` Negative Controls (All Exit 1, Pairwise Distinct)
 
