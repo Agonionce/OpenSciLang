@@ -57,6 +57,25 @@
     }
   },
   {
+    "path": "cooling-identifiability.html",
+    "updated": "2026-12-20T09:05:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/553",
+    "en": {
+      "topic": "Thermodynamics",
+      "title": "Three cooling readings beat exponential decay. Does that prove radiation?",
+      "question": "Three equal-interval readings (5, 3, 2) satisfy 3² < 5 × 2, the radiative signature. Does that prove radiation — or just an unknown room temperature?",
+      "check": "Subtract s* = 1 to recover exact geometric decay (4, 2, 1) — the minimal integer-offset Radiative witness (note (5, 2, 1) is also Radiative with rational offset s* = 1/2). Then test the constant-property, lumped-capacitance 1000 °C iron-slab ODE with a 4th reading (+38.52 K unrounded RK4 gap refuting the constant-rate shifted single-exponential model), compare three zero-radiation Radiative mimics (natural convection, a finite reservoir, and a Bi = 2 slab surface whose center is SubGeometric), and inspect oscillatory aliasing hiding sign flips as exact Geometric even steps.",
+      "credit": "@GavinNull · #553"
+    },
+    "zh": {
+      "topic": "热力学",
+      "title": "三次冷却读数偏离指数衰减，就能证明存在辐射吗？",
+      "question": "三个等间隔读数 (5, 3, 2) 满足 3² < 5 × 2，符合辐射超线性判据。这能证明存在辐射，还是只是未知的室温零点？",
+      "check": "扣除假想环境偏移 s* = 1 即可还原精确等比衰减 (4, 2, 1)——最小整数偏移辐射超线性见证（注：(5, 2, 1) 亦为辐射超线性，对应有理偏移 s* = 1/2）。再用第四次读数的平移不变相邻温降检验常物性集总热容 1000 °C 铁板 ODE（未舍入 RK4 高估 +38.52 K，证伪常速率平移单指数模型），对照三类零辐射超线性伪装（自然对流、有限热容槽与表面辐射超线性、中心亚几何的 Bi = 2 平板），以及把符号振荡伪装成偶步精确等比的振荡混叠。",
+      "credit": "@GavinNull · #553"
+    }
+  },
+  {
     "path": "dublin.html",
     "updated": "2026-12-20T08:36:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/511",

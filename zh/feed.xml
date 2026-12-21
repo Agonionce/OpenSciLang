@@ -36,6 +36,15 @@
     <content type="html">&lt;p&gt;两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比三种舍入规则，找出抛物线初值下累计误差首次严格小于上界的步数。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/521"&gt;@GavinNull · #521&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/cooling-identifiability.html</id>
+    <title>三次冷却读数偏离指数衰减，就能证明存在辐射吗？</title>
+    <updated>2026-12-20T09:05:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/cooling-identifiability.html" type="text/html" />
+    <category term="热力学" />
+    <summary>三个等间隔读数 (5, 3, 2) 满足 3² &lt; 5 × 2，符合辐射超线性判据。这能证明存在辐射，还是只是未知的室温零点？</summary>
+    <content type="html">&lt;p&gt;三个等间隔读数 (5, 3, 2) 满足 3² &amp;lt; 5 × 2，符合辐射超线性判据。这能证明存在辐射，还是只是未知的室温零点？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/cooling-identifiability.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;扣除假想环境偏移 s* = 1 即可还原精确等比衰减 (4, 2, 1)——最小整数偏移辐射超线性见证（注：(5, 2, 1) 亦为辐射超线性，对应有理偏移 s* = 1/2）。再用第四次读数的平移不变相邻温降检验常物性集总热容 1000 °C 铁板 ODE（未舍入 RK4 高估 +38.52 K，证伪常速率平移单指数模型），对照三类零辐射超线性伪装（自然对流、有限热容槽与表面辐射超线性、中心亚几何的 Bi = 2 平板），以及把符号振荡伪装成偶步精确等比的振荡混叠。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/553"&gt;@GavinNull · #553&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/dublin.html</id>
     <title>潮位真的上涨了 199 毫米吗？</title>
     <updated>2026-12-20T08:36:00Z</updated>
