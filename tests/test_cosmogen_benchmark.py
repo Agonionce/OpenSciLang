@@ -618,6 +618,14 @@ class CosmogenBenchmarkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cb.find_poles(3, 0.5, **kwargs)  # type: ignore[arg-type]
 
+    def test_density_overflow_equality_and_neighbors(self) -> None:
+        # D^(2(1-a)) at D=1/2 and a=513 is 2^1024, outside binary64.
+        below = math.nextafter(513., 0.)
+        self.assertEqual(cb.rho_norm(12, below, 0.5), math.exp2(2 * (below - 1)))
+        for a in (513., math.nextafter(513., math.inf)):
+            with self.assertRaises(OverflowError):
+                cb.rho_norm(12, a, 0.5)
+
     def test_validation_degeneracy_decimal_and_asymptotic_guards(self) -> None:
         # Input validation
         for bad_rank in (0, 21, -1, True, 1.5, "1"):

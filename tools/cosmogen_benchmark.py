@@ -15,6 +15,7 @@ from fractions import Fraction
 from functools import lru_cache
 import json
 import math
+import sys
 from types import MappingProxyType
 from typing import Callable, NamedTuple, TypeVar
 
@@ -476,6 +477,16 @@ def rho_norm(rank: int, a: float, D: float) -> float:
             return 1.0
         exp_m = 2.0 if rank == 12 else 3.0
         exp_arg = (1.0 - a) * (exp_m * _LN(D)) if a > 1e300 else exp_m * (1.0 - a) * _LN(D)
+        # The log of the largest float rounds to the same value as log(2^1024).
+        # Resolve only that narrow neighborhood from the original inputs.
+        if abs(exp_arg - math.log(sys.float_info.max)) < 1e-11:
+            with localcontext() as ctx:
+                ctx.prec = 80
+                exponent = int(exp_m) * (1 - Decimal.from_float(a))
+                res = float(ctx.power(Decimal.from_float(D), exponent))
+            if math.isfinite(res):
+                return res
+            raise OverflowError(f"overflow evaluating rho_norm at rank={rank}, a={a}, D={D}")
         if exp_arg > 709.782712893384 or not math.isfinite(res := math.exp(exp_arg)):
             raise OverflowError(f"overflow evaluating rho_norm at rank={rank}, a={a}, D={D}")
         return res
