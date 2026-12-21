@@ -294,17 +294,18 @@ class KnowledgeGraphTests(unittest.TestCase):
         self.assertIn("combined L_eff & AGM", q_e["decisions"]["recommended_model"])
 
         # Compounding boundary 1 (small_angle_err > finite_sphere_err):
-        # each individual error ~0.6% <= 1%, combined ~1.2% > 1% -> only joint formula invalidated
+        # each individual error ~0.6% <= 1%, combined ~1.2% > 1% -> drop joint formula and its dependent discrepancy
         q_comp = kg.query_pendulum(l_top=0.165, bob_radius=0.035, theta0_deg=18.0, g=9.80665, tol=0.01)
         self.assertTrue(q_comp["decisions"]["small_angle_within_tol"])
         self.assertTrue(q_comp["decisions"]["point_mass_within_tol"])
         self.assertFalse(q_comp["decisions"]["combined_small_point_within_tol"])
-        self.assertEqual(q_comp["invalidated_for_tol"], ["pendulum.formula.small_period"])
+        self.assertEqual(q_comp["invalidated_for_tol"],
+                         ["pendulum.discrepancy.large_angle", "pendulum.formula.small_period"])
         self.assertIn("pendulum.assumption.small_angle", q_comp["valid_nodes"])
         self.assertIn("pendulum.assumption.point_mass_bob", q_comp["valid_nodes"])
 
         # Compounding boundary 2 (symmetric: small_angle_err = 0.43% < finite_sphere_err = 0.79%):
-        # both individually valid assumptions remain in valid_nodes; only joint small_period invalidated
+        # both individually valid assumptions remain in valid_nodes; drop small_period and its dependent discrepancy
         q_comp_sym = kg.query_pendulum(l_top=0.160, bob_radius=0.040, theta0_deg=15.0, g=9.80665, tol=0.01)
         self.assertTrue(q_comp_sym["decisions"]["small_angle_within_tol"])
         self.assertTrue(q_comp_sym["decisions"]["point_mass_within_tol"])
@@ -313,10 +314,44 @@ class KnowledgeGraphTests(unittest.TestCase):
             q_comp_sym["relative_errors"]["small_angle_vs_agm"],
             q_comp_sym["relative_errors"]["finite_sphere_vs_point"],
         )
-        self.assertEqual(q_comp_sym["invalidated_for_tol"], ["pendulum.formula.small_period"])
+        self.assertEqual(q_comp_sym["invalidated_for_tol"],
+                         ["pendulum.discrepancy.large_angle", "pendulum.formula.small_period"])
         self.assertIn("pendulum.assumption.small_angle", q_comp_sym["valid_nodes"])
         self.assertIn("pendulum.assumption.point_mass_bob", q_comp_sym["valid_nodes"])
         self.assertIn("either AGM alone", q_comp_sym["decisions"]["recommended_model"])
+
+    def test_query_tracks_graph_dependencies(self):
+        graph = kg.load_json_strict(GRAPHS / "pendulum.json")
+        for length, radius, angle in ((0.15, 0.05, 45), (0.15, 0.05, 5),
+                                      (1.0, 0.005, 45), (0.165, 0.035, 18)):
+            with self.subTest(length=length, radius=radius, angle=angle):
+                result = kg.query_pendulum(length, radius, angle)
+                invalid = result["invalidated_for_tol"]
+                self.assertEqual(invalid, kg.revise_graph(graph, invalid)["invalidated"])
+                self.assertTrue(set(invalid).isdisjoint(result["valid_nodes"]))
+                for node in invalid:
+                    self.assertNotIn(node, result["decisions"]["recommended_model"])
+        point = kg.query_pendulum(1.0, 0.0, 5)
+        self.assertNotIn("pendulum.discrepancy.large_angle", point["valid_nodes"])
+
+    def test_dynamic_rlc_is_derived(self):
+        graph = kg.load_json_strict(GRAPHS / "oscillator_rlc_transfer.json")
+        loop = next(n for n in graph["nodes"] if n["id"] == "osc.elec.kvl_loop")
+        self.assertEqual(loop["status"], "recomputed_exact")
+
+    def test_pendulum_scale_and_range(self):
+        reference = kg.query_pendulum(0.15, 0.05, 45)
+        for scale in (1e200, 1e-200):
+            result = kg.query_pendulum(0.15*scale, 0.05*scale, 45)
+            self.assertAlmostEqual(result["ratios"]["finite_sphere_period_ratio"],
+                                   reference["ratios"]["finite_sphere_period_ratio"])
+        with self.assertRaises(kg.GraphValidationError):
+            kg.query_pendulum(1e308, 1e308, 5)
+        with self.assertRaises(kg.GraphValidationError):
+            kg.query_pendulum(1e-300, 0, 5, g=1e300)
+        for length, radius, gravity in ((1e-300, 1e-300, 2e23), (1.5e-16, 5e-17, 4e307)):
+            with self.subTest(length=length), self.assertRaises(kg.GraphValidationError):
+                kg.query_pendulum(length, radius, 5, g=gravity)
 
     def test_all_five_discriminate_optimal_experiment_invariants(self):
         # 1. pendulum_small_vs_exact
@@ -345,6 +380,8 @@ class KnowledgeGraphTests(unittest.TestCase):
         d4 = kg.discriminate_models("coulomb_r2_vs_r1_vs_r3")
         self.assertLessEqual(d4["optimal_setting"]["image_residual_fraction"], 0.01)
         self.assertEqual(d4["optimal_setting"]["d2_deg"], 9.0)
+        self.assertEqual(d4["search_bounds"]["step_deg"], 0.25)
+        self.assertIn("contrast", d4["min_precision_for_falsification"]["scope"])
         self.assertEqual(d4["optimal_setting"]["ratio_d1_d2"], 4.0)
         self.assertAlmostEqual(d4["rel_separation"], 0.75, places=12)
 

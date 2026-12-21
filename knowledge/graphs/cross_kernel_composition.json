@@ -243,7 +243,7 @@
       "id": "ck.thermal.assumption.cfl_half",
       "kind": "assumption",
       "title": "Explicit 1D FTCS CFL stability bound r <= 1/2",
-      "statement": "For 1D explicit FTCS diffusion on uniform mesh spacing dx > 0, Fourier number r = (alpha * dt) / dx^2 satisfies r <= 1/2.",
+      "statement": "This FTCS model requires 0 <= r = (alpha * dt) / dx^2 <= 1/2 for nonnegative diffusion weights and dx > 0. This sufficient bound need not be necessary for a particular finite grid.",
       "status": "verified_in_rattle",
       "variables": [
         {
@@ -285,7 +285,7 @@
       "id": "ck.thermal.kernel.newton_cooling",
       "kind": "model",
       "title": "Verified Newton ambient-subtracted geometric cooling law",
-      "statement": "Equal-interval positive excesses d_i = T_i - Ta satisfy d1 / d0 == d2 / d1 in native.Rat (ambient-shift invariant).",
+      "statement": "For decreasing excesses d_i = T_i - Ta with 0 < d2 < d1 < d0 at equal intervals, the model tests d1 / d0 == d2 / d1 in native.Rat. Shifting the ambient and all readings by the same amount preserves the test.",
       "status": "verified_in_rattle",
       "variables": [
         {
@@ -336,7 +336,7 @@
       "id": "ck.thermal.kernel.stefan_boltzmann_departure",
       "kind": "model",
       "title": "Verified Stefan-Boltzmann T^4 radiative super-linear cooling departure",
-      "statement": "At high temperature, h_rad = eps * sigma * (T^2 + Ta^2)(T + Ta) rises up to 29.15x its small-excess limit 4*eps*sigma*Ta^3 at 1000 C (Ta = 10 C), producing RadiativeSuperLinearRat (d1/d0 < d2/d1) without relying on small-excess linearity.",
+      "statement": "The checked triple (990,472,324) satisfies d1/d0 < d2/d1. A separate integer-temperature witness gives a radiative factor greater than 29 times the small-excess limit. These checks do not derive the three measurements from a radiative cooling ODE.",
       "status": "verified_in_rattle",
       "variables": [
         {
@@ -411,7 +411,7 @@
         {
           "target": "ck.thermal.assumption.cfl_half",
           "relation": "requires_assumption",
-          "note": "Explicit FTCS stencil requires r <= 1/2 for stability and maximum principle."
+          "note": "For this explicit FTCS stencil, 0 <= r <= 1/2 suffices for stability and the maximum principle."
         }
       ],
       "cites": [
@@ -499,7 +499,7 @@
       "id": "ck.kinematics.kernel.relativistic_addition",
       "kind": "model",
       "title": "Verified Einstein (1905 §5) collinear relativistic velocity addition",
-      "statement": "E(a, b) = (a + b) / (1 + a * b) is strictly subluminal (E < 1) for all 0 <= a, b < 1.",
+      "statement": "On the checked grid a = p/256 and b = q/256 with 0 <= p,q <= 255, E(a, b) = (a + b) / (1 + a * b) < 1.",
       "status": "verified_in_rattle",
       "variables": [
         {

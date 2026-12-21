@@ -42,7 +42,7 @@ python3 -B -I tools/knowledge_graph.py revise --graph oscillator_rlc_transfer --
 # 3. "4th researcher" pendulum composer (enforces L_center = L_top + R, separates error budgets):
 python3 -B -I tools/knowledge_graph.py query-pendulum --l-top 0.15 --bob-radius 0.05 --theta0-deg 45 --g 9.80665 --tol 0.01
 
-# 4. Optimal next-experiment designer maximizing |Delta y| within physical bounds:
+# 4. Compare |Delta y| on the stated experimental grids:
 python3 -B -I tools/knowledge_graph.py discriminate --list-pairs
 python3 -B -I tools/knowledge_graph.py discriminate --pair oscillator_viscous_vs_dry_friction
 ```
@@ -53,17 +53,23 @@ python3 -B -I tools/knowledge_graph.py discriminate --pair oscillator_viscous_vs
   - Dropping `pendulum.assumption.small_angle` invalidates `4/14` nodes (`assumption.small_angle`, `approx.small_angle`, `formula.small_period`, `discrepancy.large_angle`) while preserving `10/14` nodes including `pendulum.eom`, `pendulum.formula.exact_agm`, `pendulum.correction.finite_sphere`, and `cites`-only `pendulum.bib.huygens_cycloid_note`.
   - Dropping `osc.assumption.linear_viscous_damping` (e.g. substituting Coulomb dry friction) invalidates `5/18` nodes (`linear_viscous_damping`, `mech.linear_ode`, `force_voltage_isomorphism`, `linear_superposition`, `constant_q_exponential_decay`) while preserving `13/18` nodes including Newton-II energy balance, Hooke spring & series compliance, all electrical RLC nodes, and `cites`-only `osc.counterexample.coulomb_dry_friction`.
 - **Pendulum composition (`query-pendulum`)**:
+  - The query requires each length divided by gravity to be in the normal finite floating-point range. Subnormal values can erase a physically significant difference in periods.
+  - The query uses the same dependency closure as `revise`. When the point-mass premise fails, the finite-sphere correction supplies its own AGM formula at the effective length. The discrepancy node depends on the point-mass comparison and disappears with that comparison. At zero radius, the sphere adapter and its dependents are inapplicable regardless of tolerance.
+  - A Rattle link checks the path and named symbols. The dynamic RLC loop is derived using the additional constitutive laws. Its link documents a resistive KVL premise.
   - At `L_top = 0.15 m, R = 0.05 m, theta0 = 45 deg, tol = 1%`: omitting `L_top + R` causes `13.3975%` error, omitting finite-sphere inertia causes `1.2270%` error (`+1.2423%` period increase), and omitting large-angle elliptic curvature causes `3.8437%` error (`+3.9973%` period increase) (combined exact period `0.944754 s` vs naive raw `0.777079 s`, `-17.75%`); AGM matches the 12-term Legendre series to `2.92e-12`.
-- **Optimal experiment design (`discriminate`)**:
+- **Experiment design (`discriminate`)**:
+  - Optima are over the returned grids. A smaller step may yield a better setting. The sigma values bound the standard uncertainty of the final contrast. To infer per-reading precision, propagate the uncertainties and covariances of the individual readings.
+  - The oscillator uses a clipped sliding-amplitude envelope. Actual sticking requires a static friction model.
   - `pendulum_small_vs_exact`: peaks at `60 deg` (`|Delta T| = 0.1468 s`, `6.82%`).
   - `pendulum_point_vs_sphere`: peaks at `R/L_center = 0.25` (`L_eff/L_center = 1.025`, `|Delta T| = 0.0111 s`, `1.23%`).
   - `cooling_newton_vs_stefan_boltzmann`: peaks at `1000 C` (`29.15x` radiative ratio, `302.50 K` backward geometric error).
   - `coulomb_r2_vs_r1_vs_r3`: peaks at `d1 = 36 deg, d2 = 9 deg` (`ratio = 4.0`, `0.94% <= 1%` dipole image residual, `75%` worst-case separation from `1/r`).
-  - `oscillator_viscous_vs_dry_friction`: zero separation at `n = 1` by calibration, peaking strictly at the dry-friction arrest cycle `n* = 10` (`A_dry = 0` vs `A_visc = 0.3487 m`).
+  - `oscillator_viscous_vs_dry_friction`: zero separation at `n = 1` by calibration, peaking strictly at the clipped-envelope cutoff `n* = 10` (`A_dry = 0` vs `A_visc = 0.3487 m`).
 
 ---
 
 ## 4. Scope, Limitations, & AI-Assistance Disclosure
 
 - **Scope & Limitations**: `tools/knowledge_graph.py` performs deterministic structural graph validation, exact transitive closure over `depends_on`, IEEE-754 double-precision AGM/RK4 physics calculations, and live existence/symbol checks on repository `.antt` files. It does not invoke the Rattle/AnTT theorem prover (`rattle_build_executed: false`) and does not model unmodeled environmental residuals in the pendulum solver (buoyancy, air drag, wire mass/stretch, pivot compliance are flagged qualitatively).
+- **Follow-up review**. OpenAI Codex assisted with the dependency, units and evidence corrections and added regression tests.
 - **AI-Assistance Disclosure**: Schema, graphs, CLI engine, tests, and documentation were authored with AI assistance and verified mechanically via `tests/test_knowledge_graph.py` and full repository test suites.

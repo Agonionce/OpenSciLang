@@ -75,7 +75,7 @@
       "id": "pendulum.assumption.massless_inextensible_rod",
       "kind": "assumption",
       "title": "Massless, inextensible suspension string or rod",
-      "statement": "Suspension wire has negligible mass (m_wire << m_bob) and negligible elastic stretch under centrifugal + gravitational tension.",
+      "statement": "A massless rigid rod enforces the length constraint. A light inextensible string is suitable only while taut. For a point mass released from rest above the horizontal, the required initial tension is negative.",
       "status": "empirical_bounded",
       "variables": [
         {
@@ -100,7 +100,7 @@
           "target": "openstax_up1_15_4",
           "target_kind": "source",
           "locator": "§15.4",
-          "note": "Ideal massless string assumption."
+          "note": "Ideal fixed-length support assumption."
         },
         {
           "target": "nelson_olsson_1986",

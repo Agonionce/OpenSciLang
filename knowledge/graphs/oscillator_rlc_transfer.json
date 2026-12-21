@@ -309,7 +309,7 @@
       "id": "osc.mech.newton_energy_balance",
       "kind": "equation",
       "title": "General 1D mechanical momentum and energy balance",
-      "statement": "m * d^2(x)/dt^2 + F_damp(dx/dt) + F_spring(x) = F_ext(t); multiplying by dx/dt yields d(T_kin)/dt + P_damp + P_spring = F_ext * dx/dt regardless of damping or spring linearity.",
+      "statement": "m * d^2(x)/dt^2 = F_ext(t) + F_damp(dx/dt) + F_spring(x). Multiplying by v = dx/dt yields d(T_kin)/dt = (F_ext + F_damp + F_spring) * v regardless of damping or spring linearity.",
       "status": "recomputed_exact",
       "variables": [
         {
@@ -350,7 +350,7 @@
       "id": "osc.mech.hooke_spring",
       "kind": "model",
       "title": "Verified Hooke restoring law and elastic potential energy",
-      "statement": "F_spring = k * x and U = (1/2) * k * x^2 inside 0 < x <= x_yield with unloaded zero-baseline subtraction x = L - L0.",
+      "statement": "Force magnitude |F_spring| = k * x and U = (1/2) * k * x^2 inside 0 < x <= x_yield with unloaded zero-baseline subtraction x = L - L0.",
       "status": "verified_in_rattle",
       "variables": [
         {
@@ -402,7 +402,7 @@
       "id": "osc.mech.series_compliance",
       "kind": "model",
       "title": "Verified series-spring compliance addition and harmonic stiffness composition",
-      "statement": "For two linear springs in series, compliance adds (c_eq = 1/k1 + 1/k2) and stiffness obeys harmonic composition k_eq = (1/k1 + 1/k2)^(-1) < min(k1, k2), structurally isomorphic to parallel ohmic resistors.",
+      "statement": "For two linear springs in series with k1 > 0 and k2 > 0, compliance adds (c_eq = 1/k1 + 1/k2) and stiffness obeys harmonic composition k_eq = (1/k1 + 1/k2)^(-1) < min(k1, k2), structurally isomorphic to parallel ohmic resistors.",
       "status": "verified_in_rattle",
       "variables": [
         {
@@ -490,7 +490,7 @@
         {
           "target": "osc.mech.hooke_spring",
           "relation": "derives_from",
-          "note": "Uses linear restoring force F_spring = k * x."
+          "note": "Uses signed restoring force F_spring = -k * x."
         },
         {
           "target": "osc.assumption.linear_viscous_damping",
@@ -513,8 +513,8 @@
       "id": "osc.elec.kvl_loop",
       "kind": "equation",
       "title": "Series loop KVL balance with linear L and C",
-      "statement": "L * d^2(q)/dt^2 + V_R(dq/dt) + (1 / C) * q = V_ext(t), linked to verified Kirchhoff KVL/KCL specifications.",
-      "status": "verified_in_rattle",
+      "statement": "L * d^2(q)/dt^2 + V_R(dq/dt) + (1 / C) * q = V_ext(t). The linked resistive loop sums illustrate the KVL premise. The dynamic equation additionally uses the inductor and capacitor laws.",
+      "status": "recomputed_exact",
       "variables": [
         {
           "symbol": "V_ext",
@@ -758,7 +758,7 @@
       "id": "osc.derived.constant_q_exponential_decay",
       "kind": "model",
       "title": "Transferred constant-Q exponential envelope decay",
-      "statement": "For underdamped linear damping (Q > 1/2), successive peak amplitudes decay strictly geometrically: A_n = A_0 * exp(-n * pi / sqrt(Q^2 - 1/4)), never arresting in finite time.",
+      "statement": "For free underdamped motion with positive viscous damping (Q > 1/2), successive same-direction peak amplitudes decay strictly geometrically: A_n = A_0 * exp(-n * pi / sqrt(Q^2 - 1/4)), never arresting in finite time.",
       "status": "recomputed_exact",
       "variables": [
         {
@@ -799,7 +799,7 @@
       "id": "osc.counterexample.coulomb_dry_friction",
       "kind": "counterexample",
       "title": "Breakdown counterexample: Coulomb dry friction destroys viscous-RLC transfer",
-      "statement": "Replacing F_damp = -c * dx/dt with dry sliding friction F_dry = -mu * N * sgn(dx/dt) produces constant arithmetic amplitude loss Delta A = 4 * mu * N / k per full cycle and finite-time stick-slip arrest at cycle n* = ceil(k * A_0 / (4 * mu * N)), invalidating superposition and constant-Q exponential decay while preserving Newton-II energy balance and electrical RLC equations.",
+      "statement": "Replacing F_damp = -c * dx/dt with dry sliding friction F_dry = -mu * N * sgn(dx/dt) gives amplitude loss Delta A = 4 * mu * N / k per complete sliding cycle. A clipped amplitude envelope reaches zero at n* = ceil(k * A_0 / (4 * mu * N)). The physical sticking point depends on static friction. The sliding law is nonlinear, invalidating superposition and constant-Q exponential decay while preserving Newton-II energy balance and electrical RLC equations.",
       "status": "falsified_outside_domain",
       "variables": [
         {
@@ -854,7 +854,7 @@
       "failure_records": [
         {
           "regime": "First-cycle loss eta = 10% (Delta A = 0.10 * A_0)",
-          "witness": "At cycle n = 10, dry friction arrests completely (A_10 = 0), while calibrated viscous decay predicts A_10 = 0.9^10 * A_0 = 0.348678 * A_0.",
+          "witness": "At cycle n = 10, the clipped envelope vanishes (A_10 = 0), while calibrated viscous decay predicts A_10 = 0.9^10 * A_0 = 0.348678 * A_0.",
           "quantitative_effect": "Absolute separation of 34.87% of initial amplitude at n = 10 despite exact agreement at n = 0 and n = 1."
         }
       ]

@@ -17,8 +17,8 @@ Provides four zero-dependency CLI operations over composable scientific graphs
                       inertia error against a caller tolerance `tol`.
   4. `discriminate`   Optimal next-experiment designer maximizing observable
                       separation |Delta y| between competing models within physical
-                      bounds and computing minimum measurement precision for
-                      3-sigma / 5-sigma falsification.
+                      grids and reporting 3-sigma / 5-sigma budgets for the
+                      uncertainty of the final contrast.
 
 Uses Python 3 standard library only, zero bare `assert` statements, deterministic
 JSON output byte-identical under `python3 -B -I` and `python3 -B -I -O`, and exits
@@ -539,7 +539,12 @@ def query_pendulum(
 
     theta0_rad = math.radians(theta0_deg)
     l_center = l_top + bob_radius
-    l_eff = l_center + (2.0 * bob_radius * bob_radius) / (5.0 * l_center)
+    # Divide first to keep the inertia term proportional to the length scale.
+    l_eff = l_center + 0.4 * (bob_radius / l_center) * bob_radius
+    # Subnormal radicands can round distinct lengths to the same period.
+    # The raw length is the smallest and the effective length the largest.
+    _require(math.isfinite(l_eff) and sys.float_info.min <= l_top / g
+             and math.isfinite(l_eff / g), "period inputs outside normal floating-point range")
 
     agm_ratio = pendulum_agm_ratio(theta0_rad)
     series_ratio = pendulum_series_ratio(theta0_rad, terms=12)
@@ -551,6 +556,8 @@ def query_pendulum(
     t_sphere_small = 2.0 * math.pi * math.sqrt(l_eff / g)
     t_combined_exact = t_sphere_small * agm_ratio
 
+    _require(0.0 < t_raw_l_top <= t_combined_exact < math.inf,
+             "periods outside floating-point range")
     raw_adapter_err = abs(t_raw_l_top - t_small_center) / t_small_center
     small_angle_err = abs(t_small_center - t_agm_point) / t_agm_point
     finite_sphere_err = abs(t_small_center - t_sphere_small) / t_sphere_small
@@ -563,74 +570,32 @@ def query_pendulum(
     point_mass_ok = finite_sphere_err <= tol
     combined_small_point_ok = point_small_vs_combined_err <= tol
 
-    valid_nodes = [
-        "pendulum.assumption.uniform_gravity",
-        "pendulum.assumption.massless_inextensible_rod",
-        "pendulum.assumption.frictionless_vacuum",
-        "pendulum.discrepancy.large_angle",
-    ]
-    invalidated_for_tol: list[str] = []
+    graph = load_json_strict(GRAPHS_DIR / "pendulum.json")
+    dropped: list[str] = []
     mandatory_adapters: list[str] = []
     recomputation_steps: list[str] = []
 
-    if adapter_applied:
-        valid_nodes.extend([
-            "pendulum.assumption.rigid_spherical_bob",
-            "pendulum.adapter.bob_top_length",
-            "pendulum.correction.finite_sphere",
-        ])
-        if adapter_mandatory_for_tol:
-            mandatory_adapters.append("pendulum.adapter.bob_top_length")
-            recomputation_steps.append(
-                f"Apply pendulum.adapter.bob_top_length: L_center = L_top + R = {l_center:.6f} m "
-                f"(omitting R causes {raw_adapter_err * 100.0:.4f}% error > tol {tol * 100.0:.4f}%)."
-            )
+    if adapter_mandatory_for_tol:
+        mandatory_adapters.append("pendulum.adapter.bob_top_length")
+        recomputation_steps.append(
+            f"Apply pendulum.adapter.bob_top_length: L_center = L_top + R = {l_center:.6f} m "
+            f"(omitting R causes {raw_adapter_err * 100.0:.4f}% error > tol {tol * 100.0:.4f}%)."
+        )
 
-    if point_mass_ok:
-        valid_nodes.extend([
-            "pendulum.assumption.point_mass_bob",
-            "pendulum.eom",
-            "pendulum.formula.exact_agm",
-        ])
-    else:
-        invalidated_for_tol.extend([
-            "pendulum.assumption.point_mass_bob",
-            "pendulum.eom",
-            "pendulum.formula.exact_agm",
-        ])
+    if not point_mass_ok:
+        dropped.append("pendulum.assumption.point_mass_bob")
         recomputation_steps.append(
             f"Replace point-mass inertia with pendulum.correction.finite_sphere "
             f"(L_eff = {l_eff:.6f} m; point-mass error {finite_sphere_err * 100.0:.4f}% > tol {tol * 100.0:.4f}%)."
         )
-
     if not small_angle_ok:
-        invalidated_for_tol.extend([
-            "pendulum.assumption.small_angle",
-            "pendulum.approx.small_angle",
-            "pendulum.formula.small_period",
-        ])
+        dropped.append("pendulum.assumption.small_angle")
         recomputation_steps.append(
             f"Replace small-angle T0 with exact AGM elliptic factor 1/AGM(1, cos(theta0/2)) = {agm_ratio:.8f} "
             f"(small-angle error {small_angle_err * 100.0:.4f}% > tol {tol * 100.0:.4f}%)."
         )
-    elif not point_mass_ok:
-        valid_nodes.append("pendulum.assumption.small_angle")
-        invalidated_for_tol.extend([
-            "pendulum.approx.small_angle",
-            "pendulum.formula.small_period",
-        ])
-    elif combined_small_point_ok:
-        valid_nodes.extend([
-            "pendulum.assumption.small_angle",
-            "pendulum.approx.small_angle",
-            "pendulum.formula.small_period",
-        ])
-    else:
-        valid_nodes.extend([
-            "pendulum.assumption.small_angle",
-            "pendulum.approx.small_angle",
-        ])
-        invalidated_for_tol.append("pendulum.formula.small_period")
+    if small_angle_ok and point_mass_ok and not combined_small_point_ok:
+        dropped.append("pendulum.formula.small_period")
         recomputation_steps.append(
             f"Individual small-angle ({small_angle_err * 100.0:.4f}%) and finite-sphere "
             f"({finite_sphere_err * 100.0:.4f}%) errors each satisfy tol {tol * 100.0:.4f}% individually "
@@ -638,6 +603,15 @@ def query_pendulum(
             f"pendulum.formula.small_period (adopting exact AGM alone, finite-sphere L_eff alone, "
             f"or both satisfies tol)."
         )
+
+    # Use the same dependency closure as the revise command. A zero-radius
+    # point mass has no sphere geometry, independently of the error budget.
+    invalidated_for_tol = revise_graph(graph, dropped)["invalidated"] if dropped else []
+    excluded = set(invalidated_for_tol)
+    if not adapter_applied:
+        excluded.update(revise_graph(graph, ["pendulum.assumption.rigid_spherical_bob"])["invalidated"])
+    valid_nodes = [node["id"] for node in graph["nodes"]
+                   if node["kind"] != "bibliography_note" and node["id"] not in excluded]
 
     if combined_small_point_ok:
         recommended_model = "pendulum.formula.small_period (with L_center = L_top + R)"
@@ -651,7 +625,7 @@ def query_pendulum(
             "(combined L_eff & AGM; or either AGM alone or finite-sphere L_eff alone within tol)"
         )
     else:
-        recommended_model = "pendulum.correction.finite_sphere + pendulum.formula.exact_agm (combined L_eff & AGM)"
+        recommended_model = "pendulum.correction.finite_sphere (combined L_eff & AGM)"
 
     return {
         "inputs": {
@@ -702,6 +676,7 @@ def query_pendulum(
         "invalidated_for_tol": sorted(set(invalidated_for_tol)),
         "recomputation_steps": recomputation_steps,
         "unmodeled_residuals_note": (
+            "Assumes a rigid support at large amplitudes. A flexible string can go slack. "
             "Vacuum rigid-sphere model excludes air buoyancy (~0.5*rho_air/rho_bob), "
             "hydrodynamic added mass, aerodynamic drag, finite wire mass/stretch, "
             "and pivot compliance (Nelson & Olsson 1986 Table I)."
@@ -733,8 +708,17 @@ def _cooling_iron_rk4(t0_k: float, ta_k: float, h: float, total_s: float, steps:
 
 
 def discriminate_models(pair_id: str) -> dict:
-    """Design the optimal discriminating experiment maximizing |Delta y| within
-    explicit physical bounds for one of the 5 competing model pairs."""
+    """Return a grid optimum and uncertainty budgets for the contrast."""
+    result = _search_grid(pair_id)
+    result["min_precision_for_falsification"]["scope"] = (
+        "Standard uncertainty of the full contrast, including propagated input errors. "
+        "Individual reading precision depends on the measurement model."
+    )
+    return result
+
+
+def _search_grid(pair_id: str) -> dict:
+    """Find the best separation on the indicated discrete search grid."""
     _require(
         pair_id in DISCRIMINATE_PAIRS,
         f"Unknown model pair {pair_id!r}. Valid pairs: {', '.join(DISCRIMINATE_PAIRS)}",
@@ -763,7 +747,7 @@ def discriminate_models(pair_id: str) -> dict:
             "pair_id": pair_id,
             "model_a": "pendulum.formula.small_period (T0 = 2*pi*sqrt(L/g))",
             "model_b": "pendulum.formula.exact_agm (T0 / AGM(1, cos(theta0/2)))",
-            "search_bounds": {"theta0_deg": [5.0, 60.0], "l_center_m": l_center, "g_m_s2": g},
+            "search_bounds": {"theta0_deg": [5.0, 60.0], "step_deg": 0.5, "l_center_m": l_center, "g_m_s2": g},
             "observable": "single-oscillation period T (s)",
             "optimal_setting": {
                 "theta0_deg": best["theta0_deg"],  # type: ignore[index]
@@ -818,7 +802,7 @@ def discriminate_models(pair_id: str) -> dict:
             "pair_id": pair_id,
             "model_a": "pendulum.formula.small_period (point-mass L_center)",
             "model_b": "pendulum.correction.finite_sphere (L_eff = L_center + 2*R^2/(5*L_center))",
-            "search_bounds": {"r_over_l_center": [0.01, 0.25], "l_center_m": l_center, "theta0_deg": "small (<= 2 deg)"},
+            "search_bounds": {"r_over_l_center": [0.01, 0.25], "ratio_step": 0.01, "l_center_m": l_center, "theta0_deg": "small (<= 2 deg)"},
             "observable": "small-angle oscillation period T (s)",
             "optimal_setting": {
                 "l_center_m": l_center,
@@ -878,7 +862,7 @@ def discriminate_models(pair_id: str) -> dict:
             "pair_id": pair_id,
             "model_a": "ck.thermal.kernel.newton_cooling (constant-h geometric extrapolation d0 = d1^2/d2)",
             "model_b": "ck.thermal.kernel.stefan_boltzmann_departure (convection + eps*sigma*(T^4 - Ta^4))",
-            "search_bounds": {"t0_c": [30.0, 1000.0], "ta_c": 10.0, "h_w_m2k": h_conv, "dt_s": dt_step},
+            "search_bounds": {"t0_c": [30.0, 1000.0], "step_c": 10, "ta_c": 10.0, "h_w_m2k": h_conv, "dt_s": dt_step},
             "observable": "3-sample backward geometric temperature extrapolation T0_hat (K)",
             "optimal_setting": {
                 "t0_c": best["t0_c"],  # type: ignore[index]
@@ -954,6 +938,7 @@ def discriminate_models(pair_id: str) -> dict:
             "search_bounds": {
                 "d1_deg": d1_deg,
                 "d2_deg": [5.0, 30.0],
+                "step_deg": 0.25,
                 "tau1_pretwisted_deg": tau1_deg,
                 "image_residual_cap": 0.01,
             },
@@ -981,7 +966,7 @@ def discriminate_models(pair_id: str) -> dict:
                 "unit": "deg",
             },
             "physical_mechanism": (
-                "Maximizing separation ratio d1/d2 subject to 4*(a/s2)^3 <= 1% yields the widest "
+                "On the 0.25 degree grid, maximizing d1/d2 subject to 4*(a/s2)^3 <= 1% yields the widest "
                 "power-law lever arm without dipole image-charge contamination (unlike raw 8.5 deg)."
             ),
         }
@@ -1031,7 +1016,7 @@ def discriminate_models(pair_id: str) -> dict:
         },
         "physical_mechanism": (
             "Both models match identically at n = 0 and n = 1; separation peaks strictly at "
-            "the finite-time dry-friction arrest cycle n* = ceil(1/eta) = 10 where dry friction "
+            "the clipped linear envelope cutoff n* = ceil(1/eta) = 10 where the model "
             "halts at A_10 = 0 while viscous damping still retains (1 - eta)^10 * A0 = 0.3487 * A0."
         ),
     }
@@ -1072,7 +1057,7 @@ def main(argv: list[str] | None = None) -> int:
     p_qp.add_argument("--g", default=9.80665, type=float, help="Gravitational acceleration (m/s^2)")
     p_qp.add_argument("--tol", default=0.01, type=float, help="Relative period tolerance (e.g. 0.01 for 1 percent)")
 
-    p_disc = sub.add_parser("discriminate", help="Design optimal discriminating experiment for competing models")
+    p_disc = sub.add_parser("discriminate", help="Compare competing models on a finite grid")
     p_disc.add_argument("--pair", help="Competing model pair id")
     p_disc.add_argument("--list-pairs", action="store_true", help="List available competing model pair ids")
 
