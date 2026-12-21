@@ -1,10 +1,36 @@
 from fractions import Fraction as F
 import unittest
 
-from tools.sh_plate_cutoff import SHMode, classify_sh_mode, shear_speed_squared, torsional_speed_squared
+from tools.sh_plate_cutoff import (
+    SHMode, classify_sh_mode, possible_sh_regimes, shear_speed_squared, torsional_speed_squared,
+)
 
 
 class SHCutoffTests(unittest.TestCase):
+    def test_closed_speed_squared_interval(self):
+        # SH2 cutoff speed = 2fd/n = 1500 m/s. Both offsets vanish in binary64.
+        c2, step = 1500**2, F(1, 10**12)
+        lo, hi = c2 - step, c2 + 3 * step
+        for bounds, expected in [
+            ((lo, lo), {"propagating"}),
+            ((lo, c2), {"propagating", "cutoff"}),
+            ([lo, hi], {"propagating", "cutoff", "evanescent"}),
+            ((c2, c2), {"cutoff"}),
+            ((c2, hi), {"cutoff", "evanescent"}),
+            ((hi, hi), {"evanescent"}),
+        ]:
+            with self.subTest(bounds=bounds):
+                actual = possible_sh_regimes(300_000, ".005", 2, bounds)
+                self.assertIsInstance(actual, frozenset)
+                self.assertEqual(actual, expected)
+
+    def test_sh0_still_validates_speed_bounds(self):
+        self.assertEqual(possible_sh_regimes(1, 1, 0, ("2", "10")), {"propagating"})
+        for bounds in (None, "12", (1,), [1, 2, 3], (2, 1), (0, 1), (-1, 1),
+                       (True, 2), (1, 2.0), (1, "NaN")):
+            with self.subTest(bounds=bounds), self.assertRaises((TypeError, ValueError)):
+                possible_sh_regimes(1, 1, 0, bounds)
+
     def test_same_torsional_frequency_does_not_require_a_unique_modulus(self):
         # The two rods in the density exercise have different E but the same G/rho.
         speed_sq = torsional_speed_squared(1, 1000)

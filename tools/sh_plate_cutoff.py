@@ -77,6 +77,33 @@ def classify_sh_mode(frequency_hz, total_thickness_m, mode, shear_speed_sq_m2_s2
     return SHMode(frequency**2 / c2 - F(mode**2, 4) / d**2)
 
 
+def possible_sh_regimes(frequency_hz, total_thickness_m, mode, shear_speed_sq_bounds):
+    """Return all regimes over a closed interval of squared shear speeds.
+
+    Hold frequency and total thickness fixed. For the Leon & Chen rod, vary
+    only the torsional frequency by the printed ±0.45 Hz around 2083.02 Hz.
+    This is a sensitivity calculation with no assigned confidence level.
+    Assume a hypothetical plate of the same material and nondispersive
+    bulk shear speed across the two frequencies.
+
+    >>> bounds = [torsional_speed_squared("0.73660", f) for f in ("2082.57", "2083.47")]
+    >>> sorted(possible_sh_regimes(383_594, "0.004", 1, bounds))
+    ['cutoff', 'evanescent', 'propagating']
+    """
+    if not isinstance(shear_speed_sq_bounds, (tuple, list)):
+        raise TypeError("expected a tuple or list of two squared shear speeds")
+    low, high = map(_positive, shear_speed_sq_bounds)
+    if low > high:
+        raise ValueError("squared shear speed bounds must be nondecreasing")
+
+    regimes = {classify_sh_mode(frequency_hz, total_thickness_m, mode, c2).regime
+               for c2 in (low, high)}
+    # q decreases continuously with c², so opposite signs bracket a cutoff.
+    if regimes == {"propagating", "evanescent"}:
+        regimes.add("cutoff")
+    return frozenset(regimes)
+
+
 def main():
     c2 = shear_speed_squared(7_400_000_000, ".33", 1230)
     for f in (15_000, 30_000, 65_000):
