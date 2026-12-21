@@ -2,7 +2,8 @@
 from decimal import Decimal
 from hashlib import sha256
 from itertools import combinations
-from math import cos, sin, tau
+from math import cos, isfinite, sin, tau
+import operator
 from pathlib import Path
 import argparse
 
@@ -30,19 +31,31 @@ def check_table(path):
             raise ValueError("Different instrument, time or measurement")
 
 
+def _finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
+
+
 def solve(matrix, rhs):
     """Small square systems with partial pivoting."""
-    m = [list(row) + [v] for row, v in zip(matrix, rhs)]
+    rows, rhs = [list(row) for row in matrix], list(rhs)
+    if not rows or len(rhs) != len(rows) or any(len(row) != len(rows) for row in rows):
+        raise ValueError("Expected a nonempty square system matching rhs")
+    if not all(_finite(v) for row in rows for v in row) or not all(_finite(v) for v in rhs):
+        raise ValueError("System entries must be finite real numbers")
+    m = [row + [v] for row, v in zip(rows, rhs)]
     for j in range(len(m)):
         pivot = max(range(j, len(m)), key=lambda i: abs(m[i][j]))
         m[j], m[pivot] = m[pivot], m[j]
-        if abs(m[j][j]) < 1e-12:
+        if not isfinite(m[j][j]) or abs(m[j][j]) < 1e-12:
             raise ArithmeticError("Singular system")
         m[j] = [v / m[j][j] for v in m[j]]
         for i, row in enumerate(m):
             if i != j:
                 m[i] = [a - row[j] * b for a, b in zip(row, m[j])]
-    return [row[-1] for row in m]
+    sol = [row[-1] for row in m]
+    if not all(isfinite(v) for v in sol):
+        raise ArithmeticError("Non-finite solution")
+    return sol
 
 
 def dot(x, y):
@@ -51,6 +64,10 @@ def dot(x, y):
 
 def certificate(n):
     """Search for alternating residuals, then verify both sides of the bound."""
+    try:
+        n = None if isinstance(n, bool) else operator.index(n)
+    except TypeError:
+        n = None
     if n not in range(4, 8):
         raise ValueError("Expected 4 to 7 measurements")
     phases = [tau * (stamp - DATA[0][0]) / 1000 / PERIOD for stamp, _, _ in DATA[:n]]
