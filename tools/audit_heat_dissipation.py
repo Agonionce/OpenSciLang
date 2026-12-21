@@ -1,6 +1,6 @@
 """Minimal offline counterexample auditor for kernel/heat r = 1/4 ties-up FTCS.
 
-Verifies four specification-strength findings against kernel/heat/src/lib.rt
+Checks source snippets and replays four rounding examples in Python
 using pure stdlib and explicit runtime checks (no bare assert; -I -O safe).
 """
 
@@ -16,6 +16,7 @@ KERNEL_SNIPPETS = (
     "let w_center: u32 = r_den - 2u32 * r_num;",
     "r_num * (u_left as u32) + w_center * (u_center as u32) + r_num * (u_right as u32);",
     "let rounded: u32 = (num + r_den / 2u32) / r_den;",
+    "Some(rounded as u16)",
     "Some(0)",
 )
 
@@ -167,7 +168,7 @@ def main(argv=None):
     else:
         g, p, t64 = report["spontaneous_growth"], report["parabolic_family"], report["multistep_tightness"]["64"]
         q = report["quantization_comparison"]["parabolic_N8"]
-        print("kernel/heat r=1/4 audit PASS (stencil verified against kernel/heat/src/lib.rt)")
+        print("kernel/heat r=1/4 Python replay PASS (source snippets matched, no Rattle execution)")
         print(f"  [0,1,0,1,0] -> {g['u1']}: max={g['max_u1']}, err={g['max_step_error']} ULP, sum {g['sum_before']}->{g['sum_after']} (+50%), L2^2 {g['l2_sq_before']}->{g['l2_sq_after']} (+50%)")
         print(f"  Parabolic u_j=j(N-j): {p['even_grid_count']} even grids N={p['min_n']}..{p['max_n']} frozen (max u16 peak {p['max_u16_peak']}; N={p['overflow_n']} rejected)")
         print(f"  multistep_half_ulp_bound tightness: N=64 attains m/2 for {t64['exact_tight_steps']} steps (peak {t64['peak_exact_ulp']} ULP)")

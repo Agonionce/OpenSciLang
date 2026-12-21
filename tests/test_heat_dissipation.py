@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -16,6 +17,15 @@ from tools import audit_heat_dissipation as audit
 
 
 class HeatDissipationAuditTests(unittest.TestCase):
+    def test_rejects_returning_center_instead_of_rounded_value(self):
+        source = (ROOT / "kernel/heat/src/lib.rt").read_text(encoding="utf-8")
+        returned = "Some(rounded as u16)"
+        self.assertEqual(source.count(returned), 1)
+        mutant = source.replace(returned, "Some(u_center)")
+        with patch.object(Path, "read_text", return_value=mutant):
+            with self.assertRaisesRegex(RuntimeError, "Missing expected"):
+                audit.verify_kernel_stencil_source(ROOT)
+
     def test_kernel_stencil_source_and_oracle_consistency(self):
         self.assertTrue(audit.verify_kernel_stencil_source(ROOT))
         for state in ([0, 1, 0, 1, 0], [0, 0, 100, 0], [0, 100, 0, 0], [99, 1, 99]):
