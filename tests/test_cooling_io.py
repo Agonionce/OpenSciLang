@@ -44,6 +44,18 @@ def read_json(name: str):
 
 
 class CoolingIoEvidenceTests(unittest.TestCase):
+    def test_euler_endpoint_and_radiative_doubling(self):
+        # Bit 6 includes both a fixed amplitude at r = 2 and growth above it.
+        for num, expected in ((3, 20), (4, 80), (5, 180)):
+            flags = rcool.exact_cooling_fraction(90, 50, 30, 10, num, 2, 1000, 1000)[0]
+            self.assertTrue(flags & 0x40)
+            self.assertEqual(80 * (2 - num)**2, 4 * expected)
+
+        for t, expected in ((1448, False), (1450, False), (1488, False), (1489, True)):
+            flags = rcool.exact_cooling_fraction(90, 50, 30, 10, 1, 2, t, 1000)[0]
+            self.assertEqual(bool(flags & 0x80), expected)
+            self.assertEqual((t*t + 1000**2) * (t + 1000) >= 8 * 1000**3, expected)
+
     def test_pinned_sources_and_dc_circuit_untouched(self):
         sources = vcool.sources()
         self.assertEqual(set(sources.keys()), set(vcool.SOURCES.keys()))
