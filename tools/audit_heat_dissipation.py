@@ -1,6 +1,7 @@
 """Minimal offline counterexample auditor for kernel/heat r = 1/4 ties-up FTCS.
 
-Checks source snippets and replays four rounding examples in Python
+See docs/heat-dissipation.md for the derivation. This script checks source
+snippets and replays four rounding examples in Python
 using pure stdlib and explicit runtime checks (no bare assert; -I -O safe).
 """
 

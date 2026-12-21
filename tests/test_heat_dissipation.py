@@ -94,8 +94,15 @@ class HeatDissipationAuditTests(unittest.TestCase):
         self.assertEqual(par["floor"]["final_sum"], 0)
         self.assertEqual(par["floor"]["max_step_error"], "3/4")
         self.assertFalse(par["floor"]["within_half_ulp"])
+        self.assertEqual(sum(par["half-to-even"]["step1"]), 80)
+        self.assertEqual(par["half-to-even"]["freeze_step"], 7)
+        self.assertEqual(par["half-to-even"]["final_state"], [0, 6, 10, 12, 12, 12, 10, 6, 0])
         self.assertEqual(par["half-to-even"]["final_sum"], 68)
         self.assertTrue(par["half-to-even"]["within_half_ulp"])
+
+    def test_half_even_keeps_odd_parabola_fixed(self):
+        profile = [0, 4, 6, 6, 4, 0]
+        self.assertEqual(audit.step_dirichlet(profile, rule="half-to-even"), profile)
 
     def test_cli_normal_and_optimized_modes(self):
         script = str(ROOT / "tools" / "audit_heat_dissipation.py")
