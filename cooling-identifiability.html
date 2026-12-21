@@ -137,6 +137,10 @@
       <input id="manual-link" aria-label="Link to this view" data-zh-aria-label="当前实验链接" readonly hidden>
     </div>
     <div class="cooling-body">
+      <p class="precision-note">
+        <span data-zh="四点判据假定输入是精确且等间隔的读数。仅仅舍入就能改变两项判别。将等比数列 dₙ = (73/4)·2⁻ⁿ 的前四项（n = 0 至 3）四舍五入到整数，得到 (18, 9, 5, 2)。前三个读数满足 9² &lt; 18 × 5，相邻温降 (9, 4, 3) 满足 4² &lt; 9 × 3，两项检验都判为辐射超线性（Radiative）。四点温降判据与量化效应的讨论见">The four-sample test assumes exact, equally spaced readings. Rounding alone can change both verdicts. For n = 0 to 3, rounding the geometric sequence dₙ = (73/4)·2⁻ⁿ to the nearest integer gives (18, 9, 5, 2). The first three readings satisfy 9² &lt; 18 × 5 and the drops (9, 4, 3) satisfy 4² &lt; 9 × 3. Both tests now return Radiative. For the drop test and the effects of quantization, see</span>
+        <a href="https://github.com/Ephemeral6/OpenSciLang/pull/522">@GavinNull · #522</a>
+      </p>
       <details id="data-details" hidden>
         <summary data-zh="精确数值明细与未舍入对照">Exact numerical table and unrounded comparison</summary>
         <p class="precision-note" data-zh="表格与下载的 JSON 快照均保留精确整数/有理数及完整 IEEE-754 双精度浮点值；下方显示仅作固定小数位排版，绝不覆盖原始计算坐标。">All internal calculations and exported JSON snapshots keep exact integers/rationals and full IEEE-754 double precision; displayed decimals are formatting only.</p>

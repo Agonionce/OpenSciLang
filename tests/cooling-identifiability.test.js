@@ -160,6 +160,18 @@ test("RK4 solver hits arbitrary strictly increasing times exactly and responds t
   near(iron.drops.gapD3, 264 / 7, 1e-12);
 });
 
+test("rounding exact geometric readings can make both cooling tests Radiative", () => {
+  const exact = [0, 1, 2, 3].map(n => (73 / 4) * 2 ** -n);
+  const rounded = exact.map(Math.round);
+  assert.deepEqual(rounded, [18, 9, 5, 2]);
+  assert.equal(M.classifyTriple(...exact.slice(0, 3)).verdict, "Geometric");
+  assert.equal(M.dropTest(exact).verdict, "Geometric");
+  assert.equal(M.classifyTriple(...rounded.slice(0, 3)).verdict, "Radiative");
+  const drops = M.dropTest(rounded);
+  assert.deepEqual([...drops.drops], [9, 4, 3]);
+  assert.equal(drops.verdict, "Radiative");
+});
+
 test("dropTest is exact and shift-invariant on binary64 dyadics, large integers, and near-boundary gaps", () => {
   // Exact binary64 shift-invariance: a vs a + 0.5 have identical exact drops and product margin +1
   const a = [17049156, 13524578, 11346269, 10000000];
@@ -1378,6 +1390,9 @@ test("real controller boots, handles presets, snap, keyboard stepping, hashes, S
   const iron100Snap = JSON.parse(createdBlobs[createdBlobs.length - 1].text);
   assert.equal(iron100Snap.current_shift_series.curve_step_ratio, expectedIron100Ratio);
   assert.notEqual(iron100Snap.current_shift_series.curve_step_ratio, wrongUnshiftedRatio);
+  // Independent endpoint for the unsnapped curve at s = 100.
+  const iron100End = extractFitCurvePoints(byId.get("plot").innerHTML).at(-1);
+  near(iron100End[1], ironYScale(100 + 372 ** 3 / 890 ** 2), 0.05);
 
   // Hash restore for small nonzero shift (#c1/iron/1e-7 and #c1/iron/1e-10) must keep step="any" and NOT display "s = 0 K"
   currentHash = "#c1/iron/1e-7";
@@ -1476,6 +1491,37 @@ test("real controller boots, handles presets, snap, keyboard stepping, hashes, S
   byId.get("shift-slider").dispatch("keydown", {key: "ArrowLeft"});
   assert.equal(currentHash, "#c1/minimal/0.95");
   assert.equal(byId.get("shift-slider").step, "0.05");
+
+  // Off-grid replay must survive a reversible keyboard excursion, even near sign changes.
+  const replayed = [];
+  const slider = byId.get("shift-slider");
+  for (const s of [264.79999999999995, 215.9930734003707, 1e-10, 1e-20]) {
+    currentHash = "#c1/iron/" + s;
+    for (const fn of winListeners.get("hashchange")) fn();
+    assert.equal(slider.step, "any");
+    slider.dispatch("keydown", {key: "ArrowRight"});
+    assert.equal(Number(slider.value), s + 1);
+    slider.dispatch("keydown", {key: "ArrowLeft"});
+    byId.get("export-json").dispatch("click");
+    const saved = JSON.parse(createdBlobs.at(-1).text);
+    replayed.push([currentHash, saved.assumed_ambient_shift, byId.get("verdict-3").textContent,
+      Math.sign(saved.current_shift_series.gap_d3)]);
+  }
+  assert.deepEqual(replayed, [
+    ["#c1/iron/264.79999999999995", 264.79999999999995, "Radiative", 1],
+    ["#c1/iron/215.9930734003707", 215.9930734003707, "Radiative", 1],
+    ["#c1/iron/1e-10", 1e-10, "Radiative", -1],
+    ["#c1/iron/1e-20", 1e-20, "Radiative", -1]
+  ]);
+  // A new input replaces the previous keyboard origin. Clamping restores native stepping.
+  slider.dispatch("keydown", {key: "ArrowRight"});
+  slider.value = "322.99999999999994";
+  slider.dispatch("input");
+  slider.dispatch("change");
+  assert.equal(currentHash, "#c1/iron/322.99999999999994");
+  slider.dispatch("keydown", {key: "ArrowRight"});
+  assert.equal(currentHash, "#c1/iron/323");
+  assert.equal(slider.step, "1");
 });
 
 test("bilingual controller integrates real web/shared/lang.js, preserves hash on switch, and renders Chinese summaries", () => {
@@ -1689,6 +1735,8 @@ test("throttled history.replaceState and throwing 100-call quota never interrupt
   function runSliderQuotaScenario({
     advanceMsPerStep,
     flushViaChangeOnly = false,
+    recoverQuota = false,
+    navigateBeforeRetry = false,
     switchPresetAfterQuota = false
   }) {
     function makeClassList() {
@@ -1875,6 +1923,15 @@ test("throttled history.replaceState and throwing 100-call quota never interrupt
     const hashBeforeFlush = pageUrlObj.hash;
     const readout = byId.get("shift-readout").textContent;
 
+    if (recoverQuota) {
+      // A new quota window opens after the last failed write, with no further gestures.
+      nowMs += 10000;
+      replaceCalls = 0;
+      if (navigateBeforeRetry) pageUrlObj.hash = "#c1/minimal/snap";
+      for (const fn of [...timers.values()]) fn();
+      return {hashBeforeFlush, hash: pageUrlObj.hash, replaceCalls};
+    }
+
     if (flushViaChangeOnly) {
       slider.dispatch("change");
       return {
@@ -1969,6 +2026,12 @@ test("throttled history.replaceState and throwing 100-call quota never interrupt
   );
   assert.equal(quotaPresetLang.replacedHref, null);
   assert.equal(quotaPresetLang.savedLang, "zh");
+  assert.deepEqual(runSliderQuotaScenario({advanceMsPerStep: 150, recoverQuota: true}), {
+    hashBeforeFlush: "#c1/iron/99", hash: "#c1/iron/120", replaceCalls: 1
+  });
+  assert.deepEqual(runSliderQuotaScenario({advanceMsPerStep: 150, recoverQuota: true, navigateBeforeRetry: true}), {
+    hashBeforeFlush: "#c1/iron/99", hash: "#c1/minimal/snap", replaceCalls: 0
+  });
 });
 
 test("EN/ZH HTML pages wire every control ID, accessible output placement, and 1280x640 social cards", () => {
@@ -2006,6 +2069,9 @@ test("EN/ZH HTML pages wire every control ID, accessible output placement, and 1
     assert.ok(html.includes("567/46"), file);
     assert.ok(!html.includes("567/47"), file);
     assert.ok(html.includes("5204137/1333"), file);
+    assert.ok(html.includes(isZh ? "精确且等间隔的读数" : "exact, equally spaced readings"), file);
+    for (const value of ["(73/4)·2⁻ⁿ", "(18, 9, 5, 2)", "(9, 4, 3)"]) assert.ok(html.includes(value), file);
+    assert.ok(html.includes('href="https://github.com/Ephemeral6/OpenSciLang/pull/522">@GavinNull · #522</a>'), file);
     assert.ok(html.includes("s* = (d₀·d₂ − d₁²) / (d₀ + d₂ − 2d₁)"), file);
     assert.ok(html.includes("r* = (d₁ − d₂) / (d₀ − d₁)"), "Missing or reversed r* formula in " + file);
     assert.ok(!html.includes("r* = (d₀ − d₁) / (d₁ − d₂)"), "Reversed r* formula in " + file);
@@ -2345,7 +2411,7 @@ test("SVG callout geometry: zero marker overlap and exact residual sign directio
   runLocaleWidthSweep(true);
 });
 
-test("shift display precision preserves fourth-residual sign crossings, WCAG slider contrast, and R11 mutation killers", () => {
+test("bilingual footer navigation preserves replay, shift precision, WCAG slider contrast, and R11 mutation killers", () => {
   // 1. Bilingual controller regression: distinct shift readouts across fourth-residual zero crossings
   function runCrossingCheck(isZh) {
     function makeEl(id, extra = {}) {
@@ -2374,13 +2440,16 @@ test("shift display precision preserves fourth-residual sign crossings, WCAG sli
         hasAttribute: k => attrs.has(k),
         closest: () => null,
         getBoundingClientRect: () => ({width: 520, height: 302}),
+        children: [],
+        append(child) { this.children.push(child); },
         addEventListener: (type, fn) => {
           if (!listeners.has(type)) listeners.set(type, []);
           listeners.get(type).push(fn);
         },
         dispatch: (type, event = {}) => {
-          const evt = {preventDefault() {}, ...event};
+          const evt = {defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...event};
           for (const fn of listeners.get(type) || []) fn(evt);
+          return evt;
         },
         replaceChildren: () => { rows.length = 0; },
         insertRow: () => {
@@ -2414,10 +2483,15 @@ test("shift display precision preserves fourth-residual sign crossings, WCAG sli
         : "https://ephemeral6.github.io/OpenSciLang/cooling-identifiability.html#c1/iron/215.993"
     );
 
+    // Let the real lang.js build its footer, then exercise the generated anchor.
+    const footer = makeEl("footer", {querySelectorAll: () => []});
+    const topLinks = () => footer.children.flatMap(row => row.children).filter(a => a.href === "#top");
+    let focused = null;
+    const brand = makeEl("brand", {cloneNode: () => makeEl("copy"), focus() { focused = this; }});
     const sandbox = {
       URL,
       scrollY: 0,
-      scrollTo: () => {},
+      scrollTo: ({top}) => { sandbox.scrollY = top; },
       localStorage: {getItem: () => null, setItem: () => {}},
       sessionStorage: {getItem: () => null, setItem: () => {}, removeItem: () => {}},
       location: {
@@ -2433,8 +2507,12 @@ test("shift display precision preserves fourth-residual sign crossings, WCAG sli
       document: {
         documentElement: {lang: isZh ? "zh-CN" : "en"},
         getElementById: id => byId.get(id) || null,
-        querySelector: () => null,
-        querySelectorAll: sel => sel === "#preset-grid button[data-preset]" ? presetBtns : [],
+        querySelector: sel => sel === ".masthead .brand" ? brand : null,
+        querySelectorAll: sel => {
+          if (sel === "body:not(.home-page) footer") return [footer];
+          if (sel === 'footer a[href="#top"]') return topLinks();
+          return sel === "#preset-grid button[data-preset]" ? presetBtns : [];
+        },
         createElement: tag => makeEl(tag)
       }
     };
@@ -2451,12 +2529,37 @@ test("shift display precision preserves fourth-residual sign crossings, WCAG sli
     function gotoHash(hash) {
       pageUrlObj.hash = hash;
       for (const fn of winListeners.get("hashchange")) fn();
+      return readView();
+    }
+
+    function readView() {
       return {
         readout: byId.get("shift-readout").textContent,
         caption: byId.get("plot-caption").textContent,
         aria: byId.get("plot").getAttribute("aria-label"),
         res3: byId.get("profile-rows")._rows[3]?.cells[5]?.textContent || ""
       };
+    }
+
+    const [top] = topLinks();
+    assert.ok(top, "missing shared Back to top link");
+    for (const [hash, detail] of [["#c1/iron/snap", 0], ["#c1/iron/215.9930734003707", 1]]) {
+      const before = gotoHash(hash);
+      sandbox.scrollY = 900;
+      focused = top;
+      const click = top.dispatch("click", {button: 0, detail}); // Enter or primary click
+      if (!click.defaultPrevented) gotoHash(top.href);
+      assert.deepEqual(readView(), before);
+      assert.equal(pageUrlObj.hash, hash);
+      assert.equal(sandbox.scrollY, 0);
+      assert.equal(focused, brand);
+    }
+    for (const options of [{ctrlKey: true}, {metaKey: true}, {altKey: true}, {shiftKey: true}, {button: 1}]) {
+      sandbox.scrollY = 900;
+      focused = top;
+      assert.equal(top.dispatch("click", {button: 0, ...options}).defaultPrevented, false);
+      assert.equal(sandbox.scrollY, 900);
+      assert.equal(focused, top);
     }
 
     const ironNeg = gotoHash("#c1/iron/215.993");
@@ -2469,6 +2572,10 @@ test("shift display precision preserves fourth-residual sign crossings, WCAG sli
     assert.ok(ironPos.aria.includes("s = 215.9931 K"));
     assert.ok(ironNeg.res3.startsWith("−"), `expected negative d3 residual at 215.993, got ${ironNeg.res3}`);
     assert.ok(ironPos.res3.startsWith("+"), `expected positive d3 residual at 215.9931, got ${ironPos.res3}`);
+    const nearZero = gotoHash("#c1/iron/215.9930734003707");
+    assert.equal(nearZero.readout, "s = 215.9930734003707 K");
+    assert.ok(nearZero.caption.includes("s = 215.9930734003707 K"));
+    assert.equal(nearZero.res3, "+1.66e−14");
 
     const convUnit = isZh ? "份" : "units";
     const convNeg = gotoHash("#c1/convection/4.797");

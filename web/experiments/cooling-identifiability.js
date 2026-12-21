@@ -13,6 +13,7 @@
   let presetId = "minimal";
   let currentShift = 0;
   let currentSnapped = false;
+  let keyboardRun = null;
   let lastAnalysis = null;
   let currentCanonicalHash = "";
 
@@ -20,6 +21,7 @@
   let lastURLWriteAt = -Infinity;
   let pendingHash = null;
   let urlWriteTimer = null;
+  let urlRetryTimer = null;
 
   function switchedTargetHref(hash) {
     const nextLang = lang === "en" ? "zh" : "en";
@@ -37,6 +39,10 @@
   }
 
   function cancelPendingHash() {
+    if (urlRetryTimer !== null) {
+      clearTimeout(urlRetryTimer);
+      urlRetryTimer = null;
+    }
     if (urlWriteTimer !== null) {
       if (typeof clearTimeout === "function") clearTimeout(urlWriteTimer);
       urlWriteTimer = null;
@@ -44,13 +50,19 @@
     pendingHash = null;
   }
 
-  function writeHashNow(hash) {
+  function writeHashNow(hash, allowRetry = true) {
     cancelPendingHash();
     lastURLWriteAt = Date.now();
     try {
       history.replaceState(null, "", hash);
     } catch {
-      /* Ignore browser history.replaceState quota limits (e.g. WebKit 100 calls / 10s). */
+      // Retry only the latest view once after the history quota window.
+      if (allowRetry && typeof setTimeout === "function" && typeof clearTimeout === "function") {
+        const previous = location.hash;
+        urlRetryTimer = setTimeout(() => {
+          if (location.hash === previous && currentCanonicalHash === hash) writeHashNow(hash, false);
+        }, 10000);
+      }
     }
   }
 
@@ -115,6 +127,10 @@
       analysis.preset.samples.length >= 4 &&
       analysis.gapD3AtShiftRat
     );
+    // Near agreement a rounded shift can preserve the sign but change the gap by orders of magnitude.
+    if (hasFourth && Math.abs(analysis.gapAtShiftD3) < 10 ** (-digits)) {
+      return String(v).replace("-", "−");
+    }
     const trueGapSign = hasFourth
       ? (analysis.gapD3AtShiftRat.num > 0n ? 1 : analysis.gapD3AtShiftRat.num < 0n ? -1 : 0)
       : null;
@@ -739,7 +755,8 @@
     }
   }
 
-  function render(writeURL = true, immediateURL = true) {
+  function render(writeURL = true, immediateURL = true, keyRun = null) {
+    keyboardRun = keyRun;
     const analysis = M.analyzePreset(presetId, currentShift, {snapped: currentSnapped});
     lastAnalysis = analysis;
     const {preset, shift, bounds, shiftedTriple, inverse, drops} = analysis;
@@ -764,12 +781,12 @@
     }
 
     // Slider sync: use the native preset step ONLY when shift sits exactly on the grid,
-    // and "any" whenever snapped or restored to any off-grid shift (including tiny values
-    // like 1e-10) so browsers never silently snap off-grid URL values back to 0.
+    // and "any" on snap or off-grid replay. A tiny offset can round onto a grid
+    // point mid-excursion, so keep handling the keys until it returns or clamps.
     const nearestGrid = bounds.step > 0
       ? Number((bounds.min + Math.round((shift - bounds.min) / bounds.step) * bounds.step).toPrecision(12))
       : shift;
-    const offGrid = analysis.isExactSnap || (bounds.step > 0 && shift !== nearestGrid);
+    const offGrid = analysis.isExactSnap || keyboardRun !== null || (bounds.step > 0 && shift !== nearestGrid);
     slider.min = String(bounds.min);
     slider.max = String(bounds.max);
     slider.step = offGrid ? "any" : String(bounds.step);
@@ -929,17 +946,21 @@
     if (!dir) return;
     event.preventDefault();
     const bounds = M.sliderBounds(presetId);
-    const next = currentShift + dir * bounds.step;
-    currentShift = Math.min(bounds.max, Math.max(bounds.min, Number(next.toPrecision(12))));
+    // Count steps from the replayed value. Even (s + 1) - 1 can lose a tiny s.
+    const start = keyboardRun?.start ?? currentShift;
+    const steps = (keyboardRun?.steps ?? 0) + dir;
+    const next = start + steps * bounds.step;
+    const keepRun = !currentSnapped && steps !== 0 && next > bounds.min && next < bounds.max;
+    currentShift = Math.min(bounds.max, Math.max(bounds.min, next));
     currentSnapped = false;
-    render(true);
+    render(true, true, keepRun ? {start, steps} : null);
   });
 
   slider.addEventListener("input", () => {
     const raw = Number(slider.value);
     if (!Number.isFinite(raw)) return;
     const bounds = M.sliderBounds(presetId);
-    currentShift = Math.min(bounds.max, Math.max(bounds.min, Number(raw.toPrecision(12))));
+    currentShift = Math.min(bounds.max, Math.max(bounds.min, raw));
     currentSnapped = false;
     render(true, false);
   });
@@ -976,6 +997,18 @@
         location.replace(target);
       }
     }
+  }
+
+  // Keep the shared footer's #top navigation from replacing the experiment hash.
+  for (const link of document.querySelectorAll('footer a[href="#top"]')) {
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      flushPendingHash();
+      document.querySelector(".masthead .brand")?.focus({preventScroll: true});
+      window.scrollTo({top: 0});
+    });
   }
 
   const langToggle = $("language");
