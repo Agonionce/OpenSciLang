@@ -89,14 +89,20 @@ def _hyp2f1_series(a, b, c, z, tol=1e-15, max_n=2000):
         total += term
         if abs(term) <= tol * abs(total):
             return total
-    return total
+    raise ArithmeticError("hypergeometric series did not converge")
 
 
 def hyp2f1(a, b, c, z):
     if b == 0.0:
         return 1.0
-    if z <= 0.5:
-        return _hyp2f1_series(a, b, c, z)
+    # For the density and its derivative c-a = 3/2. When a*(1-z)
+    # is large, the two continuation terms can dwarf their sum.
+    # Sum the positive series directly outside the near-unity region.
+    if z <= 0.5 or (0.5 < z < 1.0 and 0.0 < a < c and b > 0 and a * (1.0 - z) > 1.0):
+        # The term ratio approaches z. Near unity, the derivative may
+        # need more iterations than the original 2000-term limit.
+        budget = min(100000, max(2000, math.ceil(64.0 / (1.0 - z))))
+        return _hyp2f1_series(a, b, c, z, max_n=budget)
     u, cab = 1.0 - z, c - a - b
     t1 = math.gamma(c) * math.gamma(cab) / (math.gamma(c - a) * math.gamma(c - b)) * _hyp2f1_series(a, b, 1.0 - cab, u)
     t2 = math.gamma(c) * math.gamma(-cab) / (math.gamma(a) * math.gamma(b)) * (u ** cab) * _hyp2f1_series(c - a, c - b, 1.0 + cab, u)

@@ -118,6 +118,29 @@ class TestPysrHaloBenchmark(unittest.TestCase):
         cls.by_key = {row["key"]: row for row in cls.report["models"]}
         cls.all_by_key = {**cls.by_key, "form3": cls.report["table4_form3"]}
 
+    def test_density_when_continuation_terms_cancel(self):
+        # For mu=2, F is E[(1-psi*T)^-2] with T ~ Beta(nu+1, 3/2).
+        # References use high-precision integration of that beta density.
+        for nu, psi, expected in ((25., .51, 3.7478167384887633),
+                                  (50., .51, 3.933833766130597),
+                                  (50., .80, 20.492643948043874)):
+            model = mod.MODELS[2]._replace(nu=nu, mu=2.)
+            actual = mod.density_factor(model, psi)
+            self.assertLessEqual(actual, (1. - psi) ** -2)
+            self.assertAlmostEqual(actual / expected, 1., places=11)
+            delta = 1.e-5
+            def log_rho(x):
+                return math.log(mod.rho_tilde(model, x))
+            numeric = (log_rho(psi + delta) - log_rho(psi - delta)) / (2 * delta)
+            self.assertAlmostEqual(mod.dln_rho_dpsi(model, psi) / numeric, 1., places=8)
+
+    def test_density_series_switch_and_derivative(self):
+        model = mod.MODELS[2]._replace(nu=63., mu=2.)
+        boundary = 63. / 64.
+        for psi in (math.nextafter(boundary, 0.), boundary, math.nextafter(boundary, 1.)):
+            self.assertAlmostEqual(mod.density_factor(model, psi), 1144.053330485, places=6)
+            self.assertAlmostEqual(mod.dln_rho_dpsi(model, psi), 146.363988960, places=6)
+
     def test_manuscript_table_metadata_exact(self):
         self.assertEqual(mod.MSLE_CUTOFF, 0.170)
         self.assertEqual(self.report["msle_cutoff"], 0.170)
