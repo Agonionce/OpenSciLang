@@ -28,12 +28,7 @@ class ScaleResult:
         return self.lower <= self.upper
 
 
-def common_scale(rows, *, percent=False, multiplier=1):
-    """Intersect B = multiplier * value / factor for (label, value, factor) rows.
-
-    Retain decimal text, including trailing zeros. With percent=True the
-    effective factor is 1 + factor/100. Tied bounds keep the first label.
-    """
+def _bands(rows, percent, multiplier):
     if type(percent) is not bool:
         raise ValueError("percent must be a boolean")
     if type(multiplier) not in (int, Fraction) or multiplier <= 0:
@@ -44,7 +39,6 @@ def common_scale(rows, *, percent=False, multiplier=1):
         raise ValueError("expected an iterable of rows") from exc
 
     seen = set()
-    lower = upper = None
     for row in iterator:
         if not isinstance(row, (tuple, list)) or len(row) != 3:
             raise ValueError("expected (label, value, factor) rows")
@@ -60,15 +54,67 @@ def common_scale(rows, *, percent=False, multiplier=1):
         if v_lo <= 0 or f_lo <= 0:
             raise ValueError(f"{label}: value and effective factor must stay positive")
 
-        lo, hi = multiplier * v_lo / f_hi, multiplier * v_hi / f_lo
+        yield label, multiplier * v_lo / f_hi, multiplier * v_hi / f_lo
+    if not seen:
+        raise ValueError("at least one row is required")
+
+
+def _intersection(bands):
+    lower = upper = None
+    for label, lo, hi in bands:
         if lower is None or lo > lower:
             lower, lower_row = lo, label
         if upper is None or hi < upper:
             upper, upper_row = hi, label
 
-    if not seen:
-        raise ValueError("at least one row is required")
     return ScaleResult(lower, upper, lower_row, upper_row)
+
+
+def common_scale(rows, *, percent=False, multiplier=1):
+    """Intersect B = multiplier * value / factor for (label, value, factor) rows.
+
+    Retain decimal text, including trailing zeros. With percent=True the
+    effective factor is 1 + factor/100. Tied bounds keep the first label.
+    """
+    return _intersection(_bands(rows, percent, multiplier))
+
+
+@dataclass(frozen=True)
+class ScaleGroup(ScaleResult):
+    members: tuple[str, ...]
+
+
+def largest_common_scales(rows, *, percent=False, multiplier=1):
+    """Return all largest subsets admitting a common scale, in scale order.
+
+    Bounds are closed. Groups may overlap. Neither inclusion nor exclusion
+    identifies which measurements are correct.
+    """
+    bands = list(_bands(rows, percent, multiplier))
+    events = []
+    for i, (_, lo, hi) in enumerate(bands):
+        events.extend(((lo, 0, i), (hi, 1, i)))
+    # A maximum overlap starts at a lower bound. Count arrivals before
+    # departures at the same value so that a single shared point counts.
+    events.sort()
+    depth = peak = 0
+    for _, end, _ in events:
+        depth += -1 if end else 1
+        peak = max(peak, depth)
+
+    active = set()
+    groups = []
+    for _, end, i in events:
+        if end:
+            active.remove(i)
+            continue
+        active.add(i)
+        if len(active) == peak:
+            subset = [bands[j] for j in sorted(active)]
+            s = _intersection(subset)
+            groups.append(ScaleGroup(s.lower, s.upper, s.lower_row, s.upper_row,
+                                     tuple(row[0] for row in subset)))
+    return tuple(groups)
 
 
 def main():

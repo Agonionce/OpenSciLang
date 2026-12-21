@@ -7,12 +7,43 @@ import subprocess
 import sys
 import unittest
 
-from tools.common_scale import common_scale
+from tools.common_scale import common_scale, largest_common_scales
 
 
 ROOT = Path(__file__).resolve().parents[1]
 RUETZ = [("first", "10", "100"), ("last", "40", "400")]
 JUN = [("20min", "0.0084", "-71.4"), ("2h", "0.0078", "-71.4")]
+
+
+class LargestCommonScalesTests(unittest.TestCase):
+    def test_closed_contact_includes_every_row(self):
+        rows = [("a", "1", "2"), ("b", "2", "1"), ("c", "1", "2")]
+        result, = largest_common_scales(iter(rows), multiplier=F(1, 3))
+        self.assertEqual(result.members, ("a", "b", "c"))
+        self.assertEqual((result.lower, result.upper), (F(1, 3), F(1, 3)))
+        self.assertEqual((result.lower_row, result.upper_row), ("b", "a"))
+
+    def test_bridge_does_not_join_tied_groups(self):
+        rows = [("right", "2", "1.0"), ("wide", "1", "1"), ("left", "1.0", "2")]
+        groups = largest_common_scales(rows)
+        self.assertIsInstance(groups, tuple)
+        self.assertEqual([(g.lower, g.upper, g.members) for g in groups], [
+            (F(19, 50), F(7, 10), ("wide", "left")),
+            (F(10, 7), F(50, 19), ("right", "wide")),
+        ])
+        # The right pair remains maximal, but no longer has maximum size.
+        best, = largest_common_scales(rows + [("extra", "1.0", "2")])
+        self.assertEqual(best.members, ("wide", "left", "extra"))
+
+    def test_percent_singletons(self):
+        low, high = largest_common_scales(JUN, percent=True)
+        self.assertEqual((low.members, low.upper), (("2h",), F(157, 5710)))
+        self.assertEqual((high.members, high.lower), (("20min",), F(167, 5730)))
+
+    def test_invalid_inputs(self):
+        for rows in ([], [RUETZ[0]] * 2):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                largest_common_scales(rows)
 
 
 class CommonScaleTests(unittest.TestCase):

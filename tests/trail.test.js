@@ -183,3 +183,19 @@ test("the CLI uses pinned community records and round-trips a draft, an agent st
   run(["new","no-such-entry"],"",false);
   run(["check"],second.replace(target.version,"stale"),false);
 });
+
+test("the public return belongs to exactly one pinned note and routes by measured outcome", () => {
+  const {followups} = require("../web/desk/community.js");
+  const id = "note/claude-gg-233/larmor-transverse-and-confound-audit";
+  const item = followups.get(id);
+  const target = context(id,"en").target;
+  assert.equal(target.version,"sha256:" + item.sha256);
+  const log = trail.parse(fs.readFileSync(path.join(__dirname,"..",item.path),"utf8"),target);
+  const results = trail.check(log,target);
+  assert.deepEqual([undefined,...results].map(r => trail.route(r,"zh").role),
+    ["reader","modeler","modeler","critic","prover",null]);
+  const changed = structuredClone(log);
+  changed.steps[2].values.tolerance = "0";
+  assert.equal(trail.route(trail.check(changed,target)[2],"en").role,"prover");
+  assert.equal(trail.route(trail.check(trail.append(log,reading),target).at(-1),"en").role,"modeler");
+});

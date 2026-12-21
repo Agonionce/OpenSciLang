@@ -16,10 +16,14 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "bns-disk-cusp": ("Ten post-merger BNS disk-mass models across 119 simulations, 56/63 vs 48/71 calibration splits, and Eq. (11)’s C₁ compactness V-cusp",
+                      "十个双中子星并合吸积盘质量模型在 119 组模拟、56/63 对比 48/71 校准拆分与式 (11) C₁ 致密度 V 形尖点上的对照"),
     "bns-disk": ("Can one set of neutron star disk mass predictions give both MSE 0.003340 and R² 0.520834?",
                  "同一组双中子星盘质量预测，能同时得到均方误差 0.003340 和 R² 0.520834 吗？"),
     "heat-dissipation": ("Within 1/2 ULP, does the rod still cool? Fixed-point heat diffusion freezes parabolic arches and raises spike energy by 50%.",
                          "误差不超 1/2 ULP，这根杆还会降温吗？定点热扩散令抛物拱永久冻结，并使双峰能量上升 50%。"),
+    "cooling-identifiability": ("Three cooling readings beat exponential decay. Does that prove radiation or an unknown room temperature?",
+                                "三次冷却读数偏离指数衰减，能证明存在辐射还是只是未知室温？"),
     "dublin": ("Four annual readings from Dublin Port. Did the tide rise by 199 mm?", "都柏林港的四个年度读数。潮位真的上涨了 199 毫米吗？"),
     "bsm": ("Two Higgs doublets and one change in symmetry. Does the coefficient count still double?",
             "两个希格斯双重态，增加一项对称性要求。系数个数还能翻倍吗？"),

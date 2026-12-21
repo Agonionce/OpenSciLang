@@ -711,6 +711,14 @@ def main(argv=None):
     listing.add_argument("--json", action="store_true", help="write a JSON page for another tool")
     commands.add_parser("tracks", help="list track IDs and counts").add_argument("--json", action="store_true")
     commands.add_parser("brief").add_argument("id")
+    follow = commands.add_parser("follow", help="continue a pinned submission or conjecture with a review trail")
+    follow.add_argument("id", help="note/TASK/NAME or a conjecture ID")
+    follow.add_argument("--limitation", type=int, help="one-based starting limitation in a submission")
+    follow.add_argument("--trail", type=Path, help="previously exported JSON trail")
+    follow.add_argument("--return-from", type=Path, help="browser handoff extending --trail")
+    follow.add_argument("--rounds", type=int, default=1, help="at most 1–8 new worker calls")
+    follow.add_argument("--timeout", type=float, default=180)
+    follow.add_argument("--agent", nargs=argparse.REMAINDER, help="trusted local worker and arguments, last")
     runner = commands.add_parser("run")
     runner.add_argument("--workers", type=int, default=3,
                         help=f"concurrent workers (1–{MAX_BATCH}, default: %(default)s)")
@@ -728,6 +736,9 @@ def main(argv=None):
     args = cli.parse_args(argv)
     try:
         tasks, sources = load_catalog(ROOT / "catalog.json", lang=args.lang)
+        if args.action == "follow":
+            from tools import followup
+            return followup.run(args, tasks, sources)
         if args.action == "list":
             list_page(tasks, sources, args)
         elif args.action == "tracks":

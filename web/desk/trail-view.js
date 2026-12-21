@@ -48,7 +48,8 @@
 
   function open(context) {
     const {target,title,byline,initial = []} = context;
-    const key = target.id;
+    // Keep a blind local reading separate from a published follow-up on the same file.
+    const key = context.published ? "published:" + target.id : target.id;
     let log = sessions.get(key) || trail.empty(target);
     const dialog = document.createElement("dialog");
     dialog.className = "tr-book";
@@ -143,7 +144,7 @@
       const heading = document.createElement("strong"), question = document.createElement("p");
       heading.textContent = l.nextTitle + " · " + l[last.outcome];
       question.textContent = log.steps.at(-1).remaining;
-      panel.replaceChildren(heading,l.next[last.outcome],question);
+      panel.replaceChildren(heading,trail.advice(context,last,lang),question);
       if (focus) {
         panel.focus({preventScroll:true});
         panel.scrollIntoView({block:"center"});
@@ -197,5 +198,5 @@
     b.onclick = () => open(context());
     return b;
   }
-  window.OSL.review = {button,saveHTML,forget:id => sessions.delete(id)};
+  window.OSL.review = {open,button,saveHTML,forget:id => sessions.delete(id)};
 })();

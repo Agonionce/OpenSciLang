@@ -144,6 +144,38 @@
         <p class="hint">匹配表格只能说明舍入可能解释差异，无法确定误差来源。</p>
         <a class="side-link" href="./explorer.html#task-elastic-88988747ee18">查看原任务，提交独立复核 →</a>
       </div>
+      <section class="plate" aria-labelledby="plate-title">
+        <div>
+          <p class="eyebrow">03 / 从圆杆到薄板</p>
+          <h2 id="plate-title">SH₁ 波能在板中传播吗？</h2>
+          <p>两篇论文的材料不同。借用第二篇的方程，假想一块总厚 d = 4 mm、上下表面自由的均匀各向同性无损铝板。这里没有实测板的传播情况。</p>
+          <p>取表 7 的铝杆长度 L = 736.60 mm，让扭振基频 fᵣ 在表 8 的 2083.02 ± 0.45 Hz 内连续变化。色带表示由此得到的 SH₁ 截止频率范围，仅用于敏感性分析，不代表置信区间。</p>
+          <p class="law">cₜ = 2Lfᵣ &nbsp; · &nbsp; f₁ = cₜ / (2d)</p>
+          <a class="side-link" href="https://www.mdpi.com/2571-631X/2/1/10">Leon 与 Chen · 式 (10)、表 7–8</a>
+          <a class="side-link" href="https://www.mdpi.com/2076-0825/8/3/64">Actuators 8(3), 64 · 式 (6)–(7)</a>
+        </div>
+        <div class="plate-lab">
+          <label class="readout" for="plate-frequency"><span>板中激励频率</span><strong id="plate-hz">383594.0000 Hz</strong></label>
+          <div class="plate-scale" aria-hidden="true">
+            <div class="plate-band"></div>
+            <span id="plate-marker"></span>
+          </div>
+          <div class="plate-limits" aria-hidden="true"><span>383450 Hz</span><span>383730 Hz</span></div>
+          <input type="range" id="plate-frequency" min="3834500000" max="3837300000" step="1" value="3835940000" aria-describedby="plate-guide">
+          <p class="hint" id="plate-guide">用方向键微调 0.0001 Hz，或直接跳到下列截止频率（Hz）。</p>
+          <div class="plate-jumps">
+            <button type="button" id="plate-low"><span>下限</span>383505.2655</button>
+            <button type="button" id="plate-mid"><span>名义值</span>383588.1330</button>
+            <button type="button" id="plate-high"><span>上限</span>383671.0005</button>
+          </div>
+          <label class="plate-condition"><input type="checkbox" id="plate-assume"><span>我假设板与杆材质相同，且体剪切波速在两段频率间无频散。</span></label>
+          <div class="plate-results" role="status" aria-atomic="true">
+            <div><span>按名义杆频率</span><strong id="plate-center">—</strong></div>
+            <div><span>整个范围内可能的状态</span><strong id="plate-possible">—</strong></div>
+          </div>
+          <p class="hint">传播仅指存在实非零波数，不保证能激发或检出该模态。</p>
+        </div>
+      </section>
     </section>
   </main>
   <footer class="wrap">
