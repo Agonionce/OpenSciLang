@@ -2,6 +2,7 @@
 from decimal import Inexact, localcontext
 from fractions import Fraction as F
 from pathlib import Path
+import os
 import subprocess
 import sys
 import tempfile
@@ -95,6 +96,17 @@ class ObservationTests(unittest.TestCase):
                 check(good, bad)
         with self.assertRaises(ValueError):
             check(good, [(("A",), 2)], control=[(("A",), "NA")], changed=[("A",)])
+
+    def test_unicode_column_in_redirected_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "observations.csv"
+            path.write_text("node,T₁_K\nleft,310\n", encoding="utf-8")
+            for enc in ("cp1252", "gbk"):
+                env = dict(os.environ, PYTHONIOENCODING=enc)
+                result = subprocess.run([sys.executable, "-B", str(SCRIPT), str(path), str(path)],
+                                        cwd=tmp, env=env, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("T₁_K", result.stdout.decode("utf-8"))
 
     def test_csv_cli_from_outside_checkout(self):
         with tempfile.TemporaryDirectory() as tmp:
