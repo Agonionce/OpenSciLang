@@ -514,16 +514,13 @@ def invoke(agent, req, timeout):
         raise ValueError("worker did not return a UTF-8 JSON object") from None
 
 
-def execute(req, run_dir, agent, timeout, reuse, tag):
+def execute(req, run_dir, agent, timeout, prior_runs, tag):
     key = req["task"]["id"]
     stamp = hashlib.sha256(encode([req, agent, tag])).hexdigest()
     reused = False
     candidates = []
-    try:
-        caches = list(run_dir.parent.glob(f"*/draft-{key}.json")) if reuse and not is_link(run_dir.parent) else ()
-    except OSError:
-        caches = ()
-    for cache in caches:
+    for prior in prior_runs:
+        cache = prior / f"draft-{key}.json"
         try:
             if is_link(cache.parent) or is_link(cache):
                 continue
@@ -568,6 +565,8 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
     if reuse and is_link(output):
         raise ValueError("--reuse requires a real run directory, not a symlink or junction")
     output.mkdir(parents=True, exist_ok=True)
+    # Snapshot the root once. A failed listing must surface before scheduling.
+    prior_runs = tuple(output.iterdir()) if reuse else ()
     prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
     folder = output / (prefix + uuid.uuid4().hex[:12])
     folder.mkdir()
@@ -598,7 +597,7 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
                     finish(key, "blocked", ", ".join(missing))
                     continue
                 req = brief(task, sources, {d: drafts[d] for d in task["depends"]})
-                active[pool.submit(execute, req, folder, agent, timeout, reuse, tag)] = key
+                active[pool.submit(execute, req, folder, agent, timeout, prior_runs, tag)] = key
             if active:
                 completed, _ = wait(active, return_when=FIRST_COMPLETED)
                 for future in completed:

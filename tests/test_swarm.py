@@ -259,10 +259,10 @@ sys.stdout.buffer.write(b'{}'.ljust(1_048_576))
     def test_reuse_ignores_vanished_junction_and_oversized_caches(self):
         _, folder = self.launch("--demo", "--task", "a")
         cached = folder / "draft-a.json"
-        orig_glob, orig_stat, orig_lstat = Path.glob, Path.stat, Path.lstat
-        only_cached = lambda p, pat, *a, **k: [cached] if pat == "*/draft-a.json" else orig_glob(p, pat, *a, **k)
+        orig_iter, orig_stat, orig_lstat = Path.iterdir, Path.stat, Path.lstat
+        only_cached = lambda p: iter([folder]) if p == self.out else orig_iter(p)
         def run_reuse(stat_fn=orig_stat, lstat_fn=orig_lstat, expect_calls=1):
-            with patch.object(Path, "glob", only_cached), patch.object(Path, "stat", stat_fn), \
+            with patch.object(Path, "iterdir", only_cached), patch.object(Path, "stat", stat_fn), \
                     patch.object(Path, "lstat", lstat_fn), patch.object(swarm, "invoke", wraps=swarm.invoke) as calls:
                 states, _ = self.launch("--demo", "--reuse", "--task", "a")
             self.assertEqual(states["a"]["status"], "draft")
@@ -298,18 +298,14 @@ sys.stdout.buffer.write(b'{}'.ljust(1_048_576))
                 worker.assert_not_called()
             self.assertFalse(self.out.exists())
 
-    def test_reuse_falls_back_on_cache_listing_error(self):
-        self.launch("--demo", "--task", "a")
-        original = Path.glob
-
-        def fail(path, pattern, *args, **kwargs):
-            if path == self.out and pattern == "*/draft-a.json":
-                raise denied()
-            return original(path, pattern, *args, **kwargs)
-
-        with patch.object(Path, "glob", fail), patch.object(swarm, "invoke", wraps=swarm.invoke) as worker:
-            states, _ = self.launch("--demo", "--reuse", "--task", "a")
-        self.assertEqual((states["a"]["status"], worker.call_count), ("draft", 1))
+    def test_reuse_stops_before_worker_when_run_listing_fails(self):
+        tasks, sources = swarm.load_catalog(self.catalog)
+        self.out.mkdir()
+        with patch.object(Path, "iterdir", side_effect=denied()), patch.object(swarm, "invoke") as worker:
+            with self.assertRaises(PermissionError):
+                swarm.run({"a": tasks["a"]}, sources, self.out, reuse=True, agent=["unused"])
+            worker.assert_not_called()
+        self.assertEqual(list(self.out.iterdir()), [])
 
 
 if __name__ == "__main__":
