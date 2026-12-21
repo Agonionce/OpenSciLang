@@ -497,8 +497,10 @@ def compute_conditional_incompatibility(
     n1_runs: int, n4_runs: int, n_runs: int = N_RUNS
 ) -> dict[str, int]:
     """Compute n_1 + n_4 and excess above the mutual-exclusion upper bound n_runs."""
-    if n1_runs < 0 or n4_runs < 0 or n_runs <= 0:
-        raise ValueError("run counts must be non-negative and n_runs positive")
+    if any(type(x) is not int for x in (n1_runs, n4_runs, n_runs)):
+        raise ValueError("run counts must be integers")
+    if n_runs <= 0 or not (0 <= n1_runs <= n_runs and 0 <= n4_runs <= n_runs):
+        raise ValueError("each count must lie between zero and the positive number of runs")
     total = n1_runs + n4_runs
     return {
         "n1_plus_n4": total,

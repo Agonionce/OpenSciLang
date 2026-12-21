@@ -799,6 +799,13 @@ class SmeftBenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             sb.dataset_gof_residual(1.0, 0)
 
+    def test_marginal_counts_cannot_exceed_trials(self):
+        # The sum may exceed the exclusion bound. Each individual count may not.
+        self.assertEqual(sb.compute_conditional_incompatibility(50, 50, 50)["excess"], 50)
+        for args in ((51, 0, 50), (0, 51, 50), (1.5, 0, 50), (0, True, 50), (0, 0, 0)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                sb.compute_conditional_incompatibility(*args)
+
     def test_discrepancies_residuals_and_dynamic_incompatibility_note(self):
         report = sb.run_benchmark()
         disc = report["discrepancies"]
