@@ -16,6 +16,8 @@ else:
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "bns-disk-cusp": ("Ten post-merger BNS disk-mass models across 119 simulations, 56/63 vs 48/71 calibration splits, and Eq. (11)’s C₁ compactness V-cusp",
+                      "十个双中子星并合吸积盘质量模型在 119 组模拟、56/63 对比 48/71 校准拆分与式 (11) C₁ 致密度 V 形尖点上的对照"),
     "bns-disk": ("Can one set of neutron star disk mass predictions give both MSE 0.003340 and R² 0.520834?",
                  "同一组双中子星盘质量预测，能同时得到均方误差 0.003340 和 R² 0.520834 吗？"),
     "heat-dissipation": ("Within 1/2 ULP, does the rod still cool? Fixed-point heat diffusion freezes parabolic arches and raises spike energy by 50%.",

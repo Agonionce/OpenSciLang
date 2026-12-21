@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T10:28:37Z</updated>
+  <updated>2026-12-20T11:30:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html</id>
+    <title>Where do BNS disk-mass formulas go negative, and how do calibration splits shift?</title>
+    <updated>2026-12-20T11:30:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html?lang=en" type="text/html" />
+    <category term="Relativistic astrophysics" />
+    <summary>Ten post-merger disk-mass models are benchmarked across 119 Nedora21 simulations. Where does Eq. (11)’s compactness V-cusp turn negative, and how do scores shift across the 56/63 vs 48/71 calibration-proxy splits?</summary>
+    <content type="html">&lt;p&gt;Ten post-merger disk-mass models are benchmarked across 119 Nedora21 simulations. Where does Eq. (11)’s compactness V-cusp turn negative, and how do scores shift across the 56/63 vs 48/71 calibration-proxy splits?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare all six printed symbolic-regression equations, the sign-flipped Eq. (15)+ diagnostic, and three literature fits across equal-mass, unequal-mass, 56/63, and 48/71 splits, then probe Eq. (11)’s C₁ V-cusp at 1126/6026.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/552"&gt;@GavinNull · #552&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/bns-disk.html</id>
     <title>Can one set of predictions match both MSE and R² in Table 1?</title>
