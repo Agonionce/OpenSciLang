@@ -3,6 +3,7 @@
 (() => {
   const {t: tr, zh, locale, root, briefCommand} = window.OSL;
   const byId = id => document.getElementById(id);
+  const preview = document.body.classList.contains("home-page");
   const repo = "https://github.com/Ephemeral6/OpenSciLang";
   const protocol = "https://raw.githubusercontent.com/Ephemeral6/OpenSciLang/main/AGENTS.md";
   const roles = {
@@ -71,17 +72,17 @@
         : tr("Try setting both resistances equal.", "试试把两个电阻调成相同值。");
     byId("experiment").classList.toggle("stopped", !i);
   }
-  byId("replay-circuit").addEventListener("click", () => {
-    byId("i").value = 2;
-    byId("r1").value = 3;
-    byId("r2").value = 4;
+  if (preview) {
+    const experiment = byId("experiment");
+    byId("replay-circuit").addEventListener("click", () => {
+      experiment.reset();
+      experiment.scrollIntoView({block:"nearest"});
+      byId("r2").focus({preventScroll:true});
+    });
+    experiment.addEventListener("input", calculate);
+    experiment.addEventListener("reset", () => requestAnimationFrame(calculate));
     calculate();
-    byId("experiment").scrollIntoView({block: "nearest"});
-    byId("r2").focus({preventScroll: true});
-  });
-  byId("experiment").addEventListener("input", calculate);
-  byId("experiment").addEventListener("reset", () => requestAnimationFrame(calculate));
-  calculate();
+  }
 
   async function copyPrompt(id) {
     const goal = id ? tr("research task " + id, "研究 " + id + " 任务") : tr("recommend an available task", "从可认领的任务中推荐一项");
@@ -101,7 +102,8 @@
       byId("prompt").select();
     }
   }
-  document.querySelector("[data-copy]").addEventListener("click", () => copyPrompt(""));
+
+  if (preview) byId("copy-research").addEventListener("click", () => copyPrompt());
 
   function sourceOf(task) {
     return sources.find(s => s.id === task.source);
@@ -162,34 +164,14 @@
     }
   }
 
-  function renderNotes() {
-    for (const t of tasks.filter(t=>t.example)) {
-      const path = "contributions/" + t.id + "/" + t.example + ".json";
-      const row = text("article","","source");
-      const copy = text("div","");
-      const heading = text("h3", "");
-      heading.append(addIcon(link(repo + "/blob/main/" + path, t.title), "out"));
-      const summary = text("p", tr("Read the record on GitHub.", "请在 GitHub 查阅研究记录。"));
-      copy.append(heading, summary);
-      row.append(text("span", "#" + t.issue, "year"),copy,button(tr("Review task", "复核任务"),()=>jumpTo(t.id),"jump"));
-      byId("notes-list").append(row);
-      fetch(new URL(path, root)).then(r=>r.json()).then(note=>{
-        if (note.task !== t.id) return;
-        const draft = (!zh && window.featuredEN.notes[t.id]) || note.draft;
-        summary.textContent = draft.summary;
-        const detail = text("div","","notebook");
-        detail.hidden = true;
-        detail.append(text("p",draft.artifact),text("strong",tr("Scope and open questions", "适用范围与待核项")));
-        for (const item of draft.limitations) detail.append(text("p",item));
-        detail.append(link(sourceOf(t).url, tr("Read the source ↗", "查阅文献原文 ↗"),"jump"));
-        const expand = button(tr("Expand note", "展开手记"),()=>{
-          detail.hidden = !detail.hidden;
-          expand.textContent = detail.hidden ? tr("Expand note", "展开手记") : tr("Collapse note", "收起手记");
-          expand.setAttribute("aria-expanded",String(!detail.hidden));
-        },"jump");
-        expand.setAttribute("aria-expanded","false");
-        copy.append(expand,detail);
-      }).catch(()=>{ /* The GitHub link remains available without the preview. */ });
+  function renderPreview() {
+    for (const task of tasks) {
+      const row = text("a", "", "task-link");
+      row.id = "task-" + task.id;
+      row.href = window.OSL.pageURL("featured.html#" + row.id);
+      row.append(text("span", roles[task.role], "task-role"), text("span", states.unknown, "state"),
+        text("span", task.title, "task-title"), text("span", sourceOf(task).year, "task-year"));
+      byId("task-list").append(row);
     }
   }
   function renderTasks() {
@@ -267,11 +249,12 @@
       const badge = row.querySelector(".state");
       badge.textContent = states[state];
       badge.className = "state " + state;
+      if (state !== "unknown") known++;
+      if (state === "open") free++;
+      if (preview) continue;
       const hint = row.querySelector(".assignment");
       let action = tr("View issue", "查看 Issue");
-      if (state !== "unknown") known++;
       if (state === "open") {
-        free++;
         action = tr("Claim on GitHub", "去 GitHub 认领");
         hint.textContent = tr("Comment /claim for six hours. Check the latest comments before submitting.", "在 Issue 评论 /claim 认领 6 小时，提交前请复核最新记录。");
       } else if (state === "closed") {
@@ -287,7 +270,7 @@
       row.querySelector(".primary").firstChild.textContent = action;
     }
     byId("sync").textContent = known === tasks.length ?
-      free + tr(" available · Check GitHub before claiming", " 项可认领 · 认领前请核对 GitHub Issue") :
+      (preview ? "" : free + tr(" available · Check GitHub before claiming", " 项可认领 · 认领前请核对 GitHub Issue")) :
       (known ? tr("Partial sync", "部分状态未同步") : tr("Status unavailable", "状态未同步")) + tr(". Check GitHub for current claims.", "，以 GitHub Issue 为准");
   }
   async function load() {
@@ -299,26 +282,35 @@
         for (const task of tasks) Object.assign(task, window.featuredEN.tasks[task.id]);
         for (const s of sources) s.locator = window.featuredEN.sources[s.id] || s.locator;
       }
-      renderTasks();
-      renderNotes();
-      renderSources();
+      if (preview) {
+        tasks = tasks.slice(0, 4);
+        renderPreview();
+      } else {
+        renderTasks();
+        renderSources();
+      }
     } catch {
       byId("sync").textContent = tr("Task catalog unavailable", "任务目录暂时不可用");
       const failure = text("p", tr("Try again later or ", "无法加载目录，请稍后重试，或"), "empty");
       failure.append(link(repo + "/issues", tr("view GitHub issues", "查看 GitHub Issues")));
       byId("task-list").replaceChildren(failure);
-      byId("source-list").replaceChildren(link(repo + "/blob/main/catalog.json", tr("Read the catalog on GitHub ↗", "在 GitHub 阅读原始目录 ↗")));
+      if (!preview) byId("source-list").replaceChildren(link(repo + "/blob/main/catalog.json", tr("Read the catalog on GitHub ↗", "在 GitHub 阅读原始目录 ↗")));
       return;
     }
     function followHash() {
-      if (location.hash.startsWith("#task-")) jumpTo(location.hash.slice(6));
+      if (location.hash.startsWith("#task-")) {
+        if (preview) location.replace(window.OSL.pageURL("featured.html" + location.hash));
+        else jumpTo(location.hash.slice(6));
+      } else if (!preview && location.hash === "#sources") {
+        byId("sources").scrollIntoView({behavior:"instant"});
+      }
     }
     followHash();
     window.addEventListener("hashchange", followHash);
     byId("refresh").addEventListener("click", sync);
     // Only the task desk needs public GitHub requests.
     if (!("IntersectionObserver" in window)) return sync();
-    byId("sync").textContent = tr("Claims load on approach", "接近任务台时同步认领记录");
+    byId("sync").textContent = "";
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
       observer.disconnect();
@@ -336,8 +328,10 @@
       claims = {};
     }
     updateClaims();
-    if (warning) byId("sync").textContent = warning + tr(". Check claims on the issue.", "。请在任务 Issue 核对认领。");
-    filter();
+    if (!preview) {
+      if (warning) byId("sync").textContent = warning + tr(". Check claims on the issue.", "。请在任务 Issue 核对认领。");
+      filter();
+    }
     byId("refresh").disabled = false;
   }
   load();

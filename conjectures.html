@@ -22,10 +22,14 @@
   <meta property="og:image:height" content="640">
   <meta property="og:image:alt" content="Scientific conjectures and three ways to check their evidence">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/json" id="submission-counts">{"bns-disk-eq-11":1,"bns-disk-eq-3":1,"chemnav-ether":1,"claude-gg-233":1,"cosmogen-5":1,"esr-expansion-ii-1":1,"hsc-halo-rank-21":1,"pysr-ratio":1,"rlmrf-30-2":1,"sparc-rar-1":1}</script>
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./web/shared/site.css">
   <link rel="stylesheet" href="./web/desk/conjectures.css">
+  <link rel="stylesheet" href="./web/desk/trail.css">
   <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/desk/trail.js"></script>
+  <script defer src="./web/desk/trail-view.js"></script>
   <script defer src="./web/desk/conjectures.js"></script>
 </head>
 <body id="top">
@@ -53,24 +57,20 @@
     </div>
   </header>
   <main class="wrap" id="main">
-    <section class="opening">
+    <section class="opening archive-intro">
       <div>
         <p class="eyebrow"><span class="seal"></span><span data-zh="开放科学协作计划">Open science project</span></p>
         <h1 data-zh="科学猜想库">Scientific conjectures</h1>
         <p id="scope" data-zh="从提出猜想到独立验证，还有哪些证据需要检查？">What evidence lies between a conjecture and independent confirmation?</p>
-        <div id="disciplines" role="group" aria-label="Browse by field" data-zh-aria-label="按学科浏览"></div>
         <p class="fine" data-zh="默认合并同一模型的不同参数写法和重复的规则表述。展开可对照同组原始记录、来源证据和 OpenSciLang 独立复核状态。">Equivalent model forms and repeated rules are grouped by default. Expand a result to compare the original records, source evidence and independent review.</p>
         <div class="resources">
           <a class="jump" href="./conjectures.json" download data-zh="下载目录 ↓ JSON">Download JSON ↓</a>
+          <a class="jump" href="./conjectures.html?mode=submitted" data-zh="查看已有投稿的猜想 →">Conjectures with submissions →</a>
           <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/conjectures.md" data-zh="来源与收录方法 ↗">Sources and method ↗</a>
         </div>
       </div>
-      <section id="workbench" class="lab" hidden aria-label="Evidence exercises" data-zh-aria-label="证据复核练习">
-        <div id="exercises"></div>
-        <div id="experiment"></div>
-      </section>
     </section>
-    <section id="library" aria-labelledby="browse">
+    <section id="library" class="archive-library" aria-labelledby="browse">
       <div class="browse-head">
         <h2 id="browse" data-zh="浏览猜想">Browse conjectures</h2>
         <select id="view" aria-label="Group related records" data-zh-aria-label="记录显示方式">
@@ -81,22 +81,30 @@
       </div>
       <noscript><p data-zh="请启用 JavaScript 检索，或直接下载上方的 JSON 目录。">Enable JavaScript to search, or use the JSON download above.</p></noscript>
       <div id="finder" hidden>
-        <div class="criteria-row">
-          <input type="search" id="q" autocomplete="off" placeholder="Number, name or keyword" data-zh-placeholder="搜索编号、名称或关键词" aria-label="Search" data-zh-aria-label="搜索">
+        <div class="criteria-row archive-search">
+          <input type="search" id="q" autocomplete="off" placeholder="Search by number, name or keyword" data-zh-placeholder="搜索编号、名称或关键词" aria-label="Search" data-zh-aria-label="搜索">
           <select id="field" aria-label="Field" data-zh-aria-label="学科"><option value="" data-zh="所有学科">All fields</option></select>
+          <select id="status" aria-label="Source status" data-zh-aria-label="原站状态"><option value="" data-zh="全部原站状态">All source statuses</option></select>
+          <select id="review" aria-label="OpenSciLang review" data-zh-aria-label="项目复核"><option value="" data-zh="全部项目复核状态">All project reviews</option></select>
+          <button type="button" id="clear" data-zh="清除筛选">Clear filters</button>
+        </div>
+        <details class="archive-advanced" id="advanced-filters">
+          <summary data-zh="更多筛选">More filters</summary>
+          <div class="criteria-row">
           <select id="collection" aria-label="Source collection" data-zh-aria-label="来源"><option value="" data-zh="所有来源">All sources</option></select>
           <select id="topic" aria-label="Topic" data-zh-aria-label="主题"><option value="" data-zh="所有主题">All topics</option></select>
           <select id="kind" aria-label="Claim type" data-zh-aria-label="命题类型"><option value="" data-zh="全部命题类型">All claim types</option></select>
-          <select id="status" aria-label="Source status" data-zh-aria-label="原站状态"><option value="" data-zh="全部原站状态">All source statuses</option></select>
-          <select id="review" aria-label="OpenSciLang review" data-zh-aria-label="项目复核"><option value="" data-zh="全部项目复核状态">All project reviews</option></select>
           <select id="mode" aria-label="Reading options" data-zh-aria-label="阅读选项">
             <option value="" data-zh="全部阅读选项">All reading options</option>
             <option value="guide" data-zh="精选导读">Reading guides</option>
             <option value="exercise" data-zh="交互练习">Exercises</option>
+            <option value="submitted" data-zh="已有社区投稿">With submissions</option>
             <option value="report" data-zh="有原站记录">Source status recorded</option>
             <option value="evidence" data-zh="有相关资料链接">Related sources</option>
           </select>
-          <button type="button" id="clear" data-zh="清除筛选">Clear filters</button>
+          </div>
+        </details>
+        <div id="disciplines" class="archive-field-tabs" role="group" aria-label="Browse by field" data-zh-aria-label="按学科浏览">
         </div>
         <p id="message" role="status"></p>
         <div id="entries"></div>
@@ -107,6 +115,11 @@
         </nav>
       </div>
     </section>
+    <details id="workbench" class="lab archive-workbench" hidden>
+      <summary data-zh="证据复核练习">Evidence exercises</summary>
+      <div id="exercises"></div>
+      <div id="experiment"></div>
+    </details>
   </main>
   <footer class="wrap">
     <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>

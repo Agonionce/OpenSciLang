@@ -7,13 +7,20 @@ from pathlib import Path
 import re
 
 if __package__:
+    from . import bns_lab
     from . import casebook, casebook_metadata, community, experiment_feed, paper_audits, rounding_plot, software_citation
 else:
+    import bns_lab
     import casebook, casebook_metadata, community, experiment_feed, paper_audits, rounding_plot, software_citation
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
+    "bns-disk": ("Can one set of neutron star disk mass predictions give both MSE 0.003340 and R² 0.520834?",
+                 "同一组双中子星盘质量预测，能同时得到均方误差 0.003340 和 R² 0.520834 吗？"),
+    "heat-dissipation": ("Within 1/2 ULP, does the rod still cool? Fixed-point heat diffusion freezes parabolic arches and raises spike energy by 50%.",
+                         "误差不超 1/2 ULP，这根杆还会降温吗？定点热扩散令抛物拱永久冻结，并使双峰能量上升 50%。"),
+    "dublin": ("Four annual readings from Dublin Port. Did the tide rise by 199 mm?", "都柏林港的四个年度读数。潮位真的上涨了 199 毫米吗？"),
     "bsm": ("Two Higgs doublets and one change in symmetry. Does the coefficient count still double?",
             "两个希格斯双重态，增加一项对称性要求。系数个数还能翻倍吗？"),
     "six-checks": ("Three spectral frames with two different paths to the nearest valley", "三帧光谱中两条不同的波谷跟踪路径"),
@@ -28,6 +35,7 @@ PAGES = {
     "rounding": ("Two different error patterns share every score in a three-class report", "两种不同的错误流向，三分类报告中的每一项分数都相同"),
     "index": ("Can AI check a paper’s math? Five levels of science challenges and a schematic of an exoplanet transit and its light curve.",
               "AI 能复核论文里的计算吗？五级科学挑战，配图为系外行星凌星与光变曲线示意图。"),
+    "featured": ("Featured research tasks and primary sources", "精选研究任务与原始文献"),
     "casebook": ("Research casebook, 108 submissions on 79 sources", "科学复核案例库，108 份投稿与 79 份来源"),
     "afterglow": ("Brightness readings 512, 192, 80, 36. Do they fix the fifth?", "亮度读数为 512、192、80、36，能确定第五次读数吗？"),
     "three-classes": ("Three classes and 30 mistakes. Can all the arrows reverse?", "三分类报告，30 次误判。能让错误的方向全部反过来吗？"),
@@ -138,6 +146,12 @@ def metadata(page, html, zh):
         tags.append(f'<link rel="describedby" href="{ORIGIN}codemeta.json" type="application/ld+json">')
     if page in {"paper", "explorer"}:
         tags.append(paper_pool(page))
+    if page == "bns-disk":
+        tags.append(bns_lab.payload())
+    if page == "conjectures":
+        counts = community.conjecture_counts(community.task_counts(community.read()["records"]))
+        tags.append('<script type="application/json" id="submission-counts">' +
+                    json.dumps(counts, separators=(",", ":"), sort_keys=True) + '</script>')
     if page == "explorer":
         tags.extend(atlas_metadata(html, url, zh))
     if page == "rounding":

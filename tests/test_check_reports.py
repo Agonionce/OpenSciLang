@@ -37,6 +37,7 @@ class CheckReportsTests(unittest.TestCase):
 
     def test_checks_hold_under_python_O(self):
         cmd = [sys.executable, "-B", "-O", "-m", "unittest",
-               "tests.test_check_reports.CheckReportsTests.test_solve_and_replace_scores"]
+               "discover", "-s", "tests", "-p", "test_check_reports.py", "-k", "test_solve_and_replace_scores"]
         proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn('Ran 1 test', proc.stderr)

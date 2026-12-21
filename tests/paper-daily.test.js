@@ -30,6 +30,8 @@ test("only the three selected first editions cross into list links, tasks and th
     const link = new URL(url);
     assert.equal(page.match(/id="daily-sample" href="([^"]+)"/)[1],link.hash);
     assert.ok(page.includes('href="#daily"'));
+    assert.ok(page.includes('id="daily-paired"'));
+    assert.ok(read("web/shared/lang.js").includes('"paper.html#daily"'));
     for (const name of ["index","research"]) assert.ok(read(dir+name+".html").includes("paper.html#daily"));
     const readme = read(lang==="zh" ? "README.zh-CN.md" : "README.md");
     assert.ok(readme.includes(url) && readme.includes(url.split("#")[0]+"#daily"));

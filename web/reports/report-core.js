@@ -94,8 +94,54 @@ const ReportAudit = (() => {
     return [[r.a.n - x, x], [y, r.b.n - y]];
   }
 
+  // The search stops at the first violation. A supplied matrix visits every
+  // score so the reader can see which values disagree, including recalls.
+  function inspect(r, a, b, X, Y, visit, includeRecall) {
+    if (r.accuracy && visit("accuracy", 0, a+b-X-Y, a+b)) return "accuracy";
+    const A = rates(a, X, Y), B = rates(b, Y, X);
+    for (let i = 0; i < 3; i++) {
+      const [u,v] = A[i], [w,z] = B[i];
+      if (includeRecall || i !== 1) {
+        if (visit("a", i, u, v)) return "a" + i;
+        if (visit("b", i, w, z)) return "b" + i;
+      }
+      if (r.macro && visit("macro", i, u*z + w*v, 2n*v*z)) return "macro" + i;
+      if (r.weighted && visit("weighted", i, a*u*z + b*w*v, (a+b)*v*z)) return "weighted" + i;
+    }
+    return null;
+  }
+
+  function compareMatrix(r, text) {
+    // Only JSON integer literals. Conversion to Number could otherwise turn
+    // a fractional count into an integer before validation.
+    if (typeof text !== "string" || text.length > 16384 || /[^\d[\], \t\r\n]/.test(text)) fail("matrix");
+    let table;
+    try { table = JSON.parse(text); } catch { fail("matrix"); }
+    const pair = row => Array.isArray(row) && row.length === 2;
+    if (!pair(table) || !table.every(row => pair(row) &&
+        row.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 1000000000))) fail("matrix");
+    const conflicts = [];
+    for (const [i,key] of ["a", "b"].entries()) {
+      const actual = table[i][0] + table[i][1];
+      if (actual !== r[key].n) conflicts.push({field:key + ".support", expected:String(r[key].n),
+        num:BigInt(actual), den:1n});
+    }
+    // A different support changes the denominators and the averaging weights.
+    if (conflicts.length) return conflicts;
+    inspect(r, BigInt(r.a.n), BigInt(r.b.n), BigInt(table[0][1]), BigInt(table[1][0]),
+      (key, i, num, den) => {
+        const s = r[key].scores[i];
+        if (num*s.d < den*s.low || num*s.d > den*s.high) {
+          const field = key === "accuracy" ? key : key + "." + ["precision","recall","f1"][i];
+          conflicts.push({field, expected:s.text, num, den});
+        }
+        return false;
+      }, true);
+    return conflicts;
+  }
+
   function solve(r) {
-    const a = BigInt(r.a.n), b = BigInt(r.b.n), n = a + b;
+    const a = BigInt(r.a.n), b = BigInt(r.b.n);
     const [x0, x1] = recallBand(r.a), [y0, y1] = recallBand(r.b);
     const bands = [[x0, x1], [y0, y1]];
     const empty = reason => ({count: 0n, bands, reason, best: null, worst: null});
@@ -103,20 +149,10 @@ const ReportAudit = (() => {
 
     // Test one side of every display band. No floating-point metric is used.
     function violation(x, y, side) {
-      const X = BigInt(x), Y = BigInt(y);
-      const bad = (s, num, den) => side === "low" ? num*s.d < den*s.low : num*s.d > den*s.high;
-      if (r.accuracy && bad(r.accuracy.scores[0], n-X-Y, n)) return "accuracy";
-      const A = rates(a, X, Y), B = rates(b, Y, X);
-      for (let i = 0; i < 3; i++) {
-        const [u,v] = A[i], [w,z] = B[i];
-        if (i !== 1) { // recall already enforced by the integer bands
-          if (bad(r.a.scores[i], u, v)) return "a" + i;
-          if (bad(r.b.scores[i], w, z)) return "b" + i;
-        }
-        if (r.macro && bad(r.macro.scores[i], u*z + w*v, 2n*v*z)) return "macro" + i;
-        if (r.weighted && bad(r.weighted.scores[i], a*u*z + b*w*v, n*v*z)) return "weighted" + i;
-      }
-      return null;
+      return inspect(r, a, b, BigInt(x), BigInt(y), (key, i, num, den) => {
+        const s = r[key].scores[i];
+        return side === "low" ? num*s.d < den*s.low : num*s.d > den*s.high;
+      }, false);
     }
 
     // Increasing either error count never improves a score. The corners
@@ -151,6 +187,6 @@ const ReportAudit = (() => {
     if (!count) return empty("joint");
     return {count, bands, best, worst};
   }
-  return {parse, solve, encode, decode, normalized};
+  return {parse, solve, encode, decode, normalized, compareMatrix};
 })();
 if (typeof module !== "undefined") module.exports = ReportAudit;

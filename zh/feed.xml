@@ -4,10 +4,37 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T10:28:37Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html</id>
+    <title>同一组预测能同时复现表 1 中的 MSE 和 R² 吗？</title>
+    <updated>2026-12-20T10:28:37Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html" type="text/html" />
+    <category term="双中子星并合" />
+    <summary>式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？</summary>
+    <content type="html">&lt;p&gt;式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比原始预测和两种处理负质量的方法，再检查舍入给两项指标各留了多少余地。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk"&gt;@Monkeypox966 · #318 和 @GavinNull · #519&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html</id>
+    <title>模拟降温时，读数之和能一步增加 50% 吗？</title>
+    <updated>2026-12-20T09:24:43Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html" type="text/html" />
+    <category term="热扩散" />
+    <summary>两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？</summary>
+    <content type="html">&lt;p&gt;两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比三种舍入规则，找出抛物线初值下累计误差首次严格小于上界的步数。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/521"&gt;@GavinNull · #521&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/dublin.html</id>
+    <title>潮位真的上涨了 199 毫米吗？</title>
+    <updated>2026-12-20T08:36:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html" type="text/html" />
+    <category term="海平面" />
+    <summary>都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？</summary>
+    <content type="html">&lt;p&gt;都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;移动标尺零点，核对两份档案，再证明两个方向相反的精确区间。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/511"&gt;源自 @UknownPerson 的提案 · #511&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>两条路径结果相同，跟对了波谷吗？</title>

@@ -152,7 +152,7 @@
     if (state.solved) {
       const research = document.createElement("a");
       research.className = "jump";
-      research.href = index ? pageURL("./#task-velocity-attack") : $("experiment").href;
+      research.href = index ? pageURL("featured.html#task-velocity-attack") : $("experiment").href;
       research.textContent = index ? t("Investigate velocity addition in task #9 →", "参与速度合成研究任务 #9 →")
         : t("Reproduce the X024 mapping error →", "复现 X024 积分映射错误 →");
       $("feedback").append(research);

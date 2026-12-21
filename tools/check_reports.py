@@ -119,16 +119,17 @@ def main():
         names = {2: ["class A", "class B"], 5: ["阴性", "阳性"],
                  7: ["无 异常", "有 异常"]}.get(i % 10, ["A", "B"])
         _, fp, fn, _ = matrix
+        table = [matrix[:2], matrix[2:]]
         samples = reports(matrix, names)
         for text in samples:
             if text not in known:
-                known[text] = solve(text, (fp, fn))
+                known[text] = dict(solve(text, (fp, fn)), table=table)
                 kinds["sklearn"] += 1
         if i % 4 == 0:
             # Reuse real sklearn values at differing precisions in the same row.
             slots = [list(score_slots(text)) for text in samples]
             mixed = replace_scores(samples[4], [slots[(i + k) % 5][k] for k in range(13)])
-            known[mixed] = solve(mixed, (fp, fn))
+            known[mixed] = dict(solve(mixed, (fp, fn)), table=table)
             kinds["mixed"] += 1
         if i < 13:
             # Corrupt each of the thirteen score positions once by a single unit.
@@ -140,7 +141,7 @@ def main():
             a_tok, b_tok = changed.split(), samples[4].split()
             _require(len(a_tok) == len(b_tok) and sum(x != y for x, y in zip(a_tok, b_tok)) == 1,
                      "expected single-token corruption")
-            known[changed] = solve(changed)
+            known[changed] = dict(solve(changed), table=table)
             _require(known[changed]["count"] == 0, "corrupted report remained consistent")
             kinds["inconsistent"] += 1
 
@@ -166,6 +167,10 @@ def main():
             throw new Error("Replay link differs from the source report");
         }
         const z = audit.solve(report);
+        const conflicts = audit.compareMatrix(report, JSON.stringify(row.table));
+        if (conflicts.length !== (row.count === 0 ? 1 : 0)) {
+            throw new Error("Matrix comparison disagrees with the generated scores");
+        }
         if (z.count !== BigInt(row.count) || errors(z.best) !== row.min || errors(z.worst) !== row.max) {
             console.error(row, z);
             process.exit(1);

@@ -3,13 +3,18 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "research-1.0"
+SOURCE_LIMIT = 4 * 1024**2
+SURROGATES = re.compile(r"[\ud800-\udfff]")
 
 
 def questions(lang):
+    if lang not in ("en", "zh"):
+        raise ValueError("Use en or zh / 请选择 en 或 zh")
     raw = subprocess.check_output(["node", "attempts.cjs", "tasks", lang], cwd=ROOT)
     rows = [json.loads(line) for line in raw.splitlines()]
     if len(rows) != 6 or len({q["id"] for q in rows}) != 6 or any(
@@ -21,7 +26,9 @@ def questions(lang):
 
 
 def line(record):
-    return (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+    text = json.dumps(record, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
+    text = SURROGATES.sub(lambda match: f"\\u{ord(match.group(0)):04x}", text)
+    return text.encode("utf-8")
 
 
 def unique_object(pairs):
@@ -32,11 +39,16 @@ def unique_object(pairs):
 
 
 def export(lang, source, output):
-    if source.suffix != ".jsonl" or not source.is_file() or source.stat().st_size > 4 * 1024**2:
+    source, output = Path(source), Path(output)
+    if source.suffix != ".jsonl" or source.is_symlink() or not source.is_file():
+        raise ValueError("Expected local receipts (.jsonl, ≤4 MiB) / 只接受本地回执")
+    with source.open("rb") as stream:
+        content = stream.read(SOURCE_LIMIT + 1)
+    if len(content) > SOURCE_LIMIT:
         raise ValueError("Expected local receipts (.jsonl, ≤4 MiB) / 只接受本地回执")
     tasks = {q["id"]: q for q in questions(lang)}
     result = {}
-    for number, raw in enumerate(source.read_bytes().splitlines(), 1):
+    for number, raw in enumerate(content.splitlines(), 1):
         record = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
         if not isinstance(record, dict) or not isinstance(record.get("id"), str):
             raise ValueError(f"Invalid receipt / 回执无效 (#{number})")
