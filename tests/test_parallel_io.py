@@ -44,6 +44,18 @@ def read_json(name: str):
 
 
 class ParallelIoEvidenceTests(unittest.TestCase):
+    def test_lead_premise_is_independent_of_drive(self):
+        for drive in (0, 3):
+            ideal = rp.exact_parallel_fraction(3, 6, 0, drive, 0)
+            lead = rp.exact_parallel_fraction(3, 6, 0, drive, 1)
+            self.assertTrue(ideal[0] & 0x40)
+            self.assertFalse(lead[0] & 0x40)
+            self.assertEqual(lead[1:], ideal[1:])
+            self.assertEqual(lead[3], 2 * drive * lead[2])
+            # Complete branch resistance is 4 ohms with the lead, giving
+            # terminal voltage 12*drive/5. Both models agree at zero drive.
+            self.assertEqual(5 * lead[3] == 12 * drive * lead[2], drive == 0)
+
     def test_pinned_sources_and_dc_circuit_untouched(self):
         sources = vp.sources()
         self.assertEqual(set(sources.keys()), set(vp.SOURCES.keys()))
