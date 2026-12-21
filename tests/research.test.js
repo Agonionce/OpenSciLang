@@ -144,4 +144,7 @@ test("CLI compares two complete reviews only for the same packet", t => {
   record.packet.answer.claim = "different";
   write("two",record);
   assert.equal(cli("compare","one","two").status, 2);
+  write("starter", {x024:[0], velocity:[1,66], threshold:null});
+  assert.equal(cli("check","starter","en","starter","").status, 2);
+  assert.equal(cli("pack","transit","en","answer","").status, 2);
 });
