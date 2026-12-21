@@ -1,7 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {model, modulus, aluminium} = require("../web/experiments/rods-model.js");
+const {model, modulus, aluminium, plateScan} = require("../web/experiments/rods-model.js");
 
 test("different moduli give the same first torsional frequency across the slider", () => {
   assert.equal(model(2500), 25);
@@ -25,6 +25,36 @@ test("method 1 using the printed steel and aluminium values from tables 7 and 8"
   assert.ok(Math.abs(aluminium(0.434) - 75.096849542092) < 1e-10);
   // Rounding ν to three decimals can account for the gap to the printed E.
   assert.ok(aluminium(0.4335) < 75.12 && aluminium(0.4345) > 75.12);
+});
+
+test("SH1 cutoff is reachable throughout the closed rod sensitivity interval", () => {
+  // Same nondispersive material: 2 L f_T = 2 d f_cutoff, d is total plate thickness.
+  // Lengths in micrometres and Table 8 frequencies in centihertz give 0.0001 Hz ticks.
+  const [low, center, high] = [208257, 208302, 208347].map(f => 736600 * f * 100 / 4000);
+  const e = "evanescent", c = "cutoff", p = "propagating";
+  for (const [ticks, nominal, possible] of [
+    [3834500000, e, [e]],
+    [low - 1, e, [e]],
+    [low, e, [e, c]],
+    [low + 1, e, [e, c, p]],
+    [center - 1, e, [e, c, p]],
+    [center, c, [e, c, p]],
+    [center + 1, p, [e, c, p]],
+    [3835940000, p, [e, c, p]], // Rounding the nominal speed to 3069 m/s reverses this.
+    [high - 1, p, [e, c, p]],
+    [high, p, [c, p]],
+    [high + 1, p, [p]],
+    [3837300000, p, [p]],
+  ]) {
+    assert.deepEqual(plateScan(ticks), {low, center, high, nominal, possible}, String(ticks));
+  }
+});
+
+test("plate scan rejects out-of-range, fractional and coerced ticks", () => {
+  for (const ticks of [3834499999, 3837300001, 383594, 3835940000.5, 2 ** 53,
+                       NaN, Infinity, undefined, null, true, "3835940000", 3835940000n]) {
+    assert.throws(() => plateScan(ticks), {name: /^(RangeError|TypeError)$/});
+  }
 });
 
 test("missing, nonphysical or nonnumeric measurements cannot produce a modulus", () => {
