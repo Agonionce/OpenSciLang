@@ -17,13 +17,14 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 
 ---
 
-## 2. Three Computable Multi-Paper Graphs (`knowledge/graphs/`)
+## 2. Four Computable Multi-Paper Graphs (`knowledge/graphs/`)
 
 | Graph | Nodes | `depends_on` | `cites` (source / node) | Verified Links (`rattle` / `repo`) | Core Scientific Structure |
 |---|---:|---:|---:|---:|---|
 | `pendulum.json` | `14` | `17` | `25 / 2` | `0 / 0` | Galileo (1638) -> Huygens (1673) -> Nelson & Olsson (1986) -> OpenStax §15.4: separates nonlinear EOM, small-angle `T0`, exact AGM elliptic period, `L_center = L_top + R` adapter, finite-sphere `L_eff = L_center + 2R^2/(5 L_center)`, and discrepancy ledger. |
 | `oscillator_rlc_transfer.json` | `18` | `19` | `18 / 4` | `4 / 8` | Exact force-voltage isomorphism `(m, c, k, x, F) <-> (L, R, 1/C, q, V)` linked to merged `kernel/hooke`, `kernel/parallel`, `kernel/kirchhoff`, and pinned `kernel/` DC circuit, plus Coulomb dry-friction & Hookean yield-limit breakdown counterexamples. |
 | `cross_kernel_composition.json` | `14` | `6` | `14 / 5` | `8 / 14` | Connects merged kernels & audits across 4 domains: Coulomb (1785) total torsion vs `289/288` micrometer-only trap; Newton (1701) cooling vs Stefan-Boltzmann $T^4$ vs 1D Heat FTCS; Einstein (1905) vs Galilean velocity (`pq <= 65`); ESR `x^x` & PySR halo DF symbolic-regression audits. |
+| `cooling_laws.json` | `16` | `15` | `23 / 8` | `0 / 15` | Newton (1701) -> Dulong & Petit (1817) -> Stefan (1879) -> Lienhard (2024): which premises are needed to infer the ambient temperature, and which to infer the heat-transfer coefficient, from three readings. |
 
 ---
 
@@ -38,6 +39,7 @@ python3 -B -I tools/knowledge_graph.py validate --all
 # 2. Compute exact minimal invalidated vs reusable closure (proving cites-only preservation):
 python3 -B -I tools/knowledge_graph.py revise --graph pendulum --drop pendulum.assumption.small_angle
 python3 -B -I tools/knowledge_graph.py revise --graph oscillator_rlc_transfer --drop osc.assumption.linear_viscous_damping
+python3 -B -I tools/knowledge_graph.py revise --graph cooling_laws --drop cooling.assumption.uniform_interior
 
 # 3. "4th researcher" pendulum composer (enforces L_center = L_top + R, separates error budgets):
 python3 -B -I tools/knowledge_graph.py query-pendulum --l-top 0.15 --bob-radius 0.05 --theta0-deg 45 --g 9.80665 --tol 0.01
@@ -66,6 +68,20 @@ python3 -B -I tools/knowledge_graph.py discriminate --pair oscillator_viscous_vs
   - `coulomb_r2_vs_r1_vs_r3`: peaks at `d1 = 36 deg, d2 = 9 deg` (`ratio = 4.0`, `0.94% <= 1%` dipole image residual, `75%` worst-case separation from `1/r`).
   - `oscillator_viscous_vs_dry_friction`: zero separation at `n = 1` by calibration, peaking strictly at the clipped-envelope cutoff `n* = 10` (`A_dry = 0` vs `A_visc = 0.3487 m`).
 
+### Example: which cooling inference survives?
+
+Three equally spaced readings give an ambient temperature, `Ta = (T0 T2 - T1^2) / (T0 + T2 - 2 T1)`, and a decay rate that is usually turned into a heat-transfer coefficient `h`. `cooling_laws.json` keeps the premises of the two inferences apart. Each row is one `revise` call, and `tests/test_cooling_graph.py` checks the closures and the numbers.
+
+| Dropped `cooling.assumption.*` | Ambient | `h` | Numerical check |
+|---|---|---|---|
+| `uniform_interior` | kept | lost | Slab with `Bi = 2`, late readings: ambient `20.00 C` (true `20 C`), but `h` is `0.580` of the true value |
+| `constant_coefficient` | lost | lost | Dulong and Petit's vacuum law, enclosure at `0 C`, readings 10 minutes apart: inferred ambient `73.5 C` from an excess of 240 degrees, `1.05 C` from 20 degrees |
+| `single_mode` | lost | lost | The same slab read too early (`Fo = 0.1, 0.35, 0.6`): inferred ambient `-262.1 C` |
+| `fixed_ambient` | lost | lost | See entry 3B of the [linked contribution](../contributions/cooling-attack/identifiability-quantization-and-kernel-audit.json) |
+
+The 1817 and 1879 radiation laws stay reusable in every row, because they contradict Newton's premise and do not depend on it. The 1817 vacuum table fits both laws, so it cannot choose between them.
+
+Dependencies are joint requirements. The engine cannot express "either forced flow or a small excess justifies a constant `h`". Dropping `small_excess` alone therefore removes only the linear radiation formula. If radiation matters and the excess is large, drop `constant_coefficient`. The numerical checks use the published laws without noise. They are not new measurements.
 ---
 
 ## 4. Scope, Limitations, & AI-Assistance Disclosure
