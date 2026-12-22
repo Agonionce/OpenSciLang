@@ -135,13 +135,23 @@ def unit_gap(row, s, c):
     The two parameters are solved exactly at R_MIN and R_MAX, and the largest
     mismatch at three radii between them is returned, divided by the largest target
     value so that a large c cannot turn rounding into a gap. The solution is unique, so a
-    nonzero gap proves the rescaled profile is outside the family.
+    nonzero gap proves the rescaled profile is outside the family. s, c > 0.
+
+    The log in rank 21 (38) fails only where the target equals 1/r (1). No rank-21 member
+    reaches 1/r, and a rank-38 member that reaches 1 is constant, so the gap is infinite.
     """
     transform, fixed, f, g = row.linear
 
     def target(r):
         return transform(r, c * row.rho(s * r, *row.sample)) - fixed(r)
 
+    try:
+        return _gap(target, f, g)
+    except ValueError:
+        return math.inf
+
+
+def _gap(target, f, g):
     a, b = R_MIN, R_MAX
     det = f(a) * g(b) - f(b) * g(a)
     x = (target(a) * g(b) - target(b) * g(a)) / det

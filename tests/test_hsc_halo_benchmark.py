@@ -58,6 +58,13 @@ class HscHaloBenchmarkTest(unittest.TestCase):
         self.assertLess(mod.unit_gap(mod.BY_RANK[8], 0.5, 2.0), 1e-9)
         self.assertLess(mod.unit_gap(mod.BY_RANK[21], 0.5, 0.5), 1e-9)
 
+    def test_target_on_the_excluded_value_is_outside_the_family(self):
+        for rank, scale in ((21, lambda d: 1 / (mod.R_MIN * d)), (38, lambda d: 1 / d)):
+            row = mod.BY_RANK[rank]
+            # Rescaled so that the target equals 1/r (rank 21) or 1 (rank 38) at R_MIN.
+            c = scale(row.rho(mod.R_MIN, *row.sample))
+            self.assertGreater(mod.unit_gap(row, 1.0, c), 1e-2, rank)
+
     def test_centre_values_fixed_by_the_formula(self):
         for p, q in ((0.3, 5.0), (4.0, 0.2)):
             self.assertAlmostEqual(rho(3, 1e-7, p, q), 1, places=4)
