@@ -999,18 +999,6 @@
     }
   }
 
-  // Keep the shared footer's #top navigation from replacing the experiment hash.
-  for (const link of document.querySelectorAll('footer a[href="#top"]')) {
-    link.addEventListener("click", event => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-          event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      flushPendingHash();
-      document.querySelector(".masthead .brand")?.focus({preventScroll: true});
-      window.scrollTo({top: 0});
-    });
-  }
-
   const langToggle = $("language");
   if (langToggle) {
     langToggle.addEventListener("pointerdown", flushPendingHash, true);
