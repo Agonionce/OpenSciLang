@@ -1,0 +1,390 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "gas_laws",
+  "title": "Boyle, the ideal gas and van der Waals: when PV = const fails",
+  "summary": "Boyle's 1662 compression table, the ideal gas law and van der Waals's 1873 equation, with the premises each one needs. PV = const at fixed T and n requires a constant temperature, a sealed amount of gas, absolute pressure and a dilute gas. Dropping the dilute-gas premise removes Boyle's law and the ideal gas law. The check on Boyle's table survives, because it is arithmetic on the printed numbers and only cites the law it tests. The van der Waals branch then says at what pressure the departure reaches 1%.",
+  "sources": {
+    "boyle_1662": {
+      "citation": "R. Boyle, A Defence of the Doctrine touching the Spring and Weight of the Air, London, 1662 (EEBO-TCP transcription A28956)",
+      "year": 1662,
+      "locator": "Part II, Chap. V, pp. 58-68. Transcription read at pp. 60-62 and 65-66",
+      "url_or_doi": "https://github.com/textcreationpartnership/A28956"
+    },
+    "vdw_1873": {
+      "citation": "J. D. van der Waals, Over de Continuiteit van den Gas- en Vloeistoftoestand, doctoral thesis, Leiden: A. W. Sijthoff, 1873",
+      "year": 1873,
+      "locator": "eq. (delta), p. 56; Sec. 37, p. 57; Secs. 40-42, pp. 66-69. Read from the OCR text of the scan, with page headers checked",
+      "url_or_doi": "https://www.lorentz.leidenuniv.nl/history/proefschriften/sources/vanderWaals_1873.pdf"
+    },
+    "openstax_chem2e": {
+      "citation": "P. Flowers, K. Theopold, R. Langley and W. R. Robinson, Chemistry 2e, OpenStax, 2019",
+      "year": 2019,
+      "locator": "Sec. 9.2 (Boyle's law, PV = nRT, R = 0.08206 L atm/(mol K)); Sec. 9.6 (van der Waals equation, Table 9.3)",
+      "url_or_doi": "https://openstax.org/books/chemistry-2e/pages/9-6-non-ideal-gas-behavior"
+    }
+  },
+  "nodes": [
+    {
+      "id": "gas.assumption.constant_temperature",
+      "kind": "assumption",
+      "title": "The enclosed air keeps one temperature",
+      "statement": "The temperature of the gas does not change between readings.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "T", "meaning": "Temperature of the enclosed gas", "unit": "K", "historical_symbol": "not recorded by Boyle", "modern_symbol": "T" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_candle",
+          "text": "Boyle saw the compressed air expand when a candle flame was brought near it, and stopped for fear of breaking the glass.",
+          "provenance": "stated_in_source",
+          "source_locator": "Boyle (1662) p. 61, item 6"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 61", "note": "Cold from a wet cloth gave no clear effect, while heat did." },
+        { "target": "openstax_chem2e", "target_kind": "source", "locator": "Sec. 9.2", "note": "PV = constant at constant T and n." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "gas.assumption.fixed_amount",
+      "kind": "assumption",
+      "title": "No air enters or leaves",
+      "statement": "The amount of gas n stays fixed during the trial.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "n", "meaning": "Amount of enclosed gas", "unit": "mol", "historical_symbol": "the included Air", "modern_symbol": "n" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_sealed",
+          "text": "The included air is the same parcel throughout.",
+          "provenance": "stated_in_source",
+          "source_locator": "Boyle (1662) p. 60, legend AA"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 66, Seventhly", "note": "In the rarefaction trial the inch of air gained about half an eighth, which Boyle traced to small bubbles in the mercury." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Rarefaction trial, air expanded to twice its length",
+          "witness": "Boyle (1662) p. 66; contributions/boyle-source/condensation-table.json, failure case B",
+          "quantitative_effect": "Boyle ascribes the gap from theory at that row to the leak. The linked contribution notes that added air at fixed T and V would raise the pressure, while that row lies below theory."
+        }
+      ],
+      "repo_links": [
+        "contributions/boyle-source/condensation-table.json"
+      ]
+    },
+    {
+      "id": "gas.adapter.absolute_pressure",
+      "kind": "adapter",
+      "title": "Use absolute pressure D = B + C",
+      "statement": "The pressure on the air is the mercury column B plus the atmosphere C = 29 1/8 inches of mercury, not B alone. The table check reads the printed D column. In five transcribed rows (A = 28, 17, 16, 15, 13) printed D differs from B + C.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "D", "meaning": "Absolute pressure on the enclosed air", "unit": "in Hg", "historical_symbol": "D", "modern_symbol": "P" },
+        { "symbol": "B", "meaning": "Mercury column added in the long leg", "unit": "in Hg", "historical_symbol": "B", "modern_symbol": "P - P_atm" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_added",
+          "text": "Column C is written once as 'Added to 29 1/8 makes', and D exhibits the pressure sustained by the included air.",
+          "provenance": "stated_in_source",
+          "source_locator": "Boyle (1662) p. 60"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 60", "note": "Table legend and first row." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Gauge pressure B used in place of D",
+          "witness": "kernel/boyle/README.md, gauge rows",
+          "quantitative_effect": "0 of 25 rows pass the 1/80 tolerance, against 25 of 25 with D."
+        }
+      ],
+      "repo_links": [
+        "kernel/boyle/README.md"
+      ]
+    },
+    {
+      "id": "gas.assumption.dilute",
+      "kind": "assumption",
+      "title": "Molecular volume and attraction are negligible",
+      "statement": "The gas is dilute enough that the volume of its molecules and their mutual attraction do not affect PV.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "P", "meaning": "Pressure", "unit": "atm", "historical_symbol": "p", "modern_symbol": "P" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_low_pressure",
+          "text": "Ideal behaviour is expected at low pressure and high temperature.",
+          "provenance": "stated_in_source",
+          "source_locator": "OpenStax Chemistry 2e Sec. 9.6"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "openstax_chem2e", "target_kind": "source", "locator": "Sec. 9.6", "note": "The ideal gas law does not describe gases well at relatively high pressures." },
+        { "target": "vdw_1873", "target_kind": "source", "locator": "pp. 68-69", "note": "An ideal gas would need matter that takes up no space. A real gas follows Boyle only where a and b nearly cancel." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "gas.law.ideal_gas",
+      "kind": "equation",
+      "title": "Ideal gas law",
+      "statement": "PV = nRT.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "R", "meaning": "Gas constant", "unit": "L atm/(mol K)", "historical_symbol": "R (van der Waals p. 56)", "modern_symbol": "R = 0.08206" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_boyle_gay_lussac",
+          "text": "Combines the laws of Boyle and Gay-Lussac, which van der Waals takes as the usual definition of an ideal gas.",
+          "provenance": "stated_in_source",
+          "source_locator": "van der Waals (1873) p. 69"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.assumption.dilute", "relation": "requires_assumption", "note": "Leaves out molecular volume and attraction." }
+      ],
+      "cites": [
+        { "target": "openstax_chem2e", "target_kind": "source", "locator": "Sec. 9.2", "note": "Statement and value of R." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "gas.law.boyle",
+      "kind": "equation",
+      "title": "Boyle's law",
+      "statement": "PV = const at fixed T and n.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "V", "meaning": "Volume of the enclosed air", "unit": "quarter-inch divisions", "historical_symbol": "AA", "modern_symbol": "V" },
+        { "symbol": "D", "meaning": "Absolute pressure", "unit": "in Hg", "historical_symbol": "D", "modern_symbol": "P" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_reciprocal",
+          "text": "Pressures and expansions in reciprocal proportion, which column E computes.",
+          "provenance": "stated_in_source",
+          "source_locator": "Boyle (1662) p. 60, legend E"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.law.ideal_gas", "relation": "derives_from", "note": "Holding T and n fixed." },
+        { "target": "gas.assumption.constant_temperature", "relation": "requires_assumption", "note": "T fixed." },
+        { "target": "gas.assumption.fixed_amount", "relation": "requires_assumption", "note": "n fixed." }
+      ],
+      "cites": [
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 62", "note": "Boyle would not venture to determine whether the theory holds universally and precisely." },
+        { "target": "openstax_chem2e", "target_kind": "source", "locator": "Sec. 9.2", "note": "Modern statement." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "gas.check.boyle_table_1662",
+      "kind": "model",
+      "title": "Boyle's 25 compression rows within 1/80",
+      "statement": "Each row of the p. 60 table satisfies |D - E*| <= E*/80 with E* = 29 1/8 x 48 / A, using printed D. Relative to the first row, A x D ranges from -0.08% to +1.23%. With D recomputed as B + C, all 25 rows still pass and the minimum is -0.15%.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "E*", "meaning": "Pressure predicted by reciprocal proportion", "unit": "in Hg", "historical_symbol": "E", "modern_symbol": "P1 V1 / V2" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_table_only",
+          "text": "A statement about the printed numbers. It does not say whether the air was ideal. The Rattle spec defines the 1/80 predicate and its proofs cover selected rows. The 25-row result comes from the exact Python audit in kernel/boyle/negative_control_boyle.py --python-only.",
+          "provenance": "derived",
+          "source_locator": "kernel/boyle/specs/Lib.antt; kernel/boyle/negative_control_boyle.py"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.adapter.absolute_pressure", "relation": "requires_assumption", "note": "Inputs are D, not B." }
+      ],
+      "cites": [
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 60", "note": "The table." },
+        { "target": "gas.law.boyle", "target_kind": "node", "locator": "this graph", "note": "The law this table tests. The bound on the table does not depend on the law being true." }
+      ],
+      "rattle_link": {
+        "path": "kernel/boyle/specs/Lib.antt",
+        "symbols": ["ValidBoylePair", "boyle_predicted_p2", "BoyleWithinTolRat"]
+      },
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/boyle-source/condensation-table.json",
+        "contributions/boyle-source/rattle-boyle-kernel.json"
+      ]
+    },
+    {
+      "id": "gas.assumption.constant_a_b",
+      "kind": "assumption",
+      "title": "a and b do not depend on temperature or density",
+      "statement": "The attraction constant a and the volume constant b are fixed for each gas.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "a", "meaning": "Attraction constant", "unit": "L^2 atm/mol^2", "historical_symbol": "a", "modern_symbol": "a" },
+        { "symbol": "b", "meaning": "Volume constant", "unit": "L/mol", "historical_symbol": "b", "modern_symbol": "b" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_neglected",
+          "text": "Van der Waals is sure that a does not depend on t, but neglects a possible change of b with t and leaves it to later research.",
+          "provenance": "stated_in_source",
+          "source_locator": "van der Waals (1873) Sec. 37, p. 57"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "vdw_1873", "target_kind": "source", "locator": "Sec. 37, p. 57", "note": "Whether molecules are larger at higher temperature is left open." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "gas.law.van_der_waals",
+      "kind": "equation",
+      "title": "Van der Waals equation",
+      "statement": "(p + a/v^2)(v - b) = R(1 + alpha t). Modern form (P + a n^2/V^2)(V - n b) = nRT.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "v", "meaning": "Volume, in units of the volume at 0 C under 1 m of mercury", "unit": "1", "historical_symbol": "v", "modern_symbol": "V / V(0 C, 1 m Hg)" },
+        { "symbol": "p", "meaning": "Pressure", "unit": "m Hg", "historical_symbol": "p", "modern_symbol": "P" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_units",
+          "text": "In these units R = (1 + a)(1 - b), so that pv = 1 at 0 C and 1 m of mercury.",
+          "provenance": "stated_in_source",
+          "source_locator": "van der Waals (1873) p. 67"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.assumption.constant_a_b", "relation": "requires_assumption", "note": "Two constants per gas." }
+      ],
+      "cites": [
+        { "target": "vdw_1873", "target_kind": "source", "locator": "eq. (delta), p. 56", "note": "End of the seventh chapter." },
+        { "target": "openstax_chem2e", "target_kind": "source", "locator": "Sec. 9.6, Table 9.3", "note": "Modern form and constants." },
+        { "target": "gas.law.ideal_gas", "target_kind": "node", "locator": "this graph", "note": "Reduces to it as a and b go to 0. Does not rest on it." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Air at Regnault's highest pressures",
+          "witness": "van der Waals (1873) p. 67",
+          "quantitative_effect": "He states that his constants a = 0.0037, b = 0.0026 give a somewhat too high compressibility."
+        }
+      ]
+    },
+    {
+      "id": "gas.approx.second_virial",
+      "kind": "approximation",
+      "title": "At low pressure PV changes linearly with P",
+      "statement": "pv = RT + (b - a/RT) p + O(p^2). Boyle holds to first order only where a = b RT. Below that temperature PV falls with pressure, above it PV rises.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "B2", "meaning": "Second virial coefficient b - a/RT", "unit": "L/mol", "historical_symbol": "-(a - b) at 0 C (p. 67)", "modern_symbol": "B(T)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_regnault",
+          "text": "Van der Waals matches the linear term to Regnault's empirical formula and finds a - b = 0.0011 for air at small pressures.",
+          "provenance": "stated_in_source",
+          "source_locator": "van der Waals (1873) Sec. 40, p. 67"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.law.van_der_waals", "relation": "approximates", "note": "Expansion in 1/v." }
+      ],
+      "cites": [
+        { "target": "vdw_1873", "target_kind": "source", "locator": "Secs. 40-41, pp. 67-69", "note": "Air, and hydrogen as the opposite case." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Hydrogen, where a is negligible",
+          "witness": "Regnault at 4.4 C, 2.211 and 4.431 m: p v / p1 v1 = 0.998584 (van der Waals pp. 67-68)",
+          "quantitative_effect": "PV rises with pressure; b = 0.00065 from this pair and 0.00069 on average. Regnault called hydrogen a 'gaz plus que parfait' (p. 69)."
+        }
+      ]
+    },
+    {
+      "id": "gas.example.one_percent_pressure",
+      "kind": "model",
+      "title": "Pressure at which PV departs from Boyle by 1% at 0 C",
+      "statement": "The gas root of the van der Waals equation gives |PV / nRT - 1| = 0.01 at 9.99 atm for N2 and 1.89 atm for CO2 with the Table 9.3 constants. With the 1873 constants it gives 9.64 m Hg (12.7 atm) for air, 1.19 m Hg for CO2, and +1% at 14.48 m Hg for hydrogen.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "P1%", "meaning": "Pressure of a 1% departure from the low-pressure PV", "unit": "atm or m Hg", "historical_symbol": "not used", "modern_symbol": "P1%" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_constants_used",
+          "text": "N2 a = 1.39, b = 0.0391; CO2 a = 3.59, b = 0.0427 (L, atm, mol). 1873: air a = 0.0037, b = 0.0026; CO2 a = 0.0115, b = 0.003; hydrogen a = 0, b = 0.00069.",
+          "provenance": "stated_in_source",
+          "source_locator": "OpenStax Chemistry 2e Table 9.3; van der Waals (1873) pp. 67-69"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.law.van_der_waals", "relation": "derives_from", "note": "Exact gas root, not the linear term." }
+      ],
+      "cites": [
+        { "target": "openstax_chem2e", "target_kind": "source", "locator": "Table 9.3", "note": "Constants." },
+        { "target": "vdw_1873", "target_kind": "source", "locator": "pp. 67-69", "note": "1873 constants for air, hydrogen and CO2." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "tests/test_gas_laws_graph.py"
+      ]
+    },
+    {
+      "id": "gas.discrepancy.boyle_range",
+      "kind": "discrepancy",
+      "title": "Non-ideality is too small, and of the wrong sign, to explain Boyle's residuals",
+      "statement": "From 29 1/8 to 117 9/16 in Hg at 0 C, van der Waals predicts that PV falls by 0.24% for air (1873 constants) and 0.30% for N2 (Table 9.3). Boyle's table rises by up to 1.23% and ends 0.91% higher. CO2 would fall by 1.94% (1873) or 1.59% (Table 9.3), outside the kernel's 1/80 bound.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "PV ratio", "meaning": "PV at 117 9/16 in Hg over PV at 29 1/8 in Hg", "unit": "1", "historical_symbol": "A x D", "modern_symbol": "Z(P2) / Z(P1)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_zero_c",
+          "text": "Evaluated at 0 C, where the 1873 constants were fitted. Boyle did not record the temperature. With constant a and b, the low-pressure slope b - a/RT shrinks in size as T rises toward the Boyle temperature.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "van der Waals (1873) p. 67; Boyle (1662) p. 60"
+        }
+      ],
+      "depends_on": [
+        { "target": "gas.law.van_der_waals", "relation": "derives_from", "note": "Gas root at both ends of Boyle's range." },
+        { "target": "gas.assumption.constant_temperature", "relation": "requires_assumption", "note": "Otherwise the PV ratio also carries T2/T1." },
+        { "target": "gas.assumption.fixed_amount", "relation": "requires_assumption", "note": "Otherwise the PV ratio also carries n2/n1." },
+        { "target": "gas.check.boyle_table_1662", "relation": "measures_via", "note": "The residuals compared." }
+      ],
+      "cites": [
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 60", "note": "First and last rows, 29 2/16 and 117 9/16." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "tests/test_gas_laws_graph.py"
+      ]
+    }
+  ]
+}
