@@ -1,0 +1,226 @@
+-- First-principles anti-cheating 2D signed vector composition specifications for
+-- Stage 2/3 Newton's Principia, Book I, Axioms, or Laws of Motion, Corollary I
+-- (`openscilang_newton_core`; Featured Task #8 `newton-source`).
+--
+-- Primary sources anchored to `contributions/newton-source/`:
+--   * Latin 1687 (1st ed., pp. 13-14), 1713 (2nd ed., p. 13), 1726 (3rd ed., pp. 14-15):
+--     cyclic parallelogram vertex order ABDC (D = B + C - A; `latin-editions.json`,
+--     `latin-1687-premises.json`).
+--   * Motte 1729 English translation, Vol. 1, p. 21, Pl. I, Fig. I (`motte-corollary-i.json`,
+--     `initial-rest.json`).
+--
+-- Anti-cheating design:
+--   * `resultant_norm_sq` is defined directly as `norm_sq (vx + wx) (vy + wy)` and
+--     `diff_norm_sq` directly as `norm_sq (vx - wx) (vy - wy)` WITHOUT expanding the
+--     law-of-cosines cross term `±2 * dot(v, w)`.
+--   * `drift_gap_norm_sq` is defined directly from the inertial side/joint displacements
+--     `side_disp(u, v, t) + side_disp(u, w, t) - joint_disp(u, v, w, t)` WITHOUT
+--     pre-canceling `v` and `w` in the specification.
+--   * All physical geometry theorems (law of cosines, parallelogram law, Pythagorean
+--     biconditional, angle trichotomy, Lagrange's identity, Cauchy-Schwarz, exact
+--     `StrictScalarAddGap` biconditional, and 2D initial-rest drift biconditional)
+--     are proved with zero axioms in `proofs/Lib.antt`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌
+pub from RattleIntegers.Integer use ℤ
+from RattleIntegers.Integer use negsuc, pos, positive_part, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌<ℤ◌
+from native.Bool use leb
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.Logic use ◌≢◌, ◌⊎◌
+from std.Path use ◌≡◌
+
+-- ---- 1. Signed integer decidable sign helpers ----
+
+abbrev pub z_pos_b : ℤ → Bool
+z_pos_b (pos zero) = false
+z_pos_b (pos (suc _)) = true
+z_pos_b (negsuc _) = false
+
+abbrev pub z_neg_b : ℤ → Bool
+z_neg_b (pos _) = false
+z_neg_b (negsuc _) = true
+
+abbrev pub z_zero_b : ℤ → Bool
+z_zero_b (pos zero) = true
+z_zero_b (pos (suc _)) = false
+z_zero_b (negsuc _) = false
+
+abbrev pub z_nonzero_b : ℤ → Bool
+z_nonzero_b (pos zero) = false
+z_nonzero_b (pos (suc _)) = true
+z_nonzero_b (negsuc _) = true
+
+-- ---- 2. Anti-cheating 2D vector algebra & Latin 1687/1713/1726 ABDC geometry ----
+
+abbrev pub resultant_x : ℤ → ℤ → ℤ
+resultant_x vx wx = vx +ℤ wx
+
+abbrev pub resultant_y : ℤ → ℤ → ℤ
+resultant_y vy wy = vy +ℤ wy
+
+abbrev pub diff_x : ℤ → ℤ → ℤ
+diff_x vx wx = vx -ℤ wx
+
+abbrev pub diff_y : ℤ → ℤ → ℤ
+diff_y vy wy = vy -ℤ wy
+
+-- Latin 1687/1713/1726 cyclic ABDC fourth vertex: D = B + C - A.
+abbrev pub parallelogram_vertex_x : ℤ → ℤ → ℤ → ℤ
+parallelogram_vertex_x ax bx cx = bx +ℤ cx -ℤ ax
+
+abbrev pub parallelogram_vertex_y : ℤ → ℤ → ℤ → ℤ
+parallelogram_vertex_y ay by cy = by +ℤ cy -ℤ ay
+
+abbrev pub norm_sq : ℤ → ℤ → ℤ
+norm_sq x y = x *ℤ x +ℤ y *ℤ y
+
+abbrev pub dot : ℤ → ℤ → ℤ → ℤ → ℤ
+dot vx vy wx wy = vx *ℤ wx +ℤ vy *ℤ wy
+
+abbrev pub cross : ℤ → ℤ → ℤ → ℤ → ℤ
+cross vx vy wx wy = vx *ℤ wy -ℤ vy *ℤ wx
+
+-- Anti-cheating resultant & difference squared norms (no 2*dot expansion in spec).
+abbrev pub resultant_norm_sq : ℤ → ℤ → ℤ → ℤ → ℤ
+resultant_norm_sq vx vy wx wy = norm_sq (resultant_x vx wx) (resultant_y vy wy)
+
+abbrev pub diff_norm_sq : ℤ → ℤ → ℤ → ℤ → ℤ
+diff_norm_sq vx vy wx wy = norm_sq (diff_x vx wx) (diff_y vy wy)
+
+-- Inertial displacement model (formalizing `contributions/newton-source/initial-rest.json`).
+abbrev pub side_disp : ℤ → ℤ → ℤ → ℤ
+side_disp u a t = t *ℤ (u +ℤ a)
+
+abbrev pub joint_disp : ℤ → ℤ → ℤ → ℤ → ℤ
+joint_disp u a b t = t *ℤ (u +ℤ a +ℤ b)
+
+abbrev pub drift_gap_x : ℤ → ℤ → ℤ → ℤ → ℤ
+drift_gap_x ux vx wx t =
+    (side_disp ux vx t +ℤ side_disp ux wx t) -ℤ joint_disp ux vx wx t
+
+abbrev pub drift_gap_y : ℤ → ℤ → ℤ → ℤ → ℤ
+drift_gap_y uy vy wy t =
+    (side_disp uy vy t +ℤ side_disp uy wy t) -ℤ joint_disp uy vy wy t
+
+-- Anti-cheating 2D parallelogram drift gap squared (mentions v and w via side_disp/joint_disp).
+abbrev pub drift_gap_norm_sq : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ
+drift_gap_norm_sq vx vy wx wy ux uy t =
+    norm_sq (drift_gap_x ux vx wx t) (drift_gap_y uy vy wy t)
+
+-- ---- 3. Physical predicates (unconditional & duration-gated) ----
+
+abbrev pub ValidDuration : ℤ → Type 0
+ValidDuration t = pos 0 <ℤ t
+
+abbrev pub Orthogonal : ℤ → ℤ → ℤ → ℤ → Type 0
+Orthogonal vx vy wx wy = dot vx vy wx wy ≡ pos 0
+
+abbrev pub Acute : ℤ → ℤ → ℤ → ℤ → Type 0
+Acute vx vy wx wy = pos 0 <ℤ dot vx vy wx wy
+
+abbrev pub Obtuse : ℤ → ℤ → ℤ → ℤ → Type 0
+Obtuse vx vy wx wy = dot vx vy wx wy <ℤ pos 0
+
+abbrev pub Collinear : ℤ → ℤ → ℤ → ℤ → Type 0
+Collinear vx vy wx wy = cross vx vy wx wy ≡ pos 0
+
+abbrev pub CcwOriented : ℤ → ℤ → ℤ → ℤ → Type 0
+CcwOriented vx vy wx wy = pos 0 <ℤ cross vx vy wx wy
+
+abbrev pub InitialRest : ℤ → ℤ → Type 0
+InitialRest ux uy = (ux ≡ pos 0) × (uy ≡ pos 0)
+
+-- Exact algebraic characterization of strict triangle-inequality gap |v+w| < |v| + |w|:
+-- holds iff vectors are non-collinear (cross != 0) or strictly opposing (dot < 0).
+abbrev pub StrictScalarAddGap : ℤ → ℤ → ℤ → ℤ → Type 0
+StrictScalarAddGap vx vy wx wy =
+    (cross vx vy wx wy ≢ pos 0) ⊎ (dot vx vy wx wy <ℤ pos 0)
+
+abbrev pub OrthogonalValid : ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+OrthogonalValid vx vy wx wy t = ValidDuration t × Orthogonal vx vy wx wy
+
+abbrev pub AcuteValid : ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+AcuteValid vx vy wx wy t = ValidDuration t × Acute vx vy wx wy
+
+abbrev pub ObtuseValid : ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+ObtuseValid vx vy wx wy t = ValidDuration t × Obtuse vx vy wx wy
+
+abbrev pub CollinearValid : ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+CollinearValid vx vy wx wy t = ValidDuration t × Collinear vx vy wx wy
+
+abbrev pub CcwOrientedValid : ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+CcwOrientedValid vx vy wx wy t = ValidDuration t × CcwOriented vx vy wx wy
+
+abbrev pub InitialRestValid : ℤ → ℤ → ℤ → Type 0
+InitialRestValid ux uy t = ValidDuration t × InitialRest ux uy
+
+abbrev pub StrictScalarAddGapValid : ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+StrictScalarAddGapValid vx vy wx wy t = ValidDuration t × StrictScalarAddGap vx vy wx wy
+
+-- ---- 4. Decidable 8-bit status specification & 4 non-negative u64 payload specs ----
+
+abbrev pub valid_duration_b : ℤ → Bool
+valid_duration_b t = z_pos_b t
+
+abbrev pub orthogonal_b : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+orthogonal_b vx vy wx wy t = z_pos_b t && z_zero_b (dot vx vy wx wy)
+
+abbrev pub acute_b : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+acute_b vx vy wx wy t = z_pos_b t && z_pos_b (dot vx vy wx wy)
+
+abbrev pub obtuse_b : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+obtuse_b vx vy wx wy t = z_pos_b t && z_neg_b (dot vx vy wx wy)
+
+abbrev pub collinear_b : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+collinear_b vx vy wx wy t = z_pos_b t && z_zero_b (cross vx vy wx wy)
+
+abbrev pub ccw_oriented_b : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+ccw_oriented_b vx vy wx wy t = z_pos_b t && z_pos_b (cross vx vy wx wy)
+
+abbrev pub initial_rest_b : ℤ → ℤ → ℤ → Bool
+initial_rest_b ux uy t = z_pos_b t && z_zero_b ux && z_zero_b uy
+
+abbrev pub strict_scalar_gap_b : ℤ → ℤ → ℤ → ℤ → ℤ → Bool
+strict_scalar_gap_b vx vy wx wy t =
+    z_pos_b t && (z_nonzero_b (cross vx vy wx wy) || z_neg_b (dot vx vy wx wy))
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+abbrev pub newton_flags_spec : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ
+newton_flags_spec vx vy wx wy ux uy t =
+    flag_bit (valid_duration_b t) 1
+    + flag_bit (orthogonal_b vx vy wx wy t) 2
+    + flag_bit (acute_b vx vy wx wy t) 4
+    + flag_bit (obtuse_b vx vy wx wy t) 8
+    + flag_bit (collinear_b vx vy wx wy t) 16
+    + flag_bit (ccw_oriented_b vx vy wx wy t) 32
+    + flag_bit (initial_rest_b ux uy t) 64
+    + flag_bit (strict_scalar_gap_b vx vy wx wy t) 128
+
+abbrev pub res_norm_sq_nat_spec : ℤ → ℤ → ℤ → ℤ → ℤ → ℕ
+res_norm_sq_nat_spec vx vy wx wy t =
+    cond (z_pos_b t) (positive_part (resultant_norm_sq vx vy wx wy)) 0
+
+abbrev pub diff_norm_sq_nat_spec : ℤ → ℤ → ℤ → ℤ → ℤ → ℕ
+diff_norm_sq_nat_spec vx vy wx wy t =
+    cond (z_pos_b t) (positive_part (diff_norm_sq vx vy wx wy)) 0
+
+abbrev pub cross_sq_nat_spec : ℤ → ℤ → ℤ → ℤ → ℤ → ℕ
+cross_sq_nat_spec vx vy wx wy t =
+    cond (z_pos_b t) (positive_part (cross vx vy wx wy *ℤ cross vx vy wx wy)) 0
+
+abbrev pub drift_gap_sq_nat_spec : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ
+drift_gap_sq_nat_spec vx vy wx wy ux uy t =
+    cond (z_pos_b t) (positive_part (drift_gap_norm_sq vx vy wx wy ux uy t)) 0
+
+-- ---- 5. Exact little-endian wire decoders ----
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1
+
+abbrev pub u16_to_i16_z : ℕ → ℤ
+u16_to_i16_z raw = cond (leb 32768 raw) (negsuc (65535 - raw)) (pos raw)
+
+abbrev pub i16_le : ℕ → ℕ → ℤ
+i16_le b0 b1 = u16_to_i16_z (u16_le b0 b1)

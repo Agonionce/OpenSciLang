@@ -1,0 +1,286 @@
+//! Stage 2/3 Verified 2D Signed Vector Composition & Initial-Rest Parallelogram
+//! core library (`openscilang_newton_core`; Newton, *Principia* Book I, Axioms,
+//! or Laws of Motion, Corollary I; Latin 1687/1713/1726 ABDC & Motte 1729 p. 21;
+//! Featured Task `#8` `newton-source`).
+//!
+//! All 7 frame inputs `(vx, vy, wx, wy, ux, uy, t)` are full-range signed `i16`
+//! (`-32768 ..= 32767`). Quadratic and quartic invariants (`norm_sq`, `dot_product`,
+//! `cross_product`, `resultant_norm_sq`, `diff_norm_sq`, `cross_sq`, `drift_gap_sq`)
+//! are evaluated in exact `i64`/`u64`:
+//! - `norm_sq(-32768, -32768) = 2,147,483,648 = i32::MAX + 1` overflows `i32` by 1.
+//! - `resultant_norm_sq(-32768, -32768, -32768, -32768) = 8,589,934,592 = 2^33`
+//!   wraps to `0` in `u32`.
+//! - `cross_sq <= 2^62 = 4,611,686,018,427,387,904 < i64::MAX` and
+//!   `drift_gap_sq <= 2^61 < i64::MAX`, avoiding `f32`/`f64` 53-bit cancellation
+//!   on near-collinear large vectors such as `(32767, 1) + (32766, 1)`.
+
+/// X-component of the parallelogram resultant `v + w`.
+#[total]
+pub fn resultant_x(vx: i16, wx: i16) -> i32
+    ensures { result ≡ specs.resultant_x vx wx }
+{
+    (vx as i32) + (wx as i32)
+}
+
+/// Y-component of the parallelogram resultant `v + w`.
+#[total]
+pub fn resultant_y(vy: i16, wy: i16) -> i32
+    ensures { result ≡ specs.resultant_y vy wy }
+{
+    (vy as i32) + (wy as i32)
+}
+
+/// Exact squared Euclidean norm `x^2 + y^2`.
+/// Max over `i16`: `(-32768)^2 + (-32768)^2 = 2,147,483,648 = i32::MAX + 1`.
+#[total]
+pub fn norm_sq(x: i16, y: i16) -> i64
+    ensures { result ≡ specs.norm_sq x y }
+{
+    let x64 = x as i64;
+    let y64 = y as i64;
+    x64 * x64 + y64 * y64
+}
+
+/// Exact 2D dot product `vx * wx + vy * wy`.
+#[total]
+pub fn dot_product(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+    ensures { result ≡ specs.dot vx vy wx wy }
+{
+    let vx64 = vx as i64;
+    let vy64 = vy as i64;
+    let wx64 = wx as i64;
+    let wy64 = wy as i64;
+    vx64 * wx64 + vy64 * wy64
+}
+
+/// Exact 2D oriented cross determinant `vx * wy - vy * wx` (signed ABDC area).
+#[total]
+pub fn cross_product(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+    ensures { result ≡ specs.cross vx vy wx wy }
+{
+    let vx64 = vx as i64;
+    let vy64 = vy as i64;
+    let wx64 = wx as i64;
+    let wy64 = wy as i64;
+    vx64 * wy64 - vy64 * wx64
+}
+
+/// Exact resultant squared norm `|v + w|^2`, evaluated via the law-of-cosines
+/// decomposition `|v|^2 + |w|^2 + 2*(v . w)` and proved equal to the anti-cheating
+/// componentwise specification `(vx + wx)^2 + (vy + wy)^2`.
+#[total]
+pub fn resultant_norm_sq(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+    ensures { result ≡ specs.resultant_norm_sq vx vy wx wy }
+{
+    norm_sq(vx, vy) + norm_sq(wx, wy) + 2 * dot_product(vx, vy, wx, wy)
+}
+
+/// Exact difference squared norm `|v - w|^2`, evaluated via the conjugate
+/// law-of-cosines decomposition `|v|^2 + |w|^2 - 2*(v . w)` and proved equal
+/// to the anti-cheating componentwise specification `(vx - wx)^2 + (vy - wy)^2`.
+#[total]
+pub fn diff_norm_sq(vx: i16, vy: i16, wx: i16, wy: i16) -> i64
+    ensures { result ≡ specs.diff_norm_sq vx vy wx wy }
+{
+    norm_sq(vx, vy) + norm_sq(wx, wy) - 2 * dot_product(vx, vy, wx, wy)
+}
+
+/// Positive observation duration gate `t > 0` (`dato tempore`, Corollary I).
+#[total]
+pub fn valid_duration(t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ValidDuration t)
+        × (result ≡ specs.valid_duration_b t)
+    }
+{
+    t > 0
+}
+
+/// Duration-gated orthogonality decision (`t > 0 && v . w == 0`), proved equivalent
+/// to the Pythagorean identity `|v + w|^2 == |v|^2 + |w|^2`.
+#[total]
+pub fn is_orthogonal(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.OrthogonalValid vx vy wx wy t)
+        × (result ≡ specs.orthogonal_b vx vy wx wy t)
+    }
+{
+    valid_duration(t) && dot_product(vx, vy, wx, wy) == 0
+}
+
+/// Duration-gated acute-angle decision (`t > 0 && v . w > 0`), proved equivalent
+/// to `|v|^2 + |w|^2 < |v + w|^2`.
+#[total]
+pub fn is_acute(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.AcuteValid vx vy wx wy t)
+        × (result ≡ specs.acute_b vx vy wx wy t)
+    }
+{
+    valid_duration(t) && dot_product(vx, vy, wx, wy) > 0
+}
+
+/// Duration-gated obtuse-angle decision (`t > 0 && v . w < 0`), proved equivalent
+/// to `|v + w|^2 < |v|^2 + |w|^2`.
+#[total]
+pub fn is_obtuse(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ObtuseValid vx vy wx wy t)
+        × (result ≡ specs.obtuse_b vx vy wx wy t)
+    }
+{
+    valid_duration(t) && dot_product(vx, vy, wx, wy) < 0
+}
+
+/// Duration-gated collinearity decision (`t > 0 && v x w == 0`), proved equivalent
+/// to Cauchy-Schwarz equality `|v|^2 * |w|^2 == (v . w)^2` via Lagrange's identity.
+#[total]
+pub fn is_collinear(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.CollinearValid vx vy wx wy t)
+        × (result ≡ specs.collinear_b vx vy wx wy t)
+    }
+{
+    valid_duration(t) && cross_product(vx, vy, wx, wy) == 0
+}
+
+/// Duration-gated counter-clockwise orientation (`t > 0 && v x w > 0`).
+#[total]
+pub fn is_ccw_oriented(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.CcwOrientedValid vx vy wx wy t)
+        × (result ≡ specs.ccw_oriented_b vx vy wx wy t)
+    }
+{
+    valid_duration(t) && cross_product(vx, vy, wx, wy) > 0
+}
+
+/// Duration-gated initial-rest gate (`t > 0 && ux == 0 && uy == 0`), proved
+/// equivalent to zero 2D parallelogram drift error (`side(u,v,t)+side(u,w,t) == joint(u,v,w,t)`).
+#[total]
+pub fn is_initial_rest(ux: i16, uy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.InitialRestValid ux uy t)
+        × (result ≡ specs.initial_rest_b ux uy t)
+    }
+{
+    valid_duration(t) && ux == 0 && uy == 0
+}
+
+/// Duration-gated exact strict triangle-inequality gap (`|v + w| < |v| + |w|`):
+/// holds iff `t > 0` and either `v x w != 0` or `v . w < 0`.
+/// Eliminates IEEE-754 `f64` catastrophic cancellation on near-collinear large pairs.
+#[total]
+pub fn strict_scalar_add_gap(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.StrictScalarAddGapValid vx vy wx wy t)
+        × (result ≡ specs.strict_scalar_gap_b vx vy wx wy t)
+    }
+{
+    valid_duration(t) && (cross_product(vx, vy, wx, wy) != 0 || dot_product(vx, vy, wx, wy) < 0)
+}
+
+#[total]
+pub fn bool_bit(flag: bool, mask: u8) -> u8
+    ensures { result ≡ specs.flag_bit flag mask }
+{
+    if flag {
+        mask
+    } else {
+        0
+    }
+}
+
+/// Evaluates all 8 verified Newton Corollary I status flags into a single byte.
+#[total]
+pub fn evaluate_newton_flags(
+    vx: i16, vy: i16, wx: i16, wy: i16, ux: i16, uy: i16, t: i16,
+) -> u8
+    ensures { result ≡ specs.newton_flags_spec vx vy wx wy ux uy t }
+{
+    let b0 = bool_bit(valid_duration(t), 1);
+    let b1 = bool_bit(is_orthogonal(vx, vy, wx, wy, t), 2);
+    let b2 = bool_bit(is_acute(vx, vy, wx, wy, t), 4);
+    let b3 = bool_bit(is_obtuse(vx, vy, wx, wy, t), 8);
+    let b4 = bool_bit(is_collinear(vx, vy, wx, wy, t), 16);
+    let b5 = bool_bit(is_ccw_oriented(vx, vy, wx, wy, t), 32);
+    let b6 = bool_bit(is_initial_rest(ux, uy, t), 64);
+    let b7 = bool_bit(strict_scalar_add_gap(vx, vy, wx, wy, t), 128);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+/// Exact non-negative `u64` resultant squared norm (`0` when `t <= 0`).
+#[total]
+pub fn res_norm_sq_u64(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> u64
+    ensures { result ≡ specs.res_norm_sq_nat_spec vx vy wx wy t }
+{
+    if t <= 0 {
+        0u64
+    } else {
+        resultant_norm_sq(vx, vy, wx, wy) as u64
+    }
+}
+
+/// Exact non-negative `u64` difference squared norm (`0` when `t <= 0`).
+#[total]
+pub fn diff_norm_sq_u64(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> u64
+    ensures { result ≡ specs.diff_norm_sq_nat_spec vx vy wx wy t }
+{
+    if t <= 0 {
+        0u64
+    } else {
+        diff_norm_sq(vx, vy, wx, wy) as u64
+    }
+}
+
+/// Exact non-negative `u64` squared cross determinant `(v x w)^2` (`0` when `t <= 0`).
+/// Max over `i16`: `4,611,545,282,012,774,400 = (2^31 - 32768)^2 < 2^62 < i64::MAX`.
+#[total]
+pub fn cross_sq_u64(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> u64
+    ensures { result ≡ specs.cross_sq_nat_spec vx vy wx wy t }
+{
+    if t <= 0 {
+        0u64
+    } else {
+        let cr: i64 = cross_product(vx, vy, wx, wy);
+        (cr * cr) as u64
+    }
+}
+
+/// Exact non-negative `u64` squared 2D initial-rest drift gap `|(side_v+side_w) - joint|^2`
+/// (`0` when `t <= 0`), proved invariant to `(vx, vy, wx, wy)` and equal to `(t*ux)^2 + (t*uy)^2`.
+#[total]
+pub fn drift_gap_sq_u64(ux: i16, uy: i16, t: i16) -> u64
+    ensures { (vx vy wx wy : specs.ℤ) → result ≡ specs.drift_gap_sq_nat_spec vx vy wx wy ux uy t }
+{
+    if t <= 0 {
+        0u64
+    } else {
+        let tx: i64 = (t as i64) * (ux as i64);
+        let ty: i64 = (t as i64) * (uy as i64);
+        (tx * tx + ty * ty) as u64
+    }
+}
+
+/// Little-endian unsigned 16-bit wire decoder.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256 * (b1 as u16)
+}
+
+/// Little-endian signed two's-complement 16-bit wire decoder (zero wrapping casts).
+#[total]
+pub fn decode_i16_le(b0: u8, b1: u8) -> i16
+    ensures { result ≡ specs.i16_le b0 b1 }
+{
+    let raw: u32 = decode_u16_le(b0, b1) as u32;
+    if raw >= 32768 {
+        let k: u32 = 65535 - raw;
+        let neg1: i16 = 0 - 1;
+        neg1 - (k as i16)
+    } else {
+        raw as i16
+    }
+}
