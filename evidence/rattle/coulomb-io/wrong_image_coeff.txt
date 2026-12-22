@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_coulomb_io_8e2wruww/app:coulomb_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_coulomb_io_8e2wruww/app:coulomb_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_coulomb_io_8e2wruww/app:coulomb_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_coulomb_io_8e2wruww/core/BUILD.bazel:3:15: Checking the theorem of //osc_coulomb_io_8e2wruww/core:openscilang_coulomb_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_coulomb_io_8e2wruww/core:openscilang_coulomb_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_coulomb_core --output bazel-out/k8-fastbuild/bin/osc_coulomb_io_8e2wruww/core/openscilang_coulomb_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `img_num_u64` has goals that its tactic doesn't prove
+   --> osc_coulomb_io_8e2wruww/core/src/lib.rt:140:1
+    |
+140 | pub fn img_num_u64(a_rad: u16) -> u64
+    | ^
+      this-call : ThisCall
+      args : { a_rad : ℕ; }
+      ranges : { a_rad : args.a_rad < (2 ^ 16); }
+      a : { result : ℕ; is : a.result ≡ args.a_rad; range : a.result < (2 ^ 64); }
+    goal returns, line 144 : ⟦result ≡ specs.img_num_spec a_rad⟧ where a_rad = args.a_rad, result = 200 * (a.result * (a.result * a.result))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_coulomb_core.crate.needs use img_num_u64-returns-goal
+      pub img_num_u64-returns {𝓁} : img_num_u64-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      img_num_u64-returns known = grind_qf
+
+found 1 error
+Target //osc_coulomb_io_8e2wruww/app:coulomb_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.401s, Critical Path: 1.27s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,244 @@
+//! Stage 2/3 Verified Core for Coulomb's 1785 Inverse-Square Torsion Balance,
+//! Power-Law Discrimination (1/r vs 1/r^2 vs 1/r^3), Finite-Sphere Dipole
+//! Image-Charge Bound, & Zero-Point Metrology Gate (`openscilang_coulomb_core`;
+//! C.-A. Coulomb, *Premier Mémoire sur l'Électricité et le Magnétisme*,
+//! *Mém. Acad. Roy. Sci.* 1785, pp. 573-576; Featured Task `#25`, `coulomb-source`).
+//!
+//! Anti-cheating design:
+//!   * Every predicate (`CoulombExactRat`, `CoulombWithinTol5Rat`, `SteeperThanInvRRat`,
+//!     `ShallowerThanInvR3Rat`, `ImageResidual1PctRat`, `ZeroPoint5PctRat`) and the
+//!     8-bit `coulomb_flags_spec` are stated DIRECTLY in `native.Rat` (Q) without
+//!     pre-clearing denominators.
+//!   * Enforces total torsion `tau = mic + d` inside the verified kernel (rejecting
+//!     micrometer-only errors and zero-separation singularities) and uses provably
+//!     overflow-free `u64` arithmetic across the full valid `u16` domain
+//!     (`65535^4 = 18,445,618,199,572,250,625 < 2^64 - 1`,
+//!      `400 * 65535^3 = 112,584,836,802,150,000 < 2^57`), eliminating `u32` wraparound
+//!     and IEEE-754 `f32`/`f64` rational-division misclassifications.
+
+#![never_panics]
+
+/// Exact `u16` total-torsion inverse-square product `tau * d^2` in `u64`
+/// (`max 65535^3 = 281,462,092,005,375 < 2^48 < 2^64`).
+#[total]
+pub fn coulomb_prod_u64(tau: u64, d: u16) -> u64
+    requires { tau ≤ specs.MAX_U16 }
+    ensures { result ≡ tau * (d * d) }
+{
+    let d64: u64 = d as u64;
+    tau * (d64 * d64)
+}
+
+/// Exact `u16` inverse-cube product `tau * d^3` in `u64`
+/// (`max 65535^4 = 18,445,618,199,572,250,625 < 2^64 - 1`).
+#[total]
+pub fn coulomb_cube_prod_u64(tau: u64, d: u16) -> u64
+    requires { tau ≤ specs.MAX_U16 }
+    ensures { result ≡ tau * (d * (d * d)) }
+{
+    let d64: u64 = d as u64;
+    tau * (d64 * (d64 * d64))
+}
+
+/// Decides `ValidTorsionPair`: strictly positive separations `d1, d2 > 0` and
+/// non-overflowing total torsions `tau1 = mic1 + d1 <= 65535`, `tau2 = mic2 + d2 <= 65535`.
+#[total]
+pub fn valid_torsion_pair(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ValidTorsionPair mic1 d1 mic2 d2)
+        × (result ≡ specs.valid_torsion_b mic1 d1 mic2 d2)
+    }
+{
+    let t1: u32 = (mic1 as u32) + (d1 as u32);
+    let t2: u32 = (mic2 as u32) + (d2 as u32);
+    d1 > 0 && d2 > 0 && t1 <= 65535u32 && t2 <= 65535u32
+}
+
+/// Decides `CoulombExactRat`: `tau2 == tau1 * (d1 / d2)^2` in Q with `tau = mic + d`.
+#[total]
+pub fn is_coulomb_exact(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.CoulombExactRat mic1 d1 mic2 d2)
+        × (result ≡ specs.coulomb_exact_b mic1 d1 mic2 d2)
+    }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) {
+        let t1: u64 = (mic1 as u64) + (d1 as u64);
+        let t2: u64 = (mic2 as u64) + (d2 as u64);
+        coulomb_prod_u64(t1, d1) == coulomb_prod_u64(t2, d2)
+    } else {
+        false
+    }
+}
+
+/// Decides `CoulombWithinTol5Rat`: `|tau2 - tau2_pred| <= tau2_pred / 20` (5%) in Q.
+#[total]
+pub fn is_coulomb_within_tol5(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.CoulombWithinTol5Rat mic1 d1 mic2 d2)
+        × (result ≡ specs.coulomb_tol5_b mic1 d1 mic2 d2)
+    }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) {
+        let t1: u64 = (mic1 as u64) + (d1 as u64);
+        let t2: u64 = (mic2 as u64) + (d2 as u64);
+        let p1: u64 = coulomb_prod_u64(t1, d1);
+        let p2: u64 = coulomb_prod_u64(t2, d2);
+        19u64 * p1 <= 20u64 * p2 && 20u64 * p2 <= 21u64 * p1
+    } else {
+        false
+    }
+}
+
+/// Decides `SteeperThanInvRRat`: closer trial (`d2 < d1`) strictly exceeds `1/r` prediction.
+#[total]
+pub fn is_steeper_than_inv_r(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SteeperThanInvRRat mic1 d1 mic2 d2)
+        × (result ≡ specs.steeper_inv_r_b mic1 d1 mic2 d2)
+    }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) && d2 < d1 {
+        let t1: u64 = (mic1 as u64) + (d1 as u64);
+        let t2: u64 = (mic2 as u64) + (d2 as u64);
+        t1 * (d1 as u64) < t2 * (d2 as u64)
+    } else {
+        false
+    }
+}
+
+/// Decides `ShallowerThanInvR3Rat`: closer trial (`d2 < d1`) stays strictly below `1/r^3` prediction.
+#[total]
+pub fn is_shallower_than_inv_r3(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ShallowerThanInvR3Rat mic1 d1 mic2 d2)
+        × (result ≡ specs.shallower_inv_r3_b mic1 d1 mic2 d2)
+    }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) && d2 < d1 {
+        let t1: u64 = (mic1 as u64) + (d1 as u64);
+        let t2: u64 = (mic2 as u64) + (d2 as u64);
+        coulomb_cube_prod_u64(t2, d2) < coulomb_cube_prod_u64(t1, d1)
+    } else {
+        false
+    }
+}
+
+/// Decides `SpheresNonOverlap`: non-touching equal conducting spheres `0 < s_sep` and `2*a < s_sep`.
+#[total]
+pub fn is_spheres_non_overlap(a_rad: u16, s_sep: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SpheresNonOverlap a_rad s_sep)
+        × (result ≡ specs.spheres_non_overlap_b a_rad s_sep)
+    }
+{
+    s_sep > 0 && 2u32 * (a_rad as u32) < (s_sep as u32)
+}
+
+/// Exact scaled dipole-image numerator `400 * a^3` in `u64` (max `1.13e17 < 2^57`).
+#[total]
+pub fn img_num_u64(a_rad: u16) -> u64
+    ensures { result ≡ specs.img_num_spec a_rad }
+{
+    let a: u64 = a_rad as u64;
+    400u64 * (a * (a * a))
+}
+
+/// Exact separation cube denominator `s^3` in `u64` (max `2.81e14 < 2^48`).
+#[total]
+pub fn img_den_u64(s_sep: u16) -> u64
+    ensures { result ≡ specs.img_den_spec s_sep }
+{
+    let s: u64 = s_sep as u64;
+    s * (s * s)
+}
+
+/// Decides `ImageResidual1PctRat`: non-overlapping conducting spheres with leading
+/// attractive dipole-image deficit `4 * (a / s)^3 <= 1 / 100` in Q.
+#[total]
+pub fn is_image_residual_1pct(a_rad: u16, s_sep: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ImageResidual1PctRat a_rad s_sep)
+        × (result ≡ specs.image_residual_1pct_b a_rad s_sep)
+    }
+{
+    if is_spheres_non_overlap(a_rad, s_sep) {
+        img_num_u64(a_rad) <= img_den_u64(s_sep)
+    } else {
+        false
+    }
+}
+
+/// Decides `ZeroPoint5PctRat`: Trial 1 zero-point uncertainty `zero_err / tau1 <= 1 / 20` in Q.
+#[total]
+pub fn is_zero_point_5pct(mic1: u16, d1: u16, mic2: u16, d2: u16, zero_err: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ZeroPoint5PctRat mic1 d1 mic2 d2 zero_err)
+        × (result ≡ specs.zero_point_5pct_b mic1 d1 mic2 d2 zero_err)
+    }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) {
+        let t1: u32 = (mic1 as u32) + (d1 as u32);
+        20u32 * (zero_err as u32) <= t1
+    } else {
+        false
+    }
+}
+
+/// Computes the complete 8-bit status word matching `specs.coulomb_flags_spec`.
+#[total]
+pub fn evaluate_coulomb_flags(
+    mic1: u16,
+    d1: u16,
+    mic2: u16,
+    d2: u16,
+    a_rad: u16,
+    s_sep: u16,
+    zero_err: u16,
+) -> u8
+    ensures { result ≡ specs.coulomb_flags_spec mic1 d1 mic2 d2 a_rad s_sep zero_err }
+{
+    let b0: u8 = if valid_torsion_pair(mic1, d1, mic2, d2) { 1u8 } else { 0u8 };
+    let b1: u8 = if is_coulomb_exact(mic1, d1, mic2, d2) { 2u8 } else { 0u8 };
+    let b2: u8 = if is_coulomb_within_tol5(mic1, d1, mic2, d2) { 4u8 } else { 0u8 };
+    let b3: u8 = if is_steeper_than_inv_r(mic1, d1, mic2, d2) { 8u8 } else { 0u8 };
+    let b4: u8 = if is_shallower_than_inv_r3(mic1, d1, mic2, d2) { 16u8 } else { 0u8 };
+    let b5: u8 = if is_spheres_non_overlap(a_rad, s_sep) { 32u8 } else { 0u8 };
+    let b6: u8 = if is_image_residual_1pct(a_rad, s_sep) { 64u8 } else { 0u8 };
+    let b7: u8 = if is_zero_point_5pct(mic1, d1, mic2, d2, zero_err) { 128u8 } else { 0u8 };
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+/// Returns `tau1 * d1^2` when `ValidTorsionPair` holds, else `0`.
+#[total]
+pub fn coulomb_prod1(mic1: u16, d1: u16, mic2: u16, d2: u16) -> u64
+    ensures { result ≡ specs.coulomb_prod1_spec mic1 d1 mic2 d2 }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) {
+        let t1: u64 = (mic1 as u64) + (d1 as u64);
+        coulomb_prod_u64(t1, d1)
+    } else {
+        0u64
+    }
+}
+
+/// Returns `tau2 * d2^2` when `ValidTorsionPair` holds, else `0`.
+#[total]
+pub fn coulomb_prod2(mic1: u16, d1: u16, mic2: u16, d2: u16) -> u64
+    ensures { result ≡ specs.coulomb_prod2_spec mic1 d1 mic2 d2 }
+{
+    if valid_torsion_pair(mic1, d1, mic2, d2) {
+        let t2: u64 = (mic2 as u64) + (d2 as u64);
+        coulomb_prod_u64(t2, d2)
+    } else {
+        0u64
+    }
+}
+
+/// Decodes two little-endian bytes into `u16`.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}

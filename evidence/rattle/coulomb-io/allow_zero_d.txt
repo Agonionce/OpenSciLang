@@ -1,0 +1,56 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_coulomb_io_jl0rwek9/app:coulomb_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_coulomb_io_jl0rwek9/app:coulomb_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_coulomb_io_jl0rwek9/app:coulomb_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_coulomb_io_jl0rwek9/core/BUILD.bazel:3:15: Checking the theorem of //osc_coulomb_io_jl0rwek9/core:openscilang_coulomb_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_coulomb_io_jl0rwek9/core:openscilang_coulomb_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_coulomb_core --output bazel-out/k8-fastbuild/bin/osc_coulomb_io_jl0rwek9/core/openscilang_coulomb_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `valid_torsion_pair` has goals that its tactic doesn't prove
+  --> osc_coulomb_io_jl0rwek9/core/src/lib.rt:46:1
+   |
+46 | pub fn valid_torsion_pair(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { mic1 : ℕ; d1 : ℕ; mic2 : ℕ; d2 : ℕ; }
+      ranges : { mic1 : args.mic1 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); mic2 : args.mic2 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      t1 : { result : ℕ; is : t1.result ≡ args.mic1 + args.d1; range : t1.result < (2 ^ 32); }
+      t2 : { result : ℕ; is : t2.result ≡ args.mic2 + args.d2; range : t2.result < (2 ^ 32); }
+      after-if-d2-gt0 : { value : Bool; branch :
+      | inl way
+        if-d2-gt0 : { is : 0 < args.d2; }
+        if-t1-le65535 : { is : t1.result ≤ 65535; }
+        if-t2-le65535 : { is : t2.result ≤ 65535; }
+        value-is : after-if-d2-gt0.value ≡ true
+      | inr way
+        not-then-d2-gt0 : { branch :
+        | inl way
+          if-d2-gt0 : { is : args.d2 ≤ 0; }
+        | inr (inl way)
+          if-d2-gt0 : { is : 0 < args.d2; }
+          if-t1-le65535 : { is : 65535 < t1.result; }
+        | inr (inr way)
+          -- as in the way before, through if-d2-gt0
+          if-t1-le65535 : { is : t1.result ≤ 65535; }
+          if-t2-le65535 : { is : 65535 < t2.result; }
+        }
+        value-is : after-if-d2-gt0.value ≡ false
+      }
+    goal returns, line 54 : ⟦((result ≡ true) ↔ specs.ValidTorsionPair mic1 d1 mic2 d2) × (result ≡ specs.valid_torsion_b mic1 d1 mic2 d2)⟧ where mic1 = args.mic1, d1 = args.d1, mic2 = args.mic2, d2 = args.d2, result = after-if-d2-gt0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_coulomb_core.crate.needs use valid_torsion_pair-returns-goal
+      pub valid_torsion_pair-returns {𝓁} : valid_torsion_pair-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid_torsion_pair-returns known = grind_qf
+
+found 1 error
+Target //osc_coulomb_io_jl0rwek9/app:coulomb_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.354s, Critical Path: 1.22s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

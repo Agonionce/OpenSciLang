@@ -1,0 +1,992 @@
+-- Zero-axiom proofs for Stage 2/3 Coulomb 1785 Torsion-Balance Inverse-Square
+-- Verification, Power-Law Discrimination (1/r vs 1/r^2 vs 1/r^3), Finite-Sphere
+-- Dipole Image-Charge Bound, & Zero-Point Gate (`openscilang_coulomb_core`;
+-- Featured Task `#25`, `coulomb-source`).
+--
+-- Proves with zero axioms:
+--   1. Exact u64 overflow-freedom across the full valid u16 domain:
+--        - `65535^3 = 281,462,092,005,375 < 2^48`
+--        - `21 * 65535^3 = 5,910,703,932,112,875 < 2^53`
+--        - `65535^4 = 18,445,618,199,572,250,625 < 2^64 - 1`
+--        - `400 * 65535^3 = 112,584,836,802,150,000 < 2^57`
+--   2. Anti-cheating `native.Rat` <-> cleared-denominator equivalences for all 6
+--      rational predicates (`CoulombExactRat`, `CoulombWithinTol5Rat`,
+--      `SteeperThanInvRRat`, `ShallowerThanInvR3Rat`, `ImageResidual1PctRat`,
+--      `ZeroPoint5PctRat`) and all 8 decidable flag-bit evaluators.
+--   3. Structural physics theorems:
+--        - `coulomb_exact_implies_within_tol5`
+--        - `coulomb_exact_closer_brackets_power_law` (exact 1/r^2 closer pair
+--          automatically proves BOTH `SteeperThanInvRRat` and `ShallowerThanInvR3Rat`)
+--        - `coulomb_exact_sym` and `coulomb_exact_trans`
+--        - `zero_d_excluded` and `overlapping_spheres_excluded`
+--   4. Primary Coulomb (1785, pp. 573-576) & IEEE-754 `f64`/`u32` witnesses:
+--        - Trials 1-2 `(0, 72, 252, 36)` exact 373,248 + Footnote 1 zero-point failure
+--          at `zero_err = 6` vs pre-twisted `(72, 72, 540, 36)` pass.
+--        - Raw Trial 3 `(0, 72, 1134, 17)` rejected at 5% tolerance (`-10.88%`) and
+--          rejected by 1% image-charge bound (`a=10, s=71` -> `1.12% > 1%`), yet
+--          formally proves `1 < n < 3` (`SteeperThanInvRRat × ShallowerThanInvR3Rat`).
+--        - Exact IEEE-754 `f64` rational-division failure witnesses:
+--          `1/r^2` exact match `(9, 391, 189, 340)` (`400*(391/340)^2 = 529`) and
+--          `1/r^3` exact tie `(20, 7980, 1661, 7600)` (`8000*(7980/7600)^3 = 9261`).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_coulomb_core.specs use
+    CoulombExactRat, CoulombWithinTol5Rat, ImageResidual1PctRat, MAX_U16,
+    ShallowerThanInvR3Rat, SpheresNonOverlap, SteeperThanInvRRat, TOL_DEN,
+    ValidCloserPair, ValidTorsionPair, ZeroPoint5PctRat, coulomb_exact_b,
+    coulomb_prod1_spec, coulomb_prod2_spec, coulomb_tol5_b, flag_bit,
+    image_residual_1pct_b, image_residual_rat, img_den_spec, img_num_spec,
+    nat_lt_b, nat_pos_b, pred_inv_r, pred_inv_r2, pred_inv_r3, rat_eqb, rat_ltb,
+    shallower_inv_r3_b, spheres_non_overlap_b, steeper_inv_r_b, total_torsion,
+    valid_closer_b, valid_torsion_b, zero_point_5pct_b
+from native.Bool use leb, leb-eq-false_iff, leb-eq-true_iff
+from native.Nat use
+    le_of_mul-le-mul_right, mul-le-mul, mul-le-mul_left, mul-le-mul_right,
+    suc-pred-eq_of_pos, zero-lt-suc
+from native.Rat use
+    Below-of_≤, <_irrefl, <_of_<_of_≤, ≤_antisymm, ≤_dec, ≤_of_Below, ≤_of_≡,
+    abs, field_computes, inv, leb as rat_leb, leb→≤, max-eq_left, max-eq_right,
+    mk, mul-inv, mul-one, mul_assoc, mul_comm, nat, neg, sound, zero-lt-one,
+    zero-mul as qzero-mul, ≤→leb, ℚ, 𝟘, 𝟙,
+    ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.Bool use Bool, cond, false, false≢true, not, true, ◌&&◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Exact u64 overflow bounds & Nat helpers
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+mul_pos_nat : (x y : ℕ) → 0 < x → 0 < y → 0 < x * y
+mul_pos_nat zero y hx hy = absurd omega
+mul_pos_nat (suc x') zero hx hy = absurd omega
+mul_pos_nat (suc x') (suc y') hx hy = omega
+
+mul_lt_of_pos_left : (c a b : ℕ) → 0 < c → a < b → c * a < c * b
+mul_lt_of_pos_left zero a b hc hlt = absurd omega
+mul_lt_of_pos_left (suc c') a b hc hlt =
+    let h1 : c' * a ≤ c' * b = mul-le-mul_left c' (omega hlt) in
+    omega (hlt, h1)
+
+pub sq_u16_bound : (d : ℕ) → d ≤ MAX_U16 → d * d ≤ MAX_U16 * MAX_U16
+sq_u16_bound d hd = mul-le-mul hd hd
+
+pub cube_u16_bound : (d : ℕ) → d ≤ MAX_U16 → d * (d * d) ≤ MAX_U16 * (MAX_U16 * MAX_U16)
+cube_u16_bound d hd = mul-le-mul hd (sq_u16_bound d hd)
+
+pub prod_u64_bound : (tau d : ℕ) → tau ≤ MAX_U16 → d ≤ MAX_U16
+    → tau * (d * d) ≤ MAX_U16 * (MAX_U16 * MAX_U16)
+prod_u64_bound tau d ht hd = mul-le-mul ht (sq_u16_bound d hd)
+
+pub scaled_tol_u64_bound : (c p : ℕ) → c ≤ 21 → p ≤ MAX_U16 * (MAX_U16 * MAX_U16)
+    → c * p ≤ 21 * (MAX_U16 * (MAX_U16 * MAX_U16))
+scaled_tol_u64_bound c p hc hp = mul-le-mul hc hp
+
+-- Full u16^4 fits u64: 65535^4 = 18,445,618,199,572,250,625 < 2^64 - 1.
+pub cube_prod_u64_bound : (tau d : ℕ) → tau ≤ MAX_U16 → d ≤ MAX_U16
+    → tau * (d * (d * d)) ≤ MAX_U16 * (MAX_U16 * (MAX_U16 * MAX_U16))
+cube_prod_u64_bound tau d ht hd = mul-le-mul ht (cube_u16_bound d hd)
+
+pub img_num_u64_bound : (a : ℕ) → a ≤ MAX_U16
+    → 400 * (a * (a * a)) ≤ 400 * (MAX_U16 * (MAX_U16 * MAX_U16))
+img_num_u64_bound a ha = mul-le-mul_left 400 (cube_u16_bound a ha)
+
+pub witness_u32_overflow : 4294967295 < 5000 * (1000 * 1000)
+witness_u32_overflow = omega
+
+-- ── 2. Fraction arithmetic & native.Rat reduction helpers
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+mul_nat_20_inv : nat 20 *ℚ mk (frac 1 0 19) ≡ 𝟙
+unfolding field_computes
+mul_nat_20_inv = sound refl
+
+inv_20 : inv (nat 20) ≡ mk (frac 1 0 19)
+inv_20 = inv_eq_of_mul (nat 20) (mk (frac 1 0 19)) mul_nat_20_inv
+
+nat_as_frac : (n : ℕ) → nat n ≡ mk (frac n 0 0)
+unfolding field_computes
+nat_as_frac n = sound omega
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+mul_frac : (p1 d1 p2 d2 : ℕ)
+    → mk (frac p1 0 d1) *ℚ mk (frac p2 0 d2) ≡ mk (frac (p1 * p2) 0 (d1 + suc d1 * d2))
+unfolding field_computes
+mul_frac p1 d1 p2 d2 = sound omega
+
+abbrev sq_den : ℕ → ℕ
+sq_den k = k + suc k * k
+
+abbrev cube_den : ℕ → ℕ
+cube_den k = k + suc k * sq_den k
+
+suc_sq_eq : (k : ℕ) → suc (sq_den k) ≡ suc k * suc k
+suc_sq_eq k = omega
+
+suc_cube_eq : (k : ℕ) → suc (cube_den k) ≡ suc k * (suc k * suc k)
+suc_cube_eq k =
+    let e1 : suc (cube_den k) ≡ suc k * suc (sq_den k) = omega in
+    e1 ∙ ap (λ z. suc k * z) (suc_sq_eq k)
+
+pred_inv_r_as_frac : (tau1 d1 k2 : ℕ)
+    → pred_inv_r tau1 d1 (suc k2) ≡ mk (frac (tau1 * d1) 0 k2)
+unfolding field_computes
+pred_inv_r_as_frac tau1 d1 k2 = sound omega
+
+pred_inv_r2_as_frac : (tau1 d1 k2 : ℕ)
+    → pred_inv_r2 tau1 d1 (suc k2) ≡ mk (frac (tau1 * (d1 * d1)) 0 (sq_den k2))
+unfolding field_computes
+pred_inv_r2_as_frac tau1 d1 k2 = sound omega
+
+mul_nat_frac : (c p d : ℕ) → nat c *ℚ mk (frac p 0 d) ≡ mk (frac (c * p) 0 d)
+unfolding field_computes
+mul_nat_frac c p d = sound omega
+
+frac_cube_as_frac : (a k : ℕ)
+    → (a // suc k) *ℚ ((a // suc k) *ℚ (a // suc k))
+      ≡ mk (frac (a * (a * a)) 0 (cube_den k))
+frac_cube_as_frac a k =
+    let ef = div_as_frac a k in
+    let e2 : (a // suc k) *ℚ (a // suc k) ≡ mk (frac (a * a) 0 (sq_den k)) =
+      (λ i. ef i *ℚ ef i) ∙ mul_frac a k a k in
+    (λ i. ef i *ℚ e2 i) ∙ mul_frac a k (a * a) (sq_den k)
+
+pred_inv_r3_as_frac : (tau1 d1 k2 : ℕ)
+    → pred_inv_r3 tau1 d1 (suc k2)
+      ≡ mk (frac (tau1 * (d1 * (d1 * d1))) 0 (cube_den k2))
+pred_inv_r3_as_frac tau1 d1 k2 =
+    ap (λ t. nat tau1 *ℚ t) (frac_cube_as_frac d1 k2)
+    ∙ mul_nat_frac tau1 (d1 * (d1 * d1)) (cube_den k2)
+
+image_residual_as_frac : (a ks : ℕ)
+    → image_residual_rat a (suc ks)
+      ≡ mk (frac (4 * (a * (a * a))) 0 (cube_den ks))
+image_residual_as_frac a ks =
+    ap (λ t. nat 4 *ℚ t) (frac_cube_as_frac a ks)
+    ∙ mul_nat_frac 4 (a * (a * a)) (cube_den ks)
+
+rat_lt_iff_not_le : (x y : ℚ) → (x <ℚ y) ↔ (¬ (y ≤ℚ x))
+rat_lt_iff_not_le x y = (
+  λ hlt hge. <_irrefl x (<_of_<_of_≤ x y x hlt hge),
+  λ hnle.
+    elim (≤_dec y x) [
+      | inl hge ↦ absurd (hnle hge)
+      | inr hlt ↦ hlt
+    ]
+)
+
+frac_le_frac_iff : (p1 d1 p2 d2 : ℕ)
+    → (mk (frac p1 0 d1) ≤ℚ mk (frac p2 0 d2)) ↔ (p1 * suc d2 ≤ p2 * suc d1)
+frac_le_frac_iff p1 d1 p2 d2 = (
+  λ h. omega (Below-of_≤ (frac p1 0 d1) (frac p2 0 d2) h),
+  λ h. ≤_of_Below (frac p1 0 d1) (frac p2 0 d2) (omega h)
+)
+
+frac_lt_frac_iff : (p1 d1 p2 d2 : ℕ)
+    → (mk (frac p1 0 d1) <ℚ mk (frac p2 0 d2)) ↔ (p1 * suc d2 < p2 * suc d1)
+frac_lt_frac_iff p1 d1 p2 d2 = (
+  λ hlt.
+    let hnle = (rat_lt_iff_not_le _ _).0 hlt in
+    elim (nat_le_dec (p2 * suc d1) (p1 * suc d2)) [
+      | inl hge ↦ absurd (hnle ((frac_le_frac_iff p2 d2 p1 d1).1 hge))
+      | inr hstrict ↦ hstrict
+    ],
+  λ hlt_n.
+    (rat_lt_iff_not_le _ _).1 λ hge.
+      absurd (omega (hlt_n, (frac_le_frac_iff p2 d2 p1 d1).0 hge))
+)
+
+nat_eq_frac_iff : (n p d : ℕ) → (nat n ≡ mk (frac p 0 d)) ↔ (p ≡ n * suc d)
+nat_eq_frac_iff n p d =
+    let en = nat_as_frac n in
+    (
+      λ eq.
+        let eq' : mk (frac n 0 0) ≡ mk (frac p 0 d) = sym en ∙ eq in
+        let h1 = (frac_le_frac_iff n 0 p d).0 (≤_of_≡ _ _ eq') in
+        let h2 = (frac_le_frac_iff p d n 0).0 (≤_of_≡ _ _ (sym eq')) in
+        omega (h1, h2),
+      λ eq_n. en ∙ sound (omega eq_n)
+    )
+
+-- Two-sided 1/20 abs tolerance helper.
+diff_nat_frac : (tau2 p d : ℕ)
+    → nat tau2 -ℚ mk (frac p 0 d) ≡ mk (frac (tau2 * suc d) p d)
+unfolding field_computes
+diff_nat_frac tau2 p d = sound omega
+
+rhs_div_20_frac : (p d : ℕ)
+    → mk (frac p 0 d) *ℚ mk (frac 1 0 19) ≡ mk (frac p 0 (19 + 20 * d))
+unfolding field_computes
+rhs_div_20_frac p d = sound omega
+
+abs_frac_ge : (a b d : ℕ) → b ≤ a → abs (mk (frac a b d)) ≡ mk (frac a b d)
+unfolding field_computes
+abs_frac_ge a b d hle =
+    max-eq_left (mk (frac a b d)) (neg (mk (frac a b d)))
+      (≤_of_Below (Frac.neg (frac a b d)) (frac a b d) (omega (mul-le-mul_right (suc d) hle)))
+
+abs_frac_lt : (a b d : ℕ) → a ≤ b → abs (mk (frac a b d)) ≡ mk (frac b a d)
+unfolding field_computes
+abs_frac_lt a b d hle =
+    max-eq_right (mk (frac a b d)) (neg (mk (frac a b d)))
+      (≤_of_Below (frac a b d) (Frac.neg (frac a b d)) (omega (mul-le-mul_right (suc d) hle)))
+
+upper_20_iff : (a b d : ℕ)
+    → (mk (frac a b d) ≤ℚ mk (frac b 0 (19 + 20 * d))) ↔ (20 * a ≤ 21 * b)
+upper_20_iff a b d = (
+  λ h.
+    let hb = Below-of_≤ (frac a b d) (frac b 0 (19 + 20 * d)) h in
+    le_of_mul-le-mul_right (omega hb) (zero-lt-suc d),
+  λ h.
+    let hmul : (20 * a) * suc d ≤ (21 * b) * suc d = mul-le-mul_right (suc d) h in
+    ≤_of_Below (frac a b d) (frac b 0 (19 + 20 * d)) (omega hmul)
+)
+
+lower_20_iff : (a b d : ℕ)
+    → (mk (frac b a d) ≤ℚ mk (frac b 0 (19 + 20 * d))) ↔ (19 * b ≤ 20 * a)
+lower_20_iff a b d = (
+  λ h.
+    let hb = Below-of_≤ (frac b a d) (frac b 0 (19 + 20 * d)) h in
+    le_of_mul-le-mul_right (omega hb) (zero-lt-suc d),
+  λ h.
+    let hmul : (19 * b) * suc d ≤ (20 * a) * suc d = mul-le-mul_right (suc d) h in
+    ≤_of_Below (frac b a d) (frac b 0 (19 + 20 * d)) (omega hmul)
+)
+
+abs_diff_le_20_iff : (a b d : ℕ)
+    → (abs (mk (frac a b d)) ≤ℚ mk (frac b 0 (19 + 20 * d)))
+      ↔ ((19 * b ≤ 20 * a) × (20 * a ≤ 21 * b))
+abs_diff_le_20_iff a b d =
+    elim (nat_le_dec b a) [
+      | inl hba ↦
+          let e = abs_frac_ge a b d hba in
+          let step = upper_20_iff a b d in
+          (
+            λ h. (omega hba, step.0 (subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) e h)),
+            λ h. subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) (sym e) (step.1 h.1)
+          )
+      | inr hab ↦
+          let hle : a ≤ b = omega hab in
+          let e = abs_frac_lt a b d hle in
+          let step = lower_20_iff a b d in
+          (
+            λ h. (step.0 (subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) e h), omega hle),
+            λ h. subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (19 + 20 * d))) (sym e) (step.1 h.0)
+          )
+    ]
+
+-- ── 3. Cleared-denominator equivalences for all 8 physical predicates
+
+pub valid_torsion_pair_iff : (mic1 d1 mic2 d2 : ℕ)
+    → ValidTorsionPair mic1 d1 mic2 d2
+      ↔ ((0 < d1) × (0 < d2) × (mic1 + d1 ≤ MAX_U16) × (mic2 + d2 ≤ MAX_U16))
+unfolding ValidTorsionPair
+valid_torsion_pair_iff _ _ _ _ = (λ h. h, λ h. h)
+
+pub spheres_non_overlap_iff : (a_rad s_sep : ℕ)
+    → SpheresNonOverlap a_rad s_sep ↔ ((0 < s_sep) × (2 * a_rad < s_sep))
+unfolding SpheresNonOverlap
+spheres_non_overlap_iff _ _ = (λ h. h, λ h. h)
+
+pred_eq_r2_iff : (tau1 d1 tau2 k2 : ℕ)
+    → (nat tau2 ≡ pred_inv_r2 tau1 d1 (suc k2))
+      ↔ (tau1 * (d1 * d1) ≡ tau2 * (suc k2 * suc k2))
+pred_eq_r2_iff tau1 d1 tau2 k2 =
+    let d = sq_den k2 in
+    let ep = pred_inv_r2_as_frac tau1 d1 k2 in
+    let base = nat_eq_frac_iff tau2 (tau1 * (d1 * d1)) d in
+    let esq : suc d ≡ suc k2 * suc k2 = suc_sq_eq k2 in
+    (
+      λ h. subst (λ z. tau1 * (d1 * d1) ≡ tau2 * z) esq (base.0 (h ∙ ep)),
+      λ h. base.1 (subst (λ z. tau1 * (d1 * d1) ≡ tau2 * z) (sym esq) h) ∙ sym ep
+    )
+
+pub coulomb_exact_iff_nat : (mic1 d1 mic2 d2 : ℕ)
+    → CoulombExactRat mic1 d1 mic2 d2
+      ↔ (ValidTorsionPair mic1 d1 mic2 d2
+         × ((mic1 + d1) * (d1 * d1) ≡ (mic2 + d2) * (d2 * d2)))
+unfolding CoulombExactRat
+coulomb_exact_iff_nat mic1 d1 mic2 d2 = (
+  λ (hv, heq).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. nat (mic2 + d2) ≡ pred_inv_r2 (mic1 + d1) d1 z) (sym e2) heq in
+    let eq = (pred_eq_r2_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).0 h1 in
+    (hv, subst (λ z. (mic1 + d1) * (d1 * d1) ≡ (mic2 + d2) * (z * z)) e2 eq),
+  λ (hv, heq).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. (mic1 + d1) * (d1 * d1) ≡ (mic2 + d2) * (z * z)) (sym e2) heq in
+    let eq = (pred_eq_r2_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).1 h1 in
+    (hv, subst (λ z. nat (mic2 + d2) ≡ pred_inv_r2 (mic1 + d1) d1 z) e2 eq)
+)
+
+pred_tol5_iff : (tau1 d1 tau2 k2 : ℕ)
+    → (abs (nat tau2 -ℚ pred_inv_r2 tau1 d1 (suc k2))
+       ≤ℚ pred_inv_r2 tau1 d1 (suc k2) /ℚ nat TOL_DEN)
+      ↔ ((19 * (tau1 * (d1 * d1)) ≤ 20 * (tau2 * (suc k2 * suc k2)))
+         × (20 * (tau2 * (suc k2 * suc k2)) ≤ 21 * (tau1 * (d1 * d1))))
+pred_tol5_iff tau1 d1 tau2 k2 =
+    let p = tau1 * (d1 * d1) in
+    let d = sq_den k2 in
+    let ep = pred_inv_r2_as_frac tau1 d1 k2 in
+    let lhs_eq : nat tau2 -ℚ pred_inv_r2 tau1 d1 (suc k2) ≡ mk (frac (tau2 * suc d) p d) =
+      ap (λ (t : ℚ). nat tau2 -ℚ t) ep ∙ diff_nat_frac tau2 p d in
+    let rhs_eq : pred_inv_r2 tau1 d1 (suc k2) /ℚ nat TOL_DEN ≡ mk (frac p 0 (19 + 20 * d)) =
+      ap (λ (t : ℚ). t *ℚ inv (nat TOL_DEN)) ep
+      ∙ ap (λ (t : ℚ). mk (frac p 0 d) *ℚ t) inv_20
+      ∙ rhs_div_20_frac p d in
+    let step = abs_diff_le_20_iff (tau2 * suc d) p d in
+    let esq : suc d ≡ suc k2 * suc k2 = suc_sq_eq k2 in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). abs t ≤ℚ pred_inv_r2 tau1 d1 (suc k2) /ℚ nat TOL_DEN) lhs_eq h in
+        let h2 = subst (λ (t : ℚ). abs (mk (frac (tau2 * suc d) p d)) ≤ℚ t) rhs_eq h1 in
+        subst (λ z. (19 * p ≤ 20 * (tau2 * z)) × (20 * (tau2 * z) ≤ 21 * p)) esq (step.0 h2),
+      λ h.
+        let h0 = subst (λ z. (19 * p ≤ 20 * (tau2 * z)) × (20 * (tau2 * z) ≤ 21 * p)) (sym esq) h in
+        let h1 = subst (λ (t : ℚ). abs (mk (frac (tau2 * suc d) p d)) ≤ℚ t) (sym rhs_eq) (step.1 h0) in
+        subst (λ (t : ℚ). abs t ≤ℚ pred_inv_r2 tau1 d1 (suc k2) /ℚ nat TOL_DEN) (sym lhs_eq) h1
+    )
+
+pub coulomb_tol5_iff_nat : (mic1 d1 mic2 d2 : ℕ)
+    → CoulombWithinTol5Rat mic1 d1 mic2 d2
+      ↔ (ValidTorsionPair mic1 d1 mic2 d2
+         × (19 * ((mic1 + d1) * (d1 * d1)) ≤ 20 * ((mic2 + d2) * (d2 * d2)))
+         × (20 * ((mic2 + d2) * (d2 * d2)) ≤ 21 * ((mic1 + d1) * (d1 * d1))))
+unfolding CoulombWithinTol5Rat
+coulomb_tol5_iff_nat mic1 d1 mic2 d2 = (
+  λ (hv, htol).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. abs (nat (mic2 + d2) -ℚ pred_inv_r2 (mic1 + d1) d1 z)
+                         ≤ℚ pred_inv_r2 (mic1 + d1) d1 z /ℚ nat TOL_DEN) (sym e2) htol in
+    let r = (pred_tol5_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).0 h1 in
+    let r' = subst (λ z. (19 * ((mic1 + d1) * (d1 * d1)) ≤ 20 * ((mic2 + d2) * (z * z)))
+                         × (20 * ((mic2 + d2) * (z * z)) ≤ 21 * ((mic1 + d1) * (d1 * d1)))) e2 r in
+    (hv, r'.0, r'.1),
+  λ (hv, hl, hu).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. (19 * ((mic1 + d1) * (d1 * d1)) ≤ 20 * ((mic2 + d2) * (z * z)))
+                         × (20 * ((mic2 + d2) * (z * z)) ≤ 21 * ((mic1 + d1) * (d1 * d1)))) (sym e2) (hl, hu) in
+    let r = (pred_tol5_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).1 h1 in
+    (hv, subst (λ z. abs (nat (mic2 + d2) -ℚ pred_inv_r2 (mic1 + d1) d1 z)
+                     ≤ℚ pred_inv_r2 (mic1 + d1) d1 z /ℚ nat TOL_DEN) e2 r)
+)
+
+pred_r1_lt_iff : (tau1 d1 tau2 k2 : ℕ)
+    → (pred_inv_r tau1 d1 (suc k2) <ℚ nat tau2) ↔ (tau1 * d1 < tau2 * suc k2)
+pred_r1_lt_iff tau1 d1 tau2 k2 =
+    let ep = pred_inv_r_as_frac tau1 d1 k2 in
+    let en = nat_as_frac tau2 in
+    let base = frac_lt_frac_iff (tau1 * d1) k2 tau2 0 in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t <ℚ nat tau2) ep h in
+        let h2 = subst (λ (t : ℚ). mk (frac (tau1 * d1) 0 k2) <ℚ t) en h1 in
+        omega (base.0 h2),
+      λ h.
+        let h2 = base.1 (omega h) in
+        let h1 = subst (λ (t : ℚ). mk (frac (tau1 * d1) 0 k2) <ℚ t) (sym en) h2 in
+        subst (λ (t : ℚ). t <ℚ nat tau2) (sym ep) h1
+    )
+
+pub steeper_inv_r_iff_nat : (mic1 d1 mic2 d2 : ℕ)
+    → SteeperThanInvRRat mic1 d1 mic2 d2
+      ↔ (ValidTorsionPair mic1 d1 mic2 d2 × (d2 < d1)
+         × ((mic1 + d1) * d1 < (mic2 + d2) * d2))
+unfolding SteeperThanInvRRat
+steeper_inv_r_iff_nat mic1 d1 mic2 d2 = (
+  λ ((hv, hcl), hlt).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. pred_inv_r (mic1 + d1) d1 z <ℚ nat (mic2 + d2)) (sym e2) hlt in
+    let r = (pred_r1_lt_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).0 h1 in
+    (hv, hcl, subst (λ z. (mic1 + d1) * d1 < (mic2 + d2) * z) e2 r),
+  λ (hv, hcl, hlt).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. (mic1 + d1) * d1 < (mic2 + d2) * z) (sym e2) hlt in
+    let r = (pred_r1_lt_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).1 h1 in
+    ((hv, hcl), subst (λ z. pred_inv_r (mic1 + d1) d1 z <ℚ nat (mic2 + d2)) e2 r)
+)
+
+pred_r3_gt_iff : (tau1 d1 tau2 k2 : ℕ)
+    → (nat tau2 <ℚ pred_inv_r3 tau1 d1 (suc k2))
+      ↔ (tau2 * (suc k2 * (suc k2 * suc k2)) < tau1 * (d1 * (d1 * d1)))
+pred_r3_gt_iff tau1 d1 tau2 k2 =
+    let d = cube_den k2 in
+    let ep = pred_inv_r3_as_frac tau1 d1 k2 in
+    let en = nat_as_frac tau2 in
+    let base = frac_lt_frac_iff tau2 0 (tau1 * (d1 * (d1 * d1))) d in
+    let ec : suc d ≡ suc k2 * (suc k2 * suc k2) = suc_cube_eq k2 in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t <ℚ pred_inv_r3 tau1 d1 (suc k2)) en h in
+        let h2 = subst (λ (t : ℚ). mk (frac tau2 0 0) <ℚ t) ep h1 in
+        let hn : tau2 * suc d < tau1 * (d1 * (d1 * d1)) = omega (base.0 h2) in
+        subst (λ z. tau2 * z < tau1 * (d1 * (d1 * d1))) ec hn,
+      λ h.
+        let hn : tau2 * suc d < tau1 * (d1 * (d1 * d1)) =
+          subst (λ z. tau2 * z < tau1 * (d1 * (d1 * d1))) (sym ec) h in
+        let h2 = base.1 (omega hn) in
+        let h1 = subst (λ (t : ℚ). mk (frac tau2 0 0) <ℚ t) (sym ep) h2 in
+        subst (λ (t : ℚ). t <ℚ pred_inv_r3 tau1 d1 (suc k2)) (sym en) h1
+    )
+
+pub shallower_inv_r3_iff_nat : (mic1 d1 mic2 d2 : ℕ)
+    → ShallowerThanInvR3Rat mic1 d1 mic2 d2
+      ↔ (ValidTorsionPair mic1 d1 mic2 d2 × (d2 < d1)
+         × ((mic2 + d2) * (d2 * (d2 * d2)) < (mic1 + d1) * (d1 * (d1 * d1))))
+unfolding ShallowerThanInvR3Rat
+shallower_inv_r3_iff_nat mic1 d1 mic2 d2 = (
+  λ ((hv, hcl), hlt).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. nat (mic2 + d2) <ℚ pred_inv_r3 (mic1 + d1) d1 z) (sym e2) hlt in
+    let r = (pred_r3_gt_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).0 h1 in
+    (hv, hcl, subst (λ z. (mic2 + d2) * (z * (z * z)) < (mic1 + d1) * (d1 * (d1 * d1))) e2 r),
+  λ (hv, hcl, hlt).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hf.1 in
+    let h1 = subst (λ z. (mic2 + d2) * (z * (z * z)) < (mic1 + d1) * (d1 * (d1 * d1))) (sym e2) hlt in
+    let r = (pred_r3_gt_iff (mic1 + d1) d1 (mic2 + d2) (pred d2)).1 h1 in
+    ((hv, hcl), subst (λ z. nat (mic2 + d2) <ℚ pred_inv_r3 (mic1 + d1) d1 z) e2 r)
+)
+
+img_le_1pct_step : (a ks : ℕ)
+    → (image_residual_rat a (suc ks) ≤ℚ (1 // 100))
+      ↔ (400 * (a * (a * a)) ≤ suc ks * (suc ks * suc ks))
+img_le_1pct_step a ks =
+    let d = cube_den ks in
+    let el = image_residual_as_frac a ks in
+    let er : (1 // 100) ≡ mk (frac 1 0 99) = div_as_frac 1 99 in
+    let base = frac_le_frac_iff (4 * (a * (a * a))) d 1 99 in
+    let ec : suc d ≡ suc ks * (suc ks * suc ks) = suc_cube_eq ks in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ (1 // 100)) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac (4 * (a * (a * a))) 0 d) ≤ℚ t) er h1 in
+        let hn : 400 * (a * (a * a)) ≤ suc d = omega (base.0 h2) in
+        subst (λ z. 400 * (a * (a * a)) ≤ z) ec hn,
+      λ h.
+        let hn : 400 * (a * (a * a)) ≤ suc d = subst (λ z. 400 * (a * (a * a)) ≤ z) (sym ec) h in
+        let h2 = base.1 (omega hn) in
+        let h1 = subst (λ (t : ℚ). mk (frac (4 * (a * (a * a))) 0 d) ≤ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t ≤ℚ (1 // 100)) (sym el) h1
+    )
+
+pub image_residual_1pct_iff_nat : (a_rad s_sep : ℕ)
+    → ImageResidual1PctRat a_rad s_sep
+      ↔ (SpheresNonOverlap a_rad s_sep
+         × (400 * (a_rad * (a_rad * a_rad)) ≤ s_sep * (s_sep * s_sep)))
+unfolding ImageResidual1PctRat
+image_residual_1pct_iff_nat a_rad s_sep = (
+  λ (hno, hle).
+    let hf = (spheres_non_overlap_iff a_rad s_sep).0 hno in
+    let es : suc (pred s_sep) ≡ s_sep = suc-pred-eq_of_pos hf.0 in
+    let h1 = subst (λ z. image_residual_rat a_rad z ≤ℚ (1 // 100)) (sym es) hle in
+    let r = (img_le_1pct_step a_rad (pred s_sep)).0 h1 in
+    (hno, subst (λ z. 400 * (a_rad * (a_rad * a_rad)) ≤ z * (z * z)) es r),
+  λ (hno, hle).
+    let hf = (spheres_non_overlap_iff a_rad s_sep).0 hno in
+    let es : suc (pred s_sep) ≡ s_sep = suc-pred-eq_of_pos hf.0 in
+    let h1 = subst (λ z. 400 * (a_rad * (a_rad * a_rad)) ≤ z * (z * z)) (sym es) hle in
+    let r = (img_le_1pct_step a_rad (pred s_sep)).1 h1 in
+    (hno, subst (λ z. image_residual_rat a_rad z ≤ℚ (1 // 100)) es r)
+)
+
+zp_le_5pct_step : (ze kt : ℕ)
+    → ((ze // suc kt) ≤ℚ (1 // TOL_DEN)) ↔ (20 * ze ≤ suc kt)
+zp_le_5pct_step ze kt =
+    let el = div_as_frac ze kt in
+    let er : (1 // 20) ≡ mk (frac 1 0 19) = div_as_frac 1 19 in
+    let base = frac_le_frac_iff ze kt 1 19 in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ (1 // 20)) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac ze 0 kt) ≤ℚ t) er h1 in
+        omega (base.0 h2),
+      λ h.
+        let h2 = base.1 (omega h) in
+        let h1 = subst (λ (t : ℚ). mk (frac ze 0 kt) ≤ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t ≤ℚ (1 // 20)) (sym el) h1
+    )
+
+pub zero_point_5pct_iff_nat : (mic1 d1 mic2 d2 zero_err : ℕ)
+    → ZeroPoint5PctRat mic1 d1 mic2 d2 zero_err
+      ↔ (ValidTorsionPair mic1 d1 mic2 d2 × (20 * zero_err ≤ mic1 + d1))
+unfolding ZeroPoint5PctRat
+zero_point_5pct_iff_nat mic1 d1 mic2 d2 zero_err = (
+  λ (hv, hle).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let ht1 : 0 < mic1 + d1 = omega hf.0 in
+    let et : suc (pred (mic1 + d1)) ≡ mic1 + d1 = suc-pred-eq_of_pos ht1 in
+    let h1 = subst (λ z. (zero_err // z) ≤ℚ (1 // TOL_DEN)) (sym et) hle in
+    let r = (zp_le_5pct_step zero_err (pred (mic1 + d1))).0 h1 in
+    (hv, subst (λ z. 20 * zero_err ≤ z) et r),
+  λ (hv, hle).
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let ht1 : 0 < mic1 + d1 = omega hf.0 in
+    let et : suc (pred (mic1 + d1)) ≡ mic1 + d1 = suc-pred-eq_of_pos ht1 in
+    let h1 = subst (λ z. 20 * zero_err ≤ z) (sym et) hle in
+    let r = (zp_le_5pct_step zero_err (pred (mic1 + d1))).1 h1 in
+    (hv, subst (λ z. (zero_err // z) ≤ℚ (1 // TOL_DEN)) et r)
+)
+
+-- ── 4. Structural physics theorems (symmetry, transitivity, power-law bracket, exclusions)
+
+pub coulomb_exact_implies_within_tol5 : (mic1 d1 mic2 d2 : ℕ)
+    → CoulombExactRat mic1 d1 mic2 d2 → CoulombWithinTol5Rat mic1 d1 mic2 d2
+coulomb_exact_implies_within_tol5 mic1 d1 mic2 d2 h =
+    let (hv, eq) = (coulomb_exact_iff_nat mic1 d1 mic2 d2).0 h in
+    (coulomb_tol5_iff_nat mic1 d1 mic2 d2).1 (hv, omega eq, omega eq)
+
+pub coulomb_exact_sym : (mic1 d1 mic2 d2 : ℕ)
+    → CoulombExactRat mic1 d1 mic2 d2 → CoulombExactRat mic2 d2 mic1 d1
+coulomb_exact_sym mic1 d1 mic2 d2 h =
+    let (hv, eq) = (coulomb_exact_iff_nat mic1 d1 mic2 d2).0 h in
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    (coulomb_exact_iff_nat mic2 d2 mic1 d1).1
+      ((valid_torsion_pair_iff mic2 d2 mic1 d1).1 (hf.1, hf.0, hf.3, hf.2), sym eq)
+
+pub coulomb_exact_trans : (mic1 d1 mic2 d2 mic3 d3 : ℕ)
+    → CoulombExactRat mic1 d1 mic2 d2
+    → CoulombExactRat mic2 d2 mic3 d3
+    → CoulombExactRat mic1 d1 mic3 d3
+coulomb_exact_trans mic1 d1 mic2 d2 mic3 d3 h12 h23 =
+    let (hv12, eq12) = (coulomb_exact_iff_nat mic1 d1 mic2 d2).0 h12 in
+    let (hv23, eq23) = (coulomb_exact_iff_nat mic2 d2 mic3 d3).0 h23 in
+    let f12 = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv12 in
+    let f23 = (valid_torsion_pair_iff mic2 d2 mic3 d3).0 hv23 in
+    (coulomb_exact_iff_nat mic1 d1 mic3 d3).1
+      ((valid_torsion_pair_iff mic1 d1 mic3 d3).1 (f12.0, f23.1, f12.2, f23.3), eq12 ∙ eq23)
+
+-- Every exact inverse-square closer pair (d2 < d1) AUTOMATICALLY proves BOTH
+-- `SteeperThanInvRRat` (n > 1) and `ShallowerThanInvR3Rat` (n < 3)!
+pub coulomb_exact_closer_brackets_power_law : (mic1 d1 mic2 d2 : ℕ)
+    → CoulombExactRat mic1 d1 mic2 d2 → d2 < d1
+    → SteeperThanInvRRat mic1 d1 mic2 d2 × ShallowerThanInvR3Rat mic1 d1 mic2 d2
+coulomb_exact_closer_brackets_power_law mic1 d1 mic2 d2 hex hcl =
+    let (hv, eq) = (coulomb_exact_iff_nat mic1 d1 mic2 d2).0 hex in
+    let hf = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    let t1 = mic1 + d1 in
+    let t2 = mic2 + d2 in
+    let ht2 : 0 < t2 = omega hf.1 in
+    let ht1 : 0 < t1 = omega hf.0 in
+    let hd1 : 0 < d1 = hf.0 in
+    let hd2 : 0 < d2 = hf.1 in
+    -- For 1/r: t1 * d1 < t2 * d2 follows from (t1 * d1) * d2 < (t2 * d2) * d2, wait:
+    -- t1 * (d1 * d1) = t2 * (d2 * d2). Since d2 < d1 and t1 * d1 > 0:
+    -- (t1 * d1) * d2 < (t1 * d1) * d1 = t2 * (d2 * d2) = (t2 * d2) * d2!
+    let h_t1d1_pos : 0 < t1 * d1 = mul_pos_nat t1 d1 ht1 hd1 in
+    let h_mul_r1 : (t1 * d1) * d2 < (t1 * d1) * d1 = mul_lt_of_pos_left (t1 * d1) d2 d1 h_t1d1_pos hcl in
+    let h_eq_r1a : (t1 * d1) * d1 ≡ t1 * (d1 * d1) = omega in
+    let h_eq_r1b : (t2 * d2) * d2 ≡ t2 * (d2 * d2) = omega in
+    let h_r1_mul : (t1 * d1) * d2 < (t2 * d2) * d2 =
+      subst (λ z. (t1 * d1) * d2 < z) (sym h_eq_r1b)
+        (subst (λ z. (t1 * d1) * d2 < z) eq
+          (subst (λ z. (t1 * d1) * d2 < z) h_eq_r1a h_mul_r1)) in
+    let h_r1 : t1 * d1 < t2 * d2 =
+      elim (nat_le_dec (t2 * d2) (t1 * d1)) [
+        | inl hge ↦ absurd (omega (h_r1_mul, mul-le-mul_right d2 hge))
+        | inr hstrict ↦ hstrict
+      ] in
+    -- For 1/r^3: t2 * (d2 * (d2 * d2)) = (t2 * (d2 * d2)) * d2 = (t1 * (d1 * d1)) * d2
+    --          < (t1 * (d1 * d1)) * d1 = t1 * (d1 * (d1 * d1))!
+    let h_p1_pos : 0 < t1 * (d1 * d1) = mul_pos_nat t1 (d1 * d1) ht1 (mul_pos_nat d1 d1 hd1 hd1) in
+    let h_mul_r3 : (t1 * (d1 * d1)) * d2 < (t1 * (d1 * d1)) * d1 =
+      mul_lt_of_pos_left (t1 * (d1 * d1)) d2 d1 h_p1_pos hcl in
+    let h_eq_l3 : t2 * (d2 * (d2 * d2)) ≡ (t2 * (d2 * d2)) * d2 = omega in
+    let h_eq_r3 : (t1 * (d1 * d1)) * d1 ≡ t1 * (d1 * (d1 * d1)) = omega in
+    let h_r3 : t2 * (d2 * (d2 * d2)) < t1 * (d1 * (d1 * d1)) =
+      subst (λ z. z < t1 * (d1 * (d1 * d1))) (sym h_eq_l3)
+        (subst (λ z. (z * d2) < t1 * (d1 * (d1 * d1))) eq
+          (subst (λ z. (t1 * (d1 * d1)) * d2 < z) h_eq_r3 h_mul_r3)) in
+    ((steeper_inv_r_iff_nat mic1 d1 mic2 d2).1 (hv, hcl, h_r1),
+     (shallower_inv_r3_iff_nat mic1 d1 mic2 d2).1 (hv, hcl, h_r3))
+
+pub zero_d_excluded : (mic1 mic2 d2 : ℕ) → ¬ CoulombExactRat mic1 0 mic2 d2
+zero_d_excluded mic1 mic2 d2 h =
+    omega ((valid_torsion_pair_iff mic1 0 mic2 d2).0 ((coulomb_exact_iff_nat mic1 0 mic2 d2).0 h).0).0
+
+pub overlapping_spheres_excluded : (a_rad s_sep : ℕ) → s_sep ≤ 2 * a_rad → ¬ ImageResidual1PctRat a_rad s_sep
+overlapping_spheres_excluded a_rad s_sep hov h =
+    omega (hov, ((spheres_non_overlap_iff a_rad s_sep).0 ((image_residual_1pct_iff_nat a_rad s_sep).0 h).0).1)
+
+-- ── 5. Boolean evaluator bridges for default_tactic
+
+bool_eq_of_iff : (b1 b2 : Bool) → ((b1 ≡ true) ↔ (b2 ≡ true)) → b1 ≡ b2
+bool_eq_of_iff true true _ = refl
+bool_eq_of_iff false false _ = refl
+bool_eq_of_iff true false h = absurd (false≢true (h.0 refl))
+bool_eq_of_iff false true h = absurd (false≢true (h.1 refl))
+
+and_true_iff : (a b : Bool) → ((a && b) ≡ true) ↔ ((a ≡ true) × (b ≡ true))
+and_true_iff true true = (λ _. (refl, refl), λ _. refl)
+and_true_iff true false = (λ h. absurd (false≢true h), λ h. absurd (false≢true h.1))
+and_true_iff false _ = (λ h. absurd (false≢true h), λ h. absurd (false≢true h.0))
+
+nat_pos_b_iff : (n : ℕ) → (nat_pos_b n ≡ true) ↔ (0 < n)
+nat_pos_b_iff zero = (λ h. absurd (false≢true h), λ h. absurd omega)
+nat_pos_b_iff (suc _) = (λ _. omega, λ _. refl)
+
+not_true_iff_false : (b : Bool) → (not b ≡ true) ↔ (b ≡ false)
+not_true_iff_false true = (λ h. absurd (false≢true h), λ h. absurd (false≢true (sym h)))
+not_true_iff_false false = (λ _. refl, λ _. refl)
+
+nat_lt_b_iff : (x y : ℕ) → (nat_lt_b x y ≡ true) ↔ (x < y)
+nat_lt_b_iff x y = (
+  λ h. (leb-eq-false_iff y x).0 ((not_true_iff_false (leb y x)).0 h),
+  λ h. (not_true_iff_false (leb y x)).1 ((leb-eq-false_iff y x).1 h)
+)
+
+t_eq_true : (b : Bool) → T b → b ≡ true
+t_eq_true true _ = refl
+t_eq_true false e = elim e [ ]
+
+bool_false_of_ne_true : (b : Bool) → ¬ (b ≡ true) → b ≡ false
+bool_false_of_ne_true true h = absurd (h refl)
+bool_false_of_ne_true false _ = refl
+
+rat_leb_iff : (x y : ℚ) → (rat_leb x y ≡ true) ↔ (x ≤ℚ y)
+rat_leb_iff x y = (
+  λ h. leb→≤ x y (subst T (sym h) tt),
+  λ h. t_eq_true (rat_leb x y) (≤→leb x y h)
+)
+
+rat_eqb_iff : (x y : ℚ) → (rat_eqb x y ≡ true) ↔ (x ≡ y)
+rat_eqb_iff x y = (
+  λ h.
+    let (h1, h2) = (and_true_iff _ _).0 h in
+    ≤_antisymm x y ((rat_leb_iff x y).0 h1) ((rat_leb_iff y x).0 h2),
+  λ eq.
+    (and_true_iff _ _).1
+      ((rat_leb_iff x y).1 (≤_of_≡ x y eq),
+       (rat_leb_iff y x).1 (≤_of_≡ y x (sym eq)))
+)
+
+rat_ltb_iff : (x y : ℚ) → (rat_ltb x y ≡ true) ↔ (x <ℚ y)
+rat_ltb_iff x y = (
+  λ h.
+    let hf : rat_leb y x ≡ false = (not_true_iff_false (rat_leb y x)).0 h in
+    (rat_lt_iff_not_le x y).1 λ hle. false≢true (sym hf ∙ (rat_leb_iff y x).1 hle),
+  λ hlt.
+    let hnle : ¬ (y ≤ℚ x) = (rat_lt_iff_not_le x y).0 hlt in
+    (not_true_iff_false (rat_leb y x)).1
+      (bool_false_of_ne_true (rat_leb y x) λ e. hnle ((rat_leb_iff y x).0 e))
+)
+
+cond_guard_iff : {P Q : Type 0} (g c : Bool)
+    → ((g ≡ true) ↔ P) → ((c ≡ true) ↔ Q) → (cond g c false ≡ true) ↔ (P × Q)
+cond_guard_iff true c hg hc = (
+  λ h. (hg.0 refl, hc.0 h),
+  λ (_, hq). hc.1 hq
+)
+cond_guard_iff false _ hg _ = (
+  λ h. absurd (false≢true h),
+  λ (hp, _). absurd (false≢true (hg.1 hp))
+)
+
+pub valid_torsion_b_iff : (mic1 d1 mic2 d2 : ℕ)
+    → (valid_torsion_b mic1 d1 mic2 d2 ≡ true) ↔ ValidTorsionPair mic1 d1 mic2 d2
+valid_torsion_b_iff mic1 d1 mic2 d2 = (
+  λ h.
+    let (h123, h4) = (and_true_iff _ _).0 h in
+    let (h12, h3) = (and_true_iff _ _).0 h123 in
+    let (h1, h2) = (and_true_iff _ _).0 h12 in
+    (valid_torsion_pair_iff mic1 d1 mic2 d2).1
+      ((nat_pos_b_iff d1).0 h1, (nat_pos_b_iff d2).0 h2,
+       (leb-eq-true_iff (mic1 + d1) MAX_U16).0 h3, (leb-eq-true_iff (mic2 + d2) MAX_U16).0 h4),
+  λ hv.
+    let (h1, h2, h3, h4) = (valid_torsion_pair_iff mic1 d1 mic2 d2).0 hv in
+    (and_true_iff _ _).1
+      ((and_true_iff _ _).1
+        ((and_true_iff _ _).1 ((nat_pos_b_iff d1).1 h1, (nat_pos_b_iff d2).1 h2),
+         (leb-eq-true_iff (mic1 + d1) MAX_U16).1 h3),
+       (leb-eq-true_iff (mic2 + d2) MAX_U16).1 h4)
+)
+
+pub valid_closer_b_iff : (mic1 d1 mic2 d2 : ℕ)
+    → (valid_closer_b mic1 d1 mic2 d2 ≡ true) ↔ ValidCloserPair mic1 d1 mic2 d2
+valid_closer_b_iff mic1 d1 mic2 d2 = (
+  λ h.
+    let (hv, hc) = (and_true_iff _ _).0 h in
+    ((valid_torsion_b_iff mic1 d1 mic2 d2).0 hv, (nat_lt_b_iff d2 d1).0 hc),
+  λ (hv, hc).
+    (and_true_iff _ _).1 ((valid_torsion_b_iff mic1 d1 mic2 d2).1 hv, (nat_lt_b_iff d2 d1).1 hc)
+)
+
+pub coulomb_exact_b_iff : (mic1 d1 mic2 d2 : ℕ)
+    → (coulomb_exact_b mic1 d1 mic2 d2 ≡ true) ↔ CoulombExactRat mic1 d1 mic2 d2
+unfolding CoulombExactRat
+coulomb_exact_b_iff mic1 d1 mic2 d2 =
+    cond_guard_iff _ _ (valid_torsion_b_iff mic1 d1 mic2 d2)
+      (rat_eqb_iff (nat (total_torsion mic2 d2)) (pred_inv_r2 (total_torsion mic1 d1) d1 d2))
+
+pub coulomb_tol5_b_iff : (mic1 d1 mic2 d2 : ℕ)
+    → (coulomb_tol5_b mic1 d1 mic2 d2 ≡ true) ↔ CoulombWithinTol5Rat mic1 d1 mic2 d2
+unfolding CoulombWithinTol5Rat
+coulomb_tol5_b_iff mic1 d1 mic2 d2 =
+    cond_guard_iff _ _ (valid_torsion_b_iff mic1 d1 mic2 d2)
+      (rat_leb_iff
+        (abs (nat (total_torsion mic2 d2) -ℚ pred_inv_r2 (total_torsion mic1 d1) d1 d2))
+        (pred_inv_r2 (total_torsion mic1 d1) d1 d2 /ℚ nat TOL_DEN))
+
+pub steeper_inv_r_b_iff : (mic1 d1 mic2 d2 : ℕ)
+    → (steeper_inv_r_b mic1 d1 mic2 d2 ≡ true) ↔ SteeperThanInvRRat mic1 d1 mic2 d2
+unfolding SteeperThanInvRRat
+steeper_inv_r_b_iff mic1 d1 mic2 d2 =
+    cond_guard_iff _ _ (valid_closer_b_iff mic1 d1 mic2 d2)
+      (rat_ltb_iff (pred_inv_r (total_torsion mic1 d1) d1 d2) (nat (total_torsion mic2 d2)))
+
+pub shallower_inv_r3_b_iff : (mic1 d1 mic2 d2 : ℕ)
+    → (shallower_inv_r3_b mic1 d1 mic2 d2 ≡ true) ↔ ShallowerThanInvR3Rat mic1 d1 mic2 d2
+unfolding ShallowerThanInvR3Rat
+shallower_inv_r3_b_iff mic1 d1 mic2 d2 =
+    cond_guard_iff _ _ (valid_closer_b_iff mic1 d1 mic2 d2)
+      (rat_ltb_iff (nat (total_torsion mic2 d2)) (pred_inv_r3 (total_torsion mic1 d1) d1 d2))
+
+pub spheres_non_overlap_b_iff : (a_rad s_sep : ℕ)
+    → (spheres_non_overlap_b a_rad s_sep ≡ true) ↔ SpheresNonOverlap a_rad s_sep
+spheres_non_overlap_b_iff a_rad s_sep = (
+  λ h.
+    let (h1, h2) = (and_true_iff _ _).0 h in
+    (spheres_non_overlap_iff a_rad s_sep).1 ((nat_pos_b_iff s_sep).0 h1, (nat_lt_b_iff (2 * a_rad) s_sep).0 h2),
+  λ hv.
+    let (h1, h2) = (spheres_non_overlap_iff a_rad s_sep).0 hv in
+    (and_true_iff _ _).1 ((nat_pos_b_iff s_sep).1 h1, (nat_lt_b_iff (2 * a_rad) s_sep).1 h2)
+)
+
+pub image_residual_1pct_b_iff : (a_rad s_sep : ℕ)
+    → (image_residual_1pct_b a_rad s_sep ≡ true) ↔ ImageResidual1PctRat a_rad s_sep
+unfolding ImageResidual1PctRat
+image_residual_1pct_b_iff a_rad s_sep =
+    cond_guard_iff _ _ (spheres_non_overlap_b_iff a_rad s_sep)
+      (rat_leb_iff (image_residual_rat a_rad s_sep) (1 // 100))
+
+pub zero_point_5pct_b_iff : (mic1 d1 mic2 d2 zero_err : ℕ)
+    → (zero_point_5pct_b mic1 d1 mic2 d2 zero_err ≡ true) ↔ ZeroPoint5PctRat mic1 d1 mic2 d2 zero_err
+unfolding ZeroPoint5PctRat
+zero_point_5pct_b_iff mic1 d1 mic2 d2 zero_err =
+    cond_guard_iff _ _ (valid_torsion_b_iff mic1 d1 mic2 d2)
+      (rat_leb_iff (zero_err // total_torsion mic1 d1) (1 // TOL_DEN))
+
+pub bool_eq_valid_torsion : (r : Bool) (mic1 d1 mic2 d2 : ℕ)
+    → ((r ≡ true) ↔ ValidTorsionPair mic1 d1 mic2 d2) → r ≡ valid_torsion_b mic1 d1 mic2 d2
+bool_eq_valid_torsion r mic1 d1 mic2 d2 h =
+    bool_eq_of_iff r (valid_torsion_b mic1 d1 mic2 d2)
+      (λ hr. (valid_torsion_b_iff mic1 d1 mic2 d2).1 (h.0 hr),
+       λ hb. h.1 ((valid_torsion_b_iff mic1 d1 mic2 d2).0 hb))
+
+pub bool_eq_coulomb_exact : (r : Bool) (mic1 d1 mic2 d2 : ℕ)
+    → ((r ≡ true) ↔ CoulombExactRat mic1 d1 mic2 d2) → r ≡ coulomb_exact_b mic1 d1 mic2 d2
+bool_eq_coulomb_exact r mic1 d1 mic2 d2 h =
+    bool_eq_of_iff r (coulomb_exact_b mic1 d1 mic2 d2)
+      (λ hr. (coulomb_exact_b_iff mic1 d1 mic2 d2).1 (h.0 hr),
+       λ hb. h.1 ((coulomb_exact_b_iff mic1 d1 mic2 d2).0 hb))
+
+pub bool_eq_coulomb_tol5 : (r : Bool) (mic1 d1 mic2 d2 : ℕ)
+    → ((r ≡ true) ↔ CoulombWithinTol5Rat mic1 d1 mic2 d2) → r ≡ coulomb_tol5_b mic1 d1 mic2 d2
+bool_eq_coulomb_tol5 r mic1 d1 mic2 d2 h =
+    bool_eq_of_iff r (coulomb_tol5_b mic1 d1 mic2 d2)
+      (λ hr. (coulomb_tol5_b_iff mic1 d1 mic2 d2).1 (h.0 hr),
+       λ hb. h.1 ((coulomb_tol5_b_iff mic1 d1 mic2 d2).0 hb))
+
+pub bool_eq_steeper_inv_r : (r : Bool) (mic1 d1 mic2 d2 : ℕ)
+    → ((r ≡ true) ↔ SteeperThanInvRRat mic1 d1 mic2 d2) → r ≡ steeper_inv_r_b mic1 d1 mic2 d2
+bool_eq_steeper_inv_r r mic1 d1 mic2 d2 h =
+    bool_eq_of_iff r (steeper_inv_r_b mic1 d1 mic2 d2)
+      (λ hr. (steeper_inv_r_b_iff mic1 d1 mic2 d2).1 (h.0 hr),
+       λ hb. h.1 ((steeper_inv_r_b_iff mic1 d1 mic2 d2).0 hb))
+
+pub bool_eq_shallower_inv_r3 : (r : Bool) (mic1 d1 mic2 d2 : ℕ)
+    → ((r ≡ true) ↔ ShallowerThanInvR3Rat mic1 d1 mic2 d2) → r ≡ shallower_inv_r3_b mic1 d1 mic2 d2
+bool_eq_shallower_inv_r3 r mic1 d1 mic2 d2 h =
+    bool_eq_of_iff r (shallower_inv_r3_b mic1 d1 mic2 d2)
+      (λ hr. (shallower_inv_r3_b_iff mic1 d1 mic2 d2).1 (h.0 hr),
+       λ hb. h.1 ((shallower_inv_r3_b_iff mic1 d1 mic2 d2).0 hb))
+
+pub bool_eq_spheres_non_overlap : (r : Bool) (a_rad s_sep : ℕ)
+    → ((r ≡ true) ↔ SpheresNonOverlap a_rad s_sep) → r ≡ spheres_non_overlap_b a_rad s_sep
+bool_eq_spheres_non_overlap r a_rad s_sep h =
+    bool_eq_of_iff r (spheres_non_overlap_b a_rad s_sep)
+      (λ hr. (spheres_non_overlap_b_iff a_rad s_sep).1 (h.0 hr),
+       λ hb. h.1 ((spheres_non_overlap_b_iff a_rad s_sep).0 hb))
+
+pub bool_eq_image_residual_1pct : (r : Bool) (a_rad s_sep : ℕ)
+    → ((r ≡ true) ↔ ImageResidual1PctRat a_rad s_sep) → r ≡ image_residual_1pct_b a_rad s_sep
+bool_eq_image_residual_1pct r a_rad s_sep h =
+    bool_eq_of_iff r (image_residual_1pct_b a_rad s_sep)
+      (λ hr. (image_residual_1pct_b_iff a_rad s_sep).1 (h.0 hr),
+       λ hb. h.1 ((image_residual_1pct_b_iff a_rad s_sep).0 hb))
+
+pub bool_eq_zero_point_5pct : (r : Bool) (mic1 d1 mic2 d2 zero_err : ℕ)
+    → ((r ≡ true) ↔ ZeroPoint5PctRat mic1 d1 mic2 d2 zero_err) → r ≡ zero_point_5pct_b mic1 d1 mic2 d2 zero_err
+bool_eq_zero_point_5pct r mic1 d1 mic2 d2 zero_err h =
+    bool_eq_of_iff r (zero_point_5pct_b mic1 d1 mic2 d2 zero_err)
+      (λ hr. (zero_point_5pct_b_iff mic1 d1 mic2 d2 zero_err).1 (h.0 hr),
+       λ hb. h.1 ((zero_point_5pct_b_iff mic1 d1 mic2 d2 zero_err).0 hb))
+
+pub flag_bit_bound : (b : Bool) (m : ℕ) → flag_bit b m ≤ m
+flag_bit_bound true _ = omega
+flag_bit_bound false _ = omega
+
+pub prod1_valid : (mic1 d1 mic2 d2 : ℕ) → valid_torsion_b mic1 d1 mic2 d2 ≡ true
+    → coulomb_prod1_spec mic1 d1 mic2 d2 ≡ (mic1 + d1) * (d1 * d1)
+prod1_valid mic1 d1 mic2 d2 h =
+    ap (λ b. cond b ((mic1 + d1) * (d1 * d1)) 0) h
+
+pub prod1_invalid : (mic1 d1 mic2 d2 : ℕ) → valid_torsion_b mic1 d1 mic2 d2 ≡ false
+    → coulomb_prod1_spec mic1 d1 mic2 d2 ≡ 0
+prod1_invalid mic1 d1 mic2 d2 h =
+    ap (λ b. cond b ((mic1 + d1) * (d1 * d1)) 0) h
+
+pub prod2_valid : (mic1 d1 mic2 d2 : ℕ) → valid_torsion_b mic1 d1 mic2 d2 ≡ true
+    → coulomb_prod2_spec mic1 d1 mic2 d2 ≡ (mic2 + d2) * (d2 * d2)
+prod2_valid mic1 d1 mic2 d2 h =
+    ap (λ b. cond b ((mic2 + d2) * (d2 * d2)) 0) h
+
+pub prod2_invalid : (mic1 d1 mic2 d2 : ℕ) → valid_torsion_b mic1 d1 mic2 d2 ≡ false
+    → coulomb_prod2_spec mic1 d1 mic2 d2 ≡ 0
+prod2_invalid mic1 d1 mic2 d2 h =
+    ap (λ b. cond b ((mic2 + d2) * (d2 * d2)) 0) h
+
+-- ── 6. Primary Coulomb (1785, pp. 573-576) & IEEE-754 f64 failure witnesses
+
+-- (a) Coulomb 1785 Trials 1-2 in exact half-degrees: (mic1=0, d1=72) -> (mic2=252, d2=36):
+--     Exact 1/r^2 (tau*d^2 = 373,248), brackets 1 < n < 3, image residual <= 1% (a=15, s=297),
+--     yet FAILS 5% zero-point gate without pre-twist (zero_err=6 half-deg = 3 deg -> 8.33% > 5%)!
+pub witness_coulomb_1785_trials_1_2_no_pretwist :
+    CoulombExactRat 0 72 252 36
+    × SteeperThanInvRRat 0 72 252 36
+    × ShallowerThanInvR3Rat 0 72 252 36
+    × ImageResidual1PctRat 15 297
+    × ¬ ZeroPoint5PctRat 0 72 252 36 6
+witness_coulomb_1785_trials_1_2_no_pretwist =
+    let hex : CoulombExactRat 0 72 252 36 =
+      (coulomb_exact_iff_nat 0 72 252 36).1
+        ((valid_torsion_pair_iff 0 72 252 36).1 (omega, omega, omega, omega), refl) in
+    let (hs1, hs3) = coulomb_exact_closer_brackets_power_law 0 72 252 36 hex omega in
+    (hex, hs1, hs3,
+     (image_residual_1pct_iff_nat 15 297).1 ((spheres_non_overlap_iff 15 297).1 (omega, omega), omega),
+     λ hzp. omega ((zero_point_5pct_iff_nat 0 72 252 36 6).0 hzp).1)
+
+-- (b) Coulomb 1785 Footnote 1 pre-twisted Trials 1-2 (mic1=72, d1=72 -> tau1=144 half-deg = 72 deg):
+--     Now passes 5% zero-point gate at zero_err=6 (3/72 = 4.17% <= 5%) AND Trial 2 image bound (a=15, s=150)!
+pub witness_coulomb_1785_pretwisted_passes :
+    CoulombExactRat 72 72 540 36
+    × ImageResidual1PctRat 15 150
+    × ZeroPoint5PctRat 72 72 540 36 6
+witness_coulomb_1785_pretwisted_passes =
+    let hv = (valid_torsion_pair_iff 72 72 540 36).1 (omega, omega, omega, omega) in
+    ((coulomb_exact_iff_nat 72 72 540 36).1 (hv, refl),
+     (image_residual_1pct_iff_nat 15 150).1 ((spheres_non_overlap_iff 15 150).1 (omega, omega), omega),
+     (zero_point_5pct_iff_nat 72 72 540 36 6).1 (hv, omega))
+
+-- (c) Coulomb 1785 Raw Trial 3 (mic2=1134, d2=17 -> tau2=1151 half-deg = 575.5 deg, d2=8.5 deg):
+--     Rejected by 5% 1/r^2 tolerance (-10.88%) AND rejected by 1% image-charge bound at a=1.0, s=7.1
+--     (1.118% > 1%), YET formally proves 1 < n < 3 (refutes both 1/r and 1/r^3)!
+pub witness_coulomb_1785_trial3_raw :
+    ¬ CoulombWithinTol5Rat 0 72 1134 17
+    × SteeperThanInvRRat 0 72 1134 17
+    × ShallowerThanInvR3Rat 0 72 1134 17
+    × ¬ ImageResidual1PctRat 10 71
+witness_coulomb_1785_trial3_raw =
+    let hv = (valid_torsion_pair_iff 0 72 1134 17).1 (omega, omega, omega, omega) in
+    (λ htol. omega ((coulomb_tol5_iff_nat 0 72 1134 17).0 htol).1,
+     (steeper_inv_r_iff_nat 0 72 1134 17).1 (hv, omega, omega),
+     (shallower_inv_r3_iff_nat 0 72 1134 17).1 (hv, omega, omega),
+     λ himg. omega ((image_residual_1pct_iff_nat 10 71).0 himg).1)
+
+-- (d) Micrometer-only trap (Coulomb 1785 Trials 2-3: mic2=252, d2=36 vs mic3=1134, d3=17):
+--     Using micrometer angles alone yields 1134*17^2 / (252*36^2) = 327726/326592 = 289/288
+--     (+0.347%, falsely accepted!), whereas true total torsion tau = mic + d yields
+--     1151*17^2 / (288*36^2) = 332639/373248 (-10.88%, formally rejected at 5% tolerance!).
+pub witness_micrometer_only_trap_289_288 :
+    ¬ CoulombWithinTol5Rat 252 36 1134 17
+    × (288 * (1134 * (17 * 17)) ≡ 289 * (252 * (36 * 36)))
+witness_micrometer_only_trap_289_288 = (
+    λ htol. omega ((coulomb_tol5_iff_nat 252 36 1134 17).0 htol).1,
+    refl
+)
+
+-- (e) IEEE-754 f64 rational-division failure witnesses:
+--     1/r^2 exact match (9, 391, 189, 340): 400*(391/340)^2 = 529 (f64 gives 528.9999999999999 != 529!),
+--     1/r^3 exact tie (20, 7980, 1661, 7600): 8000*(7980/7600)^3 = 9261 (f64 falsely sets ShallowerThanInvR3!).
+pub witness_f64_exact_r2_and_r3_tie :
+    CoulombExactRat 9 391 189 340
+    × ¬ ShallowerThanInvR3Rat 20 7980 1661 7600
+witness_f64_exact_r2_and_r3_tie = (
+    (coulomb_exact_iff_nat 9 391 189 340).1
+      ((valid_torsion_pair_iff 9 391 189 340).1 (omega, omega, omega, omega), refl),
+    λ h. omega ((shallower_inv_r3_iff_nat 20 7980 1661 7600).0 h).2
+)
+
+pub ruleset default_tactic = (
+  auto,
+  sq_u16_bound,
+  cube_u16_bound,
+  prod_u64_bound,
+  scaled_tol_u64_bound,
+  cube_prod_u64_bound,
+  img_num_u64_bound,
+  flag_bit_bound,
+  prod1_valid,
+  prod1_invalid,
+  prod2_valid,
+  prod2_invalid,
+  valid_torsion_pair_iff,
+  spheres_non_overlap_iff,
+  coulomb_exact_iff_nat,
+  coulomb_tol5_iff_nat,
+  steeper_inv_r_iff_nat,
+  shallower_inv_r3_iff_nat,
+  image_residual_1pct_iff_nat,
+  zero_point_5pct_iff_nat,
+  valid_torsion_b_iff,
+  valid_closer_b_iff,
+  coulomb_exact_b_iff,
+  coulomb_tol5_b_iff,
+  steeper_inv_r_b_iff,
+  shallower_inv_r3_b_iff,
+  spheres_non_overlap_b_iff,
+  image_residual_1pct_b_iff,
+  zero_point_5pct_b_iff,
+  bool_eq_valid_torsion,
+  bool_eq_coulomb_exact,
+  bool_eq_coulomb_tol5,
+  bool_eq_steeper_inv_r,
+  bool_eq_shallower_inv_r3,
+  bool_eq_spheres_non_overlap,
+  bool_eq_image_residual_1pct,
+  bool_eq_zero_point_5pct
+)

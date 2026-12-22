@@ -1,0 +1,205 @@
+-- First-principles anti-cheating rational specifications for Stage 2/3 Coulomb
+-- 1785 Torsion-Balance Inverse-Square Verification, Power-Law Discrimination
+-- (1/r vs 1/r^2 vs 1/r^3), Finite-Sphere Image-Charge Bound, & Zero-Point Gate
+-- (`openscilang_coulomb_core`; C.-A. Coulomb, *Premier Mémoire sur l'Électricité
+-- et le Magnétisme*, *Mém. Acad. Roy. Sci.* 1785, pp. 573-576; Featured Task `#25`,
+-- `coulomb-source`).
+--
+-- Unifies all four physical & metrology pillars directly in `native.Rat` (Q):
+--   1. Total-torsion contract (`tau = mic + d`, excluding micrometer-only errors
+--      and zero-separation 1/0 singularities):
+--        - `ValidTorsionPair mic1 d1 mic2 d2`: `0 < d1`, `0 < d2`, `mic1 + d1 <= 65535`,
+--          `mic2 + d2 <= 65535`.
+--        - `CoulombExactRat`: `tau2 == tau1 * (d1 / d2)^2` in Q.
+--        - `CoulombWithinTol5Rat`: `|tau2 - tau2_pred| <= tau2_pred / 20` (5%) in Q.
+--   2. Strict power-law exponent discrimination (`1 < n < 3`) for closer pairs (`d2 < d1`):
+--        - `SteeperThanInvRRat`:     `tau1 * (d1 / d2) < tau2` in Q (refutes 1/r).
+--        - `ShallowerThanInvR3Rat`:  `tau2 < tau1 * (d1 / d2)^3` in Q (refutes 1/r^3).
+--   3. Finite-sphere conductor dipole-image residual bound (Maxwell / Lekner leading
+--      attractive deficit `delta_img = 4 * (a / s)^3` for equal conducting spheres of
+--      radius `a` at center-to-center chord separation `s > 2*a`):
+--        - `SpheresNonOverlap a s`:  `0 < s` and `2 * a < s`.
+--        - `ImageResidual1PctRat`:   `4 * (a / s)^3 <= 1 / 100` in Q.
+--   4. Zero-point uncertainty gate (Coulomb 1785 Footnote 1, p. 574: 2-3 deg zero-point
+--      error vs Trial 1 pre-twist recommendation):
+--        - `ZeroPoint5PctRat`:       `zero_err / tau1 <= 1 / 20` in Q.
+--
+-- Anti-cheating design:
+--   * Every physical predicate and every bit of `coulomb_flags_spec` is stated
+--     DIRECTLY in `native.Rat` (Q) without pre-clearing denominators `19..21`,
+--     `tau * d^3`, `400 * a^3`, or `20 * zero_err`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from native.Rat use
+    abs, leb as rat_leb, nat, ℚ,
+    ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.Path use ◌≡◌
+
+abbrev pub MAX_U16 : ℕ
+MAX_U16 = 65535
+
+abbrev pub TOL_DEN : ℕ
+TOL_DEN = 20
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub nat_lt_b : ℕ → ℕ → Bool
+nat_lt_b x y = not (leb y x)
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+-- ---- 1. Total-torsion & inverse-square specifications in native.Rat ----
+
+abbrev pub total_torsion : ℕ → ℕ → ℕ
+total_torsion mic d = mic + d
+
+unfoldable pub ValidTorsionPair : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidTorsionPair mic1 d1 mic2 d2 =
+    (0 < d1) × (0 < d2) × (mic1 + d1 ≤ MAX_U16) × (mic2 + d2 ≤ MAX_U16)
+
+abbrev pub ValidCloserPair : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidCloserPair mic1 d1 mic2 d2 = ValidTorsionPair mic1 d1 mic2 d2 × (d2 < d1)
+
+abbrev pub pred_inv_r : ℕ → ℕ → ℕ → ℚ
+pred_inv_r tau1 d1 d2 = nat tau1 *ℚ (d1 // d2)
+
+abbrev pub pred_inv_r2 : ℕ → ℕ → ℕ → ℚ
+pred_inv_r2 tau1 d1 d2 = nat tau1 *ℚ ((d1 // d2) *ℚ (d1 // d2))
+
+abbrev pub pred_inv_r3 : ℕ → ℕ → ℕ → ℚ
+pred_inv_r3 tau1 d1 d2 = nat tau1 *ℚ ((d1 // d2) *ℚ ((d1 // d2) *ℚ (d1 // d2)))
+
+unfoldable pub CoulombExactRat : ℕ → ℕ → ℕ → ℕ → Type 0
+CoulombExactRat mic1 d1 mic2 d2 =
+    ValidTorsionPair mic1 d1 mic2 d2
+    × (nat (total_torsion mic2 d2) ≡ pred_inv_r2 (total_torsion mic1 d1) d1 d2)
+
+unfoldable pub CoulombWithinTol5Rat : ℕ → ℕ → ℕ → ℕ → Type 0
+CoulombWithinTol5Rat mic1 d1 mic2 d2 =
+    ValidTorsionPair mic1 d1 mic2 d2
+    × (abs (nat (total_torsion mic2 d2) -ℚ pred_inv_r2 (total_torsion mic1 d1) d1 d2)
+       ≤ℚ pred_inv_r2 (total_torsion mic1 d1) d1 d2 /ℚ nat TOL_DEN)
+
+-- ---- 2. Power-law discrimination (1/r vs 1/r^2 vs 1/r^3) in native.Rat ----
+
+unfoldable pub SteeperThanInvRRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SteeperThanInvRRat mic1 d1 mic2 d2 =
+    ValidCloserPair mic1 d1 mic2 d2
+    × (pred_inv_r (total_torsion mic1 d1) d1 d2 <ℚ nat (total_torsion mic2 d2))
+
+unfoldable pub ShallowerThanInvR3Rat : ℕ → ℕ → ℕ → ℕ → Type 0
+ShallowerThanInvR3Rat mic1 d1 mic2 d2 =
+    ValidCloserPair mic1 d1 mic2 d2
+    × (nat (total_torsion mic2 d2) <ℚ pred_inv_r3 (total_torsion mic1 d1) d1 d2)
+
+-- ---- 3. Finite-sphere dipole image-charge bound (4 * (a/s)^3 <= 1/100) ----
+
+unfoldable pub SpheresNonOverlap : ℕ → ℕ → Type 0
+SpheresNonOverlap a_rad s_sep = (0 < s_sep) × (2 * a_rad < s_sep)
+
+abbrev pub image_residual_rat : ℕ → ℕ → ℚ
+image_residual_rat a_rad s_sep =
+    nat 4 *ℚ ((a_rad // s_sep) *ℚ ((a_rad // s_sep) *ℚ (a_rad // s_sep)))
+
+unfoldable pub ImageResidual1PctRat : ℕ → ℕ → Type 0
+ImageResidual1PctRat a_rad s_sep =
+    SpheresNonOverlap a_rad s_sep
+    × (image_residual_rat a_rad s_sep ≤ℚ (1 // 100))
+
+-- ---- 4. Zero-point uncertainty gate (zero_err / tau1 <= 1/20) ----
+
+unfoldable pub ZeroPoint5PctRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ZeroPoint5PctRat mic1 d1 mic2 d2 zero_err =
+    ValidTorsionPair mic1 d1 mic2 d2
+    × ((zero_err // total_torsion mic1 d1) ≤ℚ (1 // TOL_DEN))
+
+-- ---- 5. Pure anti-cheating decidable Q evaluators for all 8 output flag bits ----
+
+abbrev pub valid_torsion_b : ℕ → ℕ → ℕ → ℕ → Bool
+valid_torsion_b mic1 d1 mic2 d2 =
+    nat_pos_b d1 && nat_pos_b d2 && leb (mic1 + d1) MAX_U16 && leb (mic2 + d2) MAX_U16
+
+abbrev pub valid_closer_b : ℕ → ℕ → ℕ → ℕ → Bool
+valid_closer_b mic1 d1 mic2 d2 = valid_torsion_b mic1 d1 mic2 d2 && nat_lt_b d2 d1
+
+abbrev pub coulomb_exact_b : ℕ → ℕ → ℕ → ℕ → Bool
+coulomb_exact_b mic1 d1 mic2 d2 =
+    cond (valid_torsion_b mic1 d1 mic2 d2)
+      (rat_eqb (nat (total_torsion mic2 d2)) (pred_inv_r2 (total_torsion mic1 d1) d1 d2))
+      false
+
+abbrev pub coulomb_tol5_b : ℕ → ℕ → ℕ → ℕ → Bool
+coulomb_tol5_b mic1 d1 mic2 d2 =
+    cond (valid_torsion_b mic1 d1 mic2 d2)
+      (rat_leb
+        (abs (nat (total_torsion mic2 d2) -ℚ pred_inv_r2 (total_torsion mic1 d1) d1 d2))
+        (pred_inv_r2 (total_torsion mic1 d1) d1 d2 /ℚ nat TOL_DEN))
+      false
+
+abbrev pub steeper_inv_r_b : ℕ → ℕ → ℕ → ℕ → Bool
+steeper_inv_r_b mic1 d1 mic2 d2 =
+    cond (valid_closer_b mic1 d1 mic2 d2)
+      (rat_ltb (pred_inv_r (total_torsion mic1 d1) d1 d2) (nat (total_torsion mic2 d2)))
+      false
+
+abbrev pub shallower_inv_r3_b : ℕ → ℕ → ℕ → ℕ → Bool
+shallower_inv_r3_b mic1 d1 mic2 d2 =
+    cond (valid_closer_b mic1 d1 mic2 d2)
+      (rat_ltb (nat (total_torsion mic2 d2)) (pred_inv_r3 (total_torsion mic1 d1) d1 d2))
+      false
+
+abbrev pub spheres_non_overlap_b : ℕ → ℕ → Bool
+spheres_non_overlap_b a_rad s_sep = nat_pos_b s_sep && nat_lt_b (2 * a_rad) s_sep
+
+abbrev pub image_residual_1pct_b : ℕ → ℕ → Bool
+image_residual_1pct_b a_rad s_sep =
+    cond (spheres_non_overlap_b a_rad s_sep)
+      (rat_leb (image_residual_rat a_rad s_sep) (1 // 100))
+      false
+
+abbrev pub zero_point_5pct_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+zero_point_5pct_b mic1 d1 mic2 d2 zero_err =
+    cond (valid_torsion_b mic1 d1 mic2 d2)
+      (rat_leb (zero_err // total_torsion mic1 d1) (1 // TOL_DEN))
+      false
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+-- 8-bit status word computed directly from the anti-cheating Q predicates.
+abbrev pub coulomb_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+coulomb_flags_spec mic1 d1 mic2 d2 a_rad s_sep zero_err =
+    flag_bit (valid_torsion_b mic1 d1 mic2 d2) 1
+    + flag_bit (coulomb_exact_b mic1 d1 mic2 d2) 2
+    + flag_bit (coulomb_tol5_b mic1 d1 mic2 d2) 4
+    + flag_bit (steeper_inv_r_b mic1 d1 mic2 d2) 8
+    + flag_bit (shallower_inv_r3_b mic1 d1 mic2 d2) 16
+    + flag_bit (spheres_non_overlap_b a_rad s_sep) 32
+    + flag_bit (image_residual_1pct_b a_rad s_sep) 64
+    + flag_bit (zero_point_5pct_b mic1 d1 mic2 d2 zero_err) 128
+
+-- Exact cleared-denominator witness outputs (0 when torsion pair is invalid).
+abbrev pub coulomb_prod1_spec : ℕ → ℕ → ℕ → ℕ → ℕ
+coulomb_prod1_spec mic1 d1 mic2 d2 =
+    cond (valid_torsion_b mic1 d1 mic2 d2) ((mic1 + d1) * (d1 * d1)) 0
+
+abbrev pub coulomb_prod2_spec : ℕ → ℕ → ℕ → ℕ → ℕ
+coulomb_prod2_spec mic1 d1 mic2 d2 =
+    cond (valid_torsion_b mic1 d1 mic2 d2) ((mic2 + d2) * (d2 * d2)) 0
+
+abbrev pub img_num_spec : ℕ → ℕ
+img_num_spec a_rad = 400 * (a_rad * (a_rad * a_rad))
+
+abbrev pub img_den_spec : ℕ → ℕ
+img_den_spec s_sep = s_sep * (s_sep * s_sep)
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1
