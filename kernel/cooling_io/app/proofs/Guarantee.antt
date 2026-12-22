@@ -1,0 +1,39 @@
+-- Independent whole-program guarantee check for `cooling_io` and `cooling_io.o3`.
+-- Fails `claim = refl` if `main` loses `#[never_panics]` or alters `Streaming` / `Exits`.
+from RattleGenerated.Prelude use ThisTarget
+mod Guarantee ⦃this_target : ThisTarget⦄ where
+
+from Rattle.cooling_io.contracts use main-guarantee
+use Rattle.cooling_io.specs as specs
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from Rattle.std.specs.Lemmas.Claims use AlwaysOfCalls, EndsOfCalls
+from RattleGenerated.Logic.Special use Both
+from RattleIntegers.Integer use pos
+from std.Bool use false, false≢true, true
+from std.List use [], ◌∷◌
+from std.Option use none
+from std.Path use refl, ◌≡◌
+
+claim {𝓁} : main-guarantee {𝓁} ≡ λ _. record {
+  always = AlwaysOfCalls specs.Streaming;
+  ensures = EndsOfCalls specs.Streaming λ status calls. Both {𝓁, _, _} (Unit {0}) (specs.Exits status calls);
+  may_panic = false;
+  total = none;
+  detaches = true;
+  limit = none;
+}
+claim = refl
+
+abbrev empty_read : Exchange
+empty_read = record {
+  request = record { name = "read"; arguments = [ 0, 0 ]; sent = [] };
+  received = [ [] ];
+  result = pos 0;
+}
+
+is_no_transfer : is_transfer "read" 0 empty_read ≡ false
+is_no_transfer = refl
+
+-- A zero-byte read cannot satisfy `IsDone`.
+cannot_stop_on_empty_read : ¬ specs.IsDone [ empty_read ]
+cannot_stop_on_empty_read ((_, is_behind), _) = false≢true (is_behind.0).0

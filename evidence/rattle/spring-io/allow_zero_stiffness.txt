@@ -1,0 +1,70 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_spring_io_abc9ac_1__8bc26hz/app:spring_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_spring_io_abc9ac_1__8bc26hz/app:spring_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_spring_io_abc9ac_1__8bc26hz/app:spring_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_spring_io_abc9ac_1__8bc26hz/core/BUILD.bazel:3:15: Checking the theorem of //osc_spring_io_abc9ac_1__8bc26hz/core:openscilang_spring_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_spring_io_abc9ac_1__8bc26hz/core:openscilang_spring_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring_core --output bazel-out/k8-fastbuild/bin/osc_spring_io_abc9ac_1__8bc26hz/core/openscilang_spring_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `valid_spring_system` has goals that its tactic doesn't prove
+  --> osc_spring_io_abc9ac_1__8bc26hz/core/src/lib.rt:12:1
+   |
+12 | pub fn valid_spring_system(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { k1 : ℕ; k2 : ℕ; force : ℕ; load_a : ℕ; beam_l : ℕ; }
+      ranges : { k1 : args.k1 < (2 ^ 16); k2 : args.k2 < (2 ^ 16); force : args.force < (2 ^ 16); load_a : args.load_a < (2 ^ 16); beam_l : args.beam_l < (2 ^ 16); }
+      after-if-k1-ge0 : { value : Bool; branch :
+      | inl way
+        if-k1-ge0 : { is : 0 ≤ args.k1; }
+        if-k2-gt0 : { is : 0 < args.k2; }
+        if-force-gt0 : { is : 0 < args.force; }
+        if-beam_l-gt0 : { is : 0 < args.beam_l; }
+        if-beam_l-le16383 : { is : args.beam_l ≤ 16383; }
+        if-load_a-beam_l : { is : args.load_a ≤ args.beam_l; }
+        value-is : after-if-k1-ge0.value ≡ true
+      | inr way
+        not-then-k1-ge0 : { branch :
+        | inl way
+          if-k1-ge0 : { is : args.k1 < 0; }
+        | inr (inl way)
+          if-k1-ge0 : { is : 0 ≤ args.k1; }
+          if-k2-gt0 : { is : args.k2 ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-k1-ge0
+          if-k2-gt0 : { is : 0 < args.k2; }
+          if-force-gt0 : { is : args.force ≤ 0; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-k2-gt0
+          if-force-gt0 : { is : 0 < args.force; }
+          if-beam_l-gt0 : { is : args.beam_l ≤ 0; }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-force-gt0
+          if-beam_l-gt0 : { is : 0 < args.beam_l; }
+          if-beam_l-le16383 : { is : 16383 < args.beam_l; }
+        | inr (inr (inr (inr (inr way))))
+          -- as in the way before, through if-beam_l-gt0
+          if-beam_l-le16383 : { is : args.beam_l ≤ 16383; }
+          if-load_a-beam_l : { is : args.beam_l < args.load_a; }
+        }
+        value-is : after-if-k1-ge0.value ≡ false
+      }
+    goal returns, line 15 : ⟦(result ≡ true) ↔ specs.ValidSpringSystem k1 k2 force load_a beam_l⟧ where k1 = args.k1, k2 = args.k2, force = args.force, load_a = args.load_a, beam_l = args.beam_l, result = after-if-k1-ge0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring_core.crate.needs use valid_spring_system-returns-goal
+      pub valid_spring_system-returns {𝓁} : valid_spring_system-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid_spring_system-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_spring_io_abc9ac_1__8bc26hz/app:spring_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.671s, Critical Path: 1.53s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

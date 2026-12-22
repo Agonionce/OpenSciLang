@@ -1,0 +1,57 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_galileo_io_aiz12tb3/app:galileo_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_galileo_io_aiz12tb3/app:galileo_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_galileo_io_aiz12tb3/app:galileo_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_galileo_io_aiz12tb3/app:galileo_io; 0s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_galileo_io_aiz12tb3/app:galileo_io; 2s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_galileo_io_aiz12tb3/app/BUILD.bazel:3:14: Checking the theorem of //osc_galileo_io_aiz12tb3/app:galileo_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_galileo_io_aiz12tb3/app:galileo_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name galileo_io --output bazel-out/k8-fastbuild/bin/osc_galileo_io_aiz12tb3/app/galileo_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind only (…)`: it then reads no others
+   --> osc_galileo_io_aiz12tb3/app/proofs/Lib.antt:100:9
+    |
+100 |         grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h0, h1, h2, h3, h_b0),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` stopped at its own limit of distance from the text at which lemmas are taken, so the goal may hold. By the facts that it had used, the goal fails, where it asks for `get_or (set (set (set (set (set (set known.loop-index.dst known.out_pos.result known.eval_galileo_frame-res.result.0) (known.out_pos.result + 1) known.b1.result) (known.out_pos.result + 2) known.b0.result)
+        (known.out_pos.result + 3) known.b2.result) (known.out_pos.result + 4) known.b3.result) (known.out_pos.result + 5) known.q4.result) (6 * k + 1) 0 ≡ 2 * get_or known.args.src.now (4 * k) 0 * (g…`
+      at `get_or known.args.src.now (4 * k + 1) 0 * ((get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0) * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0))`
+      = `256`, `(get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0) * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0)`
+      = `0`, `get_or known.args.src.now (4 * k + 1) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0))`
+      = `0`, `2 * get_or known.args.src.now (4 * k) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0)` = `0`
+      `get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0)` = `0`
+      `2 * get_or known.args.src.now (4 * k) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0)` = `0`, `get_or known.args.src.now (4 * k + 2) 0` = `2`
+      `get_or known.args.src.now (4 * k + 1) 0` = `3`, `get_or known.args.src.now (4 * k + 3) 0` = `0`, `get_or known.args.src.now (4 * k) 0` = `0`, `known.b1.result` = `1`, `known.eval_galileo_frame-res.result.0` = `1`, and 87 more terms
+      the first search took no instance of `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from native.List use set)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> osc_galileo_io_aiz12tb3/app/proofs/Lib.antt:101:9
+    |
+101 |         grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h0, h1, h2, h3, h_b1),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `get_or known.args.src.now (4 * k + 1) 0 * ((get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0) * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0))`
+      `(get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0) * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0)`
+      `set (set (set known.loop-index.dst known.out_pos.result known.eval_galileo_frame-res.result.0) (known.out_pos.result + 1) known.b1.result) (known.out_pos.result + 2) known.b0.result`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or (set (set (set (set (set (set known.loop-index.dst known.out_pos.result known.eval_galileo_frame-res.result.0) (known.out_pos.result + 1) known.b1.result) (known.out_pos.result + 2) known.b0.result) (known.out_pos.result + 3) known.b2.result)
+        (known.out_pos.result + 4) known.b3.result) (known.out_pos.result + 5) known.q4.result) (6 * k + 2) 0 ≡ (2 * get_or known.args.src.now (4 * k) 0 * (…`
+      at `get_or known.args.src.now (4 * k + 1) 0 * ((get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0) * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0))`
+      = `1`, `(get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0) * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0)`
+      = `0`, `get_or known.args.src.now (4 * k + 1) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0))`
+      = `0`, `2 * get_or known.args.src.now (4 * k) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 + get_or known.args.src.now (4 * k + 2) 0)` = `0`
+      `get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0)` = `0`
+      `2 * get_or known.args.src.now (4 * k) 0 * (get_or known.args.src.now (4 * k + 3) 0 * get_or known.args.src.now (4 * k + 2) 0)` = `0`, `get_or known.args.src.now (4 * k + 2) 0` = `2`
+      `get_or known.args.src.now (4 * k + 1) 0` = `3`, `get_or known.args.src.now (4 * k + 3) 0` = `0`, `get_or known.args.src.now (4 * k) 0` = `0`, `known.b0.result` = `1`, `known.eval_galileo_frame-res.result.0` = `1`, and 86 more terms
+      the first search took no instance of `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from native.List use set)
+
+found 2 errors
+Target //osc_galileo_io_aiz12tb3/app:galileo_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.805s, Critical Path: 3.68s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

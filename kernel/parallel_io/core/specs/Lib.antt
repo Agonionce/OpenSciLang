@@ -1,0 +1,158 @@
+-- Anti-cheating `native.Rat` specifications for `openscilang_parallel_core`
+-- (Featured Task `#20` `parallel-model`; OpenStax *University Physics Vol. 2* (2016)
+-- §10.2 Eq. 10.3 & Example 10.3; `contributions/parallel-model/rational-closure.json`).
+--
+-- Anti-cheating invariant:
+--   - `harmonic_eq_rat r1 r2 := inv (inv (nat r1) +ℚ inv (nat r2))` and
+--     `harmonic_three_rat r1 r2 r3 := inv (inv (nat r1) +ℚ inv (nat r2) +ℚ inv (nat r3))`
+--     state OpenStax Eq. 10.3 directly as unsimplified reciprocal sums in `native.Rat` (Q).
+--   - Every rational flag predicate (`ParallelIntClosedRat`, `FloorCollapsesToZeroRat`,
+--     `SeriesParallelSharp4Rat`, `ThreeBranchSubUnitRat`) and its boolean mirror is stated
+--     directly on `harmonic_eq_rat` / `harmonic_three_rat` in `native.Rat` without
+--     pre-clearing denominators.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌/◌, ◌<◌
+from native.Bool use leb
+from native.Rat use
+    inv, leb as rat_leb, min, nat, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌//◌,
+    ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- ---- 1. Decidable helpers ----
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub nat_zero_b : ℕ → Bool
+nat_zero_b zero = true
+nat_zero_b (suc _) = false
+
+abbrev pub nat_eqb : ℕ → ℕ → Bool
+nat_eqb a b = leb a b && leb b a
+
+-- ---- 2. Exact rational harmonic-sum laws directly in native.Rat (Q) ----
+
+abbrev pub inv_sum_rat : ℕ → ℕ → ℚ
+inv_sum_rat r1 r2 = inv (nat r1) +ℚ inv (nat r2)
+
+abbrev pub harmonic_eq_rat : ℕ → ℕ → ℚ
+harmonic_eq_rat r1 r2 = inv (inv_sum_rat r1 r2)
+
+abbrev pub inv_sum3_rat : ℕ → ℕ → ℕ → ℚ
+inv_sum3_rat r1 r2 r3 = (inv (nat r1) +ℚ inv (nat r2)) +ℚ inv (nat r3)
+
+abbrev pub harmonic_three_rat : ℕ → ℕ → ℕ → ℚ
+harmonic_three_rat r1 r2 r3 = inv (inv_sum3_rat r1 r2 r3)
+
+-- Pure reciprocal law: 1/req = 1/r1 + 1/r2 in Q.
+abbrev pub ReciprocalLawRat : ℕ → ℕ → ℚ → Type 0
+ReciprocalLawRat r1 r2 req =
+    (0 < r1) × (0 < r2) × (𝟘 <ℚ req) × (inv req ≡ inv (nat r1) +ℚ inv (nat r2))
+
+-- ---- 3. Domain & exact native.Rat flag specifications ----
+
+-- Bit 0 (0x01): Non-double-short domain (at least one primary branch is positive).
+abbrev pub ParallelDefined : ℕ → ℕ → Type 0
+ParallelDefined r1 r2 = 0 < r1 + r2
+
+-- Bit 1 (0x02): Both primary parallel branches strictly positive.
+abbrev pub BothPositive : ℕ → ℕ → Type 0
+BothPositive r1 r2 = (0 < r1) × (0 < r2)
+
+-- Bit 2 (0x04): Single ideal short (exactly one branch is 0 Ohm under finite current).
+abbrev pub SingleShort : ℕ → ℕ → Type 0
+SingleShort r1 r2 = ((r1 ≡ 0) × (0 < r2)) ⊎ ((0 < r1) × (r2 ≡ 0))
+
+-- Bit 3 (0x08): Equivalent parallel resistance is an exact natural number in Q.
+unfoldable pub ParallelIntClosedRat : ℕ → ℕ → Type 0
+ParallelIntClosedRat r1 r2 =
+    BothPositive r1 r2 × ((m : ℕ) × (harmonic_eq_rat r1 r2 ≡ nat m))
+
+-- Bit 4 (0x10): Sub-unit equivalent resistance R_p < 1 Ohm in Q (integer floor -> 0 Ohm).
+unfoldable pub FloorCollapsesToZeroRat : ℕ → ℕ → Type 0
+FloorCollapsesToZeroRat r1 r2 =
+    BothPositive r1 r2 × (harmonic_eq_rat r1 r2 <ℚ 𝟙)
+
+-- Bit 5 (0x20): Sharp AM-HM equality 4 * R_p = R_s directly in Q (<=> r1 = r2).
+unfoldable pub SeriesParallelSharp4Rat : ℕ → ℕ → Type 0
+SeriesParallelSharp4Rat r1 r2 =
+    BothPositive r1 r2 × (nat 4 *ℚ harmonic_eq_rat r1 r2 ≡ nat (r1 + r2))
+
+-- Bit 6 (0x40): Ideal zero-resistance connecting lead premise (equal branch voltage V1 = V2).
+abbrev pub EqualVoltageLeadValid : ℕ → ℕ → ℕ → Type 0
+EqualVoltageLeadValid r1 r2 lead_r =
+    ParallelDefined r1 r2 × (lead_r ≡ 0)
+
+-- Bit 7 (0x80): 3-branch OpenStax Eq. 10.3 sub-unit check R_{p3} <= 1 Ohm directly in Q.
+unfoldable pub ThreeBranchSubUnitRat : ℕ → ℕ → ℕ → Type 0
+ThreeBranchSubUnitRat r1 r2 r3 =
+    BothPositive r1 r2 × (0 < r3) × (harmonic_three_rat r1 r2 r3 ≤ℚ 𝟙)
+
+-- ---- 4. Decidable native.Rat flag & u64 payload specs ----
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+abbrev pub parallel_defined_b : ℕ → ℕ → Bool
+parallel_defined_b r1 r2 = nat_pos_b (r1 + r2)
+
+abbrev pub both_pos_b : ℕ → ℕ → Bool
+both_pos_b r1 r2 = nat_pos_b r1 && nat_pos_b r2
+
+abbrev pub single_short_b : ℕ → ℕ → Bool
+single_short_b r1 r2 = (nat_zero_b r1 && nat_pos_b r2) || (nat_pos_b r1 && nat_zero_b r2)
+
+abbrev pub parallel_int_closed_b : ℕ → ℕ → Bool
+parallel_int_closed_b r1 r2 =
+    both_pos_b r1 r2 && rat_eqb (harmonic_eq_rat r1 r2) (nat ((r1 * r2) / (r1 + r2)))
+
+abbrev pub floor_zero_b : ℕ → ℕ → Bool
+floor_zero_b r1 r2 =
+    both_pos_b r1 r2 && rat_ltb (harmonic_eq_rat r1 r2) 𝟙
+
+abbrev pub sharp4_b : ℕ → ℕ → Bool
+sharp4_b r1 r2 =
+    both_pos_b r1 r2 && rat_eqb (nat 4 *ℚ harmonic_eq_rat r1 r2) (nat (r1 + r2))
+
+abbrev pub lead_valid_b : ℕ → ℕ → ℕ → Bool
+lead_valid_b r1 r2 lead_r =
+    parallel_defined_b r1 r2 && nat_zero_b lead_r
+
+abbrev pub three_branch_sub_unit_b : ℕ → ℕ → ℕ → Bool
+three_branch_sub_unit_b r1 r2 r3 =
+    both_pos_b r1 r2 && nat_pos_b r3 && rat_leb (harmonic_three_rat r1 r2 r3) 𝟙
+
+abbrev pub parallel_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+parallel_flags_spec r1 r2 r3 current lead_r =
+    flag_bit (parallel_defined_b r1 r2) 1
+    + flag_bit (both_pos_b r1 r2) 2
+    + flag_bit (single_short_b r1 r2) 4
+    + flag_bit (parallel_int_closed_b r1 r2) 8
+    + flag_bit (floor_zero_b r1 r2) 16
+    + flag_bit (sharp4_b r1 r2) 32
+    + flag_bit (lead_valid_b r1 r2 lead_r) 64
+    + flag_bit (three_branch_sub_unit_b r1 r2 r3) 128
+
+abbrev pub rp_num_spec : ℕ → ℕ → ℕ
+rp_num_spec r1 r2 = cond (parallel_defined_b r1 r2) (r1 * r2) 0
+
+abbrev pub rp_den_spec : ℕ → ℕ → ℕ
+rp_den_spec r1 r2 = cond (parallel_defined_b r1 r2) (r1 + r2) 0
+
+abbrev pub v_num_spec : ℕ → ℕ → ℕ → ℕ
+v_num_spec r1 r2 current = cond (parallel_defined_b r1 r2) (current * (r1 * r2)) 0
+
+abbrev pub p_num_spec : ℕ → ℕ → ℕ → ℕ
+p_num_spec r1 r2 current = cond (parallel_defined_b r1 r2) ((current * current) * (r1 * r2)) 0
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1

@@ -1,0 +1,37 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_spring_h2orfb5g:openscilang_spring (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_spring_h2orfb5g:openscilang_spring (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_spring_h2orfb5g:openscilang_spring (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_spring_h2orfb5g/BUILD.bazel:3:15: Checking the theorem of //openscilang_spring_h2orfb5g:openscilang_spring failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_spring_h2orfb5g:openscilang_spring) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring --output bazel-out/k8-fastbuild/bin/openscilang_spring_h2orfb5g/openscilang_spring.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `series_spring_stretch_exact` has goals that its tactic doesn't prove
+   --> openscilang_spring_h2orfb5g/src/lib.rt:102:1
+    |
+102 | pub fn series_spring_stretch_exact(f: u16, k1: u16, k2: u16) -> Option<(u64, u32)>
+    | ^
+      this-call : ThisCall
+      args : { f : ℕ; k1 : ℕ; k2 : ℕ; }
+      ranges : { f : args.f < (2 ^ 16); k1 : args.k1 < (2 ^ 16); k2 : args.k2 < (2 ^ 16); }
+      if-k1-gt0 : { is : 0 < args.k1; }
+      if-k2-gt0 : { is : 0 < args.k2; }
+      sum : { result : ℕ; is : sum.result ≡ args.k1 + args.k2; range : sum.result < (2 ^ 32); }
+    goal overflow_mul-num, line 112 : (args.f * sum.result) < (2 ^ 32)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring.crate.needs use series_spring_stretch_exact-overflow_mul-num-goal
+      pub series_spring_stretch_exact-overflow_mul-num {𝓁} : series_spring_stretch_exact-overflow_mul-num-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      series_spring_stretch_exact-overflow_mul-num known = grind_qf
+
+found 1 error
+Target //openscilang_spring_h2orfb5g:openscilang_spring failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.341s, Critical Path: 1.21s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

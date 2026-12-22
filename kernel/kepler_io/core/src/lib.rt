@@ -1,0 +1,228 @@
+//! Stage 2/3 Verified Core for Kepler's Harmonic Third Law (`T^2 / a^3 = const`;
+//! J. Kepler, *Harmonices Mundi Libri V*, Linz, 1619, Lib. V, Cap. III, Items VIII & XI;
+//! Featured Task `#26`, `kepler-model`).
+//!
+//! Anti-cheating design:
+//!   * Every predicate (`KeplerExactRat`, `KeplerWithinTol200Rat`, `KeplerWithinTol100Rat`,
+//!     `KeplerLtRat`, `KeplerGtRat`, `U32CubeOverflowRisk`) and the 7-bit status word
+//!     `kepler_flags_spec` are stated DIRECTLY in `native.Rat` (Q) and `a^3 > u32::MAX`
+//!     without pre-clearing denominators or embedding magic constants in specifications.
+//!   * Safe `u64` box `0 < t1, t2 <= 3300`, `0 < a1, a2 <= 2000` satisfies
+//!     `201 * (3300^2 * 2000^3) = 17,511,120,000,000,000,000 < 2^64 - 1`, covering
+//!     Kepler (1619) Item XI, all 6 classical planets (modern JPL Table 1; Saturn `a = 1907`),
+//!     4 inner planets, 4 outer giant planets, 4 Galilean moons (Callisto `a = 1883`),
+//!     and all 7 TRAPPIST-1 exoplanets while rejecting zero inputs and 75-bit wraparound.
+
+#![never_panics]
+
+/// Exact safe `u64` domain guard: `0 < t1, t2 <= 3300` and `0 < a1, a2 <= 2000`.
+#[total]
+pub fn safe_kepler_u64(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SafeKeplerU64 t1 a1 t2 a2)
+        × (result ≡ specs.safe_kepler_b t1 a1 t2 a2)
+    }
+{
+    t1 > 0 && a1 > 0 && t2 > 0 && a2 > 0
+        && t1 <= 3300 && a1 <= 2000 && t2 <= 3300 && a2 <= 2000
+}
+
+/// Exact overflow-free `u64` cross-product `t^2 * a^3` inside the safe box.
+/// Max value: `3300^2 * 2000^3 = 87,120,000,000,000,000 < 2^57 < 2^64`.
+#[total]
+pub fn kepler_cross_term(t: u32, a: u16) -> u64
+    requires { (t ≤ specs.T_MAX) × (a ≤ specs.A_MAX) }
+    ensures { result ≡ (t * t) * ((a * a) * a) }
+{
+    let t64: u64 = t as u64;
+    let a64: u64 = a as u64;
+    let t2: u64 = t64 * t64;
+    let a2: u64 = a64 * a64;
+    let a3: u64 = a2 * a64;
+    t2 * a3
+}
+
+/// Decides `SafeKeplerExactRat`: `T1^2 / a1^3 == T2^2 / a2^3` directly in `native.Rat` (Q).
+#[total]
+pub fn kepler_safe_exact(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SafeKeplerExactRat t1 a1 t2 a2)
+        × (result ≡ specs.safe_exact_rat_b t1 a1 t2 a2)
+    }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        let c1 = kepler_cross_term(t1, a2);
+        let c2 = kepler_cross_term(t2, a1);
+        c1 == c2
+    } else {
+        false
+    }
+}
+
+/// Decides `SafeKeplerTol200Rat`: `|K2 - K1| <= K1 / 200` (0.50%) directly in `native.Rat` (Q).
+#[total]
+pub fn kepler_safe_tol_200(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SafeKeplerTol200Rat t1 a1 t2 a2)
+        × (result ≡ specs.safe_tol200_rat_b t1 a1 t2 a2)
+    }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        let c1 = kepler_cross_term(t1, a2);
+        let c2 = kepler_cross_term(t2, a1);
+        let lo: u64 = 199u64 * c1;
+        let mid: u64 = 200u64 * c2;
+        let hi: u64 = 201u64 * c1;
+        lo <= mid && mid <= hi
+    } else {
+        false
+    }
+}
+
+/// Decides `SafeKeplerTol100Rat`: `|K2 - K1| <= K1 / 100` (1.00%) directly in `native.Rat` (Q).
+#[total]
+pub fn kepler_safe_tol_100(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SafeKeplerTol100Rat t1 a1 t2 a2)
+        × (result ≡ specs.safe_tol100_rat_b t1 a1 t2 a2)
+    }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        let c1 = kepler_cross_term(t1, a2);
+        let c2 = kepler_cross_term(t2, a1);
+        let lo: u64 = 99u64 * c1;
+        let mid: u64 = 100u64 * c2;
+        let hi: u64 = 101u64 * c1;
+        lo <= mid && mid <= hi
+    } else {
+        false
+    }
+}
+
+/// Decides `SafeKeplerLtRat`: `T1^2 / a1^3 < T2^2 / a2^3` directly in `native.Rat` (Q).
+#[total]
+pub fn kepler_safe_lt(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SafeKeplerLtRat t1 a1 t2 a2)
+        × (result ≡ specs.safe_lt_rat_b t1 a1 t2 a2)
+    }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        let c1 = kepler_cross_term(t1, a2);
+        let c2 = kepler_cross_term(t2, a1);
+        c1 < c2
+    } else {
+        false
+    }
+}
+
+/// Decides `SafeKeplerGtRat`: `T2^2 / a2^3 < T1^2 / a1^3` directly in `native.Rat` (Q).
+#[total]
+pub fn kepler_safe_gt(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SafeKeplerGtRat t1 a1 t2 a2)
+        × (result ≡ specs.safe_gt_rat_b t1 a1 t2 a2)
+    }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        let c1 = kepler_cross_term(t1, a2);
+        let c2 = kepler_cross_term(t2, a1);
+        c2 < c1
+    } else {
+        false
+    }
+}
+
+/// Decides `U32CubeOverflowRisk`: whether naive `u32` cubing `a1^3` or `a2^3` overflows
+/// `u32::MAX` (`4,294,967,295`). Proved exact at `a >= 1626` (`1625^3 <= 2^32 - 1 < 1626^3`).
+#[total]
+pub fn kepler_u32_cube_overflow(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.U32CubeOverflowRisk t1 a1 t2 a2)
+        × (result ≡ specs.u32_cube_overflow_b t1 a1 t2 a2)
+    }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        a1 >= 1626 || a2 >= 1626
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn bool_bit(flag: bool, mask: u8) -> u8
+    ensures { result ≡ specs.flag_bit flag mask }
+{
+    if flag { mask } else { 0u8 }
+}
+
+/// Evaluates all 7 rational Kepler status flags into a single verified byte.
+#[total]
+pub fn evaluate_kepler_flags(t1: u32, a1: u16, t2: u32, a2: u16) -> u8
+    ensures { result ≡ specs.kepler_flags_spec t1 a1 t2 a2 }
+{
+    let b0 = bool_bit(safe_kepler_u64(t1, a1, t2, a2), 1u8);
+    let b1 = bool_bit(kepler_safe_exact(t1, a1, t2, a2), 2u8);
+    let b2 = bool_bit(kepler_safe_tol_200(t1, a1, t2, a2), 4u8);
+    let b3 = bool_bit(kepler_safe_tol_100(t1, a1, t2, a2), 8u8);
+    let b4 = bool_bit(kepler_safe_lt(t1, a1, t2, a2), 16u8);
+    let b5 = bool_bit(kepler_safe_gt(t1, a1, t2, a2), 32u8);
+    let b6 = bool_bit(kepler_u32_cube_overflow(t1, a1, t2, a2), 64u8);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6
+}
+
+/// Output `c1 = t1^2 * a2^3` inside the safe domain, else `0`.
+#[total]
+pub fn kepler_c1(t1: u32, a1: u16, t2: u32, a2: u16) -> u64
+    ensures { result ≡ specs.kepler_c1_spec t1 a1 t2 a2 }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        kepler_cross_term(t1, a2)
+    } else {
+        0u64
+    }
+}
+
+/// Output `c2 = t2^2 * a1^3` inside the safe domain, else `0`.
+#[total]
+pub fn kepler_c2(t1: u32, a1: u16, t2: u32, a2: u16) -> u64
+    ensures { result ≡ specs.kepler_c2_spec t1 a1 t2 a2 }
+{
+    if safe_kepler_u64(t1, a1, t2, a2) {
+        kepler_cross_term(t2, a1)
+    } else {
+        0u64
+    }
+}
+
+/// Exact unsigned absolute difference `|c1 - c2|`.
+#[total]
+pub fn kepler_abs_diff(c1: u64, c2: u64) -> u64
+    ensures { result ≡ specs.abs_diff_nat c1 c2 }
+{
+    if c1 <= c2 {
+        c2 - c1
+    } else {
+        c1 - c2
+    }
+}
+
+/// Decodes little-endian `u16`.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}
+
+/// Decodes little-endian `u32`.
+#[total]
+pub fn decode_u32_le(b0: u8, b1: u8, b2: u8, b3: u8) -> u32
+    ensures { result ≡ specs.u32_le b0 b1 b2 b3 }
+{
+    let x0: u32 = b0 as u32;
+    let x1: u32 = b1 as u32;
+    let x2: u32 = b2 as u32;
+    let x3: u32 = b3 as u32;
+    x0 + 256u32 * (x1 + 256u32 * (x2 + 256u32 * x3))
+}

@@ -1195,15 +1195,6 @@
   langLink.addEventListener("pointerdown", flushHistoryWrite);
   langLink.addEventListener("mousedown", flushHistoryWrite);
   langLink.addEventListener("keydown", flushHistoryWrite);
-  // The shared footer's #top fragment would replace the replay hash and reset the experiment.
-  document.querySelector('footer a[href="#top"]')?.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    flushHistoryWrite();
-    document.querySelector(".masthead .brand")?.focus({preventScroll: true});
-    window.scrollTo({top: 0});
-  });
   get("reset").addEventListener("click", () => {
     currentModel = "eq-11";
     currentSplit = "all";

@@ -1,0 +1,205 @@
+//! Verified Stage 2/3 Multi-Paper Pendulum Measurement Adapter, Elliptic-Integral
+//! Rational Brackets, & Finite-Sphere Rotational Inertia core (`openscilang_pendulum_core`;
+//! Galileo 1638, Huygens 1673, Nelson & Olsson 1986, OpenStax Univ. Phys. Vol. 1 §15.4).
+//!
+//! Enforces `L_center = L_top + R` structurally inside every function, evaluates
+//! exact `native.Rat` adapter, AGM bracket, finite-sphere inertia, and combined
+//! error-budget predicates in proved overflow-free `u64` arithmetic.
+
+#[total]
+pub fn valid_pendulum_input(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.ValidPendulumInput l_top r tn td tol }
+{
+    let l_c: u32 = (l_top as u32) + (r as u32);
+    let tn_s: u32 = 100u32 * (tn as u32);
+    let td_s: u32 = 157u32 * (td as u32);
+    l_top > 0 && l_c <= 65535u32 && td > 0 && tn_s <= td_s && tol > 0 && tol <= 10000u16
+}
+
+#[total]
+pub fn is_adapter_optional(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.AdapterOptionalRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let rq: u64 = r as u64;
+        let ltq: u64 = l_top as u64;
+        let tq: u64 = tol as u64;
+        rq * (tq * tq) <= ltq * (2u64 * tq + 1u64)
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_adapter_required(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.AdapterRequiredRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let rq: u64 = r as u64;
+        let ltq: u64 = l_top as u64;
+        let tq: u64 = tol as u64;
+        ltq * (2u64 * tq + 1u64) < rq * (tq * tq)
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_small_angle_certified(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SmallAngleCertifiedRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let tnq: u64 = tn as u64;
+        let tdq: u64 = td as u64;
+        let tq: u64 = tol as u64;
+        (tq + 1u64) * (tnq * tnq) <= 16u64 * (tdq * tdq)
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_small_angle_refuted(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SmallAngleRefutedRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let tnq: u64 = tn as u64;
+        let tdq: u64 = td as u64;
+        let tq: u64 = tol as u64;
+        16u64 * (tdq * tdq) < tq * (tnq * tnq)
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_point_mass_valid(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.PointMassValidRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let lc: u64 = (l_top as u64) + (r as u64);
+        let rq: u64 = r as u64;
+        let tq: u64 = tol as u64;
+        let lhs: u64 = 2u64 * (rq * rq) * (tq * tq);
+        let rhs: u64 = 5u64 * (lc * lc) * (2u64 * tq + 1u64);
+        lhs <= rhs
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_finite_sphere_required(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.FiniteSphereRequiredRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let lc: u64 = (l_top as u64) + (r as u64);
+        let rq: u64 = r as u64;
+        let tq: u64 = tol as u64;
+        let lhs: u64 = 5u64 * (lc * lc) * (2u64 * tq + 1u64);
+        let rhs: u64 = 2u64 * (rq * rq) * (tq * tq);
+        lhs < rhs
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_combined_certified(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.CombinedSmallPointCertifiedRat l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let lc: u64 = (l_top as u64) + (r as u64);
+        let rq: u64 = r as u64;
+        let tnq: u64 = tn as u64;
+        let tdq: u64 = td as u64;
+        let tq: u64 = tol as u64;
+        let ht: u64 = 2u64 * tq + 1u64;
+        let sa_ok: bool = (ht + 1u64) * (tnq * tnq) <= 16u64 * (tdq * tdq);
+        let sp_lhs: u64 = 2u64 * (rq * rq) * (ht * ht);
+        let sp_rhs: u64 = 5u64 * (lc * lc) * (2u64 * ht + 1u64);
+        sa_ok && (sp_lhs <= sp_rhs)
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn l_eff_num_u64(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> u64
+    ensures { result ≡ specs.l_eff_num_spec l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let lc: u64 = (l_top as u64) + (r as u64);
+        let rq: u64 = r as u64;
+        5u64 * (lc * lc) + 2u64 * (rq * rq)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+pub fn l_eff_den_u64(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> u64
+    ensures { result ≡ specs.l_eff_den_spec l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let lc: u64 = (l_top as u64) + (r as u64);
+        5u64 * (lc * lc)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+pub fn agm_hi_num_u64(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> u64
+    ensures { result ≡ specs.agm_hi_num_spec l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let tdq: u64 = td as u64;
+        16u64 * (tdq * tdq)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+pub fn agm_hi_den_u64(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> u64
+    ensures { result ≡ specs.agm_hi_den_spec l_top r tn td tol }
+{
+    if valid_pendulum_input(l_top, r, tn, td, tol) {
+        let tnq: u64 = tn as u64;
+        let tdq: u64 = td as u64;
+        16u64 * (tdq * tdq) - (tnq * tnq)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+fn mask_bit(cond_val: bool, bit: u8) -> u8
+    ensures { result ≡ specs.flag_bit cond_val bit }
+{
+    if cond_val { bit } else { 0u8 }
+}
+
+/// Evaluates all 8 anti-cheating `native.Rat` pendulum status bits in a single `u8`.
+#[total]
+pub fn evaluate_pendulum_flags(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> u8
+    ensures { result ≡ specs.pendulum_flags_spec l_top r tn td tol }
+{
+    let b0: u8 = mask_bit(valid_pendulum_input(l_top, r, tn, td, tol), 1u8);
+    let b1: u8 = mask_bit(is_adapter_optional(l_top, r, tn, td, tol), 2u8);
+    let b2: u8 = mask_bit(is_adapter_required(l_top, r, tn, td, tol), 4u8);
+    let b3: u8 = mask_bit(is_small_angle_certified(l_top, r, tn, td, tol), 8u8);
+    let b4: u8 = mask_bit(is_small_angle_refuted(l_top, r, tn, td, tol), 16u8);
+    let b5: u8 = mask_bit(is_point_mass_valid(l_top, r, tn, td, tol), 32u8);
+    let b6: u8 = mask_bit(is_finite_sphere_required(l_top, r, tn, td, tol), 64u8);
+    let b7: u8 = mask_bit(is_combined_certified(l_top, r, tn, td, tol), 128u8);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}

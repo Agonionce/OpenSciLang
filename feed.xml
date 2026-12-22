@@ -4,10 +4,28 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T11:30:00Z</updated>
+  <updated>2026-12-22T06:00:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/cosmogen.html</id>
+    <title>Twenty dark-energy formulas fit the past. Which ones break later?</title>
+    <updated>2026-12-22T06:00:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en" type="text/html" />
+    <category term="Cosmology" />
+    <summary>Table 2 of arXiv:2509.15453v2 lists 20 fitted formulas for the density of dark energy. As the universe expands beyond today, which of them hit a pole or turn negative?</summary>
+    <content type="html">&lt;p&gt;Table 2 of arXiv:2509.15453v2 lists 20 fitted formulas for the density of dark energy. As the universe expands beyond today, which of them hit a pole or turn negative?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Put the printed constant into each denominator and look for a zero at a scale factor above 1. Then compare ranks 2 and 20, which share one shape.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/cosmogen-1/cosmogen-twenty-model-benchmark.json"&gt;@GavinNull · #555&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/sparc-rar.html</id>
+    <title>Ten formulas fit the same galaxies. Which behave at both ends?</title>
+    <updated>2026-12-21T12:00:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html?lang=en" type="text/html" />
+    <category term="Galaxy dynamics" />
+    <summary>Symbolic regression ranked formulas for how observed acceleration follows visible matter in 147 galaxies. Which of the top ten still make sense above and below the data?</summary>
+    <content type="html">&lt;p&gt;Symbolic regression ranked formulas for how observed acceleration follows visible matter in 147 galaxies. Which of the top ten still make sense above and below the data?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Tick the formulas you trust at each end, then extend all ten published fits beyond the observed range and compare their limiting slopes.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/311"&gt;Rank 1 audit by @Monkeypox966 · #311&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html</id>
     <title>Where do BNS disk-mass formulas go negative, and how do calibration splits shift?</title>

@@ -1,0 +1,988 @@
+-- Zero-axiom proofs for Stage 2/3 Newton's Law of Cooling, Explicit Euler Multi-Step
+-- Stability, & Stefan-Boltzmann T^4 Radiative Departure (`openscilang_cooling_core`;
+-- I. Newton [anonymous], *Scala graduum caloris*, *Phil. Trans.* 22, 1701, pp. 824-829;
+-- Featured Task `#27`, `cooling-attack`).
+--
+-- Proves with zero axioms:
+--   1. Anti-cheating `native.Rat` <-> cleared-denominator equivalences for all cooling,
+--      Euler-step, and Stefan-Boltzmann predicates.
+--   2. Strict three-way trichotomy & pairwise disjointness over ambient-subtracted excesses.
+--   3. Strict AM-GM Separation Theorem (`linear_implies_sub_geometric`,
+--      `linear_and_geometric_disjoint`, `linear_and_radiative_disjoint`).
+--   4. Ambient-shift invariance (`ambient_shift_invariant_geo/rad/sub`) eliminating Error B.
+--   5. Exact multi-step Euler induction theorems directly in `native.Rat` (Error C):
+--      `euler_iter_pos`, `euler_iter_strict_dec`, `euler_iter_le_initial`, and
+--      `euler_iter_geometric_step` for ALL steps `n : N`, plus concrete Error C
+--      overshoot (`k*dt = 3/2` -> `-40 < 0`) and blow-up (`k*dt = 5/2` -> `405 > 80`) witnesses.
+--   6. Stefan-Boltzmann `T^4` monotonicity (`rad_factor_strict_mono`,
+--      `rad_factor_exceeds_small_excess`) and > 29x 1000 C iron-slab magnification.
+--   7. Exact `<->` bridges for all 8 output flag bits and primary historical / numerical
+--      witnesses (Newton 4-2-1, 4-2-0, 5-3-1, Error B 100-60-40@20, 1000 C iron slab,
+--      Cassini-Fibonacci `f64` traps F45/F44/F43 & F46/F45/F44, AM-GM `f64` trap 2^28).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_cooling_core.specs use
+    EulerMonotoneRat, EulerOvershootOrDivergeRat, GeometricAboveAmbientRat, GeometricDecayRat,
+    LinearAboveAmbientNat, LinearDecayNat, LinearDecayPosNat, RadiativeAboveAmbientRat,
+    RadiativeDominatedRat, RadiativeSuperLinearRat, StrictDecreasingPos,
+    SubGeometricAboveAmbientRat, SubGeometricRat, ValidExcessTriple, cooling_d0_d2_spec,
+    cooling_d1_sq_spec, euler_iter_rat, euler_monotone_b, euler_overshoot_b, euler_step_rat,
+    flag_bit, geometric_above_b, linear_above_b, nat_lt_b, nat_pos_b, rad_factor,
+    rad_small_excess_factor, radiative_above_b, radiative_dominated_b, rat_eqb, rat_ltb,
+    sub_geometric_above_b, valid_excess_b
+from native.Bool use eqb, eqb-eq-true_iff, leb, leb-eq-false_iff, leb-eq-true_iff
+from native.Nat use mul-le-mul, suc-pred-eq_of_pos
+from native.Rat use
+    Below-of_≤, <_irrefl, <_of_<_of_≤, <_trans, ≤_antisymm, ≤_dec, ≤_of_Below, ≤_of_≡, ≤_refl, ≤_trans,
+    add-neg, add-zero, add_assoc, add_comm, add_mono, field_computes, leb as rat_leb, leb→≤, mk,
+    mul-add, mul-one, mul-pos, mul_assoc, mul_comm, nat, neg, sound, ≤→leb, ℚ, 𝟘, 𝟙,
+    ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+use native.Rat.Frac
+from native.Rat.Frac use frac
+from std.Bool use Bool, cond, false, false≢true, not, true, ◌&&◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Exact u64 overflow bounds & Nat helpers
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+mul_lt_mul_nat : (a b c d : ℕ) → a < b → c < d → a * c < b * d
+mul_lt_mul_nat a b c d hab hcd =
+    let h1 : suc a ≤ b = omega hab in
+    let h2 : suc c ≤ d = omega hcd in
+    let hp : suc a * suc c ≤ b * d = mul-le-mul h1 h2 in
+    omega hp
+
+-- u32 x u32 fits in u64: (2^32 - 1)^2 = 18,446,744,065,119,617,025 < 2^64.
+pub u32_mul_u64_bound : (a b : ℕ) → a ≤ 4294967295 → b ≤ 4294967295
+    → a * b ≤ 4294967295 * 4294967295
+u32_mul_u64_bound a b ha hb = mul-le-mul ha hb
+
+-- Stefan-Boltzmann factor (T^2 + Ta^2) * (T + Ta) <= 4 * 65535^3 < 2^51 < 2^64.
+pub rad_factor_u64_bound : (t ta : ℕ) → t ≤ 65535 → ta ≤ 65535
+    → rad_factor t ta ≤ (65535 * 65535 + 65535 * 65535) * (65535 + 65535)
+rad_factor_u64_bound t ta ht hta =
+    let ht2 : t * t ≤ 65535 * 65535 = mul-le-mul ht ht in
+    let hta2 : ta * ta ≤ 65535 * 65535 = mul-le-mul hta hta in
+    let hs1 : t * t + ta * ta ≤ 65535 * 65535 + 65535 * 65535 = omega (ht2, hta2) in
+    let hs2 : t + ta ≤ 65535 + 65535 = omega (ht, hta) in
+    mul-le-mul hs1 hs2
+
+-- 2 * 4 * Ta^3 <= 8 * 65535^3 = 2,251,696,736,043,000 < 2^52 < 2^64.
+pub rad_lim_u64_bound : (ta : ℕ) → ta ≤ 65535
+    → rad_small_excess_factor ta ≤ 4 * (65535 * (65535 * 65535))
+rad_lim_u64_bound ta hta =
+    let h2 : ta * ta ≤ 65535 * 65535 = mul-le-mul hta hta in
+    let h3 : ta * (ta * ta) ≤ 65535 * (65535 * 65535) = mul-le-mul hta h2 in
+    omega h3
+
+-- Explicit u32 wraparound witnesses: 65536^2 = 2^32 (wraps to 0 in u32!), 4 * 1024^3 = 2^32.
+pub witness_u32_sq_wrap : 4294967295 < 65536 * 65536
+witness_u32_sq_wrap = omega
+
+pub witness_u32_rad_lim_wrap : 4294967295 < rad_small_excess_factor 1024
+witness_u32_rad_lim_wrap = omega
+
+-- ── 2. Anti-cheating native.Rat <-> cleared-denominator equivalences
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+rat_lt_iff_not_le : (x y : ℚ) → (x <ℚ y) ↔ (¬ (y ≤ℚ x))
+rat_lt_iff_not_le x y = (
+  λ hlt hge. <_irrefl x (<_of_<_of_≤ x y x hlt hge),
+  λ hnle.
+    elim (≤_dec y x) [
+      | inl hge ↦ absurd (hnle hge)
+      | inr hlt ↦ hlt
+    ]
+)
+
+frac_le_iff : (a k1 b k2 : ℕ)
+    → ((a // suc k1) ≤ℚ (b // suc k2)) ↔ (a * suc k2 ≤ b * suc k1)
+frac_le_iff a k1 b k2 = (
+  λ hle.
+    let hle' : mk (frac a 0 k1) ≤ℚ mk (frac b 0 k2) =
+        subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 k2)) (div_as_frac a k1)
+          (subst (λ (u : ℚ). (a // suc k1) ≤ℚ u) (div_as_frac b k2) hle) in
+    omega (Below-of_≤ (frac a 0 k1) (frac b 0 k2) hle'),
+  λ hle_n.
+    let hle' : mk (frac a 0 k1) ≤ℚ mk (frac b 0 k2) =
+        ≤_of_Below (frac a 0 k1) (frac b 0 k2) (omega hle_n) in
+    subst (λ (t : ℚ). t ≤ℚ (b // suc k2)) (sym (div_as_frac a k1))
+      (subst (λ (u : ℚ). mk (frac a 0 k1) ≤ℚ u) (sym (div_as_frac b k2)) hle')
+)
+
+frac_eq_iff : (a k1 b k2 : ℕ)
+    → ((a // suc k1) ≡ (b // suc k2)) ↔ (a * suc k2 ≡ b * suc k1)
+frac_eq_iff a k1 b k2 = (
+  λ eq.
+    let h1 = (frac_le_iff a k1 b k2).0 (≤_of_≡ _ _ eq) in
+    let h2 = (frac_le_iff b k2 a k1).0 (≤_of_≡ _ _ (sym eq)) in
+    omega (h1, h2),
+  λ eq_n.
+    div_as_frac a k1 ∙ sound (omega eq_n) ∙ sym (div_as_frac b k2)
+)
+
+frac_lt_iff : (a k1 b k2 : ℕ)
+    → ((a // suc k1) <ℚ (b // suc k2)) ↔ (a * suc k2 < b * suc k1)
+frac_lt_iff a k1 b k2 = (
+  λ hlt.
+    let hnle : ¬ ((b // suc k2) ≤ℚ (a // suc k1)) = (rat_lt_iff_not_le _ _).0 hlt in
+    elim (nat_le_dec (b * suc k1) (a * suc k2)) [
+      | inl hge ↦ absurd (hnle ((frac_le_iff b k2 a k1).1 hge))
+      | inr hstrict ↦ hstrict
+    ],
+  λ hlt_n.
+    (rat_lt_iff_not_le _ _).1 λ hge.
+      absurd (omega (hlt_n, (frac_le_iff b k2 a k1).0 hge))
+)
+
+slash_eq_iff : (a d1 b d2 : ℕ) → 0 < d1 → 0 < d2
+    → ((a // d1) ≡ (b // d2)) ↔ (a * d2 ≡ b * d1)
+slash_eq_iff a d1 b d2 hd1 hd2 =
+    let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos hd1 in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hd2 in
+    let base = frac_eq_iff a (pred d1) b (pred d2) in
+    (
+      λ h.
+        let h1 = subst (λ z. (a // z) ≡ (b // d2)) (sym e1) h in
+        let h2 = subst (λ z. (a // suc (pred d1)) ≡ (b // z)) (sym e2) h1 in
+        let eq = base.0 h2 in
+        let eq1 = subst (λ z. a * z ≡ b * suc (pred d1)) e2 eq in
+        subst (λ z. a * d2 ≡ b * z) e1 eq1,
+      λ h.
+        let h1 = subst (λ z. a * z ≡ b * d1) (sym e2) h in
+        let h2 = subst (λ z. a * suc (pred d2) ≡ b * z) (sym e1) h1 in
+        let eq = base.1 h2 in
+        let eq1 = subst (λ z. (a // z) ≡ (b // suc (pred d2))) e1 eq in
+        subst (λ z. (a // d1) ≡ (b // z)) e2 eq1
+    )
+
+slash_lt_iff : (a d1 b d2 : ℕ) → 0 < d1 → 0 < d2
+    → ((a // d1) <ℚ (b // d2)) ↔ (a * d2 < b * d1)
+slash_lt_iff a d1 b d2 hd1 hd2 =
+    let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos hd1 in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hd2 in
+    let base = frac_lt_iff a (pred d1) b (pred d2) in
+    (
+      λ h.
+        let h1 = subst (λ z. (a // z) <ℚ (b // d2)) (sym e1) h in
+        let h2 = subst (λ z. (a // suc (pred d1)) <ℚ (b // z)) (sym e2) h1 in
+        let lt = base.0 h2 in
+        let lt1 = subst (λ z. a * z < b * suc (pred d1)) e2 lt in
+        subst (λ z. a * d2 < b * z) e1 lt1,
+      λ h.
+        let h1 = subst (λ z. a * z < b * d1) (sym e2) h in
+        let h2 = subst (λ z. a * suc (pred d2) < b * z) (sym e1) h1 in
+        let lt = base.1 h2 in
+        let lt1 = subst (λ z. (a // z) <ℚ (b // suc (pred d2))) e1 lt in
+        subst (λ z. (a // d1) <ℚ (b // z)) e2 lt1
+    )
+
+slash_le_iff : (a d1 b d2 : ℕ) → 0 < d1 → 0 < d2
+    → ((a // d1) ≤ℚ (b // d2)) ↔ (a * d2 ≤ b * d1)
+slash_le_iff a d1 b d2 hd1 hd2 =
+    let e1 : suc (pred d1) ≡ d1 = suc-pred-eq_of_pos hd1 in
+    let e2 : suc (pred d2) ≡ d2 = suc-pred-eq_of_pos hd2 in
+    let base = frac_le_iff a (pred d1) b (pred d2) in
+    (
+      λ h.
+        let h1 = subst (λ z. (a // z) ≤ℚ (b // d2)) (sym e1) h in
+        let h2 = subst (λ z. (a // suc (pred d1)) ≤ℚ (b // z)) (sym e2) h1 in
+        let le = base.0 h2 in
+        let le1 = subst (λ z. a * z ≤ b * suc (pred d1)) e2 le in
+        subst (λ z. a * d2 ≤ b * z) e1 le1,
+      λ h.
+        let h1 = subst (λ z. a * z ≤ b * d1) (sym e2) h in
+        let h2 = subst (λ z. a * suc (pred d2) ≤ b * z) (sym e1) h1 in
+        let le = base.1 h2 in
+        let le1 = subst (λ z. (a // z) ≤ℚ (b // suc (pred d2))) e1 le in
+        subst (λ z. (a // d1) ≤ℚ (b // z)) e2 le1
+    )
+
+nat_as_slash1 : (n : ℕ) → nat n ≡ n // 1
+unfolding field_computes
+nat_as_slash1 n = sound omega
+
+zero_as_slash1 : 𝟘 ≡ 0 // 1
+unfolding field_computes
+zero_as_slash1 = sound refl
+
+one_as_slash1 : 𝟙 ≡ 1 // 1
+unfolding field_computes
+one_as_slash1 = sound refl
+
+pub valid_excess_triple_iff : (t0 t1 t2 ta : ℕ)
+    → ValidExcessTriple t0 t1 t2 ta ↔ ((ta < t2) × (t2 < t1) × (t1 < t0))
+unfolding ValidExcessTriple
+valid_excess_triple_iff _ _ _ _ = (λ h. h, λ h. h)
+
+pub geometric_decay_iff_nat : (d0 d1 d2 : ℕ)
+    → GeometricDecayRat d0 d1 d2 ↔ (StrictDecreasingPos d0 d1 d2 × (d1 * d1 ≡ d0 * d2))
+unfolding GeometricDecayRat
+geometric_decay_iff_nat d0 d1 d2 = (
+  λ (hp, eq_q).
+    let eq_n = (slash_eq_iff d1 d0 d2 d1 (omega (hp.0, hp.1, hp.2)) (omega (hp.0, hp.1))).0 eq_q in
+    (hp, omega eq_n),
+  λ (hp, eq_n).
+    let eq_q = (slash_eq_iff d1 d0 d2 d1 (omega (hp.0, hp.1, hp.2)) (omega (hp.0, hp.1))).1 (omega eq_n) in
+    (hp, eq_q)
+)
+
+pub radiative_superlinear_iff_nat : (d0 d1 d2 : ℕ)
+    → RadiativeSuperLinearRat d0 d1 d2 ↔ (StrictDecreasingPos d0 d1 d2 × (d1 * d1 < d0 * d2))
+unfolding RadiativeSuperLinearRat
+radiative_superlinear_iff_nat d0 d1 d2 = (
+  λ (hp, lt_q).
+    let lt_n = (slash_lt_iff d1 d0 d2 d1 (omega (hp.0, hp.1, hp.2)) (omega (hp.0, hp.1))).0 lt_q in
+    (hp, omega lt_n),
+  λ (hp, lt_n).
+    let lt_q = (slash_lt_iff d1 d0 d2 d1 (omega (hp.0, hp.1, hp.2)) (omega (hp.0, hp.1))).1 (omega lt_n) in
+    (hp, lt_q)
+)
+
+pub sub_geometric_iff_nat : (d0 d1 d2 : ℕ)
+    → SubGeometricRat d0 d1 d2 ↔ (StrictDecreasingPos d0 d1 d2 × (d0 * d2 < d1 * d1))
+unfolding SubGeometricRat
+sub_geometric_iff_nat d0 d1 d2 = (
+  λ (hp, lt_q).
+    let lt_n = (slash_lt_iff d2 d1 d1 d0 (omega (hp.0, hp.1)) (omega (hp.0, hp.1, hp.2))).0 lt_q in
+    (hp, omega lt_n),
+  λ (hp, lt_n).
+    let lt_q = (slash_lt_iff d2 d1 d1 d0 (omega (hp.0, hp.1)) (omega (hp.0, hp.1, hp.2))).1 (omega lt_n) in
+    (hp, lt_q)
+)
+
+pub geometric_above_ambient_iff_nat : (t0 t1 t2 ta : ℕ)
+    → GeometricAboveAmbientRat t0 t1 t2 ta
+      ↔ (ValidExcessTriple t0 t1 t2 ta × ((t1 - ta) * (t1 - ta) ≡ (t0 - ta) * (t2 - ta)))
+unfolding GeometricAboveAmbientRat
+geometric_above_ambient_iff_nat t0 t1 t2 ta = (
+  λ (hv, hg). (hv, ((geometric_decay_iff_nat (t0 - ta) (t1 - ta) (t2 - ta)).0 hg).1),
+  λ (hv, eq).
+    let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+    (hv, (geometric_decay_iff_nat (t0 - ta) (t1 - ta) (t2 - ta)).1 ((omega ha2, omega (ha2, h21), omega (ha2, h21, h10)), eq))
+)
+
+pub radiative_above_ambient_iff_nat : (t0 t1 t2 ta : ℕ)
+    → RadiativeAboveAmbientRat t0 t1 t2 ta
+      ↔ (ValidExcessTriple t0 t1 t2 ta × ((t1 - ta) * (t1 - ta) < (t0 - ta) * (t2 - ta)))
+unfolding RadiativeAboveAmbientRat
+radiative_above_ambient_iff_nat t0 t1 t2 ta = (
+  λ (hv, hr). (hv, ((radiative_superlinear_iff_nat (t0 - ta) (t1 - ta) (t2 - ta)).0 hr).1),
+  λ (hv, lt).
+    let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+    (hv, (radiative_superlinear_iff_nat (t0 - ta) (t1 - ta) (t2 - ta)).1 ((omega ha2, omega (ha2, h21), omega (ha2, h21, h10)), lt))
+)
+
+pub sub_geometric_above_ambient_iff_nat : (t0 t1 t2 ta : ℕ)
+    → SubGeometricAboveAmbientRat t0 t1 t2 ta
+      ↔ (ValidExcessTriple t0 t1 t2 ta × ((t0 - ta) * (t2 - ta) < (t1 - ta) * (t1 - ta)))
+unfolding SubGeometricAboveAmbientRat
+sub_geometric_above_ambient_iff_nat t0 t1 t2 ta = (
+  λ (hv, hs). (hv, ((sub_geometric_iff_nat (t0 - ta) (t1 - ta) (t2 - ta)).0 hs).1),
+  λ (hv, lt).
+    let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+    (hv, (sub_geometric_iff_nat (t0 - ta) (t1 - ta) (t2 - ta)).1 ((omega ha2, omega (ha2, h21), omega (ha2, h21, h10)), lt))
+)
+
+pub linear_above_ambient_iff_nat : (t0 t1 t2 ta : ℕ)
+    → LinearAboveAmbientNat t0 t1 t2 ta
+      ↔ ((ta ≤ t2) × (t2 < t1) × (t1 < t0) × ((t0 - ta) + (t2 - ta) ≡ 2 * (t1 - ta)))
+unfolding LinearAboveAmbientNat
+linear_above_ambient_iff_nat t0 t1 t2 ta = (
+  λ (ha2, (h21, h10, heq)). (ha2, omega (ha2, h21), omega (ha2, h21, h10), heq),
+  λ (ha2, h21, h10, heq). (ha2, (omega (ha2, h21), omega (ha2, h21, h10), heq))
+)
+
+pub euler_monotone_iff_nat : (k_num k_den : ℕ)
+    → EulerMonotoneRat k_num k_den ↔ ((0 < k_den) × (0 < k_num) × (k_num < k_den))
+unfolding EulerMonotoneRat
+euler_monotone_iff_nat k_num k_den = (
+  λ (hd, h0, h1).
+    let h0' : (0 // 1) <ℚ (k_num // k_den) = subst (λ z. z <ℚ (k_num // k_den)) zero_as_slash1 h0 in
+    let h1' : (k_num // k_den) <ℚ (1 // 1) = subst (λ z. (k_num // k_den) <ℚ z) one_as_slash1 h1 in
+    let n0 : 0 * k_den < k_num * 1 = (slash_lt_iff 0 1 k_num k_den omega hd).0 h0' in
+    let n1 : k_num * 1 < 1 * k_den = (slash_lt_iff k_num k_den 1 1 hd omega).0 h1' in
+    (hd, omega n0, omega n1),
+  λ (hd, hpos, hlt).
+    let h0' : (0 // 1) <ℚ (k_num // k_den) = (slash_lt_iff 0 1 k_num k_den omega hd).1 (omega hpos) in
+    let h1' : (k_num // k_den) <ℚ (1 // 1) = (slash_lt_iff k_num k_den 1 1 hd omega).1 (omega hlt) in
+    (hd,
+     subst (λ z. z <ℚ (k_num // k_den)) (sym zero_as_slash1) h0',
+     subst (λ z. (k_num // k_den) <ℚ z) (sym one_as_slash1) h1')
+)
+
+pub euler_overshoot_iff_nat : (k_num k_den : ℕ)
+    → EulerOvershootOrDivergeRat k_num k_den ↔ ((0 < k_den) × (k_den ≤ k_num))
+unfolding EulerOvershootOrDivergeRat
+euler_overshoot_iff_nat k_num k_den = (
+  λ (hd, hge).
+    let hge' : (1 // 1) ≤ℚ (k_num // k_den) = subst (λ z. z ≤ℚ (k_num // k_den)) one_as_slash1 hge in
+    let n1 : 1 * k_den ≤ k_num * 1 = (slash_le_iff 1 1 k_num k_den omega hd).0 hge' in
+    (hd, omega n1),
+  λ (hd, hge_n).
+    let hge' : (1 // 1) ≤ℚ (k_num // k_den) = (slash_le_iff 1 1 k_num k_den omega hd).1 (omega hge_n) in
+    (hd, subst (λ z. z ≤ℚ (k_num // k_den)) (sym one_as_slash1) hge')
+)
+
+rad_lim_pos : (ta_k : ℕ) → 0 < ta_k → 0 < rad_small_excess_factor ta_k
+rad_lim_pos ta_k hta =
+    let h2 : 0 < ta_k * ta_k = mul_lt_mul_nat 0 ta_k 0 ta_k hta hta in
+    let h3 : 0 < ta_k * (ta_k * ta_k) = mul_lt_mul_nat 0 ta_k 0 (ta_k * ta_k) hta h2 in
+    omega h3
+
+pub radiative_dominated_iff_nat : (t_k ta_k : ℕ)
+    → RadiativeDominatedRat t_k ta_k
+      ↔ ((0 < ta_k) × (ta_k < t_k) × (2 * rad_small_excess_factor ta_k ≤ rad_factor t_k ta_k))
+unfolding RadiativeDominatedRat
+radiative_dominated_iff_nat t_k ta_k = (
+  λ (hta, hlt, hge).
+    let hd = rad_lim_pos ta_k hta in
+    let hge' : (2 // 1) ≤ℚ (rad_factor t_k ta_k // rad_small_excess_factor ta_k) =
+        subst (λ z. z ≤ℚ (rad_factor t_k ta_k // rad_small_excess_factor ta_k)) (nat_as_slash1 2) hge in
+    let n2 = (slash_le_iff 2 1 (rad_factor t_k ta_k) (rad_small_excess_factor ta_k) omega hd).0 hge' in
+    (hta, hlt, omega n2),
+  λ (hta, hlt, hge_n).
+    let hd = rad_lim_pos ta_k hta in
+    let hge' : (2 // 1) ≤ℚ (rad_factor t_k ta_k // rad_small_excess_factor ta_k) =
+        (slash_le_iff 2 1 (rad_factor t_k ta_k) (rad_small_excess_factor ta_k) omega hd).1 (omega hge_n) in
+    (hta, hlt, subst (λ z. z ≤ℚ (rad_factor t_k ta_k // rad_small_excess_factor ta_k)) (sym (nat_as_slash1 2)) hge')
+)
+
+-- ── 3. Three-regime trichotomy, strict AM-GM separation & ambient-shift invariance
+
+nat_trichotomy : (a b : ℕ) → (a < b) ⊎ ((a ≡ b) ⊎ (b < a))
+nat_trichotomy zero zero = inr (inl refl)
+nat_trichotomy zero (suc b) = inl omega
+nat_trichotomy (suc a) zero = inr (inr omega)
+nat_trichotomy (suc a) (suc b) =
+    elim (nat_trichotomy a b) [
+      | inl h ↦ inl omega
+      | inr (inl eq) ↦ inr (inl (ap suc eq))
+      | inr (inr h) ↦ inr (inr omega)
+    ]
+
+pub cooling_trichotomy : (t0 t1 t2 ta : ℕ)
+    → ValidExcessTriple t0 t1 t2 ta
+    → RadiativeAboveAmbientRat t0 t1 t2 ta
+      ⊎ (GeometricAboveAmbientRat t0 t1 t2 ta ⊎ SubGeometricAboveAmbientRat t0 t1 t2 ta)
+cooling_trichotomy t0 t1 t2 ta hv =
+    elim (nat_trichotomy ((t1 - ta) * (t1 - ta)) ((t0 - ta) * (t2 - ta))) [
+      | inl hlt ↦ inl ((radiative_above_ambient_iff_nat t0 t1 t2 ta).1 (hv, hlt))
+      | inr (inl heq) ↦ inr (inl ((geometric_above_ambient_iff_nat t0 t1 t2 ta).1 (hv, heq)))
+      | inr (inr hgt) ↦ inr (inr ((sub_geometric_above_ambient_iff_nat t0 t1 t2 ta).1 (hv, hgt)))
+    ]
+
+pub radiative_disjoint_geometric : (d0 d1 d2 : ℕ)
+    → RadiativeSuperLinearRat d0 d1 d2 → ¬ GeometricDecayRat d0 d1 d2
+radiative_disjoint_geometric d0 d1 d2 hr hg =
+    absurd (omega (((radiative_superlinear_iff_nat d0 d1 d2).0 hr).1,
+                   ((geometric_decay_iff_nat d0 d1 d2).0 hg).1))
+
+pub geometric_disjoint_sub : (d0 d1 d2 : ℕ)
+    → GeometricDecayRat d0 d1 d2 → ¬ SubGeometricRat d0 d1 d2
+geometric_disjoint_sub d0 d1 d2 hg hs =
+    absurd (omega (((geometric_decay_iff_nat d0 d1 d2).0 hg).1,
+                   ((sub_geometric_iff_nat d0 d1 d2).0 hs).1))
+
+pub radiative_disjoint_sub : (d0 d1 d2 : ℕ)
+    → RadiativeSuperLinearRat d0 d1 d2 → ¬ SubGeometricRat d0 d1 d2
+radiative_disjoint_sub d0 d1 d2 hr hs =
+    absurd (omega (((radiative_superlinear_iff_nat d0 d1 d2).0 hr).1,
+                   ((sub_geometric_iff_nat d0 d1 d2).0 hs).1))
+
+strict_am_gm_nat : (a b : ℕ) → b < a → 4 * (a * b) < (a + b) * (a + b)
+strict_am_gm_nat a b hlt =
+    let k = a - b in
+    let hk : 0 < k = omega hlt in
+    let ea : a ≡ b + k = omega hlt in
+    let hk2 : 0 < k * k = mul_lt_mul_nat 0 k 0 k hk hk in
+    let exp_rhs : (b + k + b) * (b + k + b) ≡ 4 * ((b + k) * b) + k * k = omega in
+    subst (λ x. 4 * (x * b) < (x + b) * (x + b)) (sym ea) (omega (exp_rhs, hk2))
+
+pub linear_implies_sub_geometric : (d0 d1 d2 : ℕ)
+    → LinearDecayPosNat d0 d1 d2 → SubGeometricRat d0 d1 d2
+linear_implies_sub_geometric d0 d1 d2 ((h2, h21, h10), hlin) =
+    let ham = strict_am_gm_nat d0 d2 (omega (h21, h10)) in
+    let esq : (d0 + d2) * (d0 + d2) ≡ 4 * (d1 * d1) = ap (λ x. x * x) hlin ∙ omega in
+    let h4 : 4 * (d0 * d2) < 4 * (d1 * d1) = subst (λ x. 4 * (d0 * d2) < x) esq ham in
+    (sub_geometric_iff_nat d0 d1 d2).1 ((h2, h21, h10), omega h4)
+
+pub linear_and_geometric_disjoint : (d0 d1 d2 : ℕ)
+    → LinearDecayPosNat d0 d1 d2 → ¬ GeometricDecayRat d0 d1 d2
+linear_and_geometric_disjoint d0 d1 d2 hlin hgeo =
+    geometric_disjoint_sub d0 d1 d2 hgeo (linear_implies_sub_geometric d0 d1 d2 hlin)
+
+pub linear_and_radiative_disjoint : (d0 d1 d2 : ℕ)
+    → LinearDecayPosNat d0 d1 d2 → ¬ RadiativeSuperLinearRat d0 d1 d2
+linear_and_radiative_disjoint d0 d1 d2 hlin hrad =
+    radiative_disjoint_sub d0 d1 d2 hrad (linear_implies_sub_geometric d0 d1 d2 hlin)
+
+-- Ambient-shift invariance (Error B): shifting all four readings by any offset s preserves every regime!
+pub ambient_shift_invariant_geo : (t0 t1 t2 ta s : ℕ)
+    → GeometricAboveAmbientRat t0 t1 t2 ta
+      ↔ GeometricAboveAmbientRat (t0 + s) (t1 + s) (t2 + s) (ta + s)
+ambient_shift_invariant_geo t0 t1 t2 ta s = (
+  λ h.
+    let (hv, eq) = (geometric_above_ambient_iff_nat t0 t1 t2 ta).0 h in
+    let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+    let hv' = (valid_excess_triple_iff (t0 + s) (t1 + s) (t2 + s) (ta + s)).1 (omega ha2, omega h21, omega h10) in
+    let e0 : (t0 + s) - (ta + s) ≡ t0 - ta = omega in
+    let e1 : (t1 + s) - (ta + s) ≡ t1 - ta = omega in
+    let e2 : (t2 + s) - (ta + s) ≡ t2 - ta = omega in
+    (geometric_above_ambient_iff_nat (t0 + s) (t1 + s) (t2 + s) (ta + s)).1
+      (hv', (λ i. e1 i * e1 i) ∙ eq ∙ (λ i. sym e0 i * sym e2 i)),
+  λ h.
+    let (hv, eq) = (geometric_above_ambient_iff_nat (t0 + s) (t1 + s) (t2 + s) (ta + s)).0 h in
+    let (ha2, h21, h10) = (valid_excess_triple_iff (t0 + s) (t1 + s) (t2 + s) (ta + s)).0 hv in
+    let hv' = (valid_excess_triple_iff t0 t1 t2 ta).1 (omega ha2, omega h21, omega h10) in
+    let e0 : (t0 + s) - (ta + s) ≡ t0 - ta = omega in
+    let e1 : (t1 + s) - (ta + s) ≡ t1 - ta = omega in
+    let e2 : (t2 + s) - (ta + s) ≡ t2 - ta = omega in
+    (geometric_above_ambient_iff_nat t0 t1 t2 ta).1
+      (hv', (λ i. sym e1 i * sym e1 i) ∙ eq ∙ (λ i. e0 i * e2 i))
+)
+
+-- ── 4. Exact Multi-Step Explicit Euler Induction Theorems in native.Rat (Error C)
+
+one_sub_frac_eq : (kn kd : ℕ) → kn ≤ suc kd
+    → (𝟙 -ℚ (kn // suc kd)) ≡ (suc kd - kn) // suc kd
+unfolding field_computes
+one_sub_frac_eq kn kd hle =
+    let d = suc kd - kn in
+    let e_sum : d + kn ≡ suc kd = omega hle in
+    let e_mul : (d + kn) * suc kd ≡ suc kd * suc kd = ap (λ x. x * suc kd) e_sum in
+    sound (omega e_mul)
+
+euler_factor_pos : (k_num k_den : ℕ) → EulerMonotoneRat k_num k_den
+    → 𝟘 <ℚ (𝟙 -ℚ (k_num // k_den))
+euler_factor_pos k_num k_den hm =
+    let (hd, _, hlt) = (euler_monotone_iff_nat k_num k_den).0 hm in
+    let ed : suc (pred k_den) ≡ k_den = suc-pred-eq_of_pos hd in
+    let hle : k_num ≤ suc (pred k_den) = omega (hlt, ed) in
+    let eq_q : (𝟙 -ℚ (k_num // k_den)) ≡ (suc (pred k_den) - k_num) // suc (pred k_den) =
+        subst (λ d. (𝟙 -ℚ (k_num // d)) ≡ (suc (pred k_den) - k_num) // suc (pred k_den)) ed
+          (one_sub_frac_eq k_num (pred k_den) hle) in
+    let hpos_s : (0 // 1) <ℚ ((suc (pred k_den) - k_num) // suc (pred k_den)) =
+        (slash_lt_iff 0 1 (suc (pred k_den) - k_num) (suc (pred k_den)) omega omega).1 (omega (hlt, ed)) in
+    subst (λ z. z <ℚ (𝟙 -ℚ (k_num // k_den))) (sym zero_as_slash1)
+      (subst (λ q. (0 // 1) <ℚ q) (sym eq_q) hpos_s)
+
+lt_add_pos_rat : (a b : ℚ) → 𝟘 <ℚ b → a <ℚ (a +ℚ b)
+lt_add_pos_rat a b hb =
+    (rat_lt_iff_not_le a (a +ℚ b)).1 λ hle.
+      let h1 : (a +ℚ b) +ℚ neg a ≤ℚ a +ℚ neg a = add_mono (a +ℚ b) a (neg a) hle in
+      let lhs : (a +ℚ b) +ℚ neg a ≡ b =
+          ap (λ x. x +ℚ neg a) (add_comm a b)
+          ∙ add_assoc b a (neg a)
+          ∙ ap (b +ℚ◌) (add-neg a)
+          ∙ add-zero b in
+      let h_b0 : b ≤ℚ 𝟘 = subst (λ x. x ≤ℚ 𝟘) lhs (subst (λ y. (a +ℚ b) +ℚ neg a ≤ℚ y) (add-neg a) h1) in
+      <_irrefl 𝟘 (<_of_<_of_≤ 𝟘 b 𝟘 hb h_b0)
+
+euler_step_recon : (d r : ℚ) → euler_step_rat d r +ℚ (d *ℚ r) ≡ d
+euler_step_recon d r =
+    sym (mul-add d (𝟙 -ℚ r) r)
+    ∙ ap (d *ℚ◌) (add_assoc 𝟙 (neg r) r ∙ ap (𝟙 +ℚ◌) (add_comm (neg r) r ∙ add-neg r) ∙ add-zero 𝟙)
+    ∙ mul-one d
+
+-- Multi-step theorem (1): For ALL n : N, `euler_iter_rat d (k_num // k_den) n > 0` (never overshoots!).
+pub euler_iter_pos : (d : ℚ) (k_num k_den n : ℕ)
+    → 𝟘 <ℚ d → EulerMonotoneRat k_num k_den
+    → 𝟘 <ℚ euler_iter_rat d (k_num // k_den) n
+euler_iter_pos d _ _ zero hd _ = hd
+euler_iter_pos d k_num k_den (suc n) hd hm =
+    mul-pos (euler_iter_rat d (k_num // k_den) n) (𝟙 -ℚ (k_num // k_den))
+      (euler_iter_pos d k_num k_den n hd hm)
+      (euler_factor_pos k_num k_den hm)
+
+-- Multi-step theorem (2): For ALL n : N, `euler_iter_rat d r (suc n) < euler_iter_rat d r n` (strictly decreasing!).
+euler_monotone_pos_r : (k_num k_den : ℕ) → EulerMonotoneRat k_num k_den → 𝟘 <ℚ (k_num // k_den)
+unfolding EulerMonotoneRat
+euler_monotone_pos_r _ _ (_, h0, _) = h0
+
+pub euler_iter_strict_dec : (d : ℚ) (k_num k_den n : ℕ)
+    → 𝟘 <ℚ d → EulerMonotoneRat k_num k_den
+    → euler_iter_rat d (k_num // k_den) (suc n) <ℚ euler_iter_rat d (k_num // k_den) n
+euler_iter_strict_dec d k_num k_den n hd hm =
+    let x = euler_iter_rat d (k_num // k_den) n in
+    let r = k_num // k_den in
+    let hx : 𝟘 <ℚ x = euler_iter_pos d k_num k_den n hd hm in
+    let hr : 𝟘 <ℚ r = euler_monotone_pos_r k_num k_den hm in
+    let hprod : 𝟘 <ℚ (x *ℚ r) = mul-pos x r hx hr in
+    let hlt : euler_step_rat x r <ℚ (euler_step_rat x r +ℚ (x *ℚ r)) = lt_add_pos_rat (euler_step_rat x r) (x *ℚ r) hprod in
+    subst (λ y. euler_step_rat x r <ℚ y) (euler_step_recon x r) hlt
+
+rat_le_of_lt : (x y : ℚ) → x <ℚ y → x ≤ℚ y
+rat_le_of_lt x y hlt =
+    elim (≤_dec x y) [
+      | inl h ↦ h
+      | inr hgt ↦ absurd (<_irrefl x (<_trans x y x hlt hgt))
+    ]
+
+-- Multi-step theorem (3): For ALL n : N, `euler_iter_rat d r n <= d` (bounded envelope!).
+pub euler_iter_le_initial : (d : ℚ) (k_num k_den n : ℕ)
+    → 𝟘 <ℚ d → EulerMonotoneRat k_num k_den
+    → euler_iter_rat d (k_num // k_den) n ≤ℚ d
+euler_iter_le_initial d _ _ zero _ _ = ≤_refl d
+euler_iter_le_initial d k_num k_den (suc n) hd hm =
+    let hstep = euler_iter_strict_dec d k_num k_den n hd hm in
+    ≤_trans _ _ _ (rat_le_of_lt _ _ hstep) (euler_iter_le_initial d k_num k_den n hd hm)
+
+-- Multi-step theorem (4): Consecutive Euler iterates ALWAYS satisfy exact geometric identity d_{n+1}^2 = d_n * d_{n+2}!
+pub euler_iter_geometric_step : (d r : ℚ) (n : ℕ)
+    → euler_iter_rat d r (suc n) *ℚ euler_iter_rat d r (suc n)
+      ≡ euler_iter_rat d r n *ℚ euler_iter_rat d r (suc (suc n))
+euler_iter_geometric_step d r n =
+    let x = euler_iter_rat d r n in
+    let q = 𝟙 -ℚ r in
+    sym (mul_assoc (x *ℚ q) x q)
+    ∙ ap (λ t. t *ℚ q) (mul_comm (x *ℚ q) x)
+    ∙ mul_assoc x (x *ℚ q) q
+
+-- Concrete Error C witnesses (cooling-attack three-sample-radiation.json, d0 = 80):
+-- (a) dt = 1.5 s (k*dt = 3/2): step 1 flips sign to -40 (< 0, unphysical below-ambient overshoot!)
+pub witness_euler_overshoot_dt_1p5 :
+    EulerOvershootOrDivergeRat 3 2 × (euler_iter_rat (nat 80) (3 // 2) 1 ≡ neg (nat 40))
+unfolding field_computes
+witness_euler_overshoot_dt_1p5 = (
+    (euler_overshoot_iff_nat 3 2).1 (omega, omega),
+    sound refl
+)
+
+-- (b) dt = 2.5 s (k*dt = 5/2): step 4 explodes to 405 (> 80, divergent oscillation!)
+pub witness_euler_diverge_dt_2p5 :
+    EulerOvershootOrDivergeRat 5 2 × (euler_iter_rat (nat 80) (5 // 2) 4 ≡ nat 405)
+unfolding field_computes
+witness_euler_diverge_dt_2p5 = (
+    (euler_overshoot_iff_nat 5 2).1 (omega, omega),
+    sound refl
+)
+
+-- ── 5. Stefan-Boltzmann T^4 Radiative Monotonicity
+
+pub rad_factor_strict_mono : (t1 t2 ta : ℕ) → t1 < t2 → rad_factor t1 ta < rad_factor t2 ta
+rad_factor_strict_mono t1 t2 ta hlt =
+    let hsq : t1 * t1 < t2 * t2 = mul_lt_mul_nat t1 t2 t1 t2 hlt hlt in
+    let hsum1 : t1 * t1 + ta * ta < t2 * t2 + ta * ta = omega hsq in
+    let hsum2 : t1 + ta < t2 + ta = omega hlt in
+    mul_lt_mul_nat (t1 * t1 + ta * ta) (t2 * t2 + ta * ta) (t1 + ta) (t2 + ta) hsum1 hsum2
+
+pub rad_factor_exceeds_small_excess : (t ta : ℕ) → ta < t
+    → rad_small_excess_factor ta < rad_factor t ta
+rad_factor_exceeds_small_excess t ta hlt =
+    let eq_lim : rad_small_excess_factor ta ≡ rad_factor ta ta = omega in
+    subst (λ x. x < rad_factor t ta) (sym eq_lim) (rad_factor_strict_mono ta t ta hlt)
+
+-- ── 6. Boolean-to-proposition bridges for all 8 output status bits
+
+bool_eq_of_iff : (a b : Bool) → ((a ≡ true) ↔ (b ≡ true)) → a ≡ b
+bool_eq_of_iff true true _ = refl
+bool_eq_of_iff true false h = sym (h.0 refl)
+bool_eq_of_iff false true h = h.1 refl
+bool_eq_of_iff false false _ = refl
+
+and_true_iff : (a b : Bool) → ((a && b) ≡ true) ↔ ((a ≡ true) × (b ≡ true))
+and_true_iff true true = (λ _. (refl, refl), λ _. refl)
+and_true_iff true false = (λ h. absurd (false≢true h), λ (_, h). absurd (false≢true h))
+and_true_iff false _ = (λ h. absurd (false≢true h), λ (h, _). absurd (false≢true h))
+
+not_true_iff : (b : Bool) → (not b ≡ true) ↔ ¬ (b ≡ true)
+not_true_iff true = (λ h. absurd (false≢true h), λ h. absurd (h refl))
+not_true_iff false = (λ _. false≢true, λ _. refl)
+
+T_iff_eq_true : (b : Bool) → T b ↔ (b ≡ true)
+T_iff_eq_true true = (λ _. refl, λ _. tt)
+T_iff_eq_true false = (λ h. absurd h, λ h. absurd (false≢true h))
+
+nat_pos_b_iff : (n : ℕ) → (nat_pos_b n ≡ true) ↔ (0 < n)
+nat_pos_b_iff zero = (λ h. absurd (false≢true h), λ h. absurd omega)
+nat_pos_b_iff (suc _) = (λ _. omega, λ _. refl)
+
+nat_lt_b_iff : (x y : ℕ) → (nat_lt_b x y ≡ true) ↔ (x < y)
+nat_lt_b_iff x y = (
+  λ h.
+    let hn : ¬ (leb y x ≡ true) = (not_true_iff _).0 h in
+    elim (nat_le_dec y x) [
+      | inl hge ↦ absurd (hn ((leb-eq-true_iff y x).1 hge))
+      | inr hlt ↦ hlt
+    ],
+  λ hlt.
+    (not_true_iff _).1 λ hge_b. absurd (omega (hlt, (leb-eq-true_iff y x).0 hge_b))
+)
+
+rat_leb_iff : (x y : ℚ) → (rat_leb x y ≡ true) ↔ (x ≤ℚ y)
+rat_leb_iff x y = (
+  λ h. leb→≤ x y ((T_iff_eq_true (rat_leb x y)).1 h),
+  λ h. (T_iff_eq_true (rat_leb x y)).0 (≤→leb x y h)
+)
+
+rat_eqb_iff : (x y : ℚ) → (rat_eqb x y ≡ true) ↔ (x ≡ y)
+rat_eqb_iff x y = (
+  λ h.
+    let (h1, h2) = (and_true_iff _ _).0 h in
+    ≤_antisymm x y ((rat_leb_iff x y).0 h1) ((rat_leb_iff y x).0 h2),
+  λ eq.
+    (and_true_iff _ _).1
+      ((rat_leb_iff x y).1 (≤_of_≡ x y eq),
+       (rat_leb_iff y x).1 (≤_of_≡ y x (sym eq)))
+)
+
+rat_ltb_iff : (x y : ℚ) → (rat_ltb x y ≡ true) ↔ (x <ℚ y)
+rat_ltb_iff x y = (
+  λ h.
+    let hn : ¬ (rat_leb y x ≡ true) = (not_true_iff _).0 h in
+    (rat_lt_iff_not_le x y).1 λ hge. hn ((rat_leb_iff y x).1 hge),
+  λ hlt.
+    (not_true_iff _).1 λ hge_b.
+      ((rat_lt_iff_not_le x y).0 hlt) ((rat_leb_iff y x).0 hge_b)
+)
+
+cond_guard_iff : {A B : Type 0} (p q : Bool)
+    → ((p ≡ true) ↔ A)
+    → ((q ≡ true) ↔ B)
+    → (cond p q false ≡ true) ↔ (A × B)
+cond_guard_iff true q hp hq = (λ h. (hp.0 refl, hq.0 h), λ (_, b). hq.1 b)
+cond_guard_iff false _ hp _ = (λ h. absurd (false≢true h), λ (a, _). absurd (false≢true (hp.1 a)))
+
+pub valid_excess_b_iff : (t0 t1 t2 ta : ℕ)
+    → (valid_excess_b t0 t1 t2 ta ≡ true) ↔ ValidExcessTriple t0 t1 t2 ta
+valid_excess_b_iff t0 t1 t2 ta = (
+  λ h.
+    let (h12, h10) = (and_true_iff _ _).0 h in
+    let (ha2, h21) = (and_true_iff _ _).0 h12 in
+    (valid_excess_triple_iff t0 t1 t2 ta).1
+      ((nat_lt_b_iff ta t2).0 ha2, (nat_lt_b_iff t2 t1).0 h21, (nat_lt_b_iff t1 t0).0 h10),
+  λ hv.
+    let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+    (and_true_iff _ _).1
+      ((and_true_iff _ _).1 ((nat_lt_b_iff ta t2).1 ha2, (nat_lt_b_iff t2 t1).1 h21),
+       (nat_lt_b_iff t1 t0).1 h10)
+)
+
+pub geometric_above_b_iff : (t0 t1 t2 ta : ℕ)
+    → (geometric_above_b t0 t1 t2 ta ≡ true) ↔ GeometricAboveAmbientRat t0 t1 t2 ta
+unfolding GeometricAboveAmbientRat GeometricDecayRat
+geometric_above_b_iff t0 t1 t2 ta =
+    let step = cond_guard_iff _ _ (valid_excess_b_iff t0 t1 t2 ta)
+                 (rat_eqb_iff ((t1 - ta) // (t0 - ta)) ((t2 - ta) // (t1 - ta))) in
+    (
+      λ h.
+        let (hv, eq) = step.0 h in
+        let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+        (hv, ((omega ha2, omega (ha2, h21), omega (ha2, h21, h10)), eq)),
+      λ (hv, (_, eq)). step.1 (hv, eq)
+    )
+
+pub radiative_above_b_iff : (t0 t1 t2 ta : ℕ)
+    → (radiative_above_b t0 t1 t2 ta ≡ true) ↔ RadiativeAboveAmbientRat t0 t1 t2 ta
+unfolding RadiativeAboveAmbientRat RadiativeSuperLinearRat
+radiative_above_b_iff t0 t1 t2 ta =
+    let step = cond_guard_iff _ _ (valid_excess_b_iff t0 t1 t2 ta)
+                 (rat_ltb_iff ((t1 - ta) // (t0 - ta)) ((t2 - ta) // (t1 - ta))) in
+    (
+      λ h.
+        let (hv, lt) = step.0 h in
+        let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+        (hv, ((omega ha2, omega (ha2, h21), omega (ha2, h21, h10)), lt)),
+      λ (hv, (_, lt)). step.1 (hv, lt)
+    )
+
+pub sub_geometric_above_b_iff : (t0 t1 t2 ta : ℕ)
+    → (sub_geometric_above_b t0 t1 t2 ta ≡ true) ↔ SubGeometricAboveAmbientRat t0 t1 t2 ta
+unfolding SubGeometricAboveAmbientRat SubGeometricRat
+sub_geometric_above_b_iff t0 t1 t2 ta =
+    let step = cond_guard_iff _ _ (valid_excess_b_iff t0 t1 t2 ta)
+                 (rat_ltb_iff ((t2 - ta) // (t1 - ta)) ((t1 - ta) // (t0 - ta))) in
+    (
+      λ h.
+        let (hv, lt) = step.0 h in
+        let (ha2, h21, h10) = (valid_excess_triple_iff t0 t1 t2 ta).0 hv in
+        (hv, ((omega ha2, omega (ha2, h21), omega (ha2, h21, h10)), lt)),
+      λ (hv, (_, lt)). step.1 (hv, lt)
+    )
+
+pub linear_above_b_iff : (t0 t1 t2 ta : ℕ)
+    → (linear_above_b t0 t1 t2 ta ≡ true) ↔ LinearAboveAmbientNat t0 t1 t2 ta
+linear_above_b_iff t0 t1 t2 ta = (
+  λ h.
+    let (h123, heq) = (and_true_iff _ _).0 h in
+    let (h12, h10) = (and_true_iff _ _).0 h123 in
+    let (ha2, h21) = (and_true_iff _ _).0 h12 in
+    (linear_above_ambient_iff_nat t0 t1 t2 ta).1 (
+      (leb-eq-true_iff ta t2).0 ha2,
+      (nat_lt_b_iff t2 t1).0 h21,
+      (nat_lt_b_iff t1 t0).0 h10,
+      (eqb-eq-true_iff _ _).0 heq),
+  λ hl.
+    let (ha2, h21, h10, heq) = (linear_above_ambient_iff_nat t0 t1 t2 ta).0 hl in
+    (and_true_iff _ _).1 (
+      (and_true_iff _ _).1 (
+        (and_true_iff _ _).1 ((leb-eq-true_iff ta t2).1 ha2, (nat_lt_b_iff t2 t1).1 h21),
+        (nat_lt_b_iff t1 t0).1 h10),
+      (eqb-eq-true_iff _ _).1 heq)
+)
+
+pub euler_monotone_b_iff : (k_num k_den : ℕ)
+    → (euler_monotone_b k_num k_den ≡ true) ↔ EulerMonotoneRat k_num k_den
+unfolding EulerMonotoneRat
+euler_monotone_b_iff k_num k_den =
+    let q_iff :
+        ((rat_ltb 𝟘 (k_num // k_den) && rat_ltb (k_num // k_den) 𝟙) ≡ true)
+        ↔ ((𝟘 <ℚ (k_num // k_den)) × ((k_num // k_den) <ℚ 𝟙)) = (
+      λ h.
+        let (h0, h1) = (and_true_iff _ _).0 h in
+        ((rat_ltb_iff 𝟘 (k_num // k_den)).0 h0, (rat_ltb_iff (k_num // k_den) 𝟙).0 h1),
+      λ (h0, h1).
+        (and_true_iff _ _).1 ((rat_ltb_iff 𝟘 (k_num // k_den)).1 h0, (rat_ltb_iff (k_num // k_den) 𝟙).1 h1)
+    ) in
+    let step = cond_guard_iff _ _ (nat_pos_b_iff k_den) q_iff in
+    (λ h. let (hd, (h0, h1)) = step.0 h in (hd, h0, h1),
+     λ (hd, h0, h1). step.1 (hd, (h0, h1)))
+
+pub euler_overshoot_b_iff : (k_num k_den : ℕ)
+    → (euler_overshoot_b k_num k_den ≡ true) ↔ EulerOvershootOrDivergeRat k_num k_den
+unfolding EulerOvershootOrDivergeRat
+euler_overshoot_b_iff k_num k_den =
+    cond_guard_iff _ _ (nat_pos_b_iff k_den) (rat_leb_iff 𝟙 (k_num // k_den))
+
+pub radiative_dominated_b_iff : (t_k ta_k : ℕ)
+    → (radiative_dominated_b t_k ta_k ≡ true) ↔ RadiativeDominatedRat t_k ta_k
+unfolding RadiativeDominatedRat
+radiative_dominated_b_iff t_k ta_k =
+    let p_iff : ((nat_pos_b ta_k && nat_lt_b ta_k t_k) ≡ true) ↔ ((0 < ta_k) × (ta_k < t_k)) = (
+      λ h. let (h1, h2) = (and_true_iff _ _).0 h in ((nat_pos_b_iff ta_k).0 h1, (nat_lt_b_iff ta_k t_k).0 h2),
+      λ (h1, h2). (and_true_iff _ _).1 ((nat_pos_b_iff ta_k).1 h1, (nat_lt_b_iff ta_k t_k).1 h2)
+    ) in
+    let step = cond_guard_iff _ _ p_iff (rat_leb_iff (nat 2) (rad_factor t_k ta_k // rad_small_excess_factor ta_k)) in
+    (λ h. let ((h1, h2), h3) = step.0 h in (h1, h2, h3),
+     λ (h1, h2, h3). step.1 ((h1, h2), h3))
+
+-- Runtime-to-spec boolean equality bridges for default_tactic.
+pub bool_eq_valid_excess : (r : Bool) (t0 t1 t2 ta : ℕ)
+    → ((r ≡ true) ↔ ValidExcessTriple t0 t1 t2 ta)
+    → r ≡ valid_excess_b t0 t1 t2 ta
+bool_eq_valid_excess r t0 t1 t2 ta h =
+    bool_eq_of_iff r (valid_excess_b t0 t1 t2 ta)
+      (λ hr. (valid_excess_b_iff t0 t1 t2 ta).1 (h.0 hr),
+       λ hb. h.1 ((valid_excess_b_iff t0 t1 t2 ta).0 hb))
+
+pub bool_eq_geo_above : (r : Bool) (t0 t1 t2 ta : ℕ)
+    → ((r ≡ true) ↔ GeometricAboveAmbientRat t0 t1 t2 ta)
+    → r ≡ geometric_above_b t0 t1 t2 ta
+bool_eq_geo_above r t0 t1 t2 ta h =
+    bool_eq_of_iff r (geometric_above_b t0 t1 t2 ta)
+      (λ hr. (geometric_above_b_iff t0 t1 t2 ta).1 (h.0 hr),
+       λ hb. h.1 ((geometric_above_b_iff t0 t1 t2 ta).0 hb))
+
+pub bool_eq_rad_above : (r : Bool) (t0 t1 t2 ta : ℕ)
+    → ((r ≡ true) ↔ RadiativeAboveAmbientRat t0 t1 t2 ta)
+    → r ≡ radiative_above_b t0 t1 t2 ta
+bool_eq_rad_above r t0 t1 t2 ta h =
+    bool_eq_of_iff r (radiative_above_b t0 t1 t2 ta)
+      (λ hr. (radiative_above_b_iff t0 t1 t2 ta).1 (h.0 hr),
+       λ hb. h.1 ((radiative_above_b_iff t0 t1 t2 ta).0 hb))
+
+pub bool_eq_sub_above : (r : Bool) (t0 t1 t2 ta : ℕ)
+    → ((r ≡ true) ↔ SubGeometricAboveAmbientRat t0 t1 t2 ta)
+    → r ≡ sub_geometric_above_b t0 t1 t2 ta
+bool_eq_sub_above r t0 t1 t2 ta h =
+    bool_eq_of_iff r (sub_geometric_above_b t0 t1 t2 ta)
+      (λ hr. (sub_geometric_above_b_iff t0 t1 t2 ta).1 (h.0 hr),
+       λ hb. h.1 ((sub_geometric_above_b_iff t0 t1 t2 ta).0 hb))
+
+pub bool_eq_lin_above : (r : Bool) (t0 t1 t2 ta : ℕ)
+    → ((r ≡ true) ↔ LinearAboveAmbientNat t0 t1 t2 ta)
+    → r ≡ linear_above_b t0 t1 t2 ta
+bool_eq_lin_above r t0 t1 t2 ta h =
+    bool_eq_of_iff r (linear_above_b t0 t1 t2 ta)
+      (λ hr. (linear_above_b_iff t0 t1 t2 ta).1 (h.0 hr),
+       λ hb. h.1 ((linear_above_b_iff t0 t1 t2 ta).0 hb))
+
+pub bool_eq_euler_mono : (r : Bool) (k_num k_den : ℕ)
+    → ((r ≡ true) ↔ EulerMonotoneRat k_num k_den)
+    → r ≡ euler_monotone_b k_num k_den
+bool_eq_euler_mono r k_num k_den h =
+    bool_eq_of_iff r (euler_monotone_b k_num k_den)
+      (λ hr. (euler_monotone_b_iff k_num k_den).1 (h.0 hr),
+       λ hb. h.1 ((euler_monotone_b_iff k_num k_den).0 hb))
+
+pub bool_eq_euler_ovf : (r : Bool) (k_num k_den : ℕ)
+    → ((r ≡ true) ↔ EulerOvershootOrDivergeRat k_num k_den)
+    → r ≡ euler_overshoot_b k_num k_den
+bool_eq_euler_ovf r k_num k_den h =
+    bool_eq_of_iff r (euler_overshoot_b k_num k_den)
+      (λ hr. (euler_overshoot_b_iff k_num k_den).1 (h.0 hr),
+       λ hb. h.1 ((euler_overshoot_b_iff k_num k_den).0 hb))
+
+pub bool_eq_rad_dom : (r : Bool) (t_k ta_k : ℕ)
+    → ((r ≡ true) ↔ RadiativeDominatedRat t_k ta_k)
+    → r ≡ radiative_dominated_b t_k ta_k
+bool_eq_rad_dom r t_k ta_k h =
+    bool_eq_of_iff r (radiative_dominated_b t_k ta_k)
+      (λ hr. (radiative_dominated_b_iff t_k ta_k).1 (h.0 hr),
+       λ hb. h.1 ((radiative_dominated_b_iff t_k ta_k).0 hb))
+
+pub flag_bit_bound : (b : Bool) (m : ℕ) → flag_bit b m ≤ m
+flag_bit_bound true _ = omega
+flag_bit_bound false _ = omega
+
+pub d1_sq_le : (t1 ta : ℕ) → ta ≤ t1 → cooling_d1_sq_spec t1 ta ≡ (t1 - ta) * (t1 - ta)
+d1_sq_le t1 ta h = ap (λ b. cond b ((t1 - ta) * (t1 - ta)) 0) ((leb-eq-true_iff ta t1).1 h)
+
+pub d1_sq_gt : (t1 ta : ℕ) → t1 < ta → cooling_d1_sq_spec t1 ta ≡ 0
+d1_sq_gt t1 ta h = ap (λ b. cond b ((t1 - ta) * (t1 - ta)) 0) ((leb-eq-false_iff ta t1).1 h)
+
+pub d0_d2_le : (t0 t2 ta : ℕ) → ta ≤ t0 → ta ≤ t2 → cooling_d0_d2_spec t0 t2 ta ≡ (t0 - ta) * (t2 - ta)
+d0_d2_le t0 t2 ta h0 h2 =
+    ap (λ b. cond b ((t0 - ta) * (t2 - ta)) 0)
+      ((and_true_iff _ _).1 ((leb-eq-true_iff ta t0).1 h0, (leb-eq-true_iff ta t2).1 h2))
+
+pub d0_d2_gt0 : (t0 t2 ta : ℕ) → t0 < ta → cooling_d0_d2_spec t0 t2 ta ≡ 0
+d0_d2_gt0 t0 t2 ta h0 =
+    ap (λ b. cond b ((t0 - ta) * (t2 - ta)) 0)
+      (ap (λ c. c && leb ta t2) ((leb-eq-false_iff ta t0).1 h0))
+
+and_false : (b : Bool) → (b && false) ≡ false
+and_false true = refl
+and_false false = refl
+
+pub d0_d2_gt2 : (t0 t2 ta : ℕ) → t2 < ta → cooling_d0_d2_spec t0 t2 ta ≡ 0
+d0_d2_gt2 t0 t2 ta h2 =
+    ap (λ b. cond b ((t0 - ta) * (t2 - ta)) 0)
+      (ap (λ c. leb ta t0 && c) ((leb-eq-false_iff ta t2).1 h2) ∙ and_false (leb ta t0))
+
+-- ── 7. Primary historical, physical & numerical-failure witnesses
+
+-- (a) Newton (1701) minimal geometric witness (4, 2, 1) at Ta = 0 vs linear (4, 2, 0).
+pub witness_newton_4_2_1_geometric :
+    GeometricAboveAmbientRat 4 2 1 0 × ¬ LinearAboveAmbientNat 4 2 1 0
+witness_newton_4_2_1_geometric = (
+    (geometric_above_ambient_iff_nat 4 2 1 0).1
+      ((valid_excess_triple_iff 4 2 1 0).1 (omega, omega, omega), refl),
+    λ h. omega ((linear_above_ambient_iff_nat 4 2 1 0).0 h).3
+)
+
+pub witness_linear_4_2_0_counterexample :
+    LinearAboveAmbientNat 4 2 0 0 × ¬ ValidExcessTriple 4 2 0 0
+witness_linear_4_2_0_counterexample = (
+    (linear_above_ambient_iff_nat 4 2 0 0).1 (omega, omega, omega, refl),
+    λ hv. omega ((valid_excess_triple_iff 4 2 0 0).0 hv).0
+)
+
+-- (b) Error B ambient-shift witness: (100, 60, 40) at Ta = 20 is geometric (80, 40, 20),
+--     and Kelvin-shifted (+273 -> 373, 333, 313 @ 293) is equally geometric,
+--     whereas forgetting Ta ((100, 60, 40) @ 0) is NOT geometric (3600 < 4000)!
+pub witness_ambient_error_b_kelvin :
+    GeometricAboveAmbientRat 100 60 40 20
+    × GeometricAboveAmbientRat 373 333 313 293
+    × ¬ GeometricAboveAmbientRat 100 60 40 0
+witness_ambient_error_b_kelvin =
+    let h_c = (geometric_above_ambient_iff_nat 100 60 40 20).1
+                ((valid_excess_triple_iff 100 60 40 20).1 (omega, omega, omega), refl) in
+    (h_c,
+     (ambient_shift_invariant_geo 100 60 40 20 273).0 h_c,
+     λ h0. omega ((geometric_above_ambient_iff_nat 100 60 40 0).0 h0).1)
+
+-- (c) High-T 1000 C iron-slab ODE witness (Ta = 10 C -> 283 K, T = 1000 C -> 1273 K):
+--     readings (1000, 482, 334) @ Ta = 10 have excesses (990, 472, 324) -> Radiative!
+--     AND rad_factor(1273, 283) > 29 * rad_small_excess_factor(283) (RadiativeDominatedRat!).
+pub witness_iron_slab_1000c_radiative :
+    RadiativeAboveAmbientRat 1000 482 334 10
+    × RadiativeDominatedRat 1273 283
+    × (29 * rad_small_excess_factor 283 < rad_factor 1273 283)
+witness_iron_slab_1000c_radiative = (
+    (radiative_above_ambient_iff_nat 1000 482 334 10).1
+      ((valid_excess_triple_iff 1000 482 334 10).1 (omega, omega, omega), omega),
+    (radiative_dominated_iff_nat 1273 283).1 (omega, omega, omega),
+    omega
+)
+
+-- (d) Tin melting point 232 C (505 K vs 283 K -> 2.91x >= 2x) vs 50 C (323 K vs 283 K -> 1.23x < 2x).
+pub witness_tin_vs_50c_radiation :
+    RadiativeDominatedRat 505 283 × ¬ RadiativeDominatedRat 323 283
+witness_tin_vs_50c_radiation = (
+    (radiative_dominated_iff_nat 505 283).1 (omega, omega, omega),
+    λ h. omega ((radiative_dominated_iff_nat 323 283).0 h).2
+)
+
+-- (e) Cassini-Fibonacci IEEE-754 f64 traps:
+--     F_45, F_44, F_43 = (1134903170, 701408733, 433494437): exact d0*d2 - d1^2 = +1 (RADIATIVE!),
+--     F_46, F_45, F_44 = (1836311903, 1134903170, 701408733): exact d1^2 - d0*d2 = +1 (SUB-GEOMETRIC!),
+--     yet IEEE-754 f64 computes d1/d0 == d2/d1 (false positive Geometric!) on both!
+pub witness_cassini_f64_radiative_and_subgeo :
+    RadiativeAboveAmbientRat 1134903170 701408733 433494437 0
+    × SubGeometricAboveAmbientRat 1836311903 1134903170 701408733 0
+witness_cassini_f64_radiative_and_subgeo = (
+    (radiative_above_ambient_iff_nat 1134903170 701408733 433494437 0).1
+      ((valid_excess_triple_iff 1134903170 701408733 433494437 0).1 (omega, omega, omega), omega),
+    (sub_geometric_above_ambient_iff_nat 1836311903 1134903170 701408733 0).1
+      ((valid_excess_triple_iff 1836311903 1134903170 701408733 0).1 (omega, omega, omega), omega)
+)
+
+-- (f) AM-GM separation vs IEEE-754 f64 violation at 2^28:
+--     (268435458, 268435457, 268435456) is Linear AND SubGeometric (NOT Geometric!),
+--     whereas IEEE-754 f64 classifies it as BOTH Linear AND Geometric simultaneously!
+pub witness_am_gm_f64_violation_2_28 :
+    LinearAboveAmbientNat 268435458 268435457 268435456 0
+    × SubGeometricAboveAmbientRat 268435458 268435457 268435456 0
+    × ¬ GeometricAboveAmbientRat 268435458 268435457 268435456 0
+witness_am_gm_f64_violation_2_28 = (
+    (linear_above_ambient_iff_nat 268435458 268435457 268435456 0).1 (omega, omega, omega, refl),
+    (sub_geometric_above_ambient_iff_nat 268435458 268435457 268435456 0).1
+      ((valid_excess_triple_iff 268435458 268435457 268435456 0).1 (omega, omega, omega), omega),
+    λ hg. omega ((geometric_above_ambient_iff_nat 268435458 268435457 268435456 0).0 hg).1
+)
+
+pub ruleset default_tactic = (
+  auto,
+  u32_mul_u64_bound,
+  rad_factor_u64_bound,
+  rad_lim_u64_bound,
+  flag_bit_bound,
+  d1_sq_le,
+  d1_sq_gt,
+  d0_d2_le,
+  d0_d2_gt0,
+  d0_d2_gt2,
+  valid_excess_triple_iff,
+  geometric_above_ambient_iff_nat,
+  radiative_above_ambient_iff_nat,
+  sub_geometric_above_ambient_iff_nat,
+  linear_above_ambient_iff_nat,
+  euler_monotone_iff_nat,
+  euler_overshoot_iff_nat,
+  radiative_dominated_iff_nat,
+  valid_excess_b_iff,
+  geometric_above_b_iff,
+  radiative_above_b_iff,
+  sub_geometric_above_b_iff,
+  linear_above_b_iff,
+  euler_monotone_b_iff,
+  euler_overshoot_b_iff,
+  radiative_dominated_b_iff,
+  bool_eq_valid_excess,
+  bool_eq_geo_above,
+  bool_eq_rad_above,
+  bool_eq_sub_above,
+  bool_eq_lin_above,
+  bool_eq_euler_mono,
+  bool_eq_euler_ovf,
+  bool_eq_rad_dom
+)

@@ -1,0 +1,54 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_cooling_io_dcpjiw7_/app:cooling_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_cooling_io_dcpjiw7_/app:cooling_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_cooling_io_dcpjiw7_/app:cooling_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_cooling_io_dcpjiw7_/core/BUILD.bazel:3:15: Checking the theorem of //osc_cooling_io_dcpjiw7_/core:openscilang_cooling_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_cooling_io_dcpjiw7_/core:openscilang_cooling_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_cooling_core --output bazel-out/k8-fastbuild/bin/osc_cooling_io_dcpjiw7_/core/openscilang_cooling_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_euler_monotone` has goals that its tactic doesn't prove
+   --> osc_cooling_io_dcpjiw7_/core/src/lib.rt:119:1
+    |
+119 | pub fn is_euler_monotone(k_num: u16, k_den: u16) -> bool
+    | ^
+      this-call : ThisCall
+      args : { k_num : ℕ; k_den : ℕ; }
+      ranges : { k_num : args.k_num < (2 ^ 16); k_den : args.k_den < (2 ^ 16); }
+      after-if-k_den-gt0 : { value : Bool; branch :
+      | inl way
+        if-k_den-gt0 : { is : 0 < args.k_den; }
+        if-k_num-gt0 : { is : 0 < args.k_num; }
+        if-k_num-k_den : { is : args.k_num ≤ args.k_den; }
+        value-is : after-if-k_den-gt0.value ≡ true
+      | inr way
+        not-then-k_den-gt0 : { branch :
+        | inl way
+          if-k_den-gt0 : { is : args.k_den ≤ 0; }
+        | inr (inl way)
+          if-k_den-gt0 : { is : 0 < args.k_den; }
+          if-k_num-gt0 : { is : args.k_num ≤ 0; }
+        | inr (inr way)
+          -- as in the way before, through if-k_den-gt0
+          if-k_num-gt0 : { is : 0 < args.k_num; }
+          if-k_num-k_den : { is : args.k_den < args.k_num; }
+        }
+        value-is : after-if-k_den-gt0.value ≡ false
+      }
+    goal returns, line 125 : ⟦((result ≡ true) ↔ specs.EulerMonotoneRat k_num k_den) × (result ≡ specs.euler_monotone_b k_num k_den)⟧ where k_num = args.k_num, k_den = args.k_den, result = after-if-k_den-gt0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_cooling_core.crate.needs use is_euler_monotone-returns-goal
+      pub is_euler_monotone-returns {𝓁} : is_euler_monotone-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_euler_monotone-returns known = grind_qf
+
+found 1 error
+Target //osc_cooling_io_dcpjiw7_/app:cooling_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.360s, Critical Path: 1.22s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

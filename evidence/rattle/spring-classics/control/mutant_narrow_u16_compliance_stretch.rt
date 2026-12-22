@@ -1,0 +1,195 @@
+//! Verified Series & Parallel Hookean Spring Composition kernel
+//! (R. Hooke, *Lectures de Potentia Restitutiva, or of Spring*, London, 1678, pp. [1]-[4];
+//! OpenStax *College Physics 2e* §16.1 Eq. 16.1; Featured Task `#19`, `spring-compose`).
+//!
+//! Complements `kernel/hooke/` (#18 single-spring law & yield boundary) and
+//! extends `kernel/parallel/` (#19/#20 `u8` harmonic stiffness law, stiffness witnesses,
+//! and AM-HM stiffness bound with electrical short-circuit `0`) by formalizing:
+//!   1. Compliance-sum integer interface (`c1, c2 : u8` in mm/N, `f : u8` in N,
+//!      widened to `u16` compliance and `u32` stretch with zero-compliance rejection),
+//!   2. Exact `k (N/m) <-> c (mm/N)` conversion (`c / 1000 == 1 / k` in `native.Rat`),
+//!   3. Full `u16` stiffness-domain exact rational series stiffness (`1/k_s = 1/k1 + 1/k2`)
+//!      and series stretch (`x_s = F/k1 + F/k2`, `u64` numerator prevents `u32` overflow),
+//!   4. Full `u16` stiffness-domain parallel stiffness (`k_p = k1 + k2` in `u32`),
+//!      equal-displacement parallel stretch (`k1*x + k2*x = F`), and exact load sharing
+//!      (`F1 + F2 = F` and `F1/k1 = F2/k2`),
+//!   5. Massless rigid-bar no-tilt condition (`(1 - a)/k1 = a/k2`) formalizing when
+//!      two springs on a free rigid bar translate purely in parallel vs. tilt.
+//!
+//! Physical applicability (ideal massless linear springs below proportional limit,
+//! zero preload, collinear series alignment, small-angle vertical force approximation
+//! for the rigid bar, and caller-tracked units) is a caller assumption.
+
+/// Exact compliance sum `c_eq = c1 + c2` (mm/N) for two positive finite springs in series.
+/// Widening `u8 -> u16` prevents overflow (`255 + 255 = 510 <= 65,535`).
+/// Rejects zero compliance (`c1 == 0 || c2 == 0`), which would require infinite stiffness.
+#[total]
+pub fn series_compliance_checked(c1: u8, c2: u8) -> Option<u16>
+    ensures {
+        elim result [
+          | Some c_eq ↦ (0 < c1) × (0 < c2) × (c_eq ≡ specs.series_compliance c1 c2)
+          | None ↦ ¬ ((0 < c1) × (0 < c2))
+        ]
+    }
+{
+    if c1 > 0 && c2 > 0 {
+        Some((c1 as u16) + (c2 as u16))
+    } else {
+        None
+    }
+}
+
+/// Exact series extension `x = F * (c1 + c2)` (mm) from force `f` (N) and positive
+/// compliances `c1, c2` (mm/N).
+/// Widening to `u32` is necessary and sufficient (`255 * 510 = 130,050 > 65,535`,
+/// overflowing `u16`, while `130,050 < 2^32`).
+#[total]
+pub fn series_stretch_compliance_u32(f: u8, c1: u8, c2: u8) -> Option<u32>
+    ensures {
+        elim result [
+          | Some x ↦ (0 < c1) × (0 < c2) × (x ≡ specs.series_stretch_compliance f c1 c2)
+          | None ↦ ¬ ((0 < c1) × (0 < c2))
+        ]
+    }
+{
+    if c1 > 0 && c2 > 0 {
+        let c_eq: u16 = (c1 as u16) + (c2 as u16);
+        Some(((f as u16) * c_eq) as u32)
+    } else {
+        None
+    }
+}
+
+/// Decides whether integer compliance `c` (mm/N, `u8`) is the exact reciprocal of
+/// stiffness `k` (N/m, `u16`), anchored to the anti-cheating rational specification
+/// `ExactComplianceMmPerN` (`c / 1000 == 1 / k` in `native.Rat`).
+/// Because `c : u8` (`<= 255`), `k = 1` (`c = 1000`) and `k = 2` (`c = 500`) have no
+/// `u8` witness, leaving exactly 12 admissible divisors in `1..=255` (plus `500, 1000` in `u16`).
+#[total]
+pub fn compliance_matches_stiffness(k: u16, c: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.ExactComplianceMmPerN k c }
+{
+    k > 0 && c > 0 && (k as u32) * (c as u32) == 1000u32
+}
+
+/// Exact rational series spring stiffness `k_s = (1/k1 + 1/k2)^(-1)` as `(num, den)` in `u32^2`
+/// for strictly positive `u16` stiffnesses (covering flagship `k1 = 200, k2 = 500 N/m`).
+/// Rejects zero stiffness (`k1 == 0 || k2 == 0`): unlike an ideal electrical short,
+/// a zero-stiffness spring cannot transmit static tension.
+#[total]
+pub fn series_spring_stiffness_exact(k1: u16, k2: u16) -> Option<(u32, u32)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.SeriesStiffnessRat k1 k2 q.0 q.1
+          | None ↦ ¬ ((0 < k1) × (0 < k2))
+        ]
+    }
+{
+    if k1 > 0 && k2 > 0 {
+        let num: u32 = (k1 as u32) * (k2 as u32);
+        let den: u32 = (k1 as u32) + (k2 as u32);
+        Some((num, den))
+    } else {
+        None
+    }
+}
+
+/// Exact rational series spring stretch `x_s = F / k1 + F / k2` as `(num: u64, den: u32)`
+/// for strictly positive `u16` stiffnesses and force `f : u16`.
+/// Widening `num = f * (k1 + k2)` to `u64` prevents `u32` overflow
+/// (`65,535 * 131,070 = 8,589,672,450 > 2^32 - 1`).
+#[total]
+pub fn series_spring_stretch_exact(f: u16, k1: u16, k2: u16) -> Option<(u64, u32)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.SeriesStretchRat f k1 k2 q.0 q.1
+          | None ↦ ¬ ((0 < k1) × (0 < k2))
+        ]
+    }
+{
+    if k1 > 0 && k2 > 0 {
+        let sum: u64 = (k1 as u64) + (k2 as u64);
+        let num: u64 = (f as u64) * sum;
+        let den: u32 = (k1 as u32) * (k2 as u32);
+        Some((num, den))
+    } else {
+        None
+    }
+}
+
+/// Exact parallel spring stiffness `k_p = k1 + k2` widened from `u16` to `u32`
+/// (`65,535 + 65,535 = 131,070 > 65,535`, overflowing `u16`, fitting `u32`).
+#[total]
+pub fn parallel_spring_stiffness_u32(k1: u16, k2: u16) -> Option<u32>
+    ensures {
+        elim result [
+          | Some k_eq ↦ specs.ParallelStiffnessSpec k1 k2 k_eq
+          | None ↦ ¬ ((0 < k1) × (0 < k2))
+        ]
+    }
+{
+    if k1 > 0 && k2 > 0 {
+        Some((k1 as u32) + (k2 as u32))
+    } else {
+        None
+    }
+}
+
+/// Exact rational parallel spring stretch `x_p = F / (k1 + k2)` as `(num: u16, den: u32)`,
+/// anchored directly to equal-displacement force equilibrium `k1 * x + k2 * x == F`
+/// in `native.Rat` (`ParallelStretchRat`).
+#[total]
+pub fn parallel_spring_stretch_exact(f: u16, k1: u16, k2: u16) -> Option<(u16, u32)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.ParallelStretchRat f k1 k2 q.0 q.1
+          | None ↦ ¬ ((0 < k1) × (0 < k2))
+        ]
+    }
+{
+    if k1 > 0 && k2 > 0 {
+        let den: u32 = (k1 as u32) + (k2 as u32);
+        Some((f, den))
+    } else {
+        None
+    }
+}
+
+/// Exact rational parallel load sharing `(F1, F2) = (F * k1 / (k1 + k2), F * k2 / (k1 + k2))`
+/// returned as `(f1_num: u32, f2_num: u32, den: u32)`, anchored directly to the two physical
+/// parallel axioms in `native.Rat`: `F1 + F2 == F` and equal extension `F1 / k1 == F2 / k2`.
+#[total]
+pub fn parallel_load_share_exact(f: u16, k1: u16, k2: u16) -> Option<(u32, u32, u32)>
+    ensures {
+        elim result [
+          | Some q ↦ specs.ParallelLoadShareRat f k1 k2 q.0 q.1 q.2
+          | None ↦ ¬ ((0 < k1) × (0 < k2))
+        ]
+    }
+{
+    if k1 > 0 && k2 > 0 {
+        let f1n: u32 = (f as u32) * (k1 as u32);
+        let f2n: u32 = (f as u32) * (k2 as u32);
+        let den: u32 = (k1 as u32) + (k2 as u32);
+        Some((f1n, f2n, den))
+    } else {
+        None
+    }
+}
+
+/// Decides whether a vertical load at fractional position `a = a_num / a_den` in `(0, 1)`
+/// along a massless rigid bar supported by springs `k1` (at 0) and `k2` (at 1) yields pure
+/// parallel translation without tilt (`(1 - a) / k1 == a / k2` in `native.Rat`).
+/// Formalizes the §7 failure mode in `contributions/spring-compose/compliance-sum.json`
+/// (`k1 = 200, k2 = 500`: pure translation at `a = 5/7`, tilt at midpoint `a = 1/2`).
+#[total]
+pub fn bar_no_tilt_point(k1: u16, k2: u16, a_num: u16, a_den: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.RigidBarPureTranslationRat k1 k2 a_num a_den }
+{
+    if k1 > 0 && k2 > 0 && a_num > 0 && a_num < a_den {
+        let rem: u32 = (a_den - a_num) as u32;
+        rem * (k2 as u32) == (a_num as u32) * (k1 as u32)
+    } else {
+        false
+    }
+}

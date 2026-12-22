@@ -1,0 +1,63 @@
+{
+  "c_o2_f64_stream": {
+    "f64_exact_boundary_mismatches_in_trial": 600,
+    "frames_per_trial": 657920,
+    "max_ms": 6.675,
+    "median_million_frames_per_sec": 168.66,
+    "median_ms": 3.901,
+    "median_ns_per_frame": 5.93,
+    "min_ms": 3.46,
+    "trials": 5
+  },
+  "c_o2_u32_tol_stream": {
+    "frames_per_trial": 657920,
+    "max_ms": 8.97,
+    "median_million_frames_per_sec": 80.6,
+    "median_ms": 8.163,
+    "median_ns_per_frame": 12.41,
+    "min_ms": 7.548,
+    "trials": 5,
+    "u32_tol_overflow_misclassifications_in_trial": 250,
+    "u32_tol_overflowed_frames_in_trial": 860
+  },
+  "c_o2_u64_stream": {
+    "frames_per_trial": 657920,
+    "max_ms": 6.209,
+    "median_million_frames_per_sec": 152.36,
+    "median_ms": 4.318,
+    "median_ns_per_frame": 6.56,
+    "min_ms": 4.029,
+    "trials": 5
+  },
+  "elf_sha256": "fcc79f407483b8a98dc48580ba92e3f1d33db55ee742125b982236a7ac8a83ca",
+  "machine": "x86_64",
+  "methodology": "Streaming binary measurements (verified Rattle ELF and optional C -O2 references) include process startup and full stdin/stdout pipe I/O over identical 4096-byte input / 4096-byte output framing (repeats * 65,792 frames per trial, 1 warmup + N timed trials, env={}, exact full stdout & empty stderr validated after every trial outside the timer). Python float (1 warmup + 5 timed trials) and exact Fraction (1 warmup + 3 timed trials) time pure in-process 4-field tuple evaluation (status, comp, num, den) over pre-unpacked 65,792 frames without 8-byte binary serialization or IPC.",
+  "platform_release": "6.18.58.1-microsoft-standard-WSL2",
+  "python_f64_in_process": {
+    "evaluation_formula": "abs(p2 - (p1 * v1) / v2) <= ((p1 * v1) / v2) / 80.0",
+    "f64_exact_boundary_mismatches_in_corpus": 60,
+    "frames_per_trial": 65792,
+    "median_million_frames_per_sec": 9.6165,
+    "median_ms": 6.842,
+    "median_ns_per_frame": 103.99,
+    "trials": 5,
+    "workload": "in-process 4-field tuple evaluation (status, comp, num, den), no binary packing or IPC"
+  },
+  "python_fraction_in_process": {
+    "frames_per_trial": 65792,
+    "median_million_frames_per_sec": 0.77731,
+    "median_ms": 84.641,
+    "median_ns_per_frame": 1286.49,
+    "trials": 3,
+    "workload": "in-process 4-field tuple evaluation (status, comp, num, den), no binary packing or IPC"
+  },
+  "verified_rattle_elf": {
+    "frames_per_trial": 657920,
+    "max_ms": 6.287,
+    "median_million_frames_per_sec": 130.09,
+    "median_ms": 5.057,
+    "median_ns_per_frame": 7.69,
+    "min_ms": 4.925,
+    "trials": 5
+  }
+}

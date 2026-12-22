@@ -202,7 +202,7 @@ def main():
     for name, content in files():
         path = DEST / name
         if args.check:
-            if not path.is_file() or path.read_text(encoding="utf-8") != content:
+            if not path.is_file() or path.read_bytes() != content.encode("utf-8"):
                 stale.append(name)
         else:
             DEST.mkdir(exist_ok=True)

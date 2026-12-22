@@ -1,0 +1,475 @@
+{
+  "allow_zero_d2_geometric": {
+    "bazel_exit": 1,
+    "log_sha256": "137a8db2a7a60a3700550a121e63597c31abc7654ee15ffab95d8c534ad0222f",
+    "package": "osc_cooling_io_t46k1tri",
+    "staged_sha256": {
+      "app/BUILD.bazel": "2933b24704ccbdad8cdf0d40aa06ab5da71a8a7313a66fe64d2d799657a5f60f",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "43d398244fd26034b364b8fa66ed7ce67cac2159d77fdca38d54a61f251d8936"
+    }
+  },
+  "bazel": "bazel 9.3.1",
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "02bc79bd4ff7eaec4e94135437559b5fa7154496f4044999cf5f275ca7263a45",
+    "package": "osc_cooling_io_qsg4lo7t",
+    "staged_sha256": {
+      "app/BUILD.bazel": "60d540992fa911bc463ec3e04797fdbb55b3480eca508ce17375d21230a63013",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "f80da69bdc23d44da74b865069472aa046e4cdf8a55b87dbfdb0a368cb7d590f",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "4445108670779d2b955b707723c98b60c85475a28f99551e99df94d508815ac9"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "replay_cooling_io.py": "ec4d7fb20cc1ba91aaab393e8a79983eadce30f7745159f2f221164b13403cec",
+    "verify_cooling_io.py": "be27d754ec48582fe3b32bb8eb8e6e90b637818323712f58c4feec1c5a14301f"
+  },
+  "drop_ambient_subtraction": {
+    "bazel_exit": 1,
+    "log_sha256": "7b304a6b29dc6d40ebeaf7d34a9c40cdd4bd81535e596154894caf6c0f42219b",
+    "package": "osc_cooling_io_s6rppht7",
+    "staged_sha256": {
+      "app/BUILD.bazel": "161f8a1e3cc704bb42198127887f9f001cd5a79db748eb5d8e4d86177862f349",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "dec9eac59ccf24f7c15b99437d2421cfd132b9df80e852945e6e2df92cd7d882"
+    }
+  },
+  "event": "local_cooling_io_dual_program_check",
+  "finished_utc": "2026-12-20T08:29:16.002882+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=6"
+  ],
+  "flip_radiative_inequality": {
+    "bazel_exit": 1,
+    "log_sha256": "08f80f48fbc254fff28a2b9d183db75130b6cbfb3518fc860a395e94372a8141",
+    "package": "osc_cooling_io_2mu45skh",
+    "staged_sha256": {
+      "app/BUILD.bazel": "130dadd2c3739c77cfad40bd6311b65bf611a257186c555fbdf6e532951b5654",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "f75713c02facdea3ecfafa0cee91b9debdce0fc56b1ed6bdbb4e1df6c4386261"
+    }
+  },
+  "inputs_sha256": {
+    "app/BUILD.bazel": "54924462ca1f19231c77a0040b769ce8a7edb1925e8a47b047a3d3304edea33a",
+    "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+    "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+    "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+    "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+    "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+    "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+    "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+    "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+    "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+    "core/src/lib.rt": "4445108670779d2b955b707723c98b60c85475a28f99551e99df94d508815ac9"
+  },
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "bazel_exit": 0,
+    "benchmark_sha256": "78d0c1a59d7260812fb6ff45c8e31075652eab4a1077a051446c5019ae3b47b2",
+    "dual_profile_byte_identical_replay": true,
+    "elf_bytes": 83816,
+    "elf_sha256": "385089dbba39aabbeddd8b3b570a363954d0128f6f71b144ed40932df67451e0",
+    "entry": "0x37d0",
+    "execution_log_sha256": "5317b6050b76ee3a910bb4f4b69b9257dffccf115df0dd91b72d896751d35c80",
+    "log_sha256": "79a33318a67b360edd8fb14920eab7b38d224ee2b7bd330f6db3fbe31ba3ec5a",
+    "o3": {
+      "elf_bytes": 63520,
+      "elf_sha256": "4e94fd615162ecc1199f1ed8e218d8dca3519f412f13e2b32f1840df05d0a2a9",
+      "entry": "0x39b0",
+      "fallback": false,
+      "o3": true,
+      "proved": true,
+      "replay": {
+        "corpus_counts": {
+          "euler_monotone": 36640,
+          "euler_overshoot": 24850,
+          "geometric": 16450,
+          "invalid_excess": 9919,
+          "linear": 28804,
+          "rad_dominated": 43326,
+          "radiative": 12462,
+          "sub_geometric": 26961,
+          "valid_excess": 55873
+        },
+        "corpus_frames": 65792,
+        "corpus_input_sha256": "86f32c9f540531cf72fbbf204bb62069e7f9f69ada0c757e07f83a2ea329b4b6",
+        "corpus_output_sha256": "e922bf10eb012ce88bd517a6be7f3f0b91703a34c68b8404e6181cf96407fb19",
+        "dev_full_exit2_checked": true,
+        "elf_sha256": "4e94fd615162ecc1199f1ed8e218d8dca3519f412f13e2b32f1840df05d0a2a9",
+        "irregular_pipe_frames": 512,
+        "transcript_sha256": "3f88b7428fba191e9ea8a16bd877b8f8190549d2632781fcb3da8d4b3627e049",
+        "truncation_lengths_checked": 23,
+        "witness_summary": {
+          "witness_output_sha256": "1802526cab1debd24dff7c6c09a30795af4d977fcd7ae5c3e87f7d308749b3ee",
+          "witnesses": {
+            "am_gm_2pow28_f64_violation": {
+              "d0_d2": 72057594574798848,
+              "d1_sq": 72057594574798849,
+              "flags_hex": "0x39",
+              "rad_lim": 90660748,
+              "rad_num": 111757308
+            },
+            "am_gm_positive_linear_5_3_1": {
+              "d0_d2": 5,
+              "d1_sq": 9,
+              "flags_hex": "0x39",
+              "rad_lim": 90660748,
+              "rad_num": 111757308
+            },
+            "cassini_f45_f44_f43_radiative_f64_trap": {
+              "d0_d2": 491974210728665290,
+              "d1_sq": 491974210728665289,
+              "flags_hex": "0xa5",
+              "rad_lim": 90660748,
+              "rad_num": 264069832
+            },
+            "cassini_f46_f45_f44_subgeo_f64_trap": {
+              "d0_d2": 1288005205276048899,
+              "d1_sq": 1288005205276048900,
+              "flags_hex": "0xa9",
+              "rad_lim": 90660748,
+              "rad_num": 264069832
+            },
+            "error_b_ambient_celsius_100_60_40": {
+              "d0_d2": 1600,
+              "d1_sq": 1600,
+              "flags_hex": "0x23",
+              "rad_lim": 100615028,
+              "rad_num": 149835348
+            },
+            "error_b_ambient_kelvin_373_333_313": {
+              "d0_d2": 1600,
+              "d1_sq": 1600,
+              "flags_hex": "0x23",
+              "rad_lim": 100615028,
+              "rad_num": 149835348
+            },
+            "error_b_unshifted_fails_100_60_40": {
+              "d0_d2": 4000,
+              "d1_sq": 3600,
+              "flags_hex": "0x25",
+              "rad_lim": 100615028,
+              "rad_num": 149835348
+            },
+            "error_c_euler_diverge_5_2_tin": {
+              "d0_d2": 14874,
+              "d1_sq": 13689,
+              "flags_hex": "0xc5",
+              "rad_lim": 90660748,
+              "rad_num": 264069832
+            },
+            "error_c_euler_freeze_1_1_antimony": {
+              "d0_d2": 137862,
+              "d1_sq": 100489,
+              "flags_hex": "0xc5",
+              "rad_lim": 90660748,
+              "rad_num": 1065101035
+            },
+            "error_c_euler_oscillate_3_2_lead": {
+              "d0_d2": 52939,
+              "d1_sq": 49284,
+              "flags_hex": "0xc5",
+              "rad_lim": 90660748,
+              "rad_num": 388598587
+            },
+            "iron_slab_1000c_radiative_29x": {
+              "d0_d2": 320760,
+              "d1_sq": 222784,
+              "flags_hex": "0xa5",
+              "rad_lim": 90660748,
+              "rad_num": 2646161608
+            },
+            "linear_counterexample_4_2_0": {
+              "d0_d2": 0,
+              "d1_sq": 4,
+              "flags_hex": "0x30",
+              "rad_lim": 90660748,
+              "rad_num": 95580288
+            },
+            "minimal_geometric_4_2_1": {
+              "d0_d2": 4,
+              "d1_sq": 4,
+              "flags_hex": "0x23",
+              "rad_lim": 90660748,
+              "rad_num": 95580288
+            },
+            "newton_1701_table_192_96_48": {
+              "d0_d2": 9216,
+              "d1_sq": 9216,
+              "flags_hex": "0x23",
+              "rad_lim": 90660748,
+              "rad_num": 95580288
+            },
+            "u32_wrap_65536_and_1024k": {
+              "d0_d2": 17179869184,
+              "d1_sq": 17179869184,
+              "flags_hex": "0xa3",
+              "rad_lim": 4294967296,
+              "rad_num": 16106127360
+            }
+          }
+        }
+      },
+      "target": "app:cooling_io.o3",
+      "theorem_sha256": "43abce58b5b7e6f4f340c1d95d1e1ab4ecda234c4a90487e07c65809240fd71d",
+      "whole_program": true
+    },
+    "package": "osc_cooling_io_xcnddnih",
+    "replay": {
+      "corpus_counts": {
+        "euler_monotone": 36640,
+        "euler_overshoot": 24850,
+        "geometric": 16450,
+        "invalid_excess": 9919,
+        "linear": 28804,
+        "rad_dominated": 43326,
+        "radiative": 12462,
+        "sub_geometric": 26961,
+        "valid_excess": 55873
+      },
+      "corpus_frames": 65792,
+      "corpus_input_sha256": "86f32c9f540531cf72fbbf204bb62069e7f9f69ada0c757e07f83a2ea329b4b6",
+      "corpus_output_sha256": "e922bf10eb012ce88bd517a6be7f3f0b91703a34c68b8404e6181cf96407fb19",
+      "dev_full_exit2_checked": true,
+      "elf_sha256": "385089dbba39aabbeddd8b3b570a363954d0128f6f71b144ed40932df67451e0",
+      "irregular_pipe_frames": 512,
+      "transcript_sha256": "3f88b7428fba191e9ea8a16bd877b8f8190549d2632781fcb3da8d4b3627e049",
+      "truncation_lengths_checked": 23,
+      "witness_summary": {
+        "witness_output_sha256": "1802526cab1debd24dff7c6c09a30795af4d977fcd7ae5c3e87f7d308749b3ee",
+        "witnesses": {
+          "am_gm_2pow28_f64_violation": {
+            "d0_d2": 72057594574798848,
+            "d1_sq": 72057594574798849,
+            "flags_hex": "0x39",
+            "rad_lim": 90660748,
+            "rad_num": 111757308
+          },
+          "am_gm_positive_linear_5_3_1": {
+            "d0_d2": 5,
+            "d1_sq": 9,
+            "flags_hex": "0x39",
+            "rad_lim": 90660748,
+            "rad_num": 111757308
+          },
+          "cassini_f45_f44_f43_radiative_f64_trap": {
+            "d0_d2": 491974210728665290,
+            "d1_sq": 491974210728665289,
+            "flags_hex": "0xa5",
+            "rad_lim": 90660748,
+            "rad_num": 264069832
+          },
+          "cassini_f46_f45_f44_subgeo_f64_trap": {
+            "d0_d2": 1288005205276048899,
+            "d1_sq": 1288005205276048900,
+            "flags_hex": "0xa9",
+            "rad_lim": 90660748,
+            "rad_num": 264069832
+          },
+          "error_b_ambient_celsius_100_60_40": {
+            "d0_d2": 1600,
+            "d1_sq": 1600,
+            "flags_hex": "0x23",
+            "rad_lim": 100615028,
+            "rad_num": 149835348
+          },
+          "error_b_ambient_kelvin_373_333_313": {
+            "d0_d2": 1600,
+            "d1_sq": 1600,
+            "flags_hex": "0x23",
+            "rad_lim": 100615028,
+            "rad_num": 149835348
+          },
+          "error_b_unshifted_fails_100_60_40": {
+            "d0_d2": 4000,
+            "d1_sq": 3600,
+            "flags_hex": "0x25",
+            "rad_lim": 100615028,
+            "rad_num": 149835348
+          },
+          "error_c_euler_diverge_5_2_tin": {
+            "d0_d2": 14874,
+            "d1_sq": 13689,
+            "flags_hex": "0xc5",
+            "rad_lim": 90660748,
+            "rad_num": 264069832
+          },
+          "error_c_euler_freeze_1_1_antimony": {
+            "d0_d2": 137862,
+            "d1_sq": 100489,
+            "flags_hex": "0xc5",
+            "rad_lim": 90660748,
+            "rad_num": 1065101035
+          },
+          "error_c_euler_oscillate_3_2_lead": {
+            "d0_d2": 52939,
+            "d1_sq": 49284,
+            "flags_hex": "0xc5",
+            "rad_lim": 90660748,
+            "rad_num": 388598587
+          },
+          "iron_slab_1000c_radiative_29x": {
+            "d0_d2": 320760,
+            "d1_sq": 222784,
+            "flags_hex": "0xa5",
+            "rad_lim": 90660748,
+            "rad_num": 2646161608
+          },
+          "linear_counterexample_4_2_0": {
+            "d0_d2": 0,
+            "d1_sq": 4,
+            "flags_hex": "0x30",
+            "rad_lim": 90660748,
+            "rad_num": 95580288
+          },
+          "minimal_geometric_4_2_1": {
+            "d0_d2": 4,
+            "d1_sq": 4,
+            "flags_hex": "0x23",
+            "rad_lim": 90660748,
+            "rad_num": 95580288
+          },
+          "newton_1701_table_192_96_48": {
+            "d0_d2": 9216,
+            "d1_sq": 9216,
+            "flags_hex": "0x23",
+            "rad_lim": 90660748,
+            "rad_num": 95580288
+          },
+          "u32_wrap_65536_and_1024k": {
+            "d0_d2": 17179869184,
+            "d1_sq": 17179869184,
+            "flags_hex": "0xa3",
+            "rad_lim": 4294967296,
+            "rad_num": 16106127360
+          }
+        }
+      }
+    },
+    "staged_sha256": {
+      "app/BUILD.bazel": "9184fdb49b4da82d58e3680c00da5bc6efd864072eaf314a07dc900dd940f1b3",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "4445108670779d2b955b707723c98b60c85475a28f99551e99df94d508815ac9"
+    },
+    "theorem_sha256": "43abce58b5b7e6f4f340c1d95d1e1ab4ecda234c4a90487e07c65809240fd71d"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "relax_euler_monotone_to_1": {
+    "bazel_exit": 1,
+    "log_sha256": "1b8039fbf80daa670999c5a752da1c4c5c3cdd66dc9d007c42a8809335df991a",
+    "package": "osc_cooling_io_dcpjiw7_",
+    "staged_sha256": {
+      "app/BUILD.bazel": "60b298797f9eb6fa58ea368091bcc1b27b6e3932b8e9bcd899be6e5c08db5148",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "e4ec6ee39d862cf117497ad5493a5f2f8d6dc6168134f5674c694a4f65977184"
+    }
+  },
+  "status_truncated": {
+    "bazel_exit": 1,
+    "log_sha256": "11d2f3651c0ee6d97e6eb748adc9a706973f74b5ca55d7bfd3db06b8600377ad",
+    "package": "osc_cooling_io_0m_xds5g",
+    "staged_sha256": {
+      "app/BUILD.bazel": "f4f900b425797bdd7b153ea087d9f761284592be9adfb3aa90c8b15794ed9fe7",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "ee7e1c12fe75f6bd1a6d37dfbbac060b3d8b734967b4b7064d934c747bcbf2f6",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "4445108670779d2b955b707723c98b60c85475a28f99551e99df94d508815ac9"
+    }
+  },
+  "swap_endian": {
+    "bazel_exit": 1,
+    "log_sha256": "b1f4122cae46b825116f39891e0d62fbb676532bac5187cfa9b040538fc66b81",
+    "package": "osc_cooling_io_nq5qgvpx",
+    "staged_sha256": {
+      "app/BUILD.bazel": "6b2dad37d7ee1758ed6164bf4b55b3b9e1e8d141bef3ed7e91575391d638e360",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "a105889f3aca83d84d9c72008b139ee2eb648f74091acef5552360588ee39594"
+    }
+  },
+  "wrong_rad_limit_coeff": {
+    "bazel_exit": 1,
+    "log_sha256": "eeef05ac30ad96ab9541e6c6b8be89b36799d8c57c07345df4d00476a6d7b97a",
+    "package": "osc_cooling_io_u50f9hs9",
+    "staged_sha256": {
+      "app/BUILD.bazel": "e67ee7d0a3ca371377e9a9c29ece1a76a59a74820edee688bb281ab84d251cda",
+      "app/proofs/Events.antt": "5157298ef7fd0c950cb4504dde08fd57a4f7d43babace5a6c05151af5d2fe2a4",
+      "app/proofs/Guarantee.antt": "32be4e1c16da6f20ad166e1913e642f9c1fa6569452db58a5efcb5b03b8974fb",
+      "app/proofs/Invariants.antt": "8d80f0d1365d76a0e6b594da094a8ebd53ee3342960cd6f36b0588e0fb4f1ab0",
+      "app/proofs/Lib.antt": "713bab1ed72075cd8869de0a1fe6ba649fe3d19d611fdb3534005eb3b74f7c0f",
+      "app/specs/Lib.antt": "ded2b737c56aae194524f891669fc4684cc258453b61371e24695773d85a647e",
+      "app/src/main.rt": "6a520e70e51e55be6c76afe5a4f7ff324843815a32b58b47f4e0f3085d68c669",
+      "core/BUILD.bazel": "1da57dfe62bc1add2bd17ede70ffe836309924d69cd33314bf58783cfc657455",
+      "core/proofs/Lib.antt": "92c1c6d1579cd134970ae681926c277ff48d207db13595d9cc5449608de51a01",
+      "core/specs/Lib.antt": "9f6642339e799c8613c4ac52bf737e211acbd805d6c3cdaa9e978767e5707c48",
+      "core/src/lib.rt": "807f3b10f8d8c631b5b94a8cae74b53ba2bc32e24b6fd1ec9d40937564f780b3"
+    }
+  }
+}

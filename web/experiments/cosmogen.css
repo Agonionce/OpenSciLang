@@ -1,0 +1,58 @@
+.star-short {display:none}
+.cg-intro {padding:var(--page-start) 0 30px;max-width:860px}
+.cg-intro h1 {text-wrap:balance}
+.cg-intro h1 em {color:var(--accent);font-weight:500}
+.cg-intro h1:lang(zh) em {font-style:normal;font-weight:600}
+.cg-intro .question {font-size:17px;max-width:44em}
+.links {margin-top:14px}
+.links a,.cg-notes a {color:var(--accent);font-size:14px;font-weight:550}
+.cg-lab {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:44px}
+#cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+#cards button {display:flex;flex-direction:column;text-align:left;padding:9px 11px;background:var(--paper);border:1px solid var(--edge-strong);border-radius:6px}
+#cards button:hover {border-color:var(--accent)}
+#cards button[aria-pressed=true] {border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+#cards span {font-size:12px;color:var(--muted)}
+#cards span:nth-child(2) {font:500 13px/1.6 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+#cards span:last-child {margin-top:auto;min-height:20px}
+#cards .broken span:last-child {color:var(--err);font-weight:600}
+.cg-panel {background:var(--paper);border:1px solid var(--edge);border-radius:9px;padding:clamp(14px,2vw,26px);position:sticky;top:16px}
+#count {margin-bottom:12px}
+#verdict {font-size:clamp(22px,2vw,28px);margin-bottom:14px;outline:0}
+.cg-panel label {font-size:14px;font-weight:600}
+#model {width:100%;height:42px;margin-top:4px;padding:0 8px;background:var(--paper);border:1px solid var(--edge-strong);border-radius:6px;font:500 14px var(--mono)}
+#plot {display:block;width:100%;margin-top:12px;touch-action:pan-y}
+#plot text {font:15px var(--sans);fill:var(--ink-soft)}
+#plot .pole-label {fill:var(--err);font-weight:600}
+#plot .negative {fill:var(--err-soft)}
+#plot .grid {stroke:var(--edge)}
+#plot .zero {stroke:var(--muted)}
+#plot .today {stroke:var(--muted);stroke-dasharray:2 4}
+#plot .pole {stroke:var(--err);stroke-width:1.5;stroke-dasharray:7 5}
+#plot .above {fill:var(--accent)}
+#plot .below {fill:var(--err)}
+#plot .curve {fill:none;stroke-width:2.5;stroke-linejoin:round}
+#plot .curve.above {stroke:var(--accent)}
+#plot .curve.below {stroke:var(--err)}
+#dot {stroke:var(--paper);stroke-width:2}
+.fine {font-size:13px;color:var(--muted)}
+.scale {display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.scale output {font:500 14px var(--mono)}
+#a {--plate-gold:var(--accent);background:linear-gradient(var(--edge-strong),var(--edge-strong)) center / 100% 2px no-repeat}
+#fate {margin:8px 0 14px}
+.cg-notes {padding-bottom:70px;max-width:860px}
+.cg-notes details {border-top:1px solid var(--edge-strong);padding:14px 0}
+.cg-notes summary {cursor:pointer;grid-template-columns:minmax(0,1fr) auto;font-weight:600;padding:4px 0}
+.cg-notes :is(p,li) {margin:10px 0;color:var(--ink-soft)}
+.cg-notes ul {margin:0;padding-left:20px}
+@media(max-width:860px) {
+  .cg-lab {grid-template-columns:minmax(0,1fr)}
+  .cg-panel {position:static}
+}
+@media(max-width:580px) {
+  .star-short {display:inline}
+  .star-label {display:none}
+  #cards {grid-template-columns:1fr 1fr}
+  #cards button {padding:8px}
+  #cards span:nth-child(2) {font-size:12px}
+  .cg-intro .question {font-size:16px}
+}

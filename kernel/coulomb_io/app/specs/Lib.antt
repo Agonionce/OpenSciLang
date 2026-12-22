@@ -1,0 +1,146 @@
+-- Specifications for Stage 3 dual-profile streaming verified Coulomb 1785
+-- Inverse-Square Torsion Balance, Power-Law Discrimination, Finite-Sphere
+-- Image-Charge Residual Bound, & Zero-Point Gate executables
+-- (`coulomb_io` and `coulomb_io.o3`; Featured Task `#25`, `coulomb-source`).
+--
+-- Wire protocol:
+--   Input frame (14 bytes):
+--     [mic1, d1, mic2, d2, a_rad, s_sep, zero_err: 7 x u16 LE]
+--   Output frame (33 bytes):
+--     [flags: u8, prod1: u64 LE, prod2: u64 LE, img_num: u64 LE, img_den: u64 LE]
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≤◌
+from Rattle.openscilang_coulomb_core.specs use
+    coulomb_flags_spec, coulomb_prod1_spec, coulomb_prod2_spec, img_den_spec,
+    img_num_spec, u16_le
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from RattleLanguage.Options use all
+pub from native.List use get_or
+from native.List use drop, length, take
+from std.Bool use Bool, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- ---- Exact 64-bit unsigned little-endian wire encoding ----
+
+abbrev pub byte_mod256 : ℕ → ℕ
+byte_mod256 v = v - 256 * (v / 256)
+
+abbrev pub u64_b0 : ℕ → ℕ
+u64_b0 v = byte_mod256 v
+
+abbrev pub u64_b1 : ℕ → ℕ
+u64_b1 v = byte_mod256 (v / 256)
+
+abbrev pub u64_b2 : ℕ → ℕ
+u64_b2 v = byte_mod256 (v / 256 / 256)
+
+abbrev pub u64_b3 : ℕ → ℕ
+u64_b3 v = byte_mod256 (v / 256 / 256 / 256)
+
+abbrev pub u64_b4 : ℕ → ℕ
+u64_b4 v = byte_mod256 (v / 256 / 256 / 256 / 256)
+
+abbrev pub u64_b5 : ℕ → ℕ
+u64_b5 v = byte_mod256 (v / 256 / 256 / 256 / 256 / 256)
+
+abbrev pub u64_b6 : ℕ → ℕ
+u64_b6 v = byte_mod256 (v / 256 / 256 / 256 / 256 / 256 / 256)
+
+abbrev pub u64_b7 : ℕ → ℕ
+u64_b7 v = v / 256 / 256 / 256 / 256 / 256 / 256 / 256
+
+abbrev pub encode_u64_bytes : ℕ → List ℕ
+encode_u64_bytes u =
+    [ u64_b0 u, u64_b1 u, u64_b2 u, u64_b3 u, u64_b4 u, u64_b5 u, u64_b6 u, u64_b7 u ]
+
+abbrev pub encode_coulomb_out : ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ
+encode_coulomb_out flags prod1 prod2 img_num img_den =
+    flags
+      ∷ (encode_u64_bytes prod1
+         ++ encode_u64_bytes prod2
+         ++ encode_u64_bytes img_num
+         ++ encode_u64_bytes img_den)
+
+-- Exact 14-byte -> 33-byte single-frame transformation (reading at offset 0 of `frame`).
+abbrev pub encode_one_frame : List ℕ → List ℕ
+encode_one_frame frame =
+    let mic1 = u16_le (get_or frame 0 0) (get_or frame 1 0) in
+    let d1 = u16_le (get_or frame 2 0) (get_or frame 3 0) in
+    let mic2 = u16_le (get_or frame 4 0) (get_or frame 5 0) in
+    let d2 = u16_le (get_or frame 6 0) (get_or frame 7 0) in
+    let a_rad = u16_le (get_or frame 8 0) (get_or frame 9 0) in
+    let s_sep = u16_le (get_or frame 10 0) (get_or frame 11 0) in
+    let zero_err = u16_le (get_or frame 12 0) (get_or frame 13 0) in
+    let flags = coulomb_flags_spec mic1 d1 mic2 d2 a_rad s_sep zero_err in
+    let prod1 = coulomb_prod1_spec mic1 d1 mic2 d2 in
+    let prod2 = coulomb_prod2_spec mic1 d1 mic2 d2 in
+    let img_num = img_num_spec a_rad in
+    let img_den = img_den_spec s_sep in
+    encode_coulomb_out flags prod1 prod2 img_num img_den
+
+-- Exact stream transformation: encodes `n` consecutive 14-byte frames from `xs`.
+abbrev pub encode_n_frames : ℕ → List ℕ → List ℕ
+encode_n_frames zero _ = []
+encode_n_frames (suc n) xs = encode_one_frame (take 14 xs) ++ encode_n_frames n (drop 14 xs)
+
+abbrev pub encode_frames : List ℕ → List ℕ
+encode_frames xs = encode_n_frames (length xs / 14) xs
+
+-- Trailing unpaired bytes modulo 14 (length 0..13).
+abbrev pub rem_tail : List ℕ → List ℕ
+rem_tail xs = drop (14 * (length xs / 14)) xs
+
+-- ---- Streaming I/O protocol specifications ----
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_frames (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 9504 (288 * 33).
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 9504)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, total stdin bytes a multiple of 14, every frame written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (rem_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated non-multiple-of-14 input (exit 1): EOF reached with 1..13 dangling bytes, all prior frames written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × (1 ≤ length (rem_tail (bytes_in 0 calls)))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)

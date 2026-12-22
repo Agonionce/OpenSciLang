@@ -1,0 +1,26 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_pde_io_x2cr9j11/app:heat_pde_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_pde_io_x2cr9j11/app:heat_pde_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_pde_io_x2cr9j11/app:heat_pde_io (2 packages loaded, 14 targets configured).
+[11 / 16] Checking the theorem of //osc_heat_pde_io_x2cr9j11/core:openscilang_heat_pde_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_heat_pde_io_x2cr9j11/core/BUILD.bazel:3:15: Checking the theorem of //osc_heat_pde_io_x2cr9j11/core:openscilang_heat_pde_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_heat_pde_io_x2cr9j11/core:openscilang_heat_pde_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_heat_pde_core --output bazel-out/k8-fastbuild/bin/osc_heat_pde_io_x2cr9j11/core/openscilang_heat_pde_core.theorem --threads 12 ... (remaining 98 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: computed as far as they go, the two types differ only where one has `(known.loop-j.j - 1)` (expected) and the other has `known.loop-j.j` (found)
+    --> osc_heat_pde_io_x2cr9j11/core/proofs/Lib.antt:1527:71
+     |
+1527 |                (omega (h_cur_len, h_ge1, h_le, known.loop-j-test.is)) way.element-cur.is in
+     |                                                                       ^^^^^^^^^^^^^^^^^^
+      expected type `get_elem? known.args.cur.now (known.loop-j.j - 1) ≡ some way.element-cur.value`, but this has type `IsItem {𝓁} ℕ known.args.cur.now known.loop-j.j way.element-cur.value`
+      `get_elem? known.args.cur.now (known.loop-j.j - 1)` computes no further: `get_elem?` matches on `known.args.cur.now`
+      (to paste this, add: from RattleTyping.Rules.Elements use IsItem)
+
+found 1 error
+Target //osc_heat_pde_io_x2cr9j11/app:heat_pde_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.773s, Critical Path: 5.64s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

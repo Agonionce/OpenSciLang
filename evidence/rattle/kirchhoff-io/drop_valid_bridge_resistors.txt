@@ -1,0 +1,47 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_kirchhoff_io_p3rvk1uc/app:kirchhoff_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_kirchhoff_io_p3rvk1uc/app:kirchhoff_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_kirchhoff_io_p3rvk1uc/app:kirchhoff_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_kirchhoff_io_p3rvk1uc/core/BUILD.bazel:3:15: Checking the theorem of //osc_kirchhoff_io_p3rvk1uc/core:openscilang_kirchhoff_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_kirchhoff_io_p3rvk1uc/core:openscilang_kirchhoff_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kirchhoff_core --output bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_p3rvk1uc/core/openscilang_kirchhoff_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `valid_bridge_resistors5` has goals that its tactic doesn't prove
+  --> osc_kirchhoff_io_p3rvk1uc/core/src/lib.rt:19:1
+   |
+19 | pub fn valid_bridge_resistors5(w1: u32, w2: u32, w3: u32, w4: u32, w5: u32) -> bool
+   | ^
+      this-call : ThisCall
+      args : { w1 : ℕ; w2 : ℕ; w3 : ℕ; w4 : ℕ; w5 : ℕ; }
+      ranges : { w1 : args.w1 < (2 ^ 32); w2 : args.w2 < (2 ^ 32); w3 : args.w3 < (2 ^ 32); w4 : args.w4 < (2 ^ 32); w5 : args.w5 < (2 ^ 32); }
+    goal returns, line 23 : ⟦(result ≡ true) ↔ specs.ValidBridgeResistors5 w1 w2 w3 w4 w5⟧ where w1 = args.w1, w2 = args.w2, w3 = args.w3, w4 = args.w4, w5 = args.w5, result = true
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.w1`, at `known.args.w1` = `0`, `known.args.w2` = `0`, `known.args.w3` = `0`, `known.args.w4` = `0`, `known.args.w5` = `0`
+    goal returns-clause-unnamed-2, line 23 : ⟦result ≡ specs.valid_resistors5_b w1 w2 w3 w4 w5⟧ where w1 = args.w1, w2 = args.w2, w3 = args.w3, w4 = args.w4, w5 = args.w5, result = true
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.openscilang_kirchhoff_core.contracts.valid_bridge_resistors5-ensures-unnamed-2 {𝓁} record {} known.this-call known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 std.Bool.true`
+      -- at `Rattle.openscilang_kirchhoff_core.specs.valid_resistors5_b known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5` = `std.Bool.false`
+      -- `Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w1` = `std.Bool.false`, `Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w2` = `std.Bool.false`
+      -- `std.Bool.◌&&◌ (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w1) (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w2)` = `std.Bool.false`
+      -- `Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w3` = `std.Bool.false`
+      -- `std.Bool.◌&&◌ (std.Bool.◌&&◌ (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w1) (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w2)) (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w3)`
+      -- = `std.Bool.false`, `Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w4` = `std.Bool.false`
+      -- `std.Bool.◌&&◌ (std.Bool.◌&&◌ (std.Bool.◌&&◌ (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w1) (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w2)) (Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w3)) (Rattle.openscilang_kirchhoff_core.specs.nat…`
+      -- = `std.Bool.false`, `Rattle.openscilang_kirchhoff_core.specs.nat_pos_b known.args.w5` = `std.Bool.false`, `known.args.w1` = `0`, `known.args.w2` = `0`, `known.args.w3` = `0`, and 2 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kirchhoff_core.crate.needs use valid_bridge_resistors5-returns-goal
+      pub valid_bridge_resistors5-returns {𝓁} : valid_bridge_resistors5-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid_bridge_resistors5-returns known = grind_qf
+
+found 1 error
+Target //osc_kirchhoff_io_p3rvk1uc/app:kirchhoff_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.494s, Critical Path: 1.36s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

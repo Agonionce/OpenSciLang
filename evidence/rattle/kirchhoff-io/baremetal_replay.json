@@ -1,0 +1,318 @@
+{
+  "benchmark": {
+    "c_o2_f32_stream": {
+      "frames_per_trial": 526336,
+      "max_ms": 28.831,
+      "median_frames_per_sec": 23307732.1,
+      "median_million_frames_per_sec": 23.308,
+      "median_ms": 22.582,
+      "min_ms": 21.184,
+      "mismatched_frames_in_single_corpus": 26500,
+      "peak_rss_kib_max": 1448,
+      "peak_rss_kib_median": 1336,
+      "trials": 5
+    },
+    "c_o2_f64_stream": {
+      "frames_per_trial": 526336,
+      "max_ms": 35.227,
+      "median_frames_per_sec": 18488151.3,
+      "median_million_frames_per_sec": 18.488,
+      "median_ms": 28.469,
+      "min_ms": 20.166,
+      "mismatched_frames_in_single_corpus": 21689,
+      "peak_rss_kib_max": 1448,
+      "peak_rss_kib_median": 1444,
+      "trials": 5
+    },
+    "c_o2_i32_wrapping_stream": {
+      "frames_per_trial": 526336,
+      "max_ms": 26.207,
+      "median_frames_per_sec": 20180366.3,
+      "median_million_frames_per_sec": 20.18,
+      "median_ms": 26.082,
+      "min_ms": 19.19,
+      "mismatched_frames_in_single_corpus": 22342,
+      "peak_rss_kib_max": 1512,
+      "peak_rss_kib_median": 1336,
+      "trials": 5
+    },
+    "c_o2_i64_exact_stream": {
+      "frames_per_trial": 526336,
+      "max_ms": 26.265,
+      "median_frames_per_sec": 24130271.6,
+      "median_million_frames_per_sec": 24.13,
+      "median_ms": 21.812,
+      "min_ms": 16.702,
+      "mismatched_frames_in_single_corpus": 0,
+      "peak_rss_kib_max": 1508,
+      "peak_rss_kib_median": 1336,
+      "trials": 5
+    },
+    "c_o3_i64_exact_stream": {
+      "frames_per_trial": 526336,
+      "max_ms": 26.598,
+      "median_frames_per_sec": 28563455.8,
+      "median_million_frames_per_sec": 28.563,
+      "median_ms": 18.427,
+      "min_ms": 14.787,
+      "mismatched_frames_in_single_corpus": 0,
+      "peak_rss_kib_max": 1448,
+      "peak_rss_kib_median": 1448,
+      "trials": 5
+    },
+    "corpus_input_sha256": "b90f0864ab8c792bbbf6f3327838b58641d859346f404064efbc312d804f0d3f",
+    "corpus_output_sha256": "4d9218934961d20bb7071fe7c8842ce9cea33b7270276f9a71c524af90d353cc",
+    "float_eval_note": "IEEE-754 f32/f64 C baselines compiled with -ffp-contract=off using rational current evaluation I_k = i_k / denom, left-associated KCL/KVL sums, and direct ratio w1/w2 == w3/w4.",
+    "frames_per_trial": 526336,
+    "input_bytes_per_trial": 21053440,
+    "machine": "x86_64",
+    "output_bytes_per_trial": 17369088,
+    "platform": "7.0.0-48-generic",
+    "python_f64_in_process": {
+      "frames_per_trial": 65792,
+      "median_million_frames_per_sec": 1.2292,
+      "median_ms": 53.522,
+      "mismatched_frames_in_single_corpus": 21689,
+      "peak_rss_kib": 52808,
+      "trials": 5
+    },
+    "python_fraction_in_process": {
+      "frames_per_trial": 65792,
+      "median_million_frames_per_sec": 0.06907,
+      "median_ms": 952.589,
+      "mismatched_frames_in_single_corpus": 0,
+      "peak_rss_kib": 68128,
+      "trials": 3
+    },
+    "repeats": 8,
+    "rss_measurement_method": "fork+execve+wait4 ru_maxrss KiB (eliminates Python parent RSS floor)",
+    "trials": 5,
+    "verified_rattle_elf_o3_whole_program": {
+      "frames_per_trial": 526336,
+      "max_ms": 29.496,
+      "median_frames_per_sec": 18443241.8,
+      "median_million_frames_per_sec": 18.443,
+      "median_ms": 28.538,
+      "min_ms": 18.085,
+      "peak_rss_kib_max": 192,
+      "peak_rss_kib_median": 192,
+      "trials": 5
+    },
+    "verified_rattle_elf_scalar": {
+      "frames_per_trial": 526336,
+      "max_ms": 42.207,
+      "median_frames_per_sec": 15130579.9,
+      "median_million_frames_per_sec": 15.131,
+      "median_ms": 34.786,
+      "min_ms": 27.885,
+      "peak_rss_kib_max": 192,
+      "peak_rss_kib_median": 192,
+      "trials": 5
+    }
+  },
+  "dual_profile_byte_identical": true,
+  "replay": {
+    "corpus_counts": {
+      "balanced_rat": 15377,
+      "battery_ok": 20683,
+      "kcl_ok": 29495,
+      "kvl_ok": 19255,
+      "rejected_zero_or_unexcited": 8134,
+      "strict_null_balanced": 9354,
+      "valid_params": 57658,
+      "wrong_sign_diff": 37326
+    },
+    "corpus_frames": 65792,
+    "corpus_input_sha256": "b90f0864ab8c792bbbf6f3327838b58641d859346f404064efbc312d804f0d3f",
+    "corpus_output_sha256": "4d9218934961d20bb7071fe7c8842ce9cea33b7270276f9a71c524af90d353cc",
+    "dev_full_exit2_checked": true,
+    "elf_sha256": "6431543d88e12eac7c82979e004cb555a7df2cc403a8af256864438dcdcea514",
+    "irregular_pipe_frames": 512,
+    "transcript_sha256": "3506899d404854f90b66a00e9d287cf30f4445bcceea4491e69186bca9a438c9",
+    "truncation_lengths_checked": 39,
+    "witness_summary": {
+      "witness_output_sha256": "d0d1c28e18ac690c18f25bad584505bcf31ea8c7318f661def818f510421cc33",
+      "witnesses": {
+        "f64_u32_ratio_false_positive": {
+          "battery_res": 268435458,
+          "flags_hex": "0x03",
+          "loop1_res": 134217729,
+          "loop2_res": -134217728,
+          "loop2_wrong_res": -134217728
+        },
+        "i32_wrap_to_zero_neg_2_pow_32": {
+          "battery_res": -2147483646,
+          "flags_hex": "0x43",
+          "loop1_res": -4294967296,
+          "loop2_res": -2147483646,
+          "loop2_wrong_res": 2147418114
+        },
+        "kirchhoff_1845_balanced_95": {
+          "battery_res": 0,
+          "flags_hex": "0x3f",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "kirchhoff_1845_direction_flip_12_95": {
+          "battery_res": -240,
+          "flags_hex": "0x11",
+          "loop1_res": 0,
+          "loop2_res": 240,
+          "loop2_wrong_res": 240
+        },
+        "kirchhoff_1845_ohm_single_loop": {
+          "battery_res": 0,
+          "flags_hex": "0x3f",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "kirchhoff_1845_unbalanced_w2_21_3203": {
+          "battery_res": 0,
+          "flags_hex": "0x4f",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": -30
+        },
+        "pr476_shorted_galvanometer_w5_0": {
+          "battery_res": 0,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "pr476_vacuous_zero_resistors": {
+          "battery_res": -180,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "pr476_zero_current_balanced": {
+          "battery_res": 0,
+          "flags_hex": "0x10",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "pr476_zero_current_unbalanced": {
+          "battery_res": 0,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "zero_denom_rejected": {
+          "battery_res": 0,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        }
+      }
+    }
+  },
+  "replay_o3": {
+    "corpus_counts": {
+      "balanced_rat": 15377,
+      "battery_ok": 20683,
+      "kcl_ok": 29495,
+      "kvl_ok": 19255,
+      "rejected_zero_or_unexcited": 8134,
+      "strict_null_balanced": 9354,
+      "valid_params": 57658,
+      "wrong_sign_diff": 37326
+    },
+    "corpus_frames": 65792,
+    "corpus_input_sha256": "b90f0864ab8c792bbbf6f3327838b58641d859346f404064efbc312d804f0d3f",
+    "corpus_output_sha256": "4d9218934961d20bb7071fe7c8842ce9cea33b7270276f9a71c524af90d353cc",
+    "dev_full_exit2_checked": true,
+    "elf_sha256": "215ad606bc44b997817849b5fd5928d74740fdbf00dec301a017bb7f7c53459d",
+    "irregular_pipe_frames": 512,
+    "transcript_sha256": "3506899d404854f90b66a00e9d287cf30f4445bcceea4491e69186bca9a438c9",
+    "truncation_lengths_checked": 39,
+    "witness_summary": {
+      "witness_output_sha256": "d0d1c28e18ac690c18f25bad584505bcf31ea8c7318f661def818f510421cc33",
+      "witnesses": {
+        "f64_u32_ratio_false_positive": {
+          "battery_res": 268435458,
+          "flags_hex": "0x03",
+          "loop1_res": 134217729,
+          "loop2_res": -134217728,
+          "loop2_wrong_res": -134217728
+        },
+        "i32_wrap_to_zero_neg_2_pow_32": {
+          "battery_res": -2147483646,
+          "flags_hex": "0x43",
+          "loop1_res": -4294967296,
+          "loop2_res": -2147483646,
+          "loop2_wrong_res": 2147418114
+        },
+        "kirchhoff_1845_balanced_95": {
+          "battery_res": 0,
+          "flags_hex": "0x3f",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "kirchhoff_1845_direction_flip_12_95": {
+          "battery_res": -240,
+          "flags_hex": "0x11",
+          "loop1_res": 0,
+          "loop2_res": 240,
+          "loop2_wrong_res": 240
+        },
+        "kirchhoff_1845_ohm_single_loop": {
+          "battery_res": 0,
+          "flags_hex": "0x3f",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "kirchhoff_1845_unbalanced_w2_21_3203": {
+          "battery_res": 0,
+          "flags_hex": "0x4f",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": -30
+        },
+        "pr476_shorted_galvanometer_w5_0": {
+          "battery_res": 0,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "pr476_vacuous_zero_resistors": {
+          "battery_res": -180,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "pr476_zero_current_balanced": {
+          "battery_res": 0,
+          "flags_hex": "0x10",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "pr476_zero_current_unbalanced": {
+          "battery_res": 0,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        },
+        "zero_denom_rejected": {
+          "battery_res": 0,
+          "flags_hex": "0x00",
+          "loop1_res": 0,
+          "loop2_res": 0,
+          "loop2_wrong_res": 0
+        }
+      }
+    }
+  }
+}

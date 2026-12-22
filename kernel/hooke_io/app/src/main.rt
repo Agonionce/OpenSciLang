@@ -1,0 +1,218 @@
+//! Streaming verified Hooke's Law of Elasticity, Zero-Baseline Tare Subtraction,
+//! Proportional Yield Limit, Relative Stiffness Tolerance, & Exact Elastic Energy
+//! executable (compiled in dual proved profiles: `hooke_io` at o3=False and
+//! `hooke_io.o3` at o3=True, whole_program=True from identical source, specs, and
+//! proofs; Featured Task `#18` `hooke-source`, Hooke 1678 pp. [1]-[4], OpenStax §12.4).
+//!
+//! Reads a binary stream of 14-byte input frames on stdin (fd 0):
+//!   [0..2]   f1:      u16 LE (Load 1 restoring force)
+//!   [2..4]   l1:      u16 LE (Measured total length under load 1; x1 = l1 - l0)
+//!   [4..6]   f2:      u16 LE (Load 2 restoring force)
+//!   [6..8]   l2:      u16 LE (Measured total length under load 2; x2 = l2 - l0)
+//!   [8..10]  l0:      u16 LE (Zero-baseline / tare unloaded + scale-pan length)
+//!   [10..12] x_yield: u16 LE (Proportional / elastic yield extension limit)
+//!   [12..14] tol_pct: u16 LE (Relative stiffness tolerance in percent, 0 ..= 50)
+//!
+//! For each complete 14-byte frame, writes a 33-byte output frame on stdout (fd 1):
+//!   [0]      flags:      u8     (8 exact `native.Rat` status bits)
+//!   [1..9]   two_u1:     u64 LE (f1 * (l1 - l0) = 2*U1 when ValidHookeFrame, else 0)
+//!   [9..17]  two_u2:     u64 LE (f2 * (l2 - l0) = 2*U2 when ValidHookeFrame, else 0)
+//!   [17..25] u_pred_num: u64 LE (f1 * (l2 - l0)^2 when ValidHookeFrame, else 0)
+//!   [25..33] u_pred_den: u64 LE (2 * (l1 - l0) when ValidHookeFrame, else 0)
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 14; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..13 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+#[total]
+fn write_u64_le(v: u64, dst: &mut [u8], pos: usize)
+    requires { pos + 8 ≤ length dst.old }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × ((i : ℕ) → i < pos → specs.get_or dst.new i 0 ≡ specs.get_or dst.old i 0)
+        × ((k : ℕ) → k < 8
+            → specs.get_or dst.new (pos + k) 0 ≡ specs.get_or (specs.encode_u64_bytes v) k 0)
+    }
+{
+    let q1: u64 = v / 256u64;
+    let b0: u64 = v - 256u64 * q1;
+    let q2: u64 = q1 / 256u64;
+    let b1: u64 = q1 - 256u64 * q2;
+    let q3: u64 = q2 / 256u64;
+    let b2: u64 = q2 - 256u64 * q3;
+    let q4: u64 = q3 / 256u64;
+    let b3: u64 = q3 - 256u64 * q4;
+    let q5: u64 = q4 / 256u64;
+    let b4: u64 = q4 - 256u64 * q5;
+    let q6: u64 = q5 / 256u64;
+    let b5: u64 = q5 - 256u64 * q6;
+    let b7: u64 = q6 / 256u64;
+    let b6: u64 = q6 - 256u64 * b7;
+    dst[pos] = b0 as u8;
+    dst[pos + 1] = b1 as u8;
+    dst[pos + 2] = b2 as u8;
+    dst[pos + 3] = b3 as u8;
+    dst[pos + 4] = b4 as u8;
+    dst[pos + 5] = b5 as u8;
+    dst[pos + 6] = b6 as u8;
+    dst[pos + 7] = b7 as u8;
+}
+
+#[total]
+fn write_hooke_frame(
+    flags: u8,
+    two_u1: u64,
+    two_u2: u64,
+    u_pred_num: u64,
+    u_pred_den: u64,
+    dst: &mut [u8],
+    out_base: usize,
+)
+    requires { out_base + 33 ≤ length dst.old }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × ((i : ℕ) → i < out_base → specs.get_or dst.new i 0 ≡ specs.get_or dst.old i 0)
+        × ((k : ℕ) → k < 33
+            → specs.get_or dst.new (out_base + k) 0
+              ≡ specs.get_or (specs.encode_hooke_out flags two_u1 two_u2 u_pred_num u_pred_den) k 0)
+    }
+{
+    dst[out_base] = flags;
+    write_u64_le(two_u1, dst, out_base + 1);
+    write_u64_le(two_u2, dst, out_base + 9);
+    write_u64_le(u_pred_num, dst, out_base + 17);
+    write_u64_le(u_pred_den, dst, out_base + 25);
+}
+
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 14 * frames) × (length dst.old ≡ 33 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < frames {
+        let p: usize = 14 * index;
+        let q: usize = 33 * index;
+        let f1 = openscilang_hooke_core::decode_u16_le(src[p], src[p + 1]);
+        let l1 = openscilang_hooke_core::decode_u16_le(src[p + 2], src[p + 3]);
+        let f2 = openscilang_hooke_core::decode_u16_le(src[p + 4], src[p + 5]);
+        let l2 = openscilang_hooke_core::decode_u16_le(src[p + 6], src[p + 7]);
+        let l0 = openscilang_hooke_core::decode_u16_le(src[p + 8], src[p + 9]);
+        let x_yield = openscilang_hooke_core::decode_u16_le(src[p + 10], src[p + 11]);
+        let tol_pct = openscilang_hooke_core::decode_u16_le(src[p + 12], src[p + 13]);
+
+        let flags = openscilang_hooke_core::evaluate_hooke_flags(
+            f1, l1, f2, l2, l0, x_yield, tol_pct,
+        );
+        let two_u1 = openscilang_hooke_core::two_u1_u64(f1, l1, f2, l2, l0, x_yield, tol_pct);
+        let two_u2 = openscilang_hooke_core::two_u2_u64(f1, l1, f2, l2, l0, x_yield, tol_pct);
+        let up_num = openscilang_hooke_core::u_pred_num_u64(f1, l1, f2, l2, l0, x_yield, tol_pct);
+        let up_den = openscilang_hooke_core::u_pred_den_u64(f1, l1, f2, l2, l0, x_yield, tol_pct);
+
+        write_hooke_frame(flags, two_u1, two_u2, up_num, up_den, dst, q);
+        index += 1;
+    }
+}
+
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 9504) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4032-byte chunks (288 frames), carrying 0..13 trailing bytes across reads.
+fn stream_hooke() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4032];
+    let mut out_buf = [0u8; 9504];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 14;
+        let consumed = 14 * frames;
+        let out_len = 33 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(out_len).0, frames);
+            match write_all(out_buf.split_at(out_len).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_hooke() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

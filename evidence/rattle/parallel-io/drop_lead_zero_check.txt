@@ -1,0 +1,38 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_parallel_io_6979ed_5_jy1bqu__/app:parallel_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_parallel_io_6979ed_5_jy1bqu__/app:parallel_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_parallel_io_6979ed_5_jy1bqu__/app:parallel_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_parallel_io_6979ed_5_jy1bqu__/core/BUILD.bazel:3:15: Checking the theorem of //osc_parallel_io_6979ed_5_jy1bqu__/core:openscilang_parallel_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_parallel_io_6979ed_5_jy1bqu__/core:openscilang_parallel_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_parallel_core --output bazel-out/k8-fastbuild/bin/osc_parallel_io_6979ed_5_jy1bqu__/core/openscilang_parallel_core.theorem --threads ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_equal_voltage_lead_valid` has goals that its tactic doesn't prove
+  --> osc_parallel_io_6979ed_5_jy1bqu__/core/src/lib.rt:86:1
+   |
+86 | pub fn is_equal_voltage_lead_valid(r1: u16, r2: u16, lead_r: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { r1 : ℕ; r2 : ℕ; lead_r : ℕ; }
+      ranges : { r1 : args.r1 < (2 ^ 16); r2 : args.r2 < (2 ^ 16); lead_r : args.lead_r < (2 ^ 16); }
+      is_parallel_defined : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ParallelDefined r1 r2⟧ where r1 = args.r1, r2 = args.r2, result = is_parallel_defined.result; }; }
+    goal returns, line 89 : ⟦(result ≡ true) ↔ specs.EqualVoltageLeadValid r1 r2 lead_r⟧ where r1 = args.r1, r2 = args.r2, lead_r = args.lead_r, result = is_parallel_defined.result
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.lead_r 0`, at `known.args.lead_r` = `1`, `known.is_parallel_defined.result` = `std.Bool.true`, `known.args.r1` = `1`, `known.args.r2` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_parallel_core.crate.needs use is_equal_voltage_lead_valid-returns-goal
+      pub is_equal_voltage_lead_valid-returns {𝓁} : is_equal_voltage_lead_valid-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_equal_voltage_lead_valid-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_parallel_io_6979ed_5_jy1bqu__/app:parallel_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.679s, Critical Path: 1.54s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

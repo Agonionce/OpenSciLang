@@ -1,0 +1,159 @@
+//! Streaming verified Descartes (1637) Snell-Descartes half-chord refraction executable.
+//!
+//! Reads a binary stream of 4-byte frames on stdin (fd 0):
+//!   [n1: u8, n2: u8, h1: u8, radius: u8]
+//! For each complete 4-byte frame, writes a 4-byte response on stdout (fd 1):
+//!   [1, num_lo, num_hi, den] iff 0 < n1, 0 < n2, 0 < radius, sin(theta1) = h1/radius <= 1,
+//!     and sin(theta2) = (n1*(h1/radius))/n2 <= 1 in Q, where num = n1*h1 (u16 LE) and den = n2
+//!     give the exact unreduced rational refracted half-chord h2 = num / den with zero truncation;
+//!   [2, 0, 0, 0] iff the ray is valid (0 < n1, 0 < n2, 0 < radius, h1 <= radius) and undergoes
+//!     total internal reflection (sin(theta2) > 1 in Q);
+//!   [0, 0, 0, 0] iff the input frame is out of domain (n1 == 0, n2 == 0, radius == 0, or h1 > radius).
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 4; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..3 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Encodes `frames` consecutive 4-byte input frames from `src` into 4-byte outputs in `dst`.
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 4 * frames) × (length dst.old ≡ 4 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < frames {
+        let pos = 4 * index;
+        let n1 = src[pos];
+        let n2 = src[pos + 1];
+        let h1 = src[pos + 2];
+        let radius = src[pos + 3];
+        match openscilang_snell_core::snell_refract_exact(n1, n2, h1, radius) {
+            Some(pair) => {
+                let num = pair.0;
+                let den = pair.1;
+                let hi: u16 = num / 256u16;
+                let lo: u16 = num - 256u16 * hi;
+                dst[pos] = 1;
+                dst[pos + 1] = lo as u8;
+                dst[pos + 2] = hi as u8;
+                dst[pos + 3] = den;
+            }
+            None => {
+                if openscilang_snell_core::snell_is_tir(n1, n2, h1, radius) {
+                    dst[pos] = 2;
+                } else {
+                    dst[pos] = 0;
+                }
+                dst[pos + 1] = 0;
+                dst[pos + 2] = 0;
+                dst[pos + 3] = 0;
+            }
+        }
+        index += 1;
+    }
+}
+
+/// Copies `rem` trailing bytes from `buf[consumed .. consumed + rem]` down to `buf[0 .. rem]`.
+/// Requires `rem < consumed` so source and destination ranges are disjoint.
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+/// Flushes an entire output chunk to stdout, handling short writes.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 4096) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4096-byte chunks (1024 frames), carrying 0..3 trailing bytes across reads.
+fn stream_snell() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4096];
+    let mut out_buf = [0u8; 4096];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 4;
+        let consumed = 4 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(consumed).0, frames);
+            match write_all(out_buf.split_at(consumed).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_snell() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

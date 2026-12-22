@@ -1,0 +1,13 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (1 packages loaded, 0 targets configured)
+Analyzing: 2 targets (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (2 packages loaded, 15 targets configured).
+[16 / 25] Checking the theorem of //osc_parallel_io_6979ed_0_nrfyzigo/app:parallel_io.o3; 1s linux-sandbox ... (3 actions, 2 running)
+[19 / 25] Checking the verdict of //osc_parallel_io_6979ed_0_nrfyzigo/app:parallel_io; 1s linux-sandbox ... (2 actions running)
+INFO: Found 2 targets...
+INFO: Elapsed time: 3.127s, Critical Path: 2.99s
+INFO: 25 processes: 9 internal, 16 linux-sandbox.
+INFO: Build completed successfully, 25 total actions

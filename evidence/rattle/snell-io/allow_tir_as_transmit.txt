@@ -1,0 +1,68 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_snell_io_r82vpdto/app:snell_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_snell_io_r82vpdto/app:snell_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_snell_io_r82vpdto/app:snell_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_snell_io_r82vpdto/core/BUILD.bazel:3:15: Checking the theorem of //osc_snell_io_r82vpdto/core:openscilang_snell_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_snell_io_r82vpdto/core:openscilang_snell_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_snell_core --output bazel-out/k8-fastbuild/bin/osc_snell_io_r82vpdto/core/openscilang_snell_core.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `snell_transmits` has goals that its tactic doesn't prove
+  --> osc_snell_io_r82vpdto/core/src/lib.rt:24:1
+   |
+24 | pub fn snell_transmits(n1: u8, n2: u8, h1: u8, radius: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { n1 : ℕ; n2 : ℕ; h1 : ℕ; radius : ℕ; }
+      ranges : { n1 : args.n1 < (2 ^ 8); n2 : args.n2 < (2 ^ 8); h1 : args.h1 < (2 ^ 8); radius : args.radius < (2 ^ 8); }
+      after-if-n1-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-n1-eq0-2 : { branch :
+        | inl way
+          after-if-n1-eq0-3 : { branch :
+          | inl way
+            after-if-n1-eq0-4 : { branch :
+            | inl way
+              if-n1-eq0 : { is : args.n1 ≡ 0; }
+            | inr way
+              if-n1-eq0 : { is : ¬ (args.n1 ≡ 0); }
+              if-n2-eq0 : { is : args.n2 ≡ 0; }
+            }
+          | inr way
+            if-n1-eq0 : { is : ¬ (args.n1 ≡ 0); }
+            if-n2-eq0 : { is : ¬ (args.n2 ≡ 0); }
+            if-radius-eq0 : { is : args.radius ≡ 0; }
+          }
+        | inr way
+          if-n1-eq0 : { is : ¬ (args.n1 ≡ 0); }
+          if-n2-eq0 : { is : ¬ (args.n2 ≡ 0); }
+          if-radius-eq0 : { is : ¬ (args.radius ≡ 0); }
+          if-h1-radius : { is : args.radius < args.h1; }
+        }
+        value-is : after-if-n1-eq0.value ≡ false
+      | inr way
+        if-n1-eq0 : { is : ¬ (args.n1 ≡ 0); }
+        if-n2-eq0 : { is : ¬ (args.n2 ≡ 0); }
+        if-radius-eq0 : { is : ¬ (args.radius ≡ 0); }
+        if-h1-radius : { is : args.h1 ≤ args.radius; }
+        value-is : after-if-n1-eq0.value ≡ true
+      }
+    goal returns, line 33 : ⟦(result ≡ true) ↔ specs.SnellExistsRat n1 n2 h1 radius⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = after-if-n1-eq0.value
+    goal returns-clause-rat_sine, line 33 : ⟦(result ≡ true) ↔ specs.SnellTransmitsRat n1 n2 h1 radius⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = after-if-n1-eq0.value
+    goal returns-clause-cleared, line 33 : ⟦(result ≡ true) ↔ specs.SnellTransmitsNat n1 n2 h1 radius⟧ where n1 = args.n1, n2 = args.n2, h1 = args.h1, radius = args.radius, result = after-if-n1-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_snell_core.crate.needs use snell_transmits-returns-goal
+      pub snell_transmits-returns {𝓁} : snell_transmits-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      snell_transmits-returns known = grind_qf
+
+found 1 error
+Target //osc_snell_io_r82vpdto/app:snell_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.220s, Critical Path: 1.09s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,515 @@
+-- Proofs for Boyle's Isothermal Ideal-Gas Law (Featured Task #23).
+--
+-- Proves with zero axioms:
+--   1. Exact equivalence between Boyle's rational law `P1 * V1 = P2 * V2`
+--      (`BoyleExactRat`), Column E* prediction `P2 = (P1 * V1) / V2`, and
+--      cleared-denominator natural equality, plus symmetry and transitivity.
+--   2. Exact inverse-proportionality monotonicity: `V2 < V1 <-> P1 < P2`
+--      (`boyle_inverse_mono_strict`), `V2 <= V1 <-> P1 <= P2`, antitone
+--      Column E* (`V2 < V2' => E*(V2') < E*(V2)`), and `PredictedExceedsInitial
+--      p1 v1 v2 <-> ValidBoyleTriple p1 v1 v2 × (v2 < v1)`.
+--   3. Two-sided `abs` equivalence between anti-cheating `BoyleWithinTolRat`
+--      (`|P2 - E*| <= E* / 80` in `native.Rat`) and cleared-denominator
+--      `BoyleWithinTolNat` (`79*(p1*v1) <= 80*(p2*v2) <= 81*(p1*v1)` in `N`).
+--   4. Exact `ExactBoylePrediction` contract for `boyle_predict_pressure`
+--      (ruling out integer-division truncation) and safe `u32`/`u64` bounds.
+--   5. Primary Boyle (1662 p. 60) compression table witnesses: exact halving
+--      (`48->24`), exact quartering (`48->12`), observed negative-branch row
+--      `A=15, D=1490/16` (`-0.0805%`), observed max positive-branch row
+--      `A=34, D=666/16` (`+1.2339%`), observed `A=12, D=1881/16`, sharp
+--      rejection `A=34, D=667/16` (`+1.386% > 1.25%`), and gauge-pressure
+--      misuse rejections (`B=0` at `A=48`, `B=23` at `A=46`).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_boyle_core.specs use
+    BoyleExactRat, BoyleWithinTolNat, BoyleWithinTolRat, ExactBoylePrediction,
+    PredictedExceedsInitial, TOL_DEN, ValidBoylePair, ValidBoyleTriple, boyle_predicted_p2
+from native.Nat use
+    le_of_mul-le-mul_left, le_of_mul-le-mul_right, mul-le-mul, mul-le-mul_left, mul-le-mul_right,
+    zero-lt-suc
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_of_Below, abs, field_computes, inv, max-eq_left, max-eq_right, mk,
+    mul-inv, mul-one, mul_assoc, mul_comm, nat, nat-mul, nat_mono, nat_reflects, neg, sound,
+    zero-lt-one, zero-mul as qzero-mul, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌,
+    ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Overflow safety bounds on u16^2 and u64 scaled tolerance ----
+
+-- Widened u16 * u16 fits in u32 (max 65,535^2 = 4,294,836,225 < 2^32).
+pub pv_bound_u32 : (p v : ℕ) → p ≤ 65535 → v ≤ 65535 → p * v ≤ 65535 * 65535
+pv_bound_u32 p v hp hv = mul-le-mul hp hv
+
+-- Scaled tolerance product c * (p * v) fits in u64 (max 81 * 65,535^2 = 347,881,734,225 << 2^64).
+pub tol_scaled_bound_u64 :
+    (c pv : ℕ) → c ≤ 81 → pv ≤ 65535 * 65535 → c * pv ≤ 81 * (65535 * 65535)
+tol_scaled_bound_u64 c pv hc hpv = mul-le-mul hc hpv
+
+-- ---- Basic native.Rat helpers ----
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+mul_nat_suc_inv : (k : ℕ) → nat (suc k) *ℚ mk (frac 1 0 k) ≡ 𝟙
+unfolding field_computes
+mul_nat_suc_inv k = sound omega
+
+inv_nat_suc : (k : ℕ) → inv (nat (suc k)) ≡ mk (frac 1 0 k)
+inv_nat_suc k = inv_eq_of_mul (nat (suc k)) (mk (frac 1 0 k)) (mul_nat_suc_inv k)
+
+mul_pred_frac : (p v k : ℕ) → (nat p *ℚ nat v) *ℚ mk (frac 1 0 k) ≡ mk (frac (p * v) 0 k)
+unfolding field_computes
+mul_pred_frac p v k = sound omega
+
+boyle_pred_mk : (p1 v1 k : ℕ) → boyle_predicted_p2 p1 v1 (suc k) ≡ mk (frac (p1 * v1) 0 k)
+boyle_pred_mk p1 v1 k =
+    ap (λ (t : ℚ). (nat p1 *ℚ nat v1) *ℚ t) (inv_nat_suc k) ∙ mul_pred_frac p1 v1 k
+
+pub boyle_pred_eq_slash :
+    (p1 v1 v2 : ℕ) → 0 < v2 → boyle_predicted_p2 p1 v1 v2 ≡ (p1 * v1) // v2
+unfolding ◌//◌
+boyle_pred_eq_slash p1 v1 zero h = absurd omega
+boyle_pred_eq_slash p1 v1 (suc k) h = boyle_pred_mk p1 v1 k
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+-- ---- Exact Boyle relation, symmetry, transitivity & inverse-proportionality monotonicity ----
+
+pub boyle_exact_iff_nat :
+    (p1 v1 p2 v2 : ℕ)
+    → BoyleExactRat p1 v1 p2 v2 ↔ (ValidBoylePair p1 v1 p2 v2 × (p1 * v1 ≡ p2 * v2))
+unfolding BoyleExactRat
+boyle_exact_iff_nat p1 v1 p2 v2 = (
+  λ h.
+    let eq_n : nat (p1 * v1) ≡ nat (p2 * v2) =
+      nat-mul p1 v1 ∙ h.1 ∙ sym (nat-mul p2 v2) in
+    let h1 : p1 * v1 ≤ p2 * v2 =
+      nat_reflects (p1 * v1) (p2 * v2)
+        (subst (λ (t : ℚ). nat (p1 * v1) ≤ℚ t) eq_n (nat_mono (p1 * v1) (p1 * v1) omega)) in
+    let h2 : p2 * v2 ≤ p1 * v1 =
+      nat_reflects (p2 * v2) (p1 * v1)
+        (subst (λ (t : ℚ). t ≤ℚ nat (p1 * v1)) eq_n (nat_mono (p1 * v1) (p1 * v1) omega)) in
+    (h.0, omega (h1, h2)),
+  λ h.
+    (h.0, sym (nat-mul p1 v1) ∙ ap nat h.1 ∙ nat-mul p2 v2)
+)
+
+pub boyle_exact_sym :
+    (p1 v1 p2 v2 : ℕ) → BoyleExactRat p1 v1 p2 v2 → BoyleExactRat p2 v2 p1 v1
+unfolding BoyleExactRat
+boyle_exact_sym p1 v1 p2 v2 h = ((h.0.2, h.0.3, h.0.0, h.0.1), sym h.1)
+
+pub boyle_exact_trans :
+    (p1 v1 p2 v2 p3 v3 : ℕ)
+    → BoyleExactRat p1 v1 p2 v2
+    → BoyleExactRat p2 v2 p3 v3
+    → BoyleExactRat p1 v1 p3 v3
+unfolding BoyleExactRat
+boyle_exact_trans p1 v1 p2 v2 p3 v3 h12 h23 =
+    ((h12.0.0, h12.0.1, h23.0.2, h23.0.3), h12.1 ∙ h23.1)
+
+boyle_exact_iff_pred_pos :
+    (p1 v1 p2 k : ℕ)
+    → (nat p2 ≡ boyle_predicted_p2 p1 v1 (suc k)) ↔ (p1 * v1 ≡ p2 * suc k)
+unfolding ◌//◌
+boyle_exact_iff_pred_pos p1 v1 p2 k = (
+  λ eq_q.
+    let h_frac : mk (frac p2 0 0) ≡ mk (frac (p1 * v1) 0 k) = eq_q ∙ boyle_pred_mk p1 v1 k in
+    let h1 : mk (frac p2 0 0) ≤ℚ mk (frac (p1 * v1) 0 k) =
+      subst (λ (t : ℚ). mk (frac p2 0 0) ≤ℚ t) h_frac (≤_of_Below (frac p2 0 0) (frac p2 0 0) omega) in
+    let h2 : mk (frac (p1 * v1) 0 k) ≤ℚ mk (frac p2 0 0) =
+      subst (λ (t : ℚ). t ≤ℚ mk (frac p2 0 0)) h_frac (≤_of_Below (frac p2 0 0) (frac p2 0 0) omega) in
+    omega (
+      Below-of_≤ (frac p2 0 0) (frac (p1 * v1) 0 k) h1,
+      Below-of_≤ (frac (p1 * v1) 0 k) (frac p2 0 0) h2
+    ),
+  λ eq_n.
+    sound (omega eq_n) ∙ sym (boyle_pred_mk p1 v1 k)
+)
+
+pub boyle_exact_iff_pred :
+    (p1 v1 p2 v2 : ℕ)
+    → BoyleExactRat p1 v1 p2 v2 ↔ (ValidBoylePair p1 v1 p2 v2 × (nat p2 ≡ boyle_predicted_p2 p1 v1 v2))
+boyle_exact_iff_pred p1 v1 p2 zero = (
+  λ h. absurd (omega ((boyle_exact_iff_nat p1 v1 p2 zero).0 h).0.3),
+  λ h. absurd (omega h.0.3)
+)
+boyle_exact_iff_pred p1 v1 p2 (suc k) = (
+  λ h.
+    let hn = (boyle_exact_iff_nat p1 v1 p2 (suc k)).0 h in
+    (hn.0, (boyle_exact_iff_pred_pos p1 v1 p2 k).1 hn.1),
+  λ h.
+    (boyle_exact_iff_nat p1 v1 p2 (suc k)).1 (h.0, (boyle_exact_iff_pred_pos p1 v1 p2 k).0 h.1)
+)
+
+-- Exact inverse-proportionality monotonicity: compression (v2 < v1) iff pressure rise (p1 < p2).
+pub boyle_inverse_mono_le :
+    (p1 v1 p2 v2 : ℕ) → BoyleExactRat p1 v1 p2 v2 → (v2 ≤ v1) ↔ (p1 ≤ p2)
+boyle_inverse_mono_le p1 v1 p2 v2 hb =
+    let hn = (boyle_exact_iff_nat p1 v1 p2 v2).0 hb in
+    let hp1 : 0 < p1 = hn.0.0 in
+    let hv2 : 0 < v2 = hn.0.3 in
+    let eq_pv : p1 * v1 ≡ p2 * v2 = hn.1 in
+    (
+      λ hv.
+        let h_mul : p1 * v2 ≤ p2 * v2 =
+          subst (λ (z : ℕ). p1 * v2 ≤ z) eq_pv (mul-le-mul_left p1 hv) in
+        le_of_mul-le-mul_right h_mul hv2,
+      λ hp.
+        let h_mul : p1 * v2 ≤ p1 * v1 =
+          subst (λ (z : ℕ). p1 * v2 ≤ z) (sym eq_pv) (mul-le-mul_right v2 hp) in
+        le_of_mul-le-mul_left h_mul hp1
+    )
+
+pub boyle_inverse_mono_strict :
+    (p1 v1 p2 v2 : ℕ) → BoyleExactRat p1 v1 p2 v2 → (v2 < v1) ↔ (p1 < p2)
+boyle_inverse_mono_strict p1 v1 p2 v2 hb =
+    let h_rev = boyle_inverse_mono_le p2 v2 p1 v1 (boyle_exact_sym p1 v1 p2 v2 hb) in
+    (
+      λ hv.
+        let not_le : ¬ (p2 ≤ p1) = λ hp. omega (hv, h_rev.1 hp) in
+        omega not_le,
+      λ hp.
+        let not_le : ¬ (v1 ≤ v2) = λ hv. omega (hp, h_rev.0 hv) in
+        omega not_le
+    )
+
+pub boyle_equal_vol_iff_equal_press :
+    (p1 v1 p2 v2 : ℕ) → BoyleExactRat p1 v1 p2 v2 → (v1 ≡ v2) ↔ (p1 ≡ p2)
+boyle_equal_vol_iff_equal_press p1 v1 p2 v2 hb =
+    let fwd = boyle_inverse_mono_le p1 v1 p2 v2 hb in
+    let bwd = boyle_inverse_mono_le p2 v2 p1 v1 (boyle_exact_sym p1 v1 p2 v2 hb) in
+    (
+      λ ev. omega (fwd.0 (omega ev), bwd.0 (omega ev)),
+      λ ep. omega (fwd.1 (omega ep), bwd.1 (omega ep))
+    )
+
+-- Strict antitone property of Column E* in V2 for fixed positive (P1, V1).
+boyle_pred_antitone_pos :
+    (p1 v1 j k : ℕ)
+    → 0 < p1
+    → 0 < v1
+    → suc j < suc k
+    → boyle_predicted_p2 p1 v1 (suc k) <ℚ boyle_predicted_p2 p1 v1 (suc j)
+boyle_pred_antitone_pos p1 v1 j k hp1 hv1 hlt hle =
+    let h1 : mk (frac (p1 * v1) 0 j) ≤ℚ mk (frac (p1 * v1) 0 k) =
+      subst (λ (t : ℚ). mk (frac (p1 * v1) 0 j) ≤ℚ t) (boyle_pred_mk p1 v1 k)
+        (subst (λ (t : ℚ). t ≤ℚ boyle_predicted_p2 p1 v1 (suc k)) (boyle_pred_mk p1 v1 j) hle) in
+    let hb : (p1 * v1) * suc k ≤ (p1 * v1) * suc j =
+      omega (Below-of_≤ (frac (p1 * v1) 0 j) (frac (p1 * v1) 0 k) h1) in
+    let hpv : 0 < p1 * v1 = mul_pos_nat p1 v1 hp1 hv1 in
+    omega (hlt, le_of_mul-le-mul_left hb hpv)
+  where
+    mul_pos_nat : (a b : ℕ) → 0 < a → 0 < b → 0 < a * b
+    mul_pos_nat zero b ha hb = absurd omega
+    mul_pos_nat (suc a') zero ha hb = absurd omega
+    mul_pos_nat (suc a') (suc b') ha hb = omega
+
+pub boyle_pred_antitone :
+    (p1 v1 v2 v2' : ℕ)
+    → 0 < p1
+    → 0 < v1
+    → 0 < v2
+    → v2 < v2'
+    → boyle_predicted_p2 p1 v1 v2' <ℚ boyle_predicted_p2 p1 v1 v2
+boyle_pred_antitone p1 v1 zero v2' hp1 hv1 hv2 hlt = absurd omega
+boyle_pred_antitone p1 v1 (suc j) zero hp1 hv1 hv2 hlt = absurd omega
+boyle_pred_antitone p1 v1 (suc j) (suc k) hp1 hv1 hv2 hlt =
+    boyle_pred_antitone_pos p1 v1 j k hp1 hv1 hlt
+
+-- Predicted pressure exceeds initial P1 iff V2 < V1 (for strictly positive inputs).
+pred_exceeds_pos :
+    (p1 v1 k : ℕ)
+    → 0 < p1
+    → (nat p1 <ℚ boyle_predicted_p2 p1 v1 (suc k)) ↔ (suc k < v1)
+unfolding ◌//◌
+pred_exceeds_pos p1 v1 k hp1 = (
+  λ hgt.
+    let not_le : ¬ (v1 ≤ suc k) = λ hle.
+      let hb : mk (frac (p1 * v1) 0 k) ≤ℚ mk (frac p1 0 0) =
+        ≤_of_Below (frac (p1 * v1) 0 k) (frac p1 0 0) (omega (mul-le-mul_left p1 hle)) in
+      hgt (subst (λ (t : ℚ). t ≤ℚ mk (frac p1 0 0)) (sym (boyle_pred_mk p1 v1 k)) hb) in
+    omega not_le,
+  λ hlt hle.
+    let h1 : mk (frac (p1 * v1) 0 k) ≤ℚ mk (frac p1 0 0) =
+      subst (λ (t : ℚ). t ≤ℚ mk (frac p1 0 0)) (boyle_pred_mk p1 v1 k) hle in
+    let hb : p1 * v1 ≤ p1 * suc k = omega (Below-of_≤ (frac (p1 * v1) 0 k) (frac p1 0 0) h1) in
+    omega (hlt, le_of_mul-le-mul_left hb hp1)
+)
+
+pub predicted_exceeds_iff_fields :
+    (p1 v1 v2 : ℕ)
+    → PredictedExceedsInitial p1 v1 v2 ↔ ((0 < p1) × (0 < v1) × (0 < v2) × (v2 < v1))
+unfolding PredictedExceedsInitial
+predicted_exceeds_iff_fields p1 v1 zero = (
+  λ h. absurd (omega h.0.2),
+  λ h. absurd (omega h.2)
+)
+predicted_exceeds_iff_fields p1 v1 (suc k) = (
+  λ h. (h.0.0, h.0.1, h.0.2, (pred_exceeds_pos p1 v1 k h.0.0).0 h.1),
+  λ h. ((h.0, h.1, h.2), (pred_exceeds_pos p1 v1 k h.0).1 h.3)
+)
+
+-- ---- Two-sided abs equivalence: BoyleWithinTolRat <-> BoyleWithinTolNat ----
+
+diff_pred_frac :
+    (p2 pv k : ℕ) → nat p2 -ℚ mk (frac pv 0 k) ≡ mk (frac (p2 * suc k) pv k)
+unfolding field_computes
+diff_pred_frac p2 pv k = sound omega
+
+div_80_frac :
+    (pv k : ℕ) → mk (frac pv 0 k) *ℚ mk (frac 1 0 79) ≡ mk (frac pv 0 (79 + 80 * k))
+unfolding field_computes
+div_80_frac pv k = sound omega
+
+boyle_tol_rhs_mk :
+    (p1 v1 k : ℕ)
+    → boyle_predicted_p2 p1 v1 (suc k) /ℚ nat TOL_DEN
+      ≡ mk (frac (p1 * v1) 0 (79 + 80 * k))
+boyle_tol_rhs_mk p1 v1 k =
+    ap (λ (t : ℚ). t /ℚ nat TOL_DEN) (boyle_pred_mk p1 v1 k)
+    ∙ ap (λ (t : ℚ). mk (frac (p1 * v1) 0 k) *ℚ t) (inv_nat_suc 79)
+    ∙ div_80_frac (p1 * v1) k
+
+abs_frac_ge : (a b k : ℕ) → b ≤ a → abs (mk (frac a b k)) ≡ mk (frac a b k)
+unfolding field_computes
+abs_frac_ge a b k hle =
+    max-eq_left (mk (frac a b k)) (neg (mk (frac a b k)))
+      (≤_of_Below (Frac.neg (frac a b k)) (frac a b k) (omega (mul-le-mul_right (suc k) hle)))
+
+abs_frac_lt : (a b k : ℕ) → a ≤ b → abs (mk (frac a b k)) ≡ mk (frac b a k)
+unfolding field_computes
+abs_frac_lt a b k hle =
+    max-eq_right (mk (frac a b k)) (neg (mk (frac a b k)))
+      (≤_of_Below (frac a b k) (Frac.neg (frac a b k)) (omega (mul-le-mul_right (suc k) hle)))
+
+-- Upper branch (b <= a): (a - b)/suc k <= b/(80*suc k) <=> 80*a <= 81*b.
+upper_branch_iff :
+    (a b k : ℕ)
+    → (mk (frac a b k) ≤ℚ mk (frac b 0 (79 + 80 * k))) ↔ (80 * a ≤ 81 * b)
+upper_branch_iff a b k = (
+  λ h.
+    let hb = Below-of_≤ (frac a b k) (frac b 0 (79 + 80 * k)) h in
+    let hmul : (80 * a) * suc k ≤ (81 * b) * suc k = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc k),
+  λ h.
+    let hmul : (80 * a) * suc k ≤ (81 * b) * suc k = mul-le-mul_right (suc k) h in
+    ≤_of_Below (frac a b k) (frac b 0 (79 + 80 * k)) (omega hmul)
+)
+
+-- Lower branch (a <= b): (b - a)/suc k <= b/(80*suc k) <=> 79*b <= 80*a.
+lower_branch_iff :
+    (a b k : ℕ)
+    → (mk (frac b a k) ≤ℚ mk (frac b 0 (79 + 80 * k))) ↔ (79 * b ≤ 80 * a)
+lower_branch_iff a b k = (
+  λ h.
+    let hb = Below-of_≤ (frac b a k) (frac b 0 (79 + 80 * k)) h in
+    let hmul : (79 * b) * suc k ≤ (80 * a) * suc k = omega hb in
+    le_of_mul-le-mul_right hmul (zero-lt-suc k),
+  λ h.
+    let hmul : (79 * b) * suc k ≤ (80 * a) * suc k = mul-le-mul_right (suc k) h in
+    ≤_of_Below (frac b a k) (frac b 0 (79 + 80 * k)) (omega hmul)
+)
+
+-- Combined two-sided abs equivalence on mk (frac a b k).
+abs_diff_le_tol_iff :
+    (a b k : ℕ)
+    → (abs (mk (frac a b k)) ≤ℚ mk (frac b 0 (79 + 80 * k)))
+      ↔ ((79 * b ≤ 80 * a) × (80 * a ≤ 81 * b))
+abs_diff_le_tol_iff a b k =
+    elim (nat_le_dec b a) [
+      | inl hba ↦
+          let e = abs_frac_ge a b k hba in
+          let step = upper_branch_iff a b k in
+          (
+            λ h.
+              let h1 = subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (79 + 80 * k))) e h in
+              (omega hba, step.0 h1),
+            λ h.
+              subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (79 + 80 * k))) (sym e) (step.1 h.1)
+          )
+      | inr hab ↦
+          let hle : a ≤ b = omega hab in
+          let e = abs_frac_lt a b k hle in
+          let step = lower_branch_iff a b k in
+          (
+            λ h.
+              let h1 = subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (79 + 80 * k))) e h in
+              (step.0 h1, omega hle),
+            λ h.
+              subst (λ (t : ℚ). t ≤ℚ mk (frac b 0 (79 + 80 * k))) (sym e) (step.1 h.0)
+          )
+    ]
+
+boyle_tol_iff_nat_pos :
+    (p1 v1 p2 k : ℕ)
+    → BoyleWithinTolRat p1 v1 p2 (suc k) ↔ BoyleWithinTolNat p1 v1 p2 (suc k)
+unfolding BoyleWithinTolRat BoyleWithinTolNat
+boyle_tol_iff_nat_pos p1 v1 p2 k =
+    let lhs_eq :
+        nat p2 -ℚ boyle_predicted_p2 p1 v1 (suc k) ≡ mk (frac (p2 * suc k) (p1 * v1) k) =
+      ap (λ (t : ℚ). nat p2 -ℚ t) (boyle_pred_mk p1 v1 k)
+      ∙ diff_pred_frac p2 (p1 * v1) k in
+    let rhs_eq :
+        boyle_predicted_p2 p1 v1 (suc k) /ℚ nat TOL_DEN ≡ mk (frac (p1 * v1) 0 (79 + 80 * k)) =
+      boyle_tol_rhs_mk p1 v1 k in
+    let step = abs_diff_le_tol_iff (p2 * suc k) (p1 * v1) k in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). abs t ≤ℚ boyle_predicted_p2 p1 v1 (suc k) /ℚ nat TOL_DEN) lhs_eq h.1 in
+        let h2 = subst (λ (t : ℚ). abs (mk (frac (p2 * suc k) (p1 * v1) k)) ≤ℚ t) rhs_eq h1 in
+        let b = step.0 h2 in
+        (h.0, b.0, b.1),
+      λ h.
+        let h2 = step.1 (h.1, h.2) in
+        let h1 = subst (λ (t : ℚ). abs (mk (frac (p2 * suc k) (p1 * v1) k)) ≤ℚ t) (sym rhs_eq) h2 in
+        let h0 = subst (λ (t : ℚ). abs t ≤ℚ boyle_predicted_p2 p1 v1 (suc k) /ℚ nat TOL_DEN) (sym lhs_eq) h1 in
+        (h.0, h0)
+    )
+
+pub boyle_within_tol_iff_nat :
+    (p1 v1 p2 v2 : ℕ) → BoyleWithinTolRat p1 v1 p2 v2 ↔ BoyleWithinTolNat p1 v1 p2 v2
+unfolding BoyleWithinTolRat BoyleWithinTolNat
+boyle_within_tol_iff_nat p1 v1 p2 zero = (
+  λ h. absurd (omega h.0.3),
+  λ h. absurd (omega h.0.3)
+)
+boyle_within_tol_iff_nat p1 v1 p2 (suc k) = boyle_tol_iff_nat_pos p1 v1 p2 k
+
+pub boyle_tol_nat_iff_fields :
+    (p1 v1 p2 v2 : ℕ)
+    → BoyleWithinTolNat p1 v1 p2 v2
+      ↔ ((0 < p1) × (0 < v1) × (0 < p2) × (0 < v2)
+         × (79 * (p1 * v1) ≤ 80 * (p2 * v2))
+         × (80 * (p2 * v2) ≤ 81 * (p1 * v1)))
+unfolding BoyleWithinTolNat
+boyle_tol_nat_iff_fields p1 v1 p2 v2 = (
+  λ h. (h.0.0, h.0.1, h.0.2, h.0.3, h.1, h.2),
+  λ h. ((h.0, h.1, h.2, h.3), h.4, h.5)
+)
+
+pub boyle_tol_rat_iff_fields :
+    (p1 v1 p2 v2 : ℕ)
+    → BoyleWithinTolRat p1 v1 p2 v2
+      ↔ ((0 < p1) × (0 < v1) × (0 < p2) × (0 < v2)
+         × (79 * (p1 * v1) ≤ 80 * (p2 * v2))
+         × (80 * (p2 * v2) ≤ 81 * (p1 * v1)))
+boyle_tol_rat_iff_fields p1 v1 p2 v2 = (
+  λ h. (boyle_tol_nat_iff_fields p1 v1 p2 v2).0 ((boyle_within_tol_iff_nat p1 v1 p2 v2).0 h),
+  λ h. (boyle_within_tol_iff_nat p1 v1 p2 v2).1 ((boyle_tol_nat_iff_fields p1 v1 p2 v2).1 h)
+)
+
+pub boyle_exact_implies_within_tol :
+    (p1 v1 p2 v2 : ℕ) → BoyleExactRat p1 v1 p2 v2 → BoyleWithinTolRat p1 v1 p2 v2
+boyle_exact_implies_within_tol p1 v1 p2 v2 hb =
+    let hn = (boyle_exact_iff_nat p1 v1 p2 v2).0 hb in
+    (boyle_tol_rat_iff_fields p1 v1 p2 v2).1
+      (hn.0.0, hn.0.1, hn.0.2, hn.0.3, omega hn.1, omega hn.1)
+
+-- ---- Exact prediction output bridge (for boyle_predict_pressure) ----
+
+boyle_pred_mul_v2 :
+    (p1 v1 k : ℕ) → nat p1 *ℚ nat v1 ≡ mk (frac (p1 * v1) 0 k) *ℚ nat (suc k)
+unfolding field_computes
+boyle_pred_mul_v2 p1 v1 k = sound omega
+
+exact_boyle_pred_pos :
+    (p1 v1 k : ℕ)
+    → 0 < p1
+    → 0 < v1
+    → ExactBoylePrediction p1 v1 (suc k) (p1 * v1) (suc k)
+unfolding ExactBoylePrediction ◌//◌
+exact_boyle_pred_pos p1 v1 k hp1 hv1 = (
+  (hp1, hv1, zero-lt-suc k),
+  zero-lt-suc k,
+  sym (boyle_pred_mk p1 v1 k),
+  boyle_pred_mul_v2 p1 v1 k
+)
+
+pub exact_boyle_pred_of_pos :
+    (p1 v1 v2 : ℕ) → 0 < p1 → 0 < v1 → 0 < v2 → ExactBoylePrediction p1 v1 v2 (p1 * v1) v2
+exact_boyle_pred_of_pos p1 v1 zero hp1 hv1 hv2 = absurd omega
+exact_boyle_pred_of_pos p1 v1 (suc k) hp1 hv1 hv2 = exact_boyle_pred_pos p1 v1 k hp1 hv1
+
+-- ---- Primary Boyle (1662 p. 60) compression table witnesses ----
+
+-- Exact theoretical compression halving (A=48 -> A=24, P16=466 -> 932) & quartering (A=12 -> 1864).
+pub witness_boyle_exact_halving : BoyleExactRat 466 48 932 24
+witness_boyle_exact_halving =
+    (boyle_exact_iff_nat 466 48 932 24).1 ((omega, omega, omega, omega), refl)
+
+pub witness_boyle_exact_quartering : BoyleExactRat 466 48 1864 12
+witness_boyle_exact_quartering =
+    (boyle_exact_iff_nat 466 48 1864 12).1 ((omega, omega, omega, omega), refl)
+
+-- Observed Boyle row A=15, D=1490/16 (unique negative deviation -0.0805%: tests lower abs branch).
+pub witness_boyle_row_A15_lower : BoyleWithinTolRat 466 48 1490 15
+witness_boyle_row_A15_lower =
+    (boyle_tol_rat_iff_fields 466 48 1490 15).1 (omega, omega, omega, omega, omega, omega)
+
+-- Observed Boyle row A=34, D=666/16 (maximum positive deviation +1.2339%: tests upper abs branch).
+pub witness_boyle_row_A34_upper : BoyleWithinTolRat 466 48 666 34
+witness_boyle_row_A34_upper =
+    (boyle_tol_rat_iff_fields 466 48 666 34).1 (omega, omega, omega, omega, omega, omega)
+
+-- Observed Boyle row A=12, D=1881/16 (+0.912%).
+pub witness_boyle_row_A12 : BoyleWithinTolRat 466 48 1881 12
+witness_boyle_row_A12 =
+    (boyle_tol_rat_iff_fields 466 48 1881 12).1 (omega, omega, omega, omega, omega, omega)
+
+-- Sharp boundary rejection just outside 1/80 = 1.25%: A=34, D=667/16 (+1.386%).
+pub witness_boyle_outside_tol_A34_667 : ¬ BoyleWithinTolRat 466 48 667 34
+witness_boyle_outside_tol_A34_667 h =
+    omega ((boyle_tol_rat_iff_fields 466 48 667 34).0 h).5
+
+-- Gauge-pressure misuse rejections:
+-- row 1 gauge B=0 fails strict positivity; row 2 gauge B=23 fails tolerance massively.
+pub witness_gauge_zero_rejected : ¬ BoyleWithinTolRat 0 48 23 46
+witness_gauge_zero_rejected h =
+    omega ((boyle_tol_rat_iff_fields 0 48 23 46).0 h).0
+
+pub witness_gauge_row2_rejected : ¬ BoyleWithinTolRat 466 48 23 46
+witness_gauge_row2_rejected h =
+    omega ((boyle_tol_rat_iff_fields 466 48 23 46).0 h).4
+
+-- Non-integer Column E* witness (row A=42): E* = 22368/42 = 3728/7 (33 2/7 in Hg in 1/16 units),
+-- not integer-truncated 532 (42 * 532 = 22344 != 22368).
+eq_boyle_A42_exact : (466 * 48) // 42 ≡ 3728 // 7
+unfolding field_computes
+eq_boyle_A42_exact = sound refl
+
+pub witness_boyle_A42_exact : boyle_predicted_p2 466 48 42 ≡ 3728 // 7
+witness_boyle_A42_exact = boyle_pred_eq_slash 466 48 42 omega ∙ eq_boyle_A42_exact
+
+-- Discharge casts, overflow checks, and postconditions at the generated goals.
+pub ruleset default_tactic = (
+  auto,
+  pv_bound_u32,
+  tol_scaled_bound_u64,
+  boyle_tol_rat_iff_fields,
+  boyle_tol_nat_iff_fields,
+  predicted_exceeds_iff_fields,
+  exact_boyle_pred_of_pos
+)

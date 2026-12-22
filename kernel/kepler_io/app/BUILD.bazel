@@ -1,0 +1,17 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "kepler_io",
+    deps = ["//openscilang_kepler_core:openscilang_kepler_core", "//library/std"],
+    proved = True,
+    fallback = False,
+)
+
+rattle_binary(
+    name = "kepler_io.o3",
+    deps = ["//openscilang_kepler_core:openscilang_kepler_core", "//library/std"],
+    proved = True,
+    fallback = False,
+    o3 = True,
+    whole_program = True,
+)

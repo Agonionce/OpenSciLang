@@ -1,0 +1,134 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_spring_io_abc9ac_3_a6qf0frl/app:spring_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_spring_io_abc9ac_3_a6qf0frl/app:spring_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_spring_io_abc9ac_3_a6qf0frl/app:spring_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_spring_io_abc9ac_3_a6qf0frl/core/BUILD.bazel:3:15: Checking the theorem of //osc_spring_io_abc9ac_3_a6qf0frl/core:openscilang_spring_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_spring_io_abc9ac_3_a6qf0frl/core:openscilang_spring_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring_core --output bazel-out/k8-fastbuild/bin/osc_spring_io_abc9ac_3_a6qf0frl/core/openscilang_spring_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_admissible_u8_compliance` has goals that its tactic doesn't prove
+  --> osc_spring_io_abc9ac_3_a6qf0frl/core/src/lib.rt:35:1
+   |
+35 | pub fn is_admissible_u8_compliance(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { k1 : ℕ; k2 : ℕ; force : ℕ; load_a : ℕ; beam_l : ℕ; }
+      ranges : { k1 : args.k1 < (2 ^ 16); k2 : args.k2 < (2 ^ 16); force : args.force < (2 ^ 16); load_a : args.load_a < (2 ^ 16); beam_l : args.beam_l < (2 ^ 16); }
+      valid_spring_system : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ValidSpringSystem k1 k2 force load_a beam_l⟧ where k1 = args.k1, k2 = args.k2, force = args.force, load_a = args.load_a, beam_l = args.beam_l, result = valid_spring_system.result; }; }
+      if-valid_spring_system : { is : valid_spring_system.result ≡ true; }
+      k1q : { result : ℕ; is : k1q.result ≡ args.k1; range : k1q.result < (2 ^ 64); }
+      k2q : { result : ℕ; is : k2q.result ≡ args.k2; range : k2q.result < (2 ^ 64); }
+      c1 : { result : ℕ; is : c1.result ≡ 1000 / k1q.result; range : c1.result < (2 ^ 64); }
+      c2 : { result : ℕ; is : c2.result ≡ 1000 / k2q.result; range : c2.result < (2 ^ 64); }
+      if-c1-ge1 : { is : 1 ≤ c1.result; }
+      if-c1-le500 : { is : c1.result ≤ 500; }
+      -- no longer known: if-c1-ge1, if-c1-le500
+      after-if-c1-ge1 : { ok1 : Bool; branch :
+      | inl way
+        if-c1-ge1 : { is : 1 ≤ c1.result; }
+        if-c1-le500 : { is : c1.result ≤ 500; }
+        if-c1-eq1000 : { is : c1.result * k1q.result ≡ 1000; }
+        ok1-is : after-if-c1-ge1.ok1 ≡ true
+      | inr way
+        not-then-c1-ge1 : { branch :
+        | inl way
+          if-c1-ge1 : { is : c1.result < 1; }
+        | inr (inl way)
+          if-c1-ge1 : { is : 1 ≤ c1.result; }
+          if-c1-le500 : { is : 500 < c1.result; }
+        | inr (inr way)
+          -- as in the way before, through if-c1-ge1
+          if-c1-le500 : { is : c1.result ≤ 500; }
+          if-c1-eq1000 : { is : ¬ (c1.result * k1q.result ≡ 1000); }
+        }
+        ok1-is : after-if-c1-ge1.ok1 ≡ false
+      }
+      if-c2-ge1 : { is : 1 ≤ c2.result; }
+      if-c2-le255 : { is : c2.result ≤ 255; }
+      -- no longer known: if-valid_spring_system, k1q, k2q, c1, c2, after-if-c1-ge1, if-c2-ge1, if-c2-le255
+      if-valid_spring_system : { value : Bool; branch :
+      | inl way
+        if-valid_spring_system : { is : valid_spring_system.result ≡ true; }
+        k1q : { result : ℕ; is : k1q.result ≡ args.k1; range : k1q.result < (2 ^ 64); }
+        k2q : { result : ℕ; is : k2q.result ≡ args.k2; range : k2q.result < (2 ^ 64); }
+        c1 : { result : ℕ; is : c1.result ≡ 1000 / k1q.result; range : c1.result < (2 ^ 64); }
+        c2 : { result : ℕ; is : c2.result ≡ 1000 / k2q.result; range : c2.result < (2 ^ 64); }
+        after-if-c1-ge1 : { ok1 : Bool; branch :
+        | inl way
+          if-c1-ge1 : { is : 1 ≤ c1.result; }
+          if-c1-le500 : { is : c1.result ≤ 500; }
+          if-c1-eq1000 : { is : c1.result * k1q.result ≡ 1000; }
+          ok1-is : after-if-c1-ge1.ok1 ≡ true
+        | inr way
+          not-then-c1-ge1 : { branch :
+          | inl way
+            if-c1-ge1 : { is : c1.result < 1; }
+          | inr (inl way)
+            if-c1-ge1 : { is : 1 ≤ c1.result; }
+            if-c1-le500 : { is : 500 < c1.result; }
+          | inr (inr way)
+            -- as in the way before, through if-c1-ge1
+            if-c1-le500 : { is : c1.result ≤ 500; }
+            if-c1-eq1000 : { is : ¬ (c1.result * k1q.result ≡ 1000); }
+          }
+          ok1-is : after-if-c1-ge1.ok1 ≡ false
+        }
+        after-if-c2-ge1 : { ok2 : Bool; branch :
+        | inl way
+          if-c2-ge1 : { is : 1 ≤ c2.result; }
+          if-c2-le255 : { is : c2.result ≤ 255; }
+          if-c2-eq1000 : { is : c2.result * k2q.result ≡ 1000; }
+          ok2-is : after-if-c2-ge1.ok2 ≡ true
+        | inr way
+          not-then-c2-ge1 : { branch :
+          | inl way
+            if-c2-ge1 : { is : c2.result < 1; }
+          | inr (inl way)
+            if-c2-ge1 : { is : 1 ≤ c2.result; }
+            if-c2-le255 : { is : 255 < c2.result; }
+          | inr (inr way)
+            -- as in the way before, through if-c2-ge1
+            if-c2-le255 : { is : c2.result ≤ 255; }
+            if-c2-eq1000 : { is : ¬ (c2.result * k2q.result ≡ 1000); }
+          }
+          ok2-is : after-if-c2-ge1.ok2 ≡ false
+        }
+        after-if-ok1 : { value : Bool; branch :
+        | inl way
+          if-ok1 : { is : after-if-c1-ge1.ok1 ≡ true; }
+          if-ok2 : { is : after-if-c2-ge1.ok2 ≡ true; }
+          value-is : after-if-ok1.value ≡ true
+        | inr way
+          not-then-ok1 : { branch :
+          | inl way
+            if-ok1 : { is : after-if-c1-ge1.ok1 ≡ false; }
+          | inr way
+            if-ok1 : { is : after-if-c1-ge1.ok1 ≡ true; }
+            if-ok2 : { is : after-if-c2-ge1.ok2 ≡ false; }
+          }
+          value-is : after-if-ok1.value ≡ false
+        }
+        value-is : if-valid_spring_system.value ≡ after-if-ok1.value
+      | inr way
+        if-valid_spring_system : { is : valid_spring_system.result ≡ false; }
+        value-is : if-valid_spring_system.value ≡ false
+      }
+    goal returns, line 48 : ⟦(result ≡ true) ↔ specs.AdmissibleU8ComplianceRat k1 k2 force load_a beam_l⟧ where k1 = args.k1, k2 = args.k2, force = args.force, load_a = args.load_a, beam_l = args.beam_l, result = if-valid_spring_system.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring_core.crate.needs use is_admissible_u8_compliance-returns-goal
+      pub is_admissible_u8_compliance-returns {𝓁} : is_admissible_u8_compliance-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_admissible_u8_compliance-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_spring_io_abc9ac_3_a6qf0frl/app:spring_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.661s, Critical Path: 1.53s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

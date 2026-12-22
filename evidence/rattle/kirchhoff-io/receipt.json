@@ -1,0 +1,399 @@
+{
+  "allow_zero_excitation": {
+    "bazel_exit": 1,
+    "log_sha256": "1210185aa84c432c4ac6ca2675373f131f4fd532618d6ea8afd1f92e9388b628",
+    "package": "osc_kirchhoff_io_4lz9rh9r",
+    "staged_sha256": {
+      "app/BUILD.bazel": "27b12ca0a69682bed2cc66fec2f412e314bf996948e18a194a402f6ba2b257af",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "d9c556944301d8c58410e31d63dcd7007be0a78ea199d251ba4c4511906af59b"
+    }
+  },
+  "bazel": "bazel 9.3.1",
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "58850e9eb3e4f9926f15d01eeb116517a6c3719c04f20506fde00f98cae26a3b",
+    "package": "osc_kirchhoff_io_v4gql18z",
+    "staged_sha256": {
+      "app/BUILD.bazel": "d5bbe1b9c2f4ad21d7a0e2ce508933139f76379ac5d98c69e1a499b6e0120a9d",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c6a62dd6263890870b1fdcc1de82424c2e29ab5f4fd383027e8078ea1d3b9525",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "8741d03501df4e725d9eb6f94d8230846e7df8171db728ebc6c84b10d172e859"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "replay_kirchhoff_io.py": "6cc48b4ca194aac98731d1a830cb194659c0b734b6d1bc75c2583e18bc44b7c6",
+    "verify_kirchhoff_io.py": "4241fca76bcdc37b2fd78993f4407708a94d16a76ec8d57328b28879c482c7c5"
+  },
+  "drop_kcl_node_check": {
+    "bazel_exit": 1,
+    "log_sha256": "ba28d61b8b6f7a60724308cc7d44ffada3fc50a3da320fc772e2725a4d8cab48",
+    "package": "osc_kirchhoff_io_gzc8i1vw",
+    "staged_sha256": {
+      "app/BUILD.bazel": "49ef2643de55e05b0624e580d88edc2797d983f8c965a0e03ed6829a4f437709",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "ce076498a15d0fb83212eed501459052aea34df088d124e97aab63c92306c86c"
+    }
+  },
+  "drop_valid_bridge_resistors": {
+    "bazel_exit": 1,
+    "log_sha256": "3856bae8dc2e57bfeeeef0daaab68dd66e772c2f90a7bdd6b57a8f44f92ce1c2",
+    "package": "osc_kirchhoff_io_p3rvk1uc",
+    "staged_sha256": {
+      "app/BUILD.bazel": "dc90d5dc6859ca4381c007abea49c5a8952c42d2b4017d2a0bed2da476fa178a",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "1cedbaf61ae42c3be039b4629923aeae52dea5fee493d28b53bd5c0c262a1cf7"
+    }
+  },
+  "event": "local_kirchhoff_io_dual_program_check",
+  "finished_utc": "2026-12-20T07:45:04.498312+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=6"
+  ],
+  "flip_loop2_galv_sign": {
+    "bazel_exit": 1,
+    "log_sha256": "f5a51dbba50b7bab9e9f7800c32fc0d03bc45090074663df234ca4acf273c88a",
+    "package": "osc_kirchhoff_io_pq8oy7lm",
+    "staged_sha256": {
+      "app/BUILD.bazel": "dd1d168a72c6845e398b5dcc7e32d27761a6868068bd395d13d8eca0ba92cfab",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "5dd0ce8795de321f7774ee87f1c0aeab684ec641b66ddf678b4d5afc7f117680"
+    }
+  },
+  "inputs_sha256": {
+    "app/BUILD.bazel": "6fa1e6f78519c5a9385160d19b34ee5165a4c4ba12e123aa64cb863543ce1d89",
+    "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+    "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+    "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+    "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+    "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+    "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+    "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+    "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+    "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+    "core/src/lib.rt": "8741d03501df4e725d9eb6f94d8230846e7df8171db728ebc6c84b10d172e859"
+  },
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "bazel_exit": 0,
+    "benchmark_sha256": "e3eb5639891f301817793d98a1c1634165fb12941be93dd9d64229ca9f54a24d",
+    "dual_profile_byte_identical_replay": true,
+    "elf_bytes": 83976,
+    "elf_sha256": "6431543d88e12eac7c82979e004cb555a7df2cc403a8af256864438dcdcea514",
+    "entry": "0x3ea0",
+    "execution_log_sha256": "951459b1837190e18a77ccbb71f1c7ad954b51465e26c4e3ad881926b88e7dd8",
+    "log_sha256": "926f238a221e4fc483393b593a417de2e939271bcd14968c13de1beedfec40df",
+    "o3": {
+      "elf_bytes": 63528,
+      "elf_sha256": "215ad606bc44b997817849b5fd5928d74740fdbf00dec301a017bb7f7c53459d",
+      "entry": "0x3d40",
+      "fallback": false,
+      "o3": true,
+      "proved": true,
+      "replay": {
+        "corpus_counts": {
+          "balanced_rat": 15377,
+          "battery_ok": 20683,
+          "kcl_ok": 29495,
+          "kvl_ok": 19255,
+          "rejected_zero_or_unexcited": 8134,
+          "strict_null_balanced": 9354,
+          "valid_params": 57658,
+          "wrong_sign_diff": 37326
+        },
+        "corpus_frames": 65792,
+        "corpus_input_sha256": "b90f0864ab8c792bbbf6f3327838b58641d859346f404064efbc312d804f0d3f",
+        "corpus_output_sha256": "4d9218934961d20bb7071fe7c8842ce9cea33b7270276f9a71c524af90d353cc",
+        "dev_full_exit2_checked": true,
+        "elf_sha256": "215ad606bc44b997817849b5fd5928d74740fdbf00dec301a017bb7f7c53459d",
+        "irregular_pipe_frames": 512,
+        "transcript_sha256": "3506899d404854f90b66a00e9d287cf30f4445bcceea4491e69186bca9a438c9",
+        "truncation_lengths_checked": 39,
+        "witness_summary": {
+          "witness_output_sha256": "d0d1c28e18ac690c18f25bad584505bcf31ea8c7318f661def818f510421cc33",
+          "witnesses": {
+            "f64_u32_ratio_false_positive": {
+              "battery_res": 268435458,
+              "flags_hex": "0x03",
+              "loop1_res": 134217729,
+              "loop2_res": -134217728,
+              "loop2_wrong_res": -134217728
+            },
+            "i32_wrap_to_zero_neg_2_pow_32": {
+              "battery_res": -2147483646,
+              "flags_hex": "0x43",
+              "loop1_res": -4294967296,
+              "loop2_res": -2147483646,
+              "loop2_wrong_res": 2147418114
+            },
+            "kirchhoff_1845_balanced_95": {
+              "battery_res": 0,
+              "flags_hex": "0x3f",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            },
+            "kirchhoff_1845_direction_flip_12_95": {
+              "battery_res": -240,
+              "flags_hex": "0x11",
+              "loop1_res": 0,
+              "loop2_res": 240,
+              "loop2_wrong_res": 240
+            },
+            "kirchhoff_1845_ohm_single_loop": {
+              "battery_res": 0,
+              "flags_hex": "0x3f",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            },
+            "kirchhoff_1845_unbalanced_w2_21_3203": {
+              "battery_res": 0,
+              "flags_hex": "0x4f",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": -30
+            },
+            "pr476_shorted_galvanometer_w5_0": {
+              "battery_res": 0,
+              "flags_hex": "0x00",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            },
+            "pr476_vacuous_zero_resistors": {
+              "battery_res": -180,
+              "flags_hex": "0x00",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            },
+            "pr476_zero_current_balanced": {
+              "battery_res": 0,
+              "flags_hex": "0x10",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            },
+            "pr476_zero_current_unbalanced": {
+              "battery_res": 0,
+              "flags_hex": "0x00",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            },
+            "zero_denom_rejected": {
+              "battery_res": 0,
+              "flags_hex": "0x00",
+              "loop1_res": 0,
+              "loop2_res": 0,
+              "loop2_wrong_res": 0
+            }
+          }
+        }
+      },
+      "target": "app:kirchhoff_io.o3",
+      "theorem_sha256": "c2f961736471f0ff14f13c6ec827049a56f35e8a284e595a58d17a999a5c9bce",
+      "whole_program": true
+    },
+    "package": "osc_kirchhoff_io_681cp284",
+    "replay": {
+      "corpus_counts": {
+        "balanced_rat": 15377,
+        "battery_ok": 20683,
+        "kcl_ok": 29495,
+        "kvl_ok": 19255,
+        "rejected_zero_or_unexcited": 8134,
+        "strict_null_balanced": 9354,
+        "valid_params": 57658,
+        "wrong_sign_diff": 37326
+      },
+      "corpus_frames": 65792,
+      "corpus_input_sha256": "b90f0864ab8c792bbbf6f3327838b58641d859346f404064efbc312d804f0d3f",
+      "corpus_output_sha256": "4d9218934961d20bb7071fe7c8842ce9cea33b7270276f9a71c524af90d353cc",
+      "dev_full_exit2_checked": true,
+      "elf_sha256": "6431543d88e12eac7c82979e004cb555a7df2cc403a8af256864438dcdcea514",
+      "irregular_pipe_frames": 512,
+      "transcript_sha256": "3506899d404854f90b66a00e9d287cf30f4445bcceea4491e69186bca9a438c9",
+      "truncation_lengths_checked": 39,
+      "witness_summary": {
+        "witness_output_sha256": "d0d1c28e18ac690c18f25bad584505bcf31ea8c7318f661def818f510421cc33",
+        "witnesses": {
+          "f64_u32_ratio_false_positive": {
+            "battery_res": 268435458,
+            "flags_hex": "0x03",
+            "loop1_res": 134217729,
+            "loop2_res": -134217728,
+            "loop2_wrong_res": -134217728
+          },
+          "i32_wrap_to_zero_neg_2_pow_32": {
+            "battery_res": -2147483646,
+            "flags_hex": "0x43",
+            "loop1_res": -4294967296,
+            "loop2_res": -2147483646,
+            "loop2_wrong_res": 2147418114
+          },
+          "kirchhoff_1845_balanced_95": {
+            "battery_res": 0,
+            "flags_hex": "0x3f",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          },
+          "kirchhoff_1845_direction_flip_12_95": {
+            "battery_res": -240,
+            "flags_hex": "0x11",
+            "loop1_res": 0,
+            "loop2_res": 240,
+            "loop2_wrong_res": 240
+          },
+          "kirchhoff_1845_ohm_single_loop": {
+            "battery_res": 0,
+            "flags_hex": "0x3f",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          },
+          "kirchhoff_1845_unbalanced_w2_21_3203": {
+            "battery_res": 0,
+            "flags_hex": "0x4f",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": -30
+          },
+          "pr476_shorted_galvanometer_w5_0": {
+            "battery_res": 0,
+            "flags_hex": "0x00",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          },
+          "pr476_vacuous_zero_resistors": {
+            "battery_res": -180,
+            "flags_hex": "0x00",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          },
+          "pr476_zero_current_balanced": {
+            "battery_res": 0,
+            "flags_hex": "0x10",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          },
+          "pr476_zero_current_unbalanced": {
+            "battery_res": 0,
+            "flags_hex": "0x00",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          },
+          "zero_denom_rejected": {
+            "battery_res": 0,
+            "flags_hex": "0x00",
+            "loop1_res": 0,
+            "loop2_res": 0,
+            "loop2_wrong_res": 0
+          }
+        }
+      }
+    },
+    "staged_sha256": {
+      "app/BUILD.bazel": "1874c78403083ced83420ab7ea8f23c5b5d65b6d83d73d1f43d26ca1b3440719",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "8741d03501df4e725d9eb6f94d8230846e7df8171db728ebc6c84b10d172e859"
+    },
+    "theorem_sha256": "c2f961736471f0ff14f13c6ec827049a56f35e8a284e595a58d17a999a5c9bce"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "status_truncated": {
+    "bazel_exit": 1,
+    "log_sha256": "d7a9ac35b8becb40a78ab0d6c78cede76429d28e12f96c12303ddde98818ab75",
+    "package": "osc_kirchhoff_io_azlzg2di",
+    "staged_sha256": {
+      "app/BUILD.bazel": "f8f74edf4094ca133715c8d3eb8eeeb1935ecd5dde25ada8df9dc539621e7877",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "c31ab3a6c19dd3f00ff6249cab0b6502525401cab1c80d739d2bf49dab964da1",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "8741d03501df4e725d9eb6f94d8230846e7df8171db728ebc6c84b10d172e859"
+    }
+  },
+  "swap_endian": {
+    "bazel_exit": 1,
+    "log_sha256": "dd24b90506c873af476e7ebb39647315806d685f87668c3d995c5b48b3ea5065",
+    "package": "osc_kirchhoff_io_70as6vbw",
+    "staged_sha256": {
+      "app/BUILD.bazel": "875fbf3ff700c13fa17b096bf36a7588412d8d1ef08729e70104a8d25787a292",
+      "app/proofs/Events.antt": "7e15d6903642a21c928d1f65ed84b519a2778e349b7c81419e91aa33d371889a",
+      "app/proofs/Guarantee.antt": "c5720955ec8e246fd6d2811f76af9865f64c15fc97730043b2cc9728e3c1780f",
+      "app/proofs/Invariants.antt": "c8e3fbb6f71e76fb7471d1583c7bc9173cd999cf9e99b67199de4b30bb3acffd",
+      "app/proofs/Lib.antt": "4109c5044a2aeef130ad20d79cc17c0a03c91f5e24e3fb37512dbc8e226aa1d4",
+      "app/specs/Lib.antt": "309dd5cea40662cd5ad4ca40829ebf329e0fbe1bab2f5652f6cbebe25eda5cc5",
+      "app/src/main.rt": "71cec756d8954c24cb585bbebdd6e66593d01fae3c9d3679c2e9f56e75e96390",
+      "core/BUILD.bazel": "8d9f85d7d083c5252fa99d941c4246fad4fa342314e6e36bb985bc878c7f2008",
+      "core/proofs/Lib.antt": "37d16dc69f72acf933236ab421cee776e395795948287f9d1f9dd594f9b10be3",
+      "core/specs/Lib.antt": "1344adb8dc338d89200334451db83c7eef943e3cd50d84998eb2d0bcdbb0a9a4",
+      "core/src/lib.rt": "9eb908485a3f2ec14dc6ea15fddbd84489edd38a8a9c16275cd51886a2e64813"
+    }
+  }
+}

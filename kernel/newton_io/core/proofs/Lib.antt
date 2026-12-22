@@ -1,0 +1,818 @@
+-- Zero-axiom AnTT proofs for Stage 2/3 Newton's Principia Corollary I 2D Signed
+-- Vector Composition & Initial-Rest Parallelogram core (`openscilang_newton_core`;
+-- Featured Task #8 `newton-source`).
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_newton_core.specs use
+    Acute, AcuteValid, CcwOriented, CcwOrientedValid, Collinear, CollinearValid,
+    InitialRest, InitialRestValid, Obtuse, ObtuseValid, Orthogonal, OrthogonalValid,
+    StrictScalarAddGap, StrictScalarAddGapValid, ValidDuration,
+    acute_b, ccw_oriented_b, collinear_b, cross, cross_sq_nat_spec, diff_norm_sq,
+    diff_norm_sq_nat_spec, diff_x, diff_y, dot, drift_gap_norm_sq, drift_gap_sq_nat_spec,
+    drift_gap_x, drift_gap_y, flag_bit, i16_le, initial_rest_b, joint_disp,
+    newton_flags_spec, norm_sq, obtuse_b, orthogonal_b, parallelogram_vertex_x,
+    parallelogram_vertex_y, res_norm_sq_nat_spec, resultant_norm_sq, resultant_x,
+    resultant_y, side_disp, strict_scalar_gap_b, u16_le, u16_to_i16_z, valid_duration_b,
+    z_neg_b, z_nonzero_b, z_pos_b, z_zero_b
+from RattleIntegers.Integer use
+    neg_ℤ, negsuc, pos, positive_part, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌<ℤ◌, ◌≤ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+use native.Int as NI
+from native.Bool use leb, leb-eq-false_iff, leb-eq-true_iff
+from native.Nat use mul-le-mul
+from std.Bool use Bool, cond, false, false≢true, true, ◌&&◌, ◌||◌
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Ring-and-order isomorphism to_ni : RattleIntegers.Integer.ℤ -> native.Int.ℤ
+
+abbrev to_ni : ℤ → NI.ℤ
+to_ni (pos n) = NI.of_nat n
+to_ni (negsuc n) = NI.neg_succ n
+
+to_ni_inj : (a b : ℤ) → to_ni a ≡ to_ni b → a ≡ b
+to_ni_inj (pos m) (pos n) e = ap pos (omega (NI.linear, e))
+to_ni_inj (pos m) (negsuc n) e = absurd (omega (NI.linear, e))
+to_ni_inj (negsuc m) (pos n) e = absurd (omega (NI.linear, e))
+to_ni_inj (negsuc m) (negsuc n) e = ap negsuc (omega (NI.linear, e))
+
+to_ni_neg : (a : ℤ) → to_ni (neg_ℤ a) ≡ NI.neg (to_ni a)
+to_ni_neg (pos zero) = omega NI.linear
+to_ni_neg (pos (suc n)) = omega NI.linear
+to_ni_neg (negsuc n) = omega NI.linear
+
+to_ni_difference : (m n : ℕ) → to_ni (RattleIntegers.Integer.difference m n) ≡ NI.diff m n
+to_ni_difference m n = go (native.Bool.leb n m) refl
+  where
+    go : (b : Bool)
+        → native.Bool.leb n m ≡ b
+        → to_ni (cond b (pos (m - n)) (negsuc (n - suc m))) ≡ NI.diff m n
+    go true h =
+        let le : n ≤ m = grind in
+        omega NI.linear
+    go false h =
+        let lt : m < n = grind in
+        omega NI.linear
+
+to_ni_add : (a b : ℤ) → to_ni (a +ℤ b) ≡ NI.◌+◌ (to_ni a) (to_ni b)
+to_ni_add (pos m) (pos n) = omega NI.linear
+to_ni_add (pos m) (negsuc n) = to_ni_difference m (suc n) ∙ omega NI.linear
+to_ni_add (negsuc m) (pos n) = to_ni_difference n (suc m) ∙ omega NI.linear
+to_ni_add (negsuc m) (negsuc n) = omega NI.linear
+
+to_ni_sub : (a b : ℤ) → to_ni (a -ℤ b) ≡ NI.◌-◌ (to_ni a) (to_ni b)
+to_ni_sub a b = to_ni_add a (neg_ℤ b) ∙ ap (NI.◌+◌ (to_ni a)) (to_ni_neg b)
+
+to_ni_negative : (n : ℕ) → to_ni (RattleIntegers.Integer.negative n) ≡ NI.neg_of_nat n
+to_ni_negative zero = omega NI.linear
+to_ni_negative (suc n) = omega NI.linear
+
+to_ni_mul : (a b : ℤ) → to_ni (a *ℤ b) ≡ NI.◌*◌ (to_ni a) (to_ni b)
+to_ni_mul (pos m) (pos n) = NI.of_nat-mul m n
+to_ni_mul (pos m) (negsuc n) =
+    to_ni_negative (m * suc n)
+      ∙ omega (NI.linear, NI.of_nat-mul m (suc n), NI.mul-neg (NI.of_nat m) (NI.of_nat (suc n)))
+to_ni_mul (negsuc m) (pos n) =
+    to_ni_negative (suc m * n)
+      ∙ omega (NI.linear, NI.of_nat-mul (suc m) n, NI.neg-mul (NI.of_nat (suc m)) (NI.of_nat n))
+to_ni_mul (negsuc m) (negsuc n) =
+    let e1 : NI.neg_succ m ≡ NI.neg (NI.of_nat (suc m)) = omega NI.linear in
+    let e2 : NI.neg_succ n ≡ NI.neg (NI.of_nat (suc n)) = omega NI.linear in
+    NI.of_nat-mul (suc m) (suc n) ∙ rw (e1, e2) (simp NI.ring_laws)
+
+to_ni_le : (a b : ℤ) → (a ≤ℤ b) ↔ (NI.◌≤◌ (to_ni a) (to_ni b))
+to_ni_le (pos m) (pos n) = (λ h. omega (NI.linear, h.by_parts), λ h. record { by_parts = omega (NI.linear, h) })
+to_ni_le (pos m) (negsuc n) = (λ h. absurd (omega h.by_parts), λ h. absurd (omega (NI.linear, h)))
+to_ni_le (negsuc m) (pos n) = (λ h. omega NI.linear, λ h. record { by_parts = omega })
+to_ni_le (negsuc m) (negsuc n) = (λ h. omega (NI.linear, h.by_parts), λ h. record { by_parts = omega (NI.linear, h) })
+
+to_ni_lt : (a b : ℤ) → (a <ℤ b) ↔ (NI.◌<◌ (to_ni a) (to_ni b))
+to_ni_lt (pos m) (pos n) = (λ h. omega (NI.linear, h.by_parts), λ h. record { by_parts = omega (NI.linear, h) })
+to_ni_lt (pos m) (negsuc n) = (λ h. absurd (omega h.by_parts), λ h. absurd (omega (NI.linear, h)))
+to_ni_lt (negsuc m) (pos n) = (λ h. omega NI.linear, λ h. record { by_parts = omega })
+to_ni_lt (negsuc m) (negsuc n) = (λ h. omega (NI.linear, h.by_parts), λ h. record { by_parts = omega (NI.linear, h) })
+
+ruleset ni_hom = (to_ni_add, to_ni_sub, to_ni_mul, to_ni_neg)
+
+-- ── 2. Vector addition algebra & Latin 1687/1713/1726 ABDC parallelogram shift
+
+pub resultant_x_comm : (vx wx : ℤ) → resultant_x vx wx ≡ resultant_x wx vx
+resultant_x_comm vx wx = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub resultant_y_comm : (vy wy : ℤ) → resultant_y vy wy ≡ resultant_y wy vy
+resultant_y_comm vy wy = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub resultant_x_assoc : (ux vx wx : ℤ)
+    → resultant_x (resultant_x ux vx) wx ≡ resultant_x ux (resultant_x vx wx)
+resultant_x_assoc ux vx wx = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub resultant_y_assoc : (uy vy wy : ℤ)
+    → resultant_y (resultant_y uy vy) wy ≡ resultant_y uy (resultant_y vy wy)
+resultant_y_assoc uy vy wy = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub parallelogram_vertex_shift_x : (ax bx cx : ℤ)
+    → parallelogram_vertex_x ax bx cx -ℤ ax ≡ (bx -ℤ ax) +ℤ (cx -ℤ ax)
+parallelogram_vertex_shift_x ax bx cx = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub parallelogram_vertex_shift_y : (ay by cy : ℤ)
+    → parallelogram_vertex_y ay by cy -ℤ ay ≡ (by -ℤ ay) +ℤ (cy -ℤ ay)
+parallelogram_vertex_shift_y ay by cy = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+-- ── 3. Exact law-of-cosines squared-norm identities & parallelogram law
+
+pub resultant_norm_sq_expand : (vx vy wx wy : ℤ)
+    → resultant_norm_sq vx vy wx wy
+      ≡ norm_sq vx vy +ℤ norm_sq wx wy +ℤ pos 2 *ℤ dot vx vy wx wy
+resultant_norm_sq_expand vx vy wx wy =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))
+
+pub diff_norm_sq_expand : (vx vy wx wy : ℤ)
+    → diff_norm_sq vx vy wx wy
+      ≡ norm_sq vx vy +ℤ norm_sq wx wy -ℤ pos 2 *ℤ dot vx vy wx wy
+diff_norm_sq_expand vx vy wx wy =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))
+
+pub parallelogram_law : (vx vy wx wy : ℤ)
+    → resultant_norm_sq vx vy wx wy +ℤ diff_norm_sq vx vy wx wy
+      ≡ pos 2 *ℤ (norm_sq vx vy +ℤ norm_sq wx wy)
+parallelogram_law vx vy wx wy =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))
+
+-- ── 4. Angle trichotomy & exact Pythagorean / acute / obtuse biconditionals
+
+pub pythagoras_iff_orthogonal : (vx vy wx wy : ℤ)
+    → (resultant_norm_sq vx vy wx wy ≡ norm_sq vx vy +ℤ norm_sq wx wy)
+      ↔ Orthogonal vx vy wx wy
+pythagoras_iff_orthogonal vx vy wx wy = (fwd, bwd)
+  where
+    fwd : resultant_norm_sq vx vy wx wy ≡ norm_sq vx vy +ℤ norm_sq wx wy → Orthogonal vx vy wx wy
+    fwd eq =
+        let e1 = sym (resultant_norm_sq_expand vx vy wx wy) ∙ eq in
+        let e2 = simp ni_hom at (ap to_ni e1) in
+        to_ni_inj _ _ (simp ni_hom (omega (NI.linear, e2)))
+    bwd : Orthogonal vx vy wx wy → resultant_norm_sq vx vy wx wy ≡ norm_sq vx vy +ℤ norm_sq wx wy
+    bwd h =
+        resultant_norm_sq_expand vx vy wx wy
+          ∙ ap (λ d. norm_sq vx vy +ℤ norm_sq wx wy +ℤ pos 2 *ℤ d) h
+          ∙ to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub acute_iff_super_pythagorean : (vx vy wx wy : ℤ)
+    → (norm_sq vx vy +ℤ norm_sq wx wy <ℤ resultant_norm_sq vx vy wx wy)
+      ↔ Acute vx vy wx wy
+acute_iff_super_pythagorean vx vy wx wy = (fwd, bwd)
+  where
+    fwd : norm_sq vx vy +ℤ norm_sq wx wy <ℤ resultant_norm_sq vx vy wx wy → Acute vx vy wx wy
+    fwd lt =
+        let e = simp ni_hom at (ap to_ni (resultant_norm_sq_expand vx vy wx wy)) in
+        let lt' = simp ni_hom at ((to_ni_lt _ _).0 lt) in
+        (to_ni_lt _ _).1 (simp ni_hom (omega (NI.linear, e, lt')))
+    bwd : Acute vx vy wx wy → norm_sq vx vy +ℤ norm_sq wx wy <ℤ resultant_norm_sq vx vy wx wy
+    bwd h =
+        let e = simp ni_hom at (ap to_ni (resultant_norm_sq_expand vx vy wx wy)) in
+        let h' = simp ni_hom at ((to_ni_lt _ _).0 h) in
+        (to_ni_lt _ _).1 (simp ni_hom (omega (NI.linear, e, h')))
+
+pub obtuse_iff_sub_pythagorean : (vx vy wx wy : ℤ)
+    → (resultant_norm_sq vx vy wx wy <ℤ norm_sq vx vy +ℤ norm_sq wx wy)
+      ↔ Obtuse vx vy wx wy
+obtuse_iff_sub_pythagorean vx vy wx wy = (fwd, bwd)
+  where
+    fwd : resultant_norm_sq vx vy wx wy <ℤ norm_sq vx vy +ℤ norm_sq wx wy → Obtuse vx vy wx wy
+    fwd lt =
+        let e = simp ni_hom at (ap to_ni (resultant_norm_sq_expand vx vy wx wy)) in
+        let lt' = simp ni_hom at ((to_ni_lt _ _).0 lt) in
+        (to_ni_lt _ _).1 (simp ni_hom (omega (NI.linear, e, lt')))
+    bwd : Obtuse vx vy wx wy → resultant_norm_sq vx vy wx wy <ℤ norm_sq vx vy +ℤ norm_sq wx wy
+    bwd h =
+        let e = simp ni_hom at (ap to_ni (resultant_norm_sq_expand vx vy wx wy)) in
+        let h' = simp ni_hom at ((to_ni_lt _ _).0 h) in
+        (to_ni_lt _ _).1 (simp ni_hom (omega (NI.linear, e, h')))
+
+pub angle_trichotomy : (vx vy wx wy : ℤ)
+    → Orthogonal vx vy wx wy ⊎ Acute vx vy wx wy ⊎ Obtuse vx vy wx wy
+angle_trichotomy vx vy wx wy =
+    elim (NI.<_trichotomy (to_ni (dot vx vy wx wy)) NI.𝟘) [
+      | inl lt ↦ inr (inr ((to_ni_lt _ _).1 lt))
+      | inr (inl eq) ↦ inl (to_ni_inj _ _ eq)
+      | inr (inr gt) ↦ inr (inl ((to_ni_lt _ _).1 gt))
+    ]
+
+-- ── 5. Lagrange's identity, Cauchy-Schwarz, & exact StrictScalarAddGap biconditional
+
+ni_sq_add : (x y : NI.ℤ)
+    → NI.◌*◌ (NI.◌+◌ x y) (NI.◌+◌ x y)
+      ≡ NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x x) (NI.◌*◌ x y)) (NI.◌+◌ (NI.◌*◌ x y) (NI.◌*◌ y y))
+ni_sq_add x y = simp NI.ring_laws (omega NI.linear)
+
+ni_sq_sub : (x y : NI.ℤ)
+    → NI.◌*◌ (NI.◌-◌ x y) (NI.◌-◌ x y)
+      ≡ NI.◌+◌ (NI.◌-◌ (NI.◌*◌ x x) (NI.◌*◌ x y)) (NI.◌-◌ (NI.◌*◌ y y) (NI.◌*◌ x y))
+ni_sq_sub x y = simp NI.ring_laws (omega NI.linear)
+
+ni_lagrange : (a b c d : NI.ℤ)
+    → NI.◌*◌ (NI.◌+◌ (NI.◌*◌ a a) (NI.◌*◌ b b)) (NI.◌+◌ (NI.◌*◌ c c) (NI.◌*◌ d d))
+      ≡ NI.◌+◌ (NI.◌*◌ (NI.◌+◌ (NI.◌*◌ a c) (NI.◌*◌ b d)) (NI.◌+◌ (NI.◌*◌ a c) (NI.◌*◌ b d)))
+               (NI.◌*◌ (NI.◌-◌ (NI.◌*◌ a d) (NI.◌*◌ b c)) (NI.◌-◌ (NI.◌*◌ a d) (NI.◌*◌ b c)))
+ni_lagrange a b c d =
+    let p = NI.◌*◌ a c in
+    let q = NI.◌*◌ b d in
+    let r = NI.◌*◌ a d in
+    let s = NI.◌*◌ b c in
+    let e_sq1 = ni_sq_add p q in
+    let e_sq2 = ni_sq_sub r s in
+    let e_cross : NI.◌*◌ p q ≡ NI.◌*◌ r s = simp NI.ring_laws in
+    let e_lhs : NI.◌*◌ (NI.◌+◌ (NI.◌*◌ a a) (NI.◌*◌ b b)) (NI.◌+◌ (NI.◌*◌ c c) (NI.◌*◌ d d))
+                ≡ NI.◌+◌ (NI.◌+◌ (NI.◌*◌ p p) (NI.◌*◌ r r)) (NI.◌+◌ (NI.◌*◌ s s) (NI.◌*◌ q q)) =
+        simp NI.ring_laws in
+    rw (e_sq1, e_sq2, e_cross, e_lhs) (omega NI.linear)
+
+pub lagrange_identity : (vx vy wx wy : ℤ)
+    → norm_sq vx vy *ℤ norm_sq wx wy
+      ≡ dot vx vy wx wy *ℤ dot vx vy wx wy +ℤ cross vx vy wx wy *ℤ cross vx vy wx wy
+lagrange_identity vx vy wx wy =
+    to_ni_inj _ _ (simp ni_hom (ni_lagrange (to_ni vx) (to_ni vy) (to_ni wx) (to_ni wy)))
+
+ni_sq_nonneg : (z : NI.ℤ) → NI.◌≤◌ NI.𝟘 (NI.◌*◌ z z)
+ni_sq_nonneg z =
+    elim (NI.≤-or-< NI.𝟘 z) [
+      | inl h ↦ NI.mul_nonneg h h
+      | inr h ↦
+          let hn : NI.◌≤◌ NI.𝟘 (NI.neg z) = omega NI.linear in
+          let eq : NI.◌*◌ (NI.neg z) (NI.neg z) ≡ NI.◌*◌ z z = simp NI.ring_laws in
+          subst (NI.◌≤◌ NI.𝟘) eq (NI.mul_nonneg hn hn)
+    ]
+
+ni_sq_pos : (z : NI.ℤ) → z ≢ NI.𝟘 → NI.◌<◌ NI.𝟘 (NI.◌*◌ z z)
+ni_sq_pos z nz =
+    elim (NI.<_trichotomy z NI.𝟘) [
+      | inl lt ↦
+          let hn : NI.◌<◌ NI.𝟘 (NI.neg z) = omega NI.linear in
+          let eq : NI.◌*◌ (NI.neg z) (NI.neg z) ≡ NI.◌*◌ z z = simp NI.ring_laws in
+          subst (NI.◌<◌ NI.𝟘) eq (NI.mul-pos hn hn)
+      | inr (inl eq) ↦ absurd (nz eq)
+      | inr (inr gt) ↦ NI.mul-pos gt gt
+    ]
+
+pub sq_nonneg : (z : ℤ) → pos 0 ≤ℤ z *ℤ z
+sq_nonneg z =
+    (to_ni_le (pos 0) (z *ℤ z)).1 (subst (NI.◌≤◌ NI.𝟘) (sym (to_ni_mul z z)) (ni_sq_nonneg (to_ni z)))
+
+pub norm_sq_nonneg : (x y : ℤ) → pos 0 ≤ℤ norm_sq x y
+norm_sq_nonneg x y =
+    let hx = simp ni_hom at ((to_ni_le _ _).0 (sq_nonneg x)) in
+    let hy = simp ni_hom at ((to_ni_le _ _).0 (sq_nonneg y)) in
+    (to_ni_le _ _).1 (simp ni_hom (omega (NI.linear, hx, hy)))
+
+pub sq_pos_of_ne_zero : (z : ℤ) → z ≢ pos 0 → pos 0 <ℤ z *ℤ z
+sq_pos_of_ne_zero z nz =
+    let nz' : to_ni z ≢ NI.𝟘 = λ e. nz (to_ni_inj z (pos 0) e) in
+    (to_ni_lt (pos 0) (z *ℤ z)).1 (subst (NI.◌<◌ NI.𝟘) (sym (to_ni_mul z z)) (ni_sq_pos (to_ni z) nz'))
+
+pub collinear_iff_cauchy_schwarz_eq : (vx vy wx wy : ℤ)
+    → Collinear vx vy wx wy
+      ↔ (norm_sq vx vy *ℤ norm_sq wx wy ≡ dot vx vy wx wy *ℤ dot vx vy wx wy)
+collinear_iff_cauchy_schwarz_eq vx vy wx wy = (fwd, bwd)
+  where
+    fwd : Collinear vx vy wx wy → norm_sq vx vy *ℤ norm_sq wx wy ≡ dot vx vy wx wy *ℤ dot vx vy wx wy
+    fwd hc =
+        let lag = simp ni_hom at (ap to_ni (lagrange_identity vx vy wx wy)) in
+        let ec = simp ni_hom at (ap to_ni hc) in
+        let cr0 : NI.◌*◌ (NI.◌-◌ (NI.◌*◌ (to_ni vx) (to_ni wy)) (NI.◌*◌ (to_ni vy) (to_ni wx)))
+                         (NI.◌-◌ (NI.◌*◌ (to_ni vx) (to_ni wy)) (NI.◌*◌ (to_ni vy) (to_ni wx))) ≡ NI.𝟘 =
+            rw ec (simp NI.ring_laws) in
+        to_ni_inj _ _ (simp ni_hom (omega (NI.linear, lag, cr0)))
+    bwd : norm_sq vx vy *ℤ norm_sq wx wy ≡ dot vx vy wx wy *ℤ dot vx vy wx wy → Collinear vx vy wx wy
+    bwd heq =
+        let lag = simp ni_hom at (ap to_ni (lagrange_identity vx vy wx wy)) in
+        let e2 = simp ni_hom at (ap to_ni heq) in
+        let cr_z = to_ni (cross vx vy wx wy) in
+        let ecr : cr_z ≡ NI.◌-◌ (NI.◌*◌ (to_ni vx) (to_ni wy)) (NI.◌*◌ (to_ni vy) (to_ni wx)) =
+            simp ni_hom refl in
+        let crsq0 : NI.◌*◌ cr_z cr_z ≡ NI.𝟘 =
+            rw ecr (omega (NI.linear, lag, e2)) in
+        elim (NI.<_trichotomy cr_z NI.𝟘) [
+          | inl lt ↦
+              let p = ni_sq_pos cr_z (λ e. omega (NI.linear, lt, e)) in
+              absurd (omega (NI.linear, p, crsq0))
+          | inr (inl eq) ↦ to_ni_inj _ _ eq
+          | inr (inr gt) ↦
+              let p = ni_sq_pos cr_z (λ e. omega (NI.linear, gt, e)) in
+              absurd (omega (NI.linear, p, crsq0))
+        ]
+
+pub cauchy_schwarz_le : (vx vy wx wy : ℤ)
+    → dot vx vy wx wy *ℤ dot vx vy wx wy ≤ℤ norm_sq vx vy *ℤ norm_sq wx wy
+cauchy_schwarz_le vx vy wx wy =
+    let lag = simp ni_hom at (ap to_ni (lagrange_identity vx vy wx wy)) in
+    let cr_nn = simp ni_hom at ((to_ni_le (pos 0) (cross vx vy wx wy *ℤ cross vx vy wx wy)).0
+                  (sq_nonneg (cross vx vy wx wy))) in
+    (to_ni_le _ _).1 (simp ni_hom (omega (NI.linear, lag, cr_nn)))
+
+pub cauchy_schwarz_strict_noncollinear : (vx vy wx wy : ℤ)
+    → ¬ Collinear vx vy wx wy
+    → dot vx vy wx wy *ℤ dot vx vy wx wy <ℤ norm_sq vx vy *ℤ norm_sq wx wy
+cauchy_schwarz_strict_noncollinear vx vy wx wy nc =
+    let lag = simp ni_hom at (ap to_ni (lagrange_identity vx vy wx wy)) in
+    let cr_pos = simp ni_hom at ((to_ni_lt (pos 0) (cross vx vy wx wy *ℤ cross vx vy wx wy)).0
+                   (sq_pos_of_ne_zero (cross vx vy wx wy) nc)) in
+    (to_ni_lt _ _).1 (simp ni_hom (omega (NI.linear, lag, cr_pos)))
+
+ni_le_of_sq_le : (x y : NI.ℤ) → NI.◌≤◌ NI.𝟘 y → NI.◌≤◌ (NI.◌*◌ x x) (NI.◌*◌ y y) → NI.◌≤◌ x y
+ni_le_of_sq_le x y hy hsq =
+    elim (NI.≤-or-< x y) [
+      | inl h ↦ h
+      | inr gt ↦
+          let hpos_diff : NI.◌<◌ NI.𝟘 (NI.◌-◌ x y) = omega NI.linear in
+          let hpos_sum : NI.◌<◌ NI.𝟘 (NI.◌+◌ x y) = omega NI.linear in
+          let prod_pos : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.◌-◌ x y) (NI.◌+◌ x y)) =
+              NI.mul-pos hpos_diff hpos_sum in
+          let diff_sq : NI.◌*◌ (NI.◌-◌ x y) (NI.◌+◌ x y) ≡ NI.◌-◌ (NI.◌*◌ x x) (NI.◌*◌ y y) =
+              simp NI.ring_laws (omega NI.linear) in
+          absurd (omega (NI.linear, prod_pos, diff_sq, hsq))
+    ]
+
+ni_lt_of_sq_lt : (x y : NI.ℤ) → NI.◌≤◌ NI.𝟘 y → NI.◌<◌ (NI.◌*◌ x x) (NI.◌*◌ y y) → NI.◌<◌ x y
+ni_lt_of_sq_lt x y hy hsq =
+    elim (NI.≤-or-< y x) [
+      | inl ge ↦
+          let hnn_diff : NI.◌≤◌ NI.𝟘 (NI.◌-◌ x y) = omega NI.linear in
+          let hnn_sum : NI.◌≤◌ NI.𝟘 (NI.◌+◌ x y) = omega NI.linear in
+          let prod_nn : NI.◌≤◌ NI.𝟘 (NI.◌*◌ (NI.◌-◌ x y) (NI.◌+◌ x y)) =
+              NI.mul_nonneg hnn_diff hnn_sum in
+          let diff_sq : NI.◌*◌ (NI.◌-◌ x y) (NI.◌+◌ x y) ≡ NI.◌-◌ (NI.◌*◌ x x) (NI.◌*◌ y y) =
+              simp NI.ring_laws (omega NI.linear) in
+          absurd (omega (NI.linear, prod_nn, diff_sq, hsq))
+      | inr lt ↦ lt
+    ]
+
+ni_eq_of_sq_eq_nonneg : (x y : NI.ℤ)
+    → NI.◌≤◌ NI.𝟘 x → NI.◌≤◌ NI.𝟘 y → NI.◌*◌ x x ≡ NI.◌*◌ y y → x ≡ y
+ni_eq_of_sq_eq_nonneg x y hx hy heq =
+    let hle1 : NI.◌≤◌ x y = ni_le_of_sq_le x y hy (omega (NI.linear, heq)) in
+    let hle2 : NI.◌≤◌ y x = ni_le_of_sq_le y x hx (omega (NI.linear, heq)) in
+    omega (NI.linear, hle1, hle2)
+
+pub dot_le_prod_norms : (vx vy wx wy mv mw : ℤ)
+    → pos 0 ≤ℤ mv → pos 0 ≤ℤ mw
+    → mv *ℤ mv ≡ norm_sq vx vy
+    → mw *ℤ mw ≡ norm_sq wx wy
+    → dot vx vy wx wy ≤ℤ mv *ℤ mw
+dot_le_prod_norms vx vy wx wy mv mw hmv hmw emv emw =
+    let cs = (to_ni_le _ _).0 (cauchy_schwarz_le vx vy wx wy) in
+    let hmv' = (to_ni_le _ _).0 hmv in
+    let hmw' = (to_ni_le _ _).0 hmw in
+    let prod_nn : NI.◌≤◌ NI.𝟘 (NI.◌*◌ (to_ni mv) (to_ni mw)) = NI.mul_nonneg hmv' hmw' in
+    let emv' = ap to_ni emv in
+    let emw' = ap to_ni emw in
+    let sq_eq : NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw))
+                ≡ NI.◌*◌ (to_ni (norm_sq vx vy)) (to_ni (norm_sq wx wy)) =
+        let assoc : NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw))
+                    ≡ NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mv)) (NI.◌*◌ (to_ni mw) (to_ni mw)) =
+            simp NI.ring_laws in
+        assoc ∙ ap (λ z. NI.◌*◌ z (NI.◌*◌ (to_ni mw) (to_ni mw))) (sym (to_ni_mul mv mv) ∙ emv')
+              ∙ ap (NI.◌*◌ (to_ni (norm_sq vx vy))) (sym (to_ni_mul mw mw) ∙ emw') in
+    let cs1 = subst (λ z. NI.◌≤◌ z (to_ni (norm_sq vx vy *ℤ norm_sq wx wy)))
+                (to_ni_mul (dot vx vy wx wy) (dot vx vy wx wy)) cs in
+    let cs2 = subst (NI.◌≤◌ (NI.◌*◌ (to_ni (dot vx vy wx wy)) (to_ni (dot vx vy wx wy))))
+                (to_ni_mul (norm_sq vx vy) (norm_sq wx wy)) cs1 in
+    let cs' = subst (NI.◌≤◌ (NI.◌*◌ (to_ni (dot vx vy wx wy)) (to_ni (dot vx vy wx wy))))
+                (sym sq_eq) cs2 in
+    (to_ni_le _ _).1 (subst (NI.◌≤◌ (to_ni (dot vx vy wx wy))) (sym (to_ni_mul mv mw))
+      (ni_le_of_sq_le (to_ni (dot vx vy wx wy)) (NI.◌*◌ (to_ni mv) (to_ni mw)) prod_nn cs'))
+
+pub dot_lt_prod_norms_noncollinear : (vx vy wx wy mv mw : ℤ)
+    → pos 0 ≤ℤ mv → pos 0 ≤ℤ mw
+    → mv *ℤ mv ≡ norm_sq vx vy
+    → mw *ℤ mw ≡ norm_sq wx wy
+    → ¬ Collinear vx vy wx wy
+    → dot vx vy wx wy <ℤ mv *ℤ mw
+dot_lt_prod_norms_noncollinear vx vy wx wy mv mw hmv hmw emv emw nc =
+    let cs = (to_ni_lt _ _).0 (cauchy_schwarz_strict_noncollinear vx vy wx wy nc) in
+    let hmv' = (to_ni_le _ _).0 hmv in
+    let hmw' = (to_ni_le _ _).0 hmw in
+    let prod_nn : NI.◌≤◌ NI.𝟘 (NI.◌*◌ (to_ni mv) (to_ni mw)) = NI.mul_nonneg hmv' hmw' in
+    let emv' = ap to_ni emv in
+    let emw' = ap to_ni emw in
+    let sq_eq : NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw))
+                ≡ NI.◌*◌ (to_ni (norm_sq vx vy)) (to_ni (norm_sq wx wy)) =
+        let assoc : NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw))
+                    ≡ NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mv)) (NI.◌*◌ (to_ni mw) (to_ni mw)) =
+            simp NI.ring_laws in
+        assoc ∙ ap (λ z. NI.◌*◌ z (NI.◌*◌ (to_ni mw) (to_ni mw))) (sym (to_ni_mul mv mv) ∙ emv')
+              ∙ ap (NI.◌*◌ (to_ni (norm_sq vx vy))) (sym (to_ni_mul mw mw) ∙ emw') in
+    let cs1 = subst (λ z. NI.◌<◌ z (to_ni (norm_sq vx vy *ℤ norm_sq wx wy)))
+                (to_ni_mul (dot vx vy wx wy) (dot vx vy wx wy)) cs in
+    let cs2 = subst (NI.◌<◌ (NI.◌*◌ (to_ni (dot vx vy wx wy)) (to_ni (dot vx vy wx wy))))
+                (to_ni_mul (norm_sq vx vy) (norm_sq wx wy)) cs1 in
+    let cs' = subst (NI.◌<◌ (NI.◌*◌ (to_ni (dot vx vy wx wy)) (to_ni (dot vx vy wx wy))))
+                (sym sq_eq) cs2 in
+    (to_ni_lt _ _).1 (subst (NI.◌<◌ (to_ni (dot vx vy wx wy))) (sym (to_ni_mul mv mw))
+      (ni_lt_of_sq_lt (to_ni (dot vx vy wx wy)) (NI.◌*◌ (to_ni mv) (to_ni mw)) prod_nn cs'))
+
+to_ni_resultant_expand : (vx vy wx wy : ℤ)
+    → to_ni (resultant_norm_sq vx vy wx wy)
+      ≡ NI.◌+◌ (NI.◌+◌ (to_ni (norm_sq vx vy)) (to_ni (norm_sq wx wy)))
+               (NI.◌*◌ (NI.of_nat 2) (to_ni (dot vx vy wx wy)))
+to_ni_resultant_expand vx vy wx wy =
+    ap to_ni (resultant_norm_sq_expand vx vy wx wy)
+      ∙ to_ni_add (norm_sq vx vy +ℤ norm_sq wx wy) (pos 2 *ℤ dot vx vy wx wy)
+      ∙ ap (λ z. NI.◌+◌ z (to_ni (pos 2 *ℤ dot vx vy wx wy)))
+          (to_ni_add (norm_sq vx vy) (norm_sq wx wy))
+      ∙ ap (NI.◌+◌ (NI.◌+◌ (to_ni (norm_sq vx vy)) (to_ni (norm_sq wx wy))))
+          (to_ni_mul (pos 2) (dot vx vy wx wy))
+
+pub scalar_sum_ge_resultant : (vx vy wx wy mv mw : ℤ)
+    → pos 0 ≤ℤ mv → pos 0 ≤ℤ mw
+    → mv *ℤ mv ≡ norm_sq vx vy
+    → mw *ℤ mw ≡ norm_sq wx wy
+    → resultant_norm_sq vx vy wx wy ≤ℤ (mv +ℤ mw) *ℤ (mv +ℤ mw)
+scalar_sum_ge_resultant vx vy wx wy mv mw hmv hmw emv emw =
+    let hdot = (to_ni_le _ _).0 (dot_le_prod_norms vx vy wx wy mv mw hmv hmw emv emw) in
+    let ex1 = to_ni_resultant_expand vx vy wx wy in
+    let ex2 : to_ni ((mv +ℤ mw) *ℤ (mv +ℤ mw))
+              ≡ NI.◌+◌ (NI.◌+◌ (to_ni (mv *ℤ mv)) (to_ni (mw *ℤ mw)))
+                       (NI.◌*◌ (NI.of_nat 2) (to_ni (mv *ℤ mw))) =
+        simp (ni_hom, NI.ring_laws) (omega NI.linear) in
+    let emv' = ap to_ni emv in
+    let emw' = ap to_ni emw in
+    (to_ni_le _ _).1 (omega (NI.linear, hdot, ex1, ex2, emv', emw'))
+
+pub scalar_sum_strictly_exceeds_noncollinear : (vx vy wx wy mv mw : ℤ)
+    → pos 0 ≤ℤ mv → pos 0 ≤ℤ mw
+    → mv *ℤ mv ≡ norm_sq vx vy
+    → mw *ℤ mw ≡ norm_sq wx wy
+    → ¬ Collinear vx vy wx wy
+    → resultant_norm_sq vx vy wx wy <ℤ (mv +ℤ mw) *ℤ (mv +ℤ mw)
+scalar_sum_strictly_exceeds_noncollinear vx vy wx wy mv mw hmv hmw emv emw nc =
+    let hdot = (to_ni_lt _ _).0 (dot_lt_prod_norms_noncollinear vx vy wx wy mv mw hmv hmw emv emw nc) in
+    let ex1 = to_ni_resultant_expand vx vy wx wy in
+    let ex2 : to_ni ((mv +ℤ mw) *ℤ (mv +ℤ mw))
+              ≡ NI.◌+◌ (NI.◌+◌ (to_ni (mv *ℤ mv)) (to_ni (mw *ℤ mw)))
+                       (NI.◌*◌ (NI.of_nat 2) (to_ni (mv *ℤ mw))) =
+        simp (ni_hom, NI.ring_laws) (omega NI.linear) in
+    let emv' = ap to_ni emv in
+    let emw' = ap to_ni emw in
+    (to_ni_lt _ _).1 (omega (NI.linear, hdot, ex1, ex2, emv', emw'))
+
+-- Exact biconditional characterization of strict scalar-addition gap:
+-- |v + w|^2 < (|v| + |w|)^2 iff (v x w != 0) or (v . w < 0).
+pub strict_scalar_add_gap_iff : (vx vy wx wy mv mw : ℤ)
+    → pos 0 ≤ℤ mv → pos 0 ≤ℤ mw
+    → mv *ℤ mv ≡ norm_sq vx vy
+    → mw *ℤ mw ≡ norm_sq wx wy
+    → (resultant_norm_sq vx vy wx wy <ℤ (mv +ℤ mw) *ℤ (mv +ℤ mw))
+      ↔ StrictScalarAddGap vx vy wx wy
+strict_scalar_add_gap_iff vx vy wx wy mv mw hmv hmw emv emw =
+    let ex1 = to_ni_resultant_expand vx vy wx wy in
+    let ex2 : to_ni ((mv +ℤ mw) *ℤ (mv +ℤ mw))
+              ≡ NI.◌+◌ (NI.◌+◌ (to_ni (mv *ℤ mv)) (to_ni (mw *ℤ mw)))
+                       (NI.◌*◌ (NI.of_nat 2) (to_ni (mv *ℤ mw))) =
+        simp (ni_hom, NI.ring_laws) (omega NI.linear) in
+    let emv' = ap to_ni emv in
+    let emw' = ap to_ni emw in
+    let hmv' = (to_ni_le _ _).0 hmv in
+    let hmw' = (to_ni_le _ _).0 hmw in
+    let prod_nn : NI.◌≤◌ NI.𝟘 (NI.◌*◌ (to_ni mv) (to_ni mw)) = NI.mul_nonneg hmv' hmw' in
+    let fwd : resultant_norm_sq vx vy wx wy <ℤ (mv +ℤ mw) *ℤ (mv +ℤ mw)
+              → StrictScalarAddGap vx vy wx wy =
+        λ hlt.
+        let hlt' = (to_ni_lt _ _).0 hlt in
+        let hdot_lt : NI.◌<◌ (to_ni (dot vx vy wx wy)) (NI.◌*◌ (to_ni mv) (to_ni mw)) =
+            subst (NI.◌<◌ (to_ni (dot vx vy wx wy))) (to_ni_mul mv mw)
+              (omega (NI.linear, hlt', ex1, ex2, emv', emw')) in
+        elim (NI.<_trichotomy (to_ni (cross vx vy wx wy)) NI.𝟘) [
+          | inl lt_c ↦ inl (λ ec. omega (NI.linear, lt_c, ap to_ni ec))
+          | inr (inr gt_c) ↦ inl (λ ec. omega (NI.linear, gt_c, ap to_ni ec))
+          | inr (inl eq_c) ↦
+              let hc : Collinear vx vy wx wy = to_ni_inj _ _ eq_c in
+              let hcs : norm_sq vx vy *ℤ norm_sq wx wy ≡ dot vx vy wx wy *ℤ dot vx vy wx wy =
+                  (collinear_iff_cauchy_schwarz_eq vx vy wx wy).0 hc in
+              let sq_eq : NI.◌*◌ (to_ni (dot vx vy wx wy)) (to_ni (dot vx vy wx wy))
+                          ≡ NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw)) =
+                  let assoc : NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw))
+                              ≡ NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mv)) (NI.◌*◌ (to_ni mw) (to_ni mw)) =
+                      simp NI.ring_laws in
+                  let rhs_eq : NI.◌*◌ (NI.◌*◌ (to_ni mv) (to_ni mw)) (NI.◌*◌ (to_ni mv) (to_ni mw))
+                               ≡ NI.◌*◌ (to_ni (norm_sq vx vy)) (to_ni (norm_sq wx wy)) =
+                      assoc
+                      ∙ ap (λ z. NI.◌*◌ z (NI.◌*◌ (to_ni mw) (to_ni mw))) (sym (to_ni_mul mv mv) ∙ emv')
+                      ∙ ap (NI.◌*◌ (to_ni (norm_sq vx vy))) (sym (to_ni_mul mw mw) ∙ emw') in
+                  sym (to_ni_mul (dot vx vy wx wy) (dot vx vy wx wy))
+                  ∙ sym (ap to_ni hcs)
+                  ∙ to_ni_mul (norm_sq vx vy) (norm_sq wx wy)
+                  ∙ sym rhs_eq in
+              elim (NI.≤-or-< NI.𝟘 (to_ni (dot vx vy wx wy))) [
+                | inl hdot_nn ↦
+                    let eq_dot = ni_eq_of_sq_eq_nonneg (to_ni (dot vx vy wx wy))
+                                   (NI.◌*◌ (to_ni mv) (to_ni mw)) hdot_nn prod_nn sq_eq in
+                    absurd (omega (NI.linear, hdot_lt, eq_dot))
+                | inr hdot_neg ↦ inr ((to_ni_lt _ _).1 hdot_neg)
+              ]
+        ] in
+    let bwd : StrictScalarAddGap vx vy wx wy
+              → resultant_norm_sq vx vy wx wy <ℤ (mv +ℤ mw) *ℤ (mv +ℤ mw) =
+        λ hgap.
+        elim hgap [
+          | inl nc ↦ scalar_sum_strictly_exceeds_noncollinear vx vy wx wy mv mw hmv hmw emv emw nc
+          | inr hneg ↦
+              let hneg' = (to_ni_lt _ _).0 hneg in
+              let hdot_lt : NI.◌<◌ (to_ni (dot vx vy wx wy)) (to_ni (mv *ℤ mw)) =
+                  subst (NI.◌<◌ (to_ni (dot vx vy wx wy))) (sym (to_ni_mul mv mw))
+                    (omega (NI.linear, hneg', prod_nn)) in
+              (to_ni_lt _ _).1 (omega (NI.linear, hdot_lt, ex1, ex2, emv', emw'))
+        ] in
+    (fwd, bwd)
+
+-- ── 6. Initial-rest 2D parallelogram drift theorems (`initial-rest.json`)
+
+pub initial_drift_gap : (u a b t : ℤ)
+    → side_disp u a t +ℤ side_disp u b t ≡ joint_disp u a b t +ℤ t *ℤ u
+initial_drift_gap u a b t =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))
+
+pub drift_gap_x_eq_tu : (ux vx wx t : ℤ) → drift_gap_x ux vx wx t ≡ t *ℤ ux
+drift_gap_x_eq_tu ux vx wx t =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))
+
+pub drift_gap_y_eq_tu : (uy vy wy t : ℤ) → drift_gap_y uy vy wy t ≡ t *ℤ uy
+drift_gap_y_eq_tu uy vy wy t =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))
+
+pub drift_gap_norm_sq_eq_tu : (vx vy wx wy ux uy t : ℤ)
+    → drift_gap_norm_sq vx vy wx wy ux uy t
+      ≡ (t *ℤ ux) *ℤ (t *ℤ ux) +ℤ (t *ℤ uy) *ℤ (t *ℤ uy)
+drift_gap_norm_sq_eq_tu vx vy wx wy ux uy t =
+    let ex = drift_gap_x_eq_tu ux vx wx t in
+    let ey = drift_gap_y_eq_tu uy vy wy t in
+    rw (ex, ey) refl
+
+pub tu_norm_sq_eq_drift_gap : (vx vy wx wy ux uy t : ℤ)
+    → (t *ℤ ux) *ℤ (t *ℤ ux) +ℤ (t *ℤ uy) *ℤ (t *ℤ uy)
+      ≡ drift_gap_norm_sq vx vy wx wy ux uy t
+tu_norm_sq_eq_drift_gap vx vy wx wy ux uy t = sym (drift_gap_norm_sq_eq_tu vx vy wx wy ux uy t)
+
+ni_mul_eq_zero : (x y : NI.ℤ) → NI.◌*◌ x y ≡ NI.𝟘 → x ≢ NI.𝟘 → y ≡ NI.𝟘
+ni_mul_eq_zero x y eq nx =
+    elim (NI.<_trichotomy y NI.𝟘) [
+      | inl ly ↦
+          elim (NI.<_trichotomy x NI.𝟘) [
+            | inl lx ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) (NI.neg y)) =
+                    NI.mul-pos (omega NI.linear) (omega NI.linear) in
+                let s : NI.◌*◌ (NI.neg x) (NI.neg y) ≡ NI.◌*◌ x y = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+            | inr (inl ex) ↦ absurd (nx ex)
+            | inr (inr gx) ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x (NI.neg y)) =
+                    NI.mul-pos gx (omega NI.linear) in
+                let s : NI.◌*◌ x (NI.neg y) ≡ NI.neg (NI.◌*◌ x y) = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+          ]
+      | inr (inl ey) ↦ ey
+      | inr (inr gy) ↦
+          elim (NI.<_trichotomy x NI.𝟘) [
+            | inl lx ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) y) =
+                    NI.mul-pos (omega NI.linear) gy in
+                let s : NI.◌*◌ (NI.neg x) y ≡ NI.neg (NI.◌*◌ x y) = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+            | inr (inl ex) ↦ absurd (nx ex)
+            | inr (inr gx) ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x y) = NI.mul-pos gx gy in
+                absurd (omega (NI.linear, p, eq))
+          ]
+    ]
+
+pub initial_rest_iff_parallelogram : (u a b t : ℤ)
+    → t ≢ pos 0
+    → (side_disp u a t +ℤ side_disp u b t ≡ joint_disp u a b t) ↔ (u ≡ pos 0)
+initial_rest_iff_parallelogram u a b t ht = (fwd, bwd)
+  where
+    fwd : side_disp u a t +ℤ side_disp u b t ≡ joint_disp u a b t → u ≡ pos 0
+    fwd eq =
+        let g = simp ni_hom at (ap to_ni (sym (initial_drift_gap u a b t) ∙ eq)) in
+        let tu0 : NI.◌*◌ (to_ni t) (to_ni u) ≡ NI.𝟘 = omega (NI.linear, g) in
+        let nt : to_ni t ≢ NI.𝟘 = λ e. ht (to_ni_inj t (pos 0) e) in
+        to_ni_inj u (pos 0) (ni_mul_eq_zero (to_ni t) (to_ni u) tu0 nt)
+    bwd : u ≡ pos 0 → side_disp u a t +ℤ side_disp u b t ≡ joint_disp u a b t
+    bwd hu = rw hu (to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear)))
+
+pub drift_gap_zero_iff_rest : (vx vy wx wy ux uy t : ℤ)
+    → ValidDuration t
+    → (drift_gap_norm_sq vx vy wx wy ux uy t ≡ pos 0) ↔ InitialRest ux uy
+drift_gap_zero_iff_rest vx vy wx wy ux uy t ht =
+    let ht_pos : NI.◌<◌ NI.𝟘 (to_ni t) = (to_ni_lt _ _).0 ht in
+    let nt : to_ni t ≢ NI.𝟘 = λ e. omega (NI.linear, ht_pos, e) in
+    let fwd : drift_gap_norm_sq vx vy wx wy ux uy t ≡ pos 0 → InitialRest ux uy =
+        λ eq0.
+        let eq_tu = simp ni_hom at (ap to_ni (sym (drift_gap_norm_sq_eq_tu vx vy wx wy ux uy t) ∙ eq0)) in
+        let tx = NI.◌*◌ (to_ni t) (to_ni ux) in
+        let ty = NI.◌*◌ (to_ni t) (to_ni uy) in
+        let tx_nn = ni_sq_nonneg tx in
+        let ty_nn = ni_sq_nonneg ty in
+        let tx_sq0 : NI.◌*◌ tx tx ≡ NI.𝟘 = omega (NI.linear, eq_tu, tx_nn, ty_nn) in
+        let ty_sq0 : NI.◌*◌ ty ty ≡ NI.𝟘 = omega (NI.linear, eq_tu, tx_nn, ty_nn) in
+        let tx0 : tx ≡ NI.𝟘 =
+            elim (NI.<_trichotomy tx NI.𝟘) [
+              | inl l ↦ absurd (omega (NI.linear, ni_sq_pos tx (λ e. omega (NI.linear, l, e)), tx_sq0))
+              | inr (inl e) ↦ e
+              | inr (inr g) ↦ absurd (omega (NI.linear, ni_sq_pos tx (λ e. omega (NI.linear, g, e)), tx_sq0))
+            ] in
+        let ty0 : ty ≡ NI.𝟘 =
+            elim (NI.<_trichotomy ty NI.𝟘) [
+              | inl l ↦ absurd (omega (NI.linear, ni_sq_pos ty (λ e. omega (NI.linear, l, e)), ty_sq0))
+              | inr (inl e) ↦ e
+              | inr (inr g) ↦ absurd (omega (NI.linear, ni_sq_pos ty (λ e. omega (NI.linear, g, e)), ty_sq0))
+            ] in
+        (to_ni_inj ux (pos 0) (ni_mul_eq_zero (to_ni t) (to_ni ux) tx0 nt),
+         to_ni_inj uy (pos 0) (ni_mul_eq_zero (to_ni t) (to_ni uy) ty0 nt)) in
+    let bwd : InitialRest ux uy → drift_gap_norm_sq vx vy wx wy ux uy t ≡ pos 0 =
+        λ (hux, huy).
+        drift_gap_norm_sq_eq_tu vx vy wx wy ux uy t
+          ∙ rw (hux, huy) (to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega NI.linear))) in
+    (fwd, bwd)
+
+-- ── 7. Concrete historical & numerical witnesses
+
+-- (3, 0) + (0, 4) = (3, 4): |v+w|^2 = 25 (5^2) < 49 = (3 + 4)^2
+pub witness_3_4_5 :
+    (resultant_norm_sq (pos 3) (pos 0) (pos 0) (pos 4) ≡ pos 25)
+    × (pos 25 <ℤ (pos 3 +ℤ pos 4) *ℤ (pos 3 +ℤ pos 4))
+witness_3_4_5 = (refl, record { by_parts = omega })
+
+-- Oblique (3, 0) + (2, 2) = (5, 2): |v+w|^2 = 29 != 17 = 3^2 + (2^2 + 2^2)
+pub witness_oblique_29_ne_17 :
+    (resultant_norm_sq (pos 3) (pos 0) (pos 2) (pos 2) ≡ pos 29)
+    × (norm_sq (pos 3) (pos 0) +ℤ norm_sq (pos 2) (pos 2) ≡ pos 17)
+witness_oblique_29_ne_17 = (refl, refl)
+
+-- Opposing (3, 0) + (-3, 0) = (0, 0): |v+w|^2 = 0 < 36 = (3 + 3)^2
+pub witness_opposing_cancellation :
+    (resultant_norm_sq (pos 3) (pos 0) (negsuc 2) (pos 0) ≡ pos 0)
+    × (pos 0 <ℤ (pos 3 +ℤ pos 3) *ℤ (pos 3 +ℤ pos 3))
+witness_opposing_cancellation = (refl, record { by_parts = omega })
+
+-- `initial-rest.json` counterexample: u = (1, 0), v = (2, 0), w = (0, 4), t = 1 => drift_gap_norm_sq = 1 != 0
+pub witness_initial_drift_u10 :
+    (drift_gap_norm_sq (pos 2) (pos 0) (pos 0) (pos 4) (pos 1) (pos 0) (pos 1) ≡ pos 1)
+    × (resultant_norm_sq (pos 2) (pos 0) (pos 0) (pos 4) ≡ pos 20)
+witness_initial_drift_u10 = (refl, refl)
+
+-- Near-collinear IEEE-754 f64 cancellation trap: v = (32767, 1), w = (32766, 1) => cross = 1 != 0
+pub witness_near_collinear_f64_trap :
+    (cross (pos 32767) (pos 1) (pos 32766) (pos 1) ≡ pos 1)
+    × StrictScalarAddGap (pos 32767) (pos 1) (pos 32766) (pos 1)
+witness_near_collinear_f64_trap = (refl, inl (λ e. omega (NI.linear, ap to_ni e)))
+
+-- ── 8. Signed i16 -> i64 -> u64 overflow bounds & decidable boolean bridges
+
+pub prod_i16_bound : (a b : ℤ)
+    → negsuc 32767 ≤ℤ a → a ≤ℤ pos 32767
+    → negsuc 32767 ≤ℤ b → b ≤ℤ pos 32767
+    → (negsuc 1073741823 ≤ℤ a *ℤ b) × (a *ℤ b ≤ℤ pos 1073741824)
+prod_i16_bound (pos m) (pos n) ha1 ha2 hb1 hb2 =
+    let hm : m ≤ 32768 = omega ha2.by_parts in
+    let hn : n ≤ 32768 = omega hb2.by_parts in
+    let p : m * n ≤ 1073741824 = mul-le-mul hm hn in
+    (record { by_parts = omega }, record { by_parts = omega })
+prod_i16_bound (pos m) (negsuc n) ha1 ha2 hb1 hb2 =
+    let hm : m ≤ 32768 = omega ha2.by_parts in
+    let hn : suc n ≤ 32768 = omega hb1.by_parts in
+    let p : m * suc n ≤ 1073741824 = mul-le-mul hm hn in
+    (record { by_parts = omega integers }, record { by_parts = omega integers })
+prod_i16_bound (negsuc m) (pos n) ha1 ha2 hb1 hb2 =
+    let hm : suc m ≤ 32768 = omega ha1.by_parts in
+    let hn : n ≤ 32768 = omega hb2.by_parts in
+    let p : suc m * n ≤ 1073741824 = mul-le-mul hm hn in
+    (record { by_parts = omega integers }, record { by_parts = omega integers })
+prod_i16_bound (negsuc m) (negsuc n) ha1 ha2 hb1 hb2 =
+    let hm : suc m ≤ 32768 = omega ha1.by_parts in
+    let hn : suc n ≤ 32768 = omega hb1.by_parts in
+    let p : suc m * suc n ≤ 1073741824 = mul-le-mul hm hn in
+    (record { by_parts = omega }, record { by_parts = omega })
+
+pub sq_bound_2p30 : (z : ℤ)
+    → negsuc 1073741823 ≤ℤ z → z ≤ℤ pos 1073741824
+    → (pos 0 ≤ℤ z *ℤ z) × (z *ℤ z ≤ℤ pos 1152921504606846976)
+sq_bound_2p30 (pos m) _ hhi =
+    let hm : m ≤ 1073741824 = omega hhi.by_parts in
+    let p : m * m ≤ 1152921504606846976 = mul-le-mul hm hm in
+    (record { by_parts = omega }, record { by_parts = omega })
+sq_bound_2p30 (negsuc m) hlo _ =
+    let hm : suc m ≤ 1073741824 = omega hlo.by_parts in
+    let p : suc m * suc m ≤ 1152921504606846976 = mul-le-mul hm hm in
+    (record { by_parts = omega }, record { by_parts = omega })
+
+pub sq_bound_2p31 : (z : ℤ)
+    → negsuc 2147483647 ≤ℤ z → z ≤ℤ pos 2147483648
+    → (pos 0 ≤ℤ z *ℤ z) × (z *ℤ z ≤ℤ pos 4611686018427387904)
+sq_bound_2p31 (pos m) _ hhi =
+    let hm : m ≤ 2147483648 = omega hhi.by_parts in
+    let p : m * m ≤ 4611686018427387904 = mul-le-mul hm hm in
+    (record { by_parts = omega }, record { by_parts = omega })
+sq_bound_2p31 (negsuc m) hlo _ =
+    let hm : suc m ≤ 2147483648 = omega hlo.by_parts in
+    let p : suc m * suc m ≤ 4611686018427387904 = mul-le-mul hm hm in
+    (record { by_parts = omega }, record { by_parts = omega })
+
+pub resultant_norm_sq_goal : (vx vy wx wy : ℤ)
+    → norm_sq vx vy +ℤ norm_sq wx wy +ℤ pos 2 *ℤ dot vx vy wx wy
+      ≡ resultant_norm_sq vx vy wx wy
+resultant_norm_sq_goal vx vy wx wy = sym (resultant_norm_sq_expand vx vy wx wy)
+
+pub diff_norm_sq_goal : (vx vy wx wy : ℤ)
+    → norm_sq vx vy +ℤ norm_sq wx wy -ℤ pos 2 *ℤ dot vx vy wx wy
+      ≡ diff_norm_sq vx vy wx wy
+diff_norm_sq_goal vx vy wx wy = sym (diff_norm_sq_expand vx vy wx wy)
+
+pub res_norm_sq_nonneg : (vx vy wx wy : ℤ) → pos 0 ≤ℤ resultant_norm_sq vx vy wx wy
+res_norm_sq_nonneg vx vy wx wy = norm_sq_nonneg (resultant_x vx wx) (resultant_y vy wy)
+
+pub diff_norm_sq_nonneg : (vx vy wx wy : ℤ) → pos 0 ≤ℤ diff_norm_sq vx vy wx wy
+diff_norm_sq_nonneg vx vy wx wy = norm_sq_nonneg (diff_x vx wx) (diff_y vy wy)
+
+pub z_pos_b_true : (z : ℤ) → pos 0 <ℤ z → z_pos_b z ≡ true
+z_pos_b_true (pos zero) h = absurd (omega h.by_parts)
+z_pos_b_true (pos (suc _)) _ = refl
+z_pos_b_true (negsuc _) h = absurd (omega h.by_parts)
+
+pub z_pos_b_false : (z : ℤ) → z ≤ℤ pos 0 → z_pos_b z ≡ false
+z_pos_b_false (pos zero) _ = refl
+z_pos_b_false (pos (suc _)) h = absurd (omega h.by_parts)
+z_pos_b_false (negsuc _) _ = refl
+
+pub z_neg_b_true : (z : ℤ) → z <ℤ pos 0 → z_neg_b z ≡ true
+z_neg_b_true (pos _) h = absurd (omega h.by_parts)
+z_neg_b_true (negsuc _) _ = refl
+
+pub z_neg_b_false : (z : ℤ) → pos 0 ≤ℤ z → z_neg_b z ≡ false
+z_neg_b_false (pos _) _ = refl
+z_neg_b_false (negsuc _) h = absurd (omega h.by_parts)
+
+pub z_zero_b_true : (z : ℤ) → z ≡ pos 0 → z_zero_b z ≡ true
+z_zero_b_true z e = rw e refl
+
+pub z_zero_b_false : (z : ℤ) → z ≢ pos 0 → z_zero_b z ≡ false
+z_zero_b_false (pos zero) h = absurd (h refl)
+z_zero_b_false (pos (suc _)) _ = refl
+z_zero_b_false (negsuc _) _ = refl
+
+pub z_nonzero_b_true : (z : ℤ) → z ≢ pos 0 → z_nonzero_b z ≡ true
+z_nonzero_b_true (pos zero) h = absurd (h refl)
+z_nonzero_b_true (pos (suc _)) _ = refl
+z_nonzero_b_true (negsuc _) _ = refl
+
+pub z_nonzero_b_false : (z : ℤ) → z ≡ pos 0 → z_nonzero_b z ≡ false
+z_nonzero_b_false z e = rw e refl
+
+pub nat_eq_positive_part : (n : ℕ) (z : ℤ) → pos n ≡ z → n ≡ positive_part z
+nat_eq_positive_part n z e = ap positive_part e
+
+pub flag_bit_bound : (b : Bool) (mask : ℕ) → flag_bit b mask ≤ mask
+flag_bit_bound true _ = omega
+flag_bit_bound false _ = omega
+
+pub u16_to_i16_ge : (raw : ℕ) → 32768 ≤ raw → raw ≤ 65535
+    → u16_to_i16_z raw ≡ negsuc (65535 - raw)
+u16_to_i16_ge raw hlo _ =
+    ap (λ b. cond b (negsuc (65535 - raw)) (pos raw)) ((leb-eq-true_iff 32768 raw).1 hlo)
+
+pub u16_to_i16_lt : (raw : ℕ) → raw < 32768
+    → u16_to_i16_z raw ≡ pos raw
+u16_to_i16_lt raw hlt =
+    ap (λ b. cond b (negsuc (65535 - raw)) (pos raw)) ((leb-eq-false_iff 32768 raw).1 hlt)
+
+pub neg1_sub_pos : (k : ℕ) → negsuc 0 -ℤ pos k ≡ negsuc k
+neg1_sub_pos k = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub ruleset default_tactic = (
+    auto,
+    integers,
+    prod_i16_bound,
+    sq_bound_2p30,
+    sq_bound_2p31,
+    sq_nonneg,
+    norm_sq_nonneg,
+    res_norm_sq_nonneg,
+    diff_norm_sq_nonneg,
+    resultant_norm_sq_goal,
+    diff_norm_sq_goal,
+    tu_norm_sq_eq_drift_gap,
+    drift_gap_norm_sq_eq_tu,
+    z_pos_b_true,
+    z_pos_b_false,
+    z_neg_b_true,
+    z_neg_b_false,
+    z_zero_b_true,
+    z_zero_b_false,
+    z_nonzero_b_true,
+    z_nonzero_b_false,
+    nat_eq_positive_part,
+    flag_bit_bound,
+    u16_to_i16_ge,
+    u16_to_i16_lt,
+    neg1_sub_pos
+)

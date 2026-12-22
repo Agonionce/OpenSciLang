@@ -1,0 +1,209 @@
+-- First-principles anti-cheating rational specifications for Stage 2/3 Kepler's
+-- Harmonic Third Law (`openscilang_kepler_core`; Featured Task #26, `kepler-model`).
+--
+-- Primary source: J. Kepler, *Harmonices Mundi Libri V* (Linz, 1619), Lib. V,
+-- Cap. III, Item VIII (pp. 189-190, sesquialtera law T1^2 / a1^3 = T2^2 / a2^3)
+-- & Item XI (exact integer ratio T = 27, 8 and a = 9, 4 -> 46,656).
+--
+-- Safe u64 domain box: `0 < t1, t2 <= 3300`, `0 < a1, a2 <= 2000`:
+--   * Cross product: `t^2 * a^3 <= 3300^2 * 2000^3 = 87,120,000,000,000,000 < 2^57 < 2^64`
+--     (exceeds IEEE-754 `f64`'s 53-bit significand and `u32` cube limit at `a >= 1626`).
+--   * Tolerance scaled: `201 * (t^2 * a^3) <= 17,511,120,000,000,000,000 < 2^64 - 1`.
+--   * Covers Kepler (1619) Item XI, all 6 classical Solar System planets (modern JPL
+--     Table 1 quantized to 0.01 yr, 0.005 AU; Saturn a = 1907 <= 2000), all 4 inner
+--     planets in (0.25 d, mAU), all 4 outer giant planets in (0.05 yr, 0.02 AU), all 4
+--     Galilean moons in (0.01 d, 10^3 km) (Callisto a = 1883 >= 1626 overflows u32), all
+--     7 TRAPPIST-1 exoplanets in (0.01 d, 5e-5 AU), and rejects 75-bit Uranus-Neptune
+--     wraparound and zero inputs.
+--
+-- Anti-cheating design:
+--   * All harmonic-law equality, 1/200 (0.50%) & 1/100 (1.00%) tolerances, strict
+--     dominance `K1 < K2` / `K2 < K1`, and `kepler_flags_spec` are stated DIRECTLY in
+--     `native.Rat` (Q) on `kepler_ratio t a = (t * t) // (a * a * a)` without pre-clearing
+--     denominators or writing `199`/`201`/`99`/`101` or `1626` inside the specifications.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from native.Rat use
+    abs, leb as rat_leb, nat, ℚ,
+    ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌, ◌||◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Safe u64 domain caps and tolerance denominators (1/200 = 0.50%, 1/100 = 1.00%).
+abbrev pub T_MAX : ℕ
+T_MAX = 3300
+
+abbrev pub A_MAX : ℕ
+A_MAX = 2000
+
+abbrev pub TOL_DEN_200 : ℕ
+TOL_DEN_200 = 200
+
+abbrev pub TOL_DEN_100 : ℕ
+TOL_DEN_100 = 100
+
+abbrev pub U32_MAX_NAT : ℕ
+U32_MAX_NAT = 4294967295
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+-- ---- Strict positivity & safe u64 box ----
+
+abbrev pub ValidKeplerPair : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidKeplerPair t1 a1 t2 a2 = (0 < t1) × (0 < a1) × (0 < t2) × (0 < a2)
+
+unfoldable pub SafeKeplerU64 : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerU64 t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2
+    × (t1 ≤ T_MAX) × (a1 ≤ A_MAX) × (t2 ≤ T_MAX) × (a2 ≤ A_MAX)
+
+-- ---- Anti-cheating native.Rat (Q) specifications ----
+
+-- Orbital harmonic constant K = T^2 / a^3 in Q.
+abbrev pub kepler_ratio : ℕ → ℕ → ℚ
+kepler_ratio t a = (t * t) // ((a * a) * a)
+
+unfoldable pub KeplerExactRat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerExactRat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2 × (kepler_ratio t1 a1 ≡ kepler_ratio t2 a2)
+
+unfoldable pub KeplerWithinTol200Rat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerWithinTol200Rat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2
+    × (abs (kepler_ratio t2 a2 -ℚ kepler_ratio t1 a1)
+       ≤ℚ kepler_ratio t1 a1 /ℚ nat TOL_DEN_200)
+
+unfoldable pub KeplerWithinTol100Rat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerWithinTol100Rat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2
+    × (abs (kepler_ratio t2 a2 -ℚ kepler_ratio t1 a1)
+       ≤ℚ kepler_ratio t1 a1 /ℚ nat TOL_DEN_100)
+
+unfoldable pub KeplerLtRat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerLtRat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2 × (kepler_ratio t1 a1 <ℚ kepler_ratio t2 a2)
+
+unfoldable pub KeplerGtRat : ℕ → ℕ → ℕ → ℕ → Type 0
+KeplerGtRat t1 a1 t2 a2 =
+    ValidKeplerPair t1 a1 t2 a2 × (kepler_ratio t2 a2 <ℚ kepler_ratio t1 a1)
+
+-- Anti-cheating u32 cube-overflow condition: a1^3 > u32::MAX or a2^3 > u32::MAX
+-- (without writing the magic threshold 1626 inside the specification!).
+unfoldable pub U32CubeOverflowRisk : ℕ → ℕ → ℕ → ℕ → Type 0
+U32CubeOverflowRisk t1 a1 t2 a2 =
+    SafeKeplerU64 t1 a1 t2 a2
+    × ((U32_MAX_NAT < (a1 * a1) * a1) ⊎ (U32_MAX_NAT < (a2 * a2) * a2))
+
+-- ---- Safe-domain composite predicates ----
+
+unfoldable pub SafeKeplerExactRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerExactRat t1 a1 t2 a2 =
+    SafeKeplerU64 t1 a1 t2 a2 × KeplerExactRat t1 a1 t2 a2
+
+unfoldable pub SafeKeplerTol200Rat : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerTol200Rat t1 a1 t2 a2 =
+    SafeKeplerU64 t1 a1 t2 a2 × KeplerWithinTol200Rat t1 a1 t2 a2
+
+unfoldable pub SafeKeplerTol100Rat : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerTol100Rat t1 a1 t2 a2 =
+    SafeKeplerU64 t1 a1 t2 a2 × KeplerWithinTol100Rat t1 a1 t2 a2
+
+unfoldable pub SafeKeplerLtRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerLtRat t1 a1 t2 a2 =
+    SafeKeplerU64 t1 a1 t2 a2 × KeplerLtRat t1 a1 t2 a2
+
+unfoldable pub SafeKeplerGtRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SafeKeplerGtRat t1 a1 t2 a2 =
+    SafeKeplerU64 t1 a1 t2 a2 × KeplerGtRat t1 a1 t2 a2
+
+-- ---- Pure anti-cheating decidable Q evaluators for all 7 output flag bits ----
+
+abbrev pub safe_kepler_b : ℕ → ℕ → ℕ → ℕ → Bool
+safe_kepler_b t1 a1 t2 a2 =
+    nat_pos_b t1 && nat_pos_b a1 && nat_pos_b t2 && nat_pos_b a2
+    && leb t1 T_MAX && leb a1 A_MAX && leb t2 T_MAX && leb a2 A_MAX
+
+abbrev pub safe_exact_rat_b : ℕ → ℕ → ℕ → ℕ → Bool
+safe_exact_rat_b t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2)
+      (rat_eqb (kepler_ratio t1 a1) (kepler_ratio t2 a2))
+      false
+
+abbrev pub safe_tol200_rat_b : ℕ → ℕ → ℕ → ℕ → Bool
+safe_tol200_rat_b t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2)
+      (rat_leb (abs (kepler_ratio t2 a2 -ℚ kepler_ratio t1 a1))
+               (kepler_ratio t1 a1 /ℚ nat TOL_DEN_200))
+      false
+
+abbrev pub safe_tol100_rat_b : ℕ → ℕ → ℕ → ℕ → Bool
+safe_tol100_rat_b t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2)
+      (rat_leb (abs (kepler_ratio t2 a2 -ℚ kepler_ratio t1 a1))
+               (kepler_ratio t1 a1 /ℚ nat TOL_DEN_100))
+      false
+
+abbrev pub safe_lt_rat_b : ℕ → ℕ → ℕ → ℕ → Bool
+safe_lt_rat_b t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2)
+      (rat_ltb (kepler_ratio t1 a1) (kepler_ratio t2 a2))
+      false
+
+abbrev pub safe_gt_rat_b : ℕ → ℕ → ℕ → ℕ → Bool
+safe_gt_rat_b t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2)
+      (rat_ltb (kepler_ratio t2 a2) (kepler_ratio t1 a1))
+      false
+
+abbrev pub u32_cube_overflow_b : ℕ → ℕ → ℕ → ℕ → Bool
+u32_cube_overflow_b t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2)
+      (not (leb ((a1 * a1) * a1) U32_MAX_NAT) || not (leb ((a2 * a2) * a2) U32_MAX_NAT))
+      false
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+abbrev pub kepler_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ
+kepler_flags_spec t1 a1 t2 a2 =
+    flag_bit (safe_kepler_b t1 a1 t2 a2) 1
+    + flag_bit (safe_exact_rat_b t1 a1 t2 a2) 2
+    + flag_bit (safe_tol200_rat_b t1 a1 t2 a2) 4
+    + flag_bit (safe_tol100_rat_b t1 a1 t2 a2) 8
+    + flag_bit (safe_lt_rat_b t1 a1 t2 a2) 16
+    + flag_bit (safe_gt_rat_b t1 a1 t2 a2) 32
+    + flag_bit (u32_cube_overflow_b t1 a1 t2 a2) 64
+
+-- Output cross products & absolute difference (0 outside safe box).
+abbrev pub kepler_c1_spec : ℕ → ℕ → ℕ → ℕ → ℕ
+kepler_c1_spec t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2) ((t1 * t1) * ((a2 * a2) * a2)) 0
+
+abbrev pub kepler_c2_spec : ℕ → ℕ → ℕ → ℕ → ℕ
+kepler_c2_spec t1 a1 t2 a2 =
+    cond (safe_kepler_b t1 a1 t2 a2) ((t2 * t2) * ((a1 * a1) * a1)) 0
+
+abbrev pub abs_diff_nat : ℕ → ℕ → ℕ
+abs_diff_nat x y = cond (leb x y) (y - x) (x - y)
+
+abbrev pub kepler_abs_diff_spec : ℕ → ℕ → ℕ → ℕ → ℕ
+kepler_abs_diff_spec t1 a1 t2 a2 =
+    abs_diff_nat (kepler_c1_spec t1 a1 t2 a2) (kepler_c2_spec t1 a1 t2 a2)
+
+-- ---- Little-endian wire decoders ----
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1
+
+abbrev pub u32_le : ℕ → ℕ → ℕ → ℕ → ℕ
+u32_le b0 b1 b2 b3 = b0 + 256 * (b1 + 256 * (b2 + 256 * b3))

@@ -1,0 +1,74 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_kepler_io__7m6s4rs/app:kepler_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_kepler_io__7m6s4rs/app:kepler_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_kepler_io__7m6s4rs/app:kepler_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_kepler_io__7m6s4rs/core/BUILD.bazel:3:15: Checking the theorem of //osc_kepler_io__7m6s4rs/core:openscilang_kepler_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_kepler_io__7m6s4rs/core:openscilang_kepler_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kepler_core --output bazel-out/k8-fastbuild/bin/osc_kepler_io__7m6s4rs/core/openscilang_kepler_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `safe_kepler_u64` has goals that its tactic doesn't prove
+  --> osc_kepler_io__7m6s4rs/core/src/lib.rt:20:1
+   |
+20 | pub fn safe_kepler_u64(t1: u32, a1: u16, t2: u32, a2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { t1 : ℕ; a1 : ℕ; t2 : ℕ; a2 : ℕ; }
+      ranges : { t1 : args.t1 < (2 ^ 32); a1 : args.a1 < (2 ^ 16); t2 : args.t2 < (2 ^ 32); a2 : args.a2 < (2 ^ 16); }
+      after-if-t1-gt0 : { value : Bool; branch :
+      | inl way
+        if-t1-gt0 : { is : 0 < args.t1; }
+        if-t2-gt0 : { is : 0 < args.t2; }
+        if-a2-gt0 : { is : 0 < args.a2; }
+        if-t1-le3300 : { is : args.t1 ≤ 3300; }
+        if-a1-le2000 : { is : args.a1 ≤ 2000; }
+        if-t2-le3300 : { is : args.t2 ≤ 3300; }
+        if-a2-le2000 : { is : args.a2 ≤ 2000; }
+        value-is : after-if-t1-gt0.value ≡ true
+      | inr way
+        not-then-t1-gt0 : { branch :
+        | inl way
+          if-t1-gt0 : { is : args.t1 ≤ 0; }
+        | inr (inl way)
+          if-t1-gt0 : { is : 0 < args.t1; }
+          if-t2-gt0 : { is : args.t2 ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-t1-gt0
+          if-t2-gt0 : { is : 0 < args.t2; }
+          if-a2-gt0 : { is : args.a2 ≤ 0; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-t2-gt0
+          if-a2-gt0 : { is : 0 < args.a2; }
+          if-t1-le3300 : { is : 3300 < args.t1; }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-a2-gt0
+          if-t1-le3300 : { is : args.t1 ≤ 3300; }
+          if-a1-le2000 : { is : 2000 < args.a1; }
+        | inr (inr (inr (inr (inr (inl way)))))
+          -- as in the way before, through if-t1-le3300
+          if-a1-le2000 : { is : args.a1 ≤ 2000; }
+          if-t2-le3300 : { is : 3300 < args.t2; }
+        | inr (inr (inr (inr (inr (inr way)))))
+          -- as in the way before, through if-a1-le2000
+          if-t2-le3300 : { is : args.t2 ≤ 3300; }
+          if-a2-le2000 : { is : 2000 < args.a2; }
+        }
+        value-is : after-if-t1-gt0.value ≡ false
+      }
+    goal returns, line 27 : ⟦((result ≡ true) ↔ specs.SafeKeplerU64 t1 a1 t2 a2) × (result ≡ specs.safe_kepler_b t1 a1 t2 a2)⟧ where t1 = args.t1, a1 = args.a1, t2 = args.t2, a2 = args.a2, result = after-if-t1-gt0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kepler_core.crate.needs use safe_kepler_u64-returns-goal
+      pub safe_kepler_u64-returns {𝓁} : safe_kepler_u64-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      safe_kepler_u64-returns known = grind_qf
+
+found 1 error
+Target //osc_kepler_io__7m6s4rs/app:kepler_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.304s, Critical Path: 1.16s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,16 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (1 packages loaded, 0 targets configured)
+Analyzing: 2 targets (1 packages loaded, 5 targets configured)
+
+INFO: Analyzed 2 targets (2 packages loaded, 16 targets configured).
+[13 / 25] [Prepa] Checking the theorem of //osc_heat_pde_io_klpiua1m/core:openscilang_heat_pde_core ... (5 actions, 0 running)
+[16 / 25] Checking the theorem of //osc_heat_pde_io_klpiua1m/core:openscilang_heat_pde_core; 1s linux-sandbox ... (2 actions running)
+[17 / 25] Checking the theorem of //osc_heat_pde_io_klpiua1m/core:openscilang_heat_pde_core; 2s linux-sandbox
+[18 / 25] [Prepa] Checking the typing of //osc_heat_pde_io_klpiua1m/core:openscilang_heat_pde_core
+[19 / 25] Checking the verdict of //osc_heat_pde_io_klpiua1m/app:heat_pde_io.o3; 1s linux-sandbox ... (2 actions running)
+INFO: Found 2 targets...
+INFO: Elapsed time: 11.036s, Critical Path: 10.88s
+INFO: 25 processes: 9 internal, 16 linux-sandbox.
+INFO: Build completed successfully, 25 total actions

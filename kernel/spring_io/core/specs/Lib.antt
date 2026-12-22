@@ -1,0 +1,248 @@
+-- First-principles anti-cheating `native.Rat` specifications for Series/Parallel
+-- Linear Spring Composition, Energy Conservation, u8 Compliance Admissibility,
+-- & Eccentric Rigid-Bar Equilibrium (Featured Task #19, `spring-compose`).
+--
+-- Primary sources:
+--   - R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London, 1678,
+--     pp. [1]-[4] ("Ut tensio, sic vis").
+--   - OpenStax, College Physics 2e, §16.1 (F = -k x, units N/m).
+--   - OpenStax, University Physics Volume 2, §10.2 (harmonic composition isomorphism).
+--   - Merged proposal `contributions/spring-compose/compliance-sum.json` (§§I-VII).
+--
+-- Anti-cheating invariants:
+--   - Every predicate and every bit of `spring_flags_spec` is stated DIRECTLY in
+--     `native.Rat` (Q) without pre-clearing denominators:
+--     * `series_stiffness_rat k1 k2 = inv (inv (nat k1) +ℚ inv (nat k2))`
+--     * `SeriesStiffnessIntRat`: ∃ m in N, series_stiffness_rat k1 k2 ≡ nat m
+--     * `AdmissibleU8ComplianceRat`: ∃ c1, c2 in 1..255, (1000 // ki) ≡ nat ci
+--     * `SeriesParallelRatioEq4Rat`: series_ext_rat / parallel_ext_rat ≡ nat 4
+--     * `LevelBarLoadRat` / `BarTiltsSpring1Rat` / `BarTiltsSpring2Rat`: direct
+--       comparisons of individual spring extensions `bar_ext1_rat` vs `bar_ext2_rat`
+--     * `LoadWithin10PctOfParallelRat`: eccentric_load_ext_rat <= (11/10)*parallel_ext_rat
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from native.Rat use
+    inv, leb as rat_leb, nat, ℚ,
+    ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.Path use ◌≡◌
+
+abbrev pub MAX_U16 : ℕ
+MAX_U16 = 65535
+
+abbrev pub BEAM_L_MAX : ℕ
+BEAM_L_MAX = 16383
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+-- ---- Valid spring-bar system domain ----
+-- k1, k2 > 0 (N/m), force > 0 (N), 0 < beam_l <= 16383, 0 <= load_a <= beam_l.
+unfoldable pub ValidSpringSystem : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ValidSpringSystem k1 k2 force load_a beam_l =
+    (0 < k1) × (0 < k2) × (0 < force) × (0 < beam_l) × (beam_l ≤ BEAM_L_MAX) × (load_a ≤ beam_l)
+
+abbrev pub valid_spring_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+valid_spring_b k1 k2 force load_a beam_l =
+    nat_pos_b k1 && nat_pos_b k2 && nat_pos_b force
+    && nat_pos_b beam_l && leb beam_l BEAM_L_MAX && leb load_a beam_l
+
+-- ---- Anti-cheating `native.Rat` physical quantities ----
+
+-- Series compliance c_eq = 1/k1 + 1/k2 directly in Q.
+abbrev pub series_compliance_rat : ℕ → ℕ → ℚ
+series_compliance_rat k1 k2 = inv (nat k1) +ℚ inv (nat k2)
+
+-- Series effective stiffness k_ser = (1/k1 + 1/k2)^(-1) directly in Q.
+abbrev pub series_stiffness_rat : ℕ → ℕ → ℚ
+series_stiffness_rat k1 k2 = inv (series_compliance_rat k1 k2)
+
+-- Parallel effective stiffness k_par = k1 + k2 in Q.
+abbrev pub parallel_stiffness_rat : ℕ → ℕ → ℚ
+parallel_stiffness_rat k1 k2 = nat k1 +ℚ nat k2
+
+-- Series extension x_ser = F * (1/k1 + 1/k2) in Q.
+abbrev pub series_ext_rat : ℕ → ℕ → ℕ → ℚ
+series_ext_rat k1 k2 force = nat force *ℚ series_compliance_rat k1 k2
+
+-- Parallel (level-bar) extension x_par = F / (k1 + k2) in Q.
+abbrev pub parallel_ext_rat : ℕ → ℕ → ℕ → ℚ
+parallel_ext_rat k1 k2 force = nat force *ℚ inv (parallel_stiffness_rat k1 k2)
+
+-- Elastic energy of a single spring under force F: E = (1/2) * F^2 / k in Q.
+abbrev pub single_spring_energy_rat : ℕ → ℕ → ℚ
+single_spring_energy_rat k force = (1 // 2) *ℚ (nat force *ℚ nat force *ℚ inv (nat k))
+
+-- Total series elastic energy E_ser = (1/2) * F^2 / k_ser in Q.
+abbrev pub series_energy_rat : ℕ → ℕ → ℕ → ℚ
+series_energy_rat k1 k2 force = (1 // 2) *ℚ (nat force *ℚ nat force *ℚ inv (series_stiffness_rat k1 k2))
+
+-- Total parallel elastic energy E_par = (1/2) * F^2 / k_par in Q.
+abbrev pub parallel_energy_rat : ℕ → ℕ → ℕ → ℚ
+parallel_energy_rat k1 k2 force = (1 // 2) *ℚ (nat force *ℚ nat force *ℚ inv (parallel_stiffness_rat k1 k2))
+
+-- Parallel branch elastic energy E_i = (1/2) * k_i * x_par^2 in Q.
+abbrev pub parallel_branch_energy_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+parallel_branch_energy_rat ki k1 k2 force =
+    (1 // 2) *ℚ (nat ki *ℚ (parallel_ext_rat k1 k2 force *ℚ parallel_ext_rat k1 k2 force))
+
+-- Eccentric rigid-bar reaction forces F1 = F*(L - a)/L and F2 = F*a/L in Q.
+abbrev pub bar_force1_rat : ℕ → ℕ → ℕ → ℚ
+bar_force1_rat force load_a beam_l = nat force *ℚ ((beam_l - load_a) // beam_l)
+
+abbrev pub bar_force2_rat : ℕ → ℕ → ℕ → ℚ
+bar_force2_rat force load_a beam_l = nat force *ℚ (load_a // beam_l)
+
+-- Individual spring extensions under eccentric bar loading: x1 = F1/k1, x2 = F2/k2 in Q.
+abbrev pub bar_ext1_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+bar_ext1_rat k1 force load_a beam_l = bar_force1_rat force load_a beam_l *ℚ inv (nat k1)
+
+abbrev pub bar_ext2_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+bar_ext2_rat k2 force load_a beam_l = bar_force2_rat force load_a beam_l *ℚ inv (nat k2)
+
+-- Load-point vertical deflection x_load = (1 - a/L)*x1 + (a/L)*x2 in Q.
+abbrev pub eccentric_load_ext_rat : ℕ → ℕ → ℕ → ℕ → ℕ → ℚ
+eccentric_load_ext_rat k1 k2 force load_a beam_l =
+    (((beam_l - load_a) // beam_l) *ℚ bar_ext1_rat k1 force load_a beam_l)
+    +ℚ ((load_a // beam_l) *ℚ bar_ext2_rat k2 force load_a beam_l)
+
+-- ---- Anti-cheating `native.Rat` predicates ----
+
+-- Exact integer series stiffness: ∃ m in N, series_stiffness_rat k1 k2 = m.
+unfoldable pub SeriesStiffnessIntRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SeriesStiffnessIntRat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × ((m : ℕ) × (series_stiffness_rat k1 k2 ≡ nat m))
+
+-- Exact u8 mm/N compliance admissibility: 1000/k1 and 1000/k2 are exact integers in 1..255.
+unfoldable pub AdmissibleU8ComplianceRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+AdmissibleU8ComplianceRat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × ((c1 : ℕ) × (1 ≤ c1) × (c1 ≤ 255) × ((1000 // k1) ≡ nat c1))
+    × ((c2 : ℕ) × (1 ≤ c2) × (c2 ≤ 255) × ((1000 // k2) ≡ nat c2))
+
+-- Sharpness of the AM-GM series/parallel ratio bound: x_ser / x_par = 4 in Q.
+unfoldable pub SeriesParallelRatioEq4Rat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SeriesParallelRatioEq4Rat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × ((series_ext_rat k1 k2 force *ℚ inv (parallel_ext_rat k1 k2 force)) ≡ nat 4)
+
+-- Eccentric bar stays strictly level (pure parallel translation): x1 = x2 in Q.
+unfoldable pub LevelBarLoadRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+LevelBarLoadRat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × (bar_ext1_rat k1 force load_a beam_l ≡ bar_ext2_rat k2 force load_a beam_l)
+
+-- Bar tilts toward spring 1 (spring 1 stretches strictly more than spring 2): x2 < x1 in Q.
+unfoldable pub BarTiltsSpring1Rat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+BarTiltsSpring1Rat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × (bar_ext2_rat k2 force load_a beam_l <ℚ bar_ext1_rat k1 force load_a beam_l)
+
+-- Bar tilts toward spring 2 (spring 2 stretches strictly more than spring 1): x1 < x2 in Q.
+unfoldable pub BarTiltsSpring2Rat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+BarTiltsSpring2Rat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × (bar_ext1_rat k1 force load_a beam_l <ℚ bar_ext2_rat k2 force load_a beam_l)
+
+-- Eccentric load-point deflection stays within +10% of pure parallel translation: x_load <= (11/10)*x_par.
+unfoldable pub LoadWithin10PctOfParallelRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+LoadWithin10PctOfParallelRat k1 k2 force load_a beam_l =
+    ValidSpringSystem k1 k2 force load_a beam_l
+    × (eccentric_load_ext_rat k1 k2 force load_a beam_l ≤ℚ ((11 // 10) *ℚ parallel_ext_rat k1 k2 force))
+
+-- ---- Decidable boolean specs stated directly in native.Rat ----
+
+abbrev pub series_int_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+series_int_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (rat_eqb (series_stiffness_rat k1 k2) (nat ((k1 * k2) / (k1 + k2))))
+      false
+
+abbrev pub adm_u8_single_b : ℕ → Bool
+adm_u8_single_b k =
+    leb 1 (1000 / k) && leb (1000 / k) 255 && rat_eqb (1000 // k) (nat (1000 / k))
+
+abbrev pub adm_u8_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+adm_u8_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (adm_u8_single_b k1 && adm_u8_single_b k2)
+      false
+
+abbrev pub ratio_eq4_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+ratio_eq4_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (rat_eqb (series_ext_rat k1 k2 force *ℚ inv (parallel_ext_rat k1 k2 force)) (nat 4))
+      false
+
+abbrev pub level_bar_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+level_bar_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (rat_eqb (bar_ext1_rat k1 force load_a beam_l) (bar_ext2_rat k2 force load_a beam_l))
+      false
+
+abbrev pub tilt1_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+tilt1_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (rat_ltb (bar_ext2_rat k2 force load_a beam_l) (bar_ext1_rat k1 force load_a beam_l))
+      false
+
+abbrev pub tilt2_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+tilt2_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (rat_ltb (bar_ext1_rat k1 force load_a beam_l) (bar_ext2_rat k2 force load_a beam_l))
+      false
+
+abbrev pub within_10pct_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+within_10pct_b k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (rat_leb (eccentric_load_ext_rat k1 k2 force load_a beam_l)
+               ((11 // 10) *ℚ parallel_ext_rat k1 k2 force))
+      false
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+-- 8-bit status word computed directly from the anti-cheating Q predicates.
+abbrev pub spring_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+spring_flags_spec k1 k2 force load_a beam_l =
+    flag_bit (valid_spring_b k1 k2 force load_a beam_l) 1
+    + flag_bit (series_int_b k1 k2 force load_a beam_l) 2
+    + flag_bit (adm_u8_b k1 k2 force load_a beam_l) 4
+    + flag_bit (ratio_eq4_b k1 k2 force load_a beam_l) 8
+    + flag_bit (level_bar_b k1 k2 force load_a beam_l) 16
+    + flag_bit (tilt1_b k1 k2 force load_a beam_l) 32
+    + flag_bit (tilt2_b k1 k2 force load_a beam_l) 64
+    + flag_bit (within_10pct_b k1 k2 force load_a beam_l) 128
+
+-- Exact cleared-denominator rational witnesses emitted in output frames (0 if invalid).
+abbrev pub k_ser_num_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+k_ser_num_spec k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l) (k1 * k2) 0
+
+abbrev pub k_ser_den_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+k_ser_den_spec k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l) (k1 + k2) 0
+
+abbrev pub x_load_num_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+x_load_num_spec k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      (force * (k2 * ((beam_l - load_a) * (beam_l - load_a)) + k1 * (load_a * load_a)))
+      0
+
+abbrev pub x_load_den_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+x_load_den_spec k1 k2 force load_a beam_l =
+    cond (valid_spring_b k1 k2 force load_a beam_l)
+      ((k1 * k2) * (beam_l * beam_l))
+      0
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1

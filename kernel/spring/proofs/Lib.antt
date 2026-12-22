@@ -1,0 +1,980 @@
+-- Zero-axiom proofs for Series & Parallel Hookean Spring Composition
+-- (R. Hooke, Lectures de Potentia Restitutiva, or of Spring, London, 1678, pp. [1]-[4];
+-- OpenStax College Physics 2e §16.1 Eq. 16.1; Featured Task #19, spring-compose).
+--
+-- Proves with zero axioms:
+--   1. Exact bit-width overflow safety bounds across u8, u16, u32, u64
+--      (plus explicit overflow witnesses for u16 compliance stretch and u32 series stretch).
+--   2. Anti-cheating native.Rat <-> cleared-denominator bridges:
+--      bidirectional iff equivalences (`compliance_conversion_iff`, `rigid_bar_no_tilt_iff`),
+--      one-directional construction lemmas (`series_stiffness_rat_of_pos`, `series_stretch_rat_of_pos`,
+--      `parallel_stiffness_of_pos`, `parallel_stretch_rat_of_pos`, `parallel_load_share_of_pos`),
+--      and uniqueness (`series_stiffness_rat_unique`, without any external `0 < num` assumption).
+--   3. Compliance-unit bridge: when ExactComplianceMmPerN k1 c1 and ExactComplianceMmPerN k2 c2,
+--      integer stretch f * (c1 + c2) matches 1000 * series_stretch_rat f k1 k2 in Q,
+--      and k = 1, 2 admit no u8 compliance (`compliance_k1_not_u8`, `compliance_k2_not_u8`).
+--   4. Series vs. parallel separation (AM-HM Error A theorem):
+--      `4 * k_s <= k_p` in Q with exact equality iff `k1 == k2` (`four_series_eq_parallel_rat_iff`,
+--      `am_hm_eq_iff`); `4 * x_p <= x_s` in Q for all `f >= 0` (strict ratio `x_s / x_p >= 4`
+--      requires `f > 0`, since `4 * x_p == x_s == 0` at `f = 0`); strict upper bound
+--      `k_s < min(k1, k2)` (`series_stiffness_lt_min`) alongside `min(k1, k2) <= max(k1, k2) < k_p`.
+--   5. Exact elastic energy conservation in Q for BOTH series and parallel compositions:
+--      E1 + E2 = E_series and E1 + E2 = E_parallel.
+--   6. Rigid-bar rotational failure / Cauchy-Schwarz minimum-deflection theorem:
+--      `bar_compliance_rat k1 k2 p q >= inv (nat (k1 + k2))` in Q (`bar_compliance_ge_parallel_rat`),
+--      with exact equality in Q iff `RigidBarPureTranslationRat k1 k2 p q`
+--      (`bar_compliance_eq_parallel_rat_iff`, plus cleared-N `bar_compliance_eq_iff_no_tilt_nat`).
+--   7. Primary witnesses from contributions/spring-compose/compliance-sum.json §4-§7:
+--      flagship `(k1=200, k2=500, F=10)` (incl. `10/49` ratio, `F1=20/7, F2=50/7`, `a=5/7` pure
+--      translation vs `a=1/2` tilt) and `u8` demo `(k1=100, k2=250, F=10)` (`c_eq=14, x_s=140,
+--      k_s=500/7`, `4*k1*k2 != (k1+k2)^2`; secondary `200/7 mm`, `10/49`, and `k=300` rejection
+--      are checked in the companion Python Fraction oracle).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_spring.specs use
+    ExactComplianceMmPerN, ParallelLoadShareRat, ParallelStiffnessSpec, ParallelStretchRat,
+    RigidBarPureTranslationRat, SeriesStiffnessRat, SeriesStretchRat, bar_compliance_rat,
+    elastic_energy_fx_rat, parallel_stretch_rat, series_compliance, series_compliance_rat,
+    series_stiffness_rat, series_stretch_compliance, series_stretch_rat
+from native.Nat use le_dest, le_of_mul-le-mul_right, mul-le-mul
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_dec, ≤_of_Below, add_comm, field_computes, inv, min, min-eq_left,
+    min-eq_right, mk, mul-add, mul-inv, mul-inv_of_pos, mul-one, mul_assoc, mul_comm, nat, sound,
+    total, zero-lt-one, zero-mul as qzero-mul, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌//◌,
+    ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Frac use frac
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- 1. Exact bit-width & overflow bounds ----
+
+pub u8_sum_bound_u16 : (c1 c2 : ℕ) → c1 ≤ 255 → c2 ≤ 255 → c1 + c2 ≤ 510
+u8_sum_bound_u16 c1 c2 h1 h2 = omega
+
+pub u8_stretch_bound_u32 :
+    (f c1 c2 : ℕ) → f ≤ 255 → c1 ≤ 255 → c2 ≤ 255 → f * (c1 + c2) ≤ 255 * 510
+u8_stretch_bound_u32 f c1 c2 hf h1 h2 = mul-le-mul hf (u8_sum_bound_u16 c1 c2 h1 h2)
+
+pub u16_mul_bound_u32 : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a * b ≤ 65535 * 65535
+u16_mul_bound_u32 a b ha hb = mul-le-mul ha hb
+
+pub u16_sum_bound_u32 : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a + b ≤ 131070
+u16_sum_bound_u32 a b ha hb = omega
+
+pub u16_series_stretch_num_bound_u64 :
+    (f k1 k2 : ℕ) → f ≤ 65535 → k1 ≤ 65535 → k2 ≤ 65535 → f * (k1 + k2) ≤ 65535 * 131070
+u16_series_stretch_num_bound_u64 f k1 k2 hf h1 h2 = mul-le-mul hf (u16_sum_bound_u32 k1 k2 h1 h2)
+
+-- Explicit narrow-width overflow witnesses:
+--   * Compliance stretch: 200 * (200 + 200) = 80,000 > 65,535 (u16::MAX); max 255 * 510 = 130,050.
+--   * Series stretch numerator: 40,000 * (60,000 + 60,000) = 4,800,000,000 > 4,294,967,295 (u32::MAX).
+pub witness_overflow_u16_and_u32 :
+    (65535 < series_stretch_compliance 200 200 200)
+    × (65535 < series_stretch_compliance 255 255 255)
+    × (4294967295 < 40000 * (60000 + 60000))
+witness_overflow_u16_and_u32 = (omega, omega, omega)
+
+-- ---- 2. Core native.Rat & Nat arithmetic helpers ----
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+mul_pos_nat : (a b : ℕ) → 0 < a → 0 < b → 0 < a * b
+mul_pos_nat zero b ha hb = absurd omega
+mul_pos_nat (suc a) zero ha hb = absurd omega
+mul_pos_nat (suc a) (suc b) ha hb = omega
+
+sq_zero_imp_zero : (d : ℕ) → d * d ≡ 0 → d ≡ 0
+sq_zero_imp_zero zero eq = refl
+sq_zero_imp_zero (suc k) eq = absurd (omega eq)
+
+abbrev mul_pred : ℕ → ℕ → ℕ
+mul_pred a b = a * b + a + b
+
+abbrev sum_pred : ℕ → ℕ → ℕ
+sum_pred a b = a + b + 1
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+pub inv_inv_of_pos : (x : ℚ) → 𝟘 <ℚ x → inv (inv x) ≡ x
+inv_inv_of_pos x hx =
+    inv_eq_of_mul (inv x) x (mul_comm (inv x) x ∙ mul-inv_of_pos x hx)
+
+nat_as_frac : (n : ℕ) → nat n ≡ mk (frac n 0 0)
+unfolding field_computes
+nat_as_frac n = sound omega
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+mul_nat_suc_inv : (k : ℕ) → nat (suc k) *ℚ mk (frac 1 0 k) ≡ 𝟙
+unfolding field_computes
+mul_nat_suc_inv k = sound omega
+
+inv_nat_suc : (k : ℕ) → inv (nat (suc k)) ≡ mk (frac 1 0 k)
+inv_nat_suc k = inv_eq_of_mul (nat (suc k)) (mk (frac 1 0 k)) (mul_nat_suc_inv k)
+
+pos_frac : (n d : ℕ) → 𝟘 <ℚ mk (frac (suc n) 0 d)
+unfolding field_computes
+pos_frac n d h = omega (Below-of_≤ (frac (suc n) 0 d) (frac 0 0 0) h)
+
+frac_eq_iff :
+    (n1 d1 n2 d2 : ℕ)
+    → (mk (frac n1 0 d1) ≡ mk (frac n2 0 d2)) ↔ (n1 * suc d2 ≡ n2 * suc d1)
+frac_eq_iff n1 d1 n2 d2 = (
+    λ eq.
+      let h1 : mk (frac n1 0 d1) ≤ℚ mk (frac n2 0 d2) =
+          subst (λ (t : ℚ). mk (frac n1 0 d1) ≤ℚ t) eq
+            (≤_of_Below (frac n1 0 d1) (frac n1 0 d1) omega) in
+      let h2 : mk (frac n2 0 d2) ≤ℚ mk (frac n1 0 d1) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac n1 0 d1)) eq
+            (≤_of_Below (frac n1 0 d1) (frac n1 0 d1) omega) in
+      omega (
+        Below-of_≤ (frac n1 0 d1) (frac n2 0 d2) h1,
+        Below-of_≤ (frac n2 0 d2) (frac n1 0 d1) h2
+      ),
+    λ eq_n. sound (omega eq_n)
+)
+
+mul_nat_frac : (a b d : ℕ) → nat a *ℚ mk (frac b 0 d) ≡ mk (frac (a * b) 0 d)
+unfolding field_computes
+mul_nat_frac a b d = sound omega
+
+mul_fracs :
+    (a d1 b d2 : ℕ)
+    → mk (frac a 0 d1) *ℚ mk (frac b 0 d2) ≡ mk (frac (a * b) 0 (mul_pred d1 d2))
+unfolding field_computes
+mul_fracs a d1 b d2 = sound omega
+
+add_fracs_same_den :
+    (a b d : ℕ)
+    → mk (frac a 0 d) +ℚ mk (frac b 0 d) ≡ mk (frac (a + b) 0 d)
+unfolding field_computes
+add_fracs_same_den a b d = sound omega
+
+add_fracs_gen :
+    (a d1 b d2 : ℕ)
+    → mk (frac a 0 d1) +ℚ mk (frac b 0 d2)
+      ≡ mk (frac (a * suc d2 + b * suc d1) 0 (mul_pred d1 d2))
+unfolding field_computes
+add_fracs_gen a d1 b d2 = sound omega
+
+-- ---- 3. Anti-cheating compliance conversion: ExactComplianceMmPerN <-> k * c == 1000 ----
+
+pub compliance_conversion_iff :
+    (k c : ℕ) → ExactComplianceMmPerN k c ↔ ((0 < k) × (0 < c) × (k * c ≡ 1000))
+unfolding ExactComplianceMmPerN
+compliance_conversion_iff zero c = (λ (hk, _, _). absurd (omega hk), λ (hk, _, _). absurd (omega hk))
+compliance_conversion_iff (suc a) c = (
+    λ (hk, hc, eq_q).
+      let e' : mk (frac c 0 999) ≡ mk (frac 1 0 a) =
+          sym (div_as_frac c 999) ∙ eq_q ∙ inv_nat_suc a in
+      let eq_n : c * suc a ≡ 1 * 1000 = (frac_eq_iff c 999 1 a).0 e' in
+      (hk, hc, omega eq_n),
+    λ (hk, hc, eq_n).
+      let e' : mk (frac c 0 999) ≡ mk (frac 1 0 a) =
+          (frac_eq_iff c 999 1 a).1 (omega eq_n) in
+      (hk, hc, div_as_frac c 999 ∙ e' ∙ sym (inv_nat_suc a))
+)
+
+-- Neither k = 1 (c = 1000) nor k = 2 (c = 500) admits a u8 compliance c <= 255.
+pub compliance_k1_not_u8 : (c : ℕ) → c ≤ 255 → ¬ ExactComplianceMmPerN 1 c
+compliance_k1_not_u8 c hle h =
+    let (_, _, eq) = (compliance_conversion_iff 1 c).0 h in
+    absurd (omega (hle, eq))
+
+pub compliance_k2_not_u8 : (c : ℕ) → c ≤ 255 → ¬ ExactComplianceMmPerN 2 c
+compliance_k2_not_u8 c hle h =
+    let (_, _, eq) = (compliance_conversion_iff 2 c).0 h in
+    absurd (omega (hle, eq))
+
+-- ---- 4. Anti-cheating series stiffness & series stretch bridges ----
+
+add_inv_fracs :
+    (a b : ℕ) → mk (frac 1 0 a) +ℚ mk (frac 1 0 b) ≡ mk (frac (suc (sum_pred a b)) 0 (mul_pred a b))
+unfolding field_computes
+add_inv_fracs a b = sound omega
+
+pub series_compliance_mk :
+    (a b : ℕ) → series_compliance_rat (suc a) (suc b) ≡ mk (frac (suc (sum_pred a b)) 0 (mul_pred a b))
+series_compliance_mk a b =
+    ap₂ ◌+ℚ◌ (inv_nat_suc a) (inv_nat_suc b) ∙ add_inv_fracs a b
+
+mul_inv_sum_pair :
+    (a b : ℕ)
+    → mk (frac (suc (sum_pred a b)) 0 (mul_pred a b))
+      *ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))
+      ≡ 𝟙
+unfolding field_computes
+mul_inv_sum_pair a b = sound omega
+
+pub series_stiffness_mk :
+    (a b : ℕ) → series_stiffness_rat (suc a) (suc b) ≡ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))
+series_stiffness_mk a b =
+    ap inv (series_compliance_mk a b)
+    ∙ inv_eq_of_mul
+        (mk (frac (suc (sum_pred a b)) 0 (mul_pred a b)))
+        (mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)))
+        (mul_inv_sum_pair a b)
+
+series_pair_as_mk :
+    (a b : ℕ)
+    → ((suc a * suc b) // (suc a + suc b)) ≡ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))
+unfolding ◌//◌
+series_pair_as_mk a b =
+    let eq_num : suc a * suc b ≡ suc (mul_pred a b) = omega in
+    let eq_den : suc a + suc b ≡ suc (sum_pred a b) = omega in
+    ap₂ ◌//◌ eq_num eq_den
+
+pub series_stiffness_formula :
+    (k1 k2 : ℕ) → 0 < k1 → 0 < k2 → series_stiffness_rat k1 k2 ≡ (k1 * k2) // (k1 + k2)
+series_stiffness_formula zero k2 h1 h2 = absurd omega
+series_stiffness_formula (suc a) zero h1 h2 = absurd omega
+series_stiffness_formula (suc a) (suc b) h1 h2 =
+    series_stiffness_mk a b ∙ sym (series_pair_as_mk a b)
+
+pub series_stiffness_rat_of_pos :
+    (k1 k2 : ℕ) → 0 < k1 → 0 < k2 → SeriesStiffnessRat k1 k2 (k1 * k2) (k1 + k2)
+unfolding SeriesStiffnessRat
+series_stiffness_rat_of_pos zero k2 h1 h2 = absurd omega
+series_stiffness_rat_of_pos (suc a) zero h1 h2 = absurd omega
+series_stiffness_rat_of_pos (suc a) (suc b) h1 h2 =
+    let h_inv : inv ((suc a * suc b) // (suc a + suc b))
+        ≡ mk (frac (suc (sum_pred a b)) 0 (mul_pred a b)) =
+      ap inv (series_pair_as_mk a b)
+      ∙ inv_eq_of_mul
+          (mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)))
+          (mk (frac (suc (sum_pred a b)) 0 (mul_pred a b)))
+          (mul_comm _ _ ∙ mul_inv_sum_pair a b) in
+    (h1, h2, mul_pos_nat (suc a) (suc b) h1 h2, omega, h_inv ∙ sym (series_compliance_mk a b))
+
+-- Uniqueness: any pair satisfying SeriesStiffnessRat equals series_stiffness_rat in Q
+-- (no external `0 < num` assumption needed because `SeriesStiffnessRat` carries `0 < num`).
+pub series_stiffness_rat_unique :
+    (k1 k2 num den : ℕ) → SeriesStiffnessRat k1 k2 num den
+    → (num // den) ≡ series_stiffness_rat k1 k2
+unfolding SeriesStiffnessRat
+series_stiffness_rat_unique k1 k2 zero den (_, _, hnum, _, _) = absurd omega
+series_stiffness_rat_unique k1 k2 (suc n) zero (_, _, _, hden, _) = absurd omega
+series_stiffness_rat_unique k1 k2 (suc n) (suc d) (_, _, _, _, hinv) =
+    let hpos : 𝟘 <ℚ (suc n // suc d) =
+      subst (λ (t : ℚ). 𝟘 <ℚ t) (sym (div_as_frac (suc n) d)) (pos_frac n d) in
+    sym (inv_inv_of_pos (suc n // suc d) hpos) ∙ ap inv hinv
+
+-- Anti-cheating series stretch: (f*(k1+k2)) // (k1*k2) == (f // k1) + (f // k2).
+series_stretch_pos :
+    (f a b : ℕ)
+    → ((f * (suc a + suc b)) // (suc a * suc b)) ≡ (f // suc a) +ℚ (f // suc b)
+series_stretch_pos f a b =
+    let eq_den : suc a * suc b ≡ suc (mul_pred a b) = omega in
+    let lhs : ((f * (suc a + suc b)) // (suc a * suc b))
+        ≡ mk (frac (f * (suc a + suc b)) 0 (mul_pred a b)) =
+      ap (λ (d : ℕ). (f * (suc a + suc b)) // d) eq_den
+      ∙ div_as_frac (f * (suc a + suc b)) (mul_pred a b) in
+    let rhs : (f // suc a) +ℚ (f // suc b)
+        ≡ mk (frac (f * suc b + f * suc a) 0 (mul_pred a b)) =
+      ap₂ ◌+ℚ◌ (div_as_frac f a) (div_as_frac f b) ∙ add_fracs_gen f a f b in
+    let mid : mk (frac (f * (suc a + suc b)) 0 (mul_pred a b))
+        ≡ mk (frac (f * suc b + f * suc a) 0 (mul_pred a b)) =
+      ap (λ (n : ℕ). mk (frac n 0 (mul_pred a b))) omega in
+    lhs ∙ mid ∙ sym rhs
+
+pub series_stretch_rat_of_pos :
+    (f k1 k2 : ℕ) → 0 < k1 → 0 < k2 → SeriesStretchRat f k1 k2 (f * (k1 + k2)) (k1 * k2)
+unfolding SeriesStretchRat
+series_stretch_rat_of_pos f zero k2 h1 h2 = absurd omega
+series_stretch_rat_of_pos f (suc a) zero h1 h2 = absurd omega
+series_stretch_rat_of_pos f (suc a) (suc b) h1 h2 =
+    (h1, h2, mul_pos_nat (suc a) (suc b) h1 h2, series_stretch_pos f a b)
+
+-- Exact compliance-interface unit bridge:
+-- If ExactComplianceMmPerN k1 c1 and ExactComplianceMmPerN k2 c2,
+-- then nat (f * (c1 + c2)) == nat 1000 * series_stretch_rat f k1 k2 in Q.
+scale_div_by_1000 :
+    (f k c : ℕ) → 0 < k → k * c ≡ 1000 → nat 1000 *ℚ (f // k) ≡ nat (f * c)
+scale_div_by_1000 f zero c hk eq = absurd omega
+scale_div_by_1000 f (suc a) c hk eq =
+    let h1 : nat 1000 *ℚ (f // suc a) ≡ mk (frac (1000 * f) 0 a) =
+      ap (λ (t : ℚ). nat 1000 *ℚ t) (div_as_frac f a) ∙ mul_nat_frac 1000 f a in
+    let h2 : mk (frac (1000 * f) 0 a) ≡ mk (frac (f * c) 0 0) =
+      (frac_eq_iff (1000 * f) a (f * c) 0).1
+        (let e1 : 1000 * f ≡ (suc a * c) * f = ap (λ (z : ℕ). z * f) (sym eq) in
+         omega e1) in
+    h1 ∙ h2 ∙ sym (nat_as_frac (f * c))
+
+add_nats_rat : (x y : ℕ) → nat x +ℚ nat y ≡ nat (x + y)
+unfolding field_computes
+add_nats_rat x y = sound omega
+
+pub compliance_interface_exact_bridge :
+    (f k1 c1 k2 c2 : ℕ)
+    → ExactComplianceMmPerN k1 c1
+    → ExactComplianceMmPerN k2 c2
+    → nat (series_stretch_compliance f c1 c2) ≡ nat 1000 *ℚ series_stretch_rat f k1 k2
+compliance_interface_exact_bridge f k1 c1 k2 c2 h1 h2 =
+    let (hk1, _, eq1) = (compliance_conversion_iff k1 c1).0 h1 in
+    let (hk2, _, eq2) = (compliance_conversion_iff k2 c2).0 h2 in
+    let s1 : nat 1000 *ℚ (f // k1) ≡ nat (f * c1) = scale_div_by_1000 f k1 c1 hk1 eq1 in
+    let s2 : nat 1000 *ℚ (f // k2) ≡ nat (f * c2) = scale_div_by_1000 f k2 c2 hk2 eq2 in
+    let rhs : nat 1000 *ℚ series_stretch_rat f k1 k2 ≡ nat (f * c1 + f * c2) =
+      mul-add (nat 1000) (f // k1) (f // k2)
+      ∙ ap₂ ◌+ℚ◌ s1 s2
+      ∙ add_nats_rat (f * c1) (f * c2) in
+    let eq_dist : f * (c1 + c2) ≡ f * c1 + f * c2 = omega in
+    ap nat eq_dist ∙ sym rhs
+
+-- ---- 5. Anti-cheating parallel stiffness, stretch & load sharing bridges ----
+
+pub parallel_stiffness_of_pos :
+    (k1 k2 : ℕ) → 0 < k1 → 0 < k2 → ParallelStiffnessSpec k1 k2 (k1 + k2)
+unfolding ParallelStiffnessSpec
+parallel_stiffness_of_pos k1 k2 h1 h2 =
+    (h1, h2, sym (add_nats_rat k1 k2), omega, omega)
+
+parallel_stretch_pos :
+    (f a b : ℕ)
+    → nat (suc a) *ℚ (f // (suc a + suc b)) +ℚ nat (suc b) *ℚ (f // (suc a + suc b)) ≡ nat f
+parallel_stretch_pos f a b =
+    let eq_den : suc a + suc b ≡ suc (sum_pred a b) = omega in
+    let frac_f : (f // (suc a + suc b)) ≡ mk (frac f 0 (sum_pred a b)) =
+      ap (λ (d : ℕ). f // d) eq_den ∙ div_as_frac f (sum_pred a b) in
+    let t1 : nat (suc a) *ℚ (f // (suc a + suc b)) ≡ mk (frac (suc a * f) 0 (sum_pred a b)) =
+      ap (λ (t : ℚ). nat (suc a) *ℚ t) frac_f ∙ mul_nat_frac (suc a) f (sum_pred a b) in
+    let t2 : nat (suc b) *ℚ (f // (suc a + suc b)) ≡ mk (frac (suc b * f) 0 (sum_pred a b)) =
+      ap (λ (t : ℚ). nat (suc b) *ℚ t) frac_f ∙ mul_nat_frac (suc b) f (sum_pred a b) in
+    let sum_eq : mk (frac (suc a * f + suc b * f) 0 (sum_pred a b)) ≡ mk (frac f 0 0) =
+      (frac_eq_iff (suc a * f + suc b * f) (sum_pred a b) f 0).1 omega in
+    ap₂ ◌+ℚ◌ t1 t2
+    ∙ add_fracs_same_den (suc a * f) (suc b * f) (sum_pred a b)
+    ∙ sum_eq
+    ∙ sym (nat_as_frac f)
+
+pub parallel_stretch_rat_of_pos :
+    (f k1 k2 : ℕ) → 0 < k1 → 0 < k2 → ParallelStretchRat f k1 k2 f (k1 + k2)
+unfolding ParallelStretchRat
+parallel_stretch_rat_of_pos f zero k2 h1 h2 = absurd omega
+parallel_stretch_rat_of_pos f (suc a) zero h1 h2 = absurd omega
+parallel_stretch_rat_of_pos f (suc a) (suc b) h1 h2 =
+    (h1, h2, omega, parallel_stretch_pos f a b)
+
+parallel_load_sum_pos :
+    (f a b : ℕ)
+    → ((f * suc a) // (suc a + suc b)) +ℚ ((f * suc b) // (suc a + suc b)) ≡ nat f
+parallel_load_sum_pos f a b =
+    let eq_den : suc a + suc b ≡ suc (sum_pred a b) = omega in
+    let t1 : ((f * suc a) // (suc a + suc b)) ≡ mk (frac (f * suc a) 0 (sum_pred a b)) =
+      ap (λ (d : ℕ). (f * suc a) // d) eq_den ∙ div_as_frac (f * suc a) (sum_pred a b) in
+    let t2 : ((f * suc b) // (suc a + suc b)) ≡ mk (frac (f * suc b) 0 (sum_pred a b)) =
+      ap (λ (d : ℕ). (f * suc b) // d) eq_den ∙ div_as_frac (f * suc b) (sum_pred a b) in
+    let sum_eq : mk (frac (f * suc a + f * suc b) 0 (sum_pred a b)) ≡ mk (frac f 0 0) =
+      (frac_eq_iff (f * suc a + f * suc b) (sum_pred a b) f 0).1 omega in
+    ap₂ ◌+ℚ◌ t1 t2
+    ∙ add_fracs_same_den (f * suc a) (f * suc b) (sum_pred a b)
+    ∙ sum_eq
+    ∙ sym (nat_as_frac f)
+
+parallel_load_equal_ext_pos :
+    (f a b : ℕ)
+    → ((f * suc a) // (suc a + suc b)) *ℚ inv (nat (suc a))
+      ≡ ((f * suc b) // (suc a + suc b)) *ℚ inv (nat (suc b))
+parallel_load_equal_ext_pos f a b =
+    let eq_den : suc a + suc b ≡ suc (sum_pred a b) = omega in
+    let l1 : ((f * suc a) // (suc a + suc b)) *ℚ inv (nat (suc a))
+        ≡ mk (frac (f * suc a) 0 (mul_pred (sum_pred a b) a)) =
+      ap₂ ◌*ℚ◌ (ap (λ (d : ℕ). (f * suc a) // d) eq_den ∙ div_as_frac (f * suc a) (sum_pred a b))
+               (inv_nat_suc a)
+      ∙ mul_fracs (f * suc a) (sum_pred a b) 1 a
+      ∙ ap (λ (n : ℕ). mk (frac n 0 (mul_pred (sum_pred a b) a))) omega in
+    let l2 : mk (frac (f * suc a) 0 (mul_pred (sum_pred a b) a)) ≡ mk (frac f 0 (sum_pred a b)) =
+      (frac_eq_iff (f * suc a) (mul_pred (sum_pred a b) a) f (sum_pred a b)).1 omega in
+    let r1 : ((f * suc b) // (suc a + suc b)) *ℚ inv (nat (suc b))
+        ≡ mk (frac (f * suc b) 0 (mul_pred (sum_pred a b) b)) =
+      ap₂ ◌*ℚ◌ (ap (λ (d : ℕ). (f * suc b) // d) eq_den ∙ div_as_frac (f * suc b) (sum_pred a b))
+               (inv_nat_suc b)
+      ∙ mul_fracs (f * suc b) (sum_pred a b) 1 b
+      ∙ ap (λ (n : ℕ). mk (frac n 0 (mul_pred (sum_pred a b) b))) omega in
+    let r2 : mk (frac (f * suc b) 0 (mul_pred (sum_pred a b) b)) ≡ mk (frac f 0 (sum_pred a b)) =
+      (frac_eq_iff (f * suc b) (mul_pred (sum_pred a b) b) f (sum_pred a b)).1 omega in
+    l1 ∙ l2 ∙ sym (r1 ∙ r2)
+
+pub parallel_load_share_of_pos :
+    (f k1 k2 : ℕ) → 0 < k1 → 0 < k2 → ParallelLoadShareRat f k1 k2 (f * k1) (f * k2) (k1 + k2)
+unfolding ParallelLoadShareRat
+parallel_load_share_of_pos f zero k2 h1 h2 = absurd omega
+parallel_load_share_of_pos f (suc a) zero h1 h2 = absurd omega
+parallel_load_share_of_pos f (suc a) (suc b) h1 h2 =
+    (h1, h2, omega, parallel_load_sum_pos f a b, parallel_load_equal_ext_pos f a b)
+
+-- ---- 6. Anti-cheating rigid-bar pure translation iff (a_den - a_num) * k2 == a_num * k1 ----
+
+bar_no_tilt_pos_iff :
+    (a b p d : ℕ)
+    → ((((suc d - p) // suc d) *ℚ inv (nat (suc a)))
+       ≡ ((p // suc d) *ℚ inv (nat (suc b))))
+      ↔ ((suc d - p) * suc b ≡ p * suc a)
+bar_no_tilt_pos_iff a b p d =
+    let lhs : ((suc d - p) // suc d) *ℚ inv (nat (suc a))
+        ≡ mk (frac (suc d - p) 0 (mul_pred d a)) =
+      ap₂ ◌*ℚ◌ (div_as_frac (suc d - p) d) (inv_nat_suc a)
+      ∙ mul_fracs (suc d - p) d 1 a
+      ∙ ap (λ (n : ℕ). mk (frac n 0 (mul_pred d a))) omega in
+    let rhs : (p // suc d) *ℚ inv (nat (suc b))
+        ≡ mk (frac p 0 (mul_pred d b)) =
+      ap₂ ◌*ℚ◌ (div_as_frac p d) (inv_nat_suc b)
+      ∙ mul_fracs p d 1 b
+      ∙ ap (λ (n : ℕ). mk (frac n 0 (mul_pred d b))) omega in
+    (
+      λ eq_q.
+        let eq_m : (suc d - p) * suc (mul_pred d b) ≡ p * suc (mul_pred d a) =
+          (frac_eq_iff (suc d - p) (mul_pred d a) p (mul_pred d b)).0 (sym lhs ∙ eq_q ∙ rhs) in
+        let e_l : (suc d - p) * suc (mul_pred d b) ≡ ((suc d - p) * suc b) * suc d = omega in
+        let e_r : p * suc (mul_pred d a) ≡ (p * suc a) * suc d = omega in
+        let eq_c : ((suc d - p) * suc b) * suc d ≡ (p * suc a) * suc d =
+          sym e_l ∙ eq_m ∙ e_r in
+        mul_eq_cancel_right ((suc d - p) * suc b) (p * suc a) (suc d) omega eq_c,
+      λ eq_n.
+        let eq_m : (suc d - p) * suc (mul_pred d b) ≡ p * suc (mul_pred d a) =
+          let e1 : ((suc d - p) * suc b) * suc d ≡ (p * suc a) * suc d =
+            ap (λ (z : ℕ). z * suc d) eq_n in
+          omega e1 in
+        lhs ∙ (frac_eq_iff (suc d - p) (mul_pred d a) p (mul_pred d b)).1 eq_m ∙ sym rhs
+    )
+  where
+    mul_eq_cancel_right : (x y c : ℕ) → 0 < c → x * c ≡ y * c → x ≡ y
+    mul_eq_cancel_right x y c hc eq =
+        let h1 : x ≤ y = le_of_mul-le-mul_right (omega eq) hc in
+        let h2 : y ≤ x = le_of_mul-le-mul_right (omega eq) hc in
+        omega (h1, h2)
+
+pub rigid_bar_no_tilt_iff :
+    (k1 k2 a_num a_den : ℕ)
+    → RigidBarPureTranslationRat k1 k2 a_num a_den
+      ↔ ((0 < k1) × (0 < k2) × (0 < a_num) × (a_num < a_den)
+         × ((a_den - a_num) * k2 ≡ a_num * k1))
+unfolding RigidBarPureTranslationRat
+rigid_bar_no_tilt_iff zero k2 p q = (λ (h, _, _, _, _). absurd (omega h), λ (h, _, _, _, _). absurd (omega h))
+rigid_bar_no_tilt_iff (suc a) zero p q = (λ (_, h, _, _, _). absurd (omega h), λ (_, h, _, _, _). absurd (omega h))
+rigid_bar_no_tilt_iff (suc a) (suc b) p zero = (λ (_, _, _, h, _). absurd (omega h), λ (_, _, _, h, _). absurd (omega h))
+rigid_bar_no_tilt_iff (suc a) (suc b) p (suc d) = (
+    λ (h1, h2, hp, hlt, eq_q). (h1, h2, hp, hlt, (bar_no_tilt_pos_iff a b p d).0 eq_q),
+    λ (h1, h2, hp, hlt, eq_n). (h1, h2, hp, hlt, (bar_no_tilt_pos_iff a b p d).1 eq_n)
+)
+
+-- ---- 7. Deep Physics Theorems (AM-HM Error A, Strict Monotonicity, Energy, Rigid-Bar Convexity) ----
+
+-- 7a. Exact AM-HM inequality with equality iff k1 == k2 (compliance-sum.json §6 Error A).
+am_hm_ordered : (a d : ℕ) → 4 * (a * (a + d)) + d * d ≡ (a + (a + d)) * (a + (a + d))
+am_hm_ordered a d = omega
+
+pub four_series_le_parallel_sq : (k1 k2 : ℕ) → 4 * (k1 * k2) ≤ (k1 + k2) * (k1 + k2)
+four_series_le_parallel_sq k1 k2 =
+    elim (nat_le_dec k1 k2) [
+      | inl hle ↦
+          let (d, eq) = le_dest hle in
+          let id = subst (λ (z : ℕ). 4 * (k1 * z) + d * d ≡ (k1 + z) * (k1 + z)) eq (am_hm_ordered k1 d) in
+          omega id
+      | inr hgt ↦
+          let hle' : k2 ≤ k1 = omega hgt in
+          let (d, eq) = le_dest hle' in
+          let id = subst (λ (z : ℕ). 4 * (k2 * z) + d * d ≡ (k2 + z) * (k2 + z)) eq (am_hm_ordered k2 d) in
+          omega id
+    ]
+
+pub am_hm_eq_iff : (k1 k2 : ℕ) → (4 * (k1 * k2) ≡ (k1 + k2) * (k1 + k2)) ↔ (k1 ≡ k2)
+am_hm_eq_iff k1 k2 = (
+    λ eq_am.
+      elim (nat_le_dec k1 k2) [
+        | inl hle ↦
+            let (d, eq) = le_dest hle in
+            let id = subst (λ (z : ℕ). 4 * (k1 * z) + d * d ≡ (k1 + z) * (k1 + z)) eq (am_hm_ordered k1 d) in
+            let hd0 : d ≡ 0 = sq_zero_imp_zero d (omega (id, eq_am)) in
+            omega (eq, hd0)
+        | inr hgt ↦
+            let hle' : k2 ≤ k1 = omega hgt in
+            let (d, eq) = le_dest hle' in
+            let id = subst (λ (z : ℕ). 4 * (k2 * z) + d * d ≡ (k2 + z) * (k2 + z)) eq (am_hm_ordered k2 d) in
+            let hd0 : d ≡ 0 = sq_zero_imp_zero d (omega (id, eq_am)) in
+            omega (eq, hd0)
+      ],
+    λ eq. subst (λ (z : ℕ). 4 * (k1 * z) ≡ (k1 + z) * (k1 + z)) eq omega
+)
+
+-- In Q: 4 * k_series <= k_parallel for all positive springs.
+pub four_series_le_parallel_rat :
+    (k1 k2 : ℕ) → 0 < k1 → 0 < k2 → nat 4 *ℚ series_stiffness_rat k1 k2 ≤ℚ nat (k1 + k2)
+four_series_le_parallel_rat zero k2 h1 h2 = absurd omega
+four_series_le_parallel_rat (suc a) zero h1 h2 = absurd omega
+four_series_le_parallel_rat (suc a) (suc b) h1 h2 =
+    let h_eq : nat 4 *ℚ series_stiffness_rat (suc a) (suc b)
+        ≡ mk (frac (4 * suc (mul_pred a b)) 0 (sum_pred a b)) =
+      ap (λ (t : ℚ). nat 4 *ℚ t) (series_stiffness_mk a b)
+      ∙ mul_nat_frac 4 (suc (mul_pred a b)) (sum_pred a b) in
+    let h_le : mk (frac (4 * suc (mul_pred a b)) 0 (sum_pred a b)) ≤ℚ mk (frac (suc a + suc b) 0 0) =
+      ≤_of_Below (frac (4 * suc (mul_pred a b)) 0 (sum_pred a b)) (frac (suc a + suc b) 0 0)
+        (omega (four_series_le_parallel_sq (suc a) (suc b))) in
+    subst (λ (t : ℚ). t ≤ℚ nat (suc a + suc b)) (sym h_eq)
+      (subst (λ (t : ℚ). mk (frac (4 * suc (mul_pred a b)) 0 (sum_pred a b)) ≤ℚ t)
+        (sym (nat_as_frac (suc a + suc b))) h_le)
+
+-- In Q: 4 * k_series == k_parallel iff k1 == k2 (exact equality characterization in Q).
+pub four_series_eq_parallel_rat_iff :
+    (k1 k2 : ℕ) → 0 < k1 → 0 < k2
+    → (nat 4 *ℚ series_stiffness_rat k1 k2 ≡ nat (k1 + k2)) ↔ (k1 ≡ k2)
+four_series_eq_parallel_rat_iff zero k2 h1 h2 = absurd omega
+four_series_eq_parallel_rat_iff (suc a) zero h1 h2 = absurd omega
+four_series_eq_parallel_rat_iff (suc a) (suc b) h1 h2 =
+    let h_eq : nat 4 *ℚ series_stiffness_rat (suc a) (suc b)
+        ≡ mk (frac (4 * suc (mul_pred a b)) 0 (sum_pred a b)) =
+      ap (λ (t : ℚ). nat 4 *ℚ t) (series_stiffness_mk a b)
+      ∙ mul_nat_frac 4 (suc (mul_pred a b)) (sum_pred a b) in
+    (
+      λ eq_q.
+        let eq_mk : mk (frac (4 * suc (mul_pred a b)) 0 (sum_pred a b)) ≡ mk (frac (suc a + suc b) 0 0) =
+          sym h_eq ∙ eq_q ∙ nat_as_frac (suc a + suc b) in
+        let eq_nat : 4 * suc (mul_pred a b) * 1 ≡ (suc a + suc b) * suc (sum_pred a b) =
+          (frac_eq_iff (4 * suc (mul_pred a b)) (sum_pred a b) (suc a + suc b) 0).0 eq_mk in
+        (am_hm_eq_iff (suc a) (suc b)).0 (omega eq_nat),
+      λ eq_k.
+        let eq_am : 4 * (suc a * suc b) ≡ (suc a + suc b) * (suc a + suc b) =
+          (am_hm_eq_iff (suc a) (suc b)).1 eq_k in
+        h_eq
+        ∙ (frac_eq_iff (4 * suc (mul_pred a b)) (sum_pred a b) (suc a + suc b) 0).1 (omega eq_am)
+        ∙ sym (nat_as_frac (suc a + suc b))
+    )
+
+-- In Q: 4 * x_parallel <= x_series for all f >= 0 (strict ratio x_s / x_p >= 4 requires f > 0).
+parallel_stretch_as_mk :
+    (f a b : ℕ) → parallel_stretch_rat f (suc a) (suc b) ≡ mk (frac f 0 (sum_pred a b))
+parallel_stretch_as_mk f a b =
+    let sum_eq : nat (suc a) +ℚ nat (suc b) ≡ nat (suc (sum_pred a b)) =
+      add_nats_rat (suc a) (suc b) ∙ ap nat omega in
+    ap (λ (t : ℚ). nat f *ℚ inv t) sum_eq
+    ∙ ap (λ (t : ℚ). nat f *ℚ t) (inv_nat_suc (sum_pred a b))
+    ∙ mul_nat_frac f 1 (sum_pred a b)
+    ∙ ap (λ (n : ℕ). mk (frac n 0 (sum_pred a b))) omega
+
+series_stretch_as_mk :
+    (f a b : ℕ) → series_stretch_rat f (suc a) (suc b) ≡ mk (frac (f * (suc a + suc b)) 0 (mul_pred a b))
+series_stretch_as_mk f a b =
+    let eq_den : suc a * suc b ≡ suc (mul_pred a b) = omega in
+    sym (series_stretch_pos f a b)
+    ∙ ap (λ (d : ℕ). (f * (suc a + suc b)) // d) eq_den
+    ∙ div_as_frac (f * (suc a + suc b)) (mul_pred a b)
+
+pub four_parallel_stretch_le_series_stretch_rat :
+    (f k1 k2 : ℕ) → 0 < k1 → 0 < k2
+    → nat 4 *ℚ parallel_stretch_rat f k1 k2 ≤ℚ series_stretch_rat f k1 k2
+four_parallel_stretch_le_series_stretch_rat f zero k2 h1 h2 = absurd omega
+four_parallel_stretch_le_series_stretch_rat f (suc a) zero h1 h2 = absurd omega
+four_parallel_stretch_le_series_stretch_rat f (suc a) (suc b) h1 h2 =
+    let lhs : nat 4 *ℚ parallel_stretch_rat f (suc a) (suc b)
+        ≡ mk (frac (4 * f) 0 (sum_pred a b)) =
+      ap (λ (t : ℚ). nat 4 *ℚ t) (parallel_stretch_as_mk f a b)
+      ∙ mul_nat_frac 4 f (sum_pred a b) in
+    let rhs : series_stretch_rat f (suc a) (suc b)
+        ≡ mk (frac (f * (suc a + suc b)) 0 (mul_pred a b)) =
+      series_stretch_as_mk f a b in
+    let h_nat : (4 * f) * suc (mul_pred a b) ≤ (f * (suc a + suc b)) * suc (sum_pred a b) =
+      let h4 : 4 * (suc a * suc b) ≤ (suc a + suc b) * (suc a + suc b) =
+        four_series_le_parallel_sq (suc a) (suc b) in
+      let hf_refl : f ≤ f = omega in
+      let hm : f * (4 * (suc a * suc b)) ≤ f * ((suc a + suc b) * (suc a + suc b)) =
+        mul-le-mul hf_refl h4 in
+      omega hm in
+    let h_le : mk (frac (4 * f) 0 (sum_pred a b))
+        ≤ℚ mk (frac (f * (suc a + suc b)) 0 (mul_pred a b)) =
+      ≤_of_Below (frac (4 * f) 0 (sum_pred a b))
+        (frac (f * (suc a + suc b)) 0 (mul_pred a b)) (omega h_nat) in
+    subst (λ (t : ℚ). t ≤ℚ series_stretch_rat f (suc a) (suc b)) (sym lhs)
+      (subst (λ (t : ℚ). mk (frac (4 * f) 0 (sum_pred a b)) ≤ℚ t) (sym rhs) h_le)
+
+-- Strict upper bound: k_series < min(k1, k2).
+series_lt_left_pos : (a b : ℕ) → series_stiffness_rat (suc a) (suc b) <ℚ nat (suc a)
+series_lt_left_pos a b hle =
+    let h1 : mk (frac (suc a) 0 0) ≤ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) =
+      subst (λ (t : ℚ). t ≤ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))) (nat_as_frac (suc a))
+        (subst (λ (t : ℚ). nat (suc a) ≤ℚ t) (series_stiffness_mk a b) hle) in
+    omega (Below-of_≤ (frac (suc a) 0 0) (frac (suc (mul_pred a b)) 0 (sum_pred a b)) h1)
+
+pub series_stiffness_comm : (k1 k2 : ℕ) → series_stiffness_rat k1 k2 ≡ series_stiffness_rat k2 k1
+series_stiffness_comm k1 k2 = ap inv (add_comm (inv (nat k1)) (inv (nat k2)))
+
+pub series_stiffness_lt_min :
+    (k1 k2 : ℕ) → 0 < k1 → 0 < k2 → series_stiffness_rat k1 k2 <ℚ min (nat k1) (nat k2)
+series_stiffness_lt_min zero k2 h1 h2 = absurd omega
+series_stiffness_lt_min (suc a) zero h1 h2 = absurd omega
+series_stiffness_lt_min (suc a) (suc b) h1 h2 =
+    elim (≤_dec (nat (suc a)) (nat (suc b))) [
+      | inl hle ↦
+          subst (λ (t : ℚ). series_stiffness_rat (suc a) (suc b) <ℚ t)
+            (sym (min-eq_left (nat (suc a)) (nat (suc b)) hle))
+            (series_lt_left_pos a b)
+      | inr hgt ↦
+          subst (λ (t : ℚ). series_stiffness_rat (suc a) (suc b) <ℚ t)
+            (sym (min-eq_right (nat (suc a)) (nat (suc b)) (total (nat (suc a)) (nat (suc b)) hgt)))
+            (subst (λ (t : ℚ). t <ℚ nat (suc b))
+              (sym (series_stiffness_comm (suc a) (suc b)))
+              (series_lt_left_pos b a))
+    ]
+
+-- 7b. Exact elastic energy conservation in Q for BOTH series and parallel compositions.
+pub series_energy_conservation_rat :
+    (f k1 k2 : ℕ)
+    → elastic_energy_fx_rat f (f // k1) +ℚ elastic_energy_fx_rat f (f // k2)
+      ≡ elastic_energy_fx_rat f (series_stretch_rat f k1 k2)
+series_energy_conservation_rat f k1 k2 =
+    sym (mul-add (1 // 2) (nat f *ℚ (f // k1)) (nat f *ℚ (f // k2)))
+    ∙ ap (λ (t : ℚ). (1 // 2) *ℚ t)
+        (sym (mul-add (nat f) (f // k1) (f // k2)))
+
+pub parallel_energy_conservation_rat :
+    (f k1 k2 : ℕ) → 0 < k1 → 0 < k2
+    → (1 // 2) *ℚ (((f * k1) // (k1 + k2)) *ℚ parallel_stretch_rat f k1 k2)
+      +ℚ (1 // 2) *ℚ (((f * k2) // (k1 + k2)) *ℚ parallel_stretch_rat f k1 k2)
+      ≡ elastic_energy_fx_rat f (parallel_stretch_rat f k1 k2)
+parallel_energy_conservation_rat f zero k2 h1 h2 = absurd omega
+parallel_energy_conservation_rat f (suc a) zero h1 h2 = absurd omega
+parallel_energy_conservation_rat f (suc a) (suc b) h1 h2 =
+    let xp = parallel_stretch_rat f (suc a) (suc b) in
+    let f1 = (f * suc a) // (suc a + suc b) in
+    let f2 = (f * suc b) // (suc a + suc b) in
+    let h_sum : f1 +ℚ f2 ≡ nat f = parallel_load_sum_pos f a b in
+    let h_dist : (f1 *ℚ xp) +ℚ (f2 *ℚ xp) ≡ (f1 +ℚ f2) *ℚ xp =
+      ap₂ ◌+ℚ◌ (mul_comm f1 xp) (mul_comm f2 xp)
+      ∙ sym (mul-add xp f1 f2)
+      ∙ mul_comm xp (f1 +ℚ f2) in
+    sym (mul-add (1 // 2) (f1 *ℚ xp) (f2 *ℚ xp))
+    ∙ ap (λ (t : ℚ). (1 // 2) *ℚ t) (h_dist ∙ ap (λ (z : ℚ). z *ℚ xp) h_sum)
+
+-- 7c. Rigid-bar Cauchy-Schwarz / rotational failure theorem (compliance-sum.json §7):
+--     (1 - a)^2 / k1 + a^2 / k2 >= 1 / (k1 + k2) with equality iff (1 - a) * k2 == a * k1.
+sq_sum_ordered : (u d : ℕ) → 2 * (u * (u + d)) + d * d ≡ u * u + (u + d) * (u + d)
+sq_sum_ordered u d = omega
+
+pub two_mul_le_sq_sum : (u v : ℕ) → 2 * (u * v) ≤ u * u + v * v
+two_mul_le_sq_sum u v =
+    elim (nat_le_dec u v) [
+      | inl hle ↦
+          let (d, eq) = le_dest hle in
+          let id = subst (λ (z : ℕ). 2 * (u * z) + d * d ≡ u * u + z * z) eq (sq_sum_ordered u d) in
+          omega id
+      | inr hgt ↦
+          let hle' : v ≤ u = omega hgt in
+          let (d, eq) = le_dest hle' in
+          let id = subst (λ (z : ℕ). 2 * (v * z) + d * d ≡ v * v + z * z) eq (sq_sum_ordered v d) in
+          omega id
+    ]
+
+pub two_mul_eq_sq_sum_iff : (u v : ℕ) → (2 * (u * v) ≡ u * u + v * v) ↔ (u ≡ v)
+two_mul_eq_sq_sum_iff u v = (
+    λ eq_sq.
+      elim (nat_le_dec u v) [
+        | inl hle ↦
+            let (d, eq) = le_dest hle in
+            let id = subst (λ (z : ℕ). 2 * (u * z) + d * d ≡ u * u + z * z) eq (sq_sum_ordered u d) in
+            let hd0 : d ≡ 0 = sq_zero_imp_zero d (omega (id, eq_sq)) in
+            omega (eq, hd0)
+        | inr hgt ↦
+            let hle' : v ≤ u = omega hgt in
+            let (d, eq) = le_dest hle' in
+            let id = subst (λ (z : ℕ). 2 * (v * z) + d * d ≡ v * v + z * z) eq (sq_sum_ordered v d) in
+            let hd0 : d ≡ 0 = sq_zero_imp_zero d (omega (id, eq_sq)) in
+            omega (eq, hd0)
+      ],
+    λ eq. subst (λ (z : ℕ). 2 * (u * z) ≡ u * u + z * z) eq omega
+)
+
+-- Cleared-denominator identity for r = q - p (so q = r + p):
+-- ((r^2 * k2 + p^2 * k1) * (k1 + k2)) >= (r + p)^2 * k1 * k2, with equality iff r * k2 == p * k1.
+bar_nat_expand :
+    (r p k1 k2 : ℕ)
+    → (r * r * k2 + p * p * k1) * (k1 + k2)
+      ≡ (r * r + p * p) * (k1 * k2) + ((r * k2) * (r * k2) + (p * k1) * (p * k1))
+bar_nat_expand r p k1 k2 = omega
+
+bar_nat_rhs :
+    (r p k1 k2 : ℕ)
+    → (r + p) * (r + p) * (k1 * k2)
+      ≡ (r * r + p * p) * (k1 * k2) + 2 * ((r * k2) * (p * k1))
+bar_nat_rhs r p k1 k2 = omega
+
+pub bar_compliance_ge_parallel_nat :
+    (r p k1 k2 : ℕ)
+    → (r + p) * (r + p) * (k1 * k2) ≤ (r * r * k2 + p * p * k1) * (k1 + k2)
+bar_compliance_ge_parallel_nat r p k1 k2 =
+    let h_cs : 2 * ((r * k2) * (p * k1)) ≤ (r * k2) * (r * k2) + (p * k1) * (p * k1) =
+      two_mul_le_sq_sum (r * k2) (p * k1) in
+    omega (bar_nat_expand r p k1 k2, bar_nat_rhs r p k1 k2, h_cs)
+
+pub bar_compliance_eq_iff_no_tilt_nat :
+    (r p k1 k2 : ℕ)
+    → ((r + p) * (r + p) * (k1 * k2) ≡ (r * r * k2 + p * p * k1) * (k1 + k2))
+      ↔ (r * k2 ≡ p * k1)
+bar_compliance_eq_iff_no_tilt_nat r p k1 k2 = (
+    λ eq_bar.
+      (two_mul_eq_sq_sum_iff (r * k2) (p * k1)).0
+        (omega (bar_nat_expand r p k1 k2, bar_nat_rhs r p k1 k2, eq_bar)),
+    λ eq_nt.
+      let h_eq = (two_mul_eq_sq_sum_iff (r * k2) (p * k1)).1 eq_nt in
+      omega (bar_nat_expand r p k1 k2, bar_nat_rhs r p k1 k2, h_eq)
+)
+
+-- Direct native.Rat theorem: rigid-bar unit compliance >= parallel compliance 1/(k1 + k2).
+bar_term_as_mk :
+    (m d k : ℕ)
+    → (((m // suc d) *ℚ (m // suc d)) *ℚ inv (nat (suc k)))
+      ≡ mk (frac (m * m) 0 (mul_pred (mul_pred d d) k))
+bar_term_as_mk m d k =
+    let h_sq : (m // suc d) *ℚ (m // suc d) ≡ mk (frac (m * m) 0 (mul_pred d d)) =
+      ap₂ ◌*ℚ◌ (div_as_frac m d) (div_as_frac m d) ∙ mul_fracs m d m d in
+    ap₂ ◌*ℚ◌ h_sq (inv_nat_suc k)
+    ∙ mul_fracs (m * m) (mul_pred d d) 1 k
+    ∙ ap (λ (n : ℕ). mk (frac n 0 (mul_pred (mul_pred d d) k))) omega
+
+bar_sum_gen :
+    (u v q2 a b : ℕ)
+    → mk (frac u 0 (mul_pred q2 a)) +ℚ mk (frac v 0 (mul_pred q2 b))
+      ≡ mk (frac (u * suc b + v * suc a) 0 (mul_pred q2 (mul_pred a b)))
+unfolding field_computes
+bar_sum_gen u v q2 a b = sound omega
+
+bar_sum_as_mk :
+    (r p d a b : ℕ)
+    → mk (frac (r * r) 0 (mul_pred (mul_pred d d) a))
+      +ℚ mk (frac (p * p) 0 (mul_pred (mul_pred d d) b))
+      ≡ mk (frac (r * r * suc b + p * p * suc a) 0 (mul_pred (mul_pred d d) (mul_pred a b)))
+bar_sum_as_mk r p d a b = bar_sum_gen (r * r) (p * p) (mul_pred d d) a b
+
+pub bar_compliance_ge_parallel_rat :
+    (k1 k2 p q : ℕ) → 0 < k1 → 0 < k2 → p < q
+    → inv (nat (k1 + k2)) ≤ℚ bar_compliance_rat k1 k2 p q
+bar_compliance_ge_parallel_rat zero k2 p q h1 h2 hlt = absurd omega
+bar_compliance_ge_parallel_rat (suc a) zero p q h1 h2 hlt = absurd omega
+bar_compliance_ge_parallel_rat (suc a) (suc b) p zero h1 h2 hlt = absurd omega
+bar_compliance_ge_parallel_rat (suc a) (suc b) p (suc d) h1 h2 hlt =
+    let r = suc d - p in
+    let eq_q : r + p ≡ suc d = omega hlt in
+    let eq_sum : suc a + suc b ≡ suc (sum_pred a b) = omega in
+    let h_lhs : inv (nat (suc a + suc b)) ≡ mk (frac 1 0 (sum_pred a b)) =
+      ap (λ (z : ℕ). inv (nat z)) eq_sum
+      ∙ inv_nat_suc (sum_pred a b) in
+    let h_rhs : bar_compliance_rat (suc a) (suc b) p (suc d)
+        ≡ mk (frac (r * r * suc b + p * p * suc a) 0 (mul_pred (mul_pred d d) (mul_pred a b))) =
+      ap₂ ◌+ℚ◌ (bar_term_as_mk r d a) (bar_term_as_mk p d b)
+      ∙ bar_sum_as_mk r p d a b in
+    let h_nat_rp : (r + p) * (r + p) * (suc a * suc b)
+        ≤ (r * r * suc b + p * p * suc a) * (suc a + suc b) =
+      bar_compliance_ge_parallel_nat r p (suc a) (suc b) in
+    let h_nat : 1 * suc (mul_pred (mul_pred d d) (mul_pred a b))
+        ≤ (r * r * suc b + p * p * suc a) * suc (sum_pred a b) =
+      let eq_sq : (r + p) * (r + p) ≡ suc d * suc d = ap₂ ◌*◌ eq_q eq_q in
+      let h_sub : (suc d * suc d) * (suc a * suc b)
+          ≤ (r * r * suc b + p * p * suc a) * (suc a + suc b) =
+        subst (λ (z : ℕ). z * (suc a * suc b) ≤ (r * r * suc b + p * p * suc a) * (suc a + suc b))
+          eq_sq h_nat_rp in
+      omega h_sub in
+    let h_le : mk (frac 1 0 (sum_pred a b))
+        ≤ℚ mk (frac (r * r * suc b + p * p * suc a) 0 (mul_pred (mul_pred d d) (mul_pred a b))) =
+      ≤_of_Below (frac 1 0 (sum_pred a b))
+        (frac (r * r * suc b + p * p * suc a) 0 (mul_pred (mul_pred d d) (mul_pred a b))) (omega h_nat) in
+    subst (λ (t : ℚ). t ≤ℚ bar_compliance_rat (suc a) (suc b) p (suc d)) (sym h_lhs)
+      (subst (λ (t : ℚ). mk (frac 1 0 (sum_pred a b)) ≤ℚ t) (sym h_rhs) h_le)
+
+-- Direct native.Rat equality characterization:
+-- rigid-bar unit compliance equals parallel compliance 1/(k1 + k2) iff RigidBarPureTranslationRat.
+pub bar_compliance_eq_parallel_rat_iff :
+    (k1 k2 p q : ℕ) → 0 < k1 → 0 < k2 → 0 < p → p < q
+    → (bar_compliance_rat k1 k2 p q ≡ inv (nat (k1 + k2))) ↔ RigidBarPureTranslationRat k1 k2 p q
+bar_compliance_eq_parallel_rat_iff zero k2 p q h1 h2 hp hlt = absurd omega
+bar_compliance_eq_parallel_rat_iff (suc a) zero p q h1 h2 hp hlt = absurd omega
+bar_compliance_eq_parallel_rat_iff (suc a) (suc b) p zero h1 h2 hp hlt = absurd omega
+bar_compliance_eq_parallel_rat_iff (suc a) (suc b) p (suc d) h1 h2 hp hlt =
+    let r = suc d - p in
+    let eq_q : r + p ≡ suc d = omega hlt in
+    let eq_sq : (r + p) * (r + p) ≡ suc d * suc d = ap₂ ◌*◌ eq_q eq_q in
+    let eq_sum : suc a + suc b ≡ suc (sum_pred a b) = omega in
+    let h_rhs : inv (nat (suc a + suc b)) ≡ mk (frac 1 0 (sum_pred a b)) =
+      ap (λ (z : ℕ). inv (nat z)) eq_sum ∙ inv_nat_suc (sum_pred a b) in
+    let h_lhs : bar_compliance_rat (suc a) (suc b) p (suc d)
+        ≡ mk (frac (r * r * suc b + p * p * suc a) 0 (mul_pred (mul_pred d d) (mul_pred a b))) =
+      ap₂ ◌+ℚ◌ (bar_term_as_mk r d a) (bar_term_as_mk p d b)
+      ∙ bar_sum_as_mk r p d a b in
+    (
+      λ eq_rat.
+        let eq_mk = sym h_lhs ∙ eq_rat ∙ h_rhs in
+        let eq_cross : (r * r * suc b + p * p * suc a) * suc (sum_pred a b)
+            ≡ 1 * suc (mul_pred (mul_pred d d) (mul_pred a b)) =
+          (frac_eq_iff (r * r * suc b + p * p * suc a)
+            (mul_pred (mul_pred d d) (mul_pred a b)) 1 (sum_pred a b)).0 eq_mk in
+        let eq_bar : (r + p) * (r + p) * (suc a * suc b)
+            ≡ (r * r * suc b + p * p * suc a) * (suc a + suc b) =
+          subst (λ (z : ℕ). z * (suc a * suc b) ≡ (r * r * suc b + p * p * suc a) * (suc a + suc b))
+            (sym eq_sq) (omega eq_cross) in
+        let eq_nt : r * suc b ≡ p * suc a =
+          (bar_compliance_eq_iff_no_tilt_nat r p (suc a) (suc b)).0 eq_bar in
+        (rigid_bar_no_tilt_iff (suc a) (suc b) p (suc d)).1 (h1, h2, hp, hlt, eq_nt),
+      λ h_nt.
+        let (_, _, _, _, eq_nt) = (rigid_bar_no_tilt_iff (suc a) (suc b) p (suc d)).0 h_nt in
+        let eq_bar = (bar_compliance_eq_iff_no_tilt_nat r p (suc a) (suc b)).1 eq_nt in
+        let eq_sub : (suc d * suc d) * (suc a * suc b)
+            ≡ (r * r * suc b + p * p * suc a) * (suc a + suc b) =
+          subst (λ (z : ℕ). z * (suc a * suc b) ≡ (r * r * suc b + p * p * suc a) * (suc a + suc b))
+            eq_sq eq_bar in
+        h_lhs
+        ∙ (frac_eq_iff (r * r * suc b + p * p * suc a)
+            (mul_pred (mul_pred d d) (mul_pred a b)) 1 (sum_pred a b)).1 (omega eq_sub)
+        ∙ sym h_rhs
+    )
+
+-- ---- 8. Primary Physics Witnesses (contributions/spring-compose/compliance-sum.json §4-§7) ----
+
+-- Flagship §4 example: k1 = 200 N/m (c1 = 5 mm/N), k2 = 500 N/m (c2 = 2 mm/N), F = 10 N.
+--   * Series: c_eq = 7 mm/N, k_s = 1000/7 N/m, x_s = 70 mm = 7/100 m, E_s = 7/20 J.
+--   * Parallel: k_p = 700 N/m, x_p = 100/7 mm = 1/70 m, F1 = 20/7 N, F2 = 50/7 N.
+--   * Rigid bar §7: midpoint a = 1/2 tilts (rejected, x_load = 35/2 mm); a = 5/7 pure translation.
+eq_200_500_ks : (200 * 500) // (200 + 500) ≡ 1000 // 7
+unfolding field_computes
+eq_200_500_ks = sound refl
+
+eq_200_500_xs : (10 * (200 + 500)) // (200 * 500) ≡ 7 // 100
+unfolding field_computes
+eq_200_500_xs = sound refl
+
+eq_200_500_es : elastic_energy_fx_rat 10 (7 // 100) ≡ 7 // 20
+unfolding field_computes
+eq_200_500_es = sound refl
+
+eq_200_500_xp : parallel_stretch_rat 10 200 500 ≡ 1 // 70
+eq_200_500_xp =
+    parallel_stretch_as_mk 10 199 499 ∙ (frac_eq_iff 10 (sum_pred 199 499) 1 69).1 refl
+    ∙ sym (div_as_frac 1 69)
+
+eq_200_500_bar_mid : bar_compliance_rat 200 500 1 2 ≡ 7 // 4000
+eq_200_500_bar_mid =
+    ap₂ ◌+ℚ◌ (bar_term_as_mk 1 1 199) (bar_term_as_mk 1 1 499)
+    ∙ bar_sum_as_mk 1 1 1 199 499
+    ∙ (frac_eq_iff (1 * 1 * 500 + 1 * 1 * 200) (mul_pred (mul_pred 1 1) (mul_pred 199 499)) 7 3999).1 refl
+    ∙ sym (div_as_frac 7 3999)
+
+eq_200_500_bar_5_7 : bar_compliance_rat 200 500 5 7 ≡ 1 // 700
+eq_200_500_bar_5_7 =
+    ap₂ ◌+ℚ◌ (bar_term_as_mk 2 6 199) (bar_term_as_mk 5 6 499)
+    ∙ bar_sum_as_mk 2 5 6 199 499
+    ∙ (frac_eq_iff (2 * 2 * 500 + 5 * 5 * 200) (mul_pred (mul_pred 6 6) (mul_pred 199 499)) 1 699).1 refl
+    ∙ sym (div_as_frac 1 699)
+
+lt_bar_5_7_mid : (1 // 700) <ℚ (7 // 4000)
+unfolding field_computes
+lt_bar_5_7_mid hle = omega (Below-of_≤ (frac 7 0 3999) (frac 1 0 699) hle)
+
+eq_200_500_f1 : ((10 * 200) // (200 + 500)) ≡ 20 // 7
+unfolding field_computes
+eq_200_500_f1 = sound refl
+
+eq_200_500_f2 : ((10 * 500) // (200 + 500)) ≡ 50 // 7
+unfolding field_computes
+eq_200_500_f2 = sound refl
+
+eq_200_500_ratio : (1 // 70) ≡ (10 // 49) *ℚ (7 // 100)
+unfolding field_computes
+eq_200_500_ratio = sound refl
+
+pub witness_flagship_200_500 :
+    ExactComplianceMmPerN 200 5
+    × ExactComplianceMmPerN 500 2
+    × (series_compliance 5 2 ≡ 7)
+    × (series_stretch_compliance 10 5 2 ≡ 70)
+    × (series_stiffness_rat 200 500 ≡ 1000 // 7)
+    × (series_stretch_rat 10 200 500 ≡ 7 // 100)
+    × (elastic_energy_fx_rat 10 (series_stretch_rat 10 200 500) ≡ 7 // 20)
+    × (parallel_stretch_rat 10 200 500 ≡ 1 // 70)
+    × (((10 * 200) // (200 + 500) ≡ 20 // 7) × ((10 * 500) // (200 + 500) ≡ 50 // 7))
+    × (parallel_stretch_rat 10 200 500 ≡ (10 // 49) *ℚ series_stretch_rat 10 200 500)
+    × RigidBarPureTranslationRat 200 500 5 7
+    × ¬ RigidBarPureTranslationRat 200 500 1 2
+    × (bar_compliance_rat 200 500 5 7 ≡ 1 // 700)
+    × (bar_compliance_rat 200 500 1 2 ≡ 7 // 4000)
+    × (bar_compliance_rat 200 500 5 7 <ℚ bar_compliance_rat 200 500 1 2)
+witness_flagship_200_500 =
+    let xs_eq : series_stretch_rat 10 200 500 ≡ 7 // 100 =
+      sym (series_stretch_pos 10 199 499) ∙ eq_200_500_xs in
+    (
+      (compliance_conversion_iff 200 5).1 (omega, omega, refl),
+      (compliance_conversion_iff 500 2).1 (omega, omega, refl),
+      refl,
+      refl,
+      series_stiffness_formula 200 500 omega omega ∙ eq_200_500_ks,
+      xs_eq,
+      ap (elastic_energy_fx_rat 10) xs_eq ∙ eq_200_500_es,
+      eq_200_500_xp,
+      (eq_200_500_f1, eq_200_500_f2),
+      eq_200_500_xp ∙ eq_200_500_ratio ∙ ap (λ (t : ℚ). (10 // 49) *ℚ t) (sym xs_eq),
+      (rigid_bar_no_tilt_iff 200 500 5 7).1 (omega, omega, omega, omega, refl),
+      λ h.
+        let (_, _, _, _, eq) = (rigid_bar_no_tilt_iff 200 500 1 2).0 h in
+        absurd (omega eq),
+      eq_200_500_bar_5_7,
+      eq_200_500_bar_mid,
+      subst (λ (t : ℚ). t <ℚ bar_compliance_rat 200 500 1 2) (sym eq_200_500_bar_5_7)
+        (subst (λ (t : ℚ). (1 // 700) <ℚ t) (sym eq_200_500_bar_mid) lt_bar_5_7_mid)
+    )
+
+-- §6 u8 unit-error benchmark: k1 = 100 N/m (c1 = 10 mm/N), k2 = 250 N/m (c2 = 4 mm/N), F = 10 N.
+--   * Correct series: c_eq = 14 mm/N, x_s = 140 mm, k_s = 500/7 N/m;
+--   * Error A (stiffness sum 350 N/m) gives x_p = 200/7 mm = (10/49) * 140 mm.
+eq_100_250_ks : (100 * 250) // (100 + 250) ≡ 500 // 7
+unfolding field_computes
+eq_100_250_ks = sound refl
+
+pub witness_u8_unit_error_100_250 :
+    ExactComplianceMmPerN 100 10
+    × ExactComplianceMmPerN 250 4
+    × (series_compliance 10 4 ≡ 14)
+    × (series_stretch_compliance 10 10 4 ≡ 140)
+    × (series_stiffness_rat 100 250 ≡ 500 // 7)
+    × ¬ (4 * (100 * 250) ≡ (100 + 250) * (100 + 250))
+witness_u8_unit_error_100_250 = (
+    (compliance_conversion_iff 100 10).1 (omega, omega, refl),
+    (compliance_conversion_iff 250 4).1 (omega, omega, refl),
+    refl,
+    refl,
+    series_stiffness_formula 100 250 omega omega ∙ eq_100_250_ks,
+    λ eq. absurd (omega ((am_hm_eq_iff 100 250).0 eq))
+)
+
+-- Discharge casts, overflow checks, and postconditions across all 9 #[total] functions.
+pub ruleset default_tactic = (
+    auto,
+    u8_sum_bound_u16,
+    u8_stretch_bound_u32,
+    u16_mul_bound_u32,
+    u16_sum_bound_u32,
+    u16_series_stretch_num_bound_u64,
+    compliance_conversion_iff,
+    series_stiffness_rat_of_pos,
+    series_stretch_rat_of_pos,
+    parallel_stiffness_of_pos,
+    parallel_stretch_rat_of_pos,
+    parallel_load_share_of_pos,
+    rigid_bar_no_tilt_iff
+)

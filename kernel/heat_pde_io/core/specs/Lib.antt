@@ -1,0 +1,195 @@
+-- Specifications for Stage 2/3 Flagship: Whole-Rod Multi-Step 1D Heat Diffusion PDE (FTCS)
+-- with strict physical CFL (0 < alpha, 0 < dt, 0 < dx, r <= 1/2), wider u32 fixed-point
+-- temperatures, and verified round-half-to-even directly in native.Rat (Q).
+--
+-- Continuous model (docs/flagship.md, Stage 2 & Stage 3):
+--   du/dt = alpha * d^2 u / dx^2 on x in [0, L], t in [0, T], alpha > 0,
+--   homogeneous Dirichlet BCs u(0, t) = u(L, t) = 0,
+--   sine-mode IC u(x, 0) = U_0 * sin(pi * x / L),
+--   exact solution u_exact(x, t) = U_0 * exp(-alpha * (pi / L)^2 * t) * sin(pi * x / L).
+--
+-- Anti-cheating invariants:
+--   1. StrictCflStableRat states 0 < alpha, 0 < dt, 0 < dx, and (alpha * dt) / (dx^2) <= 1/2
+--      directly in native.Rat (Q), rejecting degenerate alpha == 0 or dt == 0 (r = 0).
+--   2. RoundHalfEvenRat states |exact - nat rounded| <= 1/2 and midpoint tie-to-even
+--      directly in native.Rat (Q), uniquely determining round-half-to-even without
+--      mentioning division or remainder arithmetic.
+--   3. rod_evolve_rat states the exact multi-step rational whole-rod FTCS recurrence
+--      with homogeneous Dirichlet boundaries directly in native.Rat (Q).
+--   4. RodErrWithinSteps proves unconditionally across ALL M steps that every node j
+--      of the compiled multi-step fixed-point solver stays within M/2 ULP of rod_evolve_rat.
+
+from Prim.Native.Nat use max, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from native.Bool use eqb, ltb
+from native.List use get_or
+from native.Rat use
+    abs, nat, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, true, ◌&&◌
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌
+
+-- ---- Exact rational FTCS & strict physical CFL specifications (native.Rat) ----
+
+-- Mesh Fourier number r = (alpha * dt) / (dx^2) in Q.
+abbrev pub fourier_rat : ℕ → ℕ → ℕ → ℚ
+fourier_rat alpha dt dx = (alpha * dt) // (dx * dx)
+
+-- Strict physical CFL stability domain in Q:
+--   alpha > 0, dt > 0, dx > 0, and r = (alpha * dt) / (dx^2) <= 1/2.
+-- Rejects degenerate r = 0 (alpha == 0 or dt == 0) and dx == 0.
+unfoldable pub StrictCflStableRat : ℕ → ℕ → ℕ → Type 0
+StrictCflStableRat alpha dt dx =
+    (0 < alpha) × (0 < dt) × (0 < dx) × (fourier_rat alpha dt dx ≤ℚ (1 // 2))
+
+-- Cleared-denominator natural-number equivalent of StrictCflStableRat.
+unfoldable pub StrictCflStableNat : ℕ → ℕ → ℕ → Type 0
+StrictCflStableNat alpha dt dx =
+    (0 < alpha) × (0 < dt) × (0 < dx) × (2 * (alpha * dt) ≤ dx * dx)
+
+-- Exact rational three-point FTCS convex combination in Q.
+abbrev pub ftcs_rat_eval : ℚ → ℚ → ℚ → ℚ → ℚ
+ftcs_rat_eval r ul uc ur = r *ℚ ul +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ uc +ℚ r *ℚ ur
+
+-- Exact unsimplified rational FTCS interior stencil in Q.
+abbrev pub ftcs_step_rat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℚ
+ftcs_step_rat alpha dt dx ul uc ur =
+    ftcs_rat_eval (fourier_rat alpha dt dx) (nat ul) (nat uc) (nat ur)
+
+-- Nearest-integer rounding accuracy contract: |exact - rounded| <= 1/2 ULP.
+unfoldable pub HalfUlpClose : ℚ → ℕ → Type 0
+HalfUlpClose exact rounded = abs (exact -ℚ nat rounded) ≤ℚ (1 // 2)
+
+-- Parity predicate on N: n is even iff n - 2 * (n / 2) = 0.
+abbrev pub IsEven : ℕ → Type 0
+IsEven n = n - 2 * (n / 2) ≡ 0
+
+-- Exact rational round-half-to-even specification directly in native.Rat (Q):
+--   |exact - rounded| <= 1/2, and on exact midpoint ties (|exact - rounded| == 1/2),
+--   rounded must be even. Uniquely determines the rounded natural number for every x >= 0.
+unfoldable pub RoundHalfEvenRat : ℚ → ℕ → Type 0
+RoundHalfEvenRat exact rounded =
+    HalfUlpClose exact rounded
+    × ((abs (exact -ℚ nat rounded) ≡ (1 // 2)) → IsEven rounded)
+
+-- Exact discrete von Neumann amplification factor g(r, s) = 1 - 4 * r * s.
+abbrev pub mode_amp_rat : ℚ → ℚ → ℚ
+mode_amp_rat r s = 𝟙 -ℚ nat 4 *ℚ r *ℚ s
+
+-- ---- Cleared-denominator natural-number FTCS & round-half-to-even model ----
+
+abbrev pub ftcs_den : ℕ → ℕ
+ftcs_den dx = dx * dx
+
+abbrev pub ftcs_num : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+ftcs_num alpha dt dx ul uc ur =
+    (alpha * dt) * ul + (dx * dx - 2 * (alpha * dt)) * uc + (alpha * dt) * ur
+
+-- Exact natural-number round-half-to-even quotient of num / d (for d > 0).
+abbrev pub round_even_nat : ℕ → ℕ → ℕ
+round_even_nat num d =
+    let q = num / d in
+    let rem = num - q * d in
+    let two_rem = 2 * rem in
+    cond (ltb d two_rem)
+        (q + 1)
+        (cond (eqb two_rem d)
+            (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1))
+            q)
+
+-- Round-half-to-even fixed-point FTCS interior update.
+abbrev pub ftcs_round_even_step : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+ftcs_round_even_step alpha dt dx ul uc ur =
+    round_even_nat (ftcs_num alpha dt dx ul uc ur) (ftcs_den dx)
+
+-- ---- Whole-rod multi-step PDE evolution (65-slot buffer, 2 <= n_intervals <= 64, 1 <= steps <= 1024) ----
+
+-- Tabulate [f offset, f (offset + 1), ..., f (offset + count - 1)].
+abbrev pub tabulate : {A : Type 0} → ℕ → ℕ → (ℕ → A) → List A
+tabulate zero _ _ = []
+tabulate (suc count) offset f = f offset ∷ tabulate count (suc offset) f
+
+-- Canonical all-zero 65-node rod buffer.
+abbrev pub zero_rod : List ℕ
+zero_rod = tabulate 65 0 (λ _. 0)
+
+-- Clean initial rod: retains active nodes 0..=n_int and zeroes inactive tail slots j > n_int.
+abbrev pub rod_init_node : ℕ → List ℕ → ℕ → ℕ
+rod_init_node n_int u j = cond (ltb j (suc n_int)) (get_or u j 0) 0
+
+abbrev pub rod_init_clean : ℕ → List ℕ → List ℕ
+rod_init_clean n_int u = tabulate 65 0 (rod_init_node n_int u)
+
+-- Single whole-rod fixed-point FTCS node update:
+--   enforces homogeneous Dirichlet BCs at j = 0 and j = n_int, zeroes inactive tail j > n_int,
+--   and applies ftcs_round_even_step at every interior node 1 <= j < n_int.
+abbrev pub rod_step_node : ℕ → ℕ → ℕ → ℕ → List ℕ → ℕ → ℕ
+rod_step_node alpha dt dx n_int u j =
+    cond (ltb 0 j && ltb j n_int)
+        (ftcs_round_even_step alpha dt dx
+            (get_or u (j - 1) 0) (get_or u j 0) (get_or u (j + 1) 0))
+        0
+
+abbrev pub rod_step_fixed : ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+rod_step_fixed alpha dt dx n_int u = tabulate 65 0 (rod_step_node alpha dt dx n_int u)
+
+-- Multi-step whole-rod fixed-point FTCS evolution for `m` time steps.
+abbrev pub rod_evolve_fixed : ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ
+rod_evolve_fixed _ _ _ _ zero u = u
+rod_evolve_fixed alpha dt dx n_int (suc m) u =
+    rod_step_fixed alpha dt dx n_int (rod_evolve_fixed alpha dt dx n_int m u)
+
+-- Maximum nodal value over the active initial rod 0..=n_int.
+abbrev pub rod_max_go : ℕ → List ℕ → ℕ
+rod_max_go zero u = get_or u 0 0
+rod_max_go (suc k) u = max (rod_max_go k u) (get_or u (suc k) 0)
+
+abbrev pub rod_max_nat : ℕ → List ℕ → ℕ
+rod_max_nat n_int u = rod_max_go n_int u
+
+-- Exact rational whole-rod multi-step FTCS evolution directly in native.Rat (Q).
+abbrev pub rod_init_rat : ℕ → List ℕ → ℕ → ℚ
+rod_init_rat n_int u j =
+    cond (ltb 0 j && ltb j n_int) (nat (get_or u j 0)) 𝟘
+
+abbrev pub rod_step_rat_fn : ℚ → ℕ → (ℕ → ℚ) → ℕ → ℚ
+rod_step_rat_fn r n_int f j =
+    cond (ltb 0 j && ltb j n_int)
+        (ftcs_rat_eval r (f (j - 1)) (f j) (f (j + 1)))
+        𝟘
+
+abbrev pub rod_evolve_rat : ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → ℕ → ℚ
+rod_evolve_rat _ _ _ n_int zero u j = rod_init_rat n_int u j
+rod_evolve_rat alpha dt dx n_int (suc m) u j =
+    rod_step_rat_fn (fourier_rat alpha dt dx) n_int
+        (rod_evolve_rat alpha dt dx n_int m u) j
+
+-- Complete whole-rod PDE input validity predicate:
+--   1. Strict physical CFL (0 < alpha, 0 < dt, 0 < dx, (alpha * dt) / dx^2 <= 1/2 in Q),
+--   2. Grid size 2 <= n_intervals <= 64 (3..=65 active nodes, >= 1 interior node),
+--   3. Step count 1 <= steps <= 1024,
+--   4. Homogeneous Dirichlet initial boundary coherence u[0] == 0 and u[n_intervals] == 0.
+unfoldable pub ValidRodInput : ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+ValidRodInput alpha dt dx n_int steps u =
+    StrictCflStableRat alpha dt dx
+    × (2 ≤ n_int) × (n_int ≤ 64)
+    × (1 ≤ steps) × (steps ≤ 1024)
+    × (get_or u 0 0 ≡ 0) × (get_or u n_int 0 ≡ 0)
+
+-- Whole-rod homogeneous Dirichlet boundary invariant.
+unfoldable pub RodDirichletZero : ℕ → List ℕ → Type 0
+RodDirichletZero n_int out =
+    (get_or out 0 0 ≡ 0) × (get_or out n_int 0 ≡ 0)
+
+-- Whole-rod global discrete maximum principle across all steps:
+--   every output slot j < 65 satisfies 0 <= out[j] <= max_{0 <= k <= n_int} init[k].
+unfoldable pub RodBoundedByInitMax : ℕ → List ℕ → List ℕ → Type 0
+RodBoundedByInitMax n_int init out =
+    (j : ℕ) → j < 65 → get_or out j 0 ≤ rod_max_nat n_int init
+
+-- Unconditional whole-rod multi-step l_inf rational FTCS error bound:
+--   every slot j < 65 stays within steps / 2 ULP of exact rational FTCS rod_evolve_rat.
+unfoldable pub RodErrWithinSteps : ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → List ℕ → Type 0
+RodErrWithinSteps alpha dt dx n_int steps init out =
+    (j : ℕ) → j < 65 →
+        abs (nat (get_or out j 0) -ℚ rod_evolve_rat alpha dt dx n_int steps init j)
+        ≤ℚ nat steps *ℚ (1 // 2)

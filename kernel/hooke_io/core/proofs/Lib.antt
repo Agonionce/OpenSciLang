@@ -1,0 +1,899 @@
+-- Zero-axiom AnTT proofs for Stage 2/3 Hooke's Law of Elasticity, Zero-Baseline
+-- Tare Subtraction, Proportional Yield Limit, Relative Stiffness Tolerance, & Exact
+-- Elastic Potential Energy (`openscilang_hooke_core`; Featured Task #18 `hooke-source`).
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_hooke_core.crate.needs use evaluate_hooke_flags-returns-goal
+from Rattle.openscilang_hooke_core.specs use
+    EnergyQuadrupleScaleRat, ExactHookeProportionalRat, RawLengthDistortedRat,
+    SofteningDeviationRat, StiffeningDeviationRat, SuperpositionSafeRat,
+    ValidHookeFrame, WithinToleranceRat,
+    elastic_energy_rat, energy_quad_b, exact_prop_b, flag_bit, hooke_flags_spec,
+    nat_eqb, nat_ltb, nat_pos_b, pred_energy_rat, rat_eqb, rat_ltb, raw_distorted_b,
+    secant_stiffness_rat, softening_b, stiffening_b, superpos_safe_b, two_u1_spec,
+    two_u2_spec, u16_le, u_pred_den_spec, u_pred_num_spec, valid_hooke_b, within_tol_b
+from native.Bool use leb, leb-eq-false_iff, leb-eq-true_iff
+from native.Nat use le_of_mul-le-mul_right, mul-le-mul, suc-pred-eq_of_pos
+from native.Rat use
+    Below-of_≤, ≤_of_Below, field_computes, leb as rat_leb, leb→≤, mk, nat, sound,
+    ≤→leb, ≤_antisymm, ≤_refl, ℚ, ◌*◌ as ◌*ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+from native.Rat.Frac use frac
+from std.Bool use Bool, cond, false, false≢true, not, true, ◌&&◌
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Overflow bounds & arithmetic helpers
+
+pub u16_mul_u64_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a * b ≤ 4294836225
+u16_mul_u64_bound a b ha hb = mul-le-mul ha hb
+
+pub u16_cube_u64_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535
+    → a * (b * b) ≤ 281462092005375
+u16_cube_u64_bound a b ha hb = mul-le-mul ha (mul-le-mul hb hb)
+
+pub tol_mul_u64_bound : (c p : ℕ) → c ≤ 150 → p ≤ 4294836225 → c * p ≤ 644225433750
+tol_mul_u64_bound c p hc hp = mul-le-mul hc hp
+
+pub flag_bit_bound : (b : Bool) (mask : ℕ) → flag_bit b mask ≤ mask
+flag_bit_bound true _ = omega
+flag_bit_bound false _ = omega
+
+-- ── 2. Boolean & native.Rat fraction bridges
+
+T_iff_true : (b : Bool) → T b ↔ (b ≡ true)
+T_iff_true true = (λ _. refl, λ _. tt)
+T_iff_true false = (λ h. absurd h, λ e. absurd (false≢true e))
+
+and_true_iff : (a b : Bool) → ((a && b) ≡ true) ↔ ((a ≡ true) × (b ≡ true))
+and_true_iff true true = (λ _. (refl, refl), λ _. refl)
+and_true_iff true false = (λ h. absurd (false≢true h), λ (_, hb). absurd (false≢true hb))
+and_true_iff false _ = (λ h. absurd (false≢true h), λ (ha, _). absurd (false≢true ha))
+
+not_true_iff : (b : Bool) → (not b ≡ true) ↔ (¬ (b ≡ true))
+not_true_iff true = (λ h. absurd (false≢true h), λ h. absurd (h refl))
+not_true_iff false = (λ _. λ e. false≢true e, λ _. refl)
+
+bool_eq_of_iff : (a b : Bool) → ((a ≡ true) ↔ (b ≡ true)) → a ≡ b
+bool_eq_of_iff true true _ = refl
+bool_eq_of_iff true false h = absurd (false≢true (h.0 refl))
+bool_eq_of_iff false true h = absurd (false≢true (h.1 refl))
+bool_eq_of_iff false false _ = refl
+
+nat_pos_b_iff : (n : ℕ) → (nat_pos_b n ≡ true) ↔ (0 < n)
+nat_pos_b_iff zero = (λ h. absurd (false≢true h), λ h. absurd (omega h))
+nat_pos_b_iff (suc _) = (λ _. omega, λ _. refl)
+
+nat_ltb_iff : (a b : ℕ) → (nat_ltb a b ≡ true) ↔ (a < b)
+nat_ltb_iff a b = (λ h. omega ((leb-eq-true_iff (suc a) b).0 h),
+                   λ h. (leb-eq-true_iff (suc a) b).1 omega)
+
+nat_eqb_iff : (a b : ℕ) → (nat_eqb a b ≡ true) ↔ (a ≡ b)
+nat_eqb_iff a b = (
+    λ h.
+      let (h1, h2) = (and_true_iff (leb a b) (leb b a)).0 h in
+      omega ((leb-eq-true_iff a b).0 h1, (leb-eq-true_iff b a).0 h2),
+    λ e.
+      (and_true_iff (leb a b) (leb b a)).1
+        ((leb-eq-true_iff a b).1 omega, (leb-eq-true_iff b a).1 omega)
+)
+
+rat_eqb_iff : (x y : ℚ) → (rat_eqb x y ≡ true) ↔ (x ≡ y)
+rat_eqb_iff x y = (
+    λ h.
+      let (h1, h2) = (and_true_iff (rat_leb x y) (rat_leb y x)).0 h in
+      ≤_antisymm x y (leb→≤ x y ((T_iff_true _).1 h1)) (leb→≤ y x ((T_iff_true _).1 h2)),
+    λ e.
+      let h1 : x ≤ℚ y = subst (λ t. x ≤ℚ t) e (≤_refl x) in
+      let h2 : y ≤ℚ x = subst (λ t. t ≤ℚ x) e (≤_refl x) in
+      (and_true_iff (rat_leb x y) (rat_leb y x)).1
+        ((T_iff_true _).0 (≤→leb x y h1), (T_iff_true _).0 (≤→leb y x h2))
+)
+
+rat_leb_iff : (x y : ℚ) → (rat_leb x y ≡ true) ↔ (x ≤ℚ y)
+rat_leb_iff x y = (
+    λ h. leb→≤ x y ((T_iff_true _).1 h),
+    λ h. (T_iff_true _).0 (≤→leb x y h)
+)
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+mul_div_as_frac : (c a k : ℕ) → ((c // 100) *ℚ (a // suc k)) ≡ mk (frac (c * a) 0 (99 + 100 * k))
+unfolding field_computes
+mul_div_as_frac c a k = sound omega
+
+frac_le_iff : (a k1 b k2 : ℕ) → ((a // suc k1) ≤ℚ (b // suc k2)) ↔ (a * suc k2 ≤ b * suc k1)
+frac_le_iff a k1 b k2 = (
+    λ h.
+      let h' : mk (frac a 0 k1) ≤ℚ mk (frac b 0 k2) =
+          subst (λ t. t ≤ℚ mk (frac b 0 k2)) (div_as_frac a k1)
+            (subst (λ t. (a // suc k1) ≤ℚ t) (div_as_frac b k2) h) in
+      omega (Below-of_≤ (frac a 0 k1) (frac b 0 k2) h'),
+    λ hle.
+      let h' : mk (frac a 0 k1) ≤ℚ mk (frac b 0 k2) =
+          ≤_of_Below (frac a 0 k1) (frac b 0 k2) (omega hle) in
+      subst (λ t. t ≤ℚ (b // suc k2)) (sym (div_as_frac a k1))
+        (subst (λ t. mk (frac a 0 k1) ≤ℚ t) (sym (div_as_frac b k2)) h')
+)
+
+frac_eq_iff : (a k1 b k2 : ℕ) → ((a // suc k1) ≡ (b // suc k2)) ↔ (a * suc k2 ≡ b * suc k1)
+frac_eq_iff a k1 b k2 = (
+    λ eq.
+      let h1 : (a // suc k1) ≤ℚ (b // suc k2) = subst (λ t. (a // suc k1) ≤ℚ t) eq (≤_refl _) in
+      let h2 : (b // suc k2) ≤ℚ (a // suc k1) = subst (λ t. t ≤ℚ (a // suc k1)) eq (≤_refl _) in
+      omega ((frac_le_iff a k1 b k2).0 h1, (frac_le_iff b k2 a k1).0 h2),
+    λ eq_n.
+      ≤_antisymm (a // suc k1) (b // suc k2)
+        ((frac_le_iff a k1 b k2).1 (omega eq_n))
+        ((frac_le_iff b k2 a k1).1 (omega eq_n))
+)
+
+frac_lt_iff : (a k1 b k2 : ℕ) → ((a // suc k1) <ℚ (b // suc k2)) ↔ (a * suc k2 < b * suc k1)
+frac_lt_iff a k1 b k2 = (
+    λ hlt.
+      elim (nat_le_dec (b * suc k1) (a * suc k2)) [
+        | inl hle ↦ absurd (hlt ((frac_le_iff b k2 a k1).1 hle))
+        | inr hlt' ↦ hlt'
+      ],
+    λ hlt_n hle. omega (hlt_n, (frac_le_iff b k2 a k1).0 hle)
+)
+  where
+    nat_le_dec : (m n : ℕ) → (m ≤ n) ⊎ (n < m)
+    nat_le_dec zero n = inl omega
+    nat_le_dec (suc m) zero = inr omega
+    nat_le_dec (suc m) (suc n) =
+        elim (nat_le_dec m n) [
+          | inl h ↦ inl omega
+          | inr h ↦ inr omega
+        ]
+
+rat_ltb_iff : (x y : ℚ) → (rat_ltb x y ≡ true) ↔ (x <ℚ y)
+rat_ltb_iff x y = (
+    λ h hyx. (not_true_iff (rat_leb y x)).0 h ((rat_leb_iff y x).1 hyx),
+    λ hlt. (not_true_iff (rat_leb y x)).1 (λ h. hlt ((rat_leb_iff y x).0 h))
+)
+
+scaled_le_frac_iff : (c a k1 b k2 : ℕ)
+    → (((c // 100) *ℚ (a // suc k1)) ≤ℚ (b // suc k2))
+      ↔ (c * (a * suc k2) ≤ 100 * (b * suc k1))
+scaled_le_frac_iff c a k1 b k2 = (
+    λ h.
+      let h' : mk (frac (c * a) 0 (99 + 100 * k1)) ≤ℚ mk (frac b 0 k2) =
+          subst (λ t. t ≤ℚ mk (frac b 0 k2)) (mul_div_as_frac c a k1)
+            (subst (λ t. ((c // 100) *ℚ (a // suc k1)) ≤ℚ t) (div_as_frac b k2) h) in
+      let hb = Below-of_≤ (frac (c * a) 0 (99 + 100 * k1)) (frac b 0 k2) h' in
+      omega hb,
+    λ hle.
+      let h' : mk (frac (c * a) 0 (99 + 100 * k1)) ≤ℚ mk (frac b 0 k2) =
+          ≤_of_Below (frac (c * a) 0 (99 + 100 * k1)) (frac b 0 k2) (omega hle) in
+      subst (λ t. t ≤ℚ (b // suc k2)) (sym (mul_div_as_frac c a k1))
+        (subst (λ t. mk (frac (c * a) 0 (99 + 100 * k1)) ≤ℚ t) (sym (div_as_frac b k2)) h')
+)
+
+frac_le_scaled_iff : (b k2 c a k1 : ℕ)
+    → ((b // suc k2) ≤ℚ ((c // 100) *ℚ (a // suc k1)))
+      ↔ (100 * (b * suc k1) ≤ c * (a * suc k2))
+frac_le_scaled_iff b k2 c a k1 = (
+    λ h.
+      let h' : mk (frac b 0 k2) ≤ℚ mk (frac (c * a) 0 (99 + 100 * k1)) =
+          subst (λ t. t ≤ℚ mk (frac (c * a) 0 (99 + 100 * k1))) (div_as_frac b k2)
+            (subst (λ t. (b // suc k2) ≤ℚ t) (mul_div_as_frac c a k1) h) in
+      let hb = Below-of_≤ (frac b 0 k2) (frac (c * a) 0 (99 + 100 * k1)) h' in
+      omega hb,
+    λ hle.
+      let h' : mk (frac b 0 k2) ≤ℚ mk (frac (c * a) 0 (99 + 100 * k1)) =
+          ≤_of_Below (frac b 0 k2) (frac (c * a) 0 (99 + 100 * k1)) (omega hle) in
+      subst (λ t. t ≤ℚ ((c // 100) *ℚ (a // suc k1))) (sym (div_as_frac b k2))
+        (subst (λ t. mk (frac b 0 k2) ≤ℚ t) (sym (mul_div_as_frac c a k1)) h')
+)
+
+-- ── 3. Anti-cheating native.Rat <-> natural-number equivalences for all 8 flags
+
+pub hooke_proportional_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct × (f1 * (l2 - l0) ≡ f2 * (l1 - l0)))
+unfolding ExactHookeProportionalRat
+hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ (hv, eq_q).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let eq_q' : (f1 // suc (pred (l1 - l0))) ≡ (f2 // suc (pred (l2 - l0))) =
+          subst (λ a. (f1 // a) ≡ (f2 // suc (pred (l2 - l0)))) (sym e1)
+            (subst (λ b. (f1 // (l1 - l0)) ≡ (f2 // b)) (sym e2) eq_q) in
+      let eq_n' = (frac_eq_iff f1 (pred (l1 - l0)) f2 (pred (l2 - l0))).0 eq_q' in
+      (hv, subst (λ a. f1 * (l2 - l0) ≡ f2 * a) e1
+             (subst (λ b. f1 * b ≡ f2 * suc (pred (l1 - l0))) e2 eq_n')),
+    λ (hv, eq_n).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let eq_n' : f1 * suc (pred (l2 - l0)) ≡ f2 * suc (pred (l1 - l0)) =
+          subst (λ a. f1 * suc (pred (l2 - l0)) ≡ f2 * a) (sym e1)
+            (subst (λ b. f1 * b ≡ f2 * (l1 - l0)) (sym e2) eq_n) in
+      let eq_q' = (frac_eq_iff f1 (pred (l1 - l0)) f2 (pred (l2 - l0))).1 eq_n' in
+      (hv, subst (λ a. (f1 // a) ≡ (f2 // (l2 - l0))) e1
+             (subst (λ b. (f1 // suc (pred (l1 - l0))) ≡ (f2 // b)) e2 eq_q'))
+)
+
+pub within_tolerance_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → WithinToleranceRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+         × ((100 - tol_pct) * (f1 * (l2 - l0)) ≤ 100 * (f2 * (l1 - l0)))
+         × (100 * (f2 * (l1 - l0)) ≤ (100 + tol_pct) * (f1 * (l2 - l0))))
+unfolding WithinToleranceRat
+within_tolerance_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ (hv, hlo, hhi).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let hlo' : ((100 - tol_pct) // 100) *ℚ (f1 // suc (pred (l1 - l0))) ≤ℚ (f2 // suc (pred (l2 - l0))) =
+          subst (λ a. ((100 - tol_pct) // 100) *ℚ (f1 // a) ≤ℚ (f2 // suc (pred (l2 - l0)))) (sym e1)
+            (subst (λ b. ((100 - tol_pct) // 100) *ℚ (f1 // (l1 - l0)) ≤ℚ (f2 // b)) (sym e2) hlo) in
+      let hhi' : (f2 // suc (pred (l2 - l0))) ≤ℚ ((100 + tol_pct) // 100) *ℚ (f1 // suc (pred (l1 - l0))) =
+          subst (λ a. (f2 // suc (pred (l2 - l0))) ≤ℚ ((100 + tol_pct) // 100) *ℚ (f1 // a)) (sym e1)
+            (subst (λ b. (f2 // b) ≤ℚ ((100 + tol_pct) // 100) *ℚ (f1 // (l1 - l0))) (sym e2) hhi) in
+      let nlo = (scaled_le_frac_iff (100 - tol_pct) f1 (pred (l1 - l0)) f2 (pred (l2 - l0))).0 hlo' in
+      let nhi = (frac_le_scaled_iff f2 (pred (l2 - l0)) (100 + tol_pct) f1 (pred (l1 - l0))).0 hhi' in
+      (hv,
+       subst (λ a. (100 - tol_pct) * (f1 * (l2 - l0)) ≤ 100 * (f2 * a)) e1
+         (subst (λ b. (100 - tol_pct) * (f1 * b) ≤ 100 * (f2 * suc (pred (l1 - l0)))) e2 nlo),
+       subst (λ a. 100 * (f2 * a) ≤ (100 + tol_pct) * (f1 * (l2 - l0))) e1
+         (subst (λ b. 100 * (f2 * suc (pred (l1 - l0))) ≤ (100 + tol_pct) * (f1 * b)) e2 nhi)),
+    λ (hv, nlo, nhi).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let nlo' : (100 - tol_pct) * (f1 * suc (pred (l2 - l0))) ≤ 100 * (f2 * suc (pred (l1 - l0))) =
+          subst (λ a. (100 - tol_pct) * (f1 * suc (pred (l2 - l0))) ≤ 100 * (f2 * a)) (sym e1)
+            (subst (λ b. (100 - tol_pct) * (f1 * b) ≤ 100 * (f2 * (l1 - l0))) (sym e2) nlo) in
+      let nhi' : 100 * (f2 * suc (pred (l1 - l0))) ≤ (100 + tol_pct) * (f1 * suc (pred (l2 - l0))) =
+          subst (λ a. 100 * (f2 * a) ≤ (100 + tol_pct) * (f1 * suc (pred (l2 - l0)))) (sym e1)
+            (subst (λ b. 100 * (f2 * (l1 - l0)) ≤ (100 + tol_pct) * (f1 * b)) (sym e2) nhi) in
+      let hlo' = (scaled_le_frac_iff (100 - tol_pct) f1 (pred (l1 - l0)) f2 (pred (l2 - l0))).1 nlo' in
+      let hhi' = (frac_le_scaled_iff f2 (pred (l2 - l0)) (100 + tol_pct) f1 (pred (l1 - l0))).1 nhi' in
+      (hv,
+       subst (λ a. ((100 - tol_pct) // 100) *ℚ (f1 // a) ≤ℚ (f2 // (l2 - l0))) e1
+         (subst (λ b. ((100 - tol_pct) // 100) *ℚ (f1 // suc (pred (l1 - l0))) ≤ℚ (f2 // b)) e2 hlo'),
+       subst (λ a. (f2 // (l2 - l0)) ≤ℚ ((100 + tol_pct) // 100) *ℚ (f1 // a)) e1
+         (subst (λ b. (f2 // b) ≤ℚ ((100 + tol_pct) // 100) *ℚ (f1 // suc (pred (l1 - l0)))) e2 hhi'))
+)
+
+pub superposition_safe_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → SuperpositionSafeRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct × ((l1 - l0) + (l2 - l0) ≤ x_yield))
+unfolding SuperpositionSafeRat
+superposition_safe_iff_nat _ _ _ _ _ _ _ = (λ h. h, λ h. h)
+
+pub raw_length_distorted_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → RawLengthDistortedRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct × (f1 * l2 ≢ f2 * l1))
+unfolding RawLengthDistortedRat
+raw_length_distorted_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ (hv, hneq).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred l1) ≡ l1 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred l2) ≡ l2 = suc-pred-eq_of_pos (omega hl2) in
+      (hv, λ eq_n.
+        let eq_n' : f1 * suc (pred l2) ≡ f2 * suc (pred l1) =
+            subst (λ a. f1 * suc (pred l2) ≡ f2 * a) (sym e1)
+              (subst (λ b. f1 * b ≡ f2 * l1) (sym e2) eq_n) in
+        let eq_q' = (frac_eq_iff f1 (pred l1) f2 (pred l2)).1 eq_n' in
+        let eq_q : (f1 // l1) ≡ (f2 // l2) =
+            subst (λ a. (f1 // a) ≡ (f2 // l2)) e1
+              (subst (λ b. (f1 // suc (pred l1)) ≡ (f2 // b)) e2 eq_q') in
+        hneq eq_q),
+    λ (hv, hneq_n).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred l1) ≡ l1 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred l2) ≡ l2 = suc-pred-eq_of_pos (omega hl2) in
+      (hv, λ eq_q.
+        let eq_q' : (f1 // suc (pred l1)) ≡ (f2 // suc (pred l2)) =
+            subst (λ a. (f1 // a) ≡ (f2 // suc (pred l2))) (sym e1)
+              (subst (λ b. (f1 // l1) ≡ (f2 // b)) (sym e2) eq_q) in
+        let eq_n' = (frac_eq_iff f1 (pred l1) f2 (pred l2)).0 eq_q' in
+        let eq_n : f1 * l2 ≡ f2 * l1 =
+            subst (λ a. f1 * l2 ≡ f2 * a) e1
+              (subst (λ b. f1 * b ≡ f2 * suc (pred l1)) e2 eq_n') in
+        hneq_n eq_n)
+)
+
+pub stiffening_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct × (f1 * (l2 - l0) < f2 * (l1 - l0)))
+unfolding StiffeningDeviationRat
+stiffening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ (hv, hlt_q).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let hlt_q' : (f1 // suc (pred (l1 - l0))) <ℚ (f2 // suc (pred (l2 - l0))) =
+          subst (λ a. (f1 // a) <ℚ (f2 // suc (pred (l2 - l0)))) (sym e1)
+            (subst (λ b. (f1 // (l1 - l0)) <ℚ (f2 // b)) (sym e2) hlt_q) in
+      let hlt_n' = (frac_lt_iff f1 (pred (l1 - l0)) f2 (pred (l2 - l0))).0 hlt_q' in
+      (hv, subst (λ a. f1 * (l2 - l0) < f2 * a) e1
+             (subst (λ b. f1 * b < f2 * suc (pred (l1 - l0))) e2 hlt_n')),
+    λ (hv, hlt_n).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let hlt_n' : f1 * suc (pred (l2 - l0)) < f2 * suc (pred (l1 - l0)) =
+          subst (λ a. f1 * suc (pred (l2 - l0)) < f2 * a) (sym e1)
+            (subst (λ b. f1 * b < f2 * (l1 - l0)) (sym e2) hlt_n) in
+      let hlt_q' = (frac_lt_iff f1 (pred (l1 - l0)) f2 (pred (l2 - l0))).1 hlt_n' in
+      (hv, subst (λ a. (f1 // a) <ℚ (f2 // (l2 - l0))) e1
+             (subst (λ b. (f1 // suc (pred (l1 - l0))) <ℚ (f2 // b)) e2 hlt_q'))
+)
+
+pub softening_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct × (f2 * (l1 - l0) < f1 * (l2 - l0)))
+unfolding SofteningDeviationRat
+softening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ (hv, hlt_q).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let hlt_q' : (f2 // suc (pred (l2 - l0))) <ℚ (f1 // suc (pred (l1 - l0))) =
+          subst (λ a. (f2 // suc (pred (l2 - l0))) <ℚ (f1 // a)) (sym e1)
+            (subst (λ b. (f2 // b) <ℚ (f1 // (l1 - l0))) (sym e2) hlt_q) in
+      let hlt_n' = (frac_lt_iff f2 (pred (l2 - l0)) f1 (pred (l1 - l0))).0 hlt_q' in
+      (hv, subst (λ a. f2 * a < f1 * (l2 - l0)) e1
+             (subst (λ b. f2 * suc (pred (l1 - l0)) < f1 * b) e2 hlt_n')),
+    λ (hv, hlt_n).
+      let (_, _, hl1, hl2, _, _, _) = hv in
+      let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+      let e2 : suc (pred (l2 - l0)) ≡ l2 - l0 = suc-pred-eq_of_pos (omega hl2) in
+      let hlt_n' : f2 * suc (pred (l1 - l0)) < f1 * suc (pred (l2 - l0)) =
+          subst (λ a. f2 * a < f1 * suc (pred (l2 - l0))) (sym e1)
+            (subst (λ b. f2 * (l1 - l0) < f1 * b) (sym e2) hlt_n) in
+      let hlt_q' = (frac_lt_iff f2 (pred (l2 - l0)) f1 (pred (l1 - l0))).1 hlt_n' in
+      (hv, subst (λ a. (f2 // (l2 - l0)) <ℚ (f1 // a)) e1
+             (subst (λ b. (f2 // b) <ℚ (f1 // suc (pred (l1 - l0)))) e2 hlt_q'))
+)
+
+pub energy_quad_iff_nat : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → EnergyQuadrupleScaleRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ (ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct × (l2 - l0 ≡ 2 * (l1 - l0)) × (f2 ≡ 2 * f1))
+unfolding EnergyQuadrupleScaleRat
+energy_quad_iff_nat _ _ _ _ _ _ _ = (λ h. h, λ h. h)
+
+-- ── 4. Core Physical Theorems (zero axioms)
+
+-- Boundary exclusions (Failure Mode B yield limit & tare/load positivity).
+pub past_yield_x1_excluded : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → x_yield < l1 - l0 → ¬ ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+past_yield_x1_excluded _ _ _ _ _ _ _ hgt (_, _, _, _, hy1, _, _) = absurd (omega (hgt, hy1))
+
+pub past_yield_x2_excluded : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → x_yield < l2 - l0 → ¬ ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+past_yield_x2_excluded _ _ _ _ _ _ _ hgt (_, _, _, _, _, hy2, _) = absurd (omega (hgt, hy2))
+
+pub below_tare_l1_excluded : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → l1 ≤ l0 → ¬ ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+below_tare_l1_excluded _ _ _ _ _ _ _ hle (_, _, hl1, _, _, _, _) = absurd (omega (hle, hl1))
+
+pub below_tare_l2_excluded : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → l2 ≤ l0 → ¬ ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+below_tare_l2_excluded _ _ _ _ _ _ _ hle (_, _, _, hl2, _, _, _) = absurd (omega (hle, hl2))
+
+pub zero_f1_excluded : (l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ¬ ValidHookeFrame 0 l1 f2 l2 l0 x_yield tol_pct
+zero_f1_excluded _ _ _ _ _ _ (hf1, _, _, _, _, _, _) = absurd (omega hf1)
+
+pub zero_f2_excluded : (f1 l1 l2 l0 x_yield tol_pct : ℕ)
+    → ¬ ValidHookeFrame f1 l1 0 l2 l0 x_yield tol_pct
+zero_f2_excluded _ _ _ _ _ _ (_, hf2, _, _, _, _, _) = absurd (omega hf2)
+
+-- Exact stiffness trichotomy (pairwise disjoint & exhaustive on every valid frame).
+pub exact_disjoint_stiffening : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → ¬ StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+exact_disjoint_stiffening f1 l1 f2 l2 l0 x_yield tol_pct he hs =
+    let (_, eq) = (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 he in
+    let (_, lt) = (stiffening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 hs in
+    absurd (omega (eq, lt))
+
+pub exact_disjoint_softening : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → ¬ SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+exact_disjoint_softening f1 l1 f2 l2 l0 x_yield tol_pct he hs =
+    let (_, eq) = (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 he in
+    let (_, lt) = (softening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 hs in
+    absurd (omega (eq, lt))
+
+pub stiffening_disjoint_softening : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → ¬ SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+stiffening_disjoint_softening f1 l1 f2 l2 l0 x_yield tol_pct h1 h2 =
+    let (_, lt1) = (stiffening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 h1 in
+    let (_, lt2) = (softening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 h2 in
+    absurd (omega (lt1, lt2))
+
+nat_trichotomy : (a b : ℕ) → (a ≡ b) ⊎ (a < b) ⊎ (b < a)
+nat_trichotomy zero zero = inl refl
+nat_trichotomy zero (suc _) = inr (inl omega)
+nat_trichotomy (suc _) zero = inr (inr omega)
+nat_trichotomy (suc m) (suc n) =
+    elim (nat_trichotomy m n) [
+      | inl e ↦ inl (ap suc e)
+      | inr (inl h) ↦ inr (inl omega)
+      | inr (inr h) ↦ inr (inr omega)
+    ]
+
+pub stiffness_trichotomy_exhaustive : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ⊎ StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ⊎ SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+stiffness_trichotomy_exhaustive f1 l1 f2 l2 l0 x_yield tol_pct hv =
+    elim (nat_trichotomy (f1 * (l2 - l0)) (f2 * (l1 - l0))) [
+      | inl eq ↦ inl ((hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).1 (hv, eq))
+      | inr (inl lt) ↦ inr (inl ((stiffening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).1 (hv, lt)))
+      | inr (inr gt) ↦ inr (inr ((softening_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).1 (hv, gt)))
+    ]
+
+-- Failure Mode A theorem: nonzero tare l0 > 0 ALWAYS distorts raw total-length ratio whenever f1 != f2!
+mul_eq_cancel_right : (a b c : ℕ) → 0 < c → a * c ≡ b * c → a ≡ b
+mul_eq_cancel_right a b c hc eq =
+    let h1 : a ≤ b = le_of_mul-le-mul_right (omega eq) hc in
+    let h2 : b ≤ a = le_of_mul-le-mul_right (omega eq) hc in
+    omega (h1, h2)
+
+pub raw_length_distorted_of_nonzero_tare : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → 0 < l0 → f1 ≢ f2
+    → RawLengthDistortedRat f1 l1 f2 l2 l0 x_yield tol_pct
+raw_length_distorted_of_nonzero_tare f1 l1 f2 l2 l0 x_yield tol_pct hprop hl0 hne =
+    let (hv, eq_sub) = (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 hprop in
+    let (_, _, hl1, hl2, _, _, _) = hv in
+    (raw_length_distorted_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).1
+      (hv, λ eq_raw.
+        let el1 : (l1 - l0) + l0 ≡ l1 = omega hl1 in
+        let el2 : (l2 - l0) + l0 ≡ l2 = omega hl2 in
+        let e_f1l0 : f1 * l0 ≡ f2 * l0 =
+            let e_sub_raw : f1 * ((l2 - l0) + l0) ≡ f2 * ((l1 - l0) + l0) =
+                subst (λ a. f1 * a ≡ f2 * ((l1 - l0) + l0)) (sym el2)
+                  (subst (λ b. f1 * l2 ≡ f2 * b) (sym el1) eq_raw) in
+            omega (e_sub_raw, eq_sub) in
+        hne (mul_eq_cancel_right f1 f2 l0 hl0 e_f1l0))
+
+-- Baseline-shift invariance: shifting (l1, l2, l0) by any + s preserves ExactHookeProportionalRat.
+pub hooke_baseline_shift_invariant : (f1 l1 f2 l2 l0 x_yield tol_pct s : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+      ↔ ExactHookeProportionalRat f1 (l1 + s) f2 (l2 + s) (l0 + s) x_yield tol_pct
+hooke_baseline_shift_invariant f1 l1 f2 l2 l0 x_yield tol_pct s = (
+    λ h.
+      let ((hf1, hf2, hl1, hl2, hy1, hy2, htol), eq) =
+          (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 h in
+      let e1 : (l1 + s) - (l0 + s) ≡ l1 - l0 = omega in
+      let e2 : (l2 + s) - (l0 + s) ≡ l2 - l0 = omega in
+      (hooke_proportional_iff_nat f1 (l1 + s) f2 (l2 + s) (l0 + s) x_yield tol_pct).1
+        ((hf1, hf2, omega hl1, omega hl2, omega (e1, hy1), omega (e2, hy2), htol),
+         subst (λ a. f1 * a ≡ f2 * ((l1 + s) - (l0 + s))) (sym e2)
+           (subst (λ b. f1 * (l2 - l0) ≡ f2 * b) (sym e1) eq)),
+    λ h.
+      let ((hf1, hf2, hl1, hl2, hy1, hy2, htol), eq) =
+          (hooke_proportional_iff_nat f1 (l1 + s) f2 (l2 + s) (l0 + s) x_yield tol_pct).0 h in
+      let e1 : (l1 + s) - (l0 + s) ≡ l1 - l0 = omega in
+      let e2 : (l2 + s) - (l0 + s) ≡ l2 - l0 = omega in
+      (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).1
+        ((hf1, hf2, omega hl1, omega hl2, omega (e1, hy1), omega (e2, hy2), htol),
+         subst (λ a. f1 * a ≡ f2 * (l1 - l0)) e2
+           (subst (λ b. f1 * ((l2 + s) - (l0 + s)) ≡ f2 * b) e1 eq))
+)
+
+-- Exact predicted Load-2 elastic potential energy rational identity in native.Rat:
+-- (f1 * x2^2) // (2 * x1) ≡ (1 // 2) *ℚ (f1 // x1) *ℚ nat (x2 * x2).
+pred_energy_rhs_as_frac : (f1 x2 k1 : ℕ)
+    → (1 // 2) *ℚ (f1 // suc k1) *ℚ nat (x2 * x2) ≡ mk (frac (f1 * (x2 * x2)) 0 (1 + 2 * k1))
+unfolding field_computes
+pred_energy_rhs_as_frac f1 x2 k1 = sound omega
+
+pred_energy_frac_lemma : (f1 x2 k1 : ℕ)
+    → ((f1 * (x2 * x2)) // (2 * suc k1))
+      ≡ (1 // 2) *ℚ (f1 // suc k1) *ℚ nat (x2 * x2)
+pred_energy_frac_lemma f1 x2 k1 =
+    let ed : 2 * suc k1 ≡ suc (1 + 2 * k1) = omega in
+    ap (λ d. (f1 * (x2 * x2)) // d) ed
+    ∙ div_as_frac (f1 * (x2 * x2)) (1 + 2 * k1)
+    ∙ sym (pred_energy_rhs_as_frac f1 x2 k1)
+
+pub pred_energy_rat_eq : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    → ((f1 * ((l2 - l0) * (l2 - l0))) // (2 * (l1 - l0)))
+      ≡ pred_energy_rat f1 l1 l2 l0
+pred_energy_rat_eq f1 l1 f2 l2 l0 x_yield tol_pct (_, _, hl1, _, _, _, _) =
+    let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+    subst (λ x1. ((f1 * ((l2 - l0) * (l2 - l0))) // (2 * x1))
+                 ≡ (1 // 2) *ℚ (f1 // x1) *ℚ nat ((l2 - l0) * (l2 - l0)))
+      e1 (pred_energy_frac_lemma f1 (l2 - l0) (pred (l1 - l0)))
+
+-- Under ExactHookeProportionalRat, predicted Load-2 energy equals exact U2 = (1/2) F2 x2 in Q!
+half_nat_as_frac : (m : ℕ) → (1 // 2) *ℚ nat m ≡ mk (frac m 0 1)
+unfolding field_computes
+half_nat_as_frac m = sound omega
+
+pred_energy_eq_u2_lemma : (f1 f2 k1 x2 : ℕ)
+    → f1 * x2 ≡ f2 * suc k1
+    → ((f1 * (x2 * x2)) // (2 * suc k1)) ≡ elastic_energy_rat f2 x2
+pred_energy_eq_u2_lemma f1 f2 k1 x2 eq =
+    let ed : 2 * suc k1 ≡ suc (1 + 2 * k1) = omega in
+    let e_mul : (f1 * (x2 * x2)) * 2 ≡ (f2 * x2) * suc (1 + 2 * k1) =
+        let e_assoc : f1 * (x2 * x2) ≡ (f1 * x2) * x2 = omega in
+        let e_step : (f1 * x2) * x2 ≡ (f2 * suc k1) * x2 = ap (λ z. z * x2) eq in
+        omega (e_assoc, e_step) in
+    ap (λ d. (f1 * (x2 * x2)) // d) ed
+    ∙ div_as_frac (f1 * (x2 * x2)) (1 + 2 * k1)
+    ∙ sound (omega e_mul)
+    ∙ sym (half_nat_as_frac (f2 * x2))
+
+pub pred_energy_matches_u2 : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → pred_energy_rat f1 l1 l2 l0 ≡ elastic_energy_rat f2 (l2 - l0)
+pred_energy_matches_u2 f1 l1 f2 l2 l0 x_yield tol_pct hprop =
+    let (hv, eq) = (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 hprop in
+    let (_, _, hl1, _, _, _, _) = hv in
+    let e1 : suc (pred (l1 - l0)) ≡ l1 - l0 = suc-pred-eq_of_pos (omega hl1) in
+    let eq' : f1 * (l2 - l0) ≡ f2 * suc (pred (l1 - l0)) =
+        subst (λ x1. f1 * (l2 - l0) ≡ f2 * x1) (sym e1) eq in
+    let h_u2 : ((f1 * ((l2 - l0) * (l2 - l0))) // (2 * (l1 - l0))) ≡ elastic_energy_rat f2 (l2 - l0) =
+        subst (λ x1. ((f1 * ((l2 - l0) * (l2 - l0))) // (2 * x1)) ≡ elastic_energy_rat f2 (l2 - l0))
+          e1 (pred_energy_eq_u2_lemma f1 f2 (pred (l1 - l0)) (l2 - l0) eq') in
+    sym (pred_energy_rat_eq f1 l1 f2 l2 l0 x_yield tol_pct hv) ∙ h_u2
+
+-- Exact Hooke doubling implies ExactHookeProportionalRat AND 4x elastic energy scaling in Q!
+energy_quad_rat_lemma : (f1 x1 : ℕ)
+    → elastic_energy_rat (2 * f1) (2 * x1) ≡ nat 4 *ℚ elastic_energy_rat f1 x1
+unfolding field_computes
+energy_quad_rat_lemma f1 x1 = sound omega
+
+pub energy_quadruples_on_double_load : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → EnergyQuadrupleScaleRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+      × (elastic_energy_rat f2 (l2 - l0) ≡ nat 4 *ℚ elastic_energy_rat f1 (l1 - l0))
+energy_quadruples_on_double_load f1 l1 f2 l2 l0 x_yield tol_pct hq =
+    let (hv, ex2, ef2) = (energy_quad_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 hq in
+    let hprop : ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct =
+        (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).1
+          (hv, rw (ex2, ef2) omega) in
+    let h4 : elastic_energy_rat f2 (l2 - l0) ≡ nat 4 *ℚ elastic_energy_rat f1 (l1 - l0) =
+        rw (ex2, ef2) (energy_quad_rat_lemma f1 (l1 - l0)) in
+    (hprop, h4)
+
+-- Strict monotonicity under Hooke proportionality: greater extension <=> greater load.
+mul_lt_cancel_right : (a b c : ℕ) → 0 < c → a * c < b * c → a < b
+mul_lt_cancel_right a b c hc hlt =
+    elim (nat_trichotomy a b) [
+      | inl eq ↦ absurd (omega (hlt, ap (λ z. z * c) eq))
+      | inr (inl lt) ↦ lt
+      | inr (inr gt) ↦
+          let hcc : c ≤ c = omega in
+          let hbc : b * c ≤ a * c = mul-le-mul (omega gt) hcc in
+          absurd (omega (hlt, hbc))
+    ]
+
+pub hooke_strict_mono : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+    → (l1 - l0 < l2 - l0) ↔ (f1 < f2)
+hooke_strict_mono f1 l1 f2 l2 l0 x_yield tol_pct hprop =
+    let ((hf1, _, hl1, _, _, _, _), eq) =
+        (hooke_proportional_iff_nat f1 l1 f2 l2 l0 x_yield tol_pct).0 hprop in
+    let hx1 : 0 < l1 - l0 = omega hl1 in
+    (
+      λ hlt_x.
+        let h1 : f1 * (l1 - l0) < f1 * (l2 - l0) =
+            let hf1r : f1 ≤ f1 = omega in
+            let hm : f1 * suc (l1 - l0) ≤ f1 * (l2 - l0) = mul-le-mul hf1r (omega hlt_x) in
+            omega (hf1, hm) in
+        mul_lt_cancel_right f1 f2 (l1 - l0) hx1 (subst (λ z. f1 * (l1 - l0) < z) eq h1),
+      λ hlt_f.
+        let h1 : f1 * (l1 - l0) < f2 * (l1 - l0) =
+            let hx1r : l1 - l0 ≤ l1 - l0 = omega in
+            let hm : suc f1 * (l1 - l0) ≤ f2 * (l1 - l0) = mul-le-mul (omega hlt_f) hx1r in
+            omega (hx1, hm) in
+        mul_lt_cancel_right (l1 - l0) (l2 - l0) f1 hf1 (omega (subst (λ z. f1 * (l1 - l0) < z) (sym eq) h1))
+    )
+
+-- ── 5. Five Proved Historical & Numerical Witnesses (Hooke 1678 & ut-tensio-sic-vis.json)
+
+-- Hooke 1678 pp. [1], [3]-[4]: helical spring 1..8 spaces & watch-spring wheel 1..5 drachms -> 10..50 deg.
+pub witness_hooke_1678_spaces_and_wheel :
+    ExactHookeProportionalRat 1 1 2 2 0 8 5
+    × EnergyQuadrupleScaleRat 1 1 2 2 0 8 5
+    × ExactHookeProportionalRat 1 10 5 50 0 50 5
+witness_hooke_1678_spaces_and_wheel = (
+    (hooke_proportional_iff_nat 1 1 2 2 0 8 5).1 ((omega, omega, omega, omega, omega, omega, omega), refl),
+    (energy_quad_iff_nat 1 1 2 2 0 8 5).1 ((omega, omega, omega, omega, omega, omega, omega), refl, refl),
+    (hooke_proportional_iff_nat 1 10 5 50 0 50 5).1 ((omega, omega, omega, omega, omega, omega, omega), refl)
+)
+
+-- Failure Mode B (20-ft steel wire proportional limit x_yield = 762): 608 accepted, 1143 rejected.
+pub witness_steel_wire_yield_boundary :
+    ExactHookeProportionalRat 1 152 4 608 0 762 5
+    × ¬ ValidHookeFrame 1 152 15 1143 0 762 5
+witness_steel_wire_yield_boundary = (
+    (hooke_proportional_iff_nat 1 152 4 608 0 762 5).1 ((omega, omega, omega, omega, omega, omega, omega), refl),
+    past_yield_x2_excluded 1 152 15 1143 0 762 5 omega
+)
+
+-- Failure Mode A (zero-baseline tare L0 = 100 mm, total readings 110 & 120 mm):
+-- Tare-subtracted (10, 20) passes Hooke & 4x energy, while raw (110, 120) is formally distorted.
+pub witness_baseline_failure_a :
+    ExactHookeProportionalRat 1 110 2 120 100 50 5
+    × RawLengthDistortedRat 1 110 2 120 100 50 5
+    × EnergyQuadrupleScaleRat 1 110 2 120 100 50 5
+witness_baseline_failure_a =
+    let hp = (hooke_proportional_iff_nat 1 110 2 120 100 50 5).1
+               ((omega, omega, omega, omega, omega, omega, omega), refl) in
+    (hp,
+     raw_length_distorted_of_nonzero_tare 1 110 2 120 100 50 5 hp omega (λ e. omega e),
+     (energy_quad_iff_nat 1 110 2 120 100 50 5).1
+       ((omega, omega, omega, omega, omega, omega, omega), refl, refl))
+
+-- IEEE-754 f64 exact ±5% tolerance boundary ties (both pass native.Rat, both fail IEEE-754 f64!):
+--   * Upper +5% tie: (9, 35, 27, 100, 0, 200, 5) => 27/100 == (105/100)*(9/35)
+--   * Lower -5% tie: (3, 17, 57, 340, 0, 500, 5) => 57/340 == (95/100)*(3/17)
+pub witness_f64_5pct_ties :
+    WithinToleranceRat 9 35 27 100 0 200 5
+    × WithinToleranceRat 3 17 57 340 0 500 5
+witness_f64_5pct_ties = (
+    (within_tolerance_iff_nat 9 35 27 100 0 200 5).1
+      ((omega, omega, omega, omega, omega, omega, omega), omega, omega),
+    (within_tolerance_iff_nat 3 17 57 340 0 500 5).1
+      ((omega, omega, omega, omega, omega, omega, omega), omega, omega)
+)
+
+-- Explicit u32 predicted-energy numerator overflow witness: 65535^3 = 281,462,092,005,375 > 2^32 - 1.
+pub witness_u32_energy_overflow : 4294967295 < 65535 * (65535 * 65535)
+witness_u32_energy_overflow = omega
+
+-- ── 6. Decidable boolean bridges & evaluate_hooke_flags-returns
+
+valid_hooke_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (h6, htol) = (and_true_iff _ _).0 h in
+      let (h5, hy2) = (and_true_iff _ _).0 h6 in
+      let (h4, hy1) = (and_true_iff _ _).0 h5 in
+      let (h3, hl2) = (and_true_iff _ _).0 h4 in
+      let (h2, hl1) = (and_true_iff _ _).0 h3 in
+      let (hf1, hf2) = (and_true_iff _ _).0 h2 in
+      ((nat_pos_b_iff f1).0 hf1,
+       (nat_pos_b_iff f2).0 hf2,
+       (nat_ltb_iff l0 l1).0 hl1,
+       (nat_ltb_iff l0 l2).0 hl2,
+       (leb-eq-true_iff (l1 - l0) x_yield).0 hy1,
+       (leb-eq-true_iff (l2 - l0) x_yield).0 hy2,
+       (leb-eq-true_iff tol_pct 50).0 htol),
+    λ (hf1, hf2, hl1, hl2, hy1, hy2, htol).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1
+          ((and_true_iff _ _).1
+            ((and_true_iff _ _).1
+              ((and_true_iff _ _).1
+                ((and_true_iff _ _).1 ((nat_pos_b_iff f1).1 hf1, (nat_pos_b_iff f2).1 hf2),
+                 (nat_ltb_iff l0 l1).1 hl1),
+               (nat_ltb_iff l0 l2).1 hl2),
+             (leb-eq-true_iff (l1 - l0) x_yield).1 hy1),
+           (leb-eq-true_iff (l2 - l0) x_yield).1 hy2),
+         (leb-eq-true_iff tol_pct 50).1 htol)
+)
+
+pub valid_hooke_b_true : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    → valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true
+valid_hooke_b_true f1 l1 f2 l2 l0 x_yield tol_pct hv =
+    (valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv
+
+pub valid_hooke_b_false : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → ¬ ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    → valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ false
+valid_hooke_b_false f1 l1 f2 l2 l0 x_yield tol_pct hnv =
+    bool_eq_of_iff (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct) false
+      (λ h. absurd (hnv ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 h)),
+       λ h. absurd (false≢true h))
+
+exact_prop_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (exact_prop_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding ExactHookeProportionalRat
+exact_prop_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (hv, heq) = (and_true_iff _ _).0 h in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       (rat_eqb_iff _ _).0 heq),
+    λ (hv, heq).
+      (and_true_iff _ _).1
+        ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+         (rat_eqb_iff _ _).1 heq)
+)
+
+within_tol_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (within_tol_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ WithinToleranceRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding WithinToleranceRat
+within_tol_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (h1, hhi) = (and_true_iff _ _).0 h in
+      let (hv, hlo) = (and_true_iff _ _).0 h1 in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       (rat_leb_iff _ _).0 hlo,
+       (rat_leb_iff _ _).0 hhi),
+    λ (hv, hlo, hhi).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1
+          ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+           (rat_leb_iff _ _).1 hlo),
+         (rat_leb_iff _ _).1 hhi)
+)
+
+superpos_safe_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (superpos_safe_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ SuperpositionSafeRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding SuperpositionSafeRat
+superpos_safe_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (hv, hs) = (and_true_iff _ _).0 h in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       (leb-eq-true_iff ((l1 - l0) + (l2 - l0)) x_yield).0 hs),
+    λ (hv, hs).
+      (and_true_iff _ _).1
+        ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+         (leb-eq-true_iff ((l1 - l0) + (l2 - l0)) x_yield).1 hs)
+)
+
+raw_distorted_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (raw_distorted_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ RawLengthDistortedRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding RawLengthDistortedRat
+raw_distorted_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (hv, hne) = (and_true_iff _ _).0 h in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       λ eq. (not_true_iff _).0 hne ((rat_eqb_iff _ _).1 eq)),
+    λ (hv, hne).
+      (and_true_iff _ _).1
+        ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+         (not_true_iff _).1 (λ eqb. hne ((rat_eqb_iff _ _).0 eqb)))
+)
+
+stiffening_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (stiffening_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding StiffeningDeviationRat
+stiffening_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (hv, hlt) = (and_true_iff _ _).0 h in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       (rat_ltb_iff _ _).0 hlt),
+    λ (hv, hlt).
+      (and_true_iff _ _).1
+        ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+         (rat_ltb_iff _ _).1 hlt)
+)
+
+softening_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (softening_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding SofteningDeviationRat
+softening_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (hv, hlt) = (and_true_iff _ _).0 h in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       (rat_ltb_iff _ _).0 hlt),
+    λ (hv, hlt).
+      (and_true_iff _ _).1
+        ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+         (rat_ltb_iff _ _).1 hlt)
+)
+
+energy_quad_b_iff : (f1 l1 f2 l2 l0 x_yield tol_pct : ℕ)
+    → (energy_quad_b f1 l1 f2 l2 l0 x_yield tol_pct ≡ true)
+      ↔ EnergyQuadrupleScaleRat f1 l1 f2 l2 l0 x_yield tol_pct
+unfolding EnergyQuadrupleScaleRat
+energy_quad_b_iff f1 l1 f2 l2 l0 x_yield tol_pct = (
+    λ h.
+      let (h1, hf) = (and_true_iff _ _).0 h in
+      let (hv, hx) = (and_true_iff _ _).0 h1 in
+      ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).0 hv,
+       (nat_eqb_iff _ _).0 hx,
+       (nat_eqb_iff _ _).0 hf),
+    λ (hv, hx, hf).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1
+          ((valid_hooke_b_iff f1 l1 f2 l2 l0 x_yield tol_pct).1 hv,
+           (nat_eqb_iff _ _).1 hx),
+         (nat_eqb_iff _ _).1 hf)
+)
+
+bool_eq_valid : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ ValidHookeFrame f1 l1 f2 l2 l0 xy tol) → r ≡ valid_hooke_b f1 l1 f2 l2 l0 xy tol
+bool_eq_valid r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (valid_hooke_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((valid_hooke_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_exact : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ ExactHookeProportionalRat f1 l1 f2 l2 l0 xy tol) → r ≡ exact_prop_b f1 l1 f2 l2 l0 xy tol
+bool_eq_exact r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (exact_prop_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((exact_prop_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_tol : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ WithinToleranceRat f1 l1 f2 l2 l0 xy tol) → r ≡ within_tol_b f1 l1 f2 l2 l0 xy tol
+bool_eq_tol r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (within_tol_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((within_tol_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_sup : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ SuperpositionSafeRat f1 l1 f2 l2 l0 xy tol) → r ≡ superpos_safe_b f1 l1 f2 l2 l0 xy tol
+bool_eq_sup r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (superpos_safe_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((superpos_safe_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_raw : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ RawLengthDistortedRat f1 l1 f2 l2 l0 xy tol) → r ≡ raw_distorted_b f1 l1 f2 l2 l0 xy tol
+bool_eq_raw r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (raw_distorted_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((raw_distorted_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_stiff : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ StiffeningDeviationRat f1 l1 f2 l2 l0 xy tol) → r ≡ stiffening_b f1 l1 f2 l2 l0 xy tol
+bool_eq_stiff r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (stiffening_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((stiffening_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_soft : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ SofteningDeviationRat f1 l1 f2 l2 l0 xy tol) → r ≡ softening_b f1 l1 f2 l2 l0 xy tol
+bool_eq_soft r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (softening_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((softening_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+bool_eq_quad : (r : Bool) (f1 l1 f2 l2 l0 xy tol : ℕ)
+    → ((r ≡ true) ↔ EnergyQuadrupleScaleRat f1 l1 f2 l2 l0 xy tol) → r ≡ energy_quad_b f1 l1 f2 l2 l0 xy tol
+bool_eq_quad r f1 l1 f2 l2 l0 xy tol h =
+    bool_eq_of_iff r _ (λ hr. (energy_quad_b_iff f1 l1 f2 l2 l0 xy tol).1 (h.0 hr),
+                        λ hb. h.1 ((energy_quad_b_iff f1 l1 f2 l2 l0 xy tol).0 hb))
+
+pub evaluate_hooke_flags-returns {𝓁} : evaluate_hooke_flags-returns-goal {𝓁}
+evaluate_hooke_flags-returns known =
+    let f1 = known.args.f1 in
+    let l1 = known.args.l1 in
+    let f2 = known.args.f2 in
+    let l2 = known.args.l2 in
+    let l0 = known.args.l0 in
+    let xy = known.args.x_yield in
+    let tol = known.args.tol_pct in
+    let e0 = known.mask_bit-b0.ensures.value ∙ ap (λ b. flag_bit b 1) (bool_eq_valid _ f1 l1 f2 l2 l0 xy tol known.valid_hooke_frame.ensures.value) in
+    let e1 = known.mask_bit-b1.ensures.value ∙ ap (λ b. flag_bit b 2) (bool_eq_exact _ f1 l1 f2 l2 l0 xy tol known.is_exact_hooke_proportional.ensures.value) in
+    let e2 = known.mask_bit-b2.ensures.value ∙ ap (λ b. flag_bit b 4) (bool_eq_tol _ f1 l1 f2 l2 l0 xy tol known.is_within_tolerance.ensures.value) in
+    let e3 = known.mask_bit-b3.ensures.value ∙ ap (λ b. flag_bit b 8) (bool_eq_sup _ f1 l1 f2 l2 l0 xy tol known.is_superposition_safe.ensures.value) in
+    let e4 = known.mask_bit-b4.ensures.value ∙ ap (λ b. flag_bit b 16) (bool_eq_raw _ f1 l1 f2 l2 l0 xy tol known.is_raw_length_distorted.ensures.value) in
+    let e5 = known.mask_bit-b5.ensures.value ∙ ap (λ b. flag_bit b 32) (bool_eq_stiff _ f1 l1 f2 l2 l0 xy tol known.is_stiffening_deviation.ensures.value) in
+    let e6 = known.mask_bit-b6.ensures.value ∙ ap (λ b. flag_bit b 64) (bool_eq_soft _ f1 l1 f2 l2 l0 xy tol known.is_softening_deviation.ensures.value) in
+    let e7 = known.mask_bit-b7.ensures.value ∙ ap (λ b. flag_bit b 128) (bool_eq_quad _ f1 l1 f2 l2 l0 xy tol known.is_energy_quadruple_scale.ensures.value) in
+    λ i. ((((((e0 i + e1 i) + e2 i) + e3 i) + e4 i) + e5 i) + e6 i) + e7 i
+
+pub ruleset default_tactic = (
+    auto,
+    u16_mul_u64_bound,
+    u16_cube_u64_bound,
+    tol_mul_u64_bound,
+    flag_bit_bound,
+    hooke_proportional_iff_nat,
+    within_tolerance_iff_nat,
+    superposition_safe_iff_nat,
+    raw_length_distorted_iff_nat,
+    stiffening_iff_nat,
+    softening_iff_nat,
+    energy_quad_iff_nat,
+    valid_hooke_b_true,
+    valid_hooke_b_false
+)

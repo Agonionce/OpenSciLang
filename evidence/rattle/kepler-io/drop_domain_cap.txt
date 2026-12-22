@@ -1,0 +1,41 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_kepler_io_5gdn1sll/app:kepler_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_kepler_io_5gdn1sll/app:kepler_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_kepler_io_5gdn1sll/app:kepler_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_kepler_io_5gdn1sll/core:openscilang_kepler_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_kepler_io_5gdn1sll/core/BUILD.bazel:3:15: Checking the theorem of //osc_kepler_io_5gdn1sll/core:openscilang_kepler_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_kepler_io_5gdn1sll/core:openscilang_kepler_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kepler_core --output bazel-out/k8-fastbuild/bin/osc_kepler_io_5gdn1sll/core/openscilang_kepler_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `kepler_cross_term` has goals that its tactic doesn't prove
+  --> osc_kepler_io_5gdn1sll/core/src/lib.rt:33:1
+   |
+33 | pub fn kepler_cross_term(t: u32, a: u16) -> u64
+   | ^
+      this-call : ThisCall
+      args : { t : ℕ; a : ℕ; }
+      requires : ⟦t ≤ specs.T_MAX⟧ where t = args.t
+      ranges : { t : args.t < (2 ^ 32); a : args.a < (2 ^ 16); }
+      t64 : { result : ℕ; is : t64.result ≡ args.t; range : t64.result < (2 ^ 64); }
+      a64 : { result : ℕ; is : a64.result ≡ args.a; range : a64.result < (2 ^ 64); }
+      t2 : { result : ℕ; is : t2.result ≡ t64.result * t64.result; range : t2.result < (2 ^ 64); }
+      a2 : { result : ℕ; is : a2.result ≡ a64.result * a64.result; range : a2.result < (2 ^ 64); }
+      a3 : { result : ℕ; is : a3.result ≡ a2.result * a64.result; range : a3.result < (2 ^ 64); }
+    goal overflow_mul-result, line 42 : (t2.result * a3.result) < (2 ^ 64)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kepler_core.crate.needs use kepler_cross_term-overflow_mul-result-goal
+      pub kepler_cross_term-overflow_mul-result {𝓁} : kepler_cross_term-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      kepler_cross_term-overflow_mul-result known = grind_qf
+
+found 1 error
+Target //osc_kepler_io_5gdn1sll/app:kepler_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.256s, Critical Path: 2.13s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

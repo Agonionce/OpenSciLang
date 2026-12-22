@@ -1,0 +1,29 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+WARNING: Build option --define has changed, discarding analysis cache (this can be expensive, see https://bazel.build/advanced/performance/iteration-speed).
+Analyzing: target //openscilang_spring_mks1ngvq:openscilang_spring (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_spring_mks1ngvq:openscilang_spring (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_spring_mks1ngvq:openscilang_spring (1 packages loaded, 1361 targets configured).
+[20 / 22] [Prepa] Checking the theorem of //openscilang_spring_mks1ngvq:openscilang_spring
+[21 / 22] [Prepa] Checking the typing of //openscilang_spring_mks1ngvq:openscilang_spring
+INFO: Found 1 target...
+Target //openscilang_spring_mks1ngvq:openscilang_spring up-to-date:
+  bazel-bin/library/core/core.rtb
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.rtb
+  bazel-bin/library/core/core.rts
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.rts
+  bazel-bin/library/core/core.rtg
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.rtg
+  bazel-bin/library/core/core.rto
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.rto
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.rti
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.rtc
+  bazel-bin/library/core/core.tests.theorem
+  bazel-bin/library/core/core.typing
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.tests.theorem
+  bazel-bin/openscilang_spring_mks1ngvq/openscilang_spring.typing
+INFO: Elapsed time: 3.387s, Critical Path: 3.05s
+INFO: 9 processes: 13 action cache hit, 1 internal, 8 linux-sandbox.
+INFO: Build completed successfully, 9 total actions
