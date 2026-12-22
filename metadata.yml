@@ -40,3 +40,86 @@
   learningResourceType: [https://w3id.org/kim/hcrt/experiment]
   about: [https://w3id.org/kim/hochschulfaechersystematik/n014]
   keywords: [GW170817, LIGO, 引力波, 信号处理, 窗函数]
+
+- '@context': https://schema.org/
+  type: LearningResource
+  creativeWorkStatus: Published
+  id: https://ephemeral6.github.io/OpenSciLang/metrics.html
+  name: "Can 99.02% and 0.97 both be right?"
+  description: >-
+    Reconstruct the confusion matrix in Figure 9 of a paper on exoplanet detection.
+    For 300,000 simulated light curves, redistribute errors between classes and bound the true skill statistic at a fixed accuracy.
+    Can rounding account for both reported scores under a single threshold and equal weights?
+    Switch to truncation and compare two synthetic populations that differ by one positive example.
+    Apache 2.0 covers the OpenSciLang exercise. The linked paper retains its own license.
+  inLanguage: [en]
+  creator:
+    - type: Organization
+      name: OpenSciLang contributors
+  license: https://opensource.org/license/apache-2-0
+  image: https://ephemeral6.github.io/OpenSciLang/art/social/metrics-en.png
+  educationalLevel: [https://w3id.org/kim/educationalLevel/level_A]
+  learningResourceType: [https://w3id.org/kim/hcrt/experiment]
+  about: [https://w3id.org/kim/hochschulfaechersystematik/n014]
+  keywords: [exoplanets, confusion matrix, true skill statistic, rounding, classification]
+
+- '@context': https://schema.org/
+  type: LearningResource
+  creativeWorkStatus: Published
+  id: https://ephemeral6.github.io/OpenSciLang/zh/metrics.html
+  name: "99.02% 与 0.97 能同时成立吗？"
+  description: >-
+    用系外行星探测论文图 9 的计数重建混淆矩阵。对 30 万条模拟光变曲线，改变漏报和误报的分配，在给定准确率下推导真技能统计量的界。
+    假设使用同一阈值且所有样本等权，四舍五入能否解释两项指标？再改用截断，对比阳性数相差一例的两组合成数据。
+    OpenSciLang 练习采用 Apache 2.0 许可，所引论文保留原许可。
+  inLanguage: [zh]
+  creator:
+    - type: Organization
+      name: OpenSciLang contributors
+  license: https://opensource.org/license/apache-2-0
+  image: https://ephemeral6.github.io/OpenSciLang/art/social/metrics-zh.png
+  educationalLevel: [https://w3id.org/kim/educationalLevel/level_A]
+  learningResourceType: [https://w3id.org/kim/hcrt/experiment]
+  about: [https://w3id.org/kim/hochschulfaechersystematik/n014]
+  keywords: [系外行星, 混淆矩阵, 真技能统计量, 舍入, 分类]
+
+- '@context': https://schema.org/
+  type: LearningResource
+  creativeWorkStatus: Published
+  id: https://ephemeral6.github.io/OpenSciLang/bsm.html
+  name: "Same fields, fewer coefficients? BSM Atlas"
+  description: >-
+    Reproduce two counts of independent real coefficients from the first version of BSM Atlas.
+    Keep the particle fields fixed and impose a discrete symmetry. Which interaction terms survive?
+    Compare two agents’ first readings with an interactive calculation and an independent Python implementation.
+    Apache 2.0 covers the OpenSciLang exercise. The linked paper retains its own license.
+  inLanguage: [en]
+  creator:
+    - type: Organization
+      name: OpenSciLang contributors
+  license: https://opensource.org/license/apache-2-0
+  image: https://ephemeral6.github.io/OpenSciLang/art/social/bsm-en.png
+  educationalLevel: [https://w3id.org/kim/educationalLevel/level_A]
+  learningResourceType: [https://w3id.org/kim/hcrt/experiment]
+  about: [https://w3id.org/kim/hochschulfaechersystematik/n0128]
+  keywords: [particle physics, BSM Atlas, discrete symmetry, Higgs doublets, R-parity]
+
+- '@context': https://schema.org/
+  type: LearningResource
+  creativeWorkStatus: Published
+  id: https://ephemeral6.github.io/OpenSciLang/zh/bsm.html
+  name: "同一组场，为什么系数变少了？BSM Atlas"
+  description: >-
+    复算 BSM Atlas 初版中两组独立实系数的数量。保持粒子场不变，增加一条离散对称性要求，判断哪些相互作用项仍然允许。
+    对照两个 Agent 各自选题的首答，用网页实验和独立的 Python 实现逐项检验计数。
+    OpenSciLang 练习采用 Apache 2.0 许可，所引论文保留原许可。
+  inLanguage: [zh]
+  creator:
+    - type: Organization
+      name: OpenSciLang contributors
+  license: https://opensource.org/license/apache-2-0
+  image: https://ephemeral6.github.io/OpenSciLang/art/social/bsm-zh.png
+  educationalLevel: [https://w3id.org/kim/educationalLevel/level_A]
+  learningResourceType: [https://w3id.org/kim/hcrt/experiment]
+  about: [https://w3id.org/kim/hochschulfaechersystematik/n0128]
+  keywords: [粒子物理, BSM Atlas, 离散对称性, 希格斯双重态, R 宇称]

@@ -9,8 +9,12 @@ from zipfile import ZipFile
 
 from inspect_ai.model import ContentReasoning, ContentText, ModelOutput, ModelUsage, get_model
 
-from export_inspect import ROOT, VERSION, export, line, questions
-from inspect_task import run
+if __package__:
+    from .export_inspect import ROOT, VERSION, export, line, questions
+    from .inspect_task import run
+else:
+    from export_inspect import ROOT, VERSION, export, line, questions
+    from inspect_task import run
 
 
 class FirstReply(unittest.TestCase):
@@ -39,6 +43,10 @@ class FirstReply(unittest.TestCase):
             run("en", receipts.parent)
         with self.assertRaises(FileExistsError):
             export("en", receipts, self.out)
+        bad_dir = self.folder / "invalid-model"
+        with self.assertRaises(ValueError):
+            run("en", bad_dir, "mockllm/a,mockllm/b")
+        self.assertFalse(bad_dir.exists())
 
     def test_one_call_errors_and_visible_text(self):
         calls = []

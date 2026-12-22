@@ -47,8 +47,15 @@ jobs:
           report: actions/classification-report/examples/digits-2.txt
           max-error-span: '98'
           include-replay: 'true'
+      - name: Compare a known matrix with a report that admits two possibilities
+        uses: Ephemeral6/OpenSciLang/actions/classification-report@7b40c3779b91b1012b8cbf90343be02d7de2168b
+        id: observed
+        with:
+          report: actions/classification-report/examples/same-total.txt
+          matrix: actions/classification-report/examples/matrix.json
+          max-error-span: '0'
       - name: Confirm a four-digit report is unambiguous
-        uses: Ephemeral6/OpenSciLang/actions/classification-report@f3b43812122bd5b481d383762fc40144b683d128
+        uses: ./actions/classification-report
         id: precise
         with:
           report: actions/classification-report/examples/digits-4.txt
@@ -58,6 +65,11 @@ jobs:
           steps.report.outputs.status != 'compatible' ||
           steps.report.outputs.count != '2500' ||
           steps.report.outputs.error-span != '98' ||
+          steps.report.outputs.matrix-status != 'not-requested' ||
+          steps.observed.outputs.matrix-status != 'matched' ||
+          steps.observed.outputs.count != '2' ||
+          steps.observed.outputs.policy != 'passed' ||
+          steps.observed.outputs.conflicts != '' ||
           !startsWith(steps.report.outputs.replay-url, 'https://ephemeral6.github.io/OpenSciLang/') ||
           steps.precise.outputs.count != '1' ||
           steps.precise.outputs.error-span != '0' ||

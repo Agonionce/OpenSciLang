@@ -4,18 +4,63 @@
   <id>https://ephemeral6.github.io/OpenSciLang/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/?lang=en#experiments" type="text/html" />
-  <updated>2026-12-20T08:00:00Z</updated>
+  <updated>2026-12-22T06:00:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/cosmogen.html</id>
-    <title>Twenty dark-energy formulas: how many survive?</title>
-    <updated>2026-12-20T08:00:00Z</updated>
+    <title>Twenty dark-energy formulas fit the past. Which ones break later?</title>
+    <updated>2026-12-22T06:00:00Z</updated>
     <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en" type="text/html" />
     <category term="Cosmology" />
-    <summary>CosmoGen evolved twenty dark-energy density functions in Table 2 of arXiv:2509.15453v2. How many stay positive in the past, accelerate today, avoid a Big Rip, and stay pole-free for every positive parameter D?</summary>
-    <content type="html">&lt;p&gt;CosmoGen evolved twenty dark-energy density functions in Table 2 of arXiv:2509.15453v2. How many stay positive in the past, accelerate today, avoid a Big Rip, and stay pole-free for every positive parameter D?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Inspect w(a), normalized density R(a), exact log-space poles, and Big Rip times across all twenty models. Sweep log10(D) to D_crit and trace the 5-stage background cascade from 20 down to Ranks 5 and 11.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/web/experiments/cosmogen-model.js"&gt;CosmoGen 20-model benchmark · arXiv:2509.15453v2&lt;/a&gt;&lt;/p&gt;</content>
+    <summary>Table 2 of arXiv:2509.15453v2 lists 20 fitted formulas for the density of dark energy. As the universe expands beyond today, which of them hit a pole or turn negative?</summary>
+    <content type="html">&lt;p&gt;Table 2 of arXiv:2509.15453v2 lists 20 fitted formulas for the density of dark energy. As the universe expands beyond today, which of them hit a pole or turn negative?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Put the printed constant into each denominator and look for a zero at a scale factor above 1. Then compare ranks 2 and 20, which share one shape.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/cosmogen-1/cosmogen-twenty-model-benchmark.json"&gt;@GavinNull · #555&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html</id>
+    <title>Where do BNS disk-mass formulas go negative, and how do calibration splits shift?</title>
+    <updated>2026-12-20T11:30:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html?lang=en" type="text/html" />
+    <category term="Relativistic astrophysics" />
+    <summary>Ten post-merger disk-mass models are benchmarked across 119 Nedora21 simulations. Where does Eq. (11)’s compactness V-cusp turn negative, and how do scores shift across the 56/63 vs 48/71 calibration-proxy splits?</summary>
+    <content type="html">&lt;p&gt;Ten post-merger disk-mass models are benchmarked across 119 Nedora21 simulations. Where does Eq. (11)’s compactness V-cusp turn negative, and how do scores shift across the 56/63 vs 48/71 calibration-proxy splits?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/bns-disk-cusp.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare all six printed symbolic-regression equations, the sign-flipped Eq. (15)+ diagnostic, and three literature fits across equal-mass, unequal-mass, 56/63, and 48/71 splits, then probe Eq. (11)’s C₁ V-cusp at 1126/6026.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/552"&gt;@GavinNull · #552&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/bns-disk.html</id>
+    <title>Can one set of predictions match both MSE and R² in Table 1?</title>
+    <updated>2026-12-20T10:28:37Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html?lang=en" type="text/html" />
+    <category term="Neutron star mergers" />
+    <summary>Equation (11) predicts the disk mass after two neutron stars merge. Can the same predictions reproduce both reported scores for 119 equally weighted simulations?</summary>
+    <content type="html">&lt;p&gt;Equation (11) predicts the disk mass after two neutron stars merge. Can the same predictions reproduce both reported scores for 119 equally weighted simulations?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare the raw predictions with two ways of handling negative masses. Then check how much rounding could change each score.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk"&gt;@Monkeypox966 · #318 and @GavinNull · #519&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html</id>
+    <title>Can a cooling rod gain 50% in one step?</title>
+    <updated>2026-12-20T09:24:43Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html?lang=en" type="text/html" />
+    <category term="Heat diffusion" />
+    <summary>Both ends stay at zero. The hottest point never gets hotter. Can rounding still raise the sum of the readings by half?</summary>
+    <content type="html">&lt;p&gt;Both ends stay at zero. The hottest point never gets hotter. Can rounding still raise the sum of the readings by half?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Compare three rounding rules, then find the first step where a frozen parabolic profile falls strictly below its error bound.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/521"&gt;@GavinNull · #521&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/cooling-identifiability.html</id>
+    <title>Three cooling readings beat exponential decay. Does that prove radiation?</title>
+    <updated>2026-12-20T09:05:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/cooling-identifiability.html?lang=en" type="text/html" />
+    <category term="Thermodynamics" />
+    <summary>Three equal-interval readings (5, 3, 2) satisfy 3² &lt; 5 × 2, the radiative signature. Does that prove radiation — or just an unknown room temperature?</summary>
+    <content type="html">&lt;p&gt;Three equal-interval readings (5, 3, 2) satisfy 3² &amp;lt; 5 × 2, the radiative signature. Does that prove radiation — or just an unknown room temperature?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/cooling-identifiability.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Subtract s* = 1 to recover exact geometric decay (4, 2, 1) — the minimal integer-offset Radiative witness (note (5, 2, 1) is also Radiative with rational offset s* = 1/2). Then test the constant-property, lumped-capacitance 1000 °C iron-slab ODE with a 4th reading (+38.52 K unrounded RK4 gap refuting the constant-rate shifted single-exponential model), compare three zero-radiation Radiative mimics (natural convection, a finite reservoir, and a Bi = 2 slab surface whose center is SubGeometric), and inspect oscillatory aliasing hiding sign flips as exact Geometric even steps.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/553"&gt;@GavinNull · #553&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/dublin.html</id>
+    <title>Did the tide rise by 199 mm?</title>
+    <updated>2026-12-20T08:36:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/dublin.html?lang=en" type="text/html" />
+    <category term="Sea level" />
+    <summary>Four annual readings from Dublin Port seem to tell one story. Do the middle two years and the fitted line always agree?</summary>
+    <content type="html">&lt;p&gt;Four annual readings from Dublin Port seem to tell one story. Do the middle two years and the fitted line always agree?&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/dublin.html?lang=en"&gt;Run the experiment&lt;/a&gt;&lt;/p&gt;&lt;p&gt;Move the gauge zero, compare two archives and prove the exact interval where the signs disagree.&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/511"&gt;Based on @UknownPerson’s proposal · #511&lt;/a&gt;&lt;/p&gt;</content>
   </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/six-checks.html</id>

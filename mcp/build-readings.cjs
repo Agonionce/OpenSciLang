@@ -3,6 +3,10 @@
 // Read the site's public ID list, never the summaries in paper-readings.json.
 const fs = require("node:fs");
 const path = require("node:path");
+if (process.argv.length > 3 || (process.argv.length === 3 && process.argv[2] !== "--check")) {
+  fs.writeSync(2, "Usage: node build-readings.cjs [--check]\n");
+  process.exit(2);
+}
 const {source,readList} = require("../web/papers/paper-source.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 const {eligible} = JSON.parse(read("paper.html").match(/<script id="paper-pool" type="application\/json">(.*?)<\/script>/)[1]);

@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {parse, solve, encode, decode, normalized} = require("../web/reports/report-core.js");
+const {parse, solve, encode, decode, normalized, compareMatrix} = require("../web/reports/report-core.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
 const reportText = name => read(name).match(/<textarea id="report"[^>]*>([^<]+)/)[1];
 const demo = reportText("classification-report.html");
@@ -33,6 +33,9 @@ test("all thirteen scores count, including optional averages", () => {
   for (const m of one.matchAll(/0\.\d{2}/g)) {
     const changed = one.slice(0,m.index) + "0.99" + one.slice(m.index + 4);
     assert.equal(solve(parse(changed)).count, 0n, changed);
+    const conflicts = compareMatrix(parse(changed), "[[18,2],[3,17]]");
+    assert.equal(conflicts.length, 1);
+    assert.equal(conflicts[0].expected, "0.99");
     n++;
   }
   assert.equal(n,13);
@@ -50,6 +53,17 @@ test("ties, zero denominators, integer-looking floats and billion-sample tables"
   const all = solve(parse("A 1 1 1 1000000000\nB 1 1 1 1000000000"));
   assert.equal(all.count, 500000001n ** 2n);
   assert.throws(() => solve(parse("A 1 1 1 1000000000\nB 1 1 1 1000000000\naccuracy 0.90 2000000000")), /budget/);
+});
+
+test("matrix comparisons allow either rounding tie, zero predictions and plain counts only", () => {
+  for (const s of ["0.12", "0.13"])
+    assert.deepEqual(compareMatrix(parse("A 1.00 " + s + " 0.22 8\nB 0.50 1.00 0.67 7"), "[[1,7],[0,7]]"), []);
+  assert.deepEqual(compareMatrix(parse("A 0.00 0.00 0.00 2\nB .50 1.00 .67 2"), "[[0,2],[0,2]]"), []);
+  for (const s of ["null","[]","[[1,1],[2]]","[[1,1],[1,1,1]]","[[1,1],{}]",
+    ...['"1"',"-1","1e0","1.00000000000000001","1.5","1000000001","0x10","null","true"]
+      .map(x => "[[18,"+x+"],[3,17]]")]) assert.throws(() => compareMatrix(parse(one),s), /matrix/);
+  const large = parse("A 1 1 1 1000000000\nB 1 1 1 1000000000\nweighted avg 1 1 1 2000000000");
+  assert.deepEqual(compareMatrix(large,"[[1000000000,0],[0,1000000000]]"),[]);
 });
 
 test("round trip shares only scores and counts, preserving decimal places", () => {
@@ -101,7 +115,11 @@ test("compare full feasible sets with a brute-force oracle on small supports", (
       });
       const valid = all.filter(item => item.ratios.every(([p,q],i) =>
         2*Math.abs(p*10**digits - Number(scores[i].replace(".",""))*q) <= q));
-      const z = solve(parse(rows.join("\n")));
+      const r = parse(rows.join("\n")), z = solve(r);
+      for (const choice of all) {
+        const candidate = [[a-choice.x,choice.x],[choice.y,b-choice.y]];
+        assert.equal(compareMatrix(r,JSON.stringify(candidate)).length === 0, valid.includes(choice));
+      }
       assert.equal(z.count, BigInt(valid.length));
       const totals = valid.map(v => v.x+v.y);
       const e = matrix => matrix[0][1]+matrix[1][0];

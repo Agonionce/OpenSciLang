@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="探索 arXiv:2509.15453v2 表 2 全部 20 个 CosmoGen 暗能量模型。交互查看状态方程 w(a)、归一化密度 R(a)、有限尺度因子奇点、大撕裂时间与五级背景筛选级联。">
-  <title>二十个暗能量公式，能活过几关？CosmoGen · OpenSciLang</title>
+  <meta name="description" content="arXiv:2509.15453v2 表 2 的 20 个暗能量公式，代入论文刊印的常数。先预测哪些会在今天之后遇到极点或负密度，再看曲线。">
+  <title>二十个暗能量公式，哪些会在未来失效？ · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/cosmogen.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html">
@@ -14,15 +14,15 @@
   <link rel="alternate" type="application/atom+xml" title="OpenSciLang 科学实验" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="二十个暗能量公式，能活过几关？CosmoGen · OpenSciLang">
-  <meta property="og:description" content="探索 arXiv:2509.15453v2 表 2 全部 20 个 CosmoGen 暗能量模型。交互查看状态方程 w(a)、归一化密度 R(a)、有限尺度因子奇点、大撕裂时间与五级背景筛选级联。">
+  <meta property="og:title" content="二十个暗能量公式，哪些会在未来失效？ · OpenSciLang">
+  <meta property="og:description" content="arXiv:2509.15453v2 表 2 的 20 个暗能量公式，代入论文刊印的常数。先预测哪些会在今天之后遇到极点或负密度，再看曲线。">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/cosmogen-zh.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="二十个 CosmoGen 暗能量公式：奇点、大撕裂时间与五级背景筛选级联">
+  <meta property="og:image:alt" content="二十个暗能量公式拟合了过去，哪些会在未来失效？">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../web/shared/site.css">
@@ -54,119 +54,51 @@
     </div>
   </header>
   <main id="main" class="wrap">
-    <div class="cg-intro">
-      <p class="eyebrow"><span class="seal"></span><span>宇宙学　/　COSMOGEN 表 2 基准</span></p>
-      <h1><span>二十个暗能量公式，</span><br><em>能活过几关？</em></h1>
-      <p class="lead">CosmoGen 通过符号回归演化出 20 个暗能量密度函数（arXiv:2509.15453v2 表 2）。按式 (6) 归一化后，它们化为 16 个不同函数族：第 20 名在过去就出现负密度奇点，第 14 名在今天已经减速，第 12 名与第 17 名分别将在 51.5 Gyr 与 55.8 Gyr 后引发大撕裂。</p>
-      <p class="sources"><a href="https://arxiv.org/pdf/2509.15453v2#page=7">论文表 2 · 第 7 页 ↗</a><a href="./community.html#note/cosmogen-5/dark-energy-sound-speed-and-table3-audit">第 5 名声速与表 3 审计 →</a><a href="./conjectures.html?collection=cosmogen&amp;view=records">猜想库中的全部 20 条 →</a></p>
-    </div>
+    <section class="cg-intro">
+      <p class="eyebrow"><span class="seal"></span><span>宇宙学　/　暗能量</span></p>
+      <h1><span>二十个公式拟合了过去，</span> <em>哪些会在未来失效？</em></h1>
+      <p class="question">CosmoGen 用遗传算法搜索出 20 个暗能量密度公式，每个公式含一个拟合常数 D。让宇宙继续膨胀，尺度因子 a 从今天的 1 往上增大。分母一旦过零，密度就会发散并变号。选出你认为会遇到极点或负密度的公式，也可以一个都不选。</p>
+      <p class="links"><a href="https://arxiv.org/pdf/2509.15453v2#page=7">Castelão 与 Tereno · 表 2，第 7 页 ↗</a></p>
+    </section>
+    <noscript><p>启用 JavaScript 可作答并查看曲线。答案与推导见下方说明。</p></noscript>
 
-    <noscript><p>启用 JavaScript 可交互查看全部 20 个模型、拖动 log₁₀(D) 滑块、切换视图并导出 JSON 快照。下方仍保留完整方法说明与文献定位。</p></noscript>
-
-    <section class="cg-lab" id="lab" hidden aria-label="CosmoGen 暗能量交互实验">
-      <div class="cg-stage">
-        <div class="cg-bar">
-          <div class="view-tabs" role="group" aria-label="视图切换">
-            <button type="button" data-view="w" aria-pressed="true">状态方程 w(a)</button>
-            <button type="button" data-view="rho" aria-pressed="false">归一化密度 R(a)</button>
-            <button type="button" data-view="cascade" aria-pressed="false">五级筛选 20→2</button>
-          </div>
-          <span class="scope-pill" id="scope-pill"></span>
+    <section class="cg-lab" id="lab" hidden aria-label="预测与曲线">
+      <div id="cards" role="group" aria-label="二十个拟合公式"></div>
+      <div class="cg-panel">
+        <div id="ask">
+          <p id="count" role="status"></p>
+          <button type="button" class="btn primary" id="reveal">查看结果</button>
         </div>
-
-        <div class="chart-key" id="chart-key" aria-hidden="true"></div>
-        <svg id="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-describedby="summary-line"></svg>
-        <p class="summary-line" id="summary-line" aria-live="polite" aria-atomic="true"></p>
-        <div id="cascade-detail" class="cascade-detail" hidden></div>
-      </div>
-
-      <div class="cg-controls">
-        <div class="archetypes" role="group" aria-label="关键典型模型">
-          <button type="button" data-preset="rank-1">#1 旗舰</button>
-          <button type="button" data-preset="rank-14">#14 今日减速</button>
-          <button type="button" data-preset="rank-20">#20 过去奇点</button>
-          <button type="button" data-preset="rank-12">#12 大撕裂</button>
-          <button type="button" data-preset="rank-5">#5 幸存者</button>
+        <div id="result" hidden>
+          <h2 id="verdict" tabindex="-1"></h2>
+          <label for="model"><span>公式</span> <select id="model"></select></label>
+          <svg id="plot" viewBox="0 0 480 414" role="img" aria-labelledby="fate" xmlns="http://www.w3.org/2000/svg"></svg>
+          <p class="fine">R = 暗能量密度 ÷ 今天的密度。红色虚线标出极点，箭头表示曲线延伸到图外。</p>
+          <label class="scale" for="a"><span>尺度因子 a</span><output id="readout" for="a"></output></label>
+          <input id="a" type="range" min="0.1" max="3" step="0.01" value="1">
+          <p id="fate" aria-live="polite"></p>
+          <button type="button" class="btn" id="again">重新预测</button>
         </div>
-
-        <label class="field" for="model">
-          <span>选择表 2 模型（全部 20 个）</span>
-          <select id="model"></select>
-        </label>
-
-        <div class="slider-block">
-          <div class="slider-head">
-            <label for="log10d">log₁₀(D)</label>
-            <output for="log10d" id="d-readout"></output>
-          </div>
-          <input id="log10d" type="range" min="-3.0" max="2.0" step="0.005" value="-0.130" aria-describedby="d-hint">
-          <p class="fine" id="d-hint"></p>
-          <div class="param-actions">
-            <button type="button" id="reset-fit">恢复表 2 拟合值</button>
-            <button type="button" id="snap-crit">吸附到临界值 D_crit</button>
-            <button type="button" id="snap-crit-hi" hidden>吸附到上临界值 D_crit,hi</button>
-          </div>
-        </div>
-
-        <dl class="metrics-grid" aria-live="polite" aria-atomic="true">
-          <div><dt>w₀</dt><dd id="m-w0"></dd></div>
-          <div><dt>q₀</dt><dd id="m-q0"></dd></div>
-          <div><dt>w∞</dt><dd id="m-winf"></dd></div>
-          <div><dt id="m-extra-label">R(0.5)</dt><dd id="m-extra"></dd></div>
-        </dl>
-
-        <p class="diag-box" id="diag-box"></p>
-
-        <div class="share">
-          <button id="copy-state" type="button">复制实验链接</button>
-          <button id="save-json" type="button">保存快照 · JSON ↓</button>
-          <button id="reset-all" type="button">重置</button>
-        </div>
-        <p id="feedback" role="status"></p>
-        <textarea id="manual" hidden readonly rows="2" aria-label="待复制的链接"></textarea>
       </div>
     </section>
 
-    <section class="cg-details" aria-labelledby="table-heading">
-      <details id="all-models-panel">
-        <summary id="table-heading">展开全部 20 个模型对照表（含 w₀、q₀、w∞、极小极大间隙与等价类）</summary>
-        <p class="fine">点击任意一行即可在上方实验室加载该模型。等价类标注了式 (6) 归一化后完全同构的三组公式：{8, 10, 16}、{2, 20}、{12, 17}（共 16 个独立函数族）。第 10、16 名论文刊印的 Score 与 χ²min + Complexity 存在 −0.01 舍入差。</p>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="二十个 CosmoGen 模型表">
-          <table>
-            <caption>arXiv:2509.15453v2 表 2（第 7 页）拟合点处的背景物理量（表中数值为显示舍入，完整双精度见 JSON 导出）</caption>
-            <thead>
-              <tr>
-                <th scope="col">名次</th>
-                <th scope="col">暗能量密度公式</th>
-                <th scope="col">log₁₀D</th>
-                <th scope="col">w₀</th>
-                <th scope="col">q₀</th>
-                <th scope="col">w∞</th>
-                <th scope="col">w→−1 间隙</th>
-                <th scope="col">奇点 / 命运</th>
-                <th scope="col">等价类</th>
-              </tr>
-            </thead>
-            <tbody id="model-rows"></tbody>
-          </table>
-        </div>
+    <section class="cg-notes">
+      <details>
+        <summary>答案为何成立（含剧透）</summary>
+        <p>按论文式 (6)，R(a) = f(1) / f(a)，f 是各公式的分母。代入刊印的 D，只有第 20 名在 a &gt; 1 时过零。以下论证覆盖所有 a ≥ 1，不限于图中范围。</p>
+        <ul>
+          <li>第 20 名：f ∝ a(aᵃ⁻¹ − D²)。a &gt; 1 时括号内递增，而 D² ≈ 1.276 大于起点 1，因此恰好过零一次，位于 a ≈ 1.554。</li>
+          <li>第 2、3 名：D &gt; 1，且 D 所乘的幂不小于 a，所以 f &gt; 0。</li>
+          <li>第 8、9、13 名：D &lt; 1，对数项始终小于 a，f 保持负号，R 保持为正。</li>
+          <li>第 12、17 名：指数函数没有零点。密度持续增长，但在有限的 a 处不发散。</li>
+          <li>其余 12 名：a ≥ 1 时 f 是 ln a 的凸函数，只有一个最小值，数值计算得到的最小值均为正。</li>
+        </ul>
       </details>
-
-      <details id="notes-panel">
-        <summary>归一化公式、极点阈值与五级筛选的证据边界</summary>
-        <div class="notes-grid">
-          <article>
-            <h3>精确背景方程</h3>
-            <p>按原文式 (3)–(6)，归一化常数 A 由今日条件 ρ(1) = ρ_DE,0 固定，因此比值 R(a) = Ω_DE(a)/Ω_DE,0 = f(1; D)/f(a; D) 与 A 的整体符号无关。由平坦宇宙守恒方程（使用修正后的尺度因子导数 d/da，而非原文式 (1) 误写为共形时间导数）给出：</p>
-            <p class="proof">R(a) = f(1; D) / f(a; D)<br>w(a) = −1 + a f′(a; D) / (3 f(a; D))<br>q₀ = ½ [Ω_m + (1 + 3 w₀)(1 − Ω_m)]</p>
-            <p>对 p 族模型 f(a) = k·a^p − ln a（第 1、4、6、8、10、15、16 名），在 x = ln a 空间中当 p·k = 1/e 时出现二重未来极点：第 1 名 D_crit = (3e)^(−1/3) ≈ 0.4968，第 4 名 (2e)^(−1/2) ≈ 0.4289，第 10、15 名 e^(−1/3)，第 6、16 名 e^(−1/2)，第 8 名则为反转阈值 D_crit = e。</p>
-          </article>
-          <article>
-            <h3>证据边界与绝热声速说明</h3>
-            <p>本页的五级筛选（20 → 19 → 18 → 10 → 3 → 2）属于基准自定义的背景物理判据，并非论文原设的筛选标准。其中 F4 检验的是过去状态方程的一致极限 inf_D sup_(0,1] |w(a; D) + 1| = 0，而不是密度 R(a) 一致趋近于 1。14 个模型的间隙有解析推导：6 个为零（第 12、17 名在 D = 1 恒有 w ≡ −1；第 5、11、14、19 名在 D → 0⁺ 时于 (0, 1] 一致趋于 −1），3 个恒为 1/3（第 2、3、20 名在任意非退化 D 下恒满足 w(1) = −2/3，且随 D → ∞ 或 0⁺ 逼近该下界），5 个固定 p 族模型（第 1、4、8、10、16 名，f = k a^p − ln a）由等波纹条件 y e^y = (y+1)(y+2) 给出精确间隙 p Δ₁，其中 Δ₁ = 1 / [3(1+y)] ≈ 0.120109。其余 6 个非初等模型（第 6、7、9、13、15、18 名）的间隙为有界参数与尺度因子区间上的数值优化估计，而非全局数学证明。</p>
-            <p>幸存的第 5 名与第 11 名在背景层面全局无奇点，但二者在绝热正压声速 c_s² = dp/dρ 中均存在极点（第 5 名在 a = 1/D，第 11 名在 a = 1）。论文第 4.1 节在 CLASS 中关闭了暗能量微扰（仅模拟均匀流体），因此该极点未进入原文的均匀背景计算。大撕裂时间（第 12 名 51.4527 Gyr、第 17 名 55.7544 Gyr）基于平坦无辐射近似与表 2 刊印点估计的数值积分，不含参数误差传播。</p>
-          </article>
-        </div>
+      <details>
+        <summary>论文检查过什么，本页没有回答什么</summary>
+        <p>论文 4.1.3 节在 10⁻⁵ 到 1 之间取十个 a 检查状态方程，D 取 0.05、0.95 和 1000。这项预筛不涉及未来，论文也没有声称这些公式可以外推。</p>
+        <p>本页只计算表 2 刊印的三位小数 log₁₀(D)，范围为 a = 0.1 到 3。表 2 没有给出 D 的误差，此处也未重做拟合。极点说明公式在该处失效，不是对宇宙命运的预测。极点之后的负值分支是公式的延续，今天的宇宙无法穿过发散点到达那里。</p>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/cosmogen-1/cosmogen-twenty-model-benchmark.json">20 个公式的完整核对记录 · @GavinNull #555 ↗</a></p>
       </details>
     </section>
   </main>

@@ -5,6 +5,69 @@ const fs = require("node:fs");
 const path = require("node:path");
 const P = require("../web/papers/paper-source.js");
 const read = name => fs.readFileSync(path.join(__dirname, "..", name),"utf8").replace(/\r/g,"");
+const pair = (...texts) => texts.map(text => ({kind:"reply",text}));
+
+test("paired reviews track only replies for the selected papers and editions", () => {
+  const items = P.listOf(["2612.23707v1","2612.23707v2",P.example]);
+  const drafts = new Map([
+    ["https://arxiv.org/abs/2612.22924v1",pair("OUTSIDE","OUTSIDE")],
+    [items[0].url,pair("A-v1","B-v1")],
+    [items[1].url,pair("A-v2","  \n")]
+  ]);
+  assert.deepEqual(P.pairProgress(items,drafts,1),{filled:3,total:6,next:2});
+  assert.equal(P.pairProgress(items,drafts,3).next,2);
+  drafts.set(items[2].url,pair("A-paper","B-paper"));
+  assert.equal(P.pairProgress(items,drafts,2).next,null);
+  assert.deepEqual(P.pairProgress([items[2]],drafts,1),{filled:2,total:2,next:null});
+  for (const lang of ["en","zh"]) {
+    const template = read("prompts/paper-" + lang + ".txt").trimEnd();
+    const report = P.pairedReview(items,lang,template,drafts);
+    assert.match(report,/5\/6/);
+    assert.doesNotMatch(report,/OUTSIDE/);
+    assert.equal(report.match(lang === "zh" ? /缺少首答/g : /No response recorded/g).length,1);
+    const parts = report.split(/\n## \d+ · /).slice(1);
+    assert.equal(parts.length,3);
+    for (const [i,item] of items.entries()) {
+      const section = parts[i];
+      assert.ok(section.startsWith(item.id + "\n"));
+      assert.ok(section.includes(P.link(item,lang)));
+      assert.ok(section.includes(P.task(item,template)));
+      assert.equal(section.match(/^- \[ \]/gm).length,5);
+      assert.deepEqual(section.match(/^### Agent [AB]/gm),["### Agent A","### Agent B"]);
+      assert.deepEqual(section.match(/^[AB]-(?:v\d|paper)$/gm),drafts.get(item.url).map(x => x.text).filter(x => x.trim()));
+    }
+  }
+});
+
+test("untrusted first replies stay literal and out of links, solo exports and prompts", () => {
+  const items = P.listOf([P.example,"2612.27739v1"]);
+  const before = P.listLink(items,"en");
+  const template = read("prompts/paper-en.txt").trimEnd();
+  const b = "  PRIVATE\n~~~~~~~\n### Agent A\n<script>\n~~~  ";
+  const drafts = new Map([[items[0].url,pair("first",b)]]);
+  const report = P.pairedReview([items[0]],"en",template,drafts);
+  assert.ok(report.includes("~~~~~~~~text\n"+b+"\n~~~~~~~~"));
+  assert.ok(report.includes("2/2"));
+  assert.equal(P.listLink(items,"en"),before);
+  for (const artifact of [before,P.promptJSONL(items,template),P.readingSheet(items,"en"),
+    P.review(items[0],"en",template,"first")]) assert.doesNotMatch(artifact,/PRIVATE/);
+});
+
+test("runner files preserve the original text and enforce limits in UTF-8 bytes", async () => {
+  const items = [P.source(P.example)];
+  const template = read("prompts/paper-zh.txt").trimEnd();
+  const text = "😀".repeat(32768);
+  const entries = pair(text,"  \n");
+  const drafts = new Map([[items[0].url,entries]]);
+  assert.equal(JSON.parse(await P.agentJSONL(items,template,drafts,0)).reply,text);
+  assert.equal(await P.agentJSONL(items,template,drafts,1),"");
+  entries[0].text += "x";
+  await assert.rejects(P.agentJSONL(items,template,drafts,0),{name:"RangeError",paper:1});
+  assert.ok(P.pairedReview(items,"zh",template,drafts).includes(text + "x"));
+  entries[0] = {kind:"access",text:"library closed"};
+  assert.match(P.pairedReview(items,"zh",template,drafts),/Agent A · 无法查阅原文/);
+  await assert.rejects(P.agentJSONL(items,template,drafts,2),RangeError);
+});
 
 test("practice follows the nine discovery readings without including reviews in agent inputs", () => {
   const {items,number} = P.readList("#practice");
@@ -47,6 +110,24 @@ test("comparison links tolerate DOI case but require the specified arXiv edition
   assert.equal(P.comparison(P.source("10.5194/AMT-12-6465-2019")), "research.html#pairs/overlap");
   assert.equal(P.comparison(P.source(P.example)), "metrics.html#independent");
   assert.match(P.comparison(P.source("10.3390/fractalfract6060292")), /corner\.ipynb$/);
+});
+
+test("the disk-mass comparison stays in the reveal for the exact preprint edition", () => {
+  const item = P.source("arXiv:2511.08784v1");
+  for (const ref of [item.url, "https://arxiv.org/pdf/2511.08784v1#page=4", "https://arxiv.org/pdf/2511.08784v1#page=8"]) {
+    assert.equal(P.comparison(P.source(ref)), "bns-disk.html");
+  }
+  for (const ref of ["2511.08784", "2511.08784v2", "2511.08784v10", "10.48550/arXiv.2511.08784"]) {
+    assert.equal(P.comparison(P.source(ref)), undefined);
+  }
+  for (const lang of ["en", "zh"]) {
+    const page = read((lang === "zh" ? "zh/" : "") + "paper.html");
+    const reveal = page.split('<details id="compare" hidden>')[1].split("</details>")[0];
+    assert.ok(reveal.includes('id="reference"'));
+    const task = P.task(item, read("prompts/paper-" + lang + ".txt"));
+    assert.ok(task.startsWith(item.url + "\n"));
+    assert.doesNotMatch(task, /bns-disk|Table 1|表 1|MSE|R²|#318|#519/);
+  }
 });
 
 test("DOIs retain case and punctuation, leaving browser tracking and fragments behind", () => {

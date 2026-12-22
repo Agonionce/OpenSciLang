@@ -8,12 +8,44 @@ const GW170817 = (() => {
     return {cos:Float64Array.from({length:N},(_,i)=>Math.cos(a*i)),
             sin:Float64Array.from({length:N},(_,i)=>Math.sin(a*i))};
   });
+  function checkGrid(data) {
+    if (data?.rate!==4096 || data.gpsSecond!==1187008881 || data.firstSample!==1081 ||
+        !Array.isArray(data.offsets) || data.offsets.length!==offsets.length ||
+        !offsets.every((t,i)=>Object.hasOwn(data.offsets,i) && data.offsets[i]===t))
+      throw RangeError("Unexpected sample grid");
+  }
+  function checkWindow(x) {
+    if (!(Array.isArray(x) || ArrayBuffer.isView(x)) || x.length!==N)
+      throw RangeError("Expected a 1024-sample window");
+  }
+  function windows(data, site, version) {
+    const rows=data[site]?.[version]?.samples;
+    if (!Array.isArray(rows) || rows.length!==offsets.length)
+      throw RangeError("Expected seven sample windows");
+    for (let j=0;j<offsets.length;j++) {
+      if (!Object.hasOwn(rows,j)) throw RangeError("Missing sample window");
+      checkWindow(rows[j]);
+    }
+    return rows;
+  }
+  function sample(row, i) {
+    const value=row[i];
+    if (!Object.hasOwn(row,i) || !Number.isFinite(value))
+      throw RangeError("Expected a finite numeric sample at index "+i);
+    return value;
+  }
   function measure(x, power, bridge=false) {
-    if (x.length!==N || ![0,2,4].includes(power)) throw RangeError("Invalid window");
-    const y=Float64Array.from(x);
+    checkWindow(x);
+    return windowPower(x,power,bridge);
+  }
+  function windowPower(x, power, bridge, other) {
+    if (![0,2,4].includes(power) || typeof bridge!=="boolean") throw RangeError("Invalid window settings");
+    // Validate before subtraction or conversion to float, both of which coerce null to zero.
+    const y=new Float64Array(N);
+    for (let i=0;i<N;i++) y[i]=sample(x,i)-(other ? sample(other,i) : 0);
     if (bridge) {
-      const slope=(x[N-1]-x[0])/(N-1);
-      for (let i=0;i<N;i++) y[i]-=x[0]+slope*i;
+      const first=y[0], slope=(y[N-1]-first)/(N-1);
+      for (let i=0;i<N;i++) y[i]-=first+slope*i;
     }
     const mean=y.reduce((a,b)=>a+b,0)/N;
     let norm=0, sum=0;
@@ -33,14 +65,11 @@ const GW170817 = (() => {
     return 2*sum/(N*norm);
   }
   function examine(data,site,power,bridge=false) {
-    if (!["H1","L1"].includes(site) || data.rate!==4096 || data.gpsSecond!==1187008881 ||
-        data.firstSample!==1081 || JSON.stringify(data.offsets)!==JSON.stringify(offsets))
-      throw RangeError("Unexpected detector or sample grid");
-    const {v1,v2}=data[site];
+    if (!["H1","L1"].includes(site)) throw RangeError("Unexpected detector");
+    checkGrid(data);
+    const v1=windows(data,site,"v1"), v2=windows(data,site,"v2");
     const values=offsets.map((_,j)=>{
-      const a=v1.samples[j], b=v2.samples[j];
-      if (a.length!==N || b.length!==N) throw RangeError("Missing samples");
-      const p=measure(a.map((v,i)=>v-b[i]),power,bridge);
+      const p=windowPower(v1[j],power,bridge,v2[j]);
       if (!(p>0 && Number.isFinite(p))) throw RangeError("Invalid power");
       return p;
     });
@@ -48,9 +77,17 @@ const GW170817 = (() => {
     return {offsets:[...offsets],values,control,ratio:values[3]/control};
   }
   function gate(data) {
-    const samples=data.L1.v2.samples[3];
-    const core=samples.filter((_,i)=>Math.abs(1000*(i+data.firstSample)-389*data.rate)<=100*data.rate);
-    return {count:core.length,nonzero:core.filter(x=>x!==0).length};
+    checkGrid(data);
+    const rows=windows(data,"L1","v2");
+    let count=0, nonzero=0;
+    for (let j=0;j<rows.length;j++) for (let i=0;i<N;i++) {
+      const value=sample(rows[j],i);
+      if (j===3 && Math.abs(1000*(i+data.firstSample)-389*data.rate)<=100*data.rate) {
+        count++;
+        if (value!==0) nonzero++;
+      }
+    }
+    return {count,nonzero};
   }
   return {measure,examine,gate};
 })();
