@@ -1,0 +1,48 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_pde_io_hj5d1pqn/app:heat_pde_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_pde_io_hj5d1pqn/app:heat_pde_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_pde_io_hj5d1pqn/app:heat_pde_io (2 packages loaded, 14 targets configured).
+[11 / 16] Checking the theorem of //osc_heat_pde_io_hj5d1pqn/core:openscilang_heat_pde_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_heat_pde_io_hj5d1pqn/core/BUILD.bazel:3:15: Checking the theorem of //osc_heat_pde_io_hj5d1pqn/core:openscilang_heat_pde_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_heat_pde_io_hj5d1pqn/core:openscilang_heat_pde_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_heat_pde_core --output bazel-out/k8-fastbuild/bin/osc_heat_pde_io_hj5d1pqn/core/openscilang_heat_pde_core.theorem --threads 12 ... (remaining 98 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+    --> osc_heat_pde_io_hj5d1pqn/core/proofs/Lib.antt:1514:8
+     |
+1514 |        grind (get_or-set_same, length-set, h_len, ei0, h_node0))
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `known.args.dx * known.args.dx`, `known.args.alpha * known.args.dt * get_or known.args.cur.now (i - 1) 0`, `known.args.alpha * known.args.dt`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or (set known.args.next.old 0 1) i 0 ≡ rod_step_node known.args.alpha known.args.dt known.args.dx known.args.n_intervals known.args.cur.now i`
+      at `rod_step_node known.args.alpha known.args.dt known.args.dx known.args.n_intervals known.args.cur.now i` = `0`, `get_or (set known.args.next.old 0 1) i 0` = `1`, `compare 1 i` = `gt`, `ltb 0 i`
+      = `false`, `known.args.n_intervals` = `2`, `compare (suc i) known.args.n_intervals` = `lt`, `ltb i known.args.n_intervals` = `true`, `ltb 0 i && ltb i known.args.n_intervals` = `false`, `known.args.dx * known.args.dx` = `1`, `known.args.alpha * known.args.dt` = `1`, `i` = `0`, `known.args.dx` = `0`, and 37 more terms
+      the first search took no instance of `known.ranges.cur-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`, `StrictCflStableRat`
+      (to paste this, add: from Prim.Native.Nat use compare, gt, lt; from native.List use set)
+
+error: expected type `length_in {𝓁} ℕ (set known.args.next.old 0 1) ≡ ?0 this_target known`, but this has type `length (set known.args.next.old 0 0) ≡ 65`
+    --> osc_heat_pde_io_hj5d1pqn/core/proofs/Lib.antt:1520:40
+     |
+1520 |       known.loop-j.next-keeps_length ∙ length-set known.args.next.old 0 0 ∙ known.requires.7 in
+     |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      the slip may lie here, or in `known.loop-j.next-keeps_length`, which decided the implicit argument {A} of `◌∙◌`
+      here `?0` is the implicit argument {c} of `◌∙◌` (introduced at 1520:7)
+      (to paste this, add: from RattleTyping.Ranges use length_in; from native.List use set)
+
+error: expected type `length_in {𝓁} ℕ (set known.args.next.old 0 1) ≡ ?2 this_target known`, but this has type `length (set known.args.next.old 0 0) ≡ 65`
+    --> osc_heat_pde_io_hj5d1pqn/core/proofs/Lib.antt:1565:9
+     |
+1565 |       ∙ length-set known.args.next.old 0 0 ∙ known.requires.7 in
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      the slip may lie here, or in `known.loop-j.next-keeps_length`, which decided the implicit argument {A} of `◌∙◌`
+      here `?2` is the implicit argument {c} of `◌∙◌` (introduced at 1564:34)
+      (to paste this, add: from RattleTyping.Ranges use length_in; from native.List use set)
+
+found 3 errors
+Target //osc_heat_pde_io_hj5d1pqn/app:heat_pde_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.853s, Critical Path: 5.72s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,1780 @@
+-- Proofs for Stage 2/3 Flagship: Whole-Rod Multi-Step 1D Heat Diffusion PDE (FTCS).
+--
+-- Proves without axioms (checked statically against anthropics/rattle@3237c149):
+--   1. Exact equivalence between strict rational CFL stability (0 < alpha, 0 < dt, 0 < dx,
+--      r <= 1/2 in Q) and cleared-denominator strict CFL (2 * alpha * dt <= dx^2 in N), plus
+--      strict positivity 0 < r in Q.
+--   2. Exact equality between the rational FTCS stencil and ftcs_num // ftcs_den under CFL.
+--   3. Verified round-half-to-even directly in native.Rat (`RoundHalfEvenRat`), its uniqueness
+--      (`round_even_unique`), overflow-free u64 intermediates on full u32 temperatures, and
+--      discrete min/max principle preservation.
+--   4. Von Neumann stability |1 - 4*r*s| <= 1, Nyquist blow-up |1 - 4*r| > 1 for r > 1/2,
+--      triangle-inequality error decomposition, and single-stencil L_inf non-expansiveness.
+--   5. Unconditional whole-rod multi-step PDE theorems across ALL M steps (2 <= N <= 64,
+--      1 <= M <= 1024): homogeneous Dirichlet boundary preservation, global whole-rod discrete
+--      maximum principle, and unconditional M/2 ULP l_inf error bound against exact rational FTCS.
+--   6. Non-vacuity and PR #476 adversarial witness proofs (alpha=0/dt=0 rejection, checkerboard
+--      [0,1,0,1,0] -> [0,0,0,0,0] decay, parabolic [0,3,4,3,0] decay).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use max, min, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_heat_pde_core.crate.needs use
+    advance_rod_steps-loop-t-init-goal, advance_rod_steps-loop-t-preserved-goal,
+    advance_rod_steps-returns-goal, advance_rod_steps-returns-then-init-ne0-goal,
+    advance_rod_steps-returns-then-steps-gt1024-goal, copy_clean_rod-loop-j-init-goal,
+    copy_clean_rod-loop-j-preserved-goal, copy_clean_rod-returns-goal,
+    copy_rod_buf-loop-j-init-goal, copy_rod_buf-loop-j-preserved-goal,
+    copy_rod_buf-returns-goal, ftcs_round_even_unchecked-cast-result-goal,
+    ftcs_round_even_unchecked-returns-goal, step_rod_once-loop-j-init-goal,
+    step_rod_once-loop-j-preserved-goal, step_rod_once-returns-goal,
+    zero_rod_buf-loop-j-init-goal, zero_rod_buf-loop-j-preserved-goal,
+    zero_rod_buf-returns-goal
+from Rattle.openscilang_heat_pde_core.specs use
+    HalfUlpClose, IsEven, RodBoundedByInitMax, RodDirichletZero, RodErrWithinSteps,
+    RoundHalfEvenRat, StrictCflStableNat, StrictCflStableRat, ValidRodInput, fourier_rat,
+    ftcs_den, ftcs_num, ftcs_rat_eval, ftcs_round_even_step, ftcs_step_rat, mode_amp_rat,
+    rod_evolve_fixed, rod_evolve_rat, rod_init_clean, rod_init_node, rod_init_rat, rod_max_go,
+    rod_max_nat, rod_step_fixed, rod_step_node, rod_step_rat_fn, round_even_nat, tabulate,
+    zero_rod
+from native.Bool use eqb, eqb-eq-false_iff, eqb-eq-true_iff, ltb, ltb-eq-false_iff, ltb-eq-true_iff
+from native.List use
+    drop, get_elem?, get_elem?-eq-get_or, get_or, get_or-set-ne, get_or-set_same, get_or-take,
+    length, length-drop, length-replicate, length-set, length-take_of_le, replicate, take
+from native.Nat use
+    div-lt_iff_lt-mul, div-mul-le_self, le-div_iff_mul-le, le-max_left, le-max_right, le_dest,
+    lt-div-mul-add, min-le_left, min-le_right, mul-le-mul, mul-le-mul_left, mul-le-mul_right,
+    mul-pos, mul_comm as nat_mul_comm, zero-lt-suc, ℕ_set
+from native.Rat use
+    //_nonneg, Below-of_≤, ≤_dec, ≤_of_Below, ≤_prop, ≤_refl, ≤_trans, abs, add-neg, add-zero,
+    add_assoc, add_comm, add_mono, field_computes, ind, ind₂, ind₃, max-eq_left, max-eq_right, mk,
+    mul-add, mul-one, mul_assoc, mul_comm, mul_nonneg, nat, nat-suc, nat_mono, neg, sound, total,
+    zero-mul as qzero-mul, ℚ, ℚ_set, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌,
+    ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac
+from native.Rat.Frac use Below, frac
+from std.Bool use Bool, cond, false, false≢true, true, ◌&&◌
+from std.HLevel use ¬_prop, →_prop
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌, ◌≢◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Basic natural-number, list, and u64 overflow helpers ----
+
+abbrev un_some : Option ℕ → ℕ
+un_some (some v) = v
+un_some none = 0
+
+pub elem_eq_get_or : (l : List ℕ) (i v : ℕ) → i < length l → get_elem? l i ≡ some v → v ≡ get_or l i 0
+elem_eq_get_or l i v hi h = ap un_some (sym h ∙ get_elem?-eq-get_or {A = ℕ} l 0 hi)
+
+append_nil : (l : List ℕ) → l ++ [] ≡ l
+append_nil [] = refl
+append_nil (x ∷ xs) = ap (x ∷◌) (append_nil xs)
+
+pub list_eq_of_get_or : (xs ys : List ℕ)
+    → length xs ≡ length ys
+    → ((k : ℕ) → k < length xs → get_or xs k 0 ≡ get_or ys k 0)
+    → xs ≡ ys
+list_eq_of_get_or [] [] _ _ = refl
+list_eq_of_get_or [] (_ ∷ _) h _ = absurd omega
+list_eq_of_get_or (_ ∷ _) [] h _ = absurd omega
+list_eq_of_get_or (x ∷ xs) (y ∷ ys) hlen hget =
+    ap₂ ◌∷◌ (hget zero omega)
+        (list_eq_of_get_or xs ys omega (λ k hk. hget (suc k) omega))
+
+pub length_tabulate : {A : Type 0} (count offset : ℕ) (f : ℕ → A)
+    → length (tabulate count offset f) ≡ count
+length_tabulate zero _ _ = refl
+length_tabulate (suc count) offset f = ap suc (length_tabulate count (suc offset) f)
+
+pub get_or_tabulate : (count offset : ℕ) (f : ℕ → ℕ) (i : ℕ)
+    → i < count → get_or (tabulate count offset f) i 0 ≡ f (offset + i)
+get_or_tabulate zero _ _ _ hi = absurd omega
+get_or_tabulate (suc count) offset f zero _ = ap f omega
+get_or_tabulate (suc count) offset f (suc i) hi =
+    get_or_tabulate count (suc offset) f i omega ∙ ap f omega
+
+pub get_or_tabulate0 : (count : ℕ) (f : ℕ → ℕ) (i : ℕ)
+    → i < count → get_or (tabulate count 0 f) i 0 ≡ f i
+get_or_tabulate0 count f i hi = get_or_tabulate count 0 f i hi ∙ ap f omega
+
+pos_eq_suc : (n : ℕ) → 0 < n → (k : ℕ) × (n ≡ suc k)
+pos_eq_suc zero h = absurd omega
+pos_eq_suc (suc k) h = (k, refl)
+
+pub sq_pos : (d : ℕ) → 0 < d → 0 < d * d
+sq_pos d hd = mul-pos hd hd
+
+pub u8_mul_bound : (a b : ℕ) → a ≤ 255 → b ≤ 255 → a * b ≤ 65025
+u8_mul_bound a b ha hb = omega (mul-le-mul ha hb)
+
+-- Full u32 temperature x u8^2 denominator intermediate bounds in u64:
+--   65,025 * 4,294,967,295 = 279,280,248,357,375 < 2^49 << 2^64.
+pub u32_weight_mul_bound : (w u : ℕ) → w ≤ 65025 → u ≤ 4294967295 → w * u ≤ 65025 * 4294967295
+u32_weight_mul_bound w u hw hu = mul-le-mul hw hu
+
+pub ftcs_pair_u64_bound : (alpha dt dx ul uc : ℕ)
+    → StrictCflStableNat alpha dt dx
+    → dx ≤ 255 → ul ≤ 4294967295 → uc ≤ 4294967295
+    → (alpha * dt) * ul + (dx * dx - 2 * (alpha * dt)) * uc ≤ 65025 * 4294967295
+unfolding StrictCflStableNat
+ftcs_pair_u64_bound alpha dt dx ul uc hcfl hdx hul huc =
+    let (wc, ewc) = le_dest hcfl.3 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let hd : dx * dx ≤ 65025 = u8_mul_bound dx dx hdx hdx in
+    let h1 : (alpha * dt) * ul ≤ (alpha * dt) * 4294967295 = mul-le-mul_left (alpha * dt) hul in
+    let h2 : wc * uc ≤ wc * 4294967295 = mul-le-mul_left wc huc in
+    let h3_base : alpha * dt + wc ≤ 65025 = omega (ewc, hd) in
+    let h3 : (alpha * dt + wc) * 4294967295 ≤ 65025 * 4294967295 =
+      mul-le-mul_right 4294967295 h3_base in
+    let h : (alpha * dt) * ul + wc * uc ≤ 65025 * 4294967295 = omega (h1, h2, h3) in
+    subst (λ (z : ℕ). (alpha * dt) * ul + z * uc ≤ 65025 * 4294967295) (sym e_sub) h
+
+pub ftcs_num_u64_bound : (alpha dt dx ul uc ur : ℕ)
+    → StrictCflStableNat alpha dt dx
+    → dx ≤ 255 → ul ≤ 4294967295 → uc ≤ 4294967295 → ur ≤ 4294967295
+    → ftcs_num alpha dt dx ul uc ur ≤ 65025 * 4294967295
+unfolding StrictCflStableNat
+ftcs_num_u64_bound alpha dt dx ul uc ur hcfl hdx hul huc hur =
+    let (wc, ewc) = le_dest hcfl.3 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let hd : dx * dx ≤ 65025 = u8_mul_bound dx dx hdx hdx in
+    let h1 : (alpha * dt) * ul ≤ (alpha * dt) * 4294967295 = mul-le-mul_left (alpha * dt) hul in
+    let h2 : wc * uc ≤ wc * 4294967295 = mul-le-mul_left wc huc in
+    let h3 : (alpha * dt) * ur ≤ (alpha * dt) * 4294967295 = mul-le-mul_left (alpha * dt) hur in
+    let h4_base : 2 * (alpha * dt) + wc ≤ 65025 = omega (ewc, hd) in
+    let h4 : (2 * (alpha * dt) + wc) * 4294967295 ≤ 65025 * 4294967295 =
+      mul-le-mul_right 4294967295 h4_base in
+    let h : (alpha * dt) * ul + wc * uc + (alpha * dt) * ur ≤ 65025 * 4294967295 =
+      omega (h1, h2, h3, h4) in
+    subst (λ (z : ℕ). (alpha * dt) * ul + z * uc + (alpha * dt) * ur ≤ 65025 * 4294967295)
+      (sym e_sub) h
+
+pub div_mul_le_u64 : (num d : ℕ) → num / d * d ≤ num
+div_mul_le_u64 num d = div-mul-le_self num d
+
+pub rem_lt_den : (num d : ℕ) → 0 < d → num - num / d * d < d
+rem_lt_den num d hd =
+    let hle : num / d * d ≤ num = div-mul-le_self num d in
+    let hlt : num < num / d * d + d = lt-div-mul-add {a = num} hd in
+    omega (hle, hlt)
+
+-- ---- Rational order & absolute-value helpers (native.Rat) ----
+
+neg_le_neg : (a b : ℚ) → a ≤ℚ b → neg b ≤ℚ neg a
+unfolding neg
+neg_le_neg =
+    ind₂ (λ a b. →_prop (≤_prop _ _))
+      λ a b h. ≤_of_Below (Frac.neg b) (Frac.neg a) (omega (Below-of_≤ a b h))
+
+neg_neg : (x : ℚ) → neg (neg x) ≡ x
+unfolding neg
+neg_neg = ind (λ x. ℚ_set _ _) λ a. sound omega
+
+neg_zero : neg 𝟘 ≡ 𝟘
+unfolding field_computes
+neg_zero = sound refl
+
+neg_add : (x y : ℚ) → neg (x +ℚ y) ≡ neg x +ℚ neg y
+unfolding field_computes
+neg_add = ind₂ (λ x y. ℚ_set _ _) λ a b. sound omega
+
+add_le_add_rat : (a b c d : ℚ) → a ≤ℚ b → c ≤ℚ d → a +ℚ c ≤ℚ b +ℚ d
+add_le_add_rat a b c d hab hcd =
+    let h1 : a +ℚ c ≤ℚ b +ℚ c = add_mono a b c hab in
+    let h2 : c +ℚ b ≤ℚ d +ℚ b = add_mono c d b hcd in
+    let h2' : b +ℚ c ≤ℚ b +ℚ d =
+      subst (λ (t : ℚ). t ≤ℚ b +ℚ d) (add_comm c b)
+        (subst (λ (t : ℚ). c +ℚ b ≤ℚ t) (add_comm d b) h2) in
+    ≤_trans (a +ℚ c) (b +ℚ c) (b +ℚ d) h1 h2'
+
+pub abs_le_of_bounds : (x y : ℚ) → neg y ≤ℚ x → x ≤ℚ y → abs x ≤ℚ y
+abs_le_of_bounds x y hlo hhi = elim (≤_dec (neg x) x) [
+  | inl h ↦ subst (λ (t : ℚ). t ≤ℚ y) (sym (max-eq_left x (neg x) h)) hhi
+  | inr h ↦
+      let hle : x ≤ℚ neg x = total (neg x) x h in
+      let hnx : neg x ≤ℚ y =
+        subst (λ (t : ℚ). neg x ≤ℚ t) (neg_neg y) (neg_le_neg (neg y) x hlo) in
+      subst (λ (t : ℚ). t ≤ℚ y) (sym (max-eq_right x (neg x) hle)) hnx
+]
+
+le_abs : (x : ℚ) → x ≤ℚ abs x
+le_abs x = elim (≤_dec (neg x) x) [
+  | inl h ↦ subst (λ (t : ℚ). x ≤ℚ t) (sym (max-eq_left x (neg x) h)) (≤_refl x)
+  | inr h ↦
+      let hle : x ≤ℚ neg x = total (neg x) x h in
+      subst (λ (t : ℚ). x ≤ℚ t) (sym (max-eq_right x (neg x) hle)) hle
+]
+
+neg_le_abs : (x : ℚ) → neg x ≤ℚ abs x
+neg_le_abs x = elim (≤_dec (neg x) x) [
+  | inl h ↦ subst (λ (t : ℚ). neg x ≤ℚ t) (sym (max-eq_left x (neg x) h)) h
+  | inr h ↦
+      let hle : x ≤ℚ neg x = total (neg x) x h in
+      subst (λ (t : ℚ). neg x ≤ℚ t) (sym (max-eq_right x (neg x) hle)) (≤_refl (neg x))
+]
+
+abs_zero_eq : abs 𝟘 ≡ 𝟘
+abs_zero_eq =
+    let h0 : neg 𝟘 ≤ℚ 𝟘 = subst (λ t. t ≤ℚ 𝟘) (sym neg_zero) (≤_refl 𝟘) in
+    max-eq_left 𝟘 (neg 𝟘) h0
+
+sub_self_zero : (x : ℚ) → x -ℚ x ≡ 𝟘
+sub_self_zero x = add-neg x
+
+mul_neg_right : (x y : ℚ) → x *ℚ neg y ≡ neg (x *ℚ y)
+mul_neg_right x y =
+    let h0 : x *ℚ y +ℚ x *ℚ neg y ≡ 𝟘 =
+      sym (mul-add x y (neg y)) ∙ ap (λ (t : ℚ). x *ℚ t) (add-neg y)
+      ∙ mul_comm x 𝟘 ∙ qzero-mul x in
+    sym (add-zero (x *ℚ neg y))
+    ∙ add_comm (x *ℚ neg y) 𝟘
+    ∙ ap (λ (t : ℚ). t +ℚ x *ℚ neg y) (sym (add-neg (x *ℚ y)))
+    ∙ ap (λ (t : ℚ). t +ℚ x *ℚ neg y) (add_comm (x *ℚ y) (neg (x *ℚ y)))
+    ∙ add_assoc (neg (x *ℚ y)) (x *ℚ y) (x *ℚ neg y)
+    ∙ ap (λ (t : ℚ). neg (x *ℚ y) +ℚ t) h0
+    ∙ add-zero (neg (x *ℚ y))
+
+mul_le_mul_nonneg_left : (k a b : ℚ) → 𝟘 ≤ℚ k → a ≤ℚ b → k *ℚ a ≤ℚ k *ℚ b
+mul_le_mul_nonneg_left k a b hk hab =
+    let hdiff : 𝟘 ≤ℚ b -ℚ a =
+      subst (λ (t : ℚ). t ≤ℚ b +ℚ neg a) (add-neg a) (add_mono a b (neg a) hab) in
+    let hmul : 𝟘 ≤ℚ k *ℚ (b -ℚ a) = mul_nonneg k (b -ℚ a) hk hdiff in
+    let hdist : k *ℚ (b -ℚ a) ≡ k *ℚ b +ℚ neg (k *ℚ a) =
+      mul-add k b (neg a) ∙ ap (λ (t : ℚ). k *ℚ b +ℚ t) (mul_neg_right k a) in
+    let hstep : 𝟘 +ℚ k *ℚ a ≤ℚ (k *ℚ b +ℚ neg (k *ℚ a)) +ℚ k *ℚ a =
+      add_mono 𝟘 (k *ℚ b +ℚ neg (k *ℚ a)) (k *ℚ a) (subst (λ (t : ℚ). 𝟘 ≤ℚ t) hdist hmul) in
+    let hlhs : 𝟘 +ℚ k *ℚ a ≡ k *ℚ a = add_comm 𝟘 (k *ℚ a) ∙ add-zero (k *ℚ a) in
+    let hrhs : (k *ℚ b +ℚ neg (k *ℚ a)) +ℚ k *ℚ a ≡ k *ℚ b =
+      add_assoc (k *ℚ b) (neg (k *ℚ a)) (k *ℚ a)
+      ∙ ap (λ (t : ℚ). k *ℚ b +ℚ t) (add_comm (neg (k *ℚ a)) (k *ℚ a) ∙ add-neg (k *ℚ a))
+      ∙ add-zero (k *ℚ b) in
+    subst (λ (t : ℚ). t ≤ℚ k *ℚ b) hlhs (subst (λ (t : ℚ). 𝟘 +ℚ k *ℚ a ≤ℚ t) hrhs hstep)
+
+-- ---- Pillar 1: Strict Physical CFL (0 < alpha, 0 < dt, 0 < dx, r <= 1/2) ----
+
+cfl_frac_iff : (num d' : ℕ) → (num // suc d' ≤ℚ (1 // 2)) ↔ (2 * num ≤ suc d')
+unfolding ◌//◌
+cfl_frac_iff num d' = (
+  λ h. omega (Below-of_≤ (frac num 0 d') (frac 1 0 1) h),
+  λ h. ≤_of_Below (frac num 0 d') (frac 1 0 1) omega
+)
+
+pub strict_cfl_rat_iff_nat : (alpha dt dx : ℕ)
+    → StrictCflStableRat alpha dt dx ↔ StrictCflStableNat alpha dt dx
+unfolding StrictCflStableRat StrictCflStableNat
+strict_cfl_rat_iff_nat alpha dt dx = (
+  λ h.
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx h.2) in
+    let h1 : (alpha * dt) // suc d' ≤ℚ (1 // 2) =
+      subst (λ (z : ℕ). (alpha * dt) // z ≤ℚ (1 // 2)) ed h.3 in
+    let h2 : 2 * (alpha * dt) ≤ suc d' = (cfl_frac_iff (alpha * dt) d').0 h1 in
+    (h.0, h.1, h.2, subst (λ (z : ℕ). 2 * (alpha * dt) ≤ z) (sym ed) h2),
+  λ h.
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx h.2) in
+    let h1 : 2 * (alpha * dt) ≤ suc d' =
+      subst (λ (z : ℕ). 2 * (alpha * dt) ≤ z) ed h.3 in
+    let h2 : (alpha * dt) // suc d' ≤ℚ (1 // 2) = (cfl_frac_iff (alpha * dt) d').1 h1 in
+    (h.0, h.1, h.2, subst (λ (z : ℕ). (alpha * dt) // z ≤ℚ (1 // 2)) (sym ed) h2)
+)
+
+frac_pos_of_pos : (num d' : ℕ) → 0 < num → 𝟘 <ℚ (num // suc d')
+unfolding ◌//◌
+frac_pos_of_pos num d' hnum hle = omega (Below-of_≤ (frac num 0 d') (frac 0 0 0) hle, hnum)
+
+-- Strict physical CFL guarantees strictly positive Fourier number r > 0 in Q.
+pub strict_cfl_pos_r : (alpha dt dx : ℕ) → StrictCflStableRat alpha dt dx → 𝟘 <ℚ fourier_rat alpha dt dx
+unfolding StrictCflStableRat
+strict_cfl_pos_r alpha dt dx h =
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx h.2) in
+    let hnum : 0 < alpha * dt = mul-pos h.0 h.1 in
+    subst (λ (z : ℕ). 𝟘 <ℚ (alpha * dt) // z) (sym ed) (frac_pos_of_pos (alpha * dt) d' hnum)
+
+pub strict_cfl_nat_iff_arith : (alpha dt dx : ℕ)
+    → StrictCflStableNat alpha dt dx ↔ ((0 < alpha) × (0 < dt) × (0 < dx) × (2 * (alpha * dt) ≤ dx * dx))
+unfolding StrictCflStableNat
+strict_cfl_nat_iff_arith alpha dt dx = (λ h. h, λ h. h)
+
+pub strict_cfl_rat_iff_arith : (alpha dt dx : ℕ)
+    → StrictCflStableRat alpha dt dx ↔ ((0 < alpha) × (0 < dt) × (0 < dx) × (2 * (alpha * dt) ≤ dx * dx))
+strict_cfl_rat_iff_arith alpha dt dx = (
+  λ h. (strict_cfl_nat_iff_arith alpha dt dx).0 ((strict_cfl_rat_iff_nat alpha dt dx).0 h),
+  λ h. (strict_cfl_rat_iff_nat alpha dt dx).1 ((strict_cfl_nat_iff_arith alpha dt dx).1 h)
+)
+
+-- ---- Pillar 2: Exact Rational FTCS Stencil <=> Integer Fraction & Bounds ----
+
+mul_nat_frac : (a b d' : ℕ) → (a // suc d') *ℚ nat b ≡ (a * b) // suc d'
+unfolding field_computes
+mul_nat_frac a b d' = sound omega
+
+one_sub_two_r : (rn wc d' : ℕ) → 2 * rn + wc ≡ suc d' → (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) ≡ wc // suc d'
+unfolding field_computes
+one_sub_two_r rn wc d' e = sound (omega (ap (λ (z : ℕ). z * suc d') e))
+
+add_same_den : (a b d' : ℕ) → (a // suc d') +ℚ (b // suc d') ≡ (a + b) // suc d'
+unfolding field_computes
+add_same_den a b d' = sound omega
+
+ftcs_rat_frac_eq : (rn d' wc ul uc ur : ℕ)
+    → 2 * rn + wc ≡ suc d'
+    → ((rn // suc d') *ℚ nat ul
+       +ℚ (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) *ℚ nat uc
+       +ℚ (rn // suc d') *ℚ nat ur)
+      ≡ (rn * ul + wc * uc + rn * ur) // suc d'
+ftcs_rat_frac_eq rn d' wc ul uc ur e =
+    let t1 : (rn // suc d') *ℚ nat ul ≡ (rn * ul) // suc d' = mul_nat_frac rn ul d' in
+    let t2 : (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) *ℚ nat uc ≡ (wc * uc) // suc d' =
+      ap (λ (t : ℚ). t *ℚ nat uc) (one_sub_two_r rn wc d' e) ∙ mul_nat_frac wc uc d' in
+    let t3 : (rn // suc d') *ℚ nat ur ≡ (rn * ur) // suc d' = mul_nat_frac rn ur d' in
+    let s12 : (rn // suc d') *ℚ nat ul +ℚ (𝟙 -ℚ nat 2 *ℚ (rn // suc d')) *ℚ nat uc
+              ≡ (rn * ul + wc * uc) // suc d' =
+      ap₂ ◌+ℚ◌ t1 t2 ∙ add_same_den (rn * ul) (wc * uc) d' in
+    ap₂ ◌+ℚ◌ s12 t3 ∙ add_same_den (rn * ul + wc * uc) (rn * ur) d'
+
+pub ftcs_step_rat_eq_frac : (alpha dt dx ul uc ur : ℕ)
+    → StrictCflStableNat alpha dt dx
+    → ftcs_step_rat alpha dt dx ul uc ur ≡ ftcs_num alpha dt dx ul uc ur // ftcs_den dx
+unfolding StrictCflStableNat
+ftcs_step_rat_eq_frac alpha dt dx ul uc ur hcfl =
+    let (d', ed) = pos_eq_suc (dx * dx) (sq_pos dx hcfl.2) in
+    let (wc, ewc) = le_dest hcfl.3 in
+    let e_sum : 2 * (alpha * dt) + wc ≡ suc d' = ewc ∙ ed in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let step :
+        ((alpha * dt) // suc d' *ℚ nat ul
+         +ℚ (𝟙 -ℚ nat 2 *ℚ ((alpha * dt) // suc d')) *ℚ nat uc
+         +ℚ (alpha * dt) // suc d' *ℚ nat ur)
+        ≡ ((alpha * dt) * ul + wc * uc + (alpha * dt) * ur) // suc d' =
+      ftcs_rat_frac_eq (alpha * dt) d' wc ul uc ur e_sum in
+    let back_lhs :
+        ftcs_step_rat alpha dt dx ul uc ur
+        ≡ ((alpha * dt) // suc d' *ℚ nat ul
+           +ℚ (𝟙 -ℚ nat 2 *ℚ ((alpha * dt) // suc d')) *ℚ nat uc
+           +ℚ (alpha * dt) // suc d' *ℚ nat ur) =
+      ap (λ (z : ℕ).
+            let r = (alpha * dt) // z in
+            r *ℚ nat ul +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ nat uc +ℚ r *ℚ nat ur)
+         ed in
+    let back_rhs :
+        ((alpha * dt) * ul + wc * uc + (alpha * dt) * ur) // suc d'
+        ≡ ftcs_num alpha dt dx ul uc ur // ftcs_den dx =
+      ap₂ ◌//◌ (ap (λ (z : ℕ). (alpha * dt) * ul + z * uc + (alpha * dt) * ur) (sym e_sub)) (sym ed) in
+    back_lhs ∙ step ∙ back_rhs
+
+pub ftcs_num_le_max : (alpha dt dx ul uc ur hi : ℕ)
+    → StrictCflStableNat alpha dt dx
+    → ul ≤ hi → uc ≤ hi → ur ≤ hi
+    → ftcs_num alpha dt dx ul uc ur ≤ ftcs_den dx * hi
+unfolding StrictCflStableNat
+ftcs_num_le_max alpha dt dx ul uc ur hi hcfl hul huc hur =
+    let (wc, ewc) = le_dest hcfl.3 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let h1 : (alpha * dt) * ul ≤ (alpha * dt) * hi = mul-le-mul_left (alpha * dt) hul in
+    let h2 : wc * uc ≤ wc * hi = mul-le-mul_left wc huc in
+    let h3 : (alpha * dt) * ur ≤ (alpha * dt) * hi = mul-le-mul_left (alpha * dt) hur in
+    let e_hi : (2 * (alpha * dt) + wc) * hi ≡ (dx * dx) * hi = ap (λ (z : ℕ). z * hi) ewc in
+    omega (h1, h2, h3, e_hi, ap (λ (z : ℕ). z * uc) e_sub)
+
+pub ftcs_num_ge_min : (alpha dt dx ul uc ur lo : ℕ)
+    → StrictCflStableNat alpha dt dx
+    → lo ≤ ul → lo ≤ uc → lo ≤ ur
+    → ftcs_den dx * lo ≤ ftcs_num alpha dt dx ul uc ur
+unfolding StrictCflStableNat
+ftcs_num_ge_min alpha dt dx ul uc ur lo hcfl hul huc hur =
+    let (wc, ewc) = le_dest hcfl.3 in
+    let e_sub : dx * dx - 2 * (alpha * dt) ≡ wc = omega ewc in
+    let h1 : (alpha * dt) * lo ≤ (alpha * dt) * ul = mul-le-mul_left (alpha * dt) hul in
+    let h2 : wc * lo ≤ wc * uc = mul-le-mul_left wc huc in
+    let h3 : (alpha * dt) * lo ≤ (alpha * dt) * ur = mul-le-mul_left (alpha * dt) hur in
+    let e_lo : (2 * (alpha * dt) + wc) * lo ≡ (dx * dx) * lo = ap (λ (z : ℕ). z * lo) ewc in
+    omega (h1, h2, h3, e_lo, ap (λ (z : ℕ). z * uc) e_sub)
+
+-- ---- Pillar 3: Verified Round-Half-to-Even in native.Rat (HalfUlpClose + Tie-to-Even + Uniqueness) ----
+
+neg_le_self_of_nonneg : (x : ℚ) → 𝟘 ≤ℚ x → neg x ≤ℚ x
+neg_le_self_of_nonneg x h =
+    let hneg : neg x ≤ℚ 𝟘 = subst (λ t. neg x ≤ℚ t) neg_zero (neg_le_neg 𝟘 x h) in
+    ≤_trans (neg x) 𝟘 x hneg h
+
+self_le_neg_of_nonpos : (x : ℚ) → x ≤ℚ 𝟘 → x ≤ℚ neg x
+self_le_neg_of_nonpos x h =
+    let hneg : 𝟘 ≤ℚ neg x = subst (λ t. t ≤ℚ neg x) neg_zero (neg_le_neg x 𝟘 h) in
+    ≤_trans x 𝟘 (neg x) h hneg
+
+diff_q_bounds_lt_half : (num d' q rem : ℕ)
+    → q * suc d' + rem ≡ num → 2 * rem < suc d'
+    → (neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat q)
+      × ((num // suc d') -ℚ nat q ≤ℚ (1 // 2))
+      × (abs ((num // suc d') -ℚ nat q) ≢ (1 // 2))
+unfolding field_computes
+diff_q_bounds_lt_half num d' q rem heq hlt =
+    let hlo : neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat q =
+      ≤_of_Below (Frac.neg (frac 1 0 1))
+        (Frac.add (frac num 0 d') (Frac.neg (frac q 0 0))) (omega heq) in
+    let hhi : (num // suc d') -ℚ nat q ≤ℚ (1 // 2) =
+      ≤_of_Below
+        (Frac.add (frac num 0 d') (Frac.neg (frac q 0 0)))
+        (frac 1 0 1) (omega (heq, hlt)) in
+    let hge0 : 𝟘 ≤ℚ (num // suc d') -ℚ nat q =
+      ≤_of_Below (frac 0 0 0)
+        (Frac.add (frac num 0 d') (Frac.neg (frac q 0 0))) (omega heq) in
+    let habs_eq : abs ((num // suc d') -ℚ nat q) ≡ (num // suc d') -ℚ nat q =
+      max-eq_left ((num // suc d') -ℚ nat q) (neg ((num // suc d') -ℚ nat q))
+        (neg_le_self_of_nonneg ((num // suc d') -ℚ nat q) hge0) in
+    let hne : abs ((num // suc d') -ℚ nat q) ≢ (1 // 2) =
+      λ e.
+        let h_half_le : (1 // 2) ≤ℚ (num // suc d') -ℚ nat q =
+          subst (λ t. (1 // 2) ≤ℚ t) (sym e ∙ habs_eq) (≤_refl (1 // 2)) in
+        let hb = Below-of_≤ (frac 1 0 1)
+          (Frac.add (frac num 0 d') (Frac.neg (frac q 0 0))) h_half_le in
+        omega (hb, heq, hlt) in
+    (hlo, hhi, hne)
+
+diff_q1_bounds_lt_half : (num d' q rem : ℕ)
+    → q * suc d' + rem ≡ num → rem < suc d' → suc d' < 2 * rem
+    → (neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat (q + 1))
+      × ((num // suc d') -ℚ nat (q + 1) ≤ℚ (1 // 2))
+      × (abs ((num // suc d') -ℚ nat (q + 1)) ≢ (1 // 2))
+unfolding field_computes
+diff_q1_bounds_lt_half num d' q rem heq hrem hgt =
+    let hlo : neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat (q + 1) =
+      ≤_of_Below (Frac.neg (frac 1 0 1))
+        (Frac.add (frac num 0 d') (Frac.neg (frac (q + 1) 0 0))) (omega (heq, hgt)) in
+    let hhi : (num // suc d') -ℚ nat (q + 1) ≤ℚ (1 // 2) =
+      ≤_of_Below
+        (Frac.add (frac num 0 d') (Frac.neg (frac (q + 1) 0 0)))
+        (frac 1 0 1) (omega (heq, hrem)) in
+    let hle0 : (num // suc d') -ℚ nat (q + 1) ≤ℚ 𝟘 =
+      ≤_of_Below
+        (Frac.add (frac num 0 d') (Frac.neg (frac (q + 1) 0 0)))
+        (frac 0 0 0) (omega (heq, hrem)) in
+    let habs_eq : abs ((num // suc d') -ℚ nat (q + 1)) ≡ neg ((num // suc d') -ℚ nat (q + 1)) =
+      max-eq_right ((num // suc d') -ℚ nat (q + 1)) (neg ((num // suc d') -ℚ nat (q + 1)))
+        (self_le_neg_of_nonpos ((num // suc d') -ℚ nat (q + 1)) hle0) in
+    let hne : abs ((num // suc d') -ℚ nat (q + 1)) ≢ (1 // 2) =
+      λ e.
+        let h_half_le : (1 // 2) ≤ℚ neg ((num // suc d') -ℚ nat (q + 1)) =
+          subst (λ t. (1 // 2) ≤ℚ t) (sym e ∙ habs_eq) (≤_refl (1 // 2)) in
+        let hb = Below-of_≤ (frac 1 0 1)
+          (Frac.neg (Frac.add (frac num 0 d') (Frac.neg (frac (q + 1) 0 0)))) h_half_le in
+        omega (hb, heq, hgt) in
+    (hlo, hhi, hne)
+
+diff_q_bounds_tie : (num d' q rem : ℕ)
+    → q * suc d' + rem ≡ num → 2 * rem ≡ suc d'
+    → (neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat q)
+      × ((num // suc d') -ℚ nat q ≤ℚ (1 // 2))
+      × (neg (1 // 2) ≤ℚ (num // suc d') -ℚ nat (q + 1))
+      × ((num // suc d') -ℚ nat (q + 1) ≤ℚ (1 // 2))
+unfolding field_computes
+diff_q_bounds_tie num d' q rem heq htie =
+    (
+      ≤_of_Below (Frac.neg (frac 1 0 1))
+        (Frac.add (frac num 0 d') (Frac.neg (frac q 0 0))) (omega heq),
+      ≤_of_Below
+        (Frac.add (frac num 0 d') (Frac.neg (frac q 0 0)))
+        (frac 1 0 1) (omega (heq, htie)),
+      ≤_of_Below (Frac.neg (frac 1 0 1))
+        (Frac.add (frac num 0 d') (Frac.neg (frac (q + 1) 0 0))) (omega (heq, htie)),
+      ≤_of_Below
+        (Frac.add (frac num 0 d') (Frac.neg (frac (q + 1) 0 0)))
+        (frac 1 0 1) (omega (heq, htie))
+    )
+
+odd_suc_is_even : (q : ℕ) → (q - 2 * (q / 2) ≢ 0) → IsEven (q + 1)
+odd_suc_is_even q hodd =
+    let hle : q / 2 * 2 ≤ q = div-mul-le_self q 2 in
+    let hlt : q < q / 2 * 2 + 2 = lt-div-mul-add {a = q} (zero-lt-suc 1) in
+    let hq_eq : q ≡ 2 * (q / 2) + 1 = omega (hle, hlt, hodd) in
+    let hdiv_le : q / 2 + 1 ≤ (q + 1) / 2 =
+      (le-div_iff_mul-le (zero-lt-suc 1)).1 (omega hq_eq) in
+    let hdiv_lt : (q + 1) / 2 < suc (q / 2 + 1) =
+      (div-lt_iff_lt-mul (zero-lt-suc 1)).1 (omega hq_eq) in
+    omega (hq_eq, hdiv_le, hdiv_lt)
+
+round_even_spec_par : (num d' q rem : ℕ) (p : Bool)
+    → q * suc d' + rem ≡ num → 2 * rem ≡ suc d' → eqb (q - 2 * (q / 2)) 0 ≡ p
+    → RoundHalfEvenRat (num // suc d') (cond p q (q + 1))
+unfolding RoundHalfEvenRat HalfUlpClose
+round_even_spec_par num d' q rem true heq htie hp =
+    let (lo0, hi0, _, _) = diff_q_bounds_tie num d' q rem heq htie in
+    (abs_le_of_bounds ((num // suc d') -ℚ nat q) (1 // 2) lo0 hi0,
+     λ _. (eqb-eq-true_iff (q - 2 * (q / 2)) 0).0 hp)
+round_even_spec_par num d' q rem false heq htie hp =
+    let (_, _, lo1, hi1) = diff_q_bounds_tie num d' q rem heq htie in
+    (abs_le_of_bounds ((num // suc d') -ℚ nat (q + 1)) (1 // 2) lo1 hi1,
+     λ _. odd_suc_is_even q ((eqb-eq-false_iff (q - 2 * (q / 2)) 0).0 hp))
+
+round_even_spec_eq : (num d' q rem : ℕ) (c : Bool)
+    → q * suc d' + rem ≡ num → 2 * rem ≤ suc d' → eqb (2 * rem) (suc d') ≡ c
+    → RoundHalfEvenRat (num // suc d') (cond c (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1)) q)
+unfolding RoundHalfEvenRat HalfUlpClose
+round_even_spec_eq num d' q rem true heq _ hc =
+    round_even_spec_par num d' q rem (eqb (q - 2 * (q / 2)) 0) heq
+      ((eqb-eq-true_iff (2 * rem) (suc d')).0 hc) refl
+round_even_spec_eq num d' q rem false heq hle_d hc =
+    let hneq : 2 * rem ≢ suc d' = (eqb-eq-false_iff (2 * rem) (suc d')).0 hc in
+    let hlt_d : 2 * rem < suc d' = omega (hle_d, hneq) in
+    let (hlo, hhi, hne) = diff_q_bounds_lt_half num d' q rem heq hlt_d in
+    (abs_le_of_bounds ((num // suc d') -ℚ nat q) (1 // 2) hlo hhi,
+     λ etie. absurd (hne etie))
+
+round_even_spec_gt : (num d' q rem : ℕ) (b : Bool)
+    → q * suc d' + rem ≡ num → rem < suc d' → ltb (suc d') (2 * rem) ≡ b
+    → RoundHalfEvenRat (num // suc d')
+        (cond b (q + 1) (cond (eqb (2 * rem) (suc d')) (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1)) q))
+unfolding RoundHalfEvenRat HalfUlpClose
+round_even_spec_gt num d' q rem true heq hrem hb =
+    let hgt : suc d' < 2 * rem = (ltb-eq-true_iff (suc d') (2 * rem)).0 hb in
+    let (hlo, hhi, hne) = diff_q1_bounds_lt_half num d' q rem heq hrem hgt in
+    (abs_le_of_bounds ((num // suc d') -ℚ nat (q + 1)) (1 // 2) hlo hhi,
+     λ etie. absurd (hne etie))
+round_even_spec_gt num d' q rem false heq _ hb =
+    let hle_d : 2 * rem ≤ suc d' = (ltb-eq-false_iff (suc d') (2 * rem)).0 hb in
+    round_even_spec_eq num d' q rem (eqb (2 * rem) (suc d')) heq hle_d refl
+
+round_even_spec_suc : (num d' : ℕ) → RoundHalfEvenRat (num // suc d') (round_even_nat num (suc d'))
+round_even_spec_suc num d' =
+    let d = suc d' in
+    let q = num / d in
+    let rem = num - q * d in
+    let hle : q * d ≤ num = div-mul-le_self num d in
+    let hlt : num < q * d + d = lt-div-mul-add {a = num} (zero-lt-suc d') in
+    round_even_spec_gt num d' q rem (ltb d (2 * rem)) (omega hle) (omega (hle, hlt)) refl
+
+pub round_even_satisfies_spec : (num d : ℕ) → 0 < d → RoundHalfEvenRat (num // d) (round_even_nat num d)
+round_even_satisfies_spec num d hd =
+    let (d', ed) = pos_eq_suc d hd in
+    subst (λ (z : ℕ). RoundHalfEvenRat (num // z) (round_even_nat num z)) (sym ed)
+      (round_even_spec_suc num d')
+
+not_both_even_adj : (n : ℕ) → IsEven n → ¬ IsEven (n + 1)
+not_both_even_adj n he1 he2 =
+    let hdiv_le : n / 2 ≤ (n + 1) / 2 =
+      (le-div_iff_mul-le (zero-lt-suc 1)).1 (omega (div-mul-le_self n 2)) in
+    let hdiv_lt : (n + 1) / 2 < suc (n / 2) =
+      (div-lt_iff_lt-mul (zero-lt-suc 1)).1 (omega (he1, div-mul-le_self n 2)) in
+    omega (he1, he2, hdiv_le, hdiv_lt)
+
+-- Anti-cheating uniqueness theorem: RoundHalfEvenRat uniquely determines the rounded natural number!
+rat_half_gap : (n1 n2 : ℕ) (x : ℚ)
+    → abs (x -ℚ nat n1) ≤ℚ (1 // 2) → abs (x -ℚ nat n2) ≤ℚ (1 // 2)
+    → n1 < n2 → n2 ≡ n1 + 1
+unfolding field_computes
+rat_half_gap n1 n2 =
+    ind (λ x. →_prop (→_prop (→_prop (ℕ_set _ _))))
+      λ a h1 h2 hlt.
+        let d1 = Frac.add a (Frac.neg (frac n1 0 0)) in
+        let d2 = Frac.add a (Frac.neg (frac n2 0 0)) in
+        let h1_hi : Frac.Below d1 (frac 1 0 1) =
+          Below-of_≤ d1 (frac 1 0 1) (≤_trans (mk d1) (abs (mk d1)) (1 // 2) (le_abs (mk d1)) h1) in
+        let h2_lo : Frac.Below (Frac.neg d2) (frac 1 0 1) =
+          Below-of_≤ (Frac.neg d2) (frac 1 0 1)
+            (≤_trans (neg (mk d2)) (abs (mk d2)) (1 // 2) (neg_le_abs (mk d2)) h2) in
+        grind (h1_hi, h2_lo, hlt)
+
+rat_half_tie1 : (n1 : ℕ) (x : ℚ)
+    → abs (x -ℚ nat n1) ≤ℚ (1 // 2) → abs (x -ℚ nat (n1 + 1)) ≤ℚ (1 // 2)
+    → abs (x -ℚ nat n1) ≡ (1 // 2)
+unfolding field_computes
+rat_half_tie1 n1 =
+    ind (λ x. →_prop (→_prop (ℚ_set _ _)))
+      λ a h1 h2.
+        let d1 = Frac.add a (Frac.neg (frac n1 0 0)) in
+        let d2 = Frac.add a (Frac.neg (frac (n1 + 1) 0 0)) in
+        let h1_hi : Frac.Below d1 (frac 1 0 1) =
+          Below-of_≤ d1 (frac 1 0 1) (≤_trans (mk d1) (abs (mk d1)) (1 // 2) (le_abs (mk d1)) h1) in
+        let h2_lo : Frac.Below (Frac.neg d2) (frac 1 0 1) =
+          Below-of_≤ (Frac.neg d2) (frac 1 0 1)
+            (≤_trans (neg (mk d2)) (abs (mk d2)) (1 // 2) (neg_le_abs (mk d2)) h2) in
+        let hge0 : 𝟘 ≤ℚ (mk a -ℚ nat n1) = ≤_of_Below (frac 0 0 0) d1 (grind (h1_hi, h2_lo)) in
+        max-eq_left (mk d1) (neg (mk d1)) (neg_le_self_of_nonneg (mk d1) hge0)
+        ∙ sound (grind (h1_hi, h2_lo))
+
+rat_half_tie2 : (n1 : ℕ) (x : ℚ)
+    → abs (x -ℚ nat n1) ≤ℚ (1 // 2) → abs (x -ℚ nat (n1 + 1)) ≤ℚ (1 // 2)
+    → abs (x -ℚ nat (n1 + 1)) ≡ (1 // 2)
+unfolding field_computes
+rat_half_tie2 n1 =
+    ind (λ x. →_prop (→_prop (ℚ_set _ _)))
+      λ a h1 h2.
+        let d1 = Frac.add a (Frac.neg (frac n1 0 0)) in
+        let d2 = Frac.add a (Frac.neg (frac (n1 + 1) 0 0)) in
+        let h1_hi : Frac.Below d1 (frac 1 0 1) =
+          Below-of_≤ d1 (frac 1 0 1) (≤_trans (mk d1) (abs (mk d1)) (1 // 2) (le_abs (mk d1)) h1) in
+        let h2_lo : Frac.Below (Frac.neg d2) (frac 1 0 1) =
+          Below-of_≤ (Frac.neg d2) (frac 1 0 1)
+            (≤_trans (neg (mk d2)) (abs (mk d2)) (1 // 2) (neg_le_abs (mk d2)) h2) in
+        let hle0 : (mk a -ℚ nat (n1 + 1)) ≤ℚ 𝟘 = ≤_of_Below d2 (frac 0 0 0) (grind (h1_hi, h2_lo)) in
+        max-eq_right (mk d2) (neg (mk d2)) (self_le_neg_of_nonpos (mk d2) hle0)
+        ∙ sound (grind (h1_hi, h2_lo))
+
+round_even_unique_gt : (x : ℚ) (n1 n2 : ℕ) (c : Bool)
+    → RoundHalfEvenRat x n1 → RoundHalfEvenRat x n2 → n2 ≤ n1 → ltb n2 n1 ≡ c → n1 ≡ n2
+unfolding RoundHalfEvenRat HalfUlpClose
+round_even_unique_gt x n1 n2 true h1 h2 _ hc =
+    let en1 : n1 ≡ n2 + 1 = rat_half_gap n2 n1 x h2.0 h1.0 ((ltb-eq-true_iff n2 n1).0 hc) in
+    let h1' : abs (x -ℚ nat (n2 + 1)) ≤ℚ (1 // 2) = subst (λ n. abs (x -ℚ nat n) ≤ℚ (1 // 2)) en1 h1.0 in
+    let e2 : abs (x -ℚ nat n2) ≡ (1 // 2) = rat_half_tie1 n2 x h2.0 h1' in
+    let e1' : abs (x -ℚ nat (n2 + 1)) ≡ (1 // 2) = rat_half_tie2 n2 x h2.0 h1' in
+    let e1 : abs (x -ℚ nat n1) ≡ (1 // 2) = subst (λ n. abs (x -ℚ nat n) ≡ (1 // 2)) (sym en1) e1' in
+    absurd (not_both_even_adj n2 (h2.1 e2) (subst IsEven en1 (h1.1 e1)))
+round_even_unique_gt _ n1 n2 false _ _ hle hc = omega (hle, (ltb-eq-false_iff n2 n1).0 hc)
+
+round_even_unique_lt : (x : ℚ) (n1 n2 : ℕ) (b : Bool)
+    → RoundHalfEvenRat x n1 → RoundHalfEvenRat x n2 → ltb n1 n2 ≡ b → n1 ≡ n2
+unfolding RoundHalfEvenRat HalfUlpClose
+round_even_unique_lt x n1 n2 true h1 h2 hb =
+    let en2 : n2 ≡ n1 + 1 = rat_half_gap n1 n2 x h1.0 h2.0 ((ltb-eq-true_iff n1 n2).0 hb) in
+    let h2' : abs (x -ℚ nat (n1 + 1)) ≤ℚ (1 // 2) = subst (λ n. abs (x -ℚ nat n) ≤ℚ (1 // 2)) en2 h2.0 in
+    let e1 : abs (x -ℚ nat n1) ≡ (1 // 2) = rat_half_tie1 n1 x h1.0 h2' in
+    let e2' : abs (x -ℚ nat (n1 + 1)) ≡ (1 // 2) = rat_half_tie2 n1 x h1.0 h2' in
+    let e2 : abs (x -ℚ nat n2) ≡ (1 // 2) = subst (λ n. abs (x -ℚ nat n) ≡ (1 // 2)) (sym en2) e2' in
+    absurd (not_both_even_adj n1 (h1.1 e1) (subst IsEven en2 (h2.1 e2)))
+round_even_unique_lt x n1 n2 false h1 h2 hb =
+    round_even_unique_gt x n1 n2 (ltb n2 n1) h1 h2 ((ltb-eq-false_iff n1 n2).0 hb) refl
+
+pub round_even_unique : (x : ℚ) (n1 n2 : ℕ)
+    → RoundHalfEvenRat x n1 → RoundHalfEvenRat x n2 → n1 ≡ n2
+round_even_unique x n1 n2 h1 h2 = round_even_unique_lt x n1 n2 (ltb n1 n2) h1 h2 refl
+
+-- Discrete min/max bound preservation for round_even_nat.
+round_even_bounds_par : (q lo hi : ℕ) (p : Bool)
+    → lo ≤ q → q ≤ hi → q + 1 ≤ hi
+    → (lo ≤ cond p q (q + 1)) × (cond p q (q + 1) ≤ hi)
+round_even_bounds_par _ _ _ true hlo hhi _ = (hlo, hhi)
+round_even_bounds_par _ _ _ false hlo _ hhi1 = (omega hlo, hhi1)
+
+round_even_bounds_eq : (d q rem lo hi : ℕ) (c : Bool)
+    → 0 < d → lo ≤ q → q ≤ hi → (0 < rem → q + 1 ≤ hi) → eqb (2 * rem) d ≡ c
+    → (lo ≤ cond c (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1)) q)
+      × (cond c (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1)) q ≤ hi)
+round_even_bounds_eq d q rem lo hi true hd hlo hhi hhi1 hc =
+    let htie : 2 * rem ≡ d = (eqb-eq-true_iff (2 * rem) d).0 hc in
+    round_even_bounds_par q lo hi (eqb (q - 2 * (q / 2)) 0) hlo hhi (hhi1 (omega (htie, hd)))
+round_even_bounds_eq _ _ _ _ _ false _ hlo hhi _ _ = (hlo, hhi)
+
+round_even_bounds_gt : (d q rem lo hi : ℕ) (b : Bool)
+    → 0 < d → lo ≤ q → q ≤ hi → (0 < rem → q + 1 ≤ hi) → ltb d (2 * rem) ≡ b
+    → (lo ≤ cond b (q + 1) (cond (eqb (2 * rem) d) (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1)) q))
+      × (cond b (q + 1) (cond (eqb (2 * rem) d) (cond (eqb (q - 2 * (q / 2)) 0) q (q + 1)) q) ≤ hi)
+round_even_bounds_gt d q rem lo hi true hd hlo _ hhi1 hb =
+    let hgt : d < 2 * rem = (ltb-eq-true_iff d (2 * rem)).0 hb in
+    (omega hlo, hhi1 (omega (hgt, hd)))
+round_even_bounds_gt d q rem lo hi false hd hlo hhi hhi1 _ =
+    round_even_bounds_eq d q rem lo hi (eqb (2 * rem) d) hd hlo hhi hhi1 refl
+
+pub round_even_preserves_bounds : (num d lo hi : ℕ)
+    → 0 < d → d * lo ≤ num → num ≤ d * hi
+    → (lo ≤ round_even_nat num d) × (round_even_nat num d ≤ hi)
+round_even_preserves_bounds num d lo hi hd hge hle =
+    let q = num / d in
+    let rem = num - q * d in
+    let hq_lo : lo ≤ q = (le-div_iff_mul-le hd).1 (omega (hge, nat_mul_comm d lo)) in
+    let hq_mul : q * d ≤ num = div-mul-le_self num d in
+    let hle_comm : num ≤ hi * d = subst (λ z. num ≤ z) (nat_mul_comm d hi) hle in
+    let hq_lt_hi1 : q < suc hi = (div-lt_iff_lt-mul hd).1 (omega (hle_comm, hd)) in
+    let hq_le_hi : q ≤ hi = omega hq_lt_hi1 in
+    let hq1_le_hi : (0 < rem) → q + 1 ≤ hi =
+      λ hrem_pos.
+        let hne : q ≢ hi = λ eq. omega (ap (λ z. z * d) eq, hq_mul, hle_comm, hrem_pos) in
+        omega (hq_le_hi, hne) in
+    round_even_bounds_gt d q rem lo hi (ltb d (2 * rem)) hd hq_lo hq_le_hi hq1_le_hi refl
+
+pub ftcs_round_even_satisfies_spec : (alpha dt dx ul uc ur : ℕ)
+    → StrictCflStableRat alpha dt dx
+    → RoundHalfEvenRat (ftcs_step_rat alpha dt dx ul uc ur) (ftcs_round_even_step alpha dt dx ul uc ur)
+ftcs_round_even_satisfies_spec alpha dt dx ul uc ur hrat =
+    let hcfl : StrictCflStableNat alpha dt dx = (strict_cfl_rat_iff_nat alpha dt dx).0 hrat in
+    let hden : 0 < ftcs_den dx = sq_pos dx ((strict_cfl_nat_iff_arith alpha dt dx).0 hcfl).2 in
+    let h : RoundHalfEvenRat (ftcs_num alpha dt dx ul uc ur // ftcs_den dx)
+                             (ftcs_round_even_step alpha dt dx ul uc ur) =
+      round_even_satisfies_spec (ftcs_num alpha dt dx ul uc ur) (ftcs_den dx) hden in
+    subst (λ (t : ℚ). RoundHalfEvenRat t (ftcs_round_even_step alpha dt dx ul uc ur))
+      (sym (ftcs_step_rat_eq_frac alpha dt dx ul uc ur hcfl)) h
+
+pub ftcs_round_even_preserves_bounds : (alpha dt dx ul uc ur lo hi : ℕ)
+    → StrictCflStableNat alpha dt dx
+    → lo ≤ ul → lo ≤ uc → lo ≤ ur
+    → ul ≤ hi → uc ≤ hi → ur ≤ hi
+    → (lo ≤ ftcs_round_even_step alpha dt dx ul uc ur)
+      × (ftcs_round_even_step alpha dt dx ul uc ur ≤ hi)
+ftcs_round_even_preserves_bounds alpha dt dx ul uc ur lo hi hcfl hl1 hl2 hl3 hh1 hh2 hh3 =
+    let hden : 0 < ftcs_den dx = sq_pos dx ((strict_cfl_nat_iff_arith alpha dt dx).0 hcfl).2 in
+    let hge : ftcs_den dx * lo ≤ ftcs_num alpha dt dx ul uc ur =
+      ftcs_num_ge_min alpha dt dx ul uc ur lo hcfl hl1 hl2 hl3 in
+    let hle : ftcs_num alpha dt dx ul uc ur ≤ ftcs_den dx * hi =
+      ftcs_num_le_max alpha dt dx ul uc ur hi hcfl hh1 hh2 hh3 in
+    round_even_preserves_bounds (ftcs_num alpha dt dx ul uc ur) (ftcs_den dx) lo hi hden hge hle
+
+pub ftcs_round_even_min_max : (alpha dt dx ul uc ur : ℕ)
+    → StrictCflStableRat alpha dt dx
+    → (min ul (min uc ur) ≤ ftcs_round_even_step alpha dt dx ul uc ur)
+      × (ftcs_round_even_step alpha dt dx ul uc ur ≤ max ul (max uc ur))
+ftcs_round_even_min_max alpha dt dx ul uc ur hrat =
+    let hcfl : StrictCflStableNat alpha dt dx = (strict_cfl_rat_iff_nat alpha dt dx).0 hrat in
+    ftcs_round_even_preserves_bounds alpha dt dx ul uc ur
+      (min ul (min uc ur)) (max ul (max uc ur)) hcfl
+      (min-le_left ul (min uc ur))
+      (omega (min-le_right ul (min uc ur), min-le_left uc ur))
+      (omega (min-le_right ul (min uc ur), min-le_right uc ur))
+      (le-max_left ul (max uc ur))
+      (omega (le-max_right ul (max uc ur), le-max_left uc ur))
+      (omega (le-max_right ul (max uc ur), le-max_right uc ur))
+
+pub ftcs_round_even_u32_bound : (alpha dt dx ul uc ur : ℕ)
+    → StrictCflStableRat alpha dt dx
+    → ul ≤ 4294967295 → uc ≤ 4294967295 → ur ≤ 4294967295
+    → ftcs_round_even_step alpha dt dx ul uc ur ≤ 4294967295
+ftcs_round_even_u32_bound alpha dt dx ul uc ur hrat hul huc hur =
+    (ftcs_round_even_preserves_bounds alpha dt dx ul uc ur 0 4294967295
+      ((strict_cfl_rat_iff_nat alpha dt dx).0 hrat) omega omega omega hul huc hur).1
+
+-- ---- Pillar 4: Von Neumann Stability, Error Decomposition, Non-Expansiveness ----
+
+four_times_half : nat 4 *ℚ (1 // 2) ≡ nat 2
+unfolding field_computes
+four_times_half = sound refl
+
+one_sub_two : 𝟙 +ℚ neg (nat 2) ≡ neg 𝟙
+unfolding field_computes
+one_sub_two = sound refl
+
+pub von_neumann_stable : (r s : ℚ)
+    → 𝟘 ≤ℚ r → r ≤ℚ (1 // 2) → 𝟘 ≤ℚ s → s ≤ℚ 𝟙
+    → abs (mode_amp_rat r s) ≤ℚ 𝟙
+von_neumann_stable r s hr0 hr1 hs0 hs1 =
+    let h4 : 𝟘 ≤ℚ nat 4 = nat_mono 0 4 omega in
+    let hrs0 : 𝟘 ≤ℚ r *ℚ s = mul_nonneg r s hr0 hs0 in
+    let h4rs0 : 𝟘 ≤ℚ nat 4 *ℚ r *ℚ s =
+      subst (λ (t : ℚ). 𝟘 ≤ℚ t) (sym (mul_assoc (nat 4) r s)) (mul_nonneg (nat 4) (r *ℚ s) h4 hrs0) in
+    let upper : 𝟙 -ℚ nat 4 *ℚ r *ℚ s ≤ℚ 𝟙 =
+      let hneg : neg (nat 4 *ℚ r *ℚ s) ≤ℚ 𝟘 =
+        subst (λ (t : ℚ). neg (nat 4 *ℚ r *ℚ s) ≤ℚ t) neg_zero (neg_le_neg 𝟘 (nat 4 *ℚ r *ℚ s) h4rs0) in
+      let hadd : neg (nat 4 *ℚ r *ℚ s) +ℚ 𝟙 ≤ℚ 𝟘 +ℚ 𝟙 = add_mono (neg (nat 4 *ℚ r *ℚ s)) 𝟘 𝟙 hneg in
+      subst (λ (t : ℚ). t ≤ℚ 𝟙) (add_comm (neg (nat 4 *ℚ r *ℚ s)) 𝟙)
+        (subst (λ (t : ℚ). neg (nat 4 *ℚ r *ℚ s) +ℚ 𝟙 ≤ℚ t) (add_comm 𝟘 𝟙 ∙ add-zero 𝟙) hadd) in
+    let hrs_le_r : r *ℚ s ≤ℚ r =
+      subst (λ (t : ℚ). r *ℚ s ≤ℚ t) (mul-one r) (mul_le_mul_nonneg_left r s 𝟙 hr0 hs1) in
+    let hrs_le_half : r *ℚ s ≤ℚ (1 // 2) = ≤_trans (r *ℚ s) r (1 // 2) hrs_le_r hr1 in
+    let h4rs_le_2 : nat 4 *ℚ r *ℚ s ≤ℚ nat 2 =
+      subst (λ (t : ℚ). t ≤ℚ nat 2) (sym (mul_assoc (nat 4) r s))
+        (subst (λ (t : ℚ). nat 4 *ℚ (r *ℚ s) ≤ℚ t) four_times_half
+          (mul_le_mul_nonneg_left (nat 4) (r *ℚ s) (1 // 2) h4 hrs_le_half)) in
+    let lower : neg 𝟙 ≤ℚ 𝟙 -ℚ nat 4 *ℚ r *ℚ s =
+      let hneg : neg (nat 2) ≤ℚ neg (nat 4 *ℚ r *ℚ s) = neg_le_neg (nat 4 *ℚ r *ℚ s) (nat 2) h4rs_le_2 in
+      let hadd : neg (nat 2) +ℚ 𝟙 ≤ℚ neg (nat 4 *ℚ r *ℚ s) +ℚ 𝟙 =
+        add_mono (neg (nat 2)) (neg (nat 4 *ℚ r *ℚ s)) 𝟙 hneg in
+      subst (λ (t : ℚ). t ≤ℚ 𝟙 -ℚ nat 4 *ℚ r *ℚ s) (add_comm (neg (nat 2)) 𝟙 ∙ one_sub_two)
+        (subst (λ (t : ℚ). neg (nat 2) +ℚ 𝟙 ≤ℚ t) (add_comm (neg (nat 4 *ℚ r *ℚ s)) 𝟙) hadd) in
+    abs_le_of_bounds (mode_amp_rat r s) 𝟙 lower upper
+
+cfl_violation_neg : (r : ℚ) → (1 // 2) <ℚ r → 𝟙 <ℚ neg (mode_amp_rat r 𝟙)
+unfolding field_computes
+cfl_violation_neg =
+    ind (λ r. →_prop ¬_prop)
+      λ a hr hle.
+        let neg_amp =
+          Frac.neg (Frac.add (frac 1 0 0)
+            (Frac.neg (Frac.mul (Frac.mul (frac 4 0 0) a) (frac 1 0 0)))) in
+        let hb : Below neg_amp (frac 1 0 0) =
+          Below-of_≤ neg_amp (frac 1 0 0) hle in
+        hr (≤_of_Below a (frac 1 0 1) (omega hb))
+
+pub cfl_violation_amplifies : (r : ℚ) → (1 // 2) <ℚ r → 𝟙 <ℚ abs (mode_amp_rat r 𝟙)
+cfl_violation_amplifies r hr hle =
+    cfl_violation_neg r hr (≤_trans (neg (mode_amp_rat r 𝟙)) (abs (mode_amp_rat r 𝟙)) 𝟙
+      (neg_le_abs (mode_amp_rat r 𝟙)) hle)
+
+sub_split : (a b c : ℚ) → a -ℚ c ≡ (a -ℚ b) +ℚ (b -ℚ c)
+unfolding field_computes
+sub_split = ind₃ (λ a b c. ℚ_set _ _) λ a b c. sound omega
+
+pub error_triangle_bound : (u_exact u_ftcs u_num eps_disc eps_round : ℚ)
+    → abs (u_ftcs -ℚ u_exact) ≤ℚ eps_disc
+    → abs (u_num -ℚ u_ftcs) ≤ℚ eps_round
+    → abs (u_num -ℚ u_exact) ≤ℚ eps_disc +ℚ eps_round
+error_triangle_bound u_exact u_ftcs u_num eps_disc eps_round hd hr =
+    let h1_hi : u_ftcs -ℚ u_exact ≤ℚ eps_disc =
+      ≤_trans (u_ftcs -ℚ u_exact) (abs (u_ftcs -ℚ u_exact)) eps_disc (le_abs (u_ftcs -ℚ u_exact)) hd in
+    let h2_hi : u_num -ℚ u_ftcs ≤ℚ eps_round =
+      ≤_trans (u_num -ℚ u_ftcs) (abs (u_num -ℚ u_ftcs)) eps_round (le_abs (u_num -ℚ u_ftcs)) hr in
+    let hi : (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact) ≤ℚ eps_disc +ℚ eps_round =
+      subst (λ (t : ℚ). (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact) ≤ℚ t) (add_comm eps_round eps_disc)
+        (add_le_add_rat (u_num -ℚ u_ftcs) eps_round (u_ftcs -ℚ u_exact) eps_disc h2_hi h1_hi) in
+    let h1_lo : neg eps_disc ≤ℚ u_ftcs -ℚ u_exact =
+      subst (λ (t : ℚ). neg eps_disc ≤ℚ t) (neg_neg (u_ftcs -ℚ u_exact))
+        (neg_le_neg (neg (u_ftcs -ℚ u_exact)) eps_disc
+          (≤_trans (neg (u_ftcs -ℚ u_exact)) (abs (u_ftcs -ℚ u_exact)) eps_disc
+            (neg_le_abs (u_ftcs -ℚ u_exact)) hd)) in
+    let h2_lo : neg eps_round ≤ℚ u_num -ℚ u_ftcs =
+      subst (λ (t : ℚ). neg eps_round ≤ℚ t) (neg_neg (u_num -ℚ u_ftcs))
+        (neg_le_neg (neg (u_num -ℚ u_ftcs)) eps_round
+          (≤_trans (neg (u_num -ℚ u_ftcs)) (abs (u_num -ℚ u_ftcs)) eps_round
+            (neg_le_abs (u_num -ℚ u_ftcs)) hr)) in
+    let lo : neg (eps_disc +ℚ eps_round) ≤ℚ (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact) =
+      subst (λ (t : ℚ). t ≤ℚ (u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact))
+        (add_comm (neg eps_round) (neg eps_disc) ∙ sym (neg_add eps_disc eps_round))
+        (add_le_add_rat (neg eps_round) (u_num -ℚ u_ftcs) (neg eps_disc) (u_ftcs -ℚ u_exact) h2_lo h1_lo) in
+    subst (λ (t : ℚ). abs t ≤ℚ eps_disc +ℚ eps_round) (sym (sub_split u_num u_ftcs u_exact))
+      (abs_le_of_bounds ((u_num -ℚ u_ftcs) +ℚ (u_ftcs -ℚ u_exact)) (eps_disc +ℚ eps_round) lo hi)
+
+mul_sub : (k a b : ℚ) → k *ℚ a -ℚ k *ℚ b ≡ k *ℚ (a -ℚ b)
+mul_sub k a b =
+    ap (λ (t : ℚ). k *ℚ a +ℚ t) (sym (mul_neg_right k b))
+    ∙ sym (mul-add k a (neg b))
+
+sub_add_sub : (a b c d : ℚ) → (a +ℚ b) -ℚ (c +ℚ d) ≡ (a -ℚ c) +ℚ (b -ℚ d)
+sub_add_sub a b c d =
+    ap (λ (t : ℚ). (a +ℚ b) +ℚ t) (neg_add c d)
+    ∙ add_assoc a b (neg c +ℚ neg d)
+    ∙ ap (λ (t : ℚ). a +ℚ t) (sym (add_assoc b (neg c) (neg d)))
+    ∙ ap (λ (t : ℚ). a +ℚ (t +ℚ neg d)) (add_comm b (neg c))
+    ∙ ap (λ (t : ℚ). a +ℚ t) (add_assoc (neg c) b (neg d))
+    ∙ sym (add_assoc a (neg c) (b +ℚ neg d))
+
+weighted3_diff : (w1 w2 w3 u1 u2 u3 v1 v2 v3 : ℚ)
+    → (w1 *ℚ u1 +ℚ w2 *ℚ u2 +ℚ w3 *ℚ u3) -ℚ (w1 *ℚ v1 +ℚ w2 *ℚ v2 +ℚ w3 *ℚ v3)
+      ≡ w1 *ℚ (u1 -ℚ v1) +ℚ w2 *ℚ (u2 -ℚ v2) +ℚ w3 *ℚ (u3 -ℚ v3)
+weighted3_diff w1 w2 w3 u1 u2 u3 v1 v2 v3 =
+    sub_add_sub (w1 *ℚ u1 +ℚ w2 *ℚ u2) (w3 *ℚ u3) (w1 *ℚ v1 +ℚ w2 *ℚ v2) (w3 *ℚ v3)
+    ∙ ap₂ ◌+ℚ◌ (sub_add_sub (w1 *ℚ u1) (w2 *ℚ u2) (w1 *ℚ v1) (w2 *ℚ v2)) (mul_sub w3 u3 v3)
+    ∙ ap (λ (t : ℚ). t +ℚ w3 *ℚ (u3 -ℚ v3)) (ap₂ ◌+ℚ◌ (mul_sub w1 u1 v1) (mul_sub w2 u2 v2))
+
+weighted3_const : (w1 w2 w3 c : ℚ) → w1 +ℚ w2 +ℚ w3 ≡ 𝟙 → w1 *ℚ c +ℚ w2 *ℚ c +ℚ w3 *ℚ c ≡ c
+weighted3_const w1 w2 w3 c hsum =
+    ap (λ (t : ℚ). t +ℚ w3 *ℚ c)
+      (ap₂ ◌+ℚ◌ (mul_comm w1 c) (mul_comm w2 c) ∙ sym (mul-add c w1 w2))
+    ∙ ap (λ (t : ℚ). c *ℚ (w1 +ℚ w2) +ℚ t) (mul_comm w3 c)
+    ∙ sym (mul-add c (w1 +ℚ w2) w3)
+    ∙ ap (λ (t : ℚ). c *ℚ t) hsum
+    ∙ mul-one c
+
+one_sub_two_r_nonneg : (r : ℚ) → r ≤ℚ (1 // 2) → 𝟘 ≤ℚ (𝟙 -ℚ nat 2 *ℚ r)
+unfolding field_computes
+one_sub_two_r_nonneg =
+    ind (λ r. →_prop (≤_prop 𝟘 (𝟙 -ℚ nat 2 *ℚ r)))
+      λ a h.
+        let hb : Below a (frac 1 0 1) = Below-of_≤ a (frac 1 0 1) h in
+        ≤_of_Below (frac 0 0 0)
+          (Frac.add (frac 1 0 0) (Frac.neg (Frac.mul (frac 2 0 0) a)))
+          (omega hb)
+
+weights_sum_one : (r : ℚ) → r +ℚ (𝟙 -ℚ nat 2 *ℚ r) +ℚ r ≡ 𝟙
+unfolding field_computes
+weights_sum_one = ind (λ r. ℚ_set _ _) λ a. sound omega
+
+convex_combo_bound : (w1 w2 w3 d1 d2 d3 eps : ℚ)
+    → 𝟘 ≤ℚ w1 → 𝟘 ≤ℚ w2 → 𝟘 ≤ℚ w3 → w1 +ℚ w2 +ℚ w3 ≡ 𝟙
+    → abs d1 ≤ℚ eps → abs d2 ≤ℚ eps → abs d3 ≤ℚ eps
+    → abs (w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3) ≤ℚ eps
+convex_combo_bound w1 w2 w3 d1 d2 d3 eps hw1 hw2 hw3 hsum hd1 hd2 hd3 =
+    let u1 : w1 *ℚ d1 ≤ℚ w1 *ℚ eps =
+      mul_le_mul_nonneg_left w1 d1 eps hw1 (≤_trans d1 (abs d1) eps (le_abs d1) hd1) in
+    let u2 : w2 *ℚ d2 ≤ℚ w2 *ℚ eps =
+      mul_le_mul_nonneg_left w2 d2 eps hw2 (≤_trans d2 (abs d2) eps (le_abs d2) hd2) in
+    let u3 : w3 *ℚ d3 ≤ℚ w3 *ℚ eps =
+      mul_le_mul_nonneg_left w3 d3 eps hw3 (≤_trans d3 (abs d3) eps (le_abs d3) hd3) in
+    let hi : w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3 ≤ℚ eps =
+      subst (λ (t : ℚ). w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3 ≤ℚ t)
+        (weighted3_const w1 w2 w3 eps hsum)
+        (add_le_add_rat (w1 *ℚ d1 +ℚ w2 *ℚ d2) (w1 *ℚ eps +ℚ w2 *ℚ eps) (w3 *ℚ d3) (w3 *ℚ eps)
+          (add_le_add_rat (w1 *ℚ d1) (w1 *ℚ eps) (w2 *ℚ d2) (w2 *ℚ eps) u1 u2) u3) in
+    let l1 : w1 *ℚ neg eps ≤ℚ w1 *ℚ d1 =
+      mul_le_mul_nonneg_left w1 (neg eps) d1 hw1
+        (subst (λ (t : ℚ). neg eps ≤ℚ t) (neg_neg d1)
+          (neg_le_neg (neg d1) eps (≤_trans (neg d1) (abs d1) eps (neg_le_abs d1) hd1))) in
+    let l2 : w2 *ℚ neg eps ≤ℚ w2 *ℚ d2 =
+      mul_le_mul_nonneg_left w2 (neg eps) d2 hw2
+        (subst (λ (t : ℚ). neg eps ≤ℚ t) (neg_neg d2)
+          (neg_le_neg (neg d2) eps (≤_trans (neg d2) (abs d2) eps (neg_le_abs d2) hd2))) in
+    let l3 : w3 *ℚ neg eps ≤ℚ w3 *ℚ d3 =
+      mul_le_mul_nonneg_left w3 (neg eps) d3 hw3
+        (subst (λ (t : ℚ). neg eps ≤ℚ t) (neg_neg d3)
+          (neg_le_neg (neg d3) eps (≤_trans (neg d3) (abs d3) eps (neg_le_abs d3) hd3))) in
+    let lo : neg eps ≤ℚ w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3 =
+      subst (λ (t : ℚ). t ≤ℚ w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3)
+        (weighted3_const w1 w2 w3 (neg eps) hsum)
+        (add_le_add_rat (w1 *ℚ neg eps +ℚ w2 *ℚ neg eps) (w1 *ℚ d1 +ℚ w2 *ℚ d2) (w3 *ℚ neg eps) (w3 *ℚ d3)
+          (add_le_add_rat (w1 *ℚ neg eps) (w1 *ℚ d1) (w2 *ℚ neg eps) (w2 *ℚ d2) l1 l2) l3) in
+    abs_le_of_bounds (w1 *ℚ d1 +ℚ w2 *ℚ d2 +ℚ w3 *ℚ d3) eps lo hi
+
+neg_sub : (a b : ℚ) → neg (a -ℚ b) ≡ b -ℚ a
+neg_sub a b = neg_add a (neg b) ∙ ap (λ (t : ℚ). neg a +ℚ t) (neg_neg b) ∙ add_comm (neg a) b
+
+abs_sub_le_symm : (a b y : ℚ) → abs (a -ℚ b) ≤ℚ y → abs (b -ℚ a) ≤ℚ y
+abs_sub_le_symm a b y h =
+    let hi : b -ℚ a ≤ℚ y =
+      subst (λ (t : ℚ). t ≤ℚ y) (neg_sub a b)
+        (≤_trans (neg (a -ℚ b)) (abs (a -ℚ b)) y (neg_le_abs (a -ℚ b)) h) in
+    let lo : neg y ≤ℚ b -ℚ a =
+      subst (λ (t : ℚ). neg y ≤ℚ t) (neg_sub a b)
+        (neg_le_neg (a -ℚ b) y (≤_trans (a -ℚ b) (abs (a -ℚ b)) y (le_abs (a -ℚ b)) h)) in
+    abs_le_of_bounds (b -ℚ a) y lo hi
+
+pub ftcs_stencil_nonexpansive : (r ul1 uc1 ur1 ul2 uc2 ur2 eps : ℚ)
+    → 𝟘 ≤ℚ r → r ≤ℚ (1 // 2)
+    → abs (ul1 -ℚ ul2) ≤ℚ eps → abs (uc1 -ℚ uc2) ≤ℚ eps → abs (ur1 -ℚ ur2) ≤ℚ eps
+    → abs (ftcs_rat_eval r ul1 uc1 ur1 -ℚ ftcs_rat_eval r ul2 uc2 ur2) ≤ℚ eps
+ftcs_stencil_nonexpansive r ul1 uc1 ur1 ul2 uc2 ur2 eps hr0 hr1 hl hc hr =
+    let hlin :
+        ftcs_rat_eval r ul1 uc1 ur1 -ℚ ftcs_rat_eval r ul2 uc2 ur2
+        ≡ r *ℚ (ul1 -ℚ ul2) +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ (uc1 -ℚ uc2) +ℚ r *ℚ (ur1 -ℚ ur2) =
+      weighted3_diff r (𝟙 -ℚ nat 2 *ℚ r) r ul1 uc1 ur1 ul2 uc2 ur2 in
+    let hb : abs (r *ℚ (ul1 -ℚ ul2) +ℚ (𝟙 -ℚ nat 2 *ℚ r) *ℚ (uc1 -ℚ uc2) +ℚ r *ℚ (ur1 -ℚ ur2)) ≤ℚ eps =
+      convex_combo_bound r (𝟙 -ℚ nat 2 *ℚ r) r (ul1 -ℚ ul2) (uc1 -ℚ uc2) (ur1 -ℚ ur2) eps
+        hr0 (one_sub_two_r_nonneg r hr1) hr0 (weights_sum_one r) hl hc hr in
+    subst (λ (t : ℚ). abs t ≤ℚ eps) (sym hlin) hb
+
+pub ftcs_round_even_err_step : (alpha dt dx ul uc ur : ℕ) (ul_ex uc_ex ur_ex eps : ℚ)
+    → StrictCflStableRat alpha dt dx
+    → abs (nat ul -ℚ ul_ex) ≤ℚ eps
+    → abs (nat uc -ℚ uc_ex) ≤ℚ eps
+    → abs (nat ur -ℚ ur_ex) ≤ℚ eps
+    → abs (nat (ftcs_round_even_step alpha dt dx ul uc ur)
+           -ℚ ftcs_rat_eval (fourier_rat alpha dt dx) ul_ex uc_ex ur_ex)
+      ≤ℚ eps +ℚ (1 // 2)
+unfolding StrictCflStableRat RoundHalfEvenRat HalfUlpClose
+ftcs_round_even_err_step alpha dt dx ul uc ur ul_ex uc_ex ur_ex eps hrat hl hc hr =
+    let hprop : abs (ftcs_step_rat alpha dt dx ul uc ur
+                     -ℚ ftcs_rat_eval (fourier_rat alpha dt dx) ul_ex uc_ex ur_ex) ≤ℚ eps =
+      ftcs_stencil_nonexpansive (fourier_rat alpha dt dx)
+        (nat ul) (nat uc) (nat ur) ul_ex uc_ex ur_ex eps
+        (//_nonneg (alpha * dt) (dx * dx)) hrat.3 hl hc hr in
+    let hround : abs (nat (ftcs_round_even_step alpha dt dx ul uc ur)
+                      -ℚ ftcs_step_rat alpha dt dx ul uc ur) ≤ℚ (1 // 2) =
+      abs_sub_le_symm (ftcs_step_rat alpha dt dx ul uc ur)
+        (nat (ftcs_round_even_step alpha dt dx ul uc ur)) (1 // 2)
+        (ftcs_round_even_satisfies_spec alpha dt dx ul uc ur hrat).0 in
+    error_triangle_bound
+      (ftcs_rat_eval (fourier_rat alpha dt dx) ul_ex uc_ex ur_ex)
+      (ftcs_step_rat alpha dt dx ul uc ur)
+      (nat (ftcs_round_even_step alpha dt dx ul uc ur))
+      eps (1 // 2) hprop hround
+
+nat_suc_mul : (n : ℕ) (delta : ℚ) → nat n *ℚ delta +ℚ delta ≡ nat (suc n) *ℚ delta
+nat_suc_mul n delta =
+    ap (λ (t : ℚ). nat n *ℚ delta +ℚ t) (sym (mul-one delta))
+    ∙ ap (λ (t : ℚ). t +ℚ delta *ℚ 𝟙) (mul_comm (nat n) delta)
+    ∙ sym (mul-add delta (nat n) 𝟙)
+    ∙ mul_comm delta (nat n +ℚ 𝟙)
+    ∙ ap (λ (t : ℚ). t *ℚ delta) (add_comm (nat n) 𝟙 ∙ sym (nat-suc n))
+
+-- ---- Pillar 5: Unconditional Whole-Rod Multi-Step PDE Theorems ----
+
+and_false_r : (b : Bool) → (b && false) ≡ false
+and_false_r true = refl
+and_false_r false = refl
+
+and_true_split : (a b : Bool) → (a && b) ≡ true → (a ≡ true) × (b ≡ true)
+and_true_split true true _ = (refl, refl)
+and_true_split true false h = absurd (false≢true h)
+and_true_split false _ h = absurd (false≢true h)
+
+rod_max_go_ge_step : (k : ℕ) (u : List ℕ) (j : ℕ) (b : Bool)
+    → j ≤ suc k → ltb j (suc k) ≡ b
+    → ((i : ℕ) → i ≤ k → get_or u i 0 ≤ rod_max_go k u)
+    → get_or u j 0 ≤ max (rod_max_go k u) (get_or u (suc k) 0)
+rod_max_go_ge_step k u j true _ hb ih =
+    let hj_le : j ≤ k = omega ((ltb-eq-true_iff j (suc k)).0 hb) in
+    omega (ih j hj_le, le-max_left (rod_max_go k u) (get_or u (suc k) 0))
+rod_max_go_ge_step k u j false hj hb _ =
+    let hj_eq : j ≡ suc k = omega (hj, (ltb-eq-false_iff j (suc k)).0 hb) in
+    subst (λ i. get_or u i 0 ≤ max (rod_max_go k u) (get_or u (suc k) 0)) (sym hj_eq)
+      (le-max_right (rod_max_go k u) (get_or u (suc k) 0))
+
+rod_max_go_ge : (k : ℕ) (u : List ℕ) (j : ℕ) → j ≤ k → get_or u j 0 ≤ rod_max_go k u
+rod_max_go_ge zero u zero _ = omega
+rod_max_go_ge zero u (suc _) h = absurd omega
+rod_max_go_ge (suc k) u j hj =
+    rod_max_go_ge_step k u j (ltb j (suc k)) hj refl (rod_max_go_ge k u)
+
+rod_init_clean_le_max_go : (n_int : ℕ) (u : List ℕ) (j : ℕ) (b : Bool)
+    → ltb j (suc n_int) ≡ b → cond b (get_or u j 0) 0 ≤ rod_max_nat n_int u
+rod_init_clean_le_max_go n_int u j true hb =
+    rod_max_go_ge n_int u j (omega ((ltb-eq-true_iff j (suc n_int)).0 hb))
+rod_init_clean_le_max_go _ _ _ false _ = omega
+
+rod_init_clean_le_max : (n_int : ℕ) (u : List ℕ) (j : ℕ)
+    → j < 65 → get_or (rod_init_clean n_int u) j 0 ≤ rod_max_nat n_int u
+rod_init_clean_le_max n_int u j hj =
+    let heq : get_or (rod_init_clean n_int u) j 0 ≡ rod_init_node n_int u j =
+      get_or_tabulate0 65 (rod_init_node n_int u) j hj in
+    subst (λ v. v ≤ rod_max_nat n_int u) (sym heq)
+      (rod_init_clean_le_max_go n_int u j (ltb j (suc n_int)) refl)
+
+interior_flag_zero : (n_int : ℕ) → (ltb 0 0 && ltb 0 n_int) ≡ false
+interior_flag_zero _ = refl
+
+interior_flag_ge : (n_int j : ℕ) → n_int ≤ j → (ltb 0 j && ltb j n_int) ≡ false
+interior_flag_ge n_int j hge =
+    ap (ltb 0 j &&◌) ((ltb-eq-false_iff j n_int).1 hge) ∙ and_false_r (ltb 0 j)
+
+interior_flag_in : (n_int j : ℕ) → 0 < j → j < n_int → (ltb 0 j && ltb j n_int) ≡ true
+interior_flag_in n_int j h0 hn =
+    ap₂ ◌&&◌ ((ltb-eq-true_iff 0 j).1 h0) ((ltb-eq-true_iff j n_int).1 hn)
+
+pub rod_evolve_dirichlet_zero : (alpha dt dx n_int m : ℕ) (u : List ℕ)
+    → 2 ≤ n_int → n_int ≤ 64
+    → get_or u 0 0 ≡ 0 → get_or u n_int 0 ≡ 0
+    → RodDirichletZero n_int (rod_evolve_fixed alpha dt dx n_int m (rod_init_clean n_int u))
+unfolding RodDirichletZero
+rod_evolve_dirichlet_zero alpha dt dx n_int zero u hn2 hn64 h0 hn =
+    let e0 : get_or (rod_init_clean n_int u) 0 0 ≡ 0 =
+      get_or_tabulate0 65 (rod_init_node n_int u) 0 omega
+      ∙ ap (λ b. cond b (get_or u 0 0) 0) ((ltb-eq-true_iff 0 (suc n_int)).1 omega)
+      ∙ h0 in
+    let en : get_or (rod_init_clean n_int u) n_int 0 ≡ 0 =
+      get_or_tabulate0 65 (rod_init_node n_int u) n_int omega
+      ∙ ap (λ b. cond b (get_or u n_int 0) 0) ((ltb-eq-true_iff n_int (suc n_int)).1 omega)
+      ∙ hn in
+    (e0, en)
+rod_evolve_dirichlet_zero alpha dt dx n_int (suc m) u hn2 hn64 h0 hn =
+    let prev = rod_evolve_fixed alpha dt dx n_int m (rod_init_clean n_int u) in
+    let e0 : get_or (rod_step_fixed alpha dt dx n_int prev) 0 0 ≡ 0 =
+      get_or_tabulate0 65 (rod_step_node alpha dt dx n_int prev) 0 omega
+      ∙ ap (λ b. cond b (ftcs_round_even_step alpha dt dx (get_or prev (0 - 1) 0) (get_or prev 0 0) (get_or prev 1 0)) 0)
+           (interior_flag_zero n_int) in
+    let en : get_or (rod_step_fixed alpha dt dx n_int prev) n_int 0 ≡ 0 =
+      get_or_tabulate0 65 (rod_step_node alpha dt dx n_int prev) n_int omega
+      ∙ ap (λ b. cond b (ftcs_round_even_step alpha dt dx (get_or prev (n_int - 1) 0) (get_or prev n_int 0) (get_or prev (n_int + 1) 0)) 0)
+           (interior_flag_ge n_int n_int omega) in
+    (e0, en)
+
+rod_step_le_hi_go : (alpha dt dx n_int hi j : ℕ) (prev : List ℕ) (b : Bool)
+    → StrictCflStableNat alpha dt dx → n_int ≤ 64 → j < 65
+    → ((k : ℕ) → k < 65 → get_or prev k 0 ≤ hi)
+    → (ltb 0 j && ltb j n_int) ≡ b
+    → cond b (ftcs_round_even_step alpha dt dx
+                (get_or prev (j - 1) 0) (get_or prev j 0) (get_or prev (j + 1) 0)) 0 ≤ hi
+rod_step_le_hi_go alpha dt dx n_int hi j prev true hnat hn64 hj ih hb =
+    let (h1, h2) = and_true_split (ltb 0 j) (ltb j n_int) hb in
+    let h0 : 0 < j = (ltb-eq-true_iff 0 j).0 h1 in
+    let hn : j < n_int = (ltb-eq-true_iff j n_int).0 h2 in
+    (ftcs_round_even_preserves_bounds alpha dt dx
+      (get_or prev (j - 1) 0) (get_or prev j 0) (get_or prev (j + 1) 0)
+      0 hi hnat omega omega omega
+      (ih (j - 1) omega) (ih j hj) (ih (j + 1) omega)).1
+rod_step_le_hi_go _ _ _ _ _ _ _ false _ _ _ _ _ = omega
+
+rod_evolve_le_hi : (alpha dt dx n_int m hi : ℕ) (u : List ℕ)
+    → StrictCflStableRat alpha dt dx
+    → 2 ≤ n_int → n_int ≤ 64
+    → ((j : ℕ) → j < 65 → get_or u j 0 ≤ hi)
+    → (j : ℕ) → j < 65 → get_or (rod_evolve_fixed alpha dt dx n_int m u) j 0 ≤ hi
+rod_evolve_le_hi _ _ _ _ zero _ _ _ _ _ hinit j hj = hinit j hj
+rod_evolve_le_hi alpha dt dx n_int (suc m) hi u hcfl hn2 hn64 hinit j hj =
+    let prev = rod_evolve_fixed alpha dt dx n_int m u in
+    let ih = rod_evolve_le_hi alpha dt dx n_int m hi u hcfl hn2 hn64 hinit in
+    let hget : get_or (rod_step_fixed alpha dt dx n_int prev) j 0 ≡ rod_step_node alpha dt dx n_int prev j =
+      get_or_tabulate0 65 (rod_step_node alpha dt dx n_int prev) j hj in
+    let hnat : StrictCflStableNat alpha dt dx = (strict_cfl_rat_iff_nat alpha dt dx).0 hcfl in
+    subst (λ v. v ≤ hi) (sym hget)
+      (rod_step_le_hi_go alpha dt dx n_int hi j prev (ltb 0 j && ltb j n_int) hnat hn64 hj ih refl)
+
+pub rod_evolve_max_principle : (alpha dt dx n_int m : ℕ) (u : List ℕ)
+    → StrictCflStableRat alpha dt dx
+    → 2 ≤ n_int → n_int ≤ 64
+    → RodBoundedByInitMax n_int u (rod_evolve_fixed alpha dt dx n_int m (rod_init_clean n_int u))
+unfolding RodBoundedByInitMax
+rod_evolve_max_principle alpha dt dx n_int m u hcfl hn2 hn64 =
+    rod_evolve_le_hi alpha dt dx n_int m (rod_max_nat n_int u) (rod_init_clean n_int u)
+      hcfl hn2 hn64 (rod_init_clean_le_max n_int u)
+
+zero_le_m_half : (m : ℕ) → 𝟘 ≤ℚ nat m *ℚ (1 // 2)
+zero_le_m_half m = mul_nonneg (nat m) (1 // 2) (nat_mono 0 m omega) (//_nonneg 1 2)
+
+abs_zero_sub_zero_le : (eps : ℚ) → 𝟘 ≤ℚ eps → abs (nat 0 -ℚ 𝟘) ≤ℚ eps
+abs_zero_sub_zero_le eps heps =
+    subst (λ t. t ≤ℚ eps) (sym (ap abs (sub_self_zero 𝟘) ∙ abs_zero_eq)) heps
+
+-- Helper for base case m = 0 of rod_evolve_err_bound.
+rod_init_zero_ge_n : (n_int j : ℕ) (u : List ℕ) (cn : Bool)
+    → get_or u n_int 0 ≡ 0 → n_int ≤ j → eqb j n_int ≡ cn
+    → nat (rod_init_node n_int u j) ≡ 𝟘
+rod_init_zero_ge_n n_int j u true hn _ hcn =
+    let ejn : j ≡ n_int = (eqb-eq-true_iff j n_int).0 hcn in
+    ap nat (ap (rod_init_node n_int u) ejn
+            ∙ ap (λ c. cond c (get_or u n_int 0) 0) ((ltb-eq-true_iff n_int (suc n_int)).1 omega)
+            ∙ hn)
+rod_init_zero_ge_n n_int j u false _ hge hcn =
+    let hgt_n : suc n_int ≤ j = omega (hge, (eqb-eq-false_iff j n_int).0 hcn) in
+    ap nat (ap (λ c. cond c (get_or u j 0) 0) ((ltb-eq-false_iff j (suc n_int)).1 hgt_n))
+
+rod_init_zero_out : (n_int j : ℕ) (u : List ℕ) (c0 : Bool)
+    → get_or u 0 0 ≡ 0 → get_or u n_int 0 ≡ 0
+    → (ltb 0 j && ltb j n_int) ≡ false → eqb j 0 ≡ c0
+    → nat (rod_init_node n_int u j) ≡ 𝟘
+rod_init_zero_out n_int j u true h0 _ _ hc0 =
+    let ej0 : j ≡ 0 = (eqb-eq-true_iff j 0).0 hc0 in
+    ap nat (ap (rod_init_node n_int u) ej0
+            ∙ ap (λ c. cond c (get_or u 0 0) 0) ((ltb-eq-true_iff 0 (suc n_int)).1 omega)
+            ∙ h0)
+rod_init_zero_out n_int j u false _ hn hb hc0 =
+    let hj_pos : 0 < j = omega ((eqb-eq-false_iff j 0).0 hc0) in
+    let h1 : ltb 0 j ≡ true = (ltb-eq-true_iff 0 j).1 hj_pos in
+    let hf : ltb j n_int ≡ false = subst (λ t. (t && ltb j n_int) ≡ false) h1 hb in
+    rod_init_zero_ge_n n_int j u (eqb j n_int) hn ((ltb-eq-false_iff j n_int).0 hf) refl
+
+rod_init_matches_rat : (n_int j : ℕ) (u : List ℕ) (b : Bool)
+    → get_or u 0 0 ≡ 0 → get_or u n_int 0 ≡ 0 → (ltb 0 j && ltb j n_int) ≡ b
+    → nat (rod_init_node n_int u j) ≡ cond b (nat (get_or u j 0)) 𝟘
+rod_init_matches_rat n_int j u true _ _ hb =
+    let (_, h2) = and_true_split (ltb 0 j) (ltb j n_int) hb in
+    let hlt_n : j < n_int = (ltb-eq-true_iff j n_int).0 h2 in
+    ap nat (ap (λ c. cond c (get_or u j 0) 0) ((ltb-eq-true_iff j (suc n_int)).1 omega))
+rod_init_matches_rat n_int j u false h0 hn hb =
+    rod_init_zero_out n_int j u (eqb j 0) h0 hn hb refl
+
+rod_step_err_go : (alpha dt dx n_int m j : ℕ) (prev : List ℕ) (prev_r : ℕ → ℚ) (b : Bool)
+    → StrictCflStableRat alpha dt dx → n_int ≤ 64 → j < 65
+    → ((k : ℕ) → k < 65 → abs (nat (get_or prev k 0) -ℚ prev_r k) ≤ℚ nat m *ℚ (1 // 2))
+    → (ltb 0 j && ltb j n_int) ≡ b
+    → abs (nat (cond b (ftcs_round_even_step alpha dt dx
+                          (get_or prev (j - 1) 0) (get_or prev j 0) (get_or prev (j + 1) 0)) 0)
+           -ℚ cond b (ftcs_rat_eval (fourier_rat alpha dt dx)
+                          (prev_r (j - 1)) (prev_r j) (prev_r (j + 1))) 𝟘)
+      ≤ℚ nat (suc m) *ℚ (1 // 2)
+rod_step_err_go alpha dt dx n_int m j prev prev_r true hcfl hn64 hj ih hb =
+    let (h1, h2) = and_true_split (ltb 0 j) (ltb j n_int) hb in
+    let h0j : 0 < j = (ltb-eq-true_iff 0 j).0 h1 in
+    let hnj : j < n_int = (ltb-eq-true_iff j n_int).0 h2 in
+    let hstep = ftcs_round_even_err_step alpha dt dx
+      (get_or prev (j - 1) 0) (get_or prev j 0) (get_or prev (j + 1) 0)
+      (prev_r (j - 1)) (prev_r j) (prev_r (j + 1)) (nat m *ℚ (1 // 2))
+      hcfl (ih (j - 1) omega) (ih j hj) (ih (j + 1) omega) in
+    subst (λ t. abs (nat (ftcs_round_even_step alpha dt dx
+                            (get_or prev (j - 1) 0) (get_or prev j 0) (get_or prev (j + 1) 0))
+                     -ℚ ftcs_rat_eval (fourier_rat alpha dt dx)
+                            (prev_r (j - 1)) (prev_r j) (prev_r (j + 1))) ≤ℚ t)
+      (nat_suc_mul m (1 // 2)) hstep
+rod_step_err_go _ _ _ _ m _ _ _ false _ _ _ _ _ =
+    abs_zero_sub_zero_le (nat (suc m) *ℚ (1 // 2)) (zero_le_m_half (suc m))
+
+-- UNCONDITIONAL Whole-Rod Multi-Step l_inf Rational FTCS Error Bound:
+--   For ALL m >= 0 and EVERY slot j < 65,
+--     |u_fixed^m[j] - u_rat^m[j]| <= m * (1/2) ULP directly in native.Rat!
+pub rod_evolve_err_bound : (alpha dt dx n_int m : ℕ) (u : List ℕ)
+    → StrictCflStableRat alpha dt dx
+    → 2 ≤ n_int → n_int ≤ 64
+    → get_or u 0 0 ≡ 0 → get_or u n_int 0 ≡ 0
+    → RodErrWithinSteps alpha dt dx n_int m u
+        (rod_evolve_fixed alpha dt dx n_int m (rod_init_clean n_int u))
+unfolding RodErrWithinSteps
+rod_evolve_err_bound alpha dt dx n_int zero u hcfl hn2 hn64 h0 hn j hj =
+    let hget : get_or (rod_init_clean n_int u) j 0 ≡ rod_init_node n_int u j =
+      get_or_tabulate0 65 (rod_init_node n_int u) j hj in
+    let h_same : nat (rod_init_node n_int u j) ≡ rod_init_rat n_int u j =
+      rod_init_matches_rat n_int j u (ltb 0 j && ltb j n_int) h0 hn refl in
+    let hdiff0 : nat (get_or (rod_init_clean n_int u) j 0) -ℚ rod_init_rat n_int u j ≡ 𝟘 =
+      ap (λ v. nat v -ℚ rod_init_rat n_int u j) hget
+      ∙ ap (λ t. t -ℚ rod_init_rat n_int u j) h_same
+      ∙ sub_self_zero (rod_init_rat n_int u j) in
+    subst (λ t. abs t ≤ℚ nat 0 *ℚ (1 // 2)) (sym hdiff0)
+      (subst (λ t. t ≤ℚ nat 0 *ℚ (1 // 2)) (sym abs_zero_eq) (zero_le_m_half 0))
+rod_evolve_err_bound alpha dt dx n_int (suc m) u hcfl hn2 hn64 h0 hn j hj =
+    let prev = rod_evolve_fixed alpha dt dx n_int m (rod_init_clean n_int u) in
+    let prev_r = rod_evolve_rat alpha dt dx n_int m u in
+    let ih = rod_evolve_err_bound alpha dt dx n_int m u hcfl hn2 hn64 h0 hn in
+    let hget : get_or (rod_step_fixed alpha dt dx n_int prev) j 0 ≡ rod_step_node alpha dt dx n_int prev j =
+      get_or_tabulate0 65 (rod_step_node alpha dt dx n_int prev) j hj in
+    subst (λ v. abs (nat v -ℚ rod_step_rat_fn (fourier_rat alpha dt dx) n_int prev_r j)
+                ≤ℚ nat (suc m) *ℚ (1 // 2))
+      (sym hget)
+      (rod_step_err_go alpha dt dx n_int m j prev prev_r (ltb 0 j && ltb j n_int)
+        hcfl hn64 hj ih refl)
+
+-- ---- Pillar 6: Concrete Non-Vacuity & PR #476 Adversarial Witness Proofs ----
+
+pub strict_cfl_pass_half : StrictCflStableRat 1 2 2
+strict_cfl_pass_half = (strict_cfl_rat_iff_arith 1 2 2).1 (omega, omega, omega, omega)
+
+pub strict_cfl_pass_quarter : StrictCflStableRat 1 1 2
+strict_cfl_pass_quarter = (strict_cfl_rat_iff_arith 1 1 2).1 (omega, omega, omega, omega)
+
+pub strict_cfl_rejects_zero_alpha : ¬ StrictCflStableRat 0 1 2
+strict_cfl_rejects_zero_alpha h = omega ((strict_cfl_rat_iff_arith 0 1 2).0 h).0
+
+pub strict_cfl_rejects_zero_dt : ¬ StrictCflStableRat 1 0 2
+strict_cfl_rejects_zero_dt h = omega ((strict_cfl_rat_iff_arith 1 0 2).0 h).1
+
+pub strict_cfl_rejects_zero_dx : ¬ StrictCflStableRat 1 1 0
+strict_cfl_rejects_zero_dx h = omega ((strict_cfl_rat_iff_arith 1 1 0).0 h).2
+
+pub strict_cfl_rejects_three_quarters : ¬ StrictCflStableRat 3 1 2
+strict_cfl_rejects_three_quarters h = omega ((strict_cfl_rat_iff_arith 3 1 2).0 h).3
+
+-- PR #476 checkerboard witness [0, 1, 0, 1, 0] at r = 1/4 decays to [0, 0, 0, 0, 0] in 1 step!
+pub witness_checkerboard_j1 : ftcs_round_even_step 1 1 2 0 1 0 ≡ 0
+witness_checkerboard_j1 = refl
+
+pub witness_checkerboard_j2 : ftcs_round_even_step 1 1 2 1 0 1 ≡ 0
+witness_checkerboard_j2 = refl
+
+-- PR #476 parabolic freeze witness [0, 3, 4, 3, 0] at r = 1/4 decays (3 -> 2) instead of freezing!
+pub witness_parabolic_n4_j1 : ftcs_round_even_step 1 1 2 0 3 4 ≡ 2
+witness_parabolic_n4_j1 = refl
+
+-- ---- Imperative Loop & Function Goal Proofs ----
+
+-- Shared helper proving the imperative if-else chain in `ftcs_round_even_unchecked` equals `round_even_nat`.
+round_even_if_eq : (num d q rem two_rem res : ℕ)
+    → q ≡ num / d → rem ≡ num - q * d → two_rem ≡ 2 * rem
+    → ((d < two_rem) × (res ≡ q + 1))
+      ⊎ ((two_rem ≤ d)
+         × (((two_rem ≡ d)
+             × (((q - 2 * (q / 2) ≢ 0) × (res ≡ q + 1))
+                ⊎ ((q - 2 * (q / 2) ≡ 0) × (res ≡ q))))
+            ⊎ ((two_rem ≢ d) × (res ≡ q))))
+    → res ≡ round_even_nat num d
+round_even_if_eq num d q rem two_rem res hq hrem h2 h =
+    let e_rem : rem ≡ num - num / d * d = hrem ∙ ap (λ z. num - z * d) hq in
+    let e_2r : two_rem ≡ 2 * (num - num / d * d) = h2 ∙ ap (λ z. 2 * z) e_rem in
+    elim h [
+      | inl (hgt, hres) ↦
+          let hltb : ltb d (2 * (num - num / d * d)) ≡ true =
+            (ltb-eq-true_iff d (2 * (num - num / d * d))).1 (subst (λ z. d < z) e_2r hgt) in
+          hres ∙ ap (λ z. z + 1) hq
+          ∙ sym (ap (λ b. cond b (num / d + 1)
+                            (cond (eqb (2 * (num - num / d * d)) d)
+                              (cond (eqb (num / d - 2 * (num / d / 2)) 0) (num / d) (num / d + 1))
+                              (num / d))) hltb)
+      | inr (hle, hmid) ↦
+          let hltb : ltb d (2 * (num - num / d * d)) ≡ false =
+            (ltb-eq-false_iff d (2 * (num - num / d * d))).1 (subst (λ z. z ≤ d) e_2r hle) in
+          let hstep1 : round_even_nat num d
+                       ≡ cond (eqb (2 * (num - num / d * d)) d)
+                           (cond (eqb (num / d - 2 * (num / d / 2)) 0) (num / d) (num / d + 1))
+                           (num / d) =
+            ap (λ b. cond b (num / d + 1)
+                       (cond (eqb (2 * (num - num / d * d)) d)
+                         (cond (eqb (num / d - 2 * (num / d / 2)) 0) (num / d) (num / d + 1))
+                         (num / d))) hltb in
+          elim hmid [
+            | inl (heq_d, hpar) ↦
+                let heqb : eqb (2 * (num - num / d * d)) d ≡ true =
+                  (eqb-eq-true_iff (2 * (num - num / d * d)) d).1 (sym e_2r ∙ heq_d) in
+                let hstep2 : round_even_nat num d
+                             ≡ cond (eqb (num / d - 2 * (num / d / 2)) 0) (num / d) (num / d + 1) =
+                  hstep1 ∙ ap (λ c. cond c (cond (eqb (num / d - 2 * (num / d / 2)) 0) (num / d) (num / d + 1)) (num / d)) heqb in
+                elim hpar [
+                  | inl (hodd, hres) ↦
+                      let hodd' : num / d - 2 * (num / d / 2) ≢ 0 =
+                        subst (λ z. z - 2 * (z / 2) ≢ 0) hq hodd in
+                      let hpb : eqb (num / d - 2 * (num / d / 2)) 0 ≡ false =
+                        (eqb-eq-false_iff (num / d - 2 * (num / d / 2)) 0).1 hodd' in
+                      hres ∙ ap (λ z. z + 1) hq
+                      ∙ sym (hstep2 ∙ ap (λ p. cond p (num / d) (num / d + 1)) hpb)
+                  | inr (heven, hres) ↦
+                      let heven' : num / d - 2 * (num / d / 2) ≡ 0 =
+                        subst (λ z. z - 2 * (z / 2) ≡ 0) hq heven in
+                      let hpb : eqb (num / d - 2 * (num / d / 2)) 0 ≡ true =
+                        (eqb-eq-true_iff (num / d - 2 * (num / d / 2)) 0).1 heven' in
+                      hres ∙ hq
+                      ∙ sym (hstep2 ∙ ap (λ p. cond p (num / d) (num / d + 1)) hpb)
+                ]
+            | inr (hne_d, hres) ↦
+                let hne' : 2 * (num - num / d * d) ≢ d =
+                  λ e. hne_d (e_2r ∙ e) in
+                let heqb : eqb (2 * (num - num / d * d)) d ≡ false =
+                  (eqb-eq-false_iff (2 * (num - num / d * d)) d).1 hne' in
+                hres ∙ hq
+                ∙ sym (hstep1 ∙ ap (λ c. cond c (cond (eqb (num / d - 2 * (num / d / 2)) 0) (num / d) (num / d + 1)) (num / d)) heqb)
+          ]
+    ]
+
+pub ftcs_round_even_unchecked-cast-result {𝓁} : ftcs_round_even_unchecked-cast-result-goal {𝓁}
+ftcs_round_even_unchecked-cast-result known =
+    let h_num : known.num.result
+                ≡ ftcs_num known.args.alpha known.args.dt known.args.dx
+                    known.args.u_left known.args.u_center known.args.u_right =
+      known.num.is
+      ∙ (λ i. (known.requires.1 i * known.args.u_left + known.requires.3 i * known.args.u_center)
+              + known.requires.1 i * known.args.u_right) in
+    let h_q : known.q.result
+              ≡ ftcs_num known.args.alpha known.args.dt known.args.dx
+                  known.args.u_left known.args.u_center known.args.u_right
+                / ftcs_den known.args.dx =
+      known.q.is ∙ ap₂ ◌/◌ h_num known.requires.2 in
+    let h_rem : known.rem.result
+                ≡ ftcs_num known.args.alpha known.args.dt known.args.dx
+                    known.args.u_left known.args.u_center known.args.u_right
+                  - known.q.result * ftcs_den known.args.dx =
+      known.rem.is ∙ ap₂ (λ a b. a - known.q.result * b) h_num known.requires.2 in
+    let h_eq : known.if-two_rem-r_den.rounded
+               ≡ ftcs_round_even_step known.args.alpha known.args.dt known.args.dx
+                   known.args.u_left known.args.u_center known.args.u_right =
+      round_even_if_eq
+        (ftcs_num known.args.alpha known.args.dt known.args.dx
+          known.args.u_left known.args.u_center known.args.u_right)
+        (ftcs_den known.args.dx)
+        known.q.result known.rem.result known.two_rem.result known.if-two_rem-r_den.rounded
+        h_q h_rem known.two_rem.is
+        (elim known.if-two_rem-r_den.branch [
+          | inl way ↦
+              inl (subst (λ z. z < known.two_rem.result) known.requires.2 way.if-two_rem-r_den.is,
+                   way.rounded-is ∙ way.rounded.is)
+          | inr way ↦
+              inr (subst (λ z. known.two_rem.result ≤ z) known.requires.2 way.if-two_rem-r_den.is,
+                   elim way.if-two_rem-r_den-else-two_rem-r_den.branch [
+                     | inl w2 ↦
+                         inl (w2.if-two_rem-r_den-else-two_rem-r_den.is ∙ known.requires.2,
+                              elim w2.if-q-ne0.branch [
+                                | inl w3 ↦
+                                    inl (subst (λ z. known.q.result - 2 * z ≢ 0) w2.half_q.is w3.if-q-ne0.is,
+                                         way.rounded-is ∙ w2.rounded-is ∙ w3.rounded-is ∙ w3.rounded.is)
+                                | inr w3 ↦
+                                    inr (subst (λ z. known.q.result - 2 * z ≡ 0) w2.half_q.is w3.if-q-ne0.is,
+                                         way.rounded-is ∙ w2.rounded-is ∙ w3.rounded-is)
+                              ])
+                     | inr w2 ↦
+                         inr (λ e. w2.if-two_rem-r_den-else-two_rem-r_den.is (e ∙ sym known.requires.2),
+                              way.rounded-is ∙ w2.rounded-is)
+                   ])
+        ]) in
+    let h_bnd = ftcs_round_even_u32_bound known.args.alpha known.args.dt known.args.dx
+      known.args.u_left known.args.u_center known.args.u_right
+      known.requires.0 omega omega omega in
+    omega (h_eq, h_bnd)
+
+pub ftcs_round_even_unchecked-returns {𝓁} : ftcs_round_even_unchecked-returns-goal {𝓁}
+ftcs_round_even_unchecked-returns known =
+    let h_num : known.num.result
+                ≡ ftcs_num known.args.alpha known.args.dt known.args.dx
+                    known.args.u_left known.args.u_center known.args.u_right =
+      known.num.is
+      ∙ (λ i. (known.requires.1 i * known.args.u_left + known.requires.3 i * known.args.u_center)
+              + known.requires.1 i * known.args.u_right) in
+    let h_q : known.q.result
+              ≡ ftcs_num known.args.alpha known.args.dt known.args.dx
+                  known.args.u_left known.args.u_center known.args.u_right
+                / ftcs_den known.args.dx =
+      known.q.is ∙ ap₂ ◌/◌ h_num known.requires.2 in
+    let h_rem : known.rem.result
+                ≡ ftcs_num known.args.alpha known.args.dt known.args.dx
+                    known.args.u_left known.args.u_center known.args.u_right
+                  - known.q.result * ftcs_den known.args.dx =
+      known.rem.is ∙ ap₂ (λ a b. a - known.q.result * b) h_num known.requires.2 in
+    let h_eq : known.if-two_rem-r_den.rounded
+               ≡ ftcs_round_even_step known.args.alpha known.args.dt known.args.dx
+                   known.args.u_left known.args.u_center known.args.u_right =
+      round_even_if_eq
+        (ftcs_num known.args.alpha known.args.dt known.args.dx
+          known.args.u_left known.args.u_center known.args.u_right)
+        (ftcs_den known.args.dx)
+        known.q.result known.rem.result known.two_rem.result known.if-two_rem-r_den.rounded
+        h_q h_rem known.two_rem.is
+        (elim known.if-two_rem-r_den.branch [
+          | inl way ↦
+              inl (subst (λ z. z < known.two_rem.result) known.requires.2 way.if-two_rem-r_den.is,
+                   way.rounded-is ∙ way.rounded.is)
+          | inr way ↦
+              inr (subst (λ z. known.two_rem.result ≤ z) known.requires.2 way.if-two_rem-r_den.is,
+                   elim way.if-two_rem-r_den-else-two_rem-r_den.branch [
+                     | inl w2 ↦
+                         inl (w2.if-two_rem-r_den-else-two_rem-r_den.is ∙ known.requires.2,
+                              elim w2.if-q-ne0.branch [
+                                | inl w3 ↦
+                                    inl (subst (λ z. known.q.result - 2 * z ≢ 0) w2.half_q.is w3.if-q-ne0.is,
+                                         way.rounded-is ∙ w2.rounded-is ∙ w3.rounded-is ∙ w3.rounded.is)
+                                | inr w3 ↦
+                                    inr (subst (λ z. known.q.result - 2 * z ≡ 0) w2.half_q.is w3.if-q-ne0.is,
+                                         way.rounded-is ∙ w2.rounded-is ∙ w3.rounded-is)
+                              ])
+                     | inr w2 ↦
+                         inr (λ e. w2.if-two_rem-r_den-else-two_rem-r_den.is (e ∙ sym known.requires.2),
+                              way.rounded-is ∙ w2.rounded-is)
+                   ])
+        ]) in
+    let h_spec = ftcs_round_even_satisfies_spec known.args.alpha known.args.dt known.args.dx
+      known.args.u_left known.args.u_center known.args.u_right known.requires.0 in
+    let h_mm = ftcs_round_even_min_max known.args.alpha known.args.dt known.args.dx
+      known.args.u_left known.args.u_center known.args.u_right known.requires.0 in
+    (subst (RoundHalfEvenRat (ftcs_step_rat known.args.alpha known.args.dt known.args.dx
+                                known.args.u_left known.args.u_center known.args.u_right))
+       (sym h_eq) h_spec,
+     h_eq,
+     omega (h_eq, h_mm.0),
+     omega (h_eq, h_mm.1))
+
+pub zero_rod_buf-loop-j-init {𝓁} : zero_rod_buf-loop-j-init-goal {𝓁}
+zero_rod_buf-loop-j-init known = (omega, λ i hi. absurd omega)
+
+pub zero_rod_buf-loop-j-preserved {𝓁} : zero_rod_buf-loop-j-preserved-goal {𝓁}
+zero_rod_buf-loop-j-preserved known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_len : length known.loop-j.dst ≡ 65 = known.loop-j.dst-keeps_length ∙ known.requires in
+    (omega, λ i hi. grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len))
+
+pub zero_rod_buf-returns {𝓁} : zero_rod_buf-returns-goal {𝓁}
+zero_rod_buf-returns known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_eq : known.loop-j.j ≡ 65 = omega in
+    let h_len : length known.args.dst.new ≡ 65 =
+      ap length known.end-dst ∙ known.loop-j.dst-keeps_length ∙ known.requires in
+    let h_list : known.args.dst.new ≡ zero_rod =
+      list_eq_of_get_or known.args.dst.new zero_rod
+        (h_len ∙ sym (length_tabulate {A = ℕ} 65 0 (λ _. 0)))
+        λ k hk.
+          let hk65 : k < 65 = omega (hk, h_len) in
+          ap (λ l. get_or l k 0) known.end-dst
+          ∙ h_done k (omega (hk65, h_eq))
+          ∙ sym (get_or_tabulate0 65 (λ _. 0) k hk65) in
+    (h_len, h_list)
+
+pub copy_clean_rod-loop-j-init {𝓁} : copy_clean_rod-loop-j-init-goal {𝓁}
+copy_clean_rod-loop-j-init known = (omega, λ i hi. absurd omega)
+
+pub copy_clean_rod-loop-j-preserved {𝓁} : copy_clean_rod-loop-j-preserved-goal {𝓁}
+copy_clean_rod-loop-j-preserved known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_len : length known.loop-j.dst ≡ 65 = known.loop-j.dst-keeps_length ∙ known.requires.3 in
+    (omega,
+     λ i hi. elim known.if-j-n.branch [
+       | inl way ↦
+           let h_in : way.element-init.value ≡ get_or known.args.init.now known.loop-j.j 0 =
+             elem_eq_get_or known.args.init.now known.loop-j.j way.element-init.value
+               (omega (known.requires.2, known.loop-j-test.is)) way.element-init.is in
+           let h_node : rod_init_node known.args.n_intervals known.args.init.now known.loop-j.j
+                        ≡ way.element-init.value =
+             ap (λ b. cond b (get_or known.args.init.now known.loop-j.j 0) 0)
+                ((ltb-eq-true_iff known.loop-j.j (suc known.args.n_intervals)).1 omega)
+             ∙ sym h_in in
+           grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_node)
+       | inr way ↦
+           let h_node : rod_init_node known.args.n_intervals known.args.init.now known.loop-j.j ≡ 0 =
+             ap (λ b. cond b (get_or known.args.init.now known.loop-j.j 0) 0)
+                ((ltb-eq-false_iff known.loop-j.j (suc known.args.n_intervals)).1 omega) in
+           grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_node)
+     ])
+
+pub copy_clean_rod-returns {𝓁} : copy_clean_rod-returns-goal {𝓁}
+copy_clean_rod-returns known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_eq : known.loop-j.j ≡ 65 = omega in
+    let h_len : length known.args.dst.new ≡ 65 =
+      ap length known.end-dst ∙ known.loop-j.dst-keeps_length ∙ known.requires.3 in
+    let h_list : known.args.dst.new ≡ rod_init_clean known.args.n_intervals known.args.init.now =
+      list_eq_of_get_or known.args.dst.new (rod_init_clean known.args.n_intervals known.args.init.now)
+        (h_len ∙ sym (length_tabulate {A = ℕ} 65 0 (rod_init_node known.args.n_intervals known.args.init.now)))
+        λ k hk.
+          let hk65 : k < 65 = omega (hk, h_len) in
+          ap (λ l. get_or l k 0) known.end-dst
+          ∙ h_done k (omega (hk65, h_eq))
+          ∙ sym (get_or_tabulate0 65 (rod_init_node known.args.n_intervals known.args.init.now) k hk65) in
+    (h_len, h_list)
+
+pub copy_rod_buf-loop-j-init {𝓁} : copy_rod_buf-loop-j-init-goal {𝓁}
+copy_rod_buf-loop-j-init known = (omega, λ i hi. absurd omega)
+
+pub copy_rod_buf-loop-j-preserved {𝓁} : copy_rod_buf-loop-j-preserved-goal {𝓁}
+copy_rod_buf-loop-j-preserved known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_len : length known.loop-j.dst ≡ 65 = known.loop-j.dst-keeps_length ∙ known.requires.1 in
+    let h_src : known.element-src.value ≡ get_or known.args.src.now known.loop-j.j 0 =
+      elem_eq_get_or known.args.src.now known.loop-j.j known.element-src.value
+        (omega (known.requires.0, known.loop-j-test.is)) known.element-src.is in
+    (omega, λ i hi. grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_src))
+
+pub copy_rod_buf-returns {𝓁} : copy_rod_buf-returns-goal {𝓁}
+copy_rod_buf-returns known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_eq : known.loop-j.j ≡ 65 = omega in
+    let h_len : length known.args.dst.new ≡ 65 =
+      ap length known.end-dst ∙ known.loop-j.dst-keeps_length ∙ known.requires.1 in
+    let h_list : known.args.dst.new ≡ known.args.src.now =
+      list_eq_of_get_or known.args.dst.new known.args.src.now
+        (h_len ∙ sym known.requires.0)
+        λ k hk.
+          let hk65 : k < 65 = omega (hk, h_len) in
+          ap (λ l. get_or l k 0) known.end-dst
+          ∙ h_done k (omega (hk65, h_eq)) in
+    (h_len, h_list)
+
+pub step_rod_once-loop-j-init {𝓁} : step_rod_once-loop-j-init-goal {𝓁}
+step_rod_once-loop-j-init known =
+    let h_len : length known.args.next.old ≡ 65 = known.requires.7 in
+    (omega, omega,
+     λ i hi.
+       let ei0 : i ≡ 0 = omega hi in
+       let h_node0 : rod_step_node known.args.alpha known.args.dt known.args.dx
+                       known.args.n_intervals known.args.cur.now 0 ≡ 0 =
+         ap (λ b. cond b
+                    (ftcs_round_even_step known.args.alpha known.args.dt known.args.dx
+                      (get_or known.args.cur.now (0 - 1) 0)
+                      (get_or known.args.cur.now 0 0)
+                      (get_or known.args.cur.now 1 0))
+                    0)
+            (interior_flag_zero known.args.n_intervals) in
+       grind (get_or-set_same, length-set, h_len, ei0, h_node0))
+
+pub step_rod_once-loop-j-preserved {𝓁} : step_rod_once-loop-j-preserved-goal {𝓁}
+step_rod_once-loop-j-preserved known =
+    let (h_ge1, h_le, h_done) = known.loop-j.invariant in
+    let h_len : length known.loop-j.next ≡ 65 =
+      known.loop-j.next-keeps_length ∙ length-set known.args.next.old 0 0 ∙ known.requires.7 in
+    let h_cur_len : length known.args.cur.now ≡ 65 = known.requires.6 in
+    (omega, omega,
+     λ i hi. elim known.if-j-n.branch [
+       | inl way ↦
+           let hl : way.element-cur.value ≡ get_or known.args.cur.now (known.loop-j.j - 1) 0 =
+             elem_eq_get_or known.args.cur.now (known.loop-j.j - 1) way.element-cur.value
+               (omega (h_cur_len, h_ge1, h_le, known.loop-j-test.is)) way.element-cur.is in
+           let hc : way.element-cur-2.value ≡ get_or known.args.cur.now known.loop-j.j 0 =
+             elem_eq_get_or known.args.cur.now known.loop-j.j way.element-cur-2.value
+               (omega (h_cur_len, known.loop-j-test.is)) way.element-cur-2.is in
+           let hr : way.element-cur-3.value ≡ get_or known.args.cur.now (known.loop-j.j + 1) 0 =
+             elem_eq_get_or known.args.cur.now (known.loop-j.j + 1) way.element-cur-3.value
+               (omega (h_cur_len, known.requires.2, way.if-j-n.is)) way.element-cur-3.is in
+           let h_flag = interior_flag_in known.args.n_intervals known.loop-j.j omega omega in
+           let h_node : rod_step_node known.args.alpha known.args.dt known.args.dx
+                          known.args.n_intervals known.args.cur.now known.loop-j.j
+                        ≡ way.ftcs_round_even_unchecked-next.result =
+             ap (λ b. cond b (ftcs_round_even_step known.args.alpha known.args.dt known.args.dx
+                                (get_or known.args.cur.now (known.loop-j.j - 1) 0)
+                                (get_or known.args.cur.now known.loop-j.j 0)
+                                (get_or known.args.cur.now (known.loop-j.j + 1) 0)) 0) h_flag
+             ∙ (λ k. ftcs_round_even_step known.args.alpha known.args.dt known.args.dx
+                       (sym hl k) (sym hc k) (sym hr k))
+             ∙ sym way.ftcs_round_even_unchecked-next.ensures.value.1 in
+           grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_node)
+       | inr way ↦
+           let h_flag = interior_flag_ge known.args.n_intervals known.loop-j.j omega in
+           let h_node : rod_step_node known.args.alpha known.args.dt known.args.dx
+                          known.args.n_intervals known.args.cur.now known.loop-j.j ≡ 0 =
+             ap (λ b. cond b
+                        (ftcs_round_even_step known.args.alpha known.args.dt known.args.dx
+                          (get_or known.args.cur.now (known.loop-j.j - 1) 0)
+                          (get_or known.args.cur.now known.loop-j.j 0)
+                          (get_or known.args.cur.now (known.loop-j.j + 1) 0))
+                        0) h_flag in
+           grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_node)
+     ])
+
+pub step_rod_once-returns {𝓁} : step_rod_once-returns-goal {𝓁}
+step_rod_once-returns known =
+    let (_, h_le, h_done) = known.loop-j.invariant in
+    let h_eq : known.loop-j.j ≡ 65 = omega in
+    let h_len : length known.args.next.new ≡ 65 =
+      ap length known.end-next ∙ known.loop-j.next-keeps_length
+      ∙ length-set known.args.next.old 0 0 ∙ known.requires.7 in
+    let h_list : known.args.next.new
+                 ≡ rod_step_fixed known.args.alpha known.args.dt known.args.dx
+                     known.args.n_intervals known.args.cur.now =
+      list_eq_of_get_or known.args.next.new
+        (rod_step_fixed known.args.alpha known.args.dt known.args.dx
+          known.args.n_intervals known.args.cur.now)
+        (h_len ∙ sym (length_tabulate {A = ℕ} 65 0
+          (rod_step_node known.args.alpha known.args.dt known.args.dx
+            known.args.n_intervals known.args.cur.now)))
+        λ k hk.
+          let hk65 : k < 65 = omega (hk, h_len) in
+          ap (λ l. get_or l k 0) known.end-next
+          ∙ h_done k (omega (hk65, h_eq))
+          ∙ sym (get_or_tabulate0 65
+              (rod_step_node known.args.alpha known.args.dt known.args.dx
+                known.args.n_intervals known.args.cur.now) k hk65) in
+    (h_len, h_list)
+
+take65_self : (l : List ℕ) → length l ≡ 65 → take 65 l ≡ l
+take65_self l hlen =
+    list_eq_of_get_or (take 65 l) l (length-take_of_le 65 l omega ∙ sym hlen)
+      λ k hk.
+        let hk65 : k < 65 = omega (hk, length-take_of_le 65 l omega) in
+        get_or-take 65 l k 0 hk65
+
+pub advance_rod_steps-returns-then-steps-gt1024 {𝓁} : advance_rod_steps-returns-then-steps-gt1024-goal {𝓁}
+unfolding ValidRodInput
+advance_rod_steps-returns-then-steps-gt1024 known =
+    let h_len : length known.args.out.new ≡ 65 =
+      ap length known.end-out ∙ known.zero_rod_buf.ensures.value.0 in
+    let h_zero : known.args.out.new ≡ zero_rod =
+      known.end-out ∙ known.zero_rod_buf.ensures.value.1 in
+    let h_not_valid : ValidRodInput known.args.alpha known.args.dt known.args.dx
+                        known.args.n_intervals known.args.steps known.args.init.now → false ≡ true =
+      λ hv. elim known.after-if-not-strict_cfl_stable-2.branch [
+        | inl w1 ↦ elim w1.after-if-not-strict_cfl_stable-3.branch [
+            | inl w2 ↦ elim w2.after-if-not-strict_cfl_stable-4.branch [
+                | inl w3 ↦ elim w3.after-if-not-strict_cfl_stable-5.branch [
+                    | inl w4 ↦ sym w4.if-not-strict_cfl_stable.is ∙ known.strict_cfl_stable.ensures.value.1 hv.0
+                    | inr w4 ↦ absurd (omega (hv.1, w4.if-n_intervals-lt2.is))
+                  ]
+                | inr w3 ↦ absurd (omega (hv.2, w3.if-n_intervals-gt64.is))
+              ]
+            | inr w2 ↦ absurd (omega (hv.3, w2.if-steps-eq0.is))
+          ]
+        | inr w1 ↦ absurd (omega (hv.4, w1.if-steps-gt1024.is))
+      ] in
+    (h_len, (λ e. absurd (false≢true e), h_not_valid), h_zero)
+
+pub advance_rod_steps-returns-then-init-ne0 {𝓁} : advance_rod_steps-returns-then-init-ne0-goal {𝓁}
+unfolding ValidRodInput
+advance_rod_steps-returns-then-init-ne0 known =
+    let h_len : length known.args.out.new ≡ 65 =
+      ap length known.end-out ∙ known.zero_rod_buf-then-init-ne0.ensures.value.0 in
+    let h_zero : known.args.out.new ≡ zero_rod =
+      known.end-out ∙ known.zero_rod_buf-then-init-ne0.ensures.value.1 in
+    let h_not_valid : ValidRodInput known.args.alpha known.args.dt known.args.dx
+                        known.args.n_intervals known.args.steps known.args.init.now → false ≡ true =
+      λ hv. elim known.after-if-init-ne0-2.branch [
+        | inl w1 ↦
+            let h0 = elem_eq_get_or known.args.init.now 0 known.element-init.value omega known.element-init.is in
+            absurd (w1.if-init-ne0.is (h0 ∙ hv.5))
+        | inr w1 ↦
+            let hn = elem_eq_get_or known.args.init.now known.n.result w1.element-init-2.value
+                       (omega (known.requires.0, known.n.is)) w1.element-init-2.is
+                     ∙ ap (λ i. get_or known.args.init.now i 0) known.n.is in
+            absurd (w1.if-init-ne0-else-init-ne0.is (hn ∙ hv.6))
+      ] in
+    (h_len, (λ e. absurd (false≢true e), h_not_valid), h_zero)
+
+pub advance_rod_steps-loop-t-init {𝓁} : advance_rod_steps-loop-t-init-goal {𝓁}
+advance_rod_steps-loop-t-init known =
+    let h_rest0 : length known.split_at_mut.result.1.old ≡ 0 =
+      ap length known.split_at_mut.ensures.rest
+      ∙ length-drop 65 (replicate 65 0)
+      ∙ ap (λ n. n - 65) (length-replicate 65 0) in
+    let h_cur : known.borrow-split_at_mut.new
+                ≡ rod_init_clean known.args.n_intervals known.args.init.now =
+      known.split_at_mut.ensures.writes_back
+      ∙ ap₂ ◌++◌ known.end-value.0 known.end-value.1.0
+      ∙ ap (λ b. known.borrow-copy_clean_rod.new ++ b)
+           (list_eq_of_get_or known.split_at_mut.result.1.old [] h_rest0 λ _ hk. absurd (omega (hk, h_rest0)))
+      ∙ append_nil known.borrow-copy_clean_rod.new
+      ∙ known.copy_clean_rod.ensures.value.1 in
+    (omega, h_cur)
+
+pub advance_rod_steps-loop-t-preserved {𝓁} : advance_rod_steps-loop-t-preserved-goal {𝓁}
+advance_rod_steps-loop-t-preserved known =
+    let (h_le, h_cur) = known.loop-t.invariant in
+    let h_cur_s : known.split_at.result.0.now ≡ known.loop-t.cur =
+      known.split_at.ensures.front ∙ take65_self known.loop-t.cur known.ranges-loop-t.cur-length in
+    let h_rest2 : length known.split_at_mut-2.result.1.old ≡ 0 =
+      ap length known.split_at_mut-2.ensures.rest
+      ∙ length-drop 65 known.loop-t.scratch
+      ∙ omega known.ranges-loop-t.scratch-length in
+    let h_scr : known.borrow-split_at_mut-2.new
+                ≡ rod_step_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals
+                    known.loop-t.cur =
+      known.split_at_mut-2.ensures.writes_back
+      ∙ ap₂ ◌++◌ known.end-value-2.0 known.end-value-2.1.0
+      ∙ ap (λ b. known.borrow-step_rod_once.new ++ b)
+           (list_eq_of_get_or known.split_at_mut-2.result.1.old [] h_rest2 λ _ hk. absurd (omega (hk, h_rest2)))
+      ∙ append_nil known.borrow-step_rod_once.new
+      ∙ known.step_rod_once.ensures.value.1
+      ∙ ap (rod_step_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals) h_cur_s in
+    let h_scr_s : known.split_at-2.result.0.now ≡ known.borrow-split_at_mut-2.new =
+      known.split_at-2.ensures.front
+      ∙ take65_self known.borrow-split_at_mut-2.new known.ranges-returned-scratch.scratch-length in
+    let h_rest3 : length known.split_at_mut-3.result.1.old ≡ 0 =
+      ap length known.split_at_mut-3.ensures.rest
+      ∙ length-drop 65 known.loop-t.cur
+      ∙ omega known.ranges-loop-t.cur-length in
+    let h_t2 : suc (suc known.loop-t.t) ≡ known.t.result =
+      omega known.t.is in
+    let h_cur2 : known.borrow-split_at_mut-3.new
+                 ≡ rod_evolve_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals
+                     known.t.result (rod_init_clean known.args.n_intervals known.args.init.now) =
+      known.split_at_mut-3.ensures.writes_back
+      ∙ ap₂ ◌++◌ known.end-value-3.0 known.end-value-3.1.0
+      ∙ ap (λ b. known.borrow-step_rod_once-2.new ++ b)
+           (list_eq_of_get_or known.split_at_mut-3.result.1.old [] h_rest3 λ _ hk. absurd (omega (hk, h_rest3)))
+      ∙ append_nil known.borrow-step_rod_once-2.new
+      ∙ known.step_rod_once-2.ensures.value.1
+      ∙ ap (rod_step_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals)
+           (h_scr_s ∙ h_scr ∙ ap (rod_step_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals) h_cur)
+      ∙ ap (λ m. rod_evolve_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals
+                   m (rod_init_clean known.args.n_intervals known.args.init.now))
+           h_t2 in
+    (omega, h_cur2)
+
+pub advance_rod_steps-returns {𝓁} : advance_rod_steps-returns-goal {𝓁}
+unfolding ValidRodInput
+advance_rod_steps-returns known =
+    let (h_le, h_cur) = known.loop-t.invariant in
+    let hcfl : StrictCflStableRat known.args.alpha known.args.dt known.args.dx =
+      known.strict_cfl_stable.ensures.value.0 grind in
+    let h0 : get_or known.args.init.now 0 0 ≡ 0 =
+      sym (elem_eq_get_or known.args.init.now 0 known.element-init.value omega known.element-init.is)
+      ∙ omega in
+    let hn_get : known.element-init-2.value ≡ get_or known.args.init.now known.args.n_intervals 0 =
+      elem_eq_get_or known.args.init.now known.n.result known.element-init-2.value
+        (omega (known.requires.0, known.n.is)) known.element-init-2.is
+      ∙ ap (λ i. get_or known.args.init.now i 0) known.n.is in
+    let hn : get_or known.args.init.now known.args.n_intervals 0 ≡ 0 = sym hn_get ∙ omega in
+    let hvalid : ValidRodInput known.args.alpha known.args.dt known.args.dx
+                   known.args.n_intervals known.args.steps known.args.init.now =
+      (hcfl, omega, omega, omega, omega, h0, hn) in
+    let h_out_eq : known.args.out.new
+                   ≡ rod_evolve_fixed known.args.alpha known.args.dt known.args.dx
+                       known.args.n_intervals known.args.steps
+                       (rod_init_clean known.args.n_intervals known.args.init.now) =
+      elim known.if-t-total.branch [
+        | inl way ↦
+            let h_cur_s : way.split_at-then-t-total.result.0.now ≡ known.loop-t.cur =
+              way.split_at-then-t-total.ensures.front
+              ∙ take65_self known.loop-t.cur known.ranges-loop-t.cur-length in
+            let heq_steps : suc known.loop-t.t ≡ known.args.steps = omega in
+            known.end-out
+            ∙ way.out-is
+            ∙ way.step_rod_once-then-t-total.ensures.value.1
+            ∙ ap (rod_step_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals)
+                 (h_cur_s ∙ h_cur)
+            ∙ ap (λ m. rod_evolve_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals
+                         m (rod_init_clean known.args.n_intervals known.args.init.now)) heq_steps
+        | inr way ↦
+            let h_cur_s : way.split_at-else-t-total.result.0.now ≡ known.loop-t.cur =
+              way.split_at-else-t-total.ensures.front
+              ∙ take65_self known.loop-t.cur known.ranges-loop-t.cur-length in
+            let heq_steps : known.loop-t.t ≡ known.args.steps = omega in
+            known.end-out
+            ∙ way.out-is
+            ∙ way.copy_rod_buf.ensures.value.1
+            ∙ h_cur_s
+            ∙ h_cur
+            ∙ ap (λ m. rod_evolve_fixed known.args.alpha known.args.dt known.args.dx known.args.n_intervals
+                         m (rod_init_clean known.args.n_intervals known.args.init.now)) heq_steps
+      ] in
+    let h_len : length known.args.out.new ≡ 65 =
+      elim known.if-t-total.branch [
+        | inl way ↦ ap length (known.end-out ∙ way.out-is) ∙ way.step_rod_once-then-t-total.ensures.value.0
+        | inr way ↦ ap length (known.end-out ∙ way.out-is) ∙ way.copy_rod_buf.ensures.value.0
+      ] in
+    (h_len,
+     (λ _. hvalid, λ _. refl),
+     (h_out_eq,
+      subst (RodDirichletZero known.args.n_intervals) (sym h_out_eq)
+        (rod_evolve_dirichlet_zero known.args.alpha known.args.dt known.args.dx
+          known.args.n_intervals known.args.steps known.args.init.now omega omega h0 hn),
+      subst (RodBoundedByInitMax known.args.n_intervals known.args.init.now) (sym h_out_eq)
+        (rod_evolve_max_principle known.args.alpha known.args.dt known.args.dx
+          known.args.n_intervals known.args.steps known.args.init.now hcfl omega omega),
+      subst (RodErrWithinSteps known.args.alpha known.args.dt known.args.dx
+               known.args.n_intervals known.args.steps known.args.init.now) (sym h_out_eq)
+        (rod_evolve_err_bound known.args.alpha known.args.dt known.args.dx
+          known.args.n_intervals known.args.steps known.args.init.now hcfl omega omega h0 hn)))
+
+-- Discharge casts, overflow/underflow/nonzero-div checks, and postconditions.
+pub ruleset default_tactic = (
+  auto,
+  sq_pos,
+  u8_mul_bound,
+  u32_weight_mul_bound,
+  ftcs_pair_u64_bound,
+  ftcs_num_u64_bound,
+  div_mul_le_u64,
+  rem_lt_den,
+  strict_cfl_rat_iff_nat,
+  strict_cfl_nat_iff_arith,
+  strict_cfl_rat_iff_arith,
+  ftcs_round_even_satisfies_spec,
+  ftcs_round_even_min_max,
+  ftcs_round_even_u32_bound,
+  elem_eq_get_or,
+  ValidRodInput,
+)

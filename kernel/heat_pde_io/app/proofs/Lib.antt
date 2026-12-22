@@ -1,0 +1,669 @@
+-- Proofs for Stage 3 Flagship dual-profile streaming verified whole-rod 1D heat PDE executable
+-- (`heat_pde_io` at o3=False and `heat_pde_io.o3` at o3=True, whole_program=True).
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+mod Events
+mod Guarantee
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.heat_pde_io.crate.needs use
+    decode_rod_init-loop-j-init-goal, decode_rod_init-loop-j-preserved-goal,
+    decode_rod_init-returns-goal, encode_chunk-loop-index-init-goal,
+    encode_chunk-loop-index-preserved-goal, encode_chunk-returns-goal,
+    encode_rod_out-loop-j-init-goal, encode_rod_out-loop-j-preserved-goal,
+    encode_rod_out-returns-goal, main-returns-goal, shift_tail-loop-i-init-goal,
+    shift_tail-loop-i-preserved-goal, shift_tail-returns-goal,
+    stream_heat_pde-loop-in_buf-preserved-goal, stream_heat_pde-read-always-goal,
+    stream_heat_pde-returns-else-carry-eq0-goal, stream_heat_pde-returns-then-carry-eq0-goal,
+    stream_heat_pde-write_all-requires-goal, write_all-needs
+from Rattle.heat_pde_io.crate.proofs.Events use
+    decode_rod_at_window, drop_shortens, empty_if_no_length, encode_frames_short,
+    encode_frames_split266, frames_eq_encode_frames, get_or_drop, get_or_encode_rod_bytes_0,
+    get_or_encode_rod_bytes_1, get_or_encode_rod_bytes_2, get_or_encode_rod_bytes_3,
+    get_or_tabulate0, length_tabulate, list_eq_of_get_or, read_streams, rem_tail_short,
+    rem_tail_split266, take_window_concat, valid_rod_b_false, valid_rod_b_true, was_read,
+    was_written, write_streams
+from Rattle.heat_pde_io.specs use
+    Behind, bytes_in, decode_rod_at, decode_rod_node_at, encode_frames, encode_one_frame,
+    encode_rod_frame, rem_tail, u16_le, u32_b0, u32_b1, u32_b2, u32_b3, u32_le, valid_rod_b
+from Rattle.openscilang_heat_pde_core.specs use
+    ValidRodInput, rod_evolve_fixed, rod_init_clean, zero_rod
+from Rattle.std.specs.Lemmas.Claims use only_own
+from Rattle.std.specs.Lemmas.Io use append_nothing
+from RattleStatements.Proofs.OwnCalls use own_steps
+from native.List use
+    drop, drop_of_length-le, get_elem?, get_elem?-eq-get_or, get_or, get_or-set-ne,
+    get_or-set_same, get_or-take, length, length-drop, length-set, length-take_of_le, set, take,
+    take-take, take_left
+from native.Nat use div-mul-le_self, lt-div-mul-add, min-eq_left, zero-lt-suc
+from std.Bool use Bool, cond, false, true
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Option use Option, none, some
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+abbrev un_some : Option ℕ → ℕ
+un_some (some v) = v
+un_some none = 0
+
+elem_eq_get_or : (l : List ℕ) (i v : ℕ) → i < length l → get_elem? l i ≡ some v → v ≡ get_or l i 0
+elem_eq_get_or l i v hi h = ap un_some (sym h ∙ get_elem?-eq-get_or {A = ℕ} l 0 hi)
+
+take65_self : (l : List ℕ) → length l ≡ 65 → take 65 l ≡ l
+take65_self l hlen =
+    list_eq_of_get_or (take 65 l) l (length-take_of_le 65 l omega ∙ sym hlen)
+      λ k hk.
+        let hk65 : k < 65 = omega (hk, length-take_of_le 65 l omega) in
+        get_or-take 65 l k 0 hk65
+
+-- ---- decode_rod_init ----
+
+pub decode_rod_init-loop-j-init {𝓁} : decode_rod_init-loop-j-init-goal {𝓁}
+decode_rod_init-loop-j-init known = (omega, λ i hi. absurd omega)
+
+pub decode_rod_init-loop-j-preserved {𝓁} : decode_rod_init-loop-j-preserved-goal {𝓁}
+decode_rod_init-loop-j-preserved known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_len : length known.loop-j.init ≡ 65 = known.loop-j.init-keeps_length ∙ known.requires.1 in
+    let h0 : known.element-src.value ≡ get_or known.args.src.now (known.args.base + 4 * known.loop-j.j) 0 =
+      elem_eq_get_or known.args.src.now known.p.result known.element-src.value
+        (omega (known.p.is, known.requires.0, known.loop-j-test.is)) known.element-src.is
+      ∙ ap (λ i. get_or known.args.src.now i 0) known.p.is in
+    let h1 : known.element-src-2.value ≡ get_or known.args.src.now (known.args.base + 4 * known.loop-j.j + 1) 0 =
+      elem_eq_get_or known.args.src.now (known.p.result + 1) known.element-src-2.value
+        (omega (known.p.is, known.requires.0, known.loop-j-test.is)) known.element-src-2.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 1) 0) known.p.is in
+    let h2 : known.element-src-3.value ≡ get_or known.args.src.now (known.args.base + 4 * known.loop-j.j + 2) 0 =
+      elem_eq_get_or known.args.src.now (known.p.result + 2) known.element-src-3.value
+        (omega (known.p.is, known.requires.0, known.loop-j-test.is)) known.element-src-3.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 2) 0) known.p.is in
+    let h3 : known.element-src-4.value ≡ get_or known.args.src.now (known.args.base + 4 * known.loop-j.j + 3) 0 =
+      elem_eq_get_or known.args.src.now (known.p.result + 3) known.element-src-4.value
+        (omega (known.p.is, known.requires.0, known.loop-j-test.is)) known.element-src-4.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 3) 0) known.p.is in
+    let h_val : decode_rod_node_at known.args.src.now known.args.base known.loop-j.j
+                ≡ u32_le known.b0.result known.b1.result known.b2.result known.b3.result =
+      (λ i. u32_le ((sym h0 ∙ sym known.b0.is) i) ((sym h1 ∙ sym known.b1.is) i)
+                   ((sym h2 ∙ sym known.b2.is) i) ((sym h3 ∙ sym known.b3.is) i)) in
+    (omega, λ i hi. grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_val))
+
+pub decode_rod_init-returns {𝓁} : decode_rod_init-returns-goal {𝓁}
+decode_rod_init-returns known =
+    let (h_le, h_done) = known.loop-j.invariant in
+    let h_eq : known.loop-j.j ≡ 65 = omega in
+    let h_len : length known.args.init.new ≡ 65 =
+      ap length known.end-init ∙ known.loop-j.init-keeps_length ∙ known.requires.1 in
+    let h_list : known.args.init.new ≡ decode_rod_at known.args.src.now known.args.base =
+      list_eq_of_get_or known.args.init.new (decode_rod_at known.args.src.now known.args.base)
+        (h_len ∙ sym (length_tabulate {A = ℕ} 65 0 (decode_rod_node_at known.args.src.now known.args.base)))
+        λ k hk.
+          let hk65 : k < 65 = omega (hk, h_len) in
+          ap (λ l. get_or l k 0) known.end-init
+          ∙ h_done k (omega (hk65, h_eq))
+          ∙ sym (get_or_tabulate0 65 (decode_rod_node_at known.args.src.now known.args.base) k hk65) in
+    (h_len, h_list)
+
+-- ---- encode_rod_out ----
+
+pub encode_rod_out-loop-j-init {𝓁} : encode_rod_out-loop-j-init-goal {𝓁}
+encode_rod_out-loop-j-init known =
+    (omega,
+     λ i hi. grind (get_or-set-ne, length-set),
+     grind (get_or-set_same, length-set),
+     λ k hk. absurd omega)
+
+pub encode_rod_out-loop-j-preserved {𝓁} : encode_rod_out-loop-j-preserved-goal {𝓁}
+encode_rod_out-loop-j-preserved known =
+    let (h_le, h_pref, h_st, h_done) = known.loop-j.invariant in
+    let h_len : length known.loop-j.dst ≡ length known.args.dst.old =
+      known.loop-j.dst-keeps_length ∙ length-set known.args.dst.old known.args.out_base known.args.status in
+    let hv : known.element-out_rod.value ≡ get_or known.args.out_rod.now known.loop-j.j 0 =
+      elem_eq_get_or known.args.out_rod.now known.loop-j.j known.element-out_rod.value
+        (omega (known.requires.0, known.loop-j-test.is)) known.element-out_rod.is in
+    let h_b0 : known.b0.result ≡ u32_b0 (get_or known.args.out_rod.now known.loop-j.j 0) =
+      known.b0.is ∙ ap (λ q. known.element-out_rod.value - 256 * q) known.q1.is ∙ ap u32_b0 hv in
+    let h_b1 : known.b1.result ≡ u32_b1 (get_or known.args.out_rod.now known.loop-j.j 0) =
+      known.b1.is
+      ∙ ap (λ q. known.q1.result - 256 * q) (known.q2.is ∙ ap (λ x. x / 256) known.q1.is)
+      ∙ ap (λ x. x - 256 * (known.element-out_rod.value / 256 / 256)) known.q1.is
+      ∙ ap u32_b1 hv in
+    let h_b2 : known.b2.result ≡ u32_b2 (get_or known.args.out_rod.now known.loop-j.j 0) =
+      known.b2.is
+      ∙ ap (λ q. known.q2.result - 256 * q) (known.b3.is ∙ ap (λ x. x / 256) (known.q2.is ∙ ap (λ y. y / 256) known.q1.is))
+      ∙ ap (λ x. x - 256 * (known.element-out_rod.value / 256 / 256 / 256)) (known.q2.is ∙ ap (λ y. y / 256) known.q1.is)
+      ∙ ap u32_b2 hv in
+    let h_b3 : known.b3.result ≡ u32_b3 (get_or known.args.out_rod.now known.loop-j.j 0) =
+      known.b3.is
+      ∙ ap (λ x. x / 256) (known.q2.is ∙ ap (λ y. y / 256) known.q1.is)
+      ∙ ap u32_b3 hv in
+    let hg0 = get_or_encode_rod_bytes_0 known.args.out_rod.now known.loop-j.j (omega (known.requires.0, known.loop-j-test.is)) in
+    let hg1 = get_or_encode_rod_bytes_1 known.args.out_rod.now known.loop-j.j (omega (known.requires.0, known.loop-j-test.is)) in
+    let hg2 = get_or_encode_rod_bytes_2 known.args.out_rod.now known.loop-j.j (omega (known.requires.0, known.loop-j-test.is)) in
+    let hg3 = get_or_encode_rod_bytes_3 known.args.out_rod.now known.loop-j.j (omega (known.requires.0, known.loop-j-test.is)) in
+    (omega,
+     λ i hi. grind (get_or-set-ne, length-set, h_pref, h_len),
+     grind (get_or-set-ne, length-set, h_st, h_len),
+     λ k hk. grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_b0, h_b1, h_b2, h_b3, hg0, hg1, hg2, hg3))
+
+pub encode_rod_out-returns {𝓁} : encode_rod_out-returns-goal {𝓁}
+encode_rod_out-returns known =
+    let (h_le, h_pref, h_st, h_done) = known.loop-j.invariant in
+    let h_eq : known.loop-j.j ≡ 65 = omega in
+    let h_len : length known.args.dst.new ≡ length known.args.dst.old =
+      ap length known.end-dst ∙ known.loop-j.dst-keeps_length
+      ∙ length-set known.args.dst.old known.args.out_base known.args.status in
+    (h_len,
+     λ i hi. ap (λ d. get_or d i 0) known.end-dst ∙ h_pref i hi,
+     λ k hk.
+       elim k as (λ m. m < 261 → get_or known.args.dst.new (known.args.out_base + m) 0
+                                 ≡ get_or (encode_rod_frame known.args.status known.args.out_rod.now) m 0) [
+         | zero ↦ λ _.
+             ap (λ d. get_or d (known.args.out_base + 0) 0) known.end-dst
+             ∙ ap (λ i. get_or known.loop-j.dst i 0) omega
+             ∙ h_st
+         | suc m ↦ λ hm.
+             let e_m : 1 + m ≡ suc m = omega in
+             ap (λ d. get_or d (known.args.out_base + suc m) 0) known.end-dst
+             ∙ ap (λ i. get_or known.loop-j.dst i 0) omega
+             ∙ h_done m (omega (hm, h_eq))
+             ∙ ap (λ i. get_or (encode_rod_frame known.args.status known.args.out_rod.now) i 0) e_m
+       ] hk)
+
+-- ---- encode_chunk ----
+
+pub encode_chunk-loop-index-init {𝓁} : encode_chunk-loop-index-init-goal {𝓁}
+encode_chunk-loop-index-init known = (omega, λ f hf _ _. absurd omega)
+
+pub encode_chunk-loop-index-preserved {𝓁} : encode_chunk-loop-index-preserved-goal {𝓁}
+encode_chunk-loop-index-preserved known =
+    let (h_le, h_done) = known.loop-index.invariant in
+    let h_len_dst : length known.loop-index.dst ≡ 261 * known.args.frames =
+      known.loop-index.dst-keeps_length ∙ known.requires.1 in
+    let in_base = 266 * known.loop-index.index in
+    let win = take 266 (drop in_base known.args.src.now) in
+    let h_byte : (off : ℕ) → off < 6 →
+        get_or known.args.src.now (in_base + off) 0 ≡ get_or win off 0 =
+      λ off hoff.
+        sym (get_or-take 266 (drop in_base known.args.src.now) off 0 omega
+             ∙ get_or_drop in_base known.args.src.now off) in
+    let h0 : known.element-src.value ≡ get_or win 0 0 =
+      elem_eq_get_or known.args.src.now known.in_pos.result known.element-src.value
+        (omega (known.in_pos.is, known.requires.0, known.loop-index-test.is)) known.element-src.is
+      ∙ ap (λ i. get_or known.args.src.now i 0) (known.in_pos.is ∙ omega)
+      ∙ h_byte 0 omega in
+    let h1 : known.element-src-2.value ≡ get_or win 1 0 =
+      elem_eq_get_or known.args.src.now (known.in_pos.result + 1) known.element-src-2.value
+        (omega (known.in_pos.is, known.requires.0, known.loop-index-test.is)) known.element-src-2.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 1) 0) known.in_pos.is
+      ∙ h_byte 1 omega in
+    let h2 : known.element-src-3.value ≡ get_or win 2 0 =
+      elem_eq_get_or known.args.src.now (known.in_pos.result + 2) known.element-src-3.value
+        (omega (known.in_pos.is, known.requires.0, known.loop-index-test.is)) known.element-src-3.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 2) 0) known.in_pos.is
+      ∙ h_byte 2 omega in
+    let h3 : known.element-src-4.value ≡ get_or win 3 0 =
+      elem_eq_get_or known.args.src.now (known.in_pos.result + 3) known.element-src-4.value
+        (omega (known.in_pos.is, known.requires.0, known.loop-index-test.is)) known.element-src-4.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 3) 0) known.in_pos.is
+      ∙ h_byte 3 omega in
+    let h4 : known.element-src-5.value ≡ get_or win 4 0 =
+      elem_eq_get_or known.args.src.now (known.in_pos.result + 4) known.element-src-5.value
+        (omega (known.in_pos.is, known.requires.0, known.loop-index-test.is)) known.element-src-5.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 4) 0) known.in_pos.is
+      ∙ h_byte 4 omega in
+    let h5 : known.element-src-6.value ≡ get_or win 5 0 =
+      elem_eq_get_or known.args.src.now (known.in_pos.result + 5) known.element-src-6.value
+        (omega (known.in_pos.is, known.requires.0, known.loop-index-test.is)) known.element-src-6.is
+      ∙ ap (λ i. get_or known.args.src.now (i + 5) 0) known.in_pos.is
+      ∙ h_byte 5 omega in
+    let h_steps : known.steps.result ≡ u16_le (get_or win 4 0) (get_or win 5 0) =
+      known.steps.is ∙ ap₂ u16_le h4 h5 in
+    let h_rest1 : length known.split_at_mut.result.1.old ≡ 0 =
+      ap length known.split_at_mut.ensures.rest
+      ∙ length-drop 65 known.loop-index.init_rod
+      ∙ omega known.ranges-loop-index.init_rod-length in
+    let h_init_full : known.borrow-split_at_mut.new ≡ decode_rod_at win 6 =
+      known.split_at_mut.ensures.writes_back
+      ∙ ap₂ ◌++◌ known.end-value.0 known.end-value.1.0
+      ∙ ap (λ b. known.borrow-decode_rod_init.new ++ b)
+           (list_eq_of_get_or known.split_at_mut.result.1.old [] h_rest1 λ _ hk. absurd (omega (hk, h_rest1)))
+      ∙ append_nothing known.borrow-decode_rod_init.new
+      ∙ known.decode_rod_init.ensures.value.1
+      ∙ ap (decode_rod_at known.args.src.now) (ap (λ p. p + 6) known.in_pos.is)
+      ∙ decode_rod_at_window known.args.src.now in_base in
+    let h_init_s : known.split_at.result.0.now ≡ decode_rod_at win 6 =
+      known.split_at.ensures.front
+      ∙ take65_self known.borrow-split_at_mut.new known.ranges-returned-init_rod.init_rod-length
+      ∙ h_init_full in
+    let h_rest2 : length known.split_at_mut-2.result.1.old ≡ 0 =
+      ap length known.split_at_mut-2.ensures.rest
+      ∙ length-drop 65 known.loop-index.out_rod
+      ∙ omega known.ranges-loop-index.out_rod-length in
+    let h_out_full : known.borrow-split_at_mut-2.new ≡ known.borrow-advance_rod_steps.new =
+      known.split_at_mut-2.ensures.writes_back
+      ∙ ap₂ ◌++◌ known.end-value-2.0 known.end-value-2.1.0
+      ∙ ap (λ b. known.borrow-advance_rod_steps.new ++ b)
+           (list_eq_of_get_or known.split_at_mut-2.result.1.old [] h_rest2 λ _ hk. absurd (omega (hk, h_rest2)))
+      ∙ append_nothing known.borrow-advance_rod_steps.new in
+    let h_out_s : known.split_at-2.result.0.now ≡ known.borrow-advance_rod_steps.new =
+      known.split_at-2.ensures.front
+      ∙ take65_self known.borrow-split_at_mut-2.new known.ranges-returned-out_rod.out_rod-length
+      ∙ h_out_full in
+    let h_frame : encode_rod_frame known.if-ok.status known.split_at-2.result.0.now
+                  ≡ encode_one_frame win =
+      elim known.if-ok.branch [
+        | inl way ↦
+            let h_valid_raw : ValidRodInput known.element-src.value known.element-src-2.value
+                                known.element-src-3.value known.element-src-4.value
+                                known.steps.result known.split_at.result.0.now =
+              known.advance_rod_steps-ok.ensures.value.1.0 way.if-ok.is in
+            let h_valid : ValidRodInput (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                            (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                            (decode_rod_at win 6) =
+              subst (λ u. ValidRodInput (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                            (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0)) u) h_init_s
+                (subst (λ s. ValidRodInput (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                               (get_or win 3 0) s known.split_at.result.0.now) h_steps
+                  (subst (λ n. ValidRodInput (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                                 n known.steps.result known.split_at.result.0.now) h3
+                    (subst (λ dx. ValidRodInput (get_or win 0 0) (get_or win 1 0) dx
+                                    known.element-src-4.value known.steps.result known.split_at.result.0.now) h2
+                      (subst (λ dt. ValidRodInput (get_or win 0 0) dt known.element-src-3.value
+                                      known.element-src-4.value known.steps.result known.split_at.result.0.now) h1
+                        (subst (λ a. ValidRodInput a known.element-src-2.value known.element-src-3.value
+                                       known.element-src-4.value known.steps.result known.split_at.result.0.now) h0 h_valid_raw))))) in
+            let h_vb = valid_rod_b_true (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                         (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                         (decode_rod_at win 6) h_valid in
+            let h_cond = rw way.if-ok.is at known.advance_rod_steps-ok.ensures.value.2 in
+            let h_rod : known.split_at-2.result.0.now
+                        ≡ rod_evolve_fixed (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                            (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                            (rod_init_clean (get_or win 3 0) (decode_rod_at win 6)) =
+              h_out_s ∙ h_cond.0
+              ∙ (λ i. rod_evolve_fixed (h0 i) (h1 i) (h2 i) (h3 i) (h_steps i)
+                        (rod_init_clean (h3 i) (h_init_s i))) in
+            ap₂ encode_rod_frame way.status-is h_rod
+            ∙ sym (ap (λ b. cond b
+                              (encode_rod_frame 1
+                                (rod_evolve_fixed (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                                  (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                                  (rod_init_clean (get_or win 3 0) (decode_rod_at win 6))))
+                              (encode_rod_frame 0 zero_rod)) h_vb)
+        | inr way ↦
+            let h_not_valid : ¬ ValidRodInput (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                                  (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                                  (decode_rod_at win 6) =
+              λ hv.
+                let hv_raw : ValidRodInput known.element-src.value known.element-src-2.value
+                               known.element-src-3.value known.element-src-4.value
+                               known.steps.result known.split_at.result.0.now =
+                  subst (λ u. ValidRodInput known.element-src.value known.element-src-2.value
+                                known.element-src-3.value known.element-src-4.value
+                                known.steps.result u) (sym h_init_s)
+                    (subst (λ s. ValidRodInput known.element-src.value known.element-src-2.value
+                                   known.element-src-3.value known.element-src-4.value
+                                   s (decode_rod_at win 6)) (sym h_steps)
+                      (subst (λ n. ValidRodInput known.element-src.value known.element-src-2.value
+                                     known.element-src-3.value n
+                                     (u16_le (get_or win 4 0) (get_or win 5 0)) (decode_rod_at win 6)) (sym h3)
+                        (subst (λ dx. ValidRodInput known.element-src.value known.element-src-2.value
+                                        dx (get_or win 3 0)
+                                        (u16_le (get_or win 4 0) (get_or win 5 0)) (decode_rod_at win 6)) (sym h2)
+                          (subst (λ dt. ValidRodInput known.element-src.value dt (get_or win 2 0)
+                                          (get_or win 3 0)
+                                          (u16_le (get_or win 4 0) (get_or win 5 0)) (decode_rod_at win 6)) (sym h1)
+                            (subst (λ a. ValidRodInput a (get_or win 1 0) (get_or win 2 0)
+                                           (get_or win 3 0)
+                                           (u16_le (get_or win 4 0) (get_or win 5 0)) (decode_rod_at win 6)) (sym h0) hv))))) in
+                let h_eq_t : known.advance_rod_steps-ok.result ≡ true =
+                  known.advance_rod_steps-ok.ensures.value.1.1 hv_raw in
+                grind (way.if-ok.is, h_eq_t) in
+            let h_vb = valid_rod_b_false (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                         (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                         (decode_rod_at win 6) h_not_valid in
+            let h_cond = rw way.if-ok.is at known.advance_rod_steps-ok.ensures.value.2 in
+            ap₂ encode_rod_frame way.status-is (h_out_s ∙ h_cond)
+            ∙ sym (ap (λ b. cond b
+                              (encode_rod_frame 1
+                                (rod_evolve_fixed (get_or win 0 0) (get_or win 1 0) (get_or win 2 0)
+                                  (get_or win 3 0) (u16_le (get_or win 4 0) (get_or win 5 0))
+                                  (rod_init_clean (get_or win 3 0) (decode_rod_at win 6))))
+                              (encode_rod_frame 0 zero_rod)) h_vb)
+      ] in
+    (omega,
+     λ f hf k hk.
+       let h_cur_or_prev : (f < known.loop-index.index) ⊎ (f ≡ known.loop-index.index) = omega in
+       elim h_cur_or_prev [
+         | inl hlt ↦
+             known.encode_rod_out.ensures.value.1 (261 * f + k) (omega (known.out_pos.is, hlt, hk))
+             ∙ h_done f hlt k hk
+         | inr heq ↦
+             ap (λ ff. get_or known.borrow-encode_rod_out.new (261 * ff + k) 0) heq
+             ∙ ap (λ p. get_or known.borrow-encode_rod_out.new (p + k) 0) (sym known.out_pos.is)
+             ∙ known.encode_rod_out.ensures.value.2 k hk
+             ∙ ap (λ l. get_or l k 0) h_frame
+             ∙ ap (λ ff. get_or (encode_one_frame (take 266 (drop (266 * ff) known.args.src.now))) k 0) (sym heq)
+       ])
+
+pub encode_chunk-returns {𝓁} : encode_chunk-returns-goal {𝓁}
+encode_chunk-returns known =
+    let (h_le, h_done) = known.loop-index.invariant in
+    let h_eq : known.loop-index.index ≡ known.args.frames = omega in
+    let h_len : length known.args.dst.new ≡ length known.args.dst.old =
+      ap length known.end-dst ∙ known.loop-index.dst-keeps_length in
+    let h_dst : known.loop-index.dst ≡ encode_frames known.args.src.now =
+      frames_eq_encode_frames known.args.frames known.args.src.now known.loop-index.dst
+        known.requires.0 (known.loop-index.dst-keeps_length ∙ known.requires.1)
+        (λ f hf k hk. h_done f (omega (hf, h_eq)) k hk) in
+    (h_len, known.end-dst ∙ h_dst)
+
+-- ---- shift_tail ----
+
+pub shift_tail-loop-i-init {𝓁} : shift_tail-loop-i-init-goal {𝓁}
+shift_tail-loop-i-init known = (omega, λ k hk. absurd omega, λ k _ _. refl)
+
+pub shift_tail-loop-i-preserved {𝓁} : shift_tail-loop-i-preserved-goal {𝓁}
+shift_tail-loop-i-preserved known =
+    let (h_le, h_copied, h_src_kept) = known.loop-i.invariant in
+    let h_len : length known.loop-i.buf ≡ length known.args.buf.old = known.loop-i.buf-keeps_length in
+    let h_src_val : known.element-buf.value ≡ get_or known.args.buf.old (known.args.consumed + known.loop-i.i) 0 =
+      elem_eq_get_or known.loop-i.buf (known.args.consumed + known.loop-i.i) known.element-buf.value
+        (omega (known.requires.0, h_len, known.loop-i-test.is)) known.element-buf.is
+      ∙ h_src_kept (known.args.consumed + known.loop-i.i) omega omega in
+    (omega,
+     λ k hk. grind (get_or-set_same, get_or-set-ne, length-set, h_copied, h_len, h_src_val),
+     λ k hlo hhi. grind (get_or-set-ne, length-set, h_src_kept, h_len))
+
+pub shift_tail-returns {𝓁} : shift_tail-returns-goal {𝓁}
+shift_tail-returns known =
+    let (h_le, h_copied, _) = known.loop-i.invariant in
+    let h_eq : known.loop-i.i ≡ known.args.rem = omega in
+    let h_len_new : length known.args.buf.new ≡ length known.args.buf.old =
+      ap length known.end-buf ∙ known.loop-i.buf-keeps_length in
+    let h_len_l : length (take known.args.rem known.args.buf.new) ≡ known.args.rem =
+      length-take_of_le known.args.rem known.args.buf.new (omega (known.requires.0, h_len_new)) in
+    let h_len_take : length (take (known.args.consumed + known.args.rem) known.args.buf.old) ≡ known.args.consumed + known.args.rem =
+      length-take_of_le (known.args.consumed + known.args.rem) known.args.buf.old known.requires.0 in
+    let h_len_r : length (drop known.args.consumed (take (known.args.consumed + known.args.rem) known.args.buf.old)) ≡ known.args.rem =
+      length-drop known.args.consumed (take (known.args.consumed + known.args.rem) known.args.buf.old)
+      ∙ omega h_len_take in
+    let h_take : take known.args.rem known.args.buf.new
+                 ≡ drop known.args.consumed (take (known.args.consumed + known.args.rem) known.args.buf.old) =
+      list_eq_of_get_or _ _ (h_len_l ∙ sym h_len_r) λ k hk.
+        let hk_rem : k < known.args.rem = omega (hk, h_len_l) in
+        get_or-take known.args.rem known.args.buf.new k 0 hk_rem
+        ∙ ap (λ b. get_or b k 0) known.end-buf
+        ∙ h_copied k (omega (hk_rem, h_eq))
+        ∙ sym (get_or-take (known.args.consumed + known.args.rem) known.args.buf.old (known.args.consumed + k) 0 omega)
+        ∙ sym (get_or_drop known.args.consumed (take (known.args.consumed + known.args.rem) known.args.buf.old) k) in
+    (h_len_new, h_take)
+
+-- ---- write_all ----
+
+pub write_all {𝓁} : write_all-needs {𝓁}
+write_all = record {
+  loop-bytes-init = λ known. (known.requires.io.0, known.requires.io.1, refl);
+  write-written-requires = λ known. record { plain = tt; io = omega };
+  write-written-always = λ known. own_steps λ _. write_streams _ _ _ (known.loop-bytes.invariant.0, known.loop-bytes.invariant.1);
+  returns-in_err-written = λ known. elim (was_written _ _ known.write-written.result known.loop-bytes.bytes.now known.loop-bytes.invariant.0 known.write-written.ensures.io) [
+    | inl (_, is, _) ↦ absurd cc
+    | inr (_, _, has_failed) ↦ record { plain = tt; io = has_failed }
+  ];
+  split_at-bytes-requires = λ known. grind;
+  loop-bytes-preserved = λ known. elim (was_written _ _ known.write-written.result known.loop-bytes.bytes.now known.loop-bytes.invariant.0 known.write-written.ensures.io) [
+    | inl (count, is, (it, same_in)) ↦
+        let waiting = known.loop-bytes.bytes.now in
+        let same : drop count waiting ≡ known.split_at-bytes.result.1.now = cc in
+        (subst (Behind known.write-written.io) same it,
+          omega only (drop_shortens count waiting, ap length same, known.loop-bytes.invariant.1),
+          same_in ∙ known.loop-bytes.invariant.2)
+    | inr (_, is, _) ↦ absurd cc
+  ];
+  returns = λ known. record {
+    plain = tt;
+    io = (subst (Behind known.loop-bytes.io) (empty_if_no_length known.loop-bytes.bytes.now omega) known.loop-bytes.invariant.0,
+          known.loop-bytes.invariant.2);
+  };
+}
+
+-- ---- stream_heat_pde ----
+
+pub stream_heat_pde-read-always {𝓁} : stream_heat_pde-read-always-goal {𝓁}
+stream_heat_pde-read-always known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    let h_in_len : length known.loop-in_buf.in_buf ≡ 4256 = known.ranges-loop-in_buf.in_buf-length in
+    let h_tail_len : length (rem_tail (bytes_in 0 known.loop-in_buf.io)) ≡ known.loop-in_buf.carry =
+      ap length (sym htail) ∙ length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+    let h_slice_len : length known.split_at_mut-tail.result.1.old ≡ 4256 - known.loop-in_buf.carry =
+      ap length known.split_at_mut-tail.ensures.rest
+      ∙ length-drop known.loop-in_buf.carry known.loop-in_buf.in_buf
+      ∙ ap (λ n. n - known.loop-in_buf.carry) h_in_len in
+    own_steps λ _. read_streams _ _ _ (behind, omega (h_tail_len, h_slice_len, hcarry))
+
+pub stream_heat_pde-returns-then-carry-eq0 {𝓁} : stream_heat_pde-returns-then-carry-eq0-goal {𝓁}
+stream_heat_pde-returns-then-carry-eq0 known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (_, h_rem, _, h_eof)) ↦
+          let hc0 : count ≡ 0 = cc in
+          let h_prev0 : rem_tail (bytes_in 0 known.loop-in_buf.io) ≡ [] =
+            sym htail ∙ ap (λ n. take n known.loop-in_buf.in_buf) known.if-carry-eq0.is in
+          let h_rem0 : rem_tail (bytes_in 0 known.read.io) ≡ [] =
+            h_rem
+            ∙ ap₂ (λ a b. rem_tail (a ++ b)) h_prev0 (ap (λ n. take n known.borrow-read.new) hc0) in
+          record { plain = tt; io = (h_eof hc0, h_rem0) }
+    ]
+
+pub stream_heat_pde-returns-else-carry-eq0 {𝓁} : stream_heat_pde-returns-else-carry-eq0-goal {𝓁}
+stream_heat_pde-returns-else-carry-eq0 known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (_, h_rem, _, h_eof)) ↦
+          let hc0 : count ≡ 0 = cc in
+          let h_in_len : length known.loop-in_buf.in_buf ≡ 4256 = known.ranges-loop-in_buf.in_buf-length in
+          let h_prev_len : length (rem_tail (bytes_in 0 known.loop-in_buf.io)) ≡ known.loop-in_buf.carry =
+            ap length (sym htail) ∙ length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+          let h_nil_r : rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new
+                        ≡ rem_tail (bytes_in 0 known.loop-in_buf.io) =
+            ap (λ n. rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take n known.borrow-read.new) hc0
+            ∙ append_nothing (rem_tail (bytes_in 0 known.loop-in_buf.io)) in
+          let h_rem_eq : rem_tail (bytes_in 0 known.read.io) ≡ rem_tail (bytes_in 0 known.loop-in_buf.io) =
+            h_rem
+            ∙ ap rem_tail h_nil_r
+            ∙ rem_tail_short _ (omega (h_prev_len, hcarry)) in
+          let h_len_pos : 1 ≤ length (rem_tail (bytes_in 0 known.read.io)) =
+            omega (ap length h_rem_eq, h_prev_len, known.if-carry-eq0.is) in
+          record { plain = tt; io = inl (refl, inr (h_eof hc0, h_len_pos)) }
+    ]
+
+pub stream_heat_pde-write_all-requires {𝓁} : stream_heat_pde-write_all-requires-goal {𝓁}
+stream_heat_pde-write_all-requires known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (after_behind, _, h_le, _)) ↦
+          let h_cnt : count ≡ known.in-Ok.field-0 = cc in
+          let h_in_len : length known.loop-in_buf.in_buf ≡ 4256 = known.ranges-loop-in_buf.in_buf-length in
+          let h_new_eq : known.borrow-split_at_mut.new ≡ take known.loop-in_buf.carry known.loop-in_buf.in_buf ++ known.borrow-read.new =
+            known.split_at_mut-tail.ensures.writes_back
+            ∙ ap₂ ◌++◌ (known.end-value-field-0 ∙ known.split_at_mut-tail.ensures.front) known.end-tail in
+          let h_front_len : length (take known.loop-in_buf.carry known.loop-in_buf.in_buf) ≡ known.loop-in_buf.carry =
+            length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+          let h_tail_len : length known.borrow-read.new ≡ length known.split_at_mut-tail.result.1.old =
+            known.borrow-read.length in
+          let h_win : take known.total.result known.borrow-split_at_mut.new
+                      ≡ rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new =
+            ap₂ take (known.total.is ∙ ap (λ c. known.loop-in_buf.carry + c) (sym h_cnt)) h_new_eq
+            ∙ take_window_concat known.loop-in_buf.carry count
+                (take known.loop-in_buf.carry known.loop-in_buf.in_buf) known.borrow-read.new
+                h_front_len (omega (h_le, h_tail_len))
+            ∙ ap (λ a. a ++ take count known.borrow-read.new) htail in
+          let h_buf_len : length known.borrow-split_at_mut.new ≡ 4256 = known.ranges-returned-in_buf.in_buf-length in
+          let h_drop_len : length known.split_at_mut-tail.result.1.old ≡ 4256 - known.loop-in_buf.carry =
+            ap length known.split_at_mut-tail.ensures.rest
+            ∙ length-drop known.loop-in_buf.carry known.loop-in_buf.in_buf
+            ∙ ap (λ n. n - known.loop-in_buf.carry) h_in_len in
+          let h_tot_le : known.total.result ≤ 4256 =
+            omega (known.total.is, h_cnt, h_le, h_drop_len, hcarry) in
+          let h_win_len : length (take known.total.result known.borrow-split_at_mut.new) ≡ known.total.result =
+            length-take_of_le known.total.result known.borrow-split_at_mut.new (omega (h_tot_le, h_buf_len)) in
+          let h_div_le : known.total.result / 266 * 266 ≤ known.total.result =
+            div-mul-le_self known.total.result 266 in
+          let h_div_lt : known.total.result < known.total.result / 266 * 266 + 266 =
+            lt-div-mul-add {a = known.total.result} (zero-lt-suc 265) in
+          let h_out_le_4176 : known.out_len.result ≤ 4176 =
+            omega (known.out_len.is, known.frames.is, h_div_le, h_tot_le) in
+          let h_enc_win : encode_frames (rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new)
+                          ≡ encode_frames (take known.consumed.result known.borrow-split_at_mut.new) =
+            ap encode_frames (sym h_win)
+            ∙ encode_frames_split266 (take known.total.result known.borrow-split_at_mut.new)
+                known.frames.result
+                (omega (h_win_len, known.frames.is, h_div_le))
+                (omega (h_win_len, known.frames.is, h_div_lt))
+            ∙ ap encode_frames
+                (take-take (266 * known.frames.result) known.total.result known.borrow-split_at_mut.new
+                 ∙ ap (λ n. take n known.borrow-split_at_mut.new)
+                     (min-eq_left (omega (known.frames.is, h_div_le)) ∙ sym known.consumed.is)) in
+          let h_out_len : length known.loop-in_buf.out_buf ≡ 4176 = known.ranges-loop-in_buf.out_buf-length in
+          let h_enc_len : length known.borrow-encode_chunk.new ≡ known.out_len.result =
+            known.borrow-encode_chunk.length
+            ∙ ap length known.split_at_mut.ensures.front
+            ∙ length-take_of_le known.out_len.result known.loop-in_buf.out_buf
+                (omega (h_out_le_4176, h_out_len)) in
+          let h_out_slice : known.split_at-then-frames-gt0.result.0.now
+                            ≡ encode_frames (take known.consumed.result known.borrow-split_at_mut.new) =
+            known.split_at-then-frames-gt0.ensures.front
+            ∙ ap (take known.out_len.result)
+                (known.split_at_mut.ensures.writes_back
+                 ∙ ap₂ ◌++◌ known.end-value.0 known.end-value.1.0)
+            ∙ ap (λ n. take n (known.borrow-encode_chunk.new ++ known.split_at_mut.result.1.old)) (sym h_enc_len)
+            ∙ take_left known.borrow-encode_chunk.new known.split_at_mut.result.1.old
+            ∙ known.encode_chunk.ensures.value.1
+            ∙ ap encode_frames known.split_at.ensures.front in
+          let h_wait_eq : encode_frames (rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new)
+                          ≡ known.split_at-then-frames-gt0.result.0.now =
+            h_enc_win ∙ sym h_out_slice in
+          let h_slice_len : length known.split_at-then-frames-gt0.result.0.now ≤ 4176 =
+            omega (ap length known.split_at-then-frames-gt0.ensures.front,
+                   length-take_of_le known.out_len.result known.borrow-split_at_mut-then-frames-gt0.new
+                     (omega (h_out_le_4176, known.ranges-returned-out_buf.out_buf-length))) in
+          record { plain = tt; io = (subst (Behind known.read.io) h_wait_eq after_behind, h_slice_len) }
+    ]
+
+pub stream_heat_pde-loop-in_buf-preserved {𝓁} : stream_heat_pde-loop-in_buf-preserved-goal {𝓁}
+stream_heat_pde-loop-in_buf-preserved known =
+    let (behind, hcarry, htail) = known.loop-in_buf.invariant in
+    elim (was_read _ _ known.read.result _ known.borrow-read.new behind known.read.ensures.io) [
+      | inr (_, is, _) ↦ absurd cc
+      | inl (count, is, (after_behind, h_rem_read, h_le, _)) ↦
+          let h_cnt : count ≡ known.in-Ok.field-0 = cc in
+          let h_in_len : length known.loop-in_buf.in_buf ≡ 4256 = known.ranges-loop-in_buf.in_buf-length in
+          let h_new_eq : known.borrow-split_at_mut.new ≡ take known.loop-in_buf.carry known.loop-in_buf.in_buf ++ known.borrow-read.new =
+            known.split_at_mut-tail.ensures.writes_back
+            ∙ ap₂ ◌++◌ (known.end-value-field-0 ∙ known.split_at_mut-tail.ensures.front) known.end-tail in
+          let h_front_len : length (take known.loop-in_buf.carry known.loop-in_buf.in_buf) ≡ known.loop-in_buf.carry =
+            length-take_of_le known.loop-in_buf.carry known.loop-in_buf.in_buf omega in
+          let h_win : take known.total.result known.borrow-split_at_mut.new
+                      ≡ rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new =
+            ap₂ take (known.total.is ∙ ap (λ c. known.loop-in_buf.carry + c) (sym h_cnt)) h_new_eq
+            ∙ take_window_concat known.loop-in_buf.carry count
+                (take known.loop-in_buf.carry known.loop-in_buf.in_buf) known.borrow-read.new
+                h_front_len (omega (h_le, known.borrow-read.length))
+            ∙ ap (λ a. a ++ take count known.borrow-read.new) htail in
+          let h_buf_len : length known.borrow-split_at_mut.new ≡ 4256 = known.ranges-returned-in_buf.in_buf-length in
+          let h_drop_len : length known.split_at_mut-tail.result.1.old ≡ 4256 - known.loop-in_buf.carry =
+            ap length known.split_at_mut-tail.ensures.rest
+            ∙ length-drop known.loop-in_buf.carry known.loop-in_buf.in_buf
+            ∙ ap (λ n. n - known.loop-in_buf.carry) h_in_len in
+          let h_tot_le : known.total.result ≤ 4256 =
+            omega (known.total.is, h_cnt, h_le, h_drop_len, hcarry) in
+          let h_win_len : length (take known.total.result known.borrow-split_at_mut.new) ≡ known.total.result =
+            length-take_of_le known.total.result known.borrow-split_at_mut.new (omega (h_tot_le, h_buf_len)) in
+          let h_div_le : known.total.result / 266 * 266 ≤ known.total.result =
+            div-mul-le_self known.total.result 266 in
+          let h_div_lt : known.total.result < known.total.result / 266 * 266 + 266 =
+            lt-div-mul-add {a = known.total.result} (zero-lt-suc 265) in
+          let h_rem_le265 : known.rem.result ≤ 265 =
+            omega (known.rem.is, known.consumed.is, known.frames.is, h_div_le, h_div_lt) in
+          let h_cons_add : known.consumed.result + known.rem.result ≡ known.total.result =
+            omega (known.rem.is, known.consumed.is, known.frames.is, h_div_le) in
+          elim known.if-frames-gt0.branch [
+            | inl way ↦
+                let hw = rw way.in-Ok-write_all.is at way.write_all.ensures.io in
+                let h_io_behind : Behind known.if-frames-gt0.io [] =
+                  subst (λ e. Behind e []) (sym way.io-is) hw.0 in
+                let h_io_in : bytes_in 0 known.if-frames-gt0.io ≡ bytes_in 0 known.read.io =
+                  ap (bytes_in 0) way.io-is ∙ hw.1 in
+                let h_rem_drop : rem_tail (bytes_in 0 known.if-frames-gt0.io)
+                                 ≡ drop known.consumed.result (take known.total.result known.borrow-split_at_mut.new) =
+                  ap rem_tail h_io_in
+                  ∙ h_rem_read
+                  ∙ ap rem_tail (sym h_win)
+                  ∙ rem_tail_split266 (take known.total.result known.borrow-split_at_mut.new)
+                      known.frames.result
+                      (omega (h_win_len, known.frames.is, h_div_le))
+                      (omega (h_win_len, known.frames.is, h_div_lt))
+                  ∙ ap (λ n. drop n (take known.total.result known.borrow-split_at_mut.new)) (sym known.consumed.is) in
+                let h_take_eq : take known.rem.result known.if-frames-gt0.in_buf
+                                ≡ drop known.consumed.result (take known.total.result known.borrow-split_at_mut.new) =
+                  elim way.if-rem-gt0.branch [
+                    | inl w2 ↦
+                        ap (take known.rem.result) (way.in_buf-is ∙ w2.in_buf-is)
+                        ∙ w2.shift_tail.ensures.value.1
+                        ∙ ap (λ n. drop known.consumed.result (take n known.borrow-split_at_mut.new)) h_cons_add
+                    | inr w2 ↦
+                        let h_r0 : known.rem.result ≡ 0 = omega w2.if-rem-gt0.is in
+                        ap (λ n. take n known.if-frames-gt0.in_buf) h_r0
+                        ∙ sym (drop_of_length-le (take known.total.result known.borrow-split_at_mut.new)
+                                (omega (h_win_len, h_cons_add, h_r0)))
+                  ] in
+                (h_io_behind, h_rem_le265, h_take_eq ∙ sym h_rem_drop)
+            | inr way ↦
+                let h_short : length (rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new) ≤ 265 =
+                  omega (ap length (sym h_win), h_win_len, known.frames.is, way.if-frames-gt0.is, h_div_lt) in
+                let h_nil : encode_frames (rem_tail (bytes_in 0 known.loop-in_buf.io) ++ take count known.borrow-read.new) ≡ [] =
+                  encode_frames_short _ h_short in
+                let h_io_behind : Behind known.if-frames-gt0.io [] =
+                  subst (λ e. Behind e []) (sym way.io-is) (subst (Behind known.read.io) h_nil after_behind) in
+                let h_io_in : bytes_in 0 known.if-frames-gt0.io ≡ bytes_in 0 known.read.io =
+                  ap (bytes_in 0) way.io-is in
+                let h_c0 : known.consumed.result ≡ 0 = omega (known.consumed.is, way.if-frames-gt0.is) in
+                let h_rtot : known.rem.result ≡ known.total.result = omega (known.rem.is, h_c0) in
+                let h_rem_eq : rem_tail (bytes_in 0 known.if-frames-gt0.io)
+                               ≡ take known.total.result known.borrow-split_at_mut.new =
+                  ap rem_tail h_io_in
+                  ∙ h_rem_read
+                  ∙ ap rem_tail (sym h_win)
+                  ∙ rem_tail_short
+                      (take known.total.result known.borrow-split_at_mut.new)
+                      (omega (h_win_len, known.frames.is, way.if-frames-gt0.is, h_div_lt)) in
+                let h_take_eq : take known.rem.result known.if-frames-gt0.in_buf
+                                ≡ take known.total.result known.borrow-split_at_mut.new =
+                  ap₂ take h_rtot way.in_buf-is in
+                (h_io_behind, h_rem_le265, h_take_eq ∙ sym h_rem_eq)
+          ]
+    ]
+
+-- ---- main ----
+
+pub main-returns {𝓁} : main-returns-goal {𝓁}
+main-returns known _ ends = rw (only_own ends) (elim known.match-stream_heat_pde.branch [
+  | inl way ↦
+      record { plain = tt; io = inl (way.value-is, rw way.in-Ok.is at known.stream_heat_pde.ensures.io) }
+  | inr way ↦
+      let err_io = rw way.in-Err.is at known.stream_heat_pde.ensures.io in
+      record {
+        plain = tt;
+        io = inr (elim err_io [
+          | inl h1 ↦ inl (way.value-is ∙ h1.0, h1.1)
+          | inr h2 ↦ inr (way.value-is ∙ h2.0, h2.1)
+        ]);
+      }
+])
+
+pub ruleset default_tactic = (auto)

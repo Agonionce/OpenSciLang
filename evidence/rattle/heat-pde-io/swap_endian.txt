@@ -1,0 +1,31 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_pde_io_5y67lyfh/app:heat_pde_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_pde_io_5y67lyfh/app:heat_pde_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_pde_io_5y67lyfh/app:heat_pde_io (2 packages loaded, 14 targets configured).
+[10 / 16] Checking the theorem of //osc_heat_pde_io_5y67lyfh/core:openscilang_heat_pde_core; 1s linux-sandbox ... (2 actions running)
+ERROR: $BUILD_ROOT/rattle/osc_heat_pde_io_5y67lyfh/app/BUILD.bazel:3:14: Checking the theorem of //osc_heat_pde_io_5y67lyfh/app:heat_pde_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_heat_pde_io_5y67lyfh/app:heat_pde_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name heat_pde_io --output bazel-out/k8-fastbuild/bin/osc_heat_pde_io_5y67lyfh/app/heat_pde_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+   --> osc_heat_pde_io_5y67lyfh/app/proofs/Lib.antt:148:14
+    |
+148 |      λ k hk. grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len, h_b0, h_b1, h_b2, h_b3, hg0, hg1, hg2, hg3))
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `encode_rod_bytes known.args.out_rod.now`, `set (set (set (set known.loop-j.dst known.p.result known.b1.result) (known.p.result + 1) known.b0.result) (known.p.result + 2) known.b2.result) (known.p.result + 3) known.b3.result`
+      `set (set (set known.loop-j.dst known.p.result known.b1.result) (known.p.result + 1) known.b0.result) (known.p.result + 2) known.b2.result`
+      nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for
+        `get_or (set (set (set (set known.loop-j.dst known.p.result known.b1.result) (known.p.result + 1) known.b0.result) (known.p.result + 2) known.b2.result) (known.p.result + 3) known.b3.result) (known.args.out_base + 1 + k) 0 ≡ get_or (encode_rod_frame known.args.status known.args.out_rod.now) (1 + k) 0`
+      at `get_or (encode_rod_frame known.args.status known.args.out_rod.now) (1 + k) 0` = `0`, `k` = `1`, `known.b0.result` = `1`, `known.p.result` = `1`, `known.b1.result` = `0`, `known.b2.result` = `0`
+      `known.b3.result` = `0`, `known.args.out_base` = `0`, `known.args.status` = `0`, `length known.loop-j.dst` = `261`, `length known.args.dst.old` = `261`, `known.j.result` = `1`, and 49 more terms
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from Rattle.heat_pde_io.specs use encode_rod_bytes)
+
+found 1 error
+Target //osc_heat_pde_io_5y67lyfh/app:heat_pde_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.100s, Critical Path: 1.97s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
