@@ -44,11 +44,12 @@
     if (!target.pathname.endsWith("/") && !target.pathname.endsWith(".html")) continue;
     link.href = pageURL(link.getAttribute("href"));
   }
+  const plainClick = event => !(event.defaultPrevented || event.button !== 0 ||
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
   // Skip to the content without replacing the experiment state in the URL.
   for (const link of document.querySelectorAll('a.skip[href="#main"]')) {
     link.addEventListener("click", event => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-          event.shiftKey || event.altKey) return;
+      if (!plainClick(event)) return;
       const main = document.getElementById("main");
       if (!main) return;
       event.preventDefault();
@@ -236,6 +237,13 @@
       const a = document.createElement("a");
       a.href = href;
       a.textContent = label;
+      // Like the skip link, keep the experiment state in the URL.
+      if (href === "#top") a.addEventListener("click", event => {
+        if (!plainClick(event)) return;
+        event.preventDefault();
+        document.querySelector(".masthead .brand").focus({preventScroll:true});
+        window.scrollTo({top:0});
+      });
       row.append(a);
     }
     footer.className = "page-footer";

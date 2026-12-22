@@ -90,3 +90,58 @@ test("the bounded field inventory rejects unknown kinds and invalid generation c
     assert.throws(() => count("mssm", g), RangeError);
   }
 });
+
+// The real shared script and page controller on the page's own ids. #top is built by lang.js.
+function openPage(lang, hash) {
+  const read = path => fs.readFileSync(require.resolve("../"+path),"utf8");
+  const element = () => Object.assign(new EventTarget(), {
+    children:[], style:{}, dataset:{}, classList:{toggle() {}}, textContent:"",
+    append(...nodes) { this.children.push(...nodes); },
+    replaceChildren(...nodes) { this.children = nodes; },
+    insertCell:element, cloneNode:element, setAttribute() {}, closest:() => null, querySelectorAll:() => [],
+    focus() {}, select() {}
+  });
+  const ids = new Map([...read("bsm.html").matchAll(/\bid="([^"]+)"/g)].map(([,id]) => [id,element()]));
+  const footer = element(), brand = element(), window = new EventTarget(), clipboard = {};
+  const location = new URL("https://example.org/OpenSciLang/" + (lang === "zh" ? "zh/" : "") + "bsm.html" + hash);
+  vm.runInNewContext(["web/shared/lang.js","web/experiments/bsm-model.js","web/experiments/bsm.js"].map(read).join("\n"), {
+    URL, window, location, navigator:{language:"en",clipboard}, history:{replaceState(_s,_t,url) { location.hash = url; }},
+    addEventListener:window.addEventListener.bind(window),
+    document:{
+      documentElement:{lang:lang === "zh" ? "zh-CN" : "en"}, createElement:element,
+      getElementById:id => ids.get(id) || null, querySelector:() => brand,
+      querySelectorAll:selector => selector.endsWith(" footer") ? [footer] : []
+    }
+  });
+  window.scrollTo = () => {};
+  const top = footer.children.flatMap(row => row.children).find(link => link.href === "#top");
+  return {get:id => ids.get(id), window, location, clipboard, top};
+}
+
+test("Back to top keeps the inventory a shared link opened", () => {
+  for (const lang of ["en","zh"]) {
+    const {get,window,location,top} = openPage(lang,"#b1/mssm/3/1");
+    assert.equal(get("total").textContent,"3,271");
+    const click = Object.assign(new Event("click",{cancelable:true}),{button:0});
+    if (top.dispatchEvent(click)) { // Follow the link as a browser would.
+      location.hash = top.href;
+      window.dispatchEvent(new Event("hashchange"));
+    }
+    assert.equal(location.hash,"#b1/mssm/3/1");
+    assert.equal(get("total").textContent,"3,271");
+  }
+});
+
+test("copying without clipboard access says what to do, and a later success clears the fallback", async () => {
+  const {get,clipboard} = openPage("en","#b1/mssm/3/1");
+  const copy = async writeText => {
+    clipboard.writeText = writeText;
+    await get("copy-state").onclick();
+    return [get("feedback").textContent,get("manual").hidden];
+  };
+  const denied = async () => { throw Error("denied"); };
+  assert.deepEqual(await copy(denied),["Copy the selected link below.",false]);
+  assert.match(get("manual").value,/bsm\.html\?lang=en#b1\/mssm\/3\/1$/);
+  assert.deepEqual(await copy(async () => {}),["Experiment link copied.",true]);
+  assert.deepEqual(await copy(denied),["Copy the selected link below.",false]);
+});
