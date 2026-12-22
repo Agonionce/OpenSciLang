@@ -6,7 +6,7 @@
   const $ = id => document.getElementById(id);
   const ends = ["low", "high"];
   const ranks = models.map((_, i) => i + 1);
-  let rank, shown, exact;
+  let rank, shown, exact, predicted = false;
 
   // Eight decades on each axis, so a slope of 1 is drawn at 45 degrees.
   const px = x => 60 + (Math.log10(x) + 4) * 60;
@@ -67,9 +67,9 @@
     const answer = exact
       ? t("None of the ten. Only formula 6 has slope exactly ½, and it grows too fast at the high end.",
           "一条也没有。只有公式 6 的低端斜率恰为 ½，但它在高端增长过快。")
-      : t("Two of the ten, 7 and 10. The six top-ranked formulas share 99.6% of the printed probability, and each fails at one end or both.",
-          "有两条，公式 7 和 10。排名前六的公式合占论文所列概率的 99.6%，每条都至少在一端不合格。");
-    const score = boxes.some(([guess]) => guess)
+      : t("Two of the ten, 7 and 10. The paper gives the six top-ranked formulas almost all of the probability, yet each fails at one end or both.",
+          "有两条，公式 7 和 10。论文把几乎全部概率给了排名前六的公式，但它们每条都至少在一端不合格。");
+    const score = predicted
       ? t(` You called ${right} of 20 ends correctly.`, `你判断对了 20 处中的 ${right} 处。`) : "";
     return answer + score;
   }
@@ -99,6 +99,8 @@
 
   function route() {
     const match = /^#(10|[1-9])(\/answer(\/exact)?)?$/.exec(location.hash) || [];
+    // Skip to content and Back to top also change the hash. Put the current state back.
+    if (rank && !match[1]) return render();
     rank = Number(match[1] || 1);
     shown = Boolean(match[2]);
     exact = Boolean(match[3]);
@@ -106,9 +108,9 @@
   }
 
   for (const r of ranks) $("f" + r).onclick = () => { rank = r; render(); };
-  $("check").onclick = () => { shown = true; render(); $("outcome").focus(); };
+  $("check").onclick = () => { shown = predicted = true; render(); $("outcome").focus(); };
   $("again").onclick = () => {
-    shown = exact = false;
+    shown = exact = predicted = false;
     for (const r of ranks) for (const end of ends) $(end + "-" + r).checked = false;
     render();
     $("f" + rank).focus();
