@@ -1,0 +1,726 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "cooling_laws",
+  "title": "When Newton's cooling law holds, and what falls with each premise",
+  "summary": "Three equally spaced readings are used to infer both the ambient temperature and the heat-transfer coefficient. The graph records which premise each inference needs. A thick body spoils the coefficient but not the ambient, provided the readings are late enough for a single exponential. A coefficient that changes with temperature, or a drifting ambient, spoils both. Dependencies are joint requirements: when radiation matters and the excess is large, drop constant_coefficient itself, because small_excess is only one way to justify it.",
+  "sources": {
+    "newton_1701": {
+      "citation": "[I. Newton], 'Scala graduum caloris', Philosophical Transactions 22, 824-829, 1701",
+      "year": 1701,
+      "locator": "p. 828 (scan read)",
+      "url_or_doi": "10.1098/rstl.1700.0082"
+    },
+    "dulong_petit_1817": {
+      "citation": "P. L. Dulong and A. T. Petit, 'Recherches sur la mesure des temperatures et sur les lois de la communication de la chaleur', Annales de chimie et de physique 7, 1817",
+      "year": 1817,
+      "locator": "Second part, pp. 225-264 and 337-367. Scans of pp. 225, 229, 249, 253, 264 and 354 read, other pages from the archive OCR",
+      "url_or_doi": "https://archive.org/details/s3id13207740"
+    },
+    "stefan_1879": {
+      "citation": "J. Stefan, 'Ueber die Beziehung zwischen der Waermestrahlung und der Temperatur', Sitzungsberichte der Akademie der Wissenschaften, Wien, 79 (II), 391-428, 1879",
+      "year": 1879,
+      "locator": "pp. 391-393, 413-414 (scan read)",
+      "url_or_doi": "http://www.ing-buero-ebel.de/strahlung/Original/Stefan1879.pdf"
+    },
+    "lienhard_2024": {
+      "citation": "J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th ed., version 6.00, Phlogiston Press, 2024",
+      "year": 2024,
+      "locator": "Secs. 1.3, 2.3, 5.2, 5.3, 5.5, 10.4",
+      "url_or_doi": "https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf"
+    }
+  },
+  "nodes": [
+    {
+      "id": "cooling.assumption.constant_coefficient",
+      "kind": "assumption",
+      "title": "The loss is proportional to the excess with a fixed coefficient",
+      "statement": "Heat flux q = h (T - Ta), where h does not change as the body cools.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "h", "meaning": "Heat-transfer coefficient", "unit": "W/(m^2 K)", "historical_symbol": "not used", "modern_symbol": "h" },
+        { "symbol": "Ta", "meaning": "Temperature of the surroundings", "unit": "deg C", "historical_symbol": "calor atmosphaerae (Newton p. 828)", "modern_symbol": "Ta" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_wind",
+          "text": "Newton set the iron in a uniform wind, so that heated air was always carried off and replaced by cold air.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton (1701) p. 828"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "p. 828",
+          "note": "Uniform wind, and equal parts of air taking up heat in proportion to the heat of the iron."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "Sec. 1.3, pp. 19-20",
+          "note": "h is independent of the temperature difference in forced flow when that difference is not too large. In free convection it varies as a weak power."
+        },
+        {
+          "target": "dulong_petit_1817",
+          "target_kind": "source",
+          "locator": "pp. 225-226, 228",
+          "note": "Earlier experiments support proportionality up to differences of 40 or 50 degrees. The deviation then grows."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Radiation or still gas at a large excess",
+          "witness": "cooling.law.dulong_petit_vacuum and cooling.law.dulong_petit_gas_contact",
+          "quantitative_effect": "The effective coefficient grows with the excess."
+        }
+      ],
+      "repo_links": [
+        "knowledge/graphs/cross_kernel_composition.json"
+      ]
+    },
+    {
+      "id": "cooling.assumption.fixed_ambient",
+      "kind": "assumption",
+      "title": "The surroundings keep one temperature",
+      "statement": "Ta stays constant from the first reading to the last. Equal values at the reading times alone are not enough.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "Ta", "meaning": "Temperature of the surroundings", "unit": "deg C", "historical_symbol": "calor atmosphaerae (Newton p. 828)", "modern_symbol": "Ta" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_renewed_air",
+          "text": "Cold air replaces the heated air at a uniform rate.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton (1701) p. 828"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "p. 828",
+          "note": "The iron stood in a uniform wind, not in still air."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "Sec. 5.2, p. 198",
+          "note": "Treats a lumped body in a bath whose temperature rises linearly."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Finite reservoir with the same heat capacity as the body",
+          "witness": "Entry 3B of the linked contribution: excesses 8, 6, 5 over the initial reservoir temperature",
+          "quantitative_effect": "The three readings return an ambient 4 units above the initial reservoir temperature."
+        }
+      ],
+      "repo_links": [
+        "contributions/cooling-attack/identifiability-quantization-and-kernel-audit.json"
+      ]
+    },
+    {
+      "id": "cooling.assumption.constant_properties",
+      "kind": "assumption",
+      "title": "Heat capacity and conductivity do not change with temperature",
+      "statement": "The heat capacity rho c V and the conductivity of the body stay constant from the first reading to the last.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "rho c", "meaning": "Heat capacity per unit volume", "unit": "J/(m^3 K)", "historical_symbol": "not used", "modern_symbol": "rho c" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_constants",
+          "text": "The constants leave the time derivative and the conduction equation stays linear. No phase change occurs.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Lienhard & Lienhard (2024) eqs. (1.19)-(1.20), pp. 21-22"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eqs. (1.19)-(1.20), pp. 21-22",
+          "note": "Uses constant rho, c and V in the energy balance."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "cooling.assumption.uniform_interior",
+      "kind": "assumption",
+      "title": "The body has one internal temperature (Bi << 1)",
+      "statement": "Bi = h L / k_b is small, so internal conduction evens out the temperature faster than the surface loses heat.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "Bi", "meaning": "Biot number", "unit": "1", "historical_symbol": "not used", "modern_symbol": "Bi" },
+        { "symbol": "k_b", "meaning": "Conductivity of the body", "unit": "W/(m K)", "historical_symbol": "not used", "modern_symbol": "k_b" },
+        { "symbol": "L", "meaning": "Half-thickness for a slab", "unit": "m", "historical_symbol": "not used", "modern_symbol": "L" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_all_points",
+          "text": "The simplest case is a body small enough for all its points to share one temperature at each instant.",
+          "provenance": "stated_in_source",
+          "source_locator": "Dulong & Petit (1817) p. 229"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "dulong_petit_1817",
+          "target_kind": "source",
+          "locator": "p. 229",
+          "note": "Names the premise, and says that solids add an internal distribution that depends on conductivity."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "Sec. 1.3, pp. 22-24",
+          "note": "Defines Bi and gives about 3% accuracy for Bi up to about 0.1."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Bi = 2 slab",
+          "witness": "cooling.example.slab_biot_two",
+          "quantitative_effect": "The coefficient read from the decay rate is 0.580 of the true one. The ambient is still recovered from late readings."
+        }
+      ]
+    },
+    {
+      "id": "cooling.assumption.single_mode",
+      "kind": "assumption",
+      "title": "Readings start after the faster internal modes have died out",
+      "statement": "Only the slowest term of the conduction series remains at the measured point. As Bi tends to 0 the other terms lose their amplitude, so a lumped body meets this premise by itself.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "Fo", "meaning": "Fourier number alpha time / L^2", "unit": "1", "historical_symbol": "not used", "modern_symbol": "Fo" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_late",
+          "text": "For a slab the first term is enough above Fo of about 0.2, with error below 0.1% from 0.43.",
+          "provenance": "stated_in_source",
+          "source_locator": "Lienhard & Lienhard (2024) Sec. 5.5, p. 216"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "Sec. 5.5, p. 216",
+          "note": "Range of the one-term solution."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Bi = 2 slab, centre readings at Fo = 0.1, 0.35, 0.6",
+          "witness": "Full series, 100 C body in a 20 C fluid",
+          "quantitative_effect": "Inferred ambient -262.1 C."
+        }
+      ],
+      "repo_links": [
+        "tests/test_cooling_graph.py"
+      ]
+    },
+    {
+      "id": "cooling.assumption.small_excess",
+      "kind": "assumption",
+      "title": "The excess is small compared with the absolute temperature",
+      "statement": "(T - Ta) / Ta << 1 on the absolute scale.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "t", "meaning": "Excess of the body over the enclosure", "unit": "deg C", "historical_symbol": "t (Dulong & Petit)", "modern_symbol": "T - Ta" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_first_power",
+          "text": "Keep only the first power of the excess in the radiation law.",
+          "provenance": "stated_in_source",
+          "source_locator": "Dulong & Petit (1817) p. 264"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "dulong_petit_1817",
+          "target_kind": "source",
+          "locator": "p. 264",
+          "note": "With t small enough to keep first powers in a^t, one returns to Newton's law."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eq. (2.29), p. 72",
+          "note": "Condition (dT/Tm)^2/4 << 1 for a radiation coefficient at the mean temperature."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "cooling.model.lumped_newton",
+      "kind": "model",
+      "title": "Lumped energy balance",
+      "statement": "rho c V dT/dtime = -h A (T - Ta). The decay rate is k = h A / (rho c V).",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "h", "meaning": "Heat-transfer coefficient", "unit": "W/(m^2 K)", "historical_symbol": "not used", "modern_symbol": "h" },
+        { "symbol": "k", "meaning": "Decay rate of the excess temperature", "unit": "1/s", "historical_symbol": "not used", "modern_symbol": "k" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_balance",
+          "text": "The heat lost through the surface equals the fall in stored heat.",
+          "provenance": "stated_in_source",
+          "source_locator": "Lienhard & Lienhard (2024) eqs. (1.19)-(1.23), pp. 21-22"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.assumption.uniform_interior", "relation": "requires_assumption", "note": "One temperature stands for the whole body." },
+        { "target": "cooling.assumption.constant_coefficient", "relation": "requires_assumption", "note": "Makes the rate a constant." },
+        { "target": "cooling.assumption.constant_properties", "relation": "requires_assumption", "note": "Takes rho c V out of the derivative." }
+      ],
+      "cites": [
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eqs. (1.19)-(1.23), pp. 21-22",
+          "note": "Derivation and time constant."
+        },
+        {
+          "target": "cooling.assumption.fixed_ambient",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "Not required: the same balance holds with a drifting Ta."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "kernel/cooling/specs/Lib.antt"
+      ]
+    },
+    {
+      "id": "cooling.model.exponential_approach",
+      "kind": "model",
+      "title": "Equal times give excesses in geometric progression",
+      "statement": "T(time) = Ta + C exp(-k time) at a fixed point of the body.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "Ta", "meaning": "Temperature of the surroundings", "unit": "deg C", "historical_symbol": "calor atmosphaerae (Newton p. 828)", "modern_symbol": "Ta" },
+        { "symbol": "k", "meaning": "Decay rate of the excess temperature", "unit": "1/s", "historical_symbol": "not used", "modern_symbol": "k" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_posited",
+          "text": "Newton posits the progression. He does not derive it from a flux law.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton (1701) p. 828"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.assumption.constant_coefficient", "relation": "requires_assumption", "note": "Keeps the surface condition linear." },
+        { "target": "cooling.assumption.fixed_ambient", "relation": "requires_assumption", "note": "Gives one limiting temperature." },
+        { "target": "cooling.assumption.constant_properties", "relation": "requires_assumption", "note": "Keeps conduction linear." },
+        { "target": "cooling.assumption.single_mode", "relation": "requires_assumption", "note": "Leaves one exponential." }
+      ],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "p. 828",
+          "note": "Excesses in geometric progression when times are in arithmetic progression."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eq. (5.42), p. 216",
+          "note": "One-term solution at any Bi."
+        },
+        {
+          "target": "cooling.assumption.uniform_interior",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "Not required: a thick body also ends in one exponential, with a different k."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "cooling.law.dulong_petit_vacuum",
+      "kind": "equation",
+      "title": "Dulong and Petit's cooling law in vacuum",
+      "statement": "V = m a^theta (a^t - 1), with a^20 = 1.165. For their glass bulb and an enclosure at 0 C, V = 2.037 (a^t - 1).",
+      "status": "falsified_outside_domain",
+      "variables": [
+        { "symbol": "V", "meaning": "Cooling speed", "unit": "deg C/min", "historical_symbol": "V (Dulong & Petit)", "modern_symbol": "-dT/dx, x in minutes" },
+        { "symbol": "t", "meaning": "Excess of the body over the enclosure", "unit": "deg C", "historical_symbol": "t (Dulong & Petit)", "modern_symbol": "T - Ta" },
+        { "symbol": "theta", "meaning": "Enclosure temperature", "unit": "deg C", "historical_symbol": "not used", "modern_symbol": "theta" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_fitted_speed",
+          "text": "V comes from interpolation formulas fitted to the thermometer readings, with excesses of 80 to 240 degrees at 0 C.",
+          "provenance": "stated_in_source",
+          "source_locator": "Dulong & Petit (1817) pp. 230-231, 249, 253"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "dulong_petit_1817",
+          "target_kind": "source",
+          "locator": "pp. 249, 252-253",
+          "note": "Table, law and calculated column. The printed a = 1.0077 is rounded. Using a^20 = 1.165 reproduces the column within 0.016."
+        },
+        {
+          "target": "cooling.assumption.constant_coefficient",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "The law contradicts this premise and does not rest on it."
+        }
+      ],
+      "disputes": [
+        {
+          "summary": "The residual gas still conducted heat, so the speeds are not pure radiation.",
+          "source_locator": "Stefan (1879) p. 393",
+          "status": "open"
+        }
+      ],
+      "failure_records": [
+        {
+          "regime": "Well above 280 C",
+          "witness": "Stefan p. 391 reports tests by Ericsson and Soret",
+          "quantitative_effect": "Stated there to be unusable at higher temperatures."
+        }
+      ],
+      "repo_links": [
+        "tests/test_cooling_graph.py"
+      ]
+    },
+    {
+      "id": "cooling.law.dulong_petit_gas_contact",
+      "kind": "equation",
+      "title": "Dulong and Petit's law for contact with a gas",
+      "statement": "V = m p^c t^1.233, with c = 0.45 for air.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "V", "meaning": "Cooling speed", "unit": "deg C/min", "historical_symbol": "V (Dulong & Petit)", "modern_symbol": "-dT/dx, x in minutes" },
+        { "symbol": "t", "meaning": "Excess of the body over the enclosure", "unit": "deg C", "historical_symbol": "t (Dulong & Petit)", "modern_symbol": "T - Ta" },
+        { "symbol": "p", "meaning": "Gas pressure", "unit": "as in the source", "historical_symbol": "not used", "modern_symbol": "p" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_contact_part",
+          "text": "The radiation part is subtracted from the measured speed.",
+          "provenance": "stated_in_source",
+          "source_locator": "Dulong & Petit (1817) p. 337"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "dulong_petit_1817",
+          "target_kind": "source",
+          "locator": "pp. 353-355",
+          "note": "The exponent 1.233 is given for all gases and all bodies."
+        },
+        {
+          "target": "cooling.assumption.constant_coefficient",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "In still gas the coefficient grows as t^0.233."
+        }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "cooling.law.stefan_fourth_power",
+      "kind": "equation",
+      "title": "Stefan's fourth-power law",
+      "statement": "The net radiative loss is A (T1^4 - T2^4) in absolute temperature.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "T1, T2", "meaning": "Absolute temperatures of the body and enclosure", "unit": "K", "historical_symbol": "T1, T2 (Stefan, 273 + deg C)", "modern_symbol": "T1, T2" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_absolute",
+          "text": "Radiated heat is proportional to the fourth power of absolute temperature.",
+          "provenance": "stated_in_source",
+          "source_locator": "Stefan (1879) p. 392"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        {
+          "target": "stefan_1879",
+          "target_kind": "source",
+          "locator": "pp. 392, 413-414",
+          "note": "Statement, comparison with the 1817 table, and cooling-speed equation (8)."
+        },
+        {
+          "target": "cooling.assumption.constant_coefficient",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "The law contradicts this premise and does not rest on it."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "knowledge/graphs/cross_kernel_composition.json",
+        "contributions/cooling-attack/three-sample-radiation.json"
+      ]
+    },
+    {
+      "id": "cooling.approx.linear_radiation",
+      "kind": "approximation",
+      "title": "Radiation looks Newtonian at small excess",
+      "statement": "T^4 - Ta^4 is about 4 Ta^3 (T - Ta), which gives h_r = 4 F12 sigma Ta^3. The transfer factor F12 equals the emissivity of the body only when the body is small in a much larger isothermal enclosure, or when the enclosure is black.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "h_r", "meaning": "Radiative coefficient", "unit": "W/(m^2 K)", "historical_symbol": "not used", "modern_symbol": "h_r" },
+        { "symbol": "F12", "meaning": "Transfer factor from body to enclosure, set by both emissivities and the geometry", "unit": "1", "historical_symbol": "not used", "modern_symbol": "F12" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_fixed_ta",
+          "text": "The coefficient is taken at Ta and F12 is constant, so h_r stays fixed while the body cools. The textbook form uses the mean temperature.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Lienhard & Lienhard (2024) eqs. (2.28)-(2.31), pp. 71-72"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.law.stefan_fourth_power", "relation": "approximates", "note": "First-order expansion." },
+        { "target": "cooling.assumption.small_excess", "relation": "requires_assumption", "note": "Drops the higher powers." },
+        { "target": "cooling.assumption.fixed_ambient", "relation": "requires_assumption", "note": "Keeps h_r constant, since it scales as Ta^3." }
+      ],
+      "cites": [
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eqs. (2.28)-(2.31), pp. 71-72",
+          "note": "Radiation coefficient and its condition."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eq. (1.35), p. 33, and eqs. (10.27)-(10.30), p. 570",
+          "note": "Transfer factor for an enclosed gray body, and its small-body and black-enclosure limits."
+        },
+        {
+          "target": "cooling.assumption.constant_coefficient",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "One way to justify the premise when radiation dominates."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Surroundings at 273 K",
+          "witness": "(T^4 - Ta^4) / (4 Ta^3 (T - Ta))",
+          "quantitative_effect": "1.115 at an excess of 20 K and 3.261 at 240 K."
+        }
+      ],
+      "repo_links": [
+        "tests/test_cooling_graph.py"
+      ]
+    },
+    {
+      "id": "cooling.discrepancy.one_table_two_laws",
+      "kind": "discrepancy",
+      "title": "The 1817 vacuum table fits both radiation laws",
+      "statement": "Nine speeds at excesses of 80 to 240 degrees agree with the printed a^t - 1 column within 0.08 degrees per minute and with the printed T^4 column within 0.11. They reject a constant coefficient but do not identify the radiation law.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "V", "meaning": "Cooling speed", "unit": "deg C/min", "historical_symbol": "V (Dulong & Petit)", "modern_symbol": "-dT/dx, x in minutes" },
+        { "symbol": "t", "meaning": "Excess of the body over the enclosure", "unit": "deg C", "historical_symbol": "t (Dulong & Petit)", "modern_symbol": "T - Ta" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_same_rows",
+          "text": "Both columns use the same nine rows with the enclosure at 0 C.",
+          "provenance": "stated_in_source",
+          "source_locator": "Stefan (1879) p. 392"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.law.dulong_petit_vacuum", "relation": "derives_from", "note": "First calculated column." },
+        { "target": "cooling.law.stefan_fourth_power", "relation": "derives_from", "note": "Second calculated column." }
+      ],
+      "cites": [
+        {
+          "target": "dulong_petit_1817",
+          "target_kind": "source",
+          "locator": "p. 253",
+          "note": "Observed and calculated speeds."
+        },
+        {
+          "target": "stefan_1879",
+          "target_kind": "source",
+          "locator": "pp. 392-393",
+          "note": "Fourth-power column and the remark that a good fit is no proof of the radiated heat."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "tests/test_cooling_graph.py"
+      ]
+    },
+    {
+      "id": "cooling.inference.ambient_three_readings",
+      "kind": "model",
+      "title": "Ambient temperature from three equally spaced readings",
+      "statement": "Ta = (T0 T2 - T1^2) / (T0 + T2 - 2 T1).",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "Ta", "meaning": "Temperature of the surroundings", "unit": "deg C", "historical_symbol": "calor atmosphaerae (Newton p. 828)", "modern_symbol": "Ta" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_equal_steps",
+          "text": "Equal time steps, with T0 - T1 > T1 - T2 > 0.",
+          "provenance": "derived",
+          "source_locator": "Newton (1701) p. 828, solved for the ambient"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.model.exponential_approach", "relation": "derives_from", "note": "Eliminates C and k from three readings." }
+      ],
+      "cites": [
+        {
+          "target": "newton_1701",
+          "target_kind": "source",
+          "locator": "p. 828",
+          "note": "The progression that is inverted. Newton measured the ambient and did not infer it."
+        },
+        {
+          "target": "cooling.assumption.uniform_interior",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "Not required."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Dulong and Petit's vacuum law, enclosure at 0 C, readings at 0, 10 and 20 minutes",
+          "witness": "Exact solution of the law, with no noise",
+          "quantitative_effect": "Inferred ambient 73.5 C from an excess of 240 degrees and 1.05 C from 20 degrees."
+        }
+      ],
+      "repo_links": [
+        "tests/test_cooling_graph.py",
+        "contributions/cooling-attack/three-sample-radiation.json",
+        "cooling-identifiability.html"
+      ]
+    },
+    {
+      "id": "cooling.inference.coefficient_from_rate",
+      "kind": "model",
+      "title": "Heat-transfer coefficient from the same readings",
+      "statement": "k = ln((T0 - T1) / (T1 - T2)) / step, then h = k rho c V / A.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "h", "meaning": "Heat-transfer coefficient", "unit": "W/(m^2 K)", "historical_symbol": "not used", "modern_symbol": "h" },
+        { "symbol": "k", "meaning": "Decay rate of the excess temperature", "unit": "1/s", "historical_symbol": "not used", "modern_symbol": "k" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_known_body",
+          "text": "rho c V / A is known independently.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Lienhard & Lienhard (2024) eq. (1.23), p. 22"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.model.exponential_approach", "relation": "derives_from", "note": "Gives k." },
+        { "target": "cooling.model.lumped_newton", "relation": "derives_from", "note": "Turns k into h." }
+      ],
+      "cites": [
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eqs. (1.20)-(1.23), p. 22",
+          "note": "Time constant rho c V / (h A)."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Slab at Bi = 2 and Bi = 0.1",
+          "witness": "First root of x tan x = Bi, h_inferred / h = x^2 / Bi",
+          "quantitative_effect": "0.580 and 0.967."
+        },
+        {
+          "regime": "Dulong and Petit's vacuum law, readings at 0, 10 and 20 minutes",
+          "witness": "Rate compared with the small-excess limit",
+          "quantitative_effect": "3.76 times too large from an excess of 240 degrees and 1.14 times from 20 degrees."
+        }
+      ],
+      "repo_links": [
+        "tests/test_cooling_graph.py"
+      ]
+    },
+    {
+      "id": "cooling.example.slab_biot_two",
+      "kind": "counterexample",
+      "title": "A thick slab gives the right ambient and the wrong coefficient",
+      "statement": "A slab at Bi = 2 cools from 100 C in a 20 C fluid. Centre readings at Fo = 1, 1.5, 2 give an ambient of 20.00 C, but the lumped formula gives 0.580 of the true h.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "Bi", "meaning": "Biot number h L / k_b", "unit": "1", "historical_symbol": "not used", "modern_symbol": "Bi" },
+        { "symbol": "Fo", "meaning": "Fourier number", "unit": "1", "historical_symbol": "not used", "modern_symbol": "Fo" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_series",
+          "text": "Uniform start, symmetric cooling, forty terms of the series.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "Lienhard & Lienhard (2024) eqs. (5.34)-(5.35), p. 207"
+        }
+      ],
+      "depends_on": [
+        { "target": "cooling.model.exponential_approach", "relation": "derives_from", "note": "Late readings follow the first term." }
+      ],
+      "cites": [
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eqs. (5.34)-(5.35), p. 207",
+          "note": "Series solution and eigenvalue equation."
+        },
+        {
+          "target": "cooling.inference.coefficient_from_rate",
+          "target_kind": "node",
+          "locator": "this graph",
+          "note": "The conclusion that this example refutes outside Bi << 1."
+        }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "tests/test_cooling_graph.py",
+        "contributions/cooling-attack/identifiability-quantization-and-kernel-audit.json"
+      ]
+    }
+  ]
+}
