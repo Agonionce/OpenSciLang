@@ -1,0 +1,203 @@
+//! Stage 2/3 Verified Exact Rational Parallel-Resistor Network, Short-Circuit Domain Guard,
+//! Integer Non-Closure, AM-HM Series Separation, Equal-Voltage Lead Premise, 3-Branch
+//! OpenStax Eq. 10.3 & Exact Power Conservation core library (`openscilang_parallel_core`;
+//! OpenStax *University Physics Vol. 2* (2016) §10.2 Eq. 10.3 & Example 10.3;
+//! Featured Task `#20` `parallel-model`).
+
+/// Non-double-short domain guard: at least one primary parallel branch is positive (`r1 + r2 > 0`).
+/// Rejects the indeterminate `(0, 0)` double short while allowing a single ideal short under
+/// prescribed finite total current (`0 || r = 0`).
+#[total]
+pub fn is_parallel_defined(r1: u16, r2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.ParallelDefined r1 r2 }
+{
+    r1 > 0 || r2 > 0
+}
+
+/// Both primary parallel branches are strictly positive (`0 < r1` and `0 < r2`),
+/// the exact domain of the reciprocal law `1/R_p = 1/R1 + 1/R2` and strict `R_p < min(R1, R2)`.
+#[total]
+pub fn is_both_positive(r1: u16, r2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.BothPositive r1 r2 }
+{
+    r1 > 0 && r2 > 0
+}
+
+/// Single ideal short under prescribed finite total current: exactly one branch is `0 Ohm`.
+#[total]
+pub fn is_single_short(r1: u16, r2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SingleShort r1 r2 }
+{
+    (r1 == 0 && r2 > 0) || (r1 > 0 && r2 == 0)
+}
+
+/// Exact integer closure check in `native.Rat`: `harmonic_eq_rat r1 r2 ≡ nat m` for some `m : N`.
+/// True for only `531 / 65,025` ordered positive pairs in `[1, 255]^2`; catches IEEE-754 `f64`
+/// reciprocal drift (e.g. `(10, 15)` where `1/(1/10 + 1/15) = 5.999999999999999 != 6`).
+#[total]
+pub fn is_parallel_int_closed(r1: u16, r2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.ParallelIntClosedRat r1 r2 }
+{
+    if is_both_positive(r1, r2) {
+        let p: u64 = (r1 as u64) * (r2 as u64);
+        let s: u64 = (r1 as u64) + (r2 as u64);
+        let q: u64 = p / s;
+        q * s == p
+    } else {
+        false
+    }
+}
+
+/// Detects sub-unit parallel resistance `R_p < 1 Ohm` directly in `native.Rat` (`509 / 65,025`
+/// pairs in `[1, 255]^2`, e.g. `1 || 1 = 1/2` and `1 || 255 = 255/256`), where naive integer
+/// floor division `floor(r1*r2/(r1+r2))` collapses to `0 Ohm` and fakes a short circuit.
+#[total]
+pub fn is_floor_collapses_to_zero(r1: u16, r2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.FloorCollapsesToZeroRat r1 r2 }
+{
+    if is_both_positive(r1, r2) {
+        let p: u64 = (r1 as u64) * (r2 as u64);
+        let s: u64 = (r1 as u64) + (r2 as u64);
+        p < s
+    } else {
+        false
+    }
+}
+
+/// Sharp AM-HM equality `4 * R_p = R_s` directly in `native.Rat` (`<=> r1 == r2` for positive
+/// branches). Catches IEEE-754 `f64` reciprocal drift (e.g. `(49, 49)` where
+/// `4 / (1/49 + 1/49) = 98.00000000000001 != 98.0`).
+#[total]
+pub fn is_series_parallel_sharp4(r1: u16, r2: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SeriesParallelSharp4Rat r1 r2 }
+{
+    if is_both_positive(r1, r2) {
+        let p: u64 = (r1 as u64) * (r2 as u64);
+        let s: u64 = (r1 as u64) + (r2 as u64);
+        4u64 * p == s * s
+    } else {
+        false
+    }
+}
+
+/// Ideal zero-resistance connecting lead premise (`OpenStax §10.2` & `rational-closure.json` §VI):
+/// equal branch potential drop `V1 = V2 = V` holds iff `lead_r == 0` on a defined parallel pair.
+#[total]
+pub fn is_equal_voltage_lead_valid(r1: u16, r2: u16, lead_r: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.EqualVoltageLeadValid r1 r2 lead_r }
+{
+    is_parallel_defined(r1, r2) && lead_r == 0u16
+}
+
+/// Exact 3-branch sub-unit equivalent resistance `R_{p3} = (1/R1 + 1/R2 + 1/R3)^(-1) <= 1 Ohm`
+/// directly in `native.Rat` (`OpenStax Eq. 10.3`). Satisfied by Example 10.3 (`1 || 2 || 2 = 1/2`)
+/// and exact-unit `(2, 3, 6) -> 1`, where IEEE-754 `f64` computes `1.0000000000000002 > 1.0`.
+#[total]
+pub fn is_three_branch_sub_unit(r1: u16, r2: u16, r3: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.ThreeBranchSubUnitRat r1 r2 r3 }
+{
+    if is_both_positive(r1, r2) && r3 > 0 {
+        let a: u64 = r1 as u64;
+        let b: u64 = r2 as u64;
+        let c: u64 = r3 as u64;
+        let num3: u64 = (a * b) * c;
+        let den3: u64 = a * b + b * c + c * a;
+        num3 <= den3
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn mask_bit(flag: bool, mask: u8) -> u8
+    ensures { result ≡ specs.flag_bit flag mask }
+{
+    if flag {
+        mask
+    } else {
+        0u8
+    }
+}
+
+/// Evaluates all 8 verified `native.Rat` parallel-resistor flags into a single byte.
+#[total]
+pub fn evaluate_parallel_flags(
+    r1: u16, r2: u16, r3: u16, current: u16, lead_r: u16,
+) -> u8
+    ensures { result ≡ specs.parallel_flags_spec r1 r2 r3 current lead_r }
+{
+    let b0 = mask_bit(is_parallel_defined(r1, r2), 1u8);
+    let b1 = mask_bit(is_both_positive(r1, r2), 2u8);
+    let b2 = mask_bit(is_single_short(r1, r2), 4u8);
+    let b3 = mask_bit(is_parallel_int_closed(r1, r2), 8u8);
+    let b4 = mask_bit(is_floor_collapses_to_zero(r1, r2), 16u8);
+    let b5 = mask_bit(is_series_parallel_sharp4(r1, r2), 32u8);
+    let b6 = mask_bit(is_equal_voltage_lead_valid(r1, r2, lead_r), 64u8);
+    let b7 = mask_bit(is_three_branch_sub_unit(r1, r2, r3), 128u8);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+/// Exact numerator `r1 * r2` of equivalent parallel resistance `R_p` (`0` on double short).
+/// Max `65535^2 = 4,294,836,225` (overflows `u16`).
+#[total]
+pub fn rp_num_u64(r1: u16, r2: u16) -> u64
+    ensures { result ≡ specs.rp_num_spec r1 r2 }
+{
+    if is_parallel_defined(r1, r2) {
+        (r1 as u64) * (r2 as u64)
+    } else {
+        0u64
+    }
+}
+
+/// Exact positive denominator `r1 + r2` of equivalent parallel resistance `R_p` (`0` on double short).
+/// Max `131,070` (overflows `u16` whenever `r1 + r2 >= 65,536`).
+#[total]
+pub fn rp_den_u64(r1: u16, r2: u16) -> u64
+    ensures { result ≡ specs.rp_den_spec r1 r2 }
+{
+    if is_parallel_defined(r1, r2) {
+        (r1 as u64) + (r2 as u64)
+    } else {
+        0u64
+    }
+}
+
+/// Exact numerator `I * r1 * r2` of terminal voltage `V = I * R_p` over denominator `rp_den`
+/// (`0` on double short). Max `65535^3 = 281,462,092,005,375` (overflows `u16` and `u32`).
+#[total]
+pub fn v_num_u64(r1: u16, r2: u16, current: u16) -> u64
+    ensures { result ≡ specs.v_num_spec r1 r2 current }
+{
+    if is_parallel_defined(r1, r2) {
+        let p: u64 = (r1 as u64) * (r2 as u64);
+        (current as u64) * p
+    } else {
+        0u64
+    }
+}
+
+/// Exact numerator `I^2 * r1 * r2` of total dissipated power `P = I^2 * R_p = V^2/R1 + V^2/R2`
+/// over denominator `rp_den` (`0` on double short).
+/// Max `65535^4 = 18,445,618,199,572,250,625 <= 2^64 - 1` (fits exactly in `u64`, overflows
+/// `u32`, and exceeds IEEE-754 `f64` exact integer range `2^53`).
+#[total]
+pub fn p_num_u64(r1: u16, r2: u16, current: u16) -> u64
+    ensures { result ≡ specs.p_num_spec r1 r2 current }
+{
+    if is_parallel_defined(r1, r2) {
+        let p: u64 = (r1 as u64) * (r2 as u64);
+        let i_sq: u64 = (current as u64) * (current as u64);
+        i_sq * p
+    } else {
+        0u64
+    }
+}
+
+/// Little-endian unsigned 16-bit wire decoder.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}

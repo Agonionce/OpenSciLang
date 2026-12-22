@@ -1,0 +1,49 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_parallel_io_6979ed_3_08p1x785/app:parallel_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_parallel_io_6979ed_3_08p1x785/app:parallel_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_parallel_io_6979ed_3_08p1x785/app:parallel_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_parallel_io_6979ed_3_08p1x785/core/BUILD.bazel:3:15: Checking the theorem of //osc_parallel_io_6979ed_3_08p1x785/core:openscilang_parallel_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_parallel_io_6979ed_3_08p1x785/core:openscilang_parallel_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_parallel_core --output bazel-out/k8-fastbuild/bin/osc_parallel_io_6979ed_3_08p1x785/core/openscilang_parallel_core.theorem --threads ... (remaining 97 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_floor_collapses_to_zero` has goals that its tactic doesn't prove
+  --> osc_parallel_io_6979ed_3_08p1x785/core/src/lib.rt:55:1
+   |
+55 | pub fn is_floor_collapses_to_zero(r1: u16, r2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { r1 : ℕ; r2 : ℕ; }
+      ranges : { r1 : args.r1 < (2 ^ 16); r2 : args.r2 < (2 ^ 16); }
+      is_both_positive : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.BothPositive r1 r2⟧ where r1 = args.r1, r2 = args.r2, result = is_both_positive.result; }; }
+      if-is_both_positive : { is : is_both_positive.result ≡ true; }
+      p : { result : ℕ; is : p.result ≡ args.r1 * args.r2; range : p.result < (2 ^ 64); }
+      -- no longer known: if-is_both_positive, p
+      if-is_both_positive : { value : Bool; branch :
+      | inl way
+        if-is_both_positive : { is : is_both_positive.result ≡ true; }
+        p : { result : ℕ; is : p.result ≡ args.r1 * args.r2; range : p.result < (2 ^ 64); }
+        s : { result : ℕ; is : s.result ≡ args.r1 + args.r2; range : s.result < (2 ^ 64); }
+        value-is : if-is_both_positive.value ≡ leb p.result s.result
+      | inr way
+        if-is_both_positive : { is : is_both_positive.result ≡ false; }
+        value-is : if-is_both_positive.value ≡ false
+      }
+    goal returns, line 64 : ⟦(result ≡ true) ↔ specs.FloorCollapsesToZeroRat r1 r2⟧ where r1 = args.r1, r2 = args.r2, result = if-is_both_positive.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_parallel_core.crate.needs use is_floor_collapses_to_zero-returns-goal
+      pub is_floor_collapses_to_zero-returns {𝓁} : is_floor_collapses_to_zero-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_floor_collapses_to_zero-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_parallel_io_6979ed_3_08p1x785/app:parallel_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.687s, Critical Path: 1.55s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

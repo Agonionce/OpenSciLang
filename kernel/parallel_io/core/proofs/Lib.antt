@@ -1,0 +1,1029 @@
+-- Zero-axiom AnTT proofs for `openscilang_parallel_core`
+-- (Featured Task `#20` `parallel-model`; OpenStax *University Physics Vol. 2* (2016)
+-- §10.2 Eq. 10.3 & Example 10.3; `contributions/parallel-model/rational-closure.json`).
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_parallel_core.crate.needs use
+    evaluate_parallel_flags-returns-goal,
+    is_parallel_int_closed-overflow_mul-result-goal
+from Rattle.openscilang_parallel_core.specs use
+    BothPositive, EqualVoltageLeadValid, FloorCollapsesToZeroRat, ParallelDefined,
+    ParallelIntClosedRat, ReciprocalLawRat, SeriesParallelSharp4Rat, SingleShort,
+    ThreeBranchSubUnitRat, both_pos_b, flag_bit, floor_zero_b, harmonic_eq_rat,
+    harmonic_three_rat, inv_sum3_rat, inv_sum_rat, lead_valid_b, nat_pos_b, nat_zero_b,
+    parallel_defined_b, parallel_flags_spec, parallel_int_closed_b, rat_eqb, rat_ltb,
+    sharp4_b, single_short_b, three_branch_sub_unit_b
+from native.Nat use
+    div-mul-le_self, le_dest, lt-div-mul-add, mul-le-mul, mul-zero, zero-lt-suc, zero-mul
+from native.Rat use
+    Below-of_≤, <_irrefl, ≤_antisymm, ≤_dec, ≤_of_Below, ≤_refl, ≤→leb, add_assoc, add_comm,
+    field_computes, inv, leb as rat_leb, leb→≤, min, min-eq_left, min-eq_right, mk, mul-add,
+    mul-inv, mul-inv_of_pos, mul-one, mul_assoc, mul_comm, nat, sound, total, zero-lt-one,
+    zero-mul as qzero-mul, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+from native.Rat.Frac use Below, frac
+from std.Bool use Bool, false, false≢true, not, true, ◌&&◌, ◌||◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- 1. Overflow safety bounds on u16^2, u16^3, and u16^4 in u64 ----
+
+pub u16_mul_u64_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a * b ≤ 65535 * 65535
+u16_mul_u64_bound a b ha hb = mul-le-mul ha hb
+
+pub u16_sum_u64_bound : (a b : ℕ) → a ≤ 65535 → b ≤ 65535 → a + b ≤ 131070
+u16_sum_u64_bound a b ha hb = omega
+
+pub u16_cube_u64_bound :
+    (a b c : ℕ) → a ≤ 65535 → b ≤ 65535 → c ≤ 65535 → a * (b * c) ≤ 65535 * (65535 * 65535)
+u16_cube_u64_bound a b c ha hb hc = mul-le-mul ha (mul-le-mul hb hc)
+
+-- 65535^4 = 18,445,618,199,572,250,625 <= 2^64 - 1 = 18,446,744,073,709,551,615.
+pub u16_quartic_u64_bound :
+    (i r1 r2 : ℕ)
+    → i ≤ 65535
+    → r1 ≤ 65535
+    → r2 ≤ 65535
+    → (i * i) * (r1 * r2) ≤ (65535 * 65535) * (65535 * 65535)
+u16_quartic_u64_bound i r1 r2 hi h1 h2 = mul-le-mul (mul-le-mul hi hi) (mul-le-mul h1 h2)
+
+pub flag_bit_bound : (flag : Bool) → (mask : ℕ) → flag_bit flag mask ≤ mask
+flag_bit_bound true mask = omega
+flag_bit_bound false mask = omega
+
+-- ---- 2. Exact rational field & reciprocal helpers ----
+
+pub double_short_excluded : ¬ ParallelDefined 0 0
+double_short_excluded h = omega h
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+pub inv_inv_of_pos : (x : ℚ) → 𝟘 <ℚ x → inv (inv x) ≡ x
+inv_inv_of_pos x hx =
+    inv_eq_of_mul (inv x) x (mul_comm (inv x) x ∙ mul-inv_of_pos x hx)
+
+mul_nat_suc_inv : (k : ℕ) → nat (suc k) *ℚ mk (frac 1 0 k) ≡ 𝟙
+unfolding field_computes
+mul_nat_suc_inv k = sound omega
+
+inv_nat_suc : (k : ℕ) → inv (nat (suc k)) ≡ mk (frac 1 0 k)
+inv_nat_suc k = inv_eq_of_mul (nat (suc k)) (mk (frac 1 0 k)) (mul_nat_suc_inv k)
+
+abbrev mul_pred : ℕ → ℕ → ℕ
+mul_pred a b = a * b + a + b
+
+abbrev sum_pred : ℕ → ℕ → ℕ
+sum_pred a b = a + b + 1
+
+add_inv_fracs :
+    (a b : ℕ) → mk (frac 1 0 a) +ℚ mk (frac 1 0 b) ≡ mk (frac (suc (sum_pred a b)) 0 (mul_pred a b))
+unfolding field_computes
+add_inv_fracs a b = sound omega
+
+pub inv_sum_mk :
+    (a b : ℕ) → inv_sum_rat (suc a) (suc b) ≡ mk (frac (suc (sum_pred a b)) 0 (mul_pred a b))
+inv_sum_mk a b =
+    ap₂ ◌+ℚ◌ (inv_nat_suc a) (inv_nat_suc b) ∙ add_inv_fracs a b
+
+pub inv_sum_eq_slash :
+    (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → inv_sum_rat r1 r2 ≡ (r1 + r2) // (r1 * r2)
+unfolding ◌//◌
+inv_sum_eq_slash zero r2 h1 h2 = absurd omega
+inv_sum_eq_slash (suc a) zero h1 h2 = absurd omega
+inv_sum_eq_slash (suc a) (suc b) h1 h2 =
+    let eq_num : suc (sum_pred a b) ≡ suc a + suc b = omega in
+    let eq_den : suc (mul_pred a b) ≡ suc a * suc b = omega in
+    inv_sum_mk a b
+    ∙ ap (λ (z : ℕ). mk (frac z 0 (mul_pred a b))) eq_num
+    ∙ ap (λ (d : ℕ). (suc a + suc b) // d) eq_den
+
+mul_inv_sum_pair :
+    (a b : ℕ)
+    → mk (frac (suc (sum_pred a b)) 0 (mul_pred a b))
+      *ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))
+      ≡ 𝟙
+unfolding field_computes
+mul_inv_sum_pair a b = sound omega
+
+pub harmonic_eq_mk :
+    (a b : ℕ) → harmonic_eq_rat (suc a) (suc b) ≡ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))
+harmonic_eq_mk a b =
+    ap inv (inv_sum_mk a b)
+    ∙ inv_eq_of_mul
+        (mk (frac (suc (sum_pred a b)) 0 (mul_pred a b)))
+        (mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)))
+        (mul_inv_sum_pair a b)
+
+harmonic_mk_to_slash :
+    (a b : ℕ) → mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) ≡ (suc a * suc b) // (suc a + suc b)
+unfolding ◌//◌
+harmonic_mk_to_slash a b =
+    let eq_num : suc (mul_pred a b) ≡ suc a * suc b = omega in
+    let eq_den : suc (sum_pred a b) ≡ suc a + suc b = omega in
+    ap (λ (z : ℕ). mk (frac z 0 (sum_pred a b))) eq_num
+    ∙ ap (λ (d : ℕ). (suc a * suc b) // d) eq_den
+
+pub harmonic_eq_formula :
+    (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → harmonic_eq_rat r1 r2 ≡ (r1 * r2) // (r1 + r2)
+harmonic_eq_formula zero r2 h1 h2 = absurd omega
+harmonic_eq_formula (suc a) zero h1 h2 = absurd omega
+harmonic_eq_formula (suc a) (suc b) h1 h2 =
+    harmonic_eq_mk a b ∙ harmonic_mk_to_slash a b
+
+pos_frac : (n d : ℕ) → 𝟘 <ℚ mk (frac (suc n) 0 d)
+unfolding field_computes
+pos_frac n d h = omega (Below-of_≤ (frac (suc n) 0 d) (frac 0 0 0) h)
+
+pub inv_sum_pos : (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → 𝟘 <ℚ inv_sum_rat r1 r2
+inv_sum_pos zero r2 h1 h2 = absurd omega
+inv_sum_pos (suc a) zero h1 h2 = absurd omega
+inv_sum_pos (suc a) (suc b) h1 h2 =
+    subst (λ (t : ℚ). 𝟘 <ℚ t) (sym (inv_sum_mk a b)) (pos_frac (sum_pred a b) (mul_pred a b))
+
+pub harmonic_pos : (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → 𝟘 <ℚ harmonic_eq_rat r1 r2
+harmonic_pos zero r2 h1 h2 = absurd omega
+harmonic_pos (suc a) zero h1 h2 = absurd omega
+harmonic_pos (suc a) (suc b) h1 h2 =
+    subst (λ (t : ℚ). 𝟘 <ℚ t) (sym (harmonic_eq_mk a b)) (pos_frac (mul_pred a b) (sum_pred a b))
+
+pub inv_harmonic_eq :
+    (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → inv (harmonic_eq_rat r1 r2) ≡ inv (nat r1) +ℚ inv (nat r2)
+inv_harmonic_eq r1 r2 h1 h2 = inv_inv_of_pos (inv_sum_rat r1 r2) (inv_sum_pos r1 r2 h1 h2)
+
+pub reciprocal_law_iff_formula :
+    (r1 r2 : ℕ)
+    → (req : ℚ)
+    → 0 < r1
+    → 0 < r2
+    → ReciprocalLawRat r1 r2 req ↔ (req ≡ (r1 * r2) // (r1 + r2))
+reciprocal_law_iff_formula r1 r2 req h1 h2 = (
+  λ h.
+    sym (inv_inv_of_pos req h.2)
+    ∙ ap inv h.3
+    ∙ harmonic_eq_formula r1 r2 h1 h2,
+  λ eq.
+    let eq_harm : req ≡ harmonic_eq_rat r1 r2 = eq ∙ sym (harmonic_eq_formula r1 r2 h1 h2) in
+    let req_pos : 𝟘 <ℚ req = subst (λ (t : ℚ). 𝟘 <ℚ t) (sym eq_harm) (harmonic_pos r1 r2 h1 h2) in
+    let inv_eq : inv req ≡ inv (nat r1) +ℚ inv (nat r2) =
+      ap inv eq_harm ∙ inv_harmonic_eq r1 r2 h1 h2 in
+    (h1, h2, req_pos, inv_eq)
+)
+
+pub reciprocal_law_unique :
+    (r1 r2 : ℕ) → (req req' : ℚ) → ReciprocalLawRat r1 r2 req → ReciprocalLawRat r1 r2 req' → req ≡ req'
+reciprocal_law_unique r1 r2 req req' h h' =
+    (reciprocal_law_iff_formula r1 r2 req h.0 h.1).0 h
+    ∙ sym ((reciprocal_law_iff_formula r1 r2 req' h.0 h.1).0 h')
+
+-- ---- 3. Strict monotonicity, commutativity, associativity, & 3-branch Eq. 10.3 ----
+
+harmonic_lt_left_pos : (a b : ℕ) → harmonic_eq_rat (suc a) (suc b) <ℚ nat (suc a)
+unfolding ◌//◌
+harmonic_lt_left_pos a b hle =
+    let h1 : mk (frac (suc a) 0 0) ≤ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) =
+      subst (λ (t : ℚ). mk (frac (suc a) 0 0) ≤ℚ t) (harmonic_eq_mk a b) hle in
+    omega (Below-of_≤ (frac (suc a) 0 0) (frac (suc (mul_pred a b)) 0 (sum_pred a b)) h1)
+
+pub harmonic_lt_left : (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → harmonic_eq_rat r1 r2 <ℚ nat r1
+harmonic_lt_left zero r2 h1 h2 = absurd omega
+harmonic_lt_left (suc a) zero h1 h2 = absurd omega
+harmonic_lt_left (suc a) (suc b) h1 h2 = harmonic_lt_left_pos a b
+
+pub harmonic_comm : (r1 r2 : ℕ) → harmonic_eq_rat r1 r2 ≡ harmonic_eq_rat r2 r1
+harmonic_comm r1 r2 = ap inv (add_comm (inv (nat r1)) (inv (nat r2)))
+
+pub harmonic_lt_right : (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → harmonic_eq_rat r1 r2 <ℚ nat r2
+harmonic_lt_right r1 r2 h1 h2 =
+    subst (λ (t : ℚ). t <ℚ nat r2) (sym (harmonic_comm r1 r2)) (harmonic_lt_left r2 r1 h2 h1)
+
+pub harmonic_lt_min : (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → harmonic_eq_rat r1 r2 <ℚ min (nat r1) (nat r2)
+harmonic_lt_min r1 r2 h1 h2 =
+    elim (≤_dec (nat r1) (nat r2)) [
+      | inl hle ↦
+          subst (λ (t : ℚ). harmonic_eq_rat r1 r2 <ℚ t)
+            (sym (min-eq_left (nat r1) (nat r2) hle))
+            (harmonic_lt_left r1 r2 h1 h2)
+      | inr hgt ↦
+          subst (λ (t : ℚ). harmonic_eq_rat r1 r2 <ℚ t)
+            (sym (min-eq_right (nat r1) (nat r2) (total (nat r1) (nat r2) hgt)))
+            (harmonic_lt_right r1 r2 h1 h2)
+    ]
+
+pub harmonic_assoc :
+    (r1 r2 r3 : ℕ)
+    → 0 < r1
+    → 0 < r2
+    → 0 < r3
+    → inv (inv (harmonic_eq_rat r1 r2) +ℚ inv (nat r3))
+      ≡ inv (inv (nat r1) +ℚ inv (harmonic_eq_rat r2 r3))
+harmonic_assoc r1 r2 r3 h1 h2 h3 =
+    ap (λ (t : ℚ). inv (t +ℚ inv (nat r3))) (inv_harmonic_eq r1 r2 h1 h2)
+    ∙ ap inv (add_assoc (inv (nat r1)) (inv (nat r2)) (inv (nat r3)))
+    ∙ ap (λ (t : ℚ). inv (inv (nat r1) +ℚ t)) (sym (inv_harmonic_eq r2 r3 h2 h3))
+
+abbrev num3_pred : ℕ → ℕ → ℕ → ℕ
+num3_pred a b c = mul_pred (mul_pred a b) c
+
+abbrev den3_pred : ℕ → ℕ → ℕ → ℕ
+den3_pred a b c = mul_pred a b + mul_pred b c + mul_pred c a + 2
+
+add_frac_unit_gen :
+    (s p c d q : ℕ)
+    → suc p * suc c ≡ suc q
+    → s * suc c + suc p ≡ d
+    → mk (frac s 0 p) +ℚ mk (frac 1 0 c) ≡ mk (frac d 0 q)
+unfolding field_computes
+add_frac_unit_gen s p c d q e_den e_num =
+    sound (omega (ap (λ (z : ℕ). z * suc q) e_num, ap (λ (z : ℕ). d * z) e_den))
+
+mul_inv_pair_gen : (u v : ℕ) → mk (frac (suc u) 0 v) *ℚ mk (frac (suc v) 0 u) ≡ 𝟙
+unfolding field_computes
+mul_inv_pair_gen u v = sound omega
+
+sum3_inv_fracs :
+    (a b c : ℕ)
+    → mk (frac (suc (sum_pred a b)) 0 (mul_pred a b)) +ℚ mk (frac 1 0 c)
+      ≡ mk (frac (suc (den3_pred a b c)) 0 (num3_pred a b c))
+sum3_inv_fracs a b c =
+    add_frac_unit_gen (suc (sum_pred a b)) (mul_pred a b) c (suc (den3_pred a b c)) (num3_pred a b c)
+      omega omega
+
+mul_inv_sum3_pair :
+    (a b c : ℕ)
+    → mk (frac (suc (den3_pred a b c)) 0 (num3_pred a b c))
+      *ℚ mk (frac (suc (num3_pred a b c)) 0 (den3_pred a b c))
+      ≡ 𝟙
+mul_inv_sum3_pair a b c = mul_inv_pair_gen (den3_pred a b c) (num3_pred a b c)
+
+harmonic_three_mk :
+    (a b c : ℕ)
+    → harmonic_three_rat (suc a) (suc b) (suc c)
+      ≡ mk (frac (suc (num3_pred a b c)) 0 (den3_pred a b c))
+harmonic_three_mk a b c =
+    ap inv (ap₂ ◌+ℚ◌ (inv_sum_mk a b) (inv_nat_suc c) ∙ sum3_inv_fracs a b c)
+    ∙ inv_eq_of_mul
+        (mk (frac (suc (den3_pred a b c)) 0 (num3_pred a b c)))
+        (mk (frac (suc (num3_pred a b c)) 0 (den3_pred a b c)))
+        (mul_inv_sum3_pair a b c)
+
+three_mk_to_slash :
+    (a b c : ℕ)
+    → mk (frac (suc (num3_pred a b c)) 0 (den3_pred a b c))
+      ≡ ((suc a * suc b) * suc c) // (suc a * suc b + suc b * suc c + suc c * suc a)
+unfolding ◌//◌
+three_mk_to_slash a b c =
+    let eq_num : suc (num3_pred a b c) ≡ (suc a * suc b) * suc c = omega in
+    let eq_den : suc (den3_pred a b c) ≡ suc a * suc b + suc b * suc c + suc c * suc a = omega in
+    ap (λ (z : ℕ). mk (frac z 0 (den3_pred a b c))) eq_num
+    ∙ ap (λ (d : ℕ). ((suc a * suc b) * suc c) // d) eq_den
+
+pub harmonic_three_formula :
+    (r1 r2 r3 : ℕ)
+    → 0 < r1
+    → 0 < r2
+    → 0 < r3
+    → harmonic_three_rat r1 r2 r3 ≡ ((r1 * r2) * r3) // (r1 * r2 + r2 * r3 + r3 * r1)
+harmonic_three_formula zero r2 r3 h1 h2 h3 = absurd omega
+harmonic_three_formula (suc a) zero r3 h1 h2 h3 = absurd omega
+harmonic_three_formula (suc a) (suc b) zero h1 h2 h3 = absurd omega
+harmonic_three_formula (suc a) (suc b) (suc c) h1 h2 h3 =
+    harmonic_three_mk a b c ∙ three_mk_to_slash a b c
+
+-- ---- 4. AM-HM series vs. parallel separation & exact sharp equality ----
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+am_hm_ordered : (a d : ℕ) → 4 * (a * (a + d)) ≤ (a + (a + d)) * (a + (a + d))
+am_hm_ordered a d = omega
+
+pub four_parallel_le_series_sq : (r1 r2 : ℕ) → 4 * (r1 * r2) ≤ (r1 + r2) * (r1 + r2)
+four_parallel_le_series_sq r1 r2 =
+    elim (nat_le_dec r1 r2) [
+      | inl hle ↦
+          let (d, eq) = le_dest hle in
+          subst (λ (z : ℕ). 4 * (r1 * z) ≤ (r1 + z) * (r1 + z)) eq (am_hm_ordered r1 d)
+      | inr hgt ↦
+          let hle' : r2 ≤ r1 = omega hgt in
+          let (d, eq) = le_dest hle' in
+          let h = subst (λ (z : ℕ). 4 * (r2 * z) ≤ (r2 + z) * (r2 + z)) eq (am_hm_ordered r2 d) in
+          omega h
+    ]
+
+mul4_harmonic_mk :
+    (a b : ℕ)
+    → nat 4 *ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b))
+      ≡ mk (frac (4 * (suc a * suc b)) 0 (sum_pred a b))
+unfolding field_computes
+mul4_harmonic_mk a b = sound omega
+
+four_harmonic_le_series_pos :
+    (a b : ℕ) → nat 4 *ℚ harmonic_eq_rat (suc a) (suc b) ≤ℚ nat (suc a + suc b)
+unfolding ◌//◌
+four_harmonic_le_series_pos a b =
+    let h_eq : nat 4 *ℚ harmonic_eq_rat (suc a) (suc b)
+        ≡ mk (frac (4 * (suc a * suc b)) 0 (sum_pred a b)) =
+      ap (λ (t : ℚ). nat 4 *ℚ t) (harmonic_eq_mk a b) ∙ mul4_harmonic_mk a b in
+    let h_le : mk (frac (4 * (suc a * suc b)) 0 (sum_pred a b)) ≤ℚ mk (frac (suc a + suc b) 0 0) =
+      ≤_of_Below (frac (4 * (suc a * suc b)) 0 (sum_pred a b)) (frac (suc a + suc b) 0 0)
+        (omega (four_parallel_le_series_sq (suc a) (suc b))) in
+    subst (λ (t : ℚ). t ≤ℚ mk (frac (suc a + suc b) 0 0)) (sym h_eq) h_le
+
+pub four_harmonic_le_series_rat :
+    (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → nat 4 *ℚ harmonic_eq_rat r1 r2 ≤ℚ nat (r1 + r2)
+four_harmonic_le_series_rat zero r2 h1 h2 = absurd omega
+four_harmonic_le_series_rat (suc a) zero h1 h2 = absurd omega
+four_harmonic_le_series_rat (suc a) (suc b) h1 h2 = four_harmonic_le_series_pos a b
+
+harmonic_lt_series_pos : (a b : ℕ) → harmonic_eq_rat (suc a) (suc b) <ℚ nat (suc a + suc b)
+unfolding ◌//◌
+harmonic_lt_series_pos a b hle =
+    let h1 : mk (frac (suc a + suc b) 0 0) ≤ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) =
+      subst (λ (t : ℚ). mk (frac (suc a + suc b) 0 0) ≤ℚ t) (harmonic_eq_mk a b) hle in
+    omega (Below-of_≤ (frac (suc a + suc b) 0 0) (frac (suc (mul_pred a b)) 0 (sum_pred a b)) h1)
+
+pub harmonic_lt_series_rat :
+    (r1 r2 : ℕ) → 0 < r1 → 0 < r2 → harmonic_eq_rat r1 r2 <ℚ nat (r1 + r2)
+harmonic_lt_series_rat zero r2 h1 h2 = absurd omega
+harmonic_lt_series_rat (suc a) zero h1 h2 = absurd omega
+harmonic_lt_series_rat (suc a) (suc b) h1 h2 = harmonic_lt_series_pos a b
+
+sq_zero : (d : ℕ) → d * d ≡ 0 → d ≡ 0
+sq_zero zero _ = refl
+sq_zero (suc _) h = absurd (omega h)
+
+am_hm_eq_implies_eq : (r1 r2 : ℕ) → 4 * (r1 * r2) ≡ (r1 + r2) * (r1 + r2) → r1 ≡ r2
+am_hm_eq_implies_eq r1 r2 heq =
+    elim (nat_le_dec r1 r2) [
+      | inl hle ↦
+          let (d, eq) = le_dest hle in
+          let h2 : 4 * (r1 * (r1 + d)) ≡ (r1 + (r1 + d)) * (r1 + (r1 + d)) =
+            subst (λ (z : ℕ). 4 * (r1 * z) ≡ (r1 + z) * (r1 + z)) (sym eq) heq in
+          let hd : d ≡ 0 = sq_zero d (omega h2) in
+          omega (eq, hd)
+      | inr hgt ↦
+          let hle' : r2 ≤ r1 = omega hgt in
+          let (d, eq) = le_dest hle' in
+          let h2 : 4 * ((r2 + d) * r2) ≡ ((r2 + d) + r2) * ((r2 + d) + r2) =
+            subst (λ (z : ℕ). 4 * (z * r2) ≡ (z + r2) * (z + r2)) (sym eq) heq in
+          let hd : d ≡ 0 = sq_zero d (omega h2) in
+          omega (eq, hd)
+    ]
+
+-- ---- 5. Current Divider, Equal Voltage, Power Conservation, & Short-Circuit Laws ----
+
+mul_nat_mk : (c n d : ℕ) → nat c *ℚ mk (frac n 0 d) ≡ mk (frac (c * n) 0 d)
+unfolding field_computes
+mul_nat_mk c n d = sound omega
+
+voltage_mk_eq :
+    (i a b : ℕ)
+    → nat i *ℚ harmonic_eq_rat (suc a) (suc b)
+      ≡ mk (frac (i * (suc a * suc b)) 0 (sum_pred a b))
+voltage_mk_eq i a b =
+    ap (λ (t : ℚ). nat i *ℚ t) (harmonic_eq_mk a b)
+    ∙ mul_nat_mk i (suc (mul_pred a b)) (sum_pred a b)
+    ∙ ap (λ (z : ℕ). mk (frac (i * z) 0 (sum_pred a b))) omega
+
+pub terminal_voltage_rat_eq :
+    (i r1 r2 : ℕ)
+    → 0 < r1
+    → 0 < r2
+    → (i * (r1 * r2)) // (r1 + r2) ≡ nat i *ℚ harmonic_eq_rat r1 r2
+unfolding ◌//◌
+terminal_voltage_rat_eq i zero r2 h1 h2 = absurd omega
+terminal_voltage_rat_eq i (suc a) zero h1 h2 = absurd omega
+terminal_voltage_rat_eq i (suc a) (suc b) h1 h2 =
+    let eq_d : suc (sum_pred a b) ≡ suc a + suc b = omega in
+    ap (λ (d : ℕ). (i * (suc a * suc b)) // d) (sym eq_d)
+    ∙ sym (voltage_mk_eq i a b)
+
+divider_sum_mk :
+    (i a b : ℕ)
+    → mk (frac (i * suc b) 0 (sum_pred a b)) +ℚ mk (frac (i * suc a) 0 (sum_pred a b))
+      ≡ nat i
+unfolding field_computes
+divider_sum_mk i a b = sound omega
+
+divider_ohm_left_mk :
+    (i a b : ℕ)
+    → mk (frac (i * suc b) 0 (sum_pred a b)) *ℚ nat (suc a)
+      ≡ mk (frac (i * (suc a * suc b)) 0 (sum_pred a b))
+unfolding field_computes
+divider_ohm_left_mk i a b = sound omega
+
+divider_ohm_right_mk :
+    (i a b : ℕ)
+    → mk (frac (i * suc a) 0 (sum_pred a b)) *ℚ nat (suc b)
+      ≡ mk (frac (i * (suc a * suc b)) 0 (sum_pred a b))
+unfolding field_computes
+divider_ohm_right_mk i a b = sound omega
+
+-- Exact KCL + Equal-Voltage Ohm's Law for current divider I1 = I*r2/(r1+r2), I2 = I*r1/(r1+r2).
+pub branch_current_divider_laws :
+    (i r1 r2 : ℕ)
+    → 0 < r1
+    → 0 < r2
+    → (((i * r2) // (r1 + r2)) +ℚ ((i * r1) // (r1 + r2)) ≡ nat i)
+      × ((((i * r2) // (r1 + r2)) *ℚ nat r1) ≡ nat i *ℚ harmonic_eq_rat r1 r2)
+      × ((((i * r1) // (r1 + r2)) *ℚ nat r2) ≡ nat i *ℚ harmonic_eq_rat r1 r2)
+unfolding ◌//◌
+branch_current_divider_laws i zero r2 h1 h2 = absurd omega
+branch_current_divider_laws i (suc a) zero h1 h2 = absurd omega
+branch_current_divider_laws i (suc a) (suc b) h1 h2 =
+    let eq_d : suc (sum_pred a b) ≡ suc a + suc b = omega in
+    let h_sum : ((i * suc b) // (suc a + suc b)) +ℚ ((i * suc a) // (suc a + suc b)) ≡ nat i =
+      ap₂ (λ d1 d2. ((i * suc b) // d1) +ℚ ((i * suc a) // d2)) (sym eq_d) (sym eq_d)
+      ∙ divider_sum_mk i a b in
+    let h_v1 : ((i * suc b) // (suc a + suc b)) *ℚ nat (suc a) ≡ nat i *ℚ harmonic_eq_rat (suc a) (suc b) =
+      ap (λ d. ((i * suc b) // d) *ℚ nat (suc a)) (sym eq_d)
+      ∙ divider_ohm_left_mk i a b
+      ∙ sym (voltage_mk_eq i a b) in
+    let h_v2 : ((i * suc a) // (suc a + suc b)) *ℚ nat (suc b) ≡ nat i *ℚ harmonic_eq_rat (suc a) (suc b) =
+      ap (λ d. ((i * suc a) // d) *ℚ nat (suc b)) (sym eq_d)
+      ∙ divider_ohm_right_mk i a b
+      ∙ sym (voltage_mk_eq i a b) in
+    (h_sum, h_v1, h_v2)
+
+nat_mul_hom : (a b : ℕ) → nat a *ℚ nat b ≡ nat (a * b)
+unfolding field_computes
+nat_mul_hom a b = sound omega
+
+-- Exact Power Conservation directly in native.Rat:
+--   P_tot = (I^2 * r1 * r2) / (r1 + r2) = I^2 * R_p = V^2 / r1 + V^2 / r2.
+pub power_conservation_rat :
+    (i r1 r2 : ℕ)
+    → 0 < r1
+    → 0 < r2
+    → let v = nat i *ℚ harmonic_eq_rat r1 r2 in
+      (((i * i) * (r1 * r2)) // (r1 + r2) ≡ nat (i * i) *ℚ harmonic_eq_rat r1 r2)
+      × ((((v *ℚ v) *ℚ inv (nat r1)) +ℚ ((v *ℚ v) *ℚ inv (nat r2)))
+         ≡ ((i * i) * (r1 * r2)) // (r1 + r2))
+power_conservation_rat i r1 r2 h1 h2 =
+    let rp = harmonic_eq_rat r1 r2 in
+    let ni = nat i in
+    let v = ni *ℚ rp in
+    let h_tot : ((i * i) * (r1 * r2)) // (r1 + r2) ≡ nat (i * i) *ℚ rp =
+      terminal_voltage_rat_eq (i * i) r1 r2 h1 h2 in
+    let h_vv : v *ℚ v ≡ (nat (i * i) *ℚ rp) *ℚ rp =
+      mul_assoc ni rp (ni *ℚ rp)
+      ∙ ap (λ t. ni *ℚ t) (sym (mul_assoc rp ni rp) ∙ ap (λ t. t *ℚ rp) (mul_comm rp ni) ∙ mul_assoc ni rp rp)
+      ∙ sym (mul_assoc ni ni (rp *ℚ rp))
+      ∙ ap (λ t. t *ℚ (rp *ℚ rp)) (nat_mul_hom i i)
+      ∙ sym (mul_assoc (nat (i * i)) rp rp) in
+    let h_cons : ((v *ℚ v) *ℚ inv (nat r1)) +ℚ ((v *ℚ v) *ℚ inv (nat r2))
+                 ≡ ((i * i) * (r1 * r2)) // (r1 + r2) =
+      sym (mul-add (v *ℚ v) (inv (nat r1)) (inv (nat r2)))
+      ∙ ap (λ t. (v *ℚ v) *ℚ t) (sym (inv_harmonic_eq r1 r2 h1 h2))
+      ∙ ap (λ t. t *ℚ inv rp) h_vv
+      ∙ mul_assoc (nat (i * i) *ℚ rp) rp (inv rp)
+      ∙ ap (λ t. (nat (i * i) *ℚ rp) *ℚ t) (mul-inv_of_pos rp (harmonic_pos r1 r2 h1 h2))
+      ∙ mul-one (nat (i * i) *ℚ rp)
+      ∙ sym h_tot in
+    (h_tot, h_cons)
+
+-- Single-short absorbing laws & domain dichotomy.
+zero_over_suc : (k : ℕ) → 0 // suc k ≡ 𝟘
+unfolding field_computes
+zero_over_suc k = sound omega
+
+pub single_short_left : (r2 : ℕ) → 0 < r2 → ((0 * r2) // (0 + r2)) ≡ 𝟘
+single_short_left zero h = absurd omega
+single_short_left (suc b) h =
+    let eq_n : 0 * suc b ≡ 0 = zero-mul (suc b) in
+    let eq_d : 0 + suc b ≡ suc b = omega in
+    ap₂ ◌//◌ eq_n eq_d ∙ zero_over_suc b
+
+pub single_short_right : (r1 : ℕ) → 0 < r1 → ((r1 * 0) // (r1 + 0)) ≡ 𝟘
+single_short_right zero h = absurd omega
+single_short_right (suc a) h =
+    let eq_n : suc a * 0 ≡ 0 = mul-zero (suc a) in
+    let eq_d : suc a + 0 ≡ suc a = omega in
+    ap₂ ◌//◌ eq_n eq_d ∙ zero_over_suc a
+
+pub both_pos_disjoint_single_short : (r1 r2 : ℕ) → BothPositive r1 r2 → ¬ SingleShort r1 r2
+both_pos_disjoint_single_short r1 r2 (h1, h2) hss =
+    elim hss [ | inl (e, _) ↦ omega (h1, e) | inr (_, e) ↦ omega (h2, e) ]
+
+pub parallel_defined_dichotomy :
+    (r1 r2 : ℕ) → ParallelDefined r1 r2 → BothPositive r1 r2 ⊎ SingleShort r1 r2
+parallel_defined_dichotomy zero zero h = absurd omega
+parallel_defined_dichotomy zero (suc b) h = inr (inl (refl, zero-lt-suc b))
+parallel_defined_dichotomy (suc a) zero h = inr (inr (zero-lt-suc a, refl))
+parallel_defined_dichotomy (suc a) (suc b) h = inl (zero-lt-suc a, zero-lt-suc b)
+
+pub lead_resistance_breaks_equal_voltage :
+    (r1 r2 lead_r : ℕ) → 0 < lead_r → ¬ EqualVoltageLeadValid r1 r2 lead_r
+lead_resistance_breaks_equal_voltage r1 r2 lead_r hpos (_, h0) = omega (hpos, h0)
+
+-- ---- 6. Anti-cheating native.Rat <-> cleared-denominator equivalences ----
+
+frac_eq_nat_iff : (n d m : ℕ) → (mk (frac n 0 d) ≡ nat m) ↔ (n ≡ m * suc d)
+unfolding field_computes
+frac_eq_nat_iff n d m = (
+  λ eq.
+    let hle1 : mk (frac n 0 d) ≤ℚ mk (frac m 0 0) = subst (λ t. mk (frac n 0 d) ≤ℚ t) eq (≤_of_Below (frac n 0 d) (frac n 0 d) omega) in
+    let hle2 : mk (frac m 0 0) ≤ℚ mk (frac n 0 d) = subst (λ t. t ≤ℚ mk (frac n 0 d)) eq (≤_of_Below (frac n 0 d) (frac n 0 d) omega) in
+    omega (Below-of_≤ (frac n 0 d) (frac m 0 0) hle1, Below-of_≤ (frac m 0 0) (frac n 0 d) hle2),
+  λ h. sound omega
+)
+
+nat_trichotomy : (a b : ℕ) → (a ≡ b) ⊎ (a < b) ⊎ (b < a)
+nat_trichotomy zero zero = inl refl
+nat_trichotomy zero (suc _) = inr (inl omega)
+nat_trichotomy (suc _) zero = inr (inr omega)
+nat_trichotomy (suc m) (suc n) =
+    elim (nat_trichotomy m n) [
+      | inl e ↦ inl (ap suc e)
+      | inr (inl h) ↦ inr (inl omega)
+      | inr (inr h) ↦ inr (inr omega)
+    ]
+
+div_exact_iff_exists_mul : (p s : ℕ) → 0 < s → (((p / s) * s) ≡ p) ↔ ((m : ℕ) × (p ≡ m * s))
+div_exact_iff_exists_mul p s hs = (
+  λ h. (p / s, sym h),
+  λ (m, heq).
+    let hlo : (p / s) * s ≤ p = div-mul-le_self p s in
+    let hhi : p < (p / s) * s + s = lt-div-mul-add hs in
+    let hq_eq : p / s ≡ m =
+      elim (nat_trichotomy (p / s) m) [
+        | inl eq ↦ eq
+        | inr (inl hlt) ↦
+            let hstep : suc (p / s) * s ≤ m * s = mul-le-mul (omega hlt) omega in
+            absurd (omega (hhi, heq, hstep))
+        | inr (inr hgt) ↦
+            let hstep : suc m * s ≤ (p / s) * s = mul-le-mul (omega hgt) omega in
+            absurd (omega (hlo, heq, hstep, hs))
+      ] in
+    ap (λ q. q * s) hq_eq ∙ sym heq
+)
+
+pub parallel_int_closed_iff_nat :
+    (r1 r2 : ℕ)
+    → ParallelIntClosedRat r1 r2
+      ↔ (BothPositive r1 r2 × (((r1 * r2) / (r1 + r2)) * (r1 + r2) ≡ r1 * r2))
+unfolding ParallelIntClosedRat
+parallel_int_closed_iff_nat zero r2 = (
+  λ ((h1, _), _). absurd (omega h1),
+  λ ((h1, _), _). absurd (omega h1)
+)
+parallel_int_closed_iff_nat (suc a) zero = (
+  λ ((_, h2), _). absurd (omega h2),
+  λ ((_, h2), _). absurd (omega h2)
+)
+parallel_int_closed_iff_nat (suc a) (suc b) = (
+  λ (bp, (m, hm)).
+    let hm_mk : mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) ≡ nat m =
+      sym (harmonic_eq_mk a b) ∙ hm in
+    let hnat : suc (mul_pred a b) ≡ m * suc (sum_pred a b) =
+      (frac_eq_nat_iff (suc (mul_pred a b)) (sum_pred a b) m).0 hm_mk in
+    let hp : suc a * suc b ≡ m * (suc a + suc b) = omega hnat in
+    (bp, (div_exact_iff_exists_mul (suc a * suc b) (suc a + suc b) omega).1 (m, hp)),
+  λ (bp, hdiv).
+    let (m, hp) = (div_exact_iff_exists_mul (suc a * suc b) (suc a + suc b) omega).0 hdiv in
+    let hnat : suc (mul_pred a b) ≡ m * suc (sum_pred a b) = omega hp in
+    let hm : harmonic_eq_rat (suc a) (suc b) ≡ nat m =
+      harmonic_eq_mk a b ∙ (frac_eq_nat_iff (suc (mul_pred a b)) (sum_pred a b) m).1 hnat in
+    (bp, (m, hm))
+)
+
+pub floor_collapses_zero_iff_nat :
+    (r1 r2 : ℕ)
+    → FloorCollapsesToZeroRat r1 r2 ↔ (BothPositive r1 r2 × (r1 * r2 < r1 + r2))
+unfolding FloorCollapsesToZeroRat ◌//◌
+floor_collapses_zero_iff_nat zero r2 = (
+  λ ((h1, _), _). absurd (omega h1),
+  λ ((h1, _), _). absurd (omega h1)
+)
+floor_collapses_zero_iff_nat (suc a) zero = (
+  λ ((_, h2), _). absurd (omega h2),
+  λ ((_, h2), _). absurd (omega h2)
+)
+floor_collapses_zero_iff_nat (suc a) (suc b) = (
+  λ (bp, hlt).
+    (bp,
+     elim (nat_le_dec (suc a + suc b) (suc a * suc b)) [
+       | inl hge ↦
+           let hle_mk : 𝟙 ≤ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) =
+             ≤_of_Below (frac 1 0 0) (frac (suc (mul_pred a b)) 0 (sum_pred a b)) (omega hge) in
+           let hle : 𝟙 ≤ℚ harmonic_eq_rat (suc a) (suc b) =
+             subst (λ t. 𝟙 ≤ℚ t) (sym (harmonic_eq_mk a b)) hle_mk in
+           absurd (hlt hle)
+       | inr hlt_nat ↦ hlt_nat
+     ]),
+  λ (bp, hlt_nat).
+    (bp,
+     λ hle.
+       let hle_mk : mk (frac 1 0 0) ≤ℚ mk (frac (suc (mul_pred a b)) 0 (sum_pred a b)) =
+         subst (λ t. mk (frac 1 0 0) ≤ℚ t) (harmonic_eq_mk a b) hle in
+       omega (Below-of_≤ (frac 1 0 0) (frac (suc (mul_pred a b)) 0 (sum_pred a b)) hle_mk, hlt_nat))
+)
+
+pub sharp4_iff_nat :
+    (r1 r2 : ℕ)
+    → SeriesParallelSharp4Rat r1 r2
+      ↔ (BothPositive r1 r2 × (4 * (r1 * r2) ≡ (r1 + r2) * (r1 + r2)))
+unfolding SeriesParallelSharp4Rat
+sharp4_iff_nat zero r2 = (
+  λ ((h1, _), _). absurd (omega h1),
+  λ ((h1, _), _). absurd (omega h1)
+)
+sharp4_iff_nat (suc a) zero = (
+  λ ((_, h2), _). absurd (omega h2),
+  λ ((_, h2), _). absurd (omega h2)
+)
+sharp4_iff_nat (suc a) (suc b) = (
+  λ (bp, heq).
+    let h_mk : mk (frac (4 * (suc a * suc b)) 0 (sum_pred a b)) ≡ nat (suc a + suc b) =
+      sym (ap (λ t. nat 4 *ℚ t) (harmonic_eq_mk a b) ∙ mul4_harmonic_mk a b) ∙ heq in
+    let hnat : 4 * (suc a * suc b) ≡ (suc a + suc b) * suc (sum_pred a b) =
+      (frac_eq_nat_iff (4 * (suc a * suc b)) (sum_pred a b) (suc a + suc b)).0 h_mk in
+    (bp, omega hnat),
+  λ (bp, hnat).
+    let h_mk : mk (frac (4 * (suc a * suc b)) 0 (sum_pred a b)) ≡ nat (suc a + suc b) =
+      (frac_eq_nat_iff (4 * (suc a * suc b)) (sum_pred a b) (suc a + suc b)).1 (omega hnat) in
+    (bp, ap (λ t. nat 4 *ℚ t) (harmonic_eq_mk a b) ∙ mul4_harmonic_mk a b ∙ h_mk)
+)
+
+pub series_parallel_sharp4_iff_eq_branches :
+    (r1 r2 : ℕ)
+    → BothPositive r1 r2
+    → SeriesParallelSharp4Rat r1 r2 ↔ (r1 ≡ r2)
+series_parallel_sharp4_iff_eq_branches r1 r2 bp = (
+  λ h. am_hm_eq_implies_eq r1 r2 ((sharp4_iff_nat r1 r2).0 h).1,
+  λ heq. (sharp4_iff_nat r1 r2).1 (bp, subst (λ z. 4 * (r1 * z) ≡ (r1 + z) * (r1 + z)) heq omega)
+)
+
+pub three_branch_sub_unit_iff_nat :
+    (r1 r2 r3 : ℕ)
+    → ThreeBranchSubUnitRat r1 r2 r3
+      ↔ (BothPositive r1 r2 × (0 < r3) × ((r1 * r2) * r3 ≤ r1 * r2 + r2 * r3 + r3 * r1))
+unfolding ThreeBranchSubUnitRat ◌//◌
+three_branch_sub_unit_iff_nat zero r2 r3 = (
+  λ ((h1, _), _, _). absurd (omega h1),
+  λ ((h1, _), _, _). absurd (omega h1)
+)
+three_branch_sub_unit_iff_nat (suc a) zero r3 = (
+  λ ((_, h2), _, _). absurd (omega h2),
+  λ ((_, h2), _, _). absurd (omega h2)
+)
+three_branch_sub_unit_iff_nat (suc a) (suc b) zero = (
+  λ (_, h3, _). absurd (omega h3),
+  λ (_, h3, _). absurd (omega h3)
+)
+three_branch_sub_unit_iff_nat (suc a) (suc b) (suc c) = (
+  λ (bp, h3, hle).
+    let hle_mk : mk (frac (suc (num3_pred a b c)) 0 (den3_pred a b c)) ≤ℚ mk (frac 1 0 0) =
+      subst (λ t. t ≤ℚ mk (frac 1 0 0)) (harmonic_three_mk a b c) hle in
+    (bp, h3, omega (Below-of_≤ (frac (suc (num3_pred a b c)) 0 (den3_pred a b c)) (frac 1 0 0) hle_mk)),
+  λ (bp, h3, hle_nat).
+    let hle_mk : mk (frac (suc (num3_pred a b c)) 0 (den3_pred a b c)) ≤ℚ mk (frac 1 0 0) =
+      ≤_of_Below (frac (suc (num3_pred a b c)) 0 (den3_pred a b c)) (frac 1 0 0) (omega hle_nat) in
+    (bp, h3, subst (λ t. t ≤ℚ mk (frac 1 0 0)) (sym (harmonic_three_mk a b c)) hle_mk)
+)
+
+-- ---- 7. Formalized in-proof witnesses (Featured #20 & OpenStax §10.2) ----
+
+-- Integer non-closure witness: 1 || 1 = 1/2 equals NO natural number.
+pub witness_nonclosure_1_1 :
+    (harmonic_eq_rat 1 1 ≡ 1 // 2) × ¬ ParallelIntClosedRat 1 1
+witness_nonclosure_1_1 = (
+  harmonic_eq_formula 1 1 omega omega,
+  λ h.
+    let (_, hdiv) = (parallel_int_closed_iff_nat 1 1).0 h in
+    omega hdiv
+)
+
+-- Positive canonical witness (3 || 6 = 2, 3 A -> 6 V, 18 W) + §VI lead failure (3+1 || 6 = 12/5 != 2).
+pub witness_resistors_3_6_and_lead_failure :
+    (harmonic_eq_rat 3 6 ≡ nat 2)
+    × ParallelIntClosedRat 3 6
+    × (nat 3 *ℚ harmonic_eq_rat 3 6 ≡ nat 6)
+    × (harmonic_eq_rat 4 6 ≡ 12 // 5)
+    × ¬ EqualVoltageLeadValid 3 6 1
+unfolding field_computes
+witness_resistors_3_6_and_lead_failure =
+    let h36 : harmonic_eq_rat 3 6 ≡ nat 2 = harmonic_eq_mk 2 5 ∙ sound omega in
+    (h36,
+     (parallel_int_closed_iff_nat 3 6).1 ((omega, omega), refl),
+     ap (λ t. nat 3 *ℚ t) h36 ∙ sound omega,
+     harmonic_eq_mk 3 5 ∙ sound omega,
+     lead_resistance_breaks_equal_voltage 3 6 1 omega)
+
+-- Sub-unit floor-to-zero witness: 0 < 1 || 255 = 255/256 < 1 (integer floor fakes 0 Ohm short).
+pub witness_floor_zero_1_255 :
+    (harmonic_eq_rat 1 255 ≡ 255 // 256)
+    × (𝟘 <ℚ harmonic_eq_rat 1 255)
+    × FloorCollapsesToZeroRat 1 255
+witness_floor_zero_1_255 = (
+  harmonic_eq_formula 1 255 omega omega,
+  harmonic_pos 1 255 omega omega,
+  (floor_collapses_zero_iff_nat 1 255).1 ((omega, omega), omega)
+)
+
+-- OpenStax Vol. 2 Example 10.3: 1 || 2 || 2 = 1/2 <= 1.
+pub witness_openstax_example_10_3 :
+    (harmonic_three_rat 1 2 2 ≡ 1 // 2) × ThreeBranchSubUnitRat 1 2 2
+unfolding field_computes
+witness_openstax_example_10_3 = (
+  harmonic_three_mk 0 1 1 ∙ sound omega,
+  (three_branch_sub_unit_iff_nat 1 2 2).1 ((omega, omega), omega, omega)
+)
+
+-- Exact IEEE-754 f64 reciprocal failure witnesses proved true in native.Rat:
+--   (10, 15) -> 6 (f64: 5.999999999999999),
+--   (49, 49) -> 4*R_p = 98 (f64: 98.00000000000001),
+--   (2, 3, 6) -> R_{p3} = 1 <= 1 (f64: 1.0000000000000002 > 1).
+pub witness_f64_reciprocal_traps :
+    ParallelIntClosedRat 10 15
+    × SeriesParallelSharp4Rat 49 49
+    × (harmonic_three_rat 2 3 6 ≡ 𝟙)
+    × ThreeBranchSubUnitRat 2 3 6
+unfolding field_computes
+witness_f64_reciprocal_traps = (
+  (parallel_int_closed_iff_nat 10 15).1 ((omega, omega), refl),
+  (series_parallel_sharp4_iff_eq_branches 49 49 (omega, omega)).1 refl,
+  harmonic_three_mk 1 2 5 ∙ sound omega,
+  (three_branch_sub_unit_iff_nat 2 3 6).1 ((omega, omega), omega, omega)
+)
+
+-- First u16 voltage numerator wrap witness (2 * 129 * 255 = 65,790 > 65,535) and
+-- max u16 quartic power numerator (65,535^4 = 18,445,618,199,572,250,625 < 2^64).
+pub witness_u16_u32_overflow_bounds :
+    (65535 < 2 * (129 * 255))
+    × ((65535 * 65535) * (65535 * 65535) ≡ 18445618199572250625)
+witness_u16_u32_overflow_bounds = (omega, refl)
+
+-- ---- 8. Decidable boolean bridges & Rattle function-contract obligations ----
+
+T_iff_true : (b : Bool) → T b ↔ (b ≡ true)
+T_iff_true true = (λ _. refl, λ _. tt)
+T_iff_true false = (λ h. absurd h, λ e. absurd (false≢true e))
+
+and_true_iff : (a b : Bool) → ((a && b) ≡ true) ↔ ((a ≡ true) × (b ≡ true))
+and_true_iff true true = (λ _. (refl, refl), λ _. refl)
+and_true_iff true false = (λ h. absurd (false≢true h), λ (_, hb). absurd (false≢true hb))
+and_true_iff false _ = (λ h. absurd (false≢true h), λ (ha, _). absurd (false≢true ha))
+
+or_true_iff : (a b : Bool) → ((a || b) ≡ true) ↔ ((a ≡ true) ⊎ (b ≡ true))
+or_true_iff true _ = (λ _. inl refl, λ _. refl)
+or_true_iff false true = (λ _. inr refl, λ _. refl)
+or_true_iff false false = (
+    λ h. absurd (false≢true h),
+    λ h. elim h [ | inl ha ↦ absurd (false≢true ha) | inr hb ↦ absurd (false≢true hb) ]
+)
+
+not_true_iff : (b : Bool) → (not b ≡ true) ↔ (¬ (b ≡ true))
+not_true_iff true = (λ h. absurd (false≢true h), λ h. absurd (h refl))
+not_true_iff false = (λ _. λ e. false≢true e, λ _. refl)
+
+bool_eq_of_iff : (a b : Bool) → ((a ≡ true) ↔ (b ≡ true)) → a ≡ b
+bool_eq_of_iff true true _ = refl
+bool_eq_of_iff true false h = absurd (false≢true (h.0 refl))
+bool_eq_of_iff false true h = absurd (false≢true (h.1 refl))
+bool_eq_of_iff false false _ = refl
+
+nat_pos_b_iff : (n : ℕ) → (nat_pos_b n ≡ true) ↔ (0 < n)
+nat_pos_b_iff zero = (λ h. absurd (false≢true h), λ h. absurd (omega h))
+nat_pos_b_iff (suc _) = (λ _. omega, λ _. refl)
+
+nat_zero_b_iff : (n : ℕ) → (nat_zero_b n ≡ true) ↔ (n ≡ 0)
+nat_zero_b_iff zero = (λ _. refl, λ _. refl)
+nat_zero_b_iff (suc _) = (λ h. absurd (false≢true h), λ e. absurd (omega e))
+
+rat_leb_iff : (x y : ℚ) → (rat_leb x y ≡ true) ↔ (x ≤ℚ y)
+rat_leb_iff x y = (
+    λ h. leb→≤ x y ((T_iff_true _).1 h),
+    λ h. (T_iff_true _).0 (≤→leb x y h)
+)
+
+rat_eqb_iff : (x y : ℚ) → (rat_eqb x y ≡ true) ↔ (x ≡ y)
+rat_eqb_iff x y = (
+    λ h.
+      let (h1, h2) = (and_true_iff (rat_leb x y) (rat_leb y x)).0 h in
+      ≤_antisymm x y (leb→≤ x y ((T_iff_true _).1 h1)) (leb→≤ y x ((T_iff_true _).1 h2)),
+    λ e.
+      let h1 : x ≤ℚ y = subst (λ t. x ≤ℚ t) e (≤_refl x) in
+      let h2 : y ≤ℚ x = subst (λ t. t ≤ℚ x) e (≤_refl x) in
+      (and_true_iff (rat_leb x y) (rat_leb y x)).1
+        ((T_iff_true _).0 (≤→leb x y h1), (T_iff_true _).0 (≤→leb y x h2))
+)
+
+rat_ltb_iff : (x y : ℚ) → (rat_ltb x y ≡ true) ↔ (x <ℚ y)
+rat_ltb_iff x y = (
+    λ h hle. (not_true_iff (rat_leb y x)).0 h ((rat_leb_iff y x).1 hle),
+    λ hlt. (not_true_iff (rat_leb y x)).1 (λ hle. hlt ((rat_leb_iff y x).0 hle))
+)
+
+parallel_defined_b_iff : (r1 r2 : ℕ) → (parallel_defined_b r1 r2 ≡ true) ↔ ParallelDefined r1 r2
+parallel_defined_b_iff r1 r2 = nat_pos_b_iff (r1 + r2)
+
+pub parallel_defined_b_true : (r1 r2 : ℕ) → ParallelDefined r1 r2 → parallel_defined_b r1 r2 ≡ true
+parallel_defined_b_true r1 r2 h = (parallel_defined_b_iff r1 r2).1 h
+
+pub parallel_defined_b_false : (r1 r2 : ℕ) → ¬ ParallelDefined r1 r2 → parallel_defined_b r1 r2 ≡ false
+parallel_defined_b_false r1 r2 hn =
+    bool_eq_of_iff (parallel_defined_b r1 r2) false
+      (λ h. absurd (hn ((parallel_defined_b_iff r1 r2).0 h)),
+       λ h. absurd (false≢true h))
+
+both_pos_b_iff : (r1 r2 : ℕ) → (both_pos_b r1 r2 ≡ true) ↔ BothPositive r1 r2
+both_pos_b_iff r1 r2 = (
+    λ h.
+      let (h1, h2) = (and_true_iff _ _).0 h in
+      ((nat_pos_b_iff r1).0 h1, (nat_pos_b_iff r2).0 h2),
+    λ (h1, h2).
+      (and_true_iff _ _).1 ((nat_pos_b_iff r1).1 h1, (nat_pos_b_iff r2).1 h2)
+)
+
+single_short_b_iff : (r1 r2 : ℕ) → (single_short_b r1 r2 ≡ true) ↔ SingleShort r1 r2
+single_short_b_iff r1 r2 = (
+    λ h.
+      elim ((or_true_iff _ _).0 h) [
+        | inl hl ↦
+            let (h1, h2) = (and_true_iff _ _).0 hl in
+            inl ((nat_zero_b_iff r1).0 h1, (nat_pos_b_iff r2).0 h2)
+        | inr hr ↦
+            let (h1, h2) = (and_true_iff _ _).0 hr in
+            inr ((nat_pos_b_iff r1).0 h1, (nat_zero_b_iff r2).0 h2)
+      ],
+    λ h.
+      (or_true_iff _ _).1
+        (elim h [
+          | inl (h1, h2) ↦ inl ((and_true_iff _ _).1 ((nat_zero_b_iff r1).1 h1, (nat_pos_b_iff r2).1 h2))
+          | inr (h1, h2) ↦ inr ((and_true_iff _ _).1 ((nat_pos_b_iff r1).1 h1, (nat_zero_b_iff r2).1 h2))
+        ])
+)
+
+harmonic_eq_div_of_exact :
+    (r1 r2 : ℕ)
+    → BothPositive r1 r2
+    → ((r1 * r2) / (r1 + r2)) * (r1 + r2) ≡ r1 * r2
+    → harmonic_eq_rat r1 r2 ≡ nat ((r1 * r2) / (r1 + r2))
+harmonic_eq_div_of_exact zero r2 (h1, _) _ = absurd (omega h1)
+harmonic_eq_div_of_exact (suc a) zero (_, h2) _ = absurd (omega h2)
+harmonic_eq_div_of_exact (suc a) (suc b) _ hdiv =
+    harmonic_eq_mk a b
+    ∙ (frac_eq_nat_iff (suc (mul_pred a b)) (sum_pred a b) ((suc a * suc b) / (suc a + suc b))).1
+        (omega hdiv)
+
+parallel_int_closed_b_iff : (r1 r2 : ℕ) → (parallel_int_closed_b r1 r2 ≡ true) ↔ ParallelIntClosedRat r1 r2
+unfolding ParallelIntClosedRat
+parallel_int_closed_b_iff r1 r2 = (
+    λ h.
+      let (hbp, heq) = (and_true_iff _ _).0 h in
+      ((both_pos_b_iff r1 r2).0 hbp, ((r1 * r2) / (r1 + r2), (rat_eqb_iff _ _).0 heq)),
+    λ (bp, (m, hm)).
+      let (_, hdiv) = (parallel_int_closed_iff_nat r1 r2).0 (bp, (m, hm)) in
+      let hrat : harmonic_eq_rat r1 r2 ≡ nat ((r1 * r2) / (r1 + r2)) =
+        harmonic_eq_div_of_exact r1 r2 bp hdiv in
+      (and_true_iff _ _).1 ((both_pos_b_iff r1 r2).1 bp, (rat_eqb_iff _ _).1 hrat)
+)
+
+floor_zero_b_iff : (r1 r2 : ℕ) → (floor_zero_b r1 r2 ≡ true) ↔ FloorCollapsesToZeroRat r1 r2
+unfolding FloorCollapsesToZeroRat
+floor_zero_b_iff r1 r2 = (
+    λ h.
+      let (hbp, hlt) = (and_true_iff _ _).0 h in
+      ((both_pos_b_iff r1 r2).0 hbp, (rat_ltb_iff _ _).0 hlt),
+    λ (bp, hlt).
+      (and_true_iff _ _).1 ((both_pos_b_iff r1 r2).1 bp, (rat_ltb_iff _ _).1 hlt)
+)
+
+sharp4_b_iff : (r1 r2 : ℕ) → (sharp4_b r1 r2 ≡ true) ↔ SeriesParallelSharp4Rat r1 r2
+unfolding SeriesParallelSharp4Rat
+sharp4_b_iff r1 r2 = (
+    λ h.
+      let (hbp, heq) = (and_true_iff _ _).0 h in
+      ((both_pos_b_iff r1 r2).0 hbp, (rat_eqb_iff _ _).0 heq),
+    λ (bp, heq).
+      (and_true_iff _ _).1 ((both_pos_b_iff r1 r2).1 bp, (rat_eqb_iff _ _).1 heq)
+)
+
+lead_valid_b_iff : (r1 r2 lr : ℕ) → (lead_valid_b r1 r2 lr ≡ true) ↔ EqualVoltageLeadValid r1 r2 lr
+lead_valid_b_iff r1 r2 lr = (
+    λ h.
+      let (hd, hl) = (and_true_iff _ _).0 h in
+      ((parallel_defined_b_iff r1 r2).0 hd, (nat_zero_b_iff lr).0 hl),
+    λ (hd, hl).
+      (and_true_iff _ _).1 ((parallel_defined_b_iff r1 r2).1 hd, (nat_zero_b_iff lr).1 hl)
+)
+
+three_branch_sub_unit_b_iff :
+    (r1 r2 r3 : ℕ) → (three_branch_sub_unit_b r1 r2 r3 ≡ true) ↔ ThreeBranchSubUnitRat r1 r2 r3
+unfolding ThreeBranchSubUnitRat
+three_branch_sub_unit_b_iff r1 r2 r3 = (
+    λ h.
+      let (h1, hle) = (and_true_iff _ _).0 h in
+      let (hbp, h3) = (and_true_iff _ _).0 h1 in
+      ((both_pos_b_iff r1 r2).0 hbp, (nat_pos_b_iff r3).0 h3, (rat_leb_iff _ _).0 hle),
+    λ (bp, h3, hle).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1 ((both_pos_b_iff r1 r2).1 bp, (nat_pos_b_iff r3).1 h3),
+         (rat_leb_iff _ _).1 hle)
+)
+
+bool_eq_def : (r : Bool) (r1 r2 : ℕ) → ((r ≡ true) ↔ ParallelDefined r1 r2) → r ≡ parallel_defined_b r1 r2
+bool_eq_def r r1 r2 h =
+    bool_eq_of_iff r _ (λ hr. (parallel_defined_b_iff r1 r2).1 (h.0 hr),
+                        λ hb. h.1 ((parallel_defined_b_iff r1 r2).0 hb))
+
+bool_eq_bp : (r : Bool) (r1 r2 : ℕ) → ((r ≡ true) ↔ BothPositive r1 r2) → r ≡ both_pos_b r1 r2
+bool_eq_bp r r1 r2 h =
+    bool_eq_of_iff r _ (λ hr. (both_pos_b_iff r1 r2).1 (h.0 hr),
+                        λ hb. h.1 ((both_pos_b_iff r1 r2).0 hb))
+
+bool_eq_ss : (r : Bool) (r1 r2 : ℕ) → ((r ≡ true) ↔ SingleShort r1 r2) → r ≡ single_short_b r1 r2
+bool_eq_ss r r1 r2 h =
+    bool_eq_of_iff r _ (λ hr. (single_short_b_iff r1 r2).1 (h.0 hr),
+                        λ hb. h.1 ((single_short_b_iff r1 r2).0 hb))
+
+bool_eq_int : (r : Bool) (r1 r2 : ℕ) → ((r ≡ true) ↔ ParallelIntClosedRat r1 r2) → r ≡ parallel_int_closed_b r1 r2
+bool_eq_int r r1 r2 h =
+    bool_eq_of_iff r _ (λ hr. (parallel_int_closed_b_iff r1 r2).1 (h.0 hr),
+                        λ hb. h.1 ((parallel_int_closed_b_iff r1 r2).0 hb))
+
+bool_eq_flr : (r : Bool) (r1 r2 : ℕ) → ((r ≡ true) ↔ FloorCollapsesToZeroRat r1 r2) → r ≡ floor_zero_b r1 r2
+bool_eq_flr r r1 r2 h =
+    bool_eq_of_iff r _ (λ hr. (floor_zero_b_iff r1 r2).1 (h.0 hr),
+                        λ hb. h.1 ((floor_zero_b_iff r1 r2).0 hb))
+
+bool_eq_sh4 : (r : Bool) (r1 r2 : ℕ) → ((r ≡ true) ↔ SeriesParallelSharp4Rat r1 r2) → r ≡ sharp4_b r1 r2
+bool_eq_sh4 r r1 r2 h =
+    bool_eq_of_iff r _ (λ hr. (sharp4_b_iff r1 r2).1 (h.0 hr),
+                        λ hb. h.1 ((sharp4_b_iff r1 r2).0 hb))
+
+bool_eq_lead : (r : Bool) (r1 r2 lr : ℕ) → ((r ≡ true) ↔ EqualVoltageLeadValid r1 r2 lr) → r ≡ lead_valid_b r1 r2 lr
+bool_eq_lead r r1 r2 lr h =
+    bool_eq_of_iff r _ (λ hr. (lead_valid_b_iff r1 r2 lr).1 (h.0 hr),
+                        λ hb. h.1 ((lead_valid_b_iff r1 r2 lr).0 hb))
+
+bool_eq_b3 : (r : Bool) (r1 r2 r3 : ℕ) → ((r ≡ true) ↔ ThreeBranchSubUnitRat r1 r2 r3) → r ≡ three_branch_sub_unit_b r1 r2 r3
+bool_eq_b3 r r1 r2 r3 h =
+    bool_eq_of_iff r _ (λ hr. (three_branch_sub_unit_b_iff r1 r2 r3).1 (h.0 hr),
+                        λ hb. h.1 ((three_branch_sub_unit_b_iff r1 r2 r3).0 hb))
+
+pub is_parallel_int_closed-overflow_mul-result {𝓁} :
+    is_parallel_int_closed-overflow_mul-result-goal {𝓁}
+is_parallel_int_closed-overflow_mul-result known =
+    let hqs : known.q.result * known.s.result
+              ≡ ((known.args.r1 * known.args.r2) / (known.args.r1 + known.args.r2))
+                * (known.args.r1 + known.args.r2) =
+      ap₂ ◌*◌ (known.q.is ∙ ap₂ ◌/◌ known.p.is known.s.is) known.s.is in
+    let hle : ((known.args.r1 * known.args.r2) / (known.args.r1 + known.args.r2))
+              * (known.args.r1 + known.args.r2)
+              ≤ known.args.r1 * known.args.r2 =
+      div-mul-le_self (known.args.r1 * known.args.r2) (known.args.r1 + known.args.r2) in
+    let hbound : known.args.r1 * known.args.r2 ≤ 65535 * 65535 =
+      u16_mul_u64_bound known.args.r1 known.args.r2 omega omega in
+    omega (hqs, hle, hbound)
+
+pub evaluate_parallel_flags-returns {𝓁} : evaluate_parallel_flags-returns-goal {𝓁}
+evaluate_parallel_flags-returns known =
+    let r1 = known.args.r1 in
+    let r2 = known.args.r2 in
+    let r3 = known.args.r3 in
+    let lr = known.args.lead_r in
+    let e0 = known.mask_bit-b0.ensures.value ∙ ap (λ b. flag_bit b 1) (bool_eq_def _ r1 r2 known.is_parallel_defined.ensures.value) in
+    let e1 = known.mask_bit-b1.ensures.value ∙ ap (λ b. flag_bit b 2) (bool_eq_bp _ r1 r2 known.is_both_positive.ensures.value) in
+    let e2 = known.mask_bit-b2.ensures.value ∙ ap (λ b. flag_bit b 4) (bool_eq_ss _ r1 r2 known.is_single_short.ensures.value) in
+    let e3 = known.mask_bit-b3.ensures.value ∙ ap (λ b. flag_bit b 8) (bool_eq_int _ r1 r2 known.is_parallel_int_closed.ensures.value) in
+    let e4 = known.mask_bit-b4.ensures.value ∙ ap (λ b. flag_bit b 16) (bool_eq_flr _ r1 r2 known.is_floor_collapses_to_zero.ensures.value) in
+    let e5 = known.mask_bit-b5.ensures.value ∙ ap (λ b. flag_bit b 32) (bool_eq_sh4 _ r1 r2 known.is_series_parallel_sharp4.ensures.value) in
+    let e6 = known.mask_bit-b6.ensures.value ∙ ap (λ b. flag_bit b 64) (bool_eq_lead _ r1 r2 lr known.is_equal_voltage_lead_valid.ensures.value) in
+    let e7 = known.mask_bit-b7.ensures.value ∙ ap (λ b. flag_bit b 128) (bool_eq_b3 _ r1 r2 r3 known.is_three_branch_sub_unit.ensures.value) in
+    λ i. ((((((e0 i + e1 i) + e2 i) + e3 i) + e4 i) + e5 i) + e6 i) + e7 i
+
+pub ruleset default_tactic = (
+    auto,
+    u16_mul_u64_bound,
+    u16_sum_u64_bound,
+    u16_cube_u64_bound,
+    u16_quartic_u64_bound,
+    flag_bit_bound,
+    parallel_int_closed_iff_nat,
+    floor_collapses_zero_iff_nat,
+    sharp4_iff_nat,
+    three_branch_sub_unit_iff_nat,
+    parallel_defined_b_true,
+    parallel_defined_b_false
+)
