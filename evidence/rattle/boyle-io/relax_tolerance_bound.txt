@@ -1,0 +1,96 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_boyle_io_yeonjzwn/app:boyle_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_boyle_io_yeonjzwn/app:boyle_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_boyle_io_yeonjzwn/app:boyle_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_boyle_io_yeonjzwn/core/BUILD.bazel:3:15: Checking the theorem of //osc_boyle_io_yeonjzwn/core:openscilang_boyle_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_boyle_io_yeonjzwn/core:openscilang_boyle_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_boyle_core --output bazel-out/k8-fastbuild/bin/osc_boyle_io_yeonjzwn/core/openscilang_boyle_core.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `boyle_within_tolerance` has goals that its tactic doesn't prove
+  --> osc_boyle_io_yeonjzwn/core/src/lib.rt:33:1
+   |
+33 | pub fn boyle_within_tolerance(p1: u16, v1: u16, p2: u16, v2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { p1 : ℕ; v1 : ℕ; p2 : ℕ; v2 : ℕ; }
+      ranges : { p1 : args.p1 < (2 ^ 16); v1 : args.v1 < (2 ^ 16); p2 : args.p2 < (2 ^ 16); v2 : args.v2 < (2 ^ 16); }
+      if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+      if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+      if-p2-eq0 : { is : ¬ (args.p2 ≡ 0); }
+      if-v2-eq0 : { is : ¬ (args.v2 ≡ 0); }
+      pv_product : { result : ℕ; ensures : { value : ⟦result ≡ p * v⟧ where p = args.p1, v = args.v1, result = pv_product.result; }; range : pv_product.result < (2 ^ 32); }
+      pv1 : { result : ℕ; is : pv1.result ≡ pv_product.result; range : pv1.result < (2 ^ 64); }
+      pv_product-else-v2-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ p * v⟧ where p = args.p2, v = args.v2, result = pv_product-else-v2-eq0.result; }; range : pv_product-else-v2-eq0.result < (2 ^ 32); }
+      pv2 : { result : ℕ; is : pv2.result ≡ pv_product-else-v2-eq0.result; range : pv2.result < (2 ^ 64); }
+      if-pv1-pv2 : { is : (79 * pv1.result) ≤ (80 * pv2.result); }
+      -- no longer known: if-p1-eq0, if-v1-eq0, if-p2-eq0, if-v2-eq0, pv_product, pv1, pv_product-else-v2-eq0, pv2, if-pv1-pv2
+      after-if-p1-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-p1-eq0-2 : { branch :
+        | inl way
+          after-if-p1-eq0-3 : { branch :
+          | inl way
+            after-if-p1-eq0-4 : { branch :
+            | inl way
+              if-p1-eq0 : { is : args.p1 ≡ 0; }
+            | inr way
+              if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+              if-v1-eq0 : { is : args.v1 ≡ 0; }
+            }
+          | inr way
+            if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+            if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+            if-p2-eq0 : { is : args.p2 ≡ 0; }
+          }
+        | inr way
+          if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+          if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+          if-p2-eq0 : { is : ¬ (args.p2 ≡ 0); }
+          if-v2-eq0 : { is : args.v2 ≡ 0; }
+        }
+        value-is : after-if-p1-eq0.value ≡ false
+      | inr way
+        if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+        if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+        if-p2-eq0 : { is : ¬ (args.p2 ≡ 0); }
+        if-v2-eq0 : { is : ¬ (args.v2 ≡ 0); }
+        pv_product : { result : ℕ; ensures : { value : ⟦result ≡ p * v⟧ where p = args.p1, v = args.v1, result = pv_product.result; }; range : pv_product.result < (2 ^ 32); }
+        pv1 : { result : ℕ; is : pv1.result ≡ pv_product.result; range : pv1.result < (2 ^ 64); }
+        pv_product-else-v2-eq0 : { result : ℕ; ensures : { value : ⟦result ≡ p * v⟧ where p = args.p2, v = args.v2, result = pv_product-else-v2-eq0.result; }; range : pv_product-else-v2-eq0.result < (2 ^ 32); }
+        pv2 : { result : ℕ; is : pv2.result ≡ pv_product-else-v2-eq0.result; range : pv2.result < (2 ^ 64); }
+        after-if-pv1-pv2 : { value : Bool; branch :
+        | inl way
+          if-pv1-pv2 : { is : (79 * pv1.result) ≤ (80 * pv2.result); }
+          if-pv2-pv1 : { is : (80 * pv2.result) ≤ (82 * pv1.result); }
+          value-is : after-if-pv1-pv2.value ≡ true
+        | inr way
+          not-then-pv1-pv2 : { branch :
+          | inl way
+            if-pv1-pv2 : { is : (80 * pv2.result) < (79 * pv1.result); }
+          | inr way
+            if-pv1-pv2 : { is : (79 * pv1.result) ≤ (80 * pv2.result); }
+            if-pv2-pv1 : { is : (82 * pv1.result) < (80 * pv2.result); }
+          }
+          value-is : after-if-pv1-pv2.value ≡ false
+        }
+        value-is : after-if-p1-eq0.value ≡ after-if-pv1-pv2.value
+      }
+    goal returns, line 43 : ⟦(result ≡ true) ↔ specs.BoyleWithinTolRat p1 v1 p2 v2⟧ where p1 = args.p1, v1 = args.v1, p2 = args.p2, v2 = args.v2, result = after-if-p1-eq0.value
+    goal returns-clause-cleared, line 43 : ⟦(result ≡ true) ↔ specs.BoyleWithinTolNat p1 v1 p2 v2⟧ where p1 = args.p1, v1 = args.v1, p2 = args.p2, v2 = args.v2, result = after-if-p1-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_boyle_core.crate.needs use boyle_within_tolerance-returns-goal
+      pub boyle_within_tolerance-returns {𝓁} : boyle_within_tolerance-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      boyle_within_tolerance-returns known = grind_qf
+
+found 1 error
+Target //osc_boyle_io_yeonjzwn/app:boyle_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.226s, Critical Path: 1.09s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

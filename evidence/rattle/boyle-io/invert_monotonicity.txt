@@ -1,0 +1,57 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_boyle_io_t8w_tiup/app:boyle_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_boyle_io_t8w_tiup/app:boyle_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_boyle_io_t8w_tiup/app:boyle_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_boyle_io_t8w_tiup/core/BUILD.bazel:3:15: Checking the theorem of //osc_boyle_io_t8w_tiup/core:openscilang_boyle_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_boyle_io_t8w_tiup/core:openscilang_boyle_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_boyle_core --output bazel-out/k8-fastbuild/bin/osc_boyle_io_t8w_tiup/core/openscilang_boyle_core.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `boyle_compression_raises_pressure` has goals that its tactic doesn't prove
+  --> osc_boyle_io_t8w_tiup/core/src/lib.rt:50:1
+   |
+50 | pub fn boyle_compression_raises_pressure(p1: u16, v1: u16, v2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { p1 : ℕ; v1 : ℕ; v2 : ℕ; }
+      ranges : { p1 : args.p1 < (2 ^ 16); v1 : args.v1 < (2 ^ 16); v2 : args.v2 < (2 ^ 16); }
+      after-if-p1-eq0 : { value : Bool; branch :
+      | inl way
+        after-if-p1-eq0-2 : { branch :
+        | inl way
+          after-if-p1-eq0-3 : { branch :
+          | inl way
+            if-p1-eq0 : { is : args.p1 ≡ 0; }
+          | inr way
+            if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+            if-v1-eq0 : { is : args.v1 ≡ 0; }
+          }
+        | inr way
+          if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+          if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+          if-v2-eq0 : { is : args.v2 ≡ 0; }
+        }
+        value-is : after-if-p1-eq0.value ≡ false
+      | inr way
+        if-p1-eq0 : { is : ¬ (args.p1 ≡ 0); }
+        if-v1-eq0 : { is : ¬ (args.v1 ≡ 0); }
+        if-v2-eq0 : { is : ¬ (args.v2 ≡ 0); }
+        value-is : after-if-p1-eq0.value ≡ ltb args.v1 args.v2
+      }
+    goal returns, line 57 : ⟦(result ≡ true) ↔ specs.PredictedExceedsInitial p1 v1 v2⟧ where p1 = args.p1, v1 = args.v1, v2 = args.v2, result = after-if-p1-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_boyle_core.crate.needs use boyle_compression_raises_pressure-returns-goal
+      pub boyle_compression_raises_pressure-returns {𝓁} : boyle_compression_raises_pressure-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      boyle_compression_raises_pressure-returns known = grind_qf
+
+found 1 error
+Target //osc_boyle_io_t8w_tiup/app:boyle_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.434s, Critical Path: 1.31s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

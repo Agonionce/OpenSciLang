@@ -1,0 +1,4 @@
+core/BUILD.bazel text eol=lf
+app/BUILD.bazel text eol=lf
+verify_boyle_io.py text eol=lf
+replay_boyle_io.py text eol=lf
