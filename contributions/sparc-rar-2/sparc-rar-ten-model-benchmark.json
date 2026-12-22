@@ -15,6 +15,7 @@
     ],
     "limitations": [
       "The parameters are the rounded values printed in Table 1. The SPARC data were not refitted, so nothing here re-ranks the functions or tests their likelihoods.",
+      "The tool gives no value within 1e-9 of a cusp, where double precision loses the rank 2 slope. Outside that gap, 75-digit decimal checks of ranks 1–6 near their cusps agree to better than 1e-7.",
       "The bracketed ranges use only the corners of the rounding box. They are a sensitivity check, not bounds, and they are not the fit uncertainties.",
       "The y < x intervals come from a 401-point logarithmic grid above x = 0.05 refined by bisection, not from a proof. Ranks 1 and 3 also dip below y = x where |x − 0.02| is under about 5e-7.",
       "y < x would require negative missing mass only under Newtonian gravity with accurate baryonic masses. That reading is not tested here.",

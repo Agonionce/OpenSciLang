@@ -35,14 +35,14 @@ class SparcRarBenchmarkTests(unittest.TestCase):
     def test_rank2_slope_changes_sign_only_at_its_cusp(self):
         cusp = rar.MODELS[2].singular(*rar.MODELS[2].theta)
         self.assertAlmostEqual(cusp, 0.0225198886418848, places=14)
-        for x in (rar.X_MIN, 0.02, cusp * (1 - 1e-12)):
+        for x in (rar.X_MIN, 0.02, cusp - 2e-9):
             self.assertLess(rar.evaluate(2, x)[1], 0)
-        for x in (cusp * (1 + 1e-12), 0.1, 1.0, rar.X_MAX):
+        for x in (cusp + 2e-9, 0.1, 1.0, rar.X_MAX):
             self.assertGreater(rar.evaluate(2, x)[1], 0)
-        # 70-digit mpmath derivative at the cusp rounded to six digits.
-        y, slope = rar.evaluate(2, 0.0225199)
-        self.assertAlmostEqual(y, 0.0235483900321126, places=10)
-        self.assertAlmostEqual(slope / 31175.6041831749, 1, delta=1e-7)
+        # 75-digit decimal derivative 1.06e-9 above the cusp, next to the excluded gap.
+        y, slope = rar.evaluate(2, 0.0225198897)
+        self.assertAlmostEqual(y, 0.0229575344141181, places=10)
+        self.assertAlmostEqual(slope / 146061.308002948, 1, delta=1e-7)
 
     def test_rank8_slope_keeps_the_square_root_term(self):
         # Without it the slope would be only 0.72 x / y.
@@ -73,13 +73,15 @@ class SparcRarBenchmarkTests(unittest.TestCase):
         for rank in rar.MODELS:
             self.assertEqual(rar.evaluate(rank, rar.X_MIN)[1] < 0, rank <= 5)
 
-    def test_rejects_x_outside_the_data_and_at_a_cusp(self):
+    def test_rejects_x_outside_the_data_and_near_a_cusp(self):
         for x in (0.0083, 65.5, 0.0, -1.0, inf, float("nan")):
             with self.assertRaisesRegex(ValueError, "data range"):
                 rar.evaluate(7, x)
         for rank in (1, 2, 3, 4, 5, 6):
-            with self.assertRaisesRegex(ValueError, "cusp"):
-                rar.evaluate(rank, rar.MODELS[rank].singular(*rar.MODELS[rank].theta))
+            cusp = rar.MODELS[rank].singular(*rar.MODELS[rank].theta)
+            for x in (cusp - 9e-10, cusp, cusp + 1e-16, cusp + 9e-10):
+                with self.assertRaisesRegex(ValueError, "cusp"):
+                    rar.evaluate(rank, x)
 
     def test_intervals_below_the_baryonic_line(self):
         expected = {1: (14.4937, 65.4), 5: (9.819, 65.4), 6: (9.302, 29.971), 8: (12.753, 65.4), 9: (9.339, 38.120)}

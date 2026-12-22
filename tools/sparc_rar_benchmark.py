@@ -5,8 +5,8 @@ parameters are from Table 1 (p. 8), limiting slopes from Table B1 (p. 15), and
 the data range from p. 7. Here x = g_bar and y = g_obs, both in 1e-10 m/s^2,
 and the slope is d ln y / d ln x.
 
-Only the printed parameters are supported, for x inside the data range. The
-limits x -> 0 and x -> infinity come from closed forms. Table 1 rounds its
+Only the printed parameters are supported, for x inside the data range and at
+least 1e-9 from a cusp. The limits x -> 0 and x -> infinity use closed forms. Table 1 rounds its
 parameters, so `corner_range` repeats a quantity with every parameter moved to
 either end of its rounding interval. That is a sensitivity check, not a bound.
 """
@@ -16,6 +16,7 @@ from math import exp, inf, log, sqrt
 from typing import Callable, NamedTuple
 
 X_MIN, X_MAX = 0.00832, 65.4
+CUSP_GAP = 1e-9  # closer than this, rounding spoils the rank 2 slope
 BAND_MIN = 0.05  # above every cusp near x = 0.02, also at the rounding corners
 
 
@@ -109,16 +110,16 @@ MODELS = {
 def evaluate(rank, x):
     """Return (y, slope) at the printed parameters, for x in the data range.
 
-    There is no slope at a cusp. The rank 2 cusp is irrational, so x within
-    about 1e-16 of it counts as the cusp in double precision.
+    There is no slope at a cusp, so x within CUSP_GAP of one is rejected.
+    Outside that gap the relative error stays below about 1e-7.
     """
     model = MODELS[rank]
     if not X_MIN <= x <= X_MAX:
         raise ValueError(f"x must lie in the data range [{X_MIN}, {X_MAX}]")
-    try:
-        return model.curve(x, *model.theta)
-    except ZeroDivisionError:
-        raise ValueError(f"rank {rank} has no slope at its cusp, x = {x!r}") from None
+    cusp = model.singular(*model.theta)
+    if cusp is not None and abs(x - cusp) < CUSP_GAP:
+        raise ValueError(f"x is within {CUSP_GAP:g} of the rank {rank} cusp at {cusp:.12g}")
+    return model.curve(x, *model.theta)
 
 
 def limits(rank):
@@ -174,7 +175,7 @@ def report():
     lines = [
         "Ten best SPARC RAR functions at the printed Table 1 parameters (arXiv:2301.04368v2)",
         "Slopes d ln y/d ln x; brackets give the range over the rounding corners",
-        "rank   s-     s(x_min)                 s(x_max)                s+    y(0+)   y/x(inf)  y/x(x_max)  cusp     y<x in [0.05, 65.4]",
+        "rank   s-     s(x_min)                 s(x_max)                s+    y(0+)   y/x(inf)  y/x(x_max)  singular y<x in [0.05, 65.4]",
     ]
     for rank, model in MODELS.items():
         s_low, s_high, floor, ratio = limits(rank)
@@ -182,11 +183,11 @@ def report():
         for x in (X_MIN, X_MAX):
             low, high = corner_range(rank, lambda *t: model.curve(x, *t)[1])
             cells.append(f"{evaluate(rank, x)[1]:6.3f} [{low:6.3f},{high:6.3f}]")
-        cusp, band = model.singular(*model.theta), below_baryons(rank)
+        singular, band = model.singular(*model.theta), below_baryons(rank)
         hits = sum(below_baryons(rank, theta) is not None for theta in corners(rank))
         lines.append(
             f"{rank:>4} {s_low:6.3f}  {cells[0]}  {cells[1]}  {s_high:6.3f}  {floor:6.4f}  {ratio:7.3f}  "
-            f"{evaluate(rank, X_MAX)[0] / X_MAX:9.4f}  {'none' if cusp is None else format(cusp, '.4g'):>7}  "
+            f"{evaluate(rank, X_MAX)[0] / X_MAX:9.4f}  {'none' if singular is None else format(singular, '.4g'):>7}  "
             + (f"{band[0]:.3f} to {band[1]:.3f}" if band else "never")
             + f" ({hits}/{len(corners(rank))} corners)"
         )
