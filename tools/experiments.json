@@ -1,5 +1,24 @@
 [
   {
+    "path": "cosmogen.html",
+    "updated": "2026-12-22T06:00:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/cosmogen-1/cosmogen-twenty-model-benchmark.json",
+    "en": {
+      "topic": "Cosmology",
+      "title": "Twenty dark-energy formulas fit the past. Which ones break later?",
+      "question": "Table 2 of arXiv:2509.15453v2 lists 20 fitted formulas for the density of dark energy. As the universe expands beyond today, which of them hit a pole or turn negative?",
+      "check": "Put the printed constant into each denominator and look for a zero at a scale factor above 1. Then compare ranks 2 and 20, which share one shape.",
+      "credit": "@GavinNull · #555"
+    },
+    "zh": {
+      "topic": "宇宙学",
+      "title": "二十个暗能量公式拟合了过去，哪些会在未来失效？",
+      "question": "arXiv:2509.15453v2 的表 2 列出 20 个拟合得到的暗能量密度公式。宇宙从今天继续膨胀，哪些公式会遇到极点或变为负值？",
+      "check": "把刊印的常数代入各个分母，查找尺度因子大于 1 时的零点。再对比形状相同的第 2 名和第 20 名。",
+      "credit": "@GavinNull · #555"
+    }
+  },
+  {
     "path": "sparc-rar.html",
     "updated": "2026-12-21T12:00:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/311",

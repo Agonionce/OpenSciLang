@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-21T12:00:00Z</updated>
+  <updated>2026-12-22T06:00:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html</id>
+    <title>二十个暗能量公式拟合了过去，哪些会在未来失效？</title>
+    <updated>2026-12-22T06:00:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html" type="text/html" />
+    <category term="宇宙学" />
+    <summary>arXiv:2509.15453v2 的表 2 列出 20 个拟合得到的暗能量密度公式。宇宙从今天继续膨胀，哪些公式会遇到极点或变为负值？</summary>
+    <content type="html">&lt;p&gt;arXiv:2509.15453v2 的表 2 列出 20 个拟合得到的暗能量密度公式。宇宙从今天继续膨胀，哪些公式会遇到极点或变为负值？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/cosmogen.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;把刊印的常数代入各个分母，查找尺度因子大于 1 时的零点。再对比形状相同的第 2 名和第 20 名。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/cosmogen-1/cosmogen-twenty-model-benchmark.json"&gt;@GavinNull · #555&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html</id>
     <title>十条公式拟合同一批星系，哪几条两端都合理？</title>
