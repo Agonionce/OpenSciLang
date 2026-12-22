@@ -1,0 +1,65 @@
+-- First-principles kinematics specifications for Galileo's odd-number law
+-- (Dialogues Concerning Two New Sciences, Third Day, Theorem II, Corollary I).
+--
+-- Anti-cheating design: interval displacements are defined solely by taking
+-- differences of the exact kinematic law s(t) = v0 * t + (1/2) * a * t^2
+-- in native.Rat (and its exact denominator-cleared doubled form 2 * s(t) in N).
+-- No odd-number factor (2k + 1 or 2n - 1) appears anywhere in specs/Lib.antt;
+-- both Galileo's odd-number law and its premise-failure identities are proved
+-- from these definitions in proofs/Lib.antt.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌
+from native.Rat use nat, ℚ, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌
+from std.Path use ◌≡◌
+
+-- Exact rational displacement s(v0, a, t) = v0 * t + (1/2) * a * t^2.
+abbrev pub disp_rat : ℕ → ℕ → ℕ → ℚ
+disp_rat v0 a t = nat v0 *ℚ nat t +ℚ (1 // 2) *ℚ (nat a *ℚ (nat t *ℚ nat t))
+
+-- Exact rational displacement over [t0, t0 + dt]: s(t0 + dt) - s(t0).
+abbrev pub interval_disp_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+interval_disp_rat v0 a t0 dt = disp_rat v0 a (t0 + dt) -ℚ disp_rat v0 a t0
+
+-- Exact rational displacement during equal step k (0-indexed: [k*dt, (k+1)*dt]).
+abbrev pub step_disp_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+step_disp_rat v0 a dt k = interval_disp_rat v0 a (k * dt) dt
+
+-- Piecewise non-constant acceleration from rest: acceleration a1 on [0, dt]
+-- reaches velocity v1 = a1 * dt, then acceleration a2 acts on [dt, 2*dt].
+abbrev pub piecewise_second_rat : ℕ → ℕ → ℕ → ℚ
+piecewise_second_rat a1 a2 dt = disp_rat (a1 * dt) a2 dt
+
+-- Exact denominator-cleared doubled displacement 2 * s(v0, a, t) in N.
+abbrev pub doubled_disp : ℕ → ℕ → ℕ → ℕ
+doubled_disp v0 a t = 2 * v0 * t + a * (t * t)
+
+-- Exact doubled displacement over [t0, t0 + dt]: 2*s(t0 + dt) - 2*s(t0).
+abbrev pub interval_doubled_disp : ℕ → ℕ → ℕ → ℕ → ℕ
+interval_doubled_disp v0 a t0 dt = doubled_disp v0 a (t0 + dt) - doubled_disp v0 a t0
+
+-- Exact doubled displacement during equal step k (0-indexed: [k*dt, (k+1)*dt]).
+abbrev pub step_doubled_disp : ℕ → ℕ → ℕ → ℕ → ℕ
+step_doubled_disp v0 a dt k = interval_doubled_disp v0 a (k * dt) dt
+
+-- Exact doubled displacement on the second equal interval under piecewise (a1, a2).
+abbrev pub piecewise_second_doubled : ℕ → ℕ → ℕ → ℕ
+piecewise_second_doubled a1 a2 dt = doubled_disp (a1 * dt) a2 dt
+
+-- Single-step discrete integrators on [k*dt, (k+1)*dt], doubled to avoid /2:
+-- v_k = v0 + a * (k * dt), v_{k+1} = v0 + a * ((k + 1) * dt).
+abbrev pub euler_left_doubled : ℕ → ℕ → ℕ → ℕ → ℕ
+euler_left_doubled v0 a dt k = 2 * (v0 + a * (k * dt)) * dt
+
+abbrev pub euler_right_doubled : ℕ → ℕ → ℕ → ℕ → ℕ
+euler_right_doubled v0 a dt k = 2 * (v0 + a * ((k + 1) * dt)) * dt
+
+abbrev pub trapezoid_doubled : ℕ → ℕ → ℕ → ℕ → ℕ
+trapezoid_doubled v0 a dt k =
+    ((v0 + a * (k * dt)) + (v0 + a * ((k + 1) * dt))) * dt
+
+-- Sufficient non-degenerate physical premises for Galileo's odd-number law
+-- on two consecutive intervals [0, dt1] (accel a1) and [dt1, dt1 + dt2] (accel a2):
+-- starting from rest, positive equal time steps, positive constant acceleration.
+abbrev pub galileo_premises : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+galileo_premises v0 dt1 dt2 a1 a2 =
+    (v0 ≡ 0) × (0 < dt1) × (dt1 ≡ dt2) × (0 < a1) × (a1 ≡ a2)

@@ -1,0 +1,83 @@
+-- Loop invariants and termination measures for `galileo_io`.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.galileo_io.crate.given use
+    encode_chunk-given, shift_tail-given, stream_galileo-given, write_all-given
+from Rattle.galileo_io.specs use
+    Behind, byte0, byte1, byte2, byte3, byte4, bytes_in, frame_doubled, frame_status, rem_tail
+from native.List use get_or, length, take
+from std.List use []
+from std.Path use ◌≡◌
+
+abbrev pub encode_chunk {𝓁} : encode_chunk-given {𝓁, _}
+encode_chunk = record {
+  loop-index = λ now.
+      (now.index ≤ now.args.frames)
+      × ((k : ℕ)
+          → k < now.index
+          → (get_or now.dst.old (6 * k) 0
+              ≡ frame_status
+                  (get_or now.args.src.now (4 * k) 0)
+                  (get_or now.args.src.now (4 * k + 1) 0)
+                  (get_or now.args.src.now (4 * k + 2) 0))
+            × (get_or now.dst.old (6 * k + 1) 0
+              ≡ byte0 (frame_doubled
+                  (get_or now.args.src.now (4 * k) 0)
+                  (get_or now.args.src.now (4 * k + 1) 0)
+                  (get_or now.args.src.now (4 * k + 2) 0)
+                  (get_or now.args.src.now (4 * k + 3) 0)))
+            × (get_or now.dst.old (6 * k + 2) 0
+              ≡ byte1 (frame_doubled
+                  (get_or now.args.src.now (4 * k) 0)
+                  (get_or now.args.src.now (4 * k + 1) 0)
+                  (get_or now.args.src.now (4 * k + 2) 0)
+                  (get_or now.args.src.now (4 * k + 3) 0)))
+            × (get_or now.dst.old (6 * k + 3) 0
+              ≡ byte2 (frame_doubled
+                  (get_or now.args.src.now (4 * k) 0)
+                  (get_or now.args.src.now (4 * k + 1) 0)
+                  (get_or now.args.src.now (4 * k + 2) 0)
+                  (get_or now.args.src.now (4 * k + 3) 0)))
+            × (get_or now.dst.old (6 * k + 4) 0
+              ≡ byte3 (frame_doubled
+                  (get_or now.args.src.now (4 * k) 0)
+                  (get_or now.args.src.now (4 * k + 1) 0)
+                  (get_or now.args.src.now (4 * k + 2) 0)
+                  (get_or now.args.src.now (4 * k + 3) 0)))
+            × (get_or now.dst.old (6 * k + 5) 0
+              ≡ byte4 (frame_doubled
+                  (get_or now.args.src.now (4 * k) 0)
+                  (get_or now.args.src.now (4 * k + 1) 0)
+                  (get_or now.args.src.now (4 * k + 2) 0)
+                  (get_or now.args.src.now (4 * k + 3) 0))));
+  loop-index-measure = λ now. now.args.frames - now.index;
+}
+
+abbrev pub shift_tail {𝓁} : shift_tail-given {𝓁, _}
+shift_tail = record {
+  loop-i = λ now.
+      (now.i ≤ now.args.rem)
+      × ((k : ℕ) → k < now.i
+          → get_or now.buf.old k 0 ≡ get_or now.args.buf.old (now.args.consumed + k) 0)
+      × ((k : ℕ) → now.args.consumed ≤ k → k < now.args.consumed + now.args.rem
+          → get_or now.buf.old k 0 ≡ get_or now.args.buf.old k 0);
+  loop-i-measure = λ now. now.args.rem - now.i;
+}
+
+abbrev pub write_all {𝓁} : write_all-given {𝓁, _}
+write_all = record {
+  loop-bytes = λ now.
+      Behind now.io.now now.bytes.now
+      × (length now.bytes.now ≤ 6144)
+      × (bytes_in 0 now.io.now ≡ bytes_in 0 now.io.old);
+}
+
+abbrev pub stream_galileo {𝓁} : stream_galileo-given {𝓁, _}
+stream_galileo = record {
+  loop-in_buf = λ now.
+      Behind now.io.now []
+      × (now.carry ≤ 3)
+      × (take now.carry now.in_buf ≡ rem_tail (bytes_in 0 now.io.now));
+}
