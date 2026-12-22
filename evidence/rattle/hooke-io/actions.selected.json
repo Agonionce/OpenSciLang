@@ -1,0 +1,528 @@
+[
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "5efa13f87e2e6197dc31e21e8ae47808c804a2352827e494ad91b244cba2cc58",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1928893"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/core:openscilang_hooke_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "3dd341438eaa8c238fa5d0a48db22228835d5fa404113ce227f7b6af32959033",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2109567"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.typing"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "5efa13f87e2e6197dc31e21e8ae47808c804a2352827e494ad91b244cba2cc58",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1928893"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.theorem"
+      }
+    ],
+    "mnemonic": "RattleTyping",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/core:openscilang_hooke_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "ebc352338914842ff1801b96567b9e523bc1f201ef2415e8fd2f15b3c78a8ce2",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2917622"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/app:hooke_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "04b7e6ebc544ddb3d15b51f24c0834bcde632b050e91c7f79702d504e0648e44",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83872"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "hooke_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "3dd341438eaa8c238fa5d0a48db22228835d5fa404113ce227f7b6af32959033",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2109567"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "ebc352338914842ff1801b96567b9e523bc1f201ef2415e8fd2f15b3c78a8ce2",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2917622"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/app:hooke_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "04b7e6ebc544ddb3d15b51f24c0834bcde632b050e91c7f79702d504e0648e44",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83872"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "04b7e6ebc544ddb3d15b51f24c0834bcde632b050e91c7f79702d504e0648e44",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83872"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/app:hooke_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "ebc352338914842ff1801b96567b9e523bc1f201ef2415e8fd2f15b3c78a8ce2",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2917622"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/app:hooke_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "0f4531befe5c0b85f7857ac5b507a02e2d422620977a51684de12478af6abf17",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "67608"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "hooke_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "-O3",
+      "--whole-program",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "3dd341438eaa8c238fa5d0a48db22228835d5fa404113ce227f7b6af32959033",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2109567"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/core/openscilang_hooke_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "ebc352338914842ff1801b96567b9e523bc1f201ef2415e8fd2f15b3c78a8ce2",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2917622"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/app:hooke_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "0f4531befe5c0b85f7857ac5b507a02e2d422620977a51684de12478af6abf17",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "67608"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "0f4531befe5c0b85f7857ac5b507a02e2d422620977a51684de12478af6abf17",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "67608"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_0_go3rnue6/app/hooke_io.o3.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_hooke_io_fb66a0_0_go3rnue6/app:hooke_io.o3"
+  }
+]
