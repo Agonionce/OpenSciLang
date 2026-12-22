@@ -1,0 +1,1568 @@
+-- Zero-axiom proofs for Stage 2/3 Kirchhoff's Circuit Laws & Wheatstone Bridge
+-- (`openscilang_kirchhoff_core`; G. Kirchhoff, *Annalen der Physik und Chemie*,
+-- Bd. 64, 1845, pp. 513-514 & Taf. V Fig. 4; Featured Task #21).
+--
+-- Proves with zero axioms:
+--   1. Ring-and-order isomorphism `to_ni : RattleIntegers.Integer.ℤ -> native.Int.ℤ`
+--      and exact signed rational homomorphism `int_over_nat : ℤ → ℕ → native.Rat.ℚ`.
+--   2. First Law (KCL) rank-(n-1) redundancy in both ℤ and native.Rat (ℚ), plus
+--      single-loop Ohm reduction `S * (w1 + w2) = K`.
+--   3. Second Law (KVL) in both ℤ and native.Rat (ℚ): inner-to-outer cancellation,
+--      Kirchhoff 1845 p. 514 potential telescoping, and exact `-2*I5*w5` discrepancy
+--      of the erroneous Loop-2 sign (`-30/3203 V` in ℚ at `w2 = 21`).
+--   4. Tellegen passive uniqueness (`passive_zero_battery_forces_all_zero_rat`):
+--      with positive resistors `w1..w5 > 0`, full KCL + KVL, and `Ib = 0`, all five
+--      branch currents vanish (`I1 = I2 = I3 = I4 = I5 = 0`).
+--   5. Full bidirectional Wheatstone bridge theorem (`wheatstone_null_iff_balanced_rat`):
+--      under `StrictBridgeStateRat` (`denom > 0`, `w1..w5 > 0`, `Ib != 0`, KCL, KVL),
+--      `BridgeBalancedRat w1 w2 w3 w4 <-> (I5 = 0)` directly in `native.Rat` (ℚ).
+--   6. Exact `↔` bridge for all 7 output flag bits against their pure `native.Rat`
+--      specifications, plus overflow-free `i64`/`u64` bounds and two's-complement wire codecs.
+--   7. Explicit PR #476 Finding #5 rejection proofs (`w = (0,0,0,0,0)`, shorted `w5 = 0`,
+--      zero-current unbalanced bridge, `denom = 0`) and primary Kirchhoff 1845 historical
+--      witnesses, `i32` wrap-to-zero `-2^32` witness, and `f64` `2^27` false-positive rejection.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_kirchhoff_core.crate.needs use
+    loop2_wrong_sign_diff-returns-goal, strict_battery_kvl-returns-goal,
+    strict_bridge_kcl-returns-goal, strict_bridge_kvl-returns-goal,
+    strict_null_balanced-returns-goal, strict_wheatstone_balanced-returns-goal
+from Rattle.openscilang_kirchhoff_core.specs use
+    BatteryKvlRat, BridgeBalancedNat, BridgeBalancedRat, BridgeKclHolds, BridgeKclRat,
+    BridgeKvlHolds, BridgeKvlRat, BridgeTransposeRat, Loop2WrongDiffRat, StrictBatteryKvlRat,
+    StrictBridgeBalancedRat, StrictBridgeKclRat, StrictBridgeKvlRat, StrictBridgeStateRat,
+    StrictNullBalancedRat, ValidBridgeParams, ValidBridgeResistors4, ValidBridgeResistors5,
+    bridge_flags_spec, bridge_node_a_res, bridge_node_b_res, bridge_node_c_res, bridge_node_d_res,
+    flag_bit, i16_le, i32_le, i64_twos_nat, int_over_nat, kvl_battery_lhs_rat, kvl_battery_res,
+    kvl_loop1_rat, kvl_loop1_res, kvl_loop2_rat, kvl_loop2_res, kvl_loop2_wrong_rat,
+    kvl_loop2_wrong_res, kvl_outer_res, nat_pos_b, node_a_rat, node_b_rat, node_c_rat, node_d_rat,
+    ohm_drop, ohm_drop_rat, rat_eqb, strict_balanced_rat_b, strict_battery_rat_b, strict_kcl_rat_b,
+    strict_kvl_rat_b, strict_null_bal_rat_b, u16_le, u16_to_i16_z, u32_le, u32_to_i32_z,
+    valid_params_b, valid_resistors5_b, wrong_sign_diff_rat_b, z_nonzero_b
+from RattleIntegers.Integer use
+    neg_ℤ, negsuc, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌, ◌<ℤ◌, ◌≤ℤ◌
+from RattleIntegers.Proofs.Integer use integers
+use native.Int as NI
+from native.Bool use leb, leb-eq-false_iff, leb-eq-true_iff
+from native.Nat use mul-le-mul, mul-pos, suc-pred-eq_of_pos
+from native.Rat use
+    Below-of_≤, ≤_of_Below, field_computes, ind₂, leb as rat_leb, leb→≤, mk, nat, neg, sound,
+    ≤→leb, ℚ, ℚ_set, 𝟘, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+from native.Rat.Frac use frac
+from std.Bool use Bool, cond, false, false≢true, not, true, ◌&&◌
+from std.HLevel use →_prop
+from std.Logic use inl, inr, ◌↔◌, ◌≢◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Integer ring-and-order isomorphism to_ni : RattleIntegers.Integer.ℤ -> native.Int.ℤ
+
+abbrev to_ni : ℤ → NI.ℤ
+to_ni (pos n) = NI.of_nat n
+to_ni (negsuc n) = NI.neg_succ n
+
+to_ni_inj : (a b : ℤ) → to_ni a ≡ to_ni b → a ≡ b
+to_ni_inj (pos m) (pos n) e = ap pos (omega (NI.linear, e))
+to_ni_inj (pos m) (negsuc n) e = absurd (omega (NI.linear, e))
+to_ni_inj (negsuc m) (pos n) e = absurd (omega (NI.linear, e))
+to_ni_inj (negsuc m) (negsuc n) e = ap negsuc (omega (NI.linear, e))
+
+to_ni_neg : (a : ℤ) → to_ni (neg_ℤ a) ≡ NI.neg (to_ni a)
+to_ni_neg (pos zero) = omega NI.linear
+to_ni_neg (pos (suc n)) = omega NI.linear
+to_ni_neg (negsuc n) = omega NI.linear
+
+to_ni_difference : (m n : ℕ) → to_ni (RattleIntegers.Integer.difference m n) ≡ NI.diff m n
+to_ni_difference m n = go (leb n m) refl
+  where
+    go : (b : Bool)
+        → leb n m ≡ b
+        → to_ni (cond b (pos (m - n)) (negsuc (n - suc m))) ≡ NI.diff m n
+    go true h =
+        let le : n ≤ m = (leb-eq-true_iff n m).0 h in
+        omega (NI.linear, le)
+    go false h =
+        let lt : m < n = (leb-eq-false_iff n m).0 h in
+        omega (NI.linear, lt)
+
+to_ni_add : (a b : ℤ) → to_ni (a +ℤ b) ≡ NI.◌+◌ (to_ni a) (to_ni b)
+to_ni_add (pos m) (pos n) = omega NI.linear
+to_ni_add (pos m) (negsuc n) = to_ni_difference m (suc n) ∙ omega NI.linear
+to_ni_add (negsuc m) (pos n) = to_ni_difference n (suc m) ∙ omega NI.linear
+to_ni_add (negsuc m) (negsuc n) = omega NI.linear
+
+to_ni_sub : (a b : ℤ) → to_ni (a -ℤ b) ≡ NI.◌-◌ (to_ni a) (to_ni b)
+to_ni_sub a b = to_ni_add a (neg_ℤ b) ∙ ap (NI.◌+◌ (to_ni a)) (to_ni_neg b)
+
+to_ni_negative : (n : ℕ) → to_ni (RattleIntegers.Integer.negative n) ≡ NI.neg_of_nat n
+to_ni_negative zero = omega NI.linear
+to_ni_negative (suc n) = omega NI.linear
+
+to_ni_mul : (a b : ℤ) → to_ni (a *ℤ b) ≡ NI.◌*◌ (to_ni a) (to_ni b)
+to_ni_mul (pos m) (pos n) = NI.of_nat-mul m n
+to_ni_mul (pos m) (negsuc n) =
+    to_ni_negative (m * suc n)
+      ∙ omega (NI.linear, NI.of_nat-mul m (suc n), NI.mul-neg (NI.of_nat m) (NI.of_nat (suc n)))
+to_ni_mul (negsuc m) (pos n) =
+    to_ni_negative (suc m * n)
+      ∙ omega (NI.linear, NI.of_nat-mul (suc m) n, NI.neg-mul (NI.of_nat (suc m)) (NI.of_nat n))
+to_ni_mul (negsuc m) (negsuc n) =
+    let e1 : NI.neg_succ m ≡ NI.neg (NI.of_nat (suc m)) = omega NI.linear in
+    let e2 : NI.neg_succ n ≡ NI.neg (NI.of_nat (suc n)) = omega NI.linear in
+    NI.of_nat-mul (suc m) (suc n) ∙ rw (e1, e2) (simp NI.ring_laws)
+
+ruleset ni_hom = (to_ni_add, to_ni_sub, to_ni_mul, to_ni_neg)
+
+ni_mul_eq_zero : (x y : NI.ℤ) → NI.◌*◌ x y ≡ NI.𝟘 → x ≢ NI.𝟘 → y ≡ NI.𝟘
+ni_mul_eq_zero x y eq nx =
+    elim (NI.<_trichotomy y NI.𝟘) [
+      | inl ly ↦
+          elim (NI.<_trichotomy x NI.𝟘) [
+            | inl lx ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) (NI.neg y)) =
+                    NI.mul-pos (omega NI.linear) (omega NI.linear) in
+                let s : NI.◌*◌ (NI.neg x) (NI.neg y) ≡ NI.◌*◌ x y = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+            | inr (inl ex) ↦ absurd (nx ex)
+            | inr (inr gx) ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x (NI.neg y)) =
+                    NI.mul-pos gx (omega NI.linear) in
+                let s : NI.◌*◌ x (NI.neg y) ≡ NI.neg (NI.◌*◌ x y) = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+          ]
+      | inr (inl ey) ↦ ey
+      | inr (inr gy) ↦
+          elim (NI.<_trichotomy x NI.𝟘) [
+            | inl lx ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) y) =
+                    NI.mul-pos (omega NI.linear) gy in
+                let s : NI.◌*◌ (NI.neg x) y ≡ NI.neg (NI.◌*◌ x y) = simp NI.ring_laws in
+                absurd (omega (NI.linear, p, s, eq))
+            | inr (inl ex) ↦ absurd (nx ex)
+            | inr (inr gx) ↦
+                let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x y) = NI.mul-pos gx gy in
+                absurd (omega (NI.linear, p, eq))
+          ]
+    ]
+
+ni_sq_nonneg : (x : NI.ℤ) → NI.◌≤◌ NI.𝟘 (NI.◌*◌ x x)
+ni_sq_nonneg x =
+    elim (NI.<_trichotomy x NI.𝟘) [
+      | inl lx ↦
+          let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.neg x) (NI.neg x)) =
+              NI.mul-pos (omega NI.linear) (omega NI.linear) in
+          let s : NI.◌*◌ (NI.neg x) (NI.neg x) ≡ NI.◌*◌ x x = simp NI.ring_laws in
+          omega (NI.linear, p, s)
+      | inr (inl ex) ↦
+          let s : NI.◌*◌ x x ≡ NI.𝟘 = ap (λ t. NI.◌*◌ t x) ex ∙ simp NI.ring_laws in
+          omega (NI.linear, s)
+      | inr (inr gx) ↦
+          let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ x x) = NI.mul-pos gx gx in
+          omega (NI.linear, p)
+    ]
+
+ni_sq_mul_nat_nonneg : (x : NI.ℤ) (w : ℕ) → NI.◌≤◌ NI.𝟘 (NI.◌*◌ (NI.◌*◌ x x) (NI.of_nat w))
+ni_sq_mul_nat_nonneg x zero =
+    let s : NI.◌*◌ (NI.◌*◌ x x) NI.𝟘 ≡ NI.𝟘 = simp NI.ring_laws in
+    omega (NI.linear, s)
+ni_sq_mul_nat_nonneg x (suc k) =
+    let hsq = ni_sq_nonneg x in
+    elim (NI.<_trichotomy (NI.◌*◌ x x) NI.𝟘) [
+      | inl lt ↦ absurd (omega (NI.linear, hsq, lt))
+      | inr (inl eq) ↦
+          let s : NI.◌*◌ (NI.◌*◌ x x) (NI.of_nat (suc k)) ≡ NI.𝟘 =
+              ap (λ t. NI.◌*◌ t (NI.of_nat (suc k))) eq ∙ simp NI.ring_laws in
+          omega (NI.linear, s)
+      | inr (inr gt) ↦
+          let p : NI.◌<◌ NI.𝟘 (NI.◌*◌ (NI.◌*◌ x x) (NI.of_nat (suc k))) =
+              NI.mul-pos gt (omega NI.linear) in
+          omega (NI.linear, p)
+    ]
+
+ni_sq_eq_zero : (x : NI.ℤ) → NI.◌*◌ x x ≡ NI.𝟘 → x ≡ NI.𝟘
+ni_sq_eq_zero x eq =
+    elim (NI.<_trichotomy x NI.𝟘) [
+      | inl lx ↦ ni_mul_eq_zero x x eq (λ ex. absurd (omega (NI.linear, lx, ex)))
+      | inr (inl ex) ↦ ex
+      | inr (inr gx) ↦ ni_mul_eq_zero x x eq (λ ex. absurd (omega (NI.linear, gx, ex)))
+    ]
+
+-- ── 2. Exact signed rational homomorphism int_over_nat : ℤ → ℕ → ℚ
+
+nat_mul_cancel_suc : (a b k : ℕ) → a * suc k ≡ b * suc k → a ≡ b
+nat_mul_cancel_suc a b k eq = go (leb a b) (leb b a) refl refl
+  where
+    go : (c1 c2 : Bool) → leb a b ≡ c1 → leb b a ≡ c2 → a ≡ b
+    go true true h1 h2 = omega ((leb-eq-true_iff a b).0 h1, (leb-eq-true_iff b a).0 h2)
+    go true false h1 h2 =
+        let lt : a < b = (leb-eq-false_iff b a).0 h2 in
+        let mle : suc a * suc k ≤ b * suc k = mul-le-mul lt omega in
+        absurd (omega (eq, mle))
+    go false _ h1 _ =
+        let lt : b < a = (leb-eq-false_iff a b).0 h1 in
+        let mle : suc b * suc k ≤ a * suc k = mul-le-mul lt omega in
+        absurd (omega (eq, mle))
+
+abbrev z_pos : ℤ → ℕ
+z_pos (pos m) = m
+z_pos (negsuc _) = 0
+
+abbrev z_neg : ℤ → ℕ
+z_neg (pos _) = 0
+z_neg (negsuc k) = suc k
+
+z_pos_neg_ni : (z : ℤ) → to_ni z ≡ NI.diff (z_pos z) (z_neg z)
+z_pos_neg_ni (pos m) = omega NI.linear
+z_pos_neg_ni (negsuc k) = omega NI.linear
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+neg_mk : (p n k : ℕ) → neg (mk (frac p n k)) ≡ mk (frac n p k)
+unfolding field_computes
+neg_mk p n k = sound omega
+
+int_over_nat_as_mk : (z : ℤ) (k : ℕ) → int_over_nat z (suc k) ≡ mk (frac (z_pos z) (z_neg z) k)
+int_over_nat_as_mk (pos m) k = div_as_frac m k
+int_over_nat_as_mk (negsuc m) k =
+    ap neg (div_as_frac (suc m) k) ∙ neg_mk (suc m) 0 k
+
+mk_eq_iff : (p1 n1 p2 n2 k : ℕ)
+    → (mk (frac p1 n1 k) ≡ mk (frac p2 n2 k)) ↔ (p1 + n2 ≡ p2 + n1)
+mk_eq_iff p1 n1 p2 n2 k = (
+    λ eq.
+      let h1 : mk (frac p1 n1 k) ≤ℚ mk (frac p2 n2 k) =
+          subst (λ (t : ℚ). mk (frac p1 n1 k) ≤ℚ t) eq
+            (≤_of_Below (frac p1 n1 k) (frac p1 n1 k) omega) in
+      let h2 : mk (frac p2 n2 k) ≤ℚ mk (frac p1 n1 k) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac p1 n1 k)) eq
+            (≤_of_Below (frac p1 n1 k) (frac p1 n1 k) omega) in
+      let b1 = Below-of_≤ (frac p1 n1 k) (frac p2 n2 k) h1 in
+      let b2 = Below-of_≤ (frac p2 n2 k) (frac p1 n1 k) h2 in
+      nat_mul_cancel_suc (p1 + n2) (p2 + n1) k (omega (b1, b2)),
+    λ eq_n.
+      let prod_eq : (p1 + n2) * suc k ≡ (p2 + n1) * suc k = ap (λ t. t * suc k) eq_n in
+      sound (omega prod_eq)
+)
+
+mk_add_same_den : (p1 n1 p2 n2 k : ℕ)
+    → mk (frac p1 n1 k) +ℚ mk (frac p2 n2 k) ≡ mk (frac (p1 + p2) (n1 + n2) k)
+unfolding field_computes
+mk_add_same_den p1 n1 p2 n2 k = sound grind
+
+mk_mul_nat : (p n w k : ℕ)
+    → mk (frac p n k) *ℚ nat w ≡ mk (frac (p * w) (n * w) k)
+unfolding field_computes
+mk_mul_nat p n w k = sound grind
+
+zero_as_mk : (k : ℕ) → 𝟘 ≡ mk (frac 0 0 k)
+unfolding field_computes
+zero_as_mk k = sound omega
+
+pub int_over_nat_eq_iff : (a b : ℤ) (k : ℕ)
+    → (int_over_nat a (suc k) ≡ int_over_nat b (suc k)) ↔ (a ≡ b)
+int_over_nat_eq_iff a b k = (
+    λ eq.
+      let mk_eq : mk (frac (z_pos a) (z_neg a) k) ≡ mk (frac (z_pos b) (z_neg b) k) =
+          sym (int_over_nat_as_mk a k) ∙ eq ∙ int_over_nat_as_mk b k in
+      let nat_eq : z_pos a + z_neg b ≡ z_pos b + z_neg a =
+          (mk_eq_iff (z_pos a) (z_neg a) (z_pos b) (z_neg b) k).0 mk_eq in
+      to_ni_inj a b (omega (NI.linear, z_pos_neg_ni a, z_pos_neg_ni b, nat_eq)),
+    λ e. ap (λ z. int_over_nat z (suc k)) e
+)
+
+pub int_over_nat_zero_iff : (a : ℤ) (k : ℕ)
+    → (int_over_nat a (suc k) ≡ 𝟘) ↔ (a ≡ pos 0)
+int_over_nat_zero_iff a k =
+    let z0 : int_over_nat (pos 0) (suc k) ≡ 𝟘 = int_over_nat_as_mk (pos 0) k ∙ sym (zero_as_mk k) in
+    (
+      λ h. (int_over_nat_eq_iff a (pos 0) k).0 (h ∙ sym z0),
+      λ h. (int_over_nat_eq_iff a (pos 0) k).1 h ∙ z0
+    )
+
+pub int_over_nat_add : (a b : ℤ) (k : ℕ)
+    → int_over_nat a (suc k) +ℚ int_over_nat b (suc k) ≡ int_over_nat (a +ℤ b) (suc k)
+int_over_nat_add a b k =
+    let e_ni : NI.diff (z_pos (a +ℤ b)) (z_neg (a +ℤ b))
+               ≡ NI.◌+◌ (NI.diff (z_pos a) (z_neg a)) (NI.diff (z_pos b) (z_neg b)) =
+        sym (z_pos_neg_ni (a +ℤ b)) ∙ to_ni_add a b ∙ ap₂ NI.◌+◌ (z_pos_neg_ni a) (z_pos_neg_ni b) in
+    let nat_eq : (z_pos a + z_pos b) + z_neg (a +ℤ b) ≡ z_pos (a +ℤ b) + (z_neg a + z_neg b) =
+        omega (NI.linear, e_ni) in
+    ap₂ ◌+ℚ◌ (int_over_nat_as_mk a k) (int_over_nat_as_mk b k)
+    ∙ mk_add_same_den (z_pos a) (z_neg a) (z_pos b) (z_neg b) k
+    ∙ (mk_eq_iff (z_pos a + z_pos b) (z_neg a + z_neg b) (z_pos (a +ℤ b)) (z_neg (a +ℤ b)) k).1 nat_eq
+    ∙ sym (int_over_nat_as_mk (a +ℤ b) k)
+
+pub int_over_nat_neg : (a : ℤ) (k : ℕ)
+    → neg (int_over_nat a (suc k)) ≡ int_over_nat (neg_ℤ a) (suc k)
+int_over_nat_neg a k =
+    let e_ni : NI.diff (z_pos (neg_ℤ a)) (z_neg (neg_ℤ a))
+               ≡ NI.neg (NI.diff (z_pos a) (z_neg a)) =
+        sym (z_pos_neg_ni (neg_ℤ a)) ∙ to_ni_neg a ∙ ap NI.neg (z_pos_neg_ni a) in
+    let nat_eq : z_neg a + z_neg (neg_ℤ a) ≡ z_pos (neg_ℤ a) + z_pos a =
+        omega (NI.linear, e_ni) in
+    ap neg (int_over_nat_as_mk a k)
+    ∙ neg_mk (z_pos a) (z_neg a) k
+    ∙ (mk_eq_iff (z_neg a) (z_pos a) (z_pos (neg_ℤ a)) (z_neg (neg_ℤ a)) k).1 nat_eq
+    ∙ sym (int_over_nat_as_mk (neg_ℤ a) k)
+
+pub int_over_nat_sub : (a b : ℤ) (k : ℕ)
+    → int_over_nat a (suc k) -ℚ int_over_nat b (suc k) ≡ int_over_nat (a -ℤ b) (suc k)
+int_over_nat_sub a b k =
+    ap (int_over_nat a (suc k) +ℚ◌) (int_over_nat_neg b k)
+    ∙ int_over_nat_add a (neg_ℤ b) k
+
+pub int_over_nat_mul_nat : (a : ℤ) (w k : ℕ)
+    → int_over_nat a (suc k) *ℚ nat w ≡ int_over_nat (a *ℤ pos w) (suc k)
+int_over_nat_mul_nat a w k =
+    let e_ni : NI.diff (z_pos (a *ℤ pos w)) (z_neg (a *ℤ pos w))
+               ≡ NI.◌*◌ (NI.diff (z_pos a) (z_neg a)) (NI.of_nat w) =
+        sym (z_pos_neg_ni (a *ℤ pos w)) ∙ to_ni_mul a (pos w)
+        ∙ ap (λ t. NI.◌*◌ t (NI.of_nat w)) (z_pos_neg_ni a) in
+    let e_diff : NI.diff (z_pos a) (z_neg a)
+                 ≡ NI.◌-◌ (NI.of_nat (z_pos a)) (NI.of_nat (z_neg a)) = omega NI.linear in
+    let e_diff2 : NI.diff (z_pos a * w) (z_neg a * w)
+                  ≡ NI.◌-◌ (NI.of_nat (z_pos a * w)) (NI.of_nat (z_neg a * w)) = omega NI.linear in
+    let e_mul : NI.◌*◌ (NI.diff (z_pos a) (z_neg a)) (NI.of_nat w)
+                ≡ NI.diff (z_pos a * w) (z_neg a * w) =
+        ap (λ t. NI.◌*◌ t (NI.of_nat w)) e_diff
+        ∙ NI.sub-mul (NI.of_nat (z_pos a)) (NI.of_nat (z_neg a)) (NI.of_nat w)
+        ∙ ap₂ NI.◌-◌ (sym (NI.of_nat-mul (z_pos a) w)) (sym (NI.of_nat-mul (z_neg a) w))
+        ∙ sym e_diff2 in
+    let nat_eq : z_pos a * w + z_neg (a *ℤ pos w) ≡ z_pos (a *ℤ pos w) + z_neg a * w =
+        omega (NI.linear, e_ni ∙ e_mul) in
+    ap (◌*ℚ nat w) (int_over_nat_as_mk a k)
+    ∙ mk_mul_nat (z_pos a) (z_neg a) w k
+    ∙ (mk_eq_iff (z_pos a * w) (z_neg a * w) (z_pos (a *ℤ pos w)) (z_neg (a *ℤ pos w)) k).1 nat_eq
+    ∙ sym (int_over_nat_as_mk (a *ℤ pos w) k)
+
+-- Decidable rational equality bridge: `rat_eqb x y ≡ true ↔ x ≡ y`.
+T_iff_true : (b : Bool) → T b ↔ (b ≡ true)
+T_iff_true true = (λ _. refl, λ _. tt)
+T_iff_true false = (λ h. absurd h, λ e. absurd (false≢true e))
+
+and_true_iff : (a b : Bool) → ((a && b) ≡ true) ↔ ((a ≡ true) × (b ≡ true))
+and_true_iff true true = (λ _. (refl, refl), λ _. refl)
+and_true_iff true false = (λ h. absurd (false≢true h), λ p. absurd (false≢true p.1))
+and_true_iff false _ = (λ h. absurd (false≢true h), λ p. absurd (false≢true p.0))
+
+not_true_iff : (b : Bool) → (not b ≡ true) ↔ (¬ (b ≡ true))
+not_true_iff true = (λ h. absurd (false≢true h), λ h. absurd (h refl))
+not_true_iff false = (λ _. λ e. false≢true e, λ _. refl)
+
+bool_eq_of_iff : (a b : Bool) → ((a ≡ true) ↔ (b ≡ true)) → a ≡ b
+bool_eq_of_iff true true _ = refl
+bool_eq_of_iff true false h = absurd (false≢true (h.0 refl))
+bool_eq_of_iff false true h = absurd (false≢true (h.1 refl))
+bool_eq_of_iff false false _ = refl
+
+rat_le_antisym : (x y : ℚ) → x ≤ℚ y → y ≤ℚ x → x ≡ y
+rat_le_antisym =
+    ind₂ {P = λ x y. x ≤ℚ y → y ≤ℚ x → x ≡ y}
+      (λ x y. →_prop (→_prop (ℚ_set x y)))
+      (λ a b h1 h2. sound (omega (Below-of_≤ a b h1, Below-of_≤ b a h2)))
+
+pub rat_eqb_iff : (x y : ℚ) → (rat_eqb x y ≡ true) ↔ (x ≡ y)
+rat_eqb_iff x y = (
+    λ h.
+      let (h1, h2) = (and_true_iff (rat_leb x y) (rat_leb y x)).0 h in
+      rat_le_antisym x y (leb→≤ x y ((T_iff_true _).1 h1)) (leb→≤ y x ((T_iff_true _).1 h2)),
+    λ e.
+      let h1 : x ≤ℚ y = subst (λ t. x ≤ℚ t) e (native.Rat.≤_refl x) in
+      let h2 : y ≤ℚ x = subst (λ t. t ≤ℚ x) e (native.Rat.≤_refl x) in
+      (and_true_iff (rat_leb x y) (rat_leb y x)).1
+        ((T_iff_true _).0 (≤→leb x y h1), (T_iff_true _).0 (≤→leb y x h2))
+)
+
+-- ── 3. First Law (KCL) in ℤ and native.Rat (ℚ) + Single-Loop Ohm Reduction
+
+pub bridge_kcl_identity : (ib i1 i2 i3 i4 i5 : ℤ)
+    → bridge_node_b_res ib i2 i4
+      ≡ bridge_node_a_res ib i1 i3
+        +ℤ bridge_node_c_res i1 i2 i5
+        +ℤ bridge_node_d_res i3 i4 i5
+bridge_kcl_identity ib i1 i2 i3 i4 i5 =
+    to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub node_b_from_other_three_kcl : (ib i1 i2 i3 i4 i5 : ℤ)
+    → bridge_node_c_res i1 i2 i5 ≡ pos 0
+    → bridge_node_d_res i3 i4 i5 ≡ pos 0
+    → bridge_node_a_res ib i1 i3 ≡ pos 0
+    → bridge_node_b_res ib i2 i4 ≡ pos 0
+node_b_from_other_three_kcl ib i1 i2 i3 i4 i5 hc hd ha =
+    let ec = simp ni_hom at (ap to_ni hc) in
+    let ed = simp ni_hom at (ap to_ni hd) in
+    let ea = simp ni_hom at (ap to_ni ha) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, ec, ed, ea)))
+
+pub bridge_kcl_iff_three_nodes : (ib i1 i2 i3 i4 i5 : ℤ)
+    → ((bridge_node_c_res i1 i2 i5 ≡ pos 0)
+       × (bridge_node_d_res i3 i4 i5 ≡ pos 0)
+       × (bridge_node_a_res ib i1 i3 ≡ pos 0))
+      ↔ BridgeKclHolds ib i1 i2 i3 i4 i5
+bridge_kcl_iff_three_nodes ib i1 i2 i3 i4 i5 = (
+    λ (hc, hd, ha). (hc, hd, ha, node_b_from_other_three_kcl ib i1 i2 i3 i4 i5 hc hd ha),
+    λ (hc, hd, ha, _hb). (hc, hd, ha)
+)
+
+node_c_rat_eq : (i1 i2 i5 : ℤ) (k : ℕ)
+    → node_c_rat i1 i2 i5 (suc k) ≡ int_over_nat (bridge_node_c_res i1 i2 i5) (suc k)
+node_c_rat_eq i1 i2 i5 k =
+    ap (◌-ℚ int_over_nat i5 (suc k)) (int_over_nat_add i1 i2 k)
+    ∙ int_over_nat_sub (i1 +ℤ i2) i5 k
+
+node_d_rat_eq : (i3 i4 i5 : ℤ) (k : ℕ)
+    → node_d_rat i3 i4 i5 (suc k) ≡ int_over_nat (bridge_node_d_res i3 i4 i5) (suc k)
+node_d_rat_eq i3 i4 i5 k =
+    ap (◌+ℚ int_over_nat i5 (suc k)) (int_over_nat_add i3 i4 k)
+    ∙ int_over_nat_add (i3 +ℤ i4) i5 k
+
+node_a_rat_eq : (ib i1 i3 : ℤ) (k : ℕ)
+    → node_a_rat ib i1 i3 (suc k) ≡ int_over_nat (bridge_node_a_res ib i1 i3) (suc k)
+node_a_rat_eq ib i1 i3 k =
+    ap (◌-ℚ int_over_nat i3 (suc k)) (int_over_nat_sub ib i1 k)
+    ∙ int_over_nat_sub (ib -ℤ i1) i3 k
+
+node_b_rat_eq : (ib i2 i4 : ℤ) (k : ℕ)
+    → node_b_rat ib i2 i4 (suc k) ≡ int_over_nat (bridge_node_b_res ib i2 i4) (suc k)
+node_b_rat_eq ib i2 i4 k =
+    ap (◌+ℚ int_over_nat i4 (suc k)) (int_over_nat_add ib i2 k)
+    ∙ int_over_nat_add (ib +ℤ i2) i4 k
+
+pub bridge_kcl_rat_iff_int : (ib i1 i2 i3 i4 i5 : ℤ) (d : ℕ)
+    → 0 < d
+    → BridgeKclRat ib i1 i2 i3 i4 i5 d ↔ BridgeKclHolds ib i1 i2 i3 i4 i5
+unfolding BridgeKclRat
+bridge_kcl_rat_iff_int ib i1 i2 i3 i4 i5 zero hd = absurd omega
+bridge_kcl_rat_iff_int ib i1 i2 i3 i4 i5 (suc k) _ = (
+    λ (hc, hd, ha, hb).
+      ((int_over_nat_zero_iff _ k).0 (sym (node_c_rat_eq i1 i2 i5 k) ∙ hc),
+       (int_over_nat_zero_iff _ k).0 (sym (node_d_rat_eq i3 i4 i5 k) ∙ hd),
+       (int_over_nat_zero_iff _ k).0 (sym (node_a_rat_eq ib i1 i3 k) ∙ ha),
+       (int_over_nat_zero_iff _ k).0 (sym (node_b_rat_eq ib i2 i4 k) ∙ hb)),
+    λ (hc, hd, ha, hb).
+      (node_c_rat_eq i1 i2 i5 k ∙ (int_over_nat_zero_iff _ k).1 hc,
+       node_d_rat_eq i3 i4 i5 k ∙ (int_over_nat_zero_iff _ k).1 hd,
+       node_a_rat_eq ib i1 i3 k ∙ (int_over_nat_zero_iff _ k).1 ha,
+       node_b_rat_eq ib i2 i4 k ∙ (int_over_nat_zero_iff _ k).1 hb)
+)
+
+pub single_loop_ohm_reduction : (s : ℤ) (w1 w2 : ℕ)
+    → ohm_drop s w1 +ℤ ohm_drop s w2 ≡ ohm_drop s (w1 + w2)
+single_loop_ohm_reduction s w1 w2 =
+    to_ni_inj _ _ (simp (ni_hom, NI.ring_laws) (omega (NI.linear, NI.of_nat-add w1 w2)))
+
+-- ── 4. Second Law (KVL) in ℤ and native.Rat (ℚ), Potential Telescoping & Loop-2 Sign Gap
+
+kvl_loop1_rat_eq : (i1 i3 i5 : ℤ) (w1 w3 w5 k : ℕ)
+    → kvl_loop1_rat i1 i3 i5 w1 w3 w5 (suc k)
+      ≡ int_over_nat (kvl_loop1_res i1 i3 i5 w1 w3 w5) (suc k)
+kvl_loop1_rat_eq i1 i3 i5 w1 w3 w5 k =
+    ap₂ ◌-ℚ◌
+      (ap₂ ◌+ℚ◌ (int_over_nat_mul_nat i1 w1 k) (int_over_nat_mul_nat i5 w5 k)
+       ∙ int_over_nat_add (ohm_drop i1 w1) (ohm_drop i5 w5) k)
+      (int_over_nat_mul_nat i3 w3 k)
+    ∙ int_over_nat_sub (ohm_drop i1 w1 +ℤ ohm_drop i5 w5) (ohm_drop i3 w3) k
+
+kvl_loop2_rat_eq : (i2 i4 i5 : ℤ) (w2 w4 w5 k : ℕ)
+    → kvl_loop2_rat i2 i4 i5 w2 w4 w5 (suc k)
+      ≡ int_over_nat (kvl_loop2_res i2 i4 i5 w2 w4 w5) (suc k)
+kvl_loop2_rat_eq i2 i4 i5 w2 w4 w5 k =
+    ap₂ ◌-ℚ◌
+      (ap₂ ◌+ℚ◌ (int_over_nat_mul_nat i2 w2 k) (int_over_nat_mul_nat i5 w5 k)
+       ∙ int_over_nat_add (ohm_drop i2 w2) (ohm_drop i5 w5) k)
+      (int_over_nat_mul_nat i4 w4 k)
+    ∙ int_over_nat_sub (ohm_drop i2 w2 +ℤ ohm_drop i5 w5) (ohm_drop i4 w4) k
+
+kvl_loop2_wrong_rat_eq : (i2 i4 i5 : ℤ) (w2 w4 w5 k : ℕ)
+    → kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 (suc k)
+      ≡ int_over_nat (kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5) (suc k)
+kvl_loop2_wrong_rat_eq i2 i4 i5 w2 w4 w5 k =
+    ap₂ ◌-ℚ◌
+      (ap₂ ◌-ℚ◌ (int_over_nat_mul_nat i2 w2 k) (int_over_nat_mul_nat i5 w5 k)
+       ∙ int_over_nat_sub (ohm_drop i2 w2) (ohm_drop i5 w5) k)
+      (int_over_nat_mul_nat i4 w4 k)
+    ∙ int_over_nat_sub (ohm_drop i2 w2 -ℤ ohm_drop i5 w5) (ohm_drop i4 w4) k
+
+kvl_battery_lhs_rat_eq : (i1 i2 ib : ℤ) (w1 w2 rb k : ℕ)
+    → kvl_battery_lhs_rat i1 i2 ib w1 w2 rb (suc k)
+      ≡ int_over_nat (ohm_drop i1 w1 -ℤ ohm_drop i2 w2 +ℤ ohm_drop ib rb) (suc k)
+kvl_battery_lhs_rat_eq i1 i2 ib w1 w2 rb k =
+    ap₂ ◌+ℚ◌
+      (ap₂ ◌-ℚ◌ (int_over_nat_mul_nat i1 w1 k) (int_over_nat_mul_nat i2 w2 k)
+       ∙ int_over_nat_sub (ohm_drop i1 w1) (ohm_drop i2 w2) k)
+      (int_over_nat_mul_nat ib rb k)
+    ∙ int_over_nat_add (ohm_drop i1 w1 -ℤ ohm_drop i2 w2) (ohm_drop ib rb) k
+
+pub bridge_kvl_rat_iff_int : (i1 i2 i3 i4 i5 : ℤ) (w1 w2 w3 w4 w5 d : ℕ)
+    → 0 < d
+    → BridgeKvlRat i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 d ↔ BridgeKvlHolds i1 i2 i3 i4 i5 w1 w2 w3 w4 w5
+unfolding BridgeKvlRat
+bridge_kvl_rat_iff_int i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 zero hd = absurd omega
+bridge_kvl_rat_iff_int i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 (suc k) _ = (
+    λ (h1, h2).
+      ((int_over_nat_zero_iff _ k).0 (sym (kvl_loop1_rat_eq i1 i3 i5 w1 w3 w5 k) ∙ h1),
+       (int_over_nat_zero_iff _ k).0 (sym (kvl_loop2_rat_eq i2 i4 i5 w2 w4 w5 k) ∙ h2)),
+    λ (h1, h2).
+      (kvl_loop1_rat_eq i1 i3 i5 w1 w3 w5 k ∙ (int_over_nat_zero_iff _ k).1 h1,
+       kvl_loop2_rat_eq i2 i4 i5 w2 w4 w5 k ∙ (int_over_nat_zero_iff _ k).1 h2)
+)
+
+pub battery_kvl_rat_iff_int : (i1 i2 ib : ℤ) (w1 w2 rb : ℕ) (emf : ℤ) (d : ℕ)
+    → 0 < d
+    → BatteryKvlRat i1 i2 ib w1 w2 rb emf d ↔ (kvl_battery_res i1 i2 ib w1 w2 rb emf ≡ pos 0)
+unfolding BatteryKvlRat
+battery_kvl_rat_iff_int i1 i2 ib w1 w2 rb emf zero hd = absurd omega
+battery_kvl_rat_iff_int i1 i2 ib w1 w2 rb emf (suc k) _ = (
+    λ h.
+      let eq_z : ohm_drop i1 w1 -ℤ ohm_drop i2 w2 +ℤ ohm_drop ib rb ≡ emf =
+          (int_over_nat_eq_iff _ emf k).0 (sym (kvl_battery_lhs_rat_eq i1 i2 ib w1 w2 rb k) ∙ h) in
+      let e_ni = simp ni_hom at (ap to_ni eq_z) in
+      to_ni_inj _ _ (simp ni_hom (omega (NI.linear, e_ni))),
+    λ h.
+      let e_ni = simp ni_hom at (ap to_ni h) in
+      let eq_z : ohm_drop i1 w1 -ℤ ohm_drop i2 w2 +ℤ ohm_drop ib rb ≡ emf =
+          to_ni_inj _ _ (simp ni_hom (omega (NI.linear, e_ni))) in
+      kvl_battery_lhs_rat_eq i1 i2 ib w1 w2 rb k ∙ (int_over_nat_eq_iff _ emf k).1 eq_z
+)
+
+pub outer_loop_from_inner_loops : (i1 i2 i3 i4 i5 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → kvl_loop1_res i1 i3 i5 w1 w3 w5 -ℤ kvl_loop2_res i2 i4 i5 w2 w4 w5
+      ≡ kvl_outer_res i1 i2 i3 i4 w1 w2 w3 w4
+outer_loop_from_inner_loops i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 =
+    to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub potential_gives_kvl_loop1 : (i1 i3 i5 vA vC vD : ℤ) (w1 w3 w5 : ℕ)
+    → ohm_drop i1 w1 ≡ vA -ℤ vC
+    → ohm_drop i3 w3 ≡ vA -ℤ vD
+    → ohm_drop i5 w5 ≡ vC -ℤ vD
+    → kvl_loop1_res i1 i3 i5 w1 w3 w5 ≡ pos 0
+potential_gives_kvl_loop1 i1 i3 i5 vA vC vD w1 w3 w5 e1 e3 e5 =
+    let n1 = simp ni_hom at (ap to_ni e1) in
+    let n3 = simp ni_hom at (ap to_ni e3) in
+    let n5 = simp ni_hom at (ap to_ni e5) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, n1, n3, n5)))
+
+pub potential_gives_kvl_loop2 : (i2 i4 i5 vB vC vD : ℤ) (w2 w4 w5 : ℕ)
+    → ohm_drop i2 w2 ≡ vB -ℤ vC
+    → ohm_drop i4 w4 ≡ vB -ℤ vD
+    → ohm_drop i5 w5 ≡ vC -ℤ vD
+    → kvl_loop2_res i2 i4 i5 w2 w4 w5 ≡ pos 0
+potential_gives_kvl_loop2 i2 i4 i5 vB vC vD w2 w4 w5 e2 e4 e5 =
+    let n2 = simp ni_hom at (ap to_ni e2) in
+    let n4 = simp ni_hom at (ap to_ni e4) in
+    let n5 = simp ni_hom at (ap to_ni e5) in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, n2, n4, n5)))
+
+ni_two_mul : (z : NI.ℤ) → NI.◌*◌ (NI.of_nat 2) z ≡ NI.◌+◌ z z
+ni_two_mul z =
+    let e2 : NI.of_nat 2 ≡ NI.◌+◌ NI.𝟙 NI.𝟙 = omega NI.linear in
+    ap (λ t. NI.◌*◌ t z) e2 ∙ simp NI.ring_laws
+
+pub wrong_loop2_sign_gap : (i2 i4 i5 : ℤ) (w2 w4 w5 : ℕ)
+    → kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5
+      ≡ kvl_loop2_res i2 i4 i5 w2 w4 w5 -ℤ pos 2 *ℤ ohm_drop i5 w5
+wrong_loop2_sign_gap i2 i4 i5 w2 w4 w5 =
+    let d5 = NI.◌*◌ (to_ni i5) (NI.of_nat w5) in
+    let e2 : NI.◌*◌ (NI.of_nat 2) d5 ≡ NI.◌+◌ d5 d5 = ni_two_mul d5 in
+    to_ni_inj _ _ (simp ni_hom (omega (NI.linear, e2)))
+
+pub wrong_loop2_sign_gap_rat : (i2 i4 i5 : ℤ) (w2 w4 w5 d : ℕ)
+    → 0 < d
+    → kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 d
+      ≡ kvl_loop2_rat i2 i4 i5 w2 w4 w5 d -ℚ (ohm_drop_rat i5 w5 d *ℚ nat 2)
+wrong_loop2_sign_gap_rat i2 i4 i5 w2 w4 w5 zero hd = absurd omega
+wrong_loop2_sign_gap_rat i2 i4 i5 w2 w4 w5 (suc k) _ =
+    let gap_z : kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5
+                ≡ kvl_loop2_res i2 i4 i5 w2 w4 w5 -ℤ (ohm_drop i5 w5 *ℤ pos 2) =
+        wrong_loop2_sign_gap i2 i4 i5 w2 w4 w5
+        ∙ to_ni_inj _ _ (simp (ni_hom, NI.ring_laws)) in
+    let h_rhs : kvl_loop2_rat i2 i4 i5 w2 w4 w5 (suc k) -ℚ (ohm_drop_rat i5 w5 (suc k) *ℚ nat 2)
+                ≡ int_over_nat (kvl_loop2_res i2 i4 i5 w2 w4 w5 -ℤ (ohm_drop i5 w5 *ℤ pos 2)) (suc k) =
+        ap₂ ◌-ℚ◌
+          (kvl_loop2_rat_eq i2 i4 i5 w2 w4 w5 k)
+          (ap (◌*ℚ nat 2) (int_over_nat_mul_nat i5 w5 k) ∙ int_over_nat_mul_nat (ohm_drop i5 w5) 2 k)
+        ∙ int_over_nat_sub (kvl_loop2_res i2 i4 i5 w2 w4 w5) (ohm_drop i5 w5 *ℤ pos 2) k in
+    kvl_loop2_wrong_rat_eq i2 i4 i5 w2 w4 w5 k
+    ∙ ap (λ z. int_over_nat z (suc k)) gap_z
+    ∙ sym h_rhs
+
+pub loop2_wrong_diff_iff_int : (i2 i4 i5 : ℤ) (w2 w4 w5 d : ℕ)
+    → 0 < d
+    → (kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 d ≢ kvl_loop2_rat i2 i4 i5 w2 w4 w5 d)
+      ↔ (kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5 ≢ kvl_loop2_res i2 i4 i5 w2 w4 w5)
+loop2_wrong_diff_iff_int i2 i4 i5 w2 w4 w5 zero hd = absurd omega
+loop2_wrong_diff_iff_int i2 i4 i5 w2 w4 w5 (suc k) _ = (
+    λ neq eq_z.
+      neq (kvl_loop2_wrong_rat_eq i2 i4 i5 w2 w4 w5 k
+           ∙ ap (λ z. int_over_nat z (suc k)) eq_z
+           ∙ sym (kvl_loop2_rat_eq i2 i4 i5 w2 w4 w5 k)),
+    λ neq eq_q.
+      neq ((int_over_nat_eq_iff _ _ k).0
+            (sym (kvl_loop2_wrong_rat_eq i2 i4 i5 w2 w4 w5 k)
+             ∙ eq_q
+             ∙ kvl_loop2_rat_eq i2 i4 i5 w2 w4 w5 k))
+)
+
+-- ── 5. Tellegen Passive Uniqueness Theorem (No Self-Excitation when Ib = 0)
+
+pub passive_zero_battery_forces_all_zero :
+    (i1 i2 i3 i4 i5 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → ValidBridgeResistors5 w1 w2 w3 w4 w5
+    → BridgeKclHolds (pos 0) i1 i2 i3 i4 i5
+    → BridgeKvlHolds i1 i2 i3 i4 i5 w1 w2 w3 w4 w5
+    → (i1 ≡ pos 0) × (i2 ≡ pos 0) × (i3 ≡ pos 0) × (i4 ≡ pos 0) × (i5 ≡ pos 0)
+passive_zero_battery_forces_all_zero i1 i2 i3 i4 i5 w1 w2 w3 w4 w5
+    (hw1, hw2, hw3, hw4, hw5) (hc, _hd, ha, hb) (hl1, hl2) =
+    let ec = simp ni_hom at (ap to_ni hc) in
+    let ea = simp ni_hom at (ap to_ni ha) in
+    let eb = simp ni_hom at (ap to_ni hb) in
+    let el1 = simp ni_hom at (ap to_ni hl1) in
+    let el2 = simp ni_hom at (ap to_ni hl2) in
+    let x1 = to_ni i1 in
+    let x2 = to_ni i2 in
+    let x3 = to_ni i3 in
+    let x4 = to_ni i4 in
+    let x5 = to_ni i5 in
+    let r1 = NI.of_nat w1 in
+    let r2 = NI.of_nat w2 in
+    let r3 = NI.of_nat w3 in
+    let r4 = NI.of_nat w4 in
+    let r5 = NI.of_nat w5 in
+    let ex3 : x3 ≡ NI.neg x1 = omega (NI.linear, ea) in
+    let ex4 : x4 ≡ NI.neg x2 = omega (NI.linear, eb) in
+    let ex5 : x5 ≡ NI.◌+◌ x1 x2 = omega (NI.linear, ec) in
+    -- Substitute x3 = -x1 into Loop 1 and x4 = -x2 into Loop 2:
+    let l1_sub : NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x1 r1) (NI.◌*◌ x5 r5)) (NI.◌*◌ x1 r3) ≡ NI.𝟘 =
+        let e3 : NI.◌*◌ x3 r3 ≡ NI.neg (NI.◌*◌ x1 r3) =
+            ap (λ t. NI.◌*◌ t r3) ex3 ∙ NI.neg-mul x1 r3 in
+        omega (NI.linear, el1, e3) in
+    let l2_sub : NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x2 r2) (NI.◌*◌ x5 r5)) (NI.◌*◌ x2 r4) ≡ NI.𝟘 =
+        let e4 : NI.◌*◌ x4 r4 ≡ NI.neg (NI.◌*◌ x2 r4) =
+            ap (λ t. NI.◌*◌ t r4) ex4 ∙ NI.neg-mul x2 r4 in
+        omega (NI.linear, el2, e4) in
+    -- Multiply l1_sub by x1 and l2_sub by x2, then add (Tellegen power sum = 0):
+    let p1 : NI.◌*◌ x1 (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x1 r1) (NI.◌*◌ x5 r5)) (NI.◌*◌ x1 r3)) ≡ NI.𝟘 =
+        ap (NI.◌*◌ x1) l1_sub ∙ simp NI.ring_laws in
+    let p2 : NI.◌*◌ x2 (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x2 r2) (NI.◌*◌ x5 r5)) (NI.◌*◌ x2 r4)) ≡ NI.𝟘 =
+        ap (NI.◌*◌ x2) l2_sub ∙ simp NI.ring_laws in
+    let exp1 : NI.◌*◌ x1 (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x1 r1) (NI.◌*◌ x5 r5)) (NI.◌*◌ x1 r3))
+               ≡ NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x1 x1) r1) (NI.◌*◌ (NI.◌*◌ x1 x5) r5))
+                        (NI.◌*◌ (NI.◌*◌ x1 x1) r3) = simp NI.ring_laws in
+    let exp2 : NI.◌*◌ x2 (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ x2 r2) (NI.◌*◌ x5 r5)) (NI.◌*◌ x2 r4))
+               ≡ NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x2 x2) r2) (NI.◌*◌ (NI.◌*◌ x2 x5) r5))
+                        (NI.◌*◌ (NI.◌*◌ x2 x2) r4) = simp NI.ring_laws in
+    let t5_eq : NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x1 x5) r5) (NI.◌*◌ (NI.◌*◌ x2 x5) r5)
+                ≡ NI.◌*◌ (NI.◌*◌ x5 x5) r5 =
+        let h_dist : NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x1 x5) r5) (NI.◌*◌ (NI.◌*◌ x2 x5) r5)
+                     ≡ NI.◌*◌ (NI.◌*◌ (NI.◌+◌ x1 x2) x5) r5 = simp NI.ring_laws in
+        h_dist ∙ ap (λ t. NI.◌*◌ (NI.◌*◌ t x5) r5) (sym ex5) in
+    let z_exp1 : NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x1 x1) r1) (NI.◌*◌ (NI.◌*◌ x1 x5) r5))
+                        (NI.◌*◌ (NI.◌*◌ x1 x1) r3) ≡ NI.𝟘 = sym exp1 ∙ p1 in
+    let z_exp2 : NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x2 x2) r2) (NI.◌*◌ (NI.◌*◌ x2 x5) r5))
+                        (NI.◌*◌ (NI.◌*◌ x2 x2) r4) ≡ NI.𝟘 = sym exp2 ∙ p2 in
+    let sum_zero :
+        NI.◌+◌ (NI.◌+◌ (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌*◌ x1 x1) r1) (NI.◌*◌ (NI.◌*◌ x1 x1) r3))
+                               (NI.◌*◌ (NI.◌*◌ x2 x2) r2))
+                       (NI.◌*◌ (NI.◌*◌ x2 x2) r4))
+               (NI.◌*◌ (NI.◌*◌ x5 x5) r5) ≡ NI.𝟘 =
+        omega only (NI.linear, z_exp1, z_exp2, t5_eq) in
+    let nn1 = ni_sq_mul_nat_nonneg x1 w1 in
+    let nn3 = ni_sq_mul_nat_nonneg x1 w3 in
+    let nn2 = ni_sq_mul_nat_nonneg x2 w2 in
+    let nn4 = ni_sq_mul_nat_nonneg x2 w4 in
+    let nn5 = ni_sq_mul_nat_nonneg x5 w5 in
+    let z1 : NI.◌*◌ (NI.◌*◌ x1 x1) r1 ≡ NI.𝟘 = omega (NI.linear, sum_zero, nn1, nn2, nn3, nn4, nn5) in
+    let z2 : NI.◌*◌ (NI.◌*◌ x2 x2) r2 ≡ NI.𝟘 = omega (NI.linear, sum_zero, nn1, nn2, nn3, nn4, nn5) in
+    let z5 : NI.◌*◌ (NI.◌*◌ x5 x5) r5 ≡ NI.𝟘 = omega (NI.linear, sum_zero, nn1, nn2, nn3, nn4, nn5) in
+    let nr1 : r1 ≢ NI.𝟘 = λ e. absurd (omega (NI.linear, hw1, e)) in
+    let nr2 : r2 ≢ NI.𝟘 = λ e. absurd (omega (NI.linear, hw2, e)) in
+    let nr5 : r5 ≢ NI.𝟘 = λ e. absurd (omega (NI.linear, hw5, e)) in
+    let x1_0 : x1 ≡ NI.𝟘 =
+        ni_sq_eq_zero x1 (ni_mul_eq_zero r1 (NI.◌*◌ x1 x1) (NI.mul_comm r1 (NI.◌*◌ x1 x1) ∙ z1) nr1) in
+    let x2_0 : x2 ≡ NI.𝟘 =
+        ni_sq_eq_zero x2 (ni_mul_eq_zero r2 (NI.◌*◌ x2 x2) (NI.mul_comm r2 (NI.◌*◌ x2 x2) ∙ z2) nr2) in
+    let x5_0 : x5 ≡ NI.𝟘 =
+        ni_sq_eq_zero x5 (ni_mul_eq_zero r5 (NI.◌*◌ x5 x5) (NI.mul_comm r5 (NI.◌*◌ x5 x5) ∙ z5) nr5) in
+    let x3_0 : x3 ≡ NI.𝟘 = omega (NI.linear, ex3, x1_0) in
+    let x4_0 : x4 ≡ NI.𝟘 = omega (NI.linear, ex4, x2_0) in
+    (to_ni_inj i1 (pos 0) x1_0,
+     to_ni_inj i2 (pos 0) x2_0,
+     to_ni_inj i3 (pos 0) x3_0,
+     to_ni_inj i4 (pos 0) x4_0,
+     to_ni_inj i5 (pos 0) x5_0)
+
+pub passive_zero_battery_forces_all_zero_rat :
+    (i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → 0 < denom
+    → ValidBridgeResistors5 w1 w2 w3 w4 w5
+    → BridgeKclRat (pos 0) i1 i2 i3 i4 i5 denom
+    → BridgeKvlRat i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 denom
+    → (int_over_nat i1 denom ≡ 𝟘)
+      × (int_over_nat i2 denom ≡ 𝟘)
+      × (int_over_nat i3 denom ≡ 𝟘)
+      × (int_over_nat i4 denom ≡ 𝟘)
+      × (int_over_nat i5 denom ≡ 𝟘)
+passive_zero_battery_forces_all_zero_rat i1 i2 i3 i4 i5 zero _ _ _ _ _ hd _ _ _ = absurd omega
+passive_zero_battery_forces_all_zero_rat i1 i2 i3 i4 i5 (suc k) w1 w2 w3 w4 w5 hd hres hkcl hkvl =
+    let (e1, e2, e3, e4, e5) =
+        passive_zero_battery_forces_all_zero i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 hres
+          ((bridge_kcl_rat_iff_int (pos 0) i1 i2 i3 i4 i5 (suc k) hd).0 hkcl)
+          ((bridge_kvl_rat_iff_int i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 (suc k) hd).0 hkvl) in
+    ((int_over_nat_zero_iff i1 k).1 e1,
+     (int_over_nat_zero_iff i2 k).1 e2,
+     (int_over_nat_zero_iff i3 k).1 e3,
+     (int_over_nat_zero_iff i4 k).1 e4,
+     (int_over_nat_zero_iff i5 k).1 e5)
+
+-- ── 6. Anti-cheating native.Rat Wheatstone Balance & Full Bidirectional Theorem
+
+frac_eq_iff : (w1 k2 w3 k4 : ℕ)
+    → ((w1 // suc k2) ≡ (w3 // suc k4)) ↔ (w1 * suc k4 ≡ w3 * suc k2)
+frac_eq_iff w1 k2 w3 k4 = (
+    λ eq.
+      let e' : mk (frac w1 0 k2) ≡ mk (frac w3 0 k4) =
+          sym (div_as_frac w1 k2) ∙ eq ∙ div_as_frac w3 k4 in
+      let h1 : mk (frac w1 0 k2) ≤ℚ mk (frac w3 0 k4) =
+          subst (λ (t : ℚ). mk (frac w1 0 k2) ≤ℚ t) e'
+            (≤_of_Below (frac w1 0 k2) (frac w1 0 k2) omega) in
+      let h2 : mk (frac w3 0 k4) ≤ℚ mk (frac w1 0 k2) =
+          subst (λ (t : ℚ). t ≤ℚ mk (frac w1 0 k2)) e'
+            (≤_of_Below (frac w1 0 k2) (frac w1 0 k2) omega) in
+      omega (
+        Below-of_≤ (frac w1 0 k2) (frac w3 0 k4) h1,
+        Below-of_≤ (frac w3 0 k4) (frac w1 0 k2) h2
+      ),
+    λ eq_n.
+      div_as_frac w1 k2 ∙ sound (omega eq_n) ∙ sym (div_as_frac w3 k4)
+)
+
+pub bridge_balanced_iff_nat : (w1 w2 w3 w4 : ℕ)
+    → BridgeBalancedRat w1 w2 w3 w4 ↔ BridgeBalancedNat w1 w2 w3 w4
+unfolding BridgeBalancedRat
+bridge_balanced_iff_nat w1 w2 w3 w4 = (fwd, bwd)
+  where
+    fwd : BridgeBalancedRat w1 w2 w3 w4 → BridgeBalancedNat w1 w2 w3 w4
+    fwd ((h1, h2, h3, h4), eq_q) =
+        let e2 : suc (pred w2) ≡ w2 = suc-pred-eq_of_pos h2 in
+        let e4 : suc (pred w4) ≡ w4 = suc-pred-eq_of_pos h4 in
+        let eq_q' : (w1 // suc (pred w2)) ≡ (w3 // suc (pred w4)) =
+            subst (λ x. (w1 // x) ≡ (w3 // suc (pred w4))) (sym e2)
+              (subst (λ y. (w1 // w2) ≡ (w3 // y)) (sym e4) eq_q) in
+        let eq_n' : w1 * suc (pred w4) ≡ w3 * suc (pred w2) =
+            (frac_eq_iff w1 (pred w2) w3 (pred w4)).0 eq_q' in
+        let eq_n : w1 * w4 ≡ w3 * w2 =
+            subst (λ x. w1 * w4 ≡ w3 * x) e2
+              (subst (λ y. w1 * y ≡ w3 * suc (pred w2)) e4 eq_n') in
+        ((h1, h2, h3, h4), omega eq_n)
+    bwd : BridgeBalancedNat w1 w2 w3 w4 → BridgeBalancedRat w1 w2 w3 w4
+    bwd ((h1, h2, h3, h4), eq_n) =
+        let e2 : suc (pred w2) ≡ w2 = suc-pred-eq_of_pos h2 in
+        let e4 : suc (pred w4) ≡ w4 = suc-pred-eq_of_pos h4 in
+        let eq_n' : w1 * suc (pred w4) ≡ w3 * suc (pred w2) =
+            subst (λ x. w1 * suc (pred w4) ≡ w3 * x) (sym e2)
+              (subst (λ y. w1 * y ≡ w3 * w2) (sym e4) (omega eq_n)) in
+        let eq_q' : (w1 // suc (pred w2)) ≡ (w3 // suc (pred w4)) =
+            (frac_eq_iff w1 (pred w2) w3 (pred w4)).1 eq_n' in
+        let eq_q : (w1 // w2) ≡ (w3 // w4) =
+            subst (λ x. (w1 // x) ≡ (w3 // w4)) e2
+              (subst (λ y. (w1 // suc (pred w2)) ≡ (w3 // y)) e4 eq_q') in
+        ((h1, h2, h3, h4), eq_q)
+
+pub bridge_transpose_iff_nat : (w1 w2 w3 w4 : ℕ)
+    → BridgeTransposeRat w1 w2 w3 w4 ↔ BridgeBalancedNat w1 w2 w3 w4
+unfolding BridgeBalancedRat BridgeTransposeRat
+bridge_transpose_iff_nat w1 w2 w3 w4 = (
+    λ ((h1, h2, h3, h4), eq_q).
+      let (_, eq_n) = (bridge_balanced_iff_nat w1 w3 w2 w4).0 ((h1, h3, h2, h4), eq_q) in
+      ((h1, h2, h3, h4), omega eq_n),
+    λ ((h1, h2, h3, h4), eq_n).
+      let (_, eq_q) = (bridge_balanced_iff_nat w1 w3 w2 w4).1 ((h1, h3, h2, h4), omega eq_n) in
+      ((h1, h2, h3, h4), eq_q)
+)
+
+pub bridge_swap_sides : (w1 w2 w3 w4 : ℕ)
+    → BridgeBalancedRat w1 w2 w3 w4 → BridgeBalancedRat w3 w4 w1 w2
+unfolding BridgeBalancedRat
+bridge_swap_sides w1 w2 w3 w4 ((h1, h2, h3, h4), eq_q) = ((h3, h4, h1, h2), sym eq_q)
+
+pub kirchhoff_p514_derivation :
+    (i1 i2 i3 i4 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → ValidBridgeResistors4 w1 w2 w3 w4
+    → i1 ≢ pos 0
+    → bridge_node_c_res i1 i2 (pos 0) ≡ pos 0
+    → bridge_node_d_res i3 i4 (pos 0) ≡ pos 0
+    → kvl_loop1_res i1 i3 (pos 0) w1 w3 w5 ≡ pos 0
+    → kvl_loop2_res i2 i4 (pos 0) w2 w4 w5 ≡ pos 0
+    → BridgeBalancedRat w1 w2 w3 w4
+kirchhoff_p514_derivation i1 i2 i3 i4 w1 w2 w3 w4 w5 valid ni1 hc hd hl1 hl2 =
+    let ec = simp ni_hom at (ap to_ni hc) in
+    let ed = simp ni_hom at (ap to_ni hd) in
+    let el1 = simp (ni_hom, NI.ring_laws) at (ap to_ni hl1) in
+    let el2 = simp (ni_hom, NI.ring_laws) at (ap to_ni hl2) in
+    let x1 = to_ni i1 in
+    let x2 = to_ni i2 in
+    let x3 = to_ni i3 in
+    let x4 = to_ni i4 in
+    let r1 = NI.of_nat w1 in
+    let r2 = NI.of_nat w2 in
+    let r3 = NI.of_nat w3 in
+    let r4 = NI.of_nat w4 in
+    let ex2 : x2 ≡ NI.neg x1 = omega (NI.linear, ec) in
+    let ex4 : x4 ≡ NI.neg x3 = omega (NI.linear, ed) in
+    let eq1 : NI.◌*◌ x1 r1 ≡ NI.◌*◌ x3 r3 = omega (NI.linear, el1) in
+    let eq2_raw : NI.◌*◌ x2 r2 ≡ NI.◌*◌ x4 r4 = omega (NI.linear, el2) in
+    let eq2_l : NI.◌*◌ (NI.neg x1) r2 ≡ NI.◌*◌ x2 r2 = ap (λ z. NI.◌*◌ z r2) (sym ex2) in
+    let eq2_r : NI.◌*◌ x4 r4 ≡ NI.◌*◌ (NI.neg x3) r4 = ap (λ z. NI.◌*◌ z r4) ex4 in
+    let eq2_neg : NI.neg (NI.◌*◌ x1 r2) ≡ NI.neg (NI.◌*◌ x3 r4) =
+        sym (NI.neg-mul x1 r2) ∙ eq2_l ∙ eq2_raw ∙ eq2_r ∙ NI.neg-mul x3 r4 in
+    let eq2 : NI.◌*◌ x1 r2 ≡ NI.◌*◌ x3 r4 = omega (NI.linear, eq2_neg) in
+    let step_a : NI.◌*◌ (NI.◌*◌ x1 r1) r4 ≡ NI.◌*◌ (NI.◌*◌ x3 r3) r4 =
+        ap (λ z. NI.◌*◌ z r4) eq1 in
+    let step_b : NI.◌*◌ (NI.◌*◌ x3 r3) r4 ≡ NI.◌*◌ (NI.◌*◌ x3 r4) r3 =
+        simp NI.ring_laws in
+    let step_c : NI.◌*◌ (NI.◌*◌ x3 r4) r3 ≡ NI.◌*◌ (NI.◌*◌ x1 r2) r3 =
+        ap (λ z. NI.◌*◌ z r3) (sym eq2) in
+    let prod_eq : NI.◌*◌ x1 (NI.◌*◌ r1 r4) ≡ NI.◌*◌ x1 (NI.◌*◌ r2 r3) =
+        sym (NI.mul_assoc x1 r1 r4) ∙ step_a ∙ step_b ∙ step_c ∙ NI.mul_assoc x1 r2 r3 in
+    let factored : NI.◌*◌ x1 (NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3)) ≡ NI.𝟘 =
+        let dist : NI.◌*◌ x1 (NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3))
+                   ≡ NI.◌-◌ (NI.◌*◌ x1 (NI.◌*◌ r1 r4)) (NI.◌*◌ x1 (NI.◌*◌ r2 r3)) =
+            simp NI.ring_laws in
+        omega (NI.linear, dist, prod_eq) in
+    let nx1 : x1 ≢ NI.𝟘 = λ e. ni1 (to_ni_inj i1 (pos 0) e) in
+    let diff0 : NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3) ≡ NI.𝟘 =
+        ni_mul_eq_zero x1 (NI.◌-◌ (NI.◌*◌ r1 r4) (NI.◌*◌ r2 r3)) factored nx1 in
+    let nat_eq_ni : NI.of_nat (w1 * w4) ≡ NI.of_nat (w2 * w3) =
+        NI.of_nat-mul w1 w4 ∙ omega (NI.linear, diff0) ∙ sym (NI.of_nat-mul w2 w3) in
+    let nat_eq : w1 * w4 ≡ w2 * w3 = omega (NI.linear, nat_eq_ni) in
+    (bridge_balanced_iff_nat w1 w2 w3 w4).1 (valid, nat_eq)
+
+-- Direction 1: StrictBridgeStateRat + (I5 = 0) => BridgeBalancedRat (NO extra i1 != 0 needed!)
+pub strict_null_implies_balanced_rat :
+    (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → StrictBridgeStateRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+    → int_over_nat i5 denom ≡ 𝟘
+    → BridgeBalancedRat w1 w2 w3 w4
+unfolding StrictBridgeStateRat
+strict_null_implies_balanced_rat ib i1 i2 i3 i4 i5 zero _ _ _ _ _ ((hd, _, _), _, _) _ = absurd omega
+strict_null_implies_balanced_rat ib i1 i2 i3 i4 i5 (suc k) w1 w2 w3 w4 w5
+    ((hd, (hw1, hw2, hw3, hw4, hw5), nib), hkcl_q, hkvl_q) hi5_q =
+    let (hc, hnd, ha, _hb) = (bridge_kcl_rat_iff_int ib i1 i2 i3 i4 i5 (suc k) hd).0 hkcl_q in
+    let (hl1, hl2) = (bridge_kvl_rat_iff_int i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 (suc k) hd).0 hkvl_q in
+    let ei5 : i5 ≡ pos 0 = (int_over_nat_zero_iff i5 k).0 hi5_q in
+    let hc0 : bridge_node_c_res i1 i2 (pos 0) ≡ pos 0 =
+        subst (λ z. bridge_node_c_res i1 i2 z ≡ pos 0) ei5 hc in
+    let hd0 : bridge_node_d_res i3 i4 (pos 0) ≡ pos 0 =
+        subst (λ z. bridge_node_d_res i3 i4 z ≡ pos 0) ei5 hnd in
+    let hl10 : kvl_loop1_res i1 i3 (pos 0) w1 w3 w5 ≡ pos 0 =
+        subst (λ z. kvl_loop1_res i1 i3 z w1 w3 w5 ≡ pos 0) ei5 hl1 in
+    let hl20 : kvl_loop2_res i2 i4 (pos 0) w2 w4 w5 ≡ pos 0 =
+        subst (λ z. kvl_loop2_res i2 i4 z w2 w4 w5 ≡ pos 0) ei5 hl2 in
+    -- Prove i1 != 0 from ib != 0 + Loop 1 + Node A + w3 > 0:
+    let ni1 : i1 ≢ pos 0 =
+        λ ei1.
+          let el1_0 : kvl_loop1_res (pos 0) i3 (pos 0) w1 w3 w5 ≡ pos 0 =
+              subst (λ z. kvl_loop1_res z i3 (pos 0) w1 w3 w5 ≡ pos 0) ei1 hl10 in
+          let e3_ni : NI.◌*◌ (to_ni i3) (NI.of_nat w3) ≡ NI.𝟘 =
+              let raw = simp (ni_hom, NI.ring_laws) at (ap to_ni el1_0) in
+              omega (NI.linear, raw) in
+          let nr3 : NI.of_nat w3 ≢ NI.𝟘 = λ e. absurd (omega (NI.linear, hw3, e)) in
+          let x3_0 : to_ni i3 ≡ NI.𝟘 =
+              ni_mul_eq_zero (NI.of_nat w3) (to_ni i3) (NI.mul_comm (NI.of_nat w3) (to_ni i3) ∙ e3_ni) nr3 in
+          let ea_0 = simp ni_hom at (ap to_ni ha) in
+          let x1_0 : to_ni i1 ≡ NI.𝟘 = ap to_ni ei1 in
+          nib (to_ni_inj ib (pos 0) (omega (NI.linear, ea_0, x1_0, x3_0))) in
+    kirchhoff_p514_derivation i1 i2 i3 i4 w1 w2 w3 w4 w5 (hw1, hw2, hw3, hw4) ni1 hc0 hd0 hl10 hl20
+
+-- Direction 2 (Converse): StrictBridgeStateRat + BridgeBalancedRat => (I5 = 0)!
+pub strict_balanced_implies_null_rat :
+    (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → StrictBridgeStateRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+    → BridgeBalancedRat w1 w2 w3 w4
+    → int_over_nat i5 denom ≡ 𝟘
+unfolding StrictBridgeStateRat
+strict_balanced_implies_null_rat ib i1 i2 i3 i4 i5 zero _ _ _ _ _ ((hd, _, _), _, _) _ = absurd omega
+strict_balanced_implies_null_rat ib i1 i2 i3 i4 i5 (suc k) w1 w2 w3 w4 w5
+    ((hd, (hw1, hw2, hw3, hw4, hw5), _nib), hkcl_q, hkvl_q) hbal =
+    let (hc, hnd, _ha, _hb) = (bridge_kcl_rat_iff_int ib i1 i2 i3 i4 i5 (suc k) hd).0 hkcl_q in
+    let (hl1, hl2) = (bridge_kvl_rat_iff_int i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 (suc k) hd).0 hkvl_q in
+    let (_, eq_nat) = (bridge_balanced_iff_nat w1 w2 w3 w4).0 hbal in
+    let ec = simp ni_hom at (ap to_ni hc) in
+    let ed = simp ni_hom at (ap to_ni hnd) in
+    let el1 = simp ni_hom at (ap to_ni hl1) in
+    let el2 = simp ni_hom at (ap to_ni hl2) in
+    let x1 = to_ni i1 in
+    let x2 = to_ni i2 in
+    let x3 = to_ni i3 in
+    let x4 = to_ni i4 in
+    let x5 = to_ni i5 in
+    let r1 = NI.of_nat w1 in
+    let r2 = NI.of_nat w2 in
+    let r3 = NI.of_nat w3 in
+    let r4 = NI.of_nat w4 in
+    let r5 = NI.of_nat w5 in
+    let ex2 : x2 ≡ NI.◌-◌ x5 x1 = omega (NI.linear, ec) in
+    let ex4 : x4 ≡ NI.neg (NI.◌+◌ x5 x3) = omega (NI.linear, ed) in
+    let eq_r : NI.◌*◌ r1 r4 ≡ NI.◌*◌ r2 r3 =
+        sym (NI.of_nat-mul w1 w4) ∙ ap NI.of_nat eq_nat ∙ NI.of_nat-mul w2 w3 in
+    -- Substitute x2 and x4 into Loop 2:
+    let l2_sub : NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌-◌ x5 x1) r2) (NI.◌*◌ x5 r5))
+                        (NI.◌*◌ (NI.◌+◌ x5 x3) r4) ≡ NI.𝟘 =
+        let e2 : NI.◌*◌ x2 r2 ≡ NI.◌*◌ (NI.◌-◌ x5 x1) r2 = ap (λ t. NI.◌*◌ t r2) ex2 in
+        let e4 : NI.◌*◌ x4 r4 ≡ NI.neg (NI.◌*◌ (NI.◌+◌ x5 x3) r4) =
+            ap (λ t. NI.◌*◌ t r4) ex4 ∙ NI.neg-mul (NI.◌+◌ x5 x3) r4 in
+        omega (NI.linear, el2, e2, e4) in
+    -- Combine r4 * Loop1 + r3 * Loop2:
+    let m1 : NI.◌*◌ (NI.◌-◌ (NI.◌+◌ (NI.◌*◌ x1 r1) (NI.◌*◌ x5 r5)) (NI.◌*◌ x3 r3)) r4 ≡ NI.𝟘 =
+        ap (λ t. NI.◌*◌ t r4) el1 ∙ simp NI.ring_laws in
+    let m2 : NI.◌*◌ (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌-◌ x5 x1) r2) (NI.◌*◌ x5 r5))
+                            (NI.◌*◌ (NI.◌+◌ x5 x3) r4)) r3 ≡ NI.𝟘 =
+        ap (λ t. NI.◌*◌ t r3) l2_sub ∙ simp NI.ring_laws in
+    let det_nat = w4 * w5 + w3 * w2 + w3 * w4 + w3 * w5 in
+    let det_ni : NI.of_nat det_nat
+                 ≡ NI.◌+◌ (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ r4 r5) (NI.◌*◌ r3 r2)) (NI.◌*◌ r3 r4)) (NI.◌*◌ r3 r5) =
+        omega (NI.linear,
+               NI.of_nat-add (w4 * w5 + w3 * w2 + w3 * w4) (w3 * w5),
+               NI.of_nat-add (w4 * w5 + w3 * w2) (w3 * w4),
+               NI.of_nat-add (w4 * w5) (w3 * w2),
+               NI.of_nat-mul w4 w5, NI.of_nat-mul w3 w2, NI.of_nat-mul w3 w4, NI.of_nat-mul w3 w5) in
+    let comb : NI.◌+◌ (NI.◌*◌ (NI.◌-◌ (NI.◌+◌ (NI.◌*◌ x1 r1) (NI.◌*◌ x5 r5)) (NI.◌*◌ x3 r3)) r4)
+                      (NI.◌*◌ (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ (NI.◌-◌ x5 x1) r2) (NI.◌*◌ x5 r5))
+                                      (NI.◌*◌ (NI.◌+◌ x5 x3) r4)) r3)
+               ≡ NI.◌+◌ (NI.◌-◌ (NI.◌*◌ x1 (NI.◌*◌ r1 r4)) (NI.◌*◌ x1 (NI.◌*◌ r2 r3)))
+                        (NI.◌*◌ x5 (NI.◌+◌ (NI.◌+◌ (NI.◌+◌ (NI.◌*◌ r4 r5) (NI.◌*◌ r3 r2)) (NI.◌*◌ r3 r4)) (NI.◌*◌ r3 r5))) =
+        simp NI.ring_laws (omega only NI.linear) in
+    let cancel_x1 : NI.◌*◌ x1 (NI.◌*◌ r1 r4) ≡ NI.◌*◌ x1 (NI.◌*◌ r2 r3) =
+        ap (NI.◌*◌ x1) eq_r in
+    let prod_zero : NI.◌*◌ (NI.of_nat det_nat) x5 ≡ NI.𝟘 =
+        NI.mul_comm (NI.of_nat det_nat) x5
+        ∙ ap (NI.◌*◌ x5) det_ni
+        ∙ omega (NI.linear, m1, m2, comb, cancel_x1) in
+    let det_pos : 0 < det_nat = omega (mul-pos hw4 hw5) in
+    let ndet : NI.of_nat det_nat ≢ NI.𝟘 = λ e. absurd (omega (NI.linear, det_pos, e)) in
+    let x5_0 : x5 ≡ NI.𝟘 = ni_mul_eq_zero (NI.of_nat det_nat) x5 prod_zero ndet in
+    (int_over_nat_zero_iff i5 k).1 (to_ni_inj i5 (pos 0) x5_0)
+
+-- CROWN JEWEL THEOREM: Under StrictBridgeStateRat, Wheatstone balance ratio w1/w2 = w3/w4
+-- in native.Rat (ℚ) holds IF AND ONLY IF galvanometer current I5 = 0!
+pub wheatstone_null_iff_balanced_rat :
+    (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → StrictBridgeStateRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+    → BridgeBalancedRat w1 w2 w3 w4 ↔ (int_over_nat i5 denom ≡ 𝟘)
+wheatstone_null_iff_balanced_rat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 hst = (
+    strict_balanced_implies_null_rat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 hst,
+    strict_null_implies_balanced_rat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 hst
+)
+
+-- ── 7. Exact ↔ bridges for all 7 output status flag bits against native.Rat specs
+
+nat_pos_b_iff : (n : ℕ) → (nat_pos_b n ≡ true) ↔ (0 < n)
+nat_pos_b_iff zero = (λ h. absurd (false≢true h), λ h. absurd omega)
+nat_pos_b_iff (suc _) = (λ _. omega, λ _. refl)
+
+z_nonzero_b_iff : (z : ℤ) → (z_nonzero_b z ≡ true) ↔ (z ≢ pos 0)
+z_nonzero_b_iff (pos zero) = (λ h. absurd (false≢true h), λ h. absurd (h refl))
+z_nonzero_b_iff (pos (suc _)) = (λ _. λ e. absurd (omega (NI.linear, ap to_ni e)), λ _. refl)
+z_nonzero_b_iff (negsuc _) = (λ _. λ e. absurd (omega (NI.linear, ap to_ni e)), λ _. refl)
+
+pub valid_resistors5_b_iff : (w1 w2 w3 w4 w5 : ℕ)
+    → (valid_resistors5_b w1 w2 w3 w4 w5 ≡ true) ↔ ValidBridgeResistors5 w1 w2 w3 w4 w5
+valid_resistors5_b_iff w1 w2 w3 w4 w5 = (
+    λ h.
+      let (h4, hw5) = (and_true_iff _ _).0 h in
+      let (h3, hw4) = (and_true_iff _ _).0 h4 in
+      let (h2, hw3) = (and_true_iff _ _).0 h3 in
+      let (hw1, hw2) = (and_true_iff _ _).0 h2 in
+      ((nat_pos_b_iff w1).0 hw1, (nat_pos_b_iff w2).0 hw2, (nat_pos_b_iff w3).0 hw3,
+       (nat_pos_b_iff w4).0 hw4, (nat_pos_b_iff w5).0 hw5),
+    λ (hw1, hw2, hw3, hw4, hw5).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1
+          ((and_true_iff _ _).1
+            ((and_true_iff _ _).1 ((nat_pos_b_iff w1).1 hw1, (nat_pos_b_iff w2).1 hw2),
+             (nat_pos_b_iff w3).1 hw3),
+           (nat_pos_b_iff w4).1 hw4),
+         (nat_pos_b_iff w5).1 hw5)
+)
+
+pub valid_params_b_iff : (ib : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → (valid_params_b ib denom w1 w2 w3 w4 w5 ≡ true)
+      ↔ ValidBridgeParams ib denom w1 w2 w3 w4 w5
+valid_params_b_iff ib denom w1 w2 w3 w4 w5 = (
+    λ h.
+      let (h12, hib) = (and_true_iff _ _).0 h in
+      let (hd, hres) = (and_true_iff _ _).0 h12 in
+      ((nat_pos_b_iff denom).0 hd,
+       (valid_resistors5_b_iff w1 w2 w3 w4 w5).0 hres,
+       (z_nonzero_b_iff ib).0 hib),
+    λ (hd, hres, hib).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1 ((nat_pos_b_iff denom).1 hd,
+                               (valid_resistors5_b_iff w1 w2 w3 w4 w5).1 hres),
+         (z_nonzero_b_iff ib).1 hib)
+)
+
+cond_guard_iff : {A B : Type 0} (p q : Bool)
+    → ((p ≡ true) ↔ A)
+    → ((q ≡ true) ↔ B)
+    → (cond p q false ≡ true) ↔ (A × B)
+cond_guard_iff true q hp hq = (
+    λ h. (hp.0 refl, hq.0 h),
+    λ (_, b). hq.1 b
+)
+cond_guard_iff false _ hp _ = (
+    λ h. absurd (false≢true h),
+    λ (a, _). absurd (false≢true (hp.1 a))
+)
+
+pub strict_kcl_rat_b_iff : (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → (strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 ≡ true)
+      ↔ StrictBridgeKclRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+unfolding StrictBridgeKclRat BridgeKclRat
+strict_kcl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    let q_iff :
+        ((rat_eqb (node_c_rat i1 i2 i5 denom) 𝟘
+          && rat_eqb (node_d_rat i3 i4 i5 denom) 𝟘
+          && rat_eqb (node_a_rat ib i1 i3 denom) 𝟘
+          && rat_eqb (node_b_rat ib i2 i4 denom) 𝟘) ≡ true)
+        ↔ ((node_c_rat i1 i2 i5 denom ≡ 𝟘)
+           × (node_d_rat i3 i4 i5 denom ≡ 𝟘)
+           × (node_a_rat ib i1 i3 denom ≡ 𝟘)
+           × (node_b_rat ib i2 i4 denom ≡ 𝟘)) = (
+      λ h.
+        let (h3, hb) = (and_true_iff _ _).0 h in
+        let (h2, ha) = (and_true_iff _ _).0 h3 in
+        let (hc, hd) = (and_true_iff _ _).0 h2 in
+        ((rat_eqb_iff _ _).0 hc, (rat_eqb_iff _ _).0 hd,
+         (rat_eqb_iff _ _).0 ha, (rat_eqb_iff _ _).0 hb),
+      λ (hc, hd, ha, hb).
+        (and_true_iff _ _).1
+          ((and_true_iff _ _).1
+            ((and_true_iff _ _).1 ((rat_eqb_iff _ _).1 hc, (rat_eqb_iff _ _).1 hd),
+             (rat_eqb_iff _ _).1 ha),
+           (rat_eqb_iff _ _).1 hb)
+    ) in
+    cond_guard_iff _ _ (valid_params_b_iff ib denom w1 w2 w3 w4 w5) q_iff
+
+pub strict_kvl_rat_b_iff : (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → (strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 ≡ true)
+      ↔ StrictBridgeKvlRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+unfolding StrictBridgeKvlRat BridgeKvlRat
+strict_kvl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    let q_iff :
+        ((rat_eqb (kvl_loop1_rat i1 i3 i5 w1 w3 w5 denom) 𝟘
+          && rat_eqb (kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom) 𝟘) ≡ true)
+        ↔ ((kvl_loop1_rat i1 i3 i5 w1 w3 w5 denom ≡ 𝟘)
+           × (kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom ≡ 𝟘)) = (
+      λ h.
+        let (h1, h2) = (and_true_iff _ _).0 h in
+        ((rat_eqb_iff _ _).0 h1, (rat_eqb_iff _ _).0 h2),
+      λ (h1, h2).
+        (and_true_iff _ _).1 ((rat_eqb_iff _ _).1 h1, (rat_eqb_iff _ _).1 h2)
+    ) in
+    cond_guard_iff _ _ (valid_params_b_iff ib denom w1 w2 w3 w4 w5) q_iff
+
+pub strict_battery_rat_b_iff : (ib i1 i2 : ℤ) (denom rb w1 w2 w3 w4 w5 : ℕ) (emf : ℤ)
+    → (strict_battery_rat_b ib i1 i2 denom rb w1 w2 w3 w4 w5 emf ≡ true)
+      ↔ StrictBatteryKvlRat ib i1 i2 denom rb w1 w2 w3 w4 w5 emf
+unfolding StrictBatteryKvlRat BatteryKvlRat
+strict_battery_rat_b_iff ib i1 i2 denom rb w1 w2 w3 w4 w5 emf =
+    cond_guard_iff _ _ (valid_params_b_iff ib denom w1 w2 w3 w4 w5) (rat_eqb_iff _ _)
+
+pub strict_balanced_rat_b_iff : (denom w1 w2 w3 w4 w5 : ℕ)
+    → (strict_balanced_rat_b denom w1 w2 w3 w4 w5 ≡ true)
+      ↔ StrictBridgeBalancedRat denom w1 w2 w3 w4 w5
+unfolding StrictBridgeBalancedRat BridgeBalancedRat
+strict_balanced_rat_b_iff denom w1 w2 w3 w4 w5 =
+    let p_iff : ((nat_pos_b denom && valid_resistors5_b w1 w2 w3 w4 w5) ≡ true)
+                ↔ ((0 < denom) × ValidBridgeResistors5 w1 w2 w3 w4 w5) = (
+      λ h.
+        let (hd, hres) = (and_true_iff _ _).0 h in
+        ((nat_pos_b_iff denom).0 hd, (valid_resistors5_b_iff w1 w2 w3 w4 w5).0 hres),
+      λ (hd, hres).
+        (and_true_iff _ _).1 ((nat_pos_b_iff denom).1 hd, (valid_resistors5_b_iff w1 w2 w3 w4 w5).1 hres)
+    ) in
+    let base = cond_guard_iff _ _ p_iff (rat_eqb_iff (w1 // w2) (w3 // w4)) in
+    (
+      λ h.
+        let ((hd, (hw1, hw2, hw3, hw4, hw5)), eq_q) = base.0 h in
+        (hd, (hw1, hw2, hw3, hw4, hw5), ((hw1, hw2, hw3, hw4), eq_q)),
+      λ (hd, hres, (_, eq_q)).
+        base.1 ((hd, hres), eq_q)
+    )
+
+pub strict_null_bal_rat_b_iff : (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → (strict_null_bal_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 ≡ true)
+      ↔ StrictNullBalancedRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+unfolding StrictNullBalancedRat StrictBridgeStateRat StrictBridgeKclRat StrictBridgeKvlRat
+strict_null_bal_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 = (
+    λ h.
+      let (h12, hi5) = (and_true_iff _ _).0 h in
+      let (hkcl, hkvl) = (and_true_iff _ _).0 h12 in
+      let (hp, kcl) = (strict_kcl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).0 hkcl in
+      let (_, kvl) = (strict_kvl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).0 hkvl in
+      ((hp, kcl, kvl), (rat_eqb_iff _ _).0 hi5),
+    λ ((hp, kcl, kvl), hi5).
+      (and_true_iff _ _).1
+        ((and_true_iff _ _).1
+          ((strict_kcl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).1 (hp, kcl),
+           (strict_kvl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).1 (hp, kvl)),
+         (rat_eqb_iff _ _).1 hi5)
+)
+
+pub wrong_sign_diff_rat_b_iff : (ib i2 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → (wrong_sign_diff_rat_b ib i2 i4 i5 denom w1 w2 w3 w4 w5 ≡ true)
+      ↔ Loop2WrongDiffRat ib i2 i4 i5 denom w1 w2 w3 w4 w5
+unfolding Loop2WrongDiffRat
+wrong_sign_diff_rat_b_iff ib i2 i4 i5 denom w1 w2 w3 w4 w5 =
+    let q_iff :
+        (not (rat_eqb (kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 denom)
+                      (kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom)) ≡ true)
+        ↔ (kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 denom ≢ kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom) = (
+      λ h eq_q. ((not_true_iff _).0 h) ((rat_eqb_iff _ _).1 eq_q),
+      λ neq. (not_true_iff _).1 λ eq_b. neq ((rat_eqb_iff _ _).0 eq_b)
+    ) in
+    cond_guard_iff _ _ (valid_params_b_iff ib denom w1 w2 w3 w4 w5) q_iff
+
+-- ── 8. PR #476 Finding #5 Rejection Proofs & Kirchhoff 1845 Historical Witnesses
+
+-- PR #476 Finding #5: vacuous zero resistors w = (0,0,0,0,0) REJECTED by StrictBridgeKvlRat!
+pub witness_pr476_zero_resistors_rejected :
+    (ib i1 i2 i3 i4 i5 : ℤ) (denom : ℕ)
+    → ¬ StrictBridgeKvlRat ib i1 i2 i3 i4 i5 denom 0 0 0 0 0
+unfolding StrictBridgeKvlRat
+witness_pr476_zero_resistors_rejected _ _ _ _ _ _ _ ((_, (hw1, _, _, _, _), _), _) = absurd omega
+
+-- PR #476 Finding #5: shorted galvanometer w5 = 0 REJECTED even when w1..w4 > 0!
+pub witness_pr476_zero_galv_rejected :
+    (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 : ℕ)
+    → ¬ StrictBridgeKvlRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 0
+unfolding StrictBridgeKvlRat
+witness_pr476_zero_galv_rejected _ _ _ _ _ _ _ _ _ _ _ ((_, (_, _, _, _, hw5), _), _) = absurd omega
+
+-- PR #476 Finding #5: zero-current unbalanced bridge i = 0 on w = (10,21,15,30,5) REJECTED!
+pub witness_pr476_zero_current_unbalanced_rejected :
+    ¬ StrictBridgeKvlRat (pos 0) (pos 0) (pos 0) (pos 0) (pos 0) (pos 0) 1 10 21 15 30 5
+unfolding StrictBridgeKvlRat
+witness_pr476_zero_current_unbalanced_rejected ((_, _, nib), _) = nib refl
+
+-- Zero denominator denom = 0 REJECTED!
+pub witness_zero_denom_rejected :
+    (ib i1 i2 i3 i4 i5 : ℤ) (w1 w2 w3 w4 w5 : ℕ)
+    → ¬ StrictBridgeStateRat ib i1 i2 i3 i4 i5 0 w1 w2 w3 w4 w5
+unfolding StrictBridgeStateRat
+witness_zero_denom_rejected _ _ _ _ _ _ _ _ _ _ _ ((hd, _, _), _, _) = absurd omega
+
+-- Kirchhoff 1845 Annalen Bd. 64 balanced bridge: w = (10,20,15,30,5), E = 2 V, r = 1 Ohm,
+-- denom = 95, (ib, i1, i2, i3, i4, i5) = (10, 6, -6, 4, -4, 0), emf = 190 -> flags = 0x3F (63).
+pub witness_kirchhoff_1845_balanced :
+    StrictNullBalancedRat (pos 10) (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 95 10 20 15 30 5
+    × StrictBatteryKvlRat (pos 10) (pos 6) (negsuc 5) 95 1 10 20 15 30 5 (pos 190)
+    × BridgeBalancedRat 10 20 15 30
+    × (bridge_flags_spec (pos 10) (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 95 1 10 20 15 30 5 (pos 190) ≡ 63)
+unfolding StrictBridgeStateRat StrictNullBalancedRat StrictBatteryKvlRat rat_leb ◌+ℚ◌ ◌//◌ neg ◌*ℚ◌
+witness_kirchhoff_1845_balanced =
+    let hp : ValidBridgeParams (pos 10) 95 10 20 15 30 5 =
+        (omega, (omega, omega, omega, omega, omega),
+         λ e. absurd (omega (NI.linear, ap to_ni e))) in
+    let hkcl = (bridge_kcl_rat_iff_int (pos 10) (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 95 omega).1 (refl, refl, refl, refl) in
+    let hkvl = (bridge_kvl_rat_iff_int (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 10 20 15 30 5 95 omega).1 (refl, refl) in
+    let hbat = (battery_kvl_rat_iff_int (pos 6) (negsuc 5) (pos 10) 10 20 1 (pos 190) 95 omega).1 refl in
+    let hst : StrictBridgeStateRat (pos 10) (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 95 10 20 15 30 5 =
+        (hp, hkcl, hkvl) in
+    let hi5 : int_over_nat (pos 0) 95 ≡ 𝟘 = (int_over_nat_zero_iff (pos 0) 94).1 refl in
+    let hbal = strict_null_implies_balanced_rat (pos 10) (pos 6) (negsuc 5) (pos 4) (negsuc 3) (pos 0) 95 10 20 15 30 5 hst hi5 in
+    ((hst, hi5), (hp, hbat), hbal, refl)
+
+-- Kirchhoff 1845 Annalen Bd. 64 unbalanced bridge (w2 = 20 -> 21): denom = 3203,
+-- (ib, i1, i2, i3, i4, i5) = (331, 198, -195, 133, -136, 3), emf = 6406 -> flags = 0x4F (79),
+-- AND exact rational erroneous Loop-2 discrepancy = -30/3203 V directly in native.Rat (ℚ)!
+pub witness_kirchhoff_1845_unbalanced_w2_21 :
+    StrictBridgeStateRat (pos 331) (pos 198) (negsuc 194) (pos 133) (negsuc 135) (pos 3) 3203 10 21 15 30 5
+    × StrictBatteryKvlRat (pos 331) (pos 198) (negsuc 194) 3203 1 10 21 15 30 5 (pos 6406)
+    × (¬ BridgeBalancedRat 10 21 15 30)
+    × (kvl_loop2_wrong_rat (negsuc 194) (negsuc 135) (pos 3) 21 30 5 3203 ≡ neg (30 // 3203))
+    × (bridge_flags_spec (pos 331) (pos 198) (negsuc 194) (pos 133) (negsuc 135) (pos 3) 3203 1 10 21 15 30 5 (pos 6406) ≡ 79)
+unfolding StrictBridgeStateRat StrictBatteryKvlRat rat_leb ◌+ℚ◌ ◌//◌ neg ◌*ℚ◌
+witness_kirchhoff_1845_unbalanced_w2_21 =
+    let hp : ValidBridgeParams (pos 331) 3203 10 21 15 30 5 =
+        (omega, (omega, omega, omega, omega, omega),
+         λ e. absurd (omega (NI.linear, ap to_ni e))) in
+    let hkcl = (bridge_kcl_rat_iff_int (pos 331) (pos 198) (negsuc 194) (pos 133) (negsuc 135) (pos 3) 3203 omega).1 (refl, refl, refl, refl) in
+    let hkvl = (bridge_kvl_rat_iff_int (pos 198) (negsuc 194) (pos 133) (negsuc 135) (pos 3) 10 21 15 30 5 3203 omega).1 (refl, refl) in
+    let hbat = (battery_kvl_rat_iff_int (pos 198) (negsuc 194) (pos 331) 10 21 1 (pos 6406) 3203 omega).1 refl in
+    let hnbal : ¬ BridgeBalancedRat 10 21 15 30 =
+        λ h. let (_, eq_n) = (bridge_balanced_iff_nat 10 21 15 30).0 h in absurd (omega eq_n) in
+    let hwrong : kvl_loop2_wrong_rat (negsuc 194) (negsuc 135) (pos 3) 21 30 5 3203 ≡ neg (30 // 3203) =
+        kvl_loop2_wrong_rat_eq (negsuc 194) (negsuc 135) (pos 3) 21 30 5 3202 in
+    ((hp, hkcl, hkvl), (hp, hbat), hnbal, hwrong, refl)
+
+-- Arrow-transcription trap witness: flipping branch 2 without sign change gives 12/95 A != 0.
+pub witness_direction_flip_trap :
+    node_c_rat (pos 6) (pos 6) (pos 0) 95 ≡ 12 // 95
+witness_direction_flip_trap = node_c_rat_eq (pos 6) (pos 6) (pos 0) 94
+
+-- Exact i32 wrap-to-zero witness: i1 = -32768, w1 = 65535, i5 = -32768, w5 = 65535, i3 = 2, w3 = 32768
+-- yields kvl_loop1_res = -4,294,967,296 = -2^32 (wraps to 0 in 32-bit modular arithmetic, != 0 in i64!).
+pub witness_i32_wrap_to_zero_avoided :
+    kvl_loop1_res (negsuc 32767) (pos 2) (negsuc 32767) 65535 32768 65535 ≡ negsuc 4294967295
+witness_i32_wrap_to_zero_avoided = refl
+
+-- Exact f64 false-positive Wheatstone rejection witness:
+-- w1 = 2^27 + 1, w2 = 2^27, w3 = 2^27 + 3, w4 = 2^27 + 2 satisfies f64 (w1/w2 == w3/w4)
+-- and f64 (w1*w4 == w2*w3), yet exact w1*w4 - w2*w3 = 2 != 0 so BridgeBalancedRat is FALSE!
+pub witness_f64_ratio_false_positive_rejected :
+    ¬ BridgeBalancedRat 134217729 134217728 134217731 134217730
+witness_f64_ratio_false_positive_rejected h =
+    let (_, eq_n) = (bridge_balanced_iff_nat 134217729 134217728 134217731 134217730).0 h in
+    absurd (omega eq_n)
+
+-- ── 9. Overflow bounds & Rattle MIR goal helpers
+
+-- Signed i16 (-32768..=32767) * unsigned u32 (0..=4294967295) fits in
+--   [-140,737,488,322,560 ..= +140,737,488,322,560] (< 2^48 << 2^63).
+pub ohm_drop_i16_u32_bound : (i : ℤ) (w : ℕ)
+    → negsuc 32767 ≤ℤ i → i ≤ℤ pos 32767 → w ≤ 4294967295
+    → (negsuc 140737488322559 ≤ℤ i *ℤ pos w) × (i *ℤ pos w ≤ℤ pos 140737488322560)
+ohm_drop_i16_u32_bound (pos m) w hi1 hi2 hw =
+    let hm : m ≤ 32768 = omega hi2.by_parts in
+    let p : m * w ≤ 140737488322560 = mul-le-mul hm hw in
+    (record { by_parts = omega }, record { by_parts = omega })
+ohm_drop_i16_u32_bound (negsuc m) w hi1 hi2 hw =
+    let hm : suc m ≤ 32768 = omega hi1.by_parts in
+    let p : suc m * w ≤ 140737488322560 = mul-le-mul hm hw in
+    (record { by_parts = omega integers }, record { by_parts = omega integers })
+
+-- u32 * u32 fits in u64: (2^32 - 1)^2 = 18,446,744,065,119,617,025 < 2^64.
+pub u32_mul_u64_bound : (a b : ℕ) → a ≤ 4294967295 → b ≤ 4294967295
+    → a * b ≤ 18446744065119617025
+u32_mul_u64_bound a b ha hb = mul-le-mul ha hb
+
+-- Two's complement codec helpers for Rattle MIR goals.
+pub u16_to_i16_ge : (raw : ℕ) → 32768 ≤ raw → raw ≤ 65535
+    → u16_to_i16_z raw ≡ negsuc (65535 - raw)
+u16_to_i16_ge raw hlo _ =
+    ap (λ b. cond b (negsuc (65535 - raw)) (pos raw)) ((leb-eq-true_iff 32768 raw).1 hlo)
+
+pub u16_to_i16_lt : (raw : ℕ) → raw < 32768
+    → u16_to_i16_z raw ≡ pos raw
+u16_to_i16_lt raw hlt =
+    ap (λ b. cond b (negsuc (65535 - raw)) (pos raw)) ((leb-eq-false_iff 32768 raw).1 hlt)
+
+pub u32_to_i32_ge : (raw : ℕ) → 2147483648 ≤ raw → raw ≤ 4294967295
+    → u32_to_i32_z raw ≡ negsuc (4294967295 - raw)
+u32_to_i32_ge raw hlo _ =
+    ap (λ b. cond b (negsuc (4294967295 - raw)) (pos raw)) ((leb-eq-true_iff 2147483648 raw).1 hlo)
+
+pub u32_to_i32_lt : (raw : ℕ) → raw < 2147483648
+    → u32_to_i32_z raw ≡ pos raw
+u32_to_i32_lt raw hlt =
+    ap (λ b. cond b (negsuc (4294967295 - raw)) (pos raw)) ((leb-eq-false_iff 2147483648 raw).1 hlt)
+
+pub neg1_sub_negsuc : (k : ℕ) → negsuc 0 -ℤ negsuc k ≡ pos k
+neg1_sub_negsuc k = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+pub neg1_sub_pos : (k : ℕ) → negsuc 0 -ℤ pos k ≡ negsuc k
+neg1_sub_pos k = to_ni_inj _ _ (simp ni_hom (omega NI.linear))
+
+-- Runtime-to-spec boolean equality bridge helpers for default_tactic.
+pub bool_eq_valid_resistors5 : (r : Bool) (w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ ValidBridgeResistors5 w1 w2 w3 w4 w5)
+    → r ≡ valid_resistors5_b w1 w2 w3 w4 w5
+bool_eq_valid_resistors5 r w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (valid_resistors5_b w1 w2 w3 w4 w5)
+      (λ hr. (valid_resistors5_b_iff w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((valid_resistors5_b_iff w1 w2 w3 w4 w5).0 hb))
+
+pub bool_eq_valid_params : (r : Bool) (ib : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ ValidBridgeParams ib denom w1 w2 w3 w4 w5)
+    → r ≡ valid_params_b ib denom w1 w2 w3 w4 w5
+bool_eq_valid_params r ib denom w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (valid_params_b ib denom w1 w2 w3 w4 w5)
+      (λ hr. (valid_params_b_iff ib denom w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((valid_params_b_iff ib denom w1 w2 w3 w4 w5).0 hb))
+
+pub bool_eq_strict_kcl : (r : Bool) (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ StrictBridgeKclRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+    → r ≡ strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+bool_eq_strict_kcl r ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+      (λ hr. (strict_kcl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((strict_kcl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).0 hb))
+
+pub bool_eq_strict_kvl : (r : Bool) (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ StrictBridgeKvlRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+    → r ≡ strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+bool_eq_strict_kvl r ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+      (λ hr. (strict_kvl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((strict_kvl_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).0 hb))
+
+pub bool_eq_strict_battery : (r : Bool) (ib i1 i2 : ℤ) (denom rb w1 w2 w3 w4 w5 : ℕ) (emf : ℤ)
+    → ((r ≡ true) ↔ StrictBatteryKvlRat ib i1 i2 denom rb w1 w2 w3 w4 w5 emf)
+    → r ≡ strict_battery_rat_b ib i1 i2 denom rb w1 w2 w3 w4 w5 emf
+bool_eq_strict_battery r ib i1 i2 denom rb w1 w2 w3 w4 w5 emf h =
+    bool_eq_of_iff r (strict_battery_rat_b ib i1 i2 denom rb w1 w2 w3 w4 w5 emf)
+      (λ hr. (strict_battery_rat_b_iff ib i1 i2 denom rb w1 w2 w3 w4 w5 emf).1 (h.0 hr),
+       λ hb. h.1 ((strict_battery_rat_b_iff ib i1 i2 denom rb w1 w2 w3 w4 w5 emf).0 hb))
+
+pub bool_eq_strict_balanced : (r : Bool) (denom w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ StrictBridgeBalancedRat denom w1 w2 w3 w4 w5)
+    → r ≡ strict_balanced_rat_b denom w1 w2 w3 w4 w5
+bool_eq_strict_balanced r denom w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (strict_balanced_rat_b denom w1 w2 w3 w4 w5)
+      (λ hr. (strict_balanced_rat_b_iff denom w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((strict_balanced_rat_b_iff denom w1 w2 w3 w4 w5).0 hb))
+
+pub bool_eq_strict_null_bal : (r : Bool) (ib i1 i2 i3 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ StrictNullBalancedRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+    → r ≡ strict_null_bal_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+bool_eq_strict_null_bal r ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (strict_null_bal_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+      (λ hr. (strict_null_bal_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((strict_null_bal_rat_b_iff ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5).0 hb))
+
+pub bool_eq_wrong_sign_diff : (r : Bool) (ib i2 i4 i5 : ℤ) (denom w1 w2 w3 w4 w5 : ℕ)
+    → ((r ≡ true) ↔ Loop2WrongDiffRat ib i2 i4 i5 denom w1 w2 w3 w4 w5)
+    → r ≡ wrong_sign_diff_rat_b ib i2 i4 i5 denom w1 w2 w3 w4 w5
+bool_eq_wrong_sign_diff r ib i2 i4 i5 denom w1 w2 w3 w4 w5 h =
+    bool_eq_of_iff r (wrong_sign_diff_rat_b ib i2 i4 i5 denom w1 w2 w3 w4 w5)
+      (λ hr. (wrong_sign_diff_rat_b_iff ib i2 i4 i5 denom w1 w2 w3 w4 w5).1 (h.0 hr),
+       λ hb. h.1 ((wrong_sign_diff_rat_b_iff ib i2 i4 i5 denom w1 w2 w3 w4 w5).0 hb))
+
+pub flag_bit_bound : (b : Bool) (m : ℕ) → flag_bit b m ≤ m
+flag_bit_bound true _ = omega
+flag_bit_bound false _ = omega
+
+-- Explicit MIR goal proofs for the 6 unfoldable strict-rational decision functions.
+
+pub strict_bridge_kcl-returns {𝓁} : strict_bridge_kcl-returns-goal {𝓁}
+unfolding StrictBridgeKclRat
+strict_bridge_kcl-returns known =
+    let iff1 : (known.if-not-valid_bridge_params.value ≡ true)
+               ↔ (ValidBridgeParams known.args.ib known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                  × BridgeKclRat known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom) =
+      elim known.if-not-valid_bridge_params.branch [
+        | inl way ↦
+            (λ h. absurd (false≢true (sym way.value-is ∙ h)),
+             λ (hp, _). absurd (false≢true (sym way.if-not-valid_bridge_params.is ∙ known.valid_bridge_params.ensures.value.1 hp)))
+        | inr way ↦
+            let hp = known.valid_bridge_params.ensures.value.0 way.if-not-valid_bridge_params.is in
+            let kcl_iff = bridge_kcl_rat_iff_int known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom hp.0 in
+            let three_iff = bridge_kcl_iff_three_nodes known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 in
+            elim way.after-if-node_c-eq0.branch [
+              | inl w2 ↦
+                  let hkcl = kcl_iff.1 (three_iff.0 (sym way.node_c.is ∙ w2.if-node_c-eq0.is,
+                                                     sym way.node_d.is ∙ w2.if-node_d-eq0.is,
+                                                     sym way.node_a.is ∙ w2.if-node_a-eq0.is)) in
+                  (λ _. (hp, hkcl), λ _. way.value-is ∙ w2.value-is)
+              | inr w2 ↦
+                  (λ h. absurd (false≢true (sym w2.value-is ∙ sym way.value-is ∙ h)),
+                   λ (_, hkcl).
+                     let (hc, hd, ha) = three_iff.1 (kcl_iff.0 hkcl) in
+                     elim w2.not-then-node_c-eq0.branch [
+                       | inl w3 ↦ absurd (w3.if-node_c-eq0.is (way.node_c.is ∙ hc))
+                       | inr (inl w3) ↦ absurd (w3.if-node_d-eq0.is (way.node_d.is ∙ hd))
+                       | inr (inr w3) ↦ absurd (w3.if-node_a-eq0.is (way.node_a.is ∙ ha))
+                     ])
+            ]
+      ] in
+    (iff1, bool_eq_strict_kcl known.if-not-valid_bridge_params.value known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 iff1)
+
+pub strict_bridge_kvl-returns {𝓁} : strict_bridge_kvl-returns-goal {𝓁}
+unfolding StrictBridgeKvlRat
+strict_bridge_kvl-returns known =
+    let iff1 : (known.if-not-valid_bridge_params.value ≡ true)
+               ↔ (ValidBridgeParams known.args.ib known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                  × BridgeKvlRat known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 known.args.denom) =
+      elim known.if-not-valid_bridge_params.branch [
+        | inl way ↦
+            (λ h. absurd (false≢true (sym way.value-is ∙ h)),
+             λ (hp, _). absurd (false≢true (sym way.if-not-valid_bridge_params.is ∙ known.valid_bridge_params.ensures.value.1 hp)))
+        | inr way ↦
+            let hp = known.valid_bridge_params.ensures.value.0 way.if-not-valid_bridge_params.is in
+            let kvl_iff = bridge_kvl_rat_iff_int known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 known.args.denom hp.0 in
+            elim way.after-if-kvl_bridge_loop1_residual-eq0.branch [
+              | inl w2 ↦
+                  let hkvl = kvl_iff.1 (sym way.kvl_bridge_loop1_residual.ensures.value ∙ w2.if-kvl_bridge_loop1_residual-eq0.is,
+                                        sym w2.kvl_bridge_loop2_residual.ensures.value ∙ w2.if-kvl_bridge_loop2_residual-eq0.is) in
+                  (λ _. (hp, hkvl), λ _. way.value-is ∙ w2.value-is)
+              | inr w2 ↦
+                  (λ h. absurd (false≢true (sym w2.value-is ∙ sym way.value-is ∙ h)),
+                   λ (_, hkvl).
+                     let (h1, h2) = kvl_iff.0 hkvl in
+                     elim w2.not-then-kvl_bridge_loop1_residual-eq0.branch [
+                       | inl w3 ↦ absurd (w3.if-kvl_bridge_loop1_residual-eq0.is (way.kvl_bridge_loop1_residual.ensures.value ∙ h1))
+                       | inr w3 ↦ absurd (w3.if-kvl_bridge_loop2_residual-eq0.is (w3.kvl_bridge_loop2_residual.ensures.value ∙ h2))
+                     ])
+            ]
+      ] in
+    (iff1, bool_eq_strict_kvl known.if-not-valid_bridge_params.value known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 iff1)
+
+pub strict_battery_kvl-returns {𝓁} : strict_battery_kvl-returns-goal {𝓁}
+unfolding StrictBatteryKvlRat
+strict_battery_kvl-returns known =
+    let iff1 : (known.if-not-valid_bridge_params.value ≡ true)
+               ↔ (ValidBridgeParams known.args.ib known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                  × BatteryKvlRat known.args.i1 known.args.i2 known.args.ib known.args.w1 known.args.w2 known.args.rb known.args.emf known.args.denom) =
+      elim known.if-not-valid_bridge_params.branch [
+        | inl way ↦
+            (λ h. absurd (false≢true (sym way.value-is ∙ h)),
+             λ (hp, _). absurd (false≢true (sym way.if-not-valid_bridge_params.is ∙ known.valid_bridge_params.ensures.value.1 hp)))
+        | inr way ↦
+            let hp = known.valid_bridge_params.ensures.value.0 way.if-not-valid_bridge_params.is in
+            let bat_iff = battery_kvl_rat_iff_int known.args.i1 known.args.i2 known.args.ib known.args.w1 known.args.w2 known.args.rb known.args.emf known.args.denom hp.0 in
+            (λ h. (hp, bat_iff.1 (sym way.kvl_battery_loop_residual.ensures.value ∙ grind (way.value-is, h, integers))),
+             λ (_, hbat).
+               let hz = way.kvl_battery_loop_residual.ensures.value ∙ bat_iff.0 hbat in
+               way.value-is ∙ grind (hz, integers))
+      ] in
+    (iff1, bool_eq_strict_battery known.if-not-valid_bridge_params.value known.args.ib known.args.i1 known.args.i2 known.args.denom known.args.rb known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 known.args.emf iff1)
+
+pub strict_wheatstone_balanced-returns {𝓁} : strict_wheatstone_balanced-returns-goal {𝓁}
+unfolding StrictBridgeBalancedRat
+strict_wheatstone_balanced-returns known =
+    let iff1 : (known.after-if-denom-eq0.value ≡ true)
+               ↔ ((0 < known.args.denom)
+                  × ValidBridgeResistors5 known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                  × BridgeBalancedRat known.args.w1 known.args.w2 known.args.w3 known.args.w4) =
+      elim known.after-if-denom-eq0.branch [
+        | inl way ↦
+            (λ h. absurd (false≢true (sym way.value-is ∙ h)),
+             λ (hd, hres, _).
+               elim way.after-if-denom-eq0-2.branch [
+                 | inl w2 ↦ absurd (omega (hd, w2.if-denom-eq0.is))
+                 | inr w2 ↦ absurd (false≢true (sym w2.if-not-valid_bridge_resistors5.is ∙ w2.valid_bridge_resistors5.ensures.value.1 hres))
+               ])
+        | inr way ↦
+            let hd : 0 < known.args.denom = omega way.if-denom-eq0.is in
+            let hres = way.valid_bridge_resistors5.ensures.value.0 way.if-not-valid_bridge_resistors5.is in
+            let bal_iff = bridge_balanced_iff_nat known.args.w1 known.args.w2 known.args.w3 known.args.w4 in
+            (λ h.
+               let eq_n : known.args.w1 * known.args.w4 ≡ known.args.w2 * known.args.w3 = grind (way.value-is, h) in
+               (hd, hres, bal_iff.1 ((hres.0, hres.1, hres.2, hres.3), eq_n)),
+             λ (_, _, hbal).
+               let (_, eq_n) = bal_iff.0 hbal in
+               way.value-is ∙ grind eq_n)
+      ] in
+    (iff1, bool_eq_strict_balanced known.after-if-denom-eq0.value known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 iff1)
+
+pub strict_null_balanced-returns {𝓁} : strict_null_balanced-returns-goal {𝓁}
+unfolding StrictNullBalancedRat StrictBridgeStateRat StrictBridgeKclRat StrictBridgeKvlRat
+strict_null_balanced-returns known =
+    let iff1 : (known.after-if-strict_bridge_kcl.value ≡ true)
+               ↔ ((ValidBridgeParams known.args.ib known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                   × BridgeKclRat known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom
+                   × BridgeKvlRat known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 known.args.denom)
+                  × (int_over_nat known.args.i5 known.args.denom ≡ 𝟘)) =
+      elim known.after-if-strict_bridge_kcl.branch [
+        | inl way ↦
+            let (hp, hkcl) = known.strict_bridge_kcl.ensures.value.0.0 way.if-strict_bridge_kcl.is in
+            let (_, hkvl) = way.strict_bridge_kvl.ensures.value.0.0 way.if-strict_bridge_kvl.is in
+            let ed : suc (pred known.args.denom) ≡ known.args.denom = suc-pred-eq_of_pos hp.0 in
+            let hi5 : int_over_nat known.args.i5 known.args.denom ≡ 𝟘 =
+              subst (λ d. int_over_nat known.args.i5 d ≡ 𝟘) ed
+                ((int_over_nat_zero_iff known.args.i5 (pred known.args.denom)).1 way.if-i5-eq0.is) in
+            (λ _. ((hp, hkcl, hkvl), hi5), λ _. way.value-is)
+        | inr way ↦
+            (λ h. absurd (false≢true (sym way.value-is ∙ h)),
+             λ ((hp, hkcl, hkvl), hi5).
+               elim way.not-then-strict_bridge_kcl.branch [
+                 | inl w2 ↦
+                     absurd (false≢true (sym w2.if-strict_bridge_kcl.is ∙ known.strict_bridge_kcl.ensures.value.0.1 (hp, hkcl)))
+                 | inr (inl w2) ↦
+                     absurd (false≢true (sym w2.if-strict_bridge_kvl.is ∙ w2.strict_bridge_kvl.ensures.value.0.1 (hp, hkvl)))
+                 | inr (inr w2) ↦
+                     let ed : suc (pred known.args.denom) ≡ known.args.denom = suc-pred-eq_of_pos hp.0 in
+                     let ei5 : known.args.i5 ≡ pos 0 =
+                       (int_over_nat_zero_iff known.args.i5 (pred known.args.denom)).0
+                         (subst (λ d. int_over_nat known.args.i5 d ≡ 𝟘) (sym ed) hi5) in
+                     absurd (w2.if-i5-eq0.is ei5)
+               ])
+      ] in
+    let iff2 : (known.after-if-strict_bridge_kcl.value ≡ true)
+               ↔ ((ValidBridgeParams known.args.ib known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                   × BridgeKclRat known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom
+                   × BridgeKvlRat known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 known.args.denom)
+                  × BridgeBalancedRat known.args.w1 known.args.w2 known.args.w3 known.args.w4) = (
+      λ h.
+        let (hst, hi5) = iff1.0 h in
+        (hst, (wheatstone_null_iff_balanced_rat known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 hst).1 hi5),
+      λ (hst, hbal).
+        iff1.1 (hst, (wheatstone_null_iff_balanced_rat known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 hst).0 hbal)
+    ) in
+    (iff1, iff2, bool_eq_strict_null_bal known.after-if-strict_bridge_kcl.value known.args.ib known.args.i1 known.args.i2 known.args.i3 known.args.i4 known.args.i5 known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 iff1)
+
+pub loop2_wrong_sign_diff-returns {𝓁} : loop2_wrong_sign_diff-returns-goal {𝓁}
+unfolding Loop2WrongDiffRat
+loop2_wrong_sign_diff-returns known =
+    let iff1 : (known.if-not-valid_bridge_params.value ≡ true)
+               ↔ (ValidBridgeParams known.args.ib known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5
+                  × (kvl_loop2_wrong_rat known.args.i2 known.args.i4 known.args.i5 known.args.w2 known.args.w4 known.args.w5 known.args.denom
+                     ≢ kvl_loop2_rat known.args.i2 known.args.i4 known.args.i5 known.args.w2 known.args.w4 known.args.w5 known.args.denom)) =
+      elim known.if-not-valid_bridge_params.branch [
+        | inl way ↦
+            (λ h. absurd (false≢true (sym way.value-is ∙ h)),
+             λ (hp, _). absurd (false≢true (sym way.if-not-valid_bridge_params.is ∙ known.valid_bridge_params.ensures.value.1 hp)))
+        | inr way ↦
+            let hp = known.valid_bridge_params.ensures.value.0 way.if-not-valid_bridge_params.is in
+            let diff_iff = loop2_wrong_diff_iff_int known.args.i2 known.args.i4 known.args.i5 known.args.w2 known.args.w4 known.args.w5 known.args.denom hp.0 in
+            (λ h.
+               let neq_z : kvl_loop2_wrong_res known.args.i2 known.args.i4 known.args.i5 known.args.w2 known.args.w4 known.args.w5
+                           ≢ kvl_loop2_res known.args.i2 known.args.i4 known.args.i5 known.args.w2 known.args.w4 known.args.w5 =
+                 λ eq_z.
+                   let eq_r : way.kvl_bridge_loop2_wrong_residual.result ≡ way.kvl_bridge_loop2_residual.result =
+                     way.kvl_bridge_loop2_wrong_residual.ensures.value ∙ eq_z ∙ sym way.kvl_bridge_loop2_residual.ensures.value in
+                   absurd (false≢true (grind (way.value-is, h, eq_r, integers))) in
+               (hp, diff_iff.1 neq_z),
+             λ (_, neq_q).
+               let neq_z = diff_iff.0 neq_q in
+               let neq_r : way.kvl_bridge_loop2_wrong_residual.result ≢ way.kvl_bridge_loop2_residual.result =
+                 λ eq_r. neq_z (sym way.kvl_bridge_loop2_wrong_residual.ensures.value ∙ eq_r ∙ way.kvl_bridge_loop2_residual.ensures.value) in
+               way.value-is ∙ grind (neq_r, integers))
+      ] in
+    (iff1, bool_eq_wrong_sign_diff known.if-not-valid_bridge_params.value known.args.ib known.args.i2 known.args.i4 known.args.i5 known.args.denom known.args.w1 known.args.w2 known.args.w3 known.args.w4 known.args.w5 iff1)
+
+pub ruleset default_tactic = (
+    auto,
+    integers,
+    ohm_drop_i16_u32_bound,
+    u32_mul_u64_bound,
+    u16_to_i16_ge,
+    u16_to_i16_lt,
+    u32_to_i32_ge,
+    u32_to_i32_lt,
+    neg1_sub_negsuc,
+    neg1_sub_pos,
+    flag_bit_bound,
+    bridge_kcl_iff_three_nodes,
+    bridge_kcl_rat_iff_int,
+    bridge_kvl_rat_iff_int,
+    battery_kvl_rat_iff_int,
+    loop2_wrong_diff_iff_int,
+    bridge_balanced_iff_nat,
+    int_over_nat_zero_iff,
+    wheatstone_null_iff_balanced_rat,
+    valid_resistors5_b_iff,
+    valid_params_b_iff,
+    strict_kcl_rat_b_iff,
+    strict_kvl_rat_b_iff,
+    strict_battery_rat_b_iff,
+    strict_balanced_rat_b_iff,
+    strict_null_bal_rat_b_iff,
+    wrong_sign_diff_rat_b_iff,
+    bool_eq_valid_resistors5,
+    bool_eq_valid_params,
+    bool_eq_strict_kcl,
+    bool_eq_strict_kvl,
+    bool_eq_strict_battery,
+    bool_eq_strict_balanced,
+    bool_eq_strict_null_bal,
+    bool_eq_wrong_sign_diff
+)

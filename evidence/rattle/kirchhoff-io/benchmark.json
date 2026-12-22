@@ -1,0 +1,111 @@
+{
+  "c_o2_f32_stream": {
+    "frames_per_trial": 526336,
+    "max_ms": 21.041,
+    "median_frames_per_sec": 30027492.4,
+    "median_million_frames_per_sec": 30.027,
+    "median_ms": 17.528,
+    "min_ms": 17.262,
+    "mismatched_frames_in_single_corpus": 26500,
+    "peak_rss_kib_max": 1356,
+    "peak_rss_kib_median": 1356,
+    "trials": 5
+  },
+  "c_o2_f64_stream": {
+    "frames_per_trial": 526336,
+    "max_ms": 21.403,
+    "median_frames_per_sec": 29685182.2,
+    "median_million_frames_per_sec": 29.685,
+    "median_ms": 17.731,
+    "min_ms": 17.352,
+    "mismatched_frames_in_single_corpus": 21689,
+    "peak_rss_kib_max": 1356,
+    "peak_rss_kib_median": 1356,
+    "trials": 5
+  },
+  "c_o2_i32_wrapping_stream": {
+    "frames_per_trial": 526336,
+    "max_ms": 17.586,
+    "median_frames_per_sec": 30704744.4,
+    "median_million_frames_per_sec": 30.705,
+    "median_ms": 17.142,
+    "min_ms": 13.267,
+    "mismatched_frames_in_single_corpus": 22342,
+    "peak_rss_kib_max": 1356,
+    "peak_rss_kib_median": 1356,
+    "trials": 5
+  },
+  "c_o2_i64_exact_stream": {
+    "frames_per_trial": 526336,
+    "max_ms": 17.573,
+    "median_frames_per_sec": 30452768.6,
+    "median_million_frames_per_sec": 30.453,
+    "median_ms": 17.284,
+    "min_ms": 14.044,
+    "mismatched_frames_in_single_corpus": 0,
+    "peak_rss_kib_max": 1356,
+    "peak_rss_kib_median": 1356,
+    "trials": 5
+  },
+  "c_o3_i64_exact_stream": {
+    "frames_per_trial": 526336,
+    "max_ms": 36.314,
+    "median_frames_per_sec": 14948335.7,
+    "median_million_frames_per_sec": 14.948,
+    "median_ms": 35.21,
+    "min_ms": 31.224,
+    "mismatched_frames_in_single_corpus": 0,
+    "peak_rss_kib_max": 1356,
+    "peak_rss_kib_median": 1356,
+    "trials": 5
+  },
+  "corpus_input_sha256": "b90f0864ab8c792bbbf6f3327838b58641d859346f404064efbc312d804f0d3f",
+  "corpus_output_sha256": "4d9218934961d20bb7071fe7c8842ce9cea33b7270276f9a71c524af90d353cc",
+  "float_eval_note": "IEEE-754 f32/f64 C baselines compiled with -ffp-contract=off using rational current evaluation I_k = i_k / denom, left-associated KCL/KVL sums, and direct ratio w1/w2 == w3/w4.",
+  "frames_per_trial": 526336,
+  "input_bytes_per_trial": 21053440,
+  "machine": "x86_64",
+  "output_bytes_per_trial": 17369088,
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "python_f64_in_process": {
+    "frames_per_trial": 65792,
+    "median_million_frames_per_sec": 1.3999,
+    "median_ms": 46.998,
+    "mismatched_frames_in_single_corpus": 21689,
+    "peak_rss_kib": 52140,
+    "trials": 5
+  },
+  "python_fraction_in_process": {
+    "frames_per_trial": 65792,
+    "median_million_frames_per_sec": 0.08022,
+    "median_ms": 820.165,
+    "mismatched_frames_in_single_corpus": 0,
+    "peak_rss_kib": 67976,
+    "trials": 3
+  },
+  "repeats": 8,
+  "rss_measurement_method": "fork+execve+wait4 ru_maxrss KiB (eliminates Python parent RSS floor)",
+  "trials": 5,
+  "verified_rattle_elf_o3_whole_program": {
+    "frames_per_trial": 526336,
+    "max_ms": 18.771,
+    "median_frames_per_sec": 36132970.0,
+    "median_million_frames_per_sec": 36.133,
+    "median_ms": 14.567,
+    "min_ms": 14.479,
+    "peak_rss_kib_max": 256,
+    "peak_rss_kib_median": 256,
+    "trials": 5
+  },
+  "verified_rattle_elf_scalar": {
+    "frames_per_trial": 526336,
+    "max_ms": 30.192,
+    "median_frames_per_sec": 17569008.1,
+    "median_million_frames_per_sec": 17.569,
+    "median_ms": 29.958,
+    "min_ms": 26.291,
+    "peak_rss_kib_max": 256,
+    "peak_rss_kib_median": 256,
+    "trials": 5
+  }
+}

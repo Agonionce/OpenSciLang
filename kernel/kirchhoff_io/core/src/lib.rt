@@ -1,0 +1,297 @@
+//! Stage 2/3 Verified Kirchhoff's Circuit Laws & Wheatstone Bridge core library
+//! (`openscilang_kirchhoff_core`; G. Kirchhoff, *Annalen der Physik und Chemie*,
+//! Bd. 64, 1845, pp. 513-514 & Taf. V Fig. 4; Featured Task `#21`).
+//!
+//! Directly resolves PR `#476` Finding #5 in compiled machine code:
+//! - Enforces strict positivity `w1, w2, w3, w4, w5 > 0` (`ValidBridgeResistors5`)
+//!   and `denom > 0`, rejecting vacuous `w = (0,0,0,0,0)` and shorted `w5 = 0`.
+//! - Enforces non-trivial bridge excitation `ib != 0` (`ValidBridgeParams`),
+//!   rejecting vacuous zero-current unbalanced bridges (`i = 0` on `w = (10,21,15,30,5)`).
+//! - Uses `u32` resistances (`0 ..= 4,294,967,295`), `i16` current numerators
+//!   (`-32768 ..= 32767`), `u16` common current denominator, and `i32` scaled EMF,
+//!   computing all KVL residuals in exact `i64` (avoiding `i32` wrap-to-zero at `-2^32`)
+//!   and Wheatstone balance in exact `u64` (avoiding both `f32` and `f64` ratio failures),
+//!   proved equivalent to anti-cheating `native.Rat` (Q) specifications with zero axioms.
+
+/// Strict positivity of all 5 bridge resistors `w1..w5 > 0` (`ValidBridgeResistors5`).
+/// Rejects vacuous `w = (0,0,0,0,0)` and shorted galvanometer `w5 = 0`.
+#[total]
+pub fn valid_bridge_resistors5(w1: u32, w2: u32, w3: u32, w4: u32, w5: u32) -> bool
+    ensures { (result ≡ true) ↔ specs.ValidBridgeResistors5 w1 w2 w3 w4 w5 }
+    ensures { result ≡ specs.valid_resistors5_b w1 w2 w3 w4 w5 }
+{
+    w1 > 0 && w2 > 0 && w3 > 0 && w4 > 0 && w5 > 0
+}
+
+/// Strict bridge parameters: `denom > 0`, `w1..w5 > 0`, and non-trivial excitation `ib != 0`.
+#[total]
+pub fn valid_bridge_params(
+    ib: i16, denom: u16, w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+) -> bool
+    ensures { (result ≡ true) ↔ specs.ValidBridgeParams ib denom w1 w2 w3 w4 w5 }
+    ensures { result ≡ specs.valid_params_b ib denom w1 w2 w3 w4 w5 }
+{
+    denom > 0 && valid_bridge_resistors5(w1, w2, w3, w4, w5) && ib != 0
+}
+
+/// Strict First Law (KCL) check over all 4 bridge nodes in `native.Rat` (Q),
+/// guarded by `ValidBridgeParams`. Runtime checks the 3 independent nodes (C, D, A);
+/// Kirchhoff's rank-(n-1) theorem discharges Node B automatically.
+#[total]
+pub fn strict_bridge_kcl(
+    ib: i16, i1: i16, i2: i16, i3: i16, i4: i16, i5: i16,
+    denom: u16, w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.StrictBridgeKclRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+        × (result ≡ specs.strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+    }
+{
+    if !valid_bridge_params(ib, denom, w1, w2, w3, w4, w5) {
+        false
+    } else {
+        let node_c = (i1 as i32) + (i2 as i32) - (i5 as i32);
+        let node_d = (i3 as i32) + (i4 as i32) + (i5 as i32);
+        let node_a = (ib as i32) - (i1 as i32) - (i3 as i32);
+        node_c == 0 && node_d == 0 && node_a == 0
+    }
+}
+
+/// Second Law (KVL) inner Loop 1 scaled residual (`A -> C -> D -> A`):
+/// `i1 * w1 + i5 * w5 - i3 * w3`. Exact in `i64` (`|res| < 2^49 << 2^63`).
+#[total]
+pub fn kvl_bridge_loop1_residual(
+    i1: i16, i3: i16, i5: i16, w1: u32, w3: u32, w5: u32,
+) -> i64
+    ensures { result ≡ specs.kvl_loop1_res i1 i3 i5 w1 w3 w5 }
+{
+    (i1 as i64) * (w1 as i64) + (i5 as i64) * (w5 as i64) - (i3 as i64) * (w3 as i64)
+}
+
+/// Second Law (KVL) inner Loop 2 scaled residual (`B -> C -> D -> B`):
+/// `i2 * w2 + i5 * w5 - i4 * w4` (same `C -> D` galvanometer traversal `+i5*w5`).
+#[total]
+pub fn kvl_bridge_loop2_residual(
+    i2: i16, i4: i16, i5: i16, w2: u32, w4: u32, w5: u32,
+) -> i64
+    ensures { result ≡ specs.kvl_loop2_res i2 i4 i5 w2 w4 w5 }
+{
+    (i2 as i64) * (w2 as i64) + (i5 as i64) * (w5 as i64) - (i4 as i64) * (w4 as i64)
+}
+
+/// Erroneous Loop 2 residual with flipped galvanometer sign (`-i5 * w5`),
+/// exposing the historical `-30/3203 V` discrepancy (`-2 * i5 * w5`) at `w2 = 21`.
+#[total]
+pub fn kvl_bridge_loop2_wrong_residual(
+    i2: i16, i4: i16, i5: i16, w2: u32, w4: u32, w5: u32,
+) -> i64
+    ensures { result ≡ specs.kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5 }
+{
+    (i2 as i64) * (w2 as i64) - (i5 as i64) * (w5 as i64) - (i4 as i64) * (w4 as i64)
+}
+
+/// Battery loop KVL scaled residual (`A -> C -> B -> A`):
+/// `i1 * w1 - i2 * w2 + ib * rb - emf`.
+#[total]
+pub fn kvl_battery_loop_residual(
+    i1: i16, i2: i16, ib: i16, w1: u32, w2: u32, rb: u16, emf: i32,
+) -> i64
+    ensures { result ≡ specs.kvl_battery_res i1 i2 ib w1 w2 rb emf }
+{
+    (i1 as i64) * (w1 as i64)
+        - (i2 as i64) * (w2 as i64)
+        + (ib as i64) * (rb as i64)
+        - (emf as i64)
+}
+
+/// Strict Second Law (KVL) decision for both inner bridge loops directly against
+/// `StrictBridgeKvlRat` in `native.Rat` (Q). Directly closes PR `#476` Finding #5 by
+/// rejecting `w = (0,0,0,0,0)`, shorted `w5 = 0`, `denom = 0`, and `ib = 0`.
+#[total]
+pub fn strict_bridge_kvl(
+    ib: i16, i1: i16, i2: i16, i3: i16, i4: i16, i5: i16,
+    denom: u16, w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.StrictBridgeKvlRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+        × (result ≡ specs.strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+    }
+{
+    if !valid_bridge_params(ib, denom, w1, w2, w3, w4, w5) {
+        false
+    } else {
+        kvl_bridge_loop1_residual(i1, i3, i5, w1, w3, w5) == 0
+            && kvl_bridge_loop2_residual(i2, i4, i5, w2, w4, w5) == 0
+    }
+}
+
+/// Strict battery-loop KVL decision directly against `StrictBatteryKvlRat` in `native.Rat` (Q).
+#[total]
+pub fn strict_battery_kvl(
+    ib: i16, i1: i16, i2: i16, denom: u16, rb: u16,
+    w1: u32, w2: u32, w3: u32, w4: u32, w5: u32, emf: i32,
+) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.StrictBatteryKvlRat ib i1 i2 denom rb w1 w2 w3 w4 w5 emf)
+        × (result ≡ specs.strict_battery_rat_b ib i1 i2 denom rb w1 w2 w3 w4 w5 emf)
+    }
+{
+    if !valid_bridge_params(ib, denom, w1, w2, w3, w4, w5) {
+        false
+    } else {
+        kvl_battery_loop_residual(i1, i2, ib, w1, w2, rb, emf) == 0
+    }
+}
+
+/// Strict Wheatstone balance decision anchored directly to `StrictBridgeBalancedRat`
+/// (`denom > 0`, `w1..w5 > 0`, and `w1 / w2 = w3 / w4` in `native.Rat`).
+/// Exact `u64` cross-product eliminates both `f32` and `f64` ratio false positives.
+#[total]
+pub fn strict_wheatstone_balanced(
+    denom: u16, w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.StrictBridgeBalancedRat denom w1 w2 w3 w4 w5)
+        × (result ≡ specs.strict_balanced_rat_b denom w1 w2 w3 w4 w5)
+    }
+{
+    if denom == 0 || !valid_bridge_resistors5(w1, w2, w3, w4, w5) {
+        false
+    } else {
+        (w1 as u64) * (w4 as u64) == (w2 as u64) * (w3 as u64)
+    }
+}
+
+/// Strict full-circuit null-galvanometer check: `StrictBridgeStateRat × (I5 = 0)`.
+/// Proved BOTH equivalent to `StrictNullBalancedRat` AND equivalent to
+/// `StrictBridgeStateRat × BridgeBalancedRat` via our bidirectional Kirchhoff p. 514 +
+/// Tellegen uniqueness theorem!
+#[total]
+pub fn strict_null_balanced(
+    ib: i16, i1: i16, i2: i16, i3: i16, i4: i16, i5: i16,
+    denom: u16, w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.StrictNullBalancedRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+        × ((result ≡ true) ↔ (specs.StrictBridgeStateRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 × specs.BridgeBalancedRat w1 w2 w3 w4))
+        × (result ≡ specs.strict_null_bal_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5)
+    }
+{
+    strict_bridge_kcl(ib, i1, i2, i3, i4, i5, denom, w1, w2, w3, w4, w5)
+        && strict_bridge_kvl(ib, i1, i2, i3, i4, i5, denom, w1, w2, w3, w4, w5)
+        && i5 == 0
+}
+
+/// Detects whether the erroneous `-I5*w5` Loop-2 sign diverges from the true Loop-2 KVL
+/// voltage in `native.Rat` (Q) on a valid bridge state.
+#[total]
+pub fn loop2_wrong_sign_diff(
+    ib: i16, i2: i16, i4: i16, i5: i16, denom: u16,
+    w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.Loop2WrongDiffRat ib i2 i4 i5 denom w1 w2 w3 w4 w5)
+        × (result ≡ specs.wrong_sign_diff_rat_b ib i2 i4 i5 denom w1 w2 w3 w4 w5)
+    }
+{
+    if !valid_bridge_params(ib, denom, w1, w2, w3, w4, w5) {
+        false
+    } else {
+        kvl_bridge_loop2_wrong_residual(i2, i4, i5, w2, w4, w5)
+            != kvl_bridge_loop2_residual(i2, i4, i5, w2, w4, w5)
+    }
+}
+
+#[total]
+pub fn bool_bit(flag: bool, mask: u8) -> u8
+    ensures { result ≡ specs.flag_bit flag mask }
+{
+    if flag {
+        mask
+    } else {
+        0
+    }
+}
+
+/// Computes the 7-bit verified Kirchhoff/Wheatstone status mask directly against
+/// the pure `native.Rat` specification `bridge_flags_spec`.
+#[total]
+pub fn evaluate_bridge_flags(
+    ib: i16, i1: i16, i2: i16, i3: i16, i4: i16, i5: i16,
+    denom: u16, rb: u16,
+    w1: u32, w2: u32, w3: u32, w4: u32, w5: u32,
+    emf: i32,
+) -> u8
+    ensures { result ≡ specs.bridge_flags_spec ib i1 i2 i3 i4 i5 denom rb w1 w2 w3 w4 w5 emf }
+{
+    let b0 = bool_bit(valid_bridge_params(ib, denom, w1, w2, w3, w4, w5), 1);
+    let b1 = bool_bit(strict_bridge_kcl(ib, i1, i2, i3, i4, i5, denom, w1, w2, w3, w4, w5), 2);
+    let b2 = bool_bit(strict_bridge_kvl(ib, i1, i2, i3, i4, i5, denom, w1, w2, w3, w4, w5), 4);
+    let b3 = bool_bit(strict_battery_kvl(ib, i1, i2, denom, rb, w1, w2, w3, w4, w5, emf), 8);
+    let b4 = bool_bit(strict_wheatstone_balanced(denom, w1, w2, w3, w4, w5), 16);
+    let b5 = bool_bit(strict_null_balanced(ib, i1, i2, i3, i4, i5, denom, w1, w2, w3, w4, w5), 32);
+    let b6 = bool_bit(loop2_wrong_sign_diff(ib, i2, i4, i5, denom, w1, w2, w3, w4, w5), 64);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6
+}
+
+/// Little-endian unsigned 16-bit wire decoder.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256 * (b1 as u16)
+}
+
+/// Little-endian unsigned 32-bit wire decoder.
+#[total]
+pub fn decode_u32_le(b0: u8, b1: u8, b2: u8, b3: u8) -> u32
+    ensures { result ≡ specs.u32_le b0 b1 b2 b3 }
+{
+    (b0 as u32) + 256 * ((b1 as u32) + 256 * ((b2 as u32) + 256 * (b3 as u32)))
+}
+
+/// Little-endian signed two's-complement 16-bit wire decoder (zero wrapping casts).
+#[total]
+pub fn decode_i16_le(b0: u8, b1: u8) -> i16
+    ensures { result ≡ specs.i16_le b0 b1 }
+{
+    let raw: u32 = decode_u16_le(b0, b1) as u32;
+    if raw >= 32768 {
+        let k: u32 = 65535 - raw;
+        let neg1: i16 = 0 - 1;
+        neg1 - (k as i16)
+    } else {
+        raw as i16
+    }
+}
+
+/// Little-endian signed two's-complement 32-bit wire decoder (zero wrapping casts).
+#[total]
+pub fn decode_i32_le(b0: u8, b1: u8, b2: u8, b3: u8) -> i32
+    ensures { result ≡ specs.i32_le b0 b1 b2 b3 }
+{
+    let raw: u64 = decode_u32_le(b0, b1, b2, b3) as u64;
+    if raw >= 2147483648 {
+        let k: u64 = 4294967295 - raw;
+        let neg1: i32 = 0 - 1;
+        neg1 - (k as i32)
+    } else {
+        raw as i32
+    }
+}
+
+/// Exact 64-bit two's-complement encoder `i64 -> u64` (zero wrapping casts,
+/// total across the entire `i64` domain including `i64::MIN`).
+#[total]
+pub fn i64_to_twos_u64(v: i64) -> u64
+    ensures { result ≡ specs.i64_twos_nat v }
+{
+    if v < 0 {
+        let neg1: i64 = 0 - 1;
+        let mag_m1: i64 = neg1 - v;
+        let umax: u64 = 18446744073709551615;
+        umax - (mag_m1 as u64)
+    } else {
+        v as u64
+    }
+}

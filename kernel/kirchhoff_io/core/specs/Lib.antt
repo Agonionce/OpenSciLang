@@ -1,0 +1,311 @@
+-- First-principles anti-cheating rational specifications for Stage 2/3 Kirchhoff's
+-- Circuit Laws & Wheatstone Bridge (`openscilang_kirchhoff_core`).
+--
+-- Primary source: G. Kirchhoff, *Annalen der Physik und Chemie*, Bd. 64 (1845),
+-- pp. 513-514 & Taf. V Fig. 4 (Featured Task #21, `kirchhoff-source`).
+--
+-- Arrow conventions (Taf. V Fig. 4, verified in
+-- `contributions/kirchhoff-source/annalen-p513-two-laws.json`):
+--   branch 1: A -> C (resistance w1 > 0, current I1 = i1 / denom)
+--   branch 2: B -> C (resistance w2 > 0, current I2 = i2 / denom)
+--   branch 3: A -> D (resistance w3 > 0, current I3 = i3 / denom)
+--   branch 4: B -> D (resistance w4 > 0, current I4 = i4 / denom)
+--   branch 5: C -> D (galvanometer, resistance w5 > 0, current I5 = i5 / denom)
+--   battery : B -> A (internal resistance rb >= 0, EMF E = emf / denom, current Ib = ib / denom)
+--
+-- Anti-cheating & strictness design (closing PR #476 Finding #5 in compiled machine code):
+--   * `ValidBridgeResistors5` enforces strict positivity `0 < w1, w2, w3, w4, w5`
+--     on ALL FIVE bridge branches (rejecting vacuous `w = (0,0,0,0,0)` and shorted `w5 = 0`).
+--   * `ValidBridgeParams` additionally enforces `0 < denom` and non-trivial excitation
+--     `ib != 0` (rejecting vacuous zero-current states on unbalanced bridges).
+--   * All physical KCL, KVL, battery-loop, wrong-sign Loop-2 discrepancy, and Wheatstone
+--     balance predicates (`BridgeKclRat`, `BridgeKvlRat`, `BatteryKvlRat`, `BridgeBalancedRat`,
+--     `BridgeTransposeRat`, `StrictBridgeStateRat`, and the decidable `bridge_flags_spec`)
+--     are stated DIRECTLY in `native.Rat` (Q) on exact signed rational currents `I_k = i_k / denom`
+--     and EMF `E = emf / denom` without pre-clearing denominators.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌
+from RattleIntegers.Integer use negsuc, pos, ℤ, ◌*ℤ◌, ◌+ℤ◌, ◌-ℤ◌
+from native.Bool use leb
+from native.Rat use
+    leb as rat_leb, nat, neg, ℚ, 𝟘,
+    ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.Logic use ◌≢◌
+from std.Path use ◌≡◌
+
+-- ---- Exact signed rational embedding Z / N -> Q ----
+
+abbrev pub int_over_nat : ℤ → ℕ → ℚ
+int_over_nat (pos m) d = m // d
+int_over_nat (negsuc k) d = neg (suc k // d)
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub z_nonzero_b : ℤ → Bool
+z_nonzero_b (pos zero) = false
+z_nonzero_b (pos (suc _)) = true
+z_nonzero_b (negsuc _) = true
+
+-- ---- Strict parameter positivity & non-trivial excitation (PR #476 Finding #5) ----
+
+abbrev pub ValidBridgeResistors4 : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidBridgeResistors4 w1 w2 w3 w4 = (0 < w1) × (0 < w2) × (0 < w3) × (0 < w4)
+
+abbrev pub ValidBridgeResistors5 : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ValidBridgeResistors5 w1 w2 w3 w4 w5 =
+    (0 < w1) × (0 < w2) × (0 < w3) × (0 < w4) × (0 < w5)
+
+abbrev pub ValidBridgeParams : ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ValidBridgeParams ib denom w1 w2 w3 w4 w5 =
+    (0 < denom) × ValidBridgeResistors5 w1 w2 w3 w4 w5 × (ib ≢ pos 0)
+
+-- ---- First Law (KCL) directly in native.Rat (Q) & integer residuals ----
+
+abbrev pub bridge_node_c_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_c_res i1 i2 i5 = i1 +ℤ i2 -ℤ i5
+
+abbrev pub bridge_node_d_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_d_res i3 i4 i5 = i3 +ℤ i4 +ℤ i5
+
+abbrev pub bridge_node_a_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_a_res ib i1 i3 = ib -ℤ i1 -ℤ i3
+
+abbrev pub bridge_node_b_res : ℤ → ℤ → ℤ → ℤ
+bridge_node_b_res ib i2 i4 = ib +ℤ i2 +ℤ i4
+
+abbrev pub BridgeKclHolds : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → Type 0
+BridgeKclHolds ib i1 i2 i3 i4 i5 =
+    (bridge_node_c_res i1 i2 i5 ≡ pos 0)
+    × (bridge_node_d_res i3 i4 i5 ≡ pos 0)
+    × (bridge_node_a_res ib i1 i3 ≡ pos 0)
+    × (bridge_node_b_res ib i2 i4 ≡ pos 0)
+
+abbrev pub node_c_rat : ℤ → ℤ → ℤ → ℕ → ℚ
+node_c_rat i1 i2 i5 d =
+    int_over_nat i1 d +ℚ int_over_nat i2 d -ℚ int_over_nat i5 d
+
+abbrev pub node_d_rat : ℤ → ℤ → ℤ → ℕ → ℚ
+node_d_rat i3 i4 i5 d =
+    int_over_nat i3 d +ℚ int_over_nat i4 d +ℚ int_over_nat i5 d
+
+abbrev pub node_a_rat : ℤ → ℤ → ℤ → ℕ → ℚ
+node_a_rat ib i1 i3 d =
+    int_over_nat ib d -ℚ int_over_nat i1 d -ℚ int_over_nat i3 d
+
+abbrev pub node_b_rat : ℤ → ℤ → ℤ → ℕ → ℚ
+node_b_rat ib i2 i4 d =
+    int_over_nat ib d +ℚ int_over_nat i2 d +ℚ int_over_nat i4 d
+
+unfoldable pub BridgeKclRat : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → Type 0
+BridgeKclRat ib i1 i2 i3 i4 i5 d =
+    (node_c_rat i1 i2 i5 d ≡ 𝟘)
+    × (node_d_rat i3 i4 i5 d ≡ 𝟘)
+    × (node_a_rat ib i1 i3 d ≡ 𝟘)
+    × (node_b_rat ib i2 i4 d ≡ 𝟘)
+
+-- ---- Second Law (KVL) directly in native.Rat (Q) & signed integer residuals ----
+
+abbrev pub ohm_drop : ℤ → ℕ → ℤ
+ohm_drop i w = i *ℤ pos w
+
+abbrev pub ohm_drop_rat : ℤ → ℕ → ℕ → ℚ
+ohm_drop_rat i w d = int_over_nat i d *ℚ nat w
+
+abbrev pub kvl_loop1_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ
+kvl_loop1_res i1 i3 i5 w1 w3 w5 =
+    ohm_drop i1 w1 +ℤ ohm_drop i5 w5 -ℤ ohm_drop i3 w3
+
+abbrev pub kvl_loop2_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ
+kvl_loop2_res i2 i4 i5 w2 w4 w5 =
+    ohm_drop i2 w2 +ℤ ohm_drop i5 w5 -ℤ ohm_drop i4 w4
+
+-- Erroneous Loop 2 with flipped galvanometer sign (-I5*w5 instead of +I5*w5),
+-- capturing Kirchhoff 1845's -30/3203 V sign-bug witness on w2 = 21.
+abbrev pub kvl_loop2_wrong_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ
+kvl_loop2_wrong_res i2 i4 i5 w2 w4 w5 =
+    ohm_drop i2 w2 -ℤ ohm_drop i5 w5 -ℤ ohm_drop i4 w4
+
+abbrev pub kvl_outer_res : ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℤ
+kvl_outer_res i1 i2 i3 i4 w1 w2 w3 w4 =
+    (ohm_drop i1 w1 -ℤ ohm_drop i2 w2) -ℤ (ohm_drop i3 w3 -ℤ ohm_drop i4 w4)
+
+abbrev pub kvl_battery_res : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ → ℤ
+kvl_battery_res i1 i2 ib w1 w2 rb emf =
+    (ohm_drop i1 w1 -ℤ ohm_drop i2 w2 +ℤ ohm_drop ib rb) -ℤ emf
+
+abbrev pub BridgeKvlHolds : ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeKvlHolds i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 =
+    (kvl_loop1_res i1 i3 i5 w1 w3 w5 ≡ pos 0)
+    × (kvl_loop2_res i2 i4 i5 w2 w4 w5 ≡ pos 0)
+
+abbrev pub kvl_loop1_rat : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℚ
+kvl_loop1_rat i1 i3 i5 w1 w3 w5 d =
+    ohm_drop_rat i1 w1 d +ℚ ohm_drop_rat i5 w5 d -ℚ ohm_drop_rat i3 w3 d
+
+abbrev pub kvl_loop2_rat : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℚ
+kvl_loop2_rat i2 i4 i5 w2 w4 w5 d =
+    ohm_drop_rat i2 w2 d +ℚ ohm_drop_rat i5 w5 d -ℚ ohm_drop_rat i4 w4 d
+
+abbrev pub kvl_loop2_wrong_rat : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℚ
+kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 d =
+    ohm_drop_rat i2 w2 d -ℚ ohm_drop_rat i5 w5 d -ℚ ohm_drop_rat i4 w4 d
+
+abbrev pub kvl_battery_lhs_rat : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℚ
+kvl_battery_lhs_rat i1 i2 ib w1 w2 rb d =
+    ohm_drop_rat i1 w1 d -ℚ ohm_drop_rat i2 w2 d +ℚ ohm_drop_rat ib rb d
+
+unfoldable pub BridgeKvlRat : ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeKvlRat i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 d =
+    (kvl_loop1_rat i1 i3 i5 w1 w3 w5 d ≡ 𝟘)
+    × (kvl_loop2_rat i2 i4 i5 w2 w4 w5 d ≡ 𝟘)
+
+unfoldable pub BatteryKvlRat : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℤ → ℕ → Type 0
+BatteryKvlRat i1 i2 ib w1 w2 rb emf d =
+    kvl_battery_lhs_rat i1 i2 ib w1 w2 rb d ≡ int_over_nat emf d
+
+-- ---- Strict composite predicates directly in native.Rat (Q) ----
+
+unfoldable pub StrictBridgeKclRat : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+StrictBridgeKclRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    ValidBridgeParams ib denom w1 w2 w3 w4 w5
+    × BridgeKclRat ib i1 i2 i3 i4 i5 denom
+
+unfoldable pub StrictBridgeKvlRat : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+StrictBridgeKvlRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    ValidBridgeParams ib denom w1 w2 w3 w4 w5
+    × BridgeKvlRat i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 denom
+
+unfoldable pub StrictBatteryKvlRat : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℤ → Type 0
+StrictBatteryKvlRat ib i1 i2 denom rb w1 w2 w3 w4 w5 emf =
+    ValidBridgeParams ib denom w1 w2 w3 w4 w5
+    × BatteryKvlRat i1 i2 ib w1 w2 rb emf denom
+
+unfoldable pub StrictBridgeStateRat : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+StrictBridgeStateRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    ValidBridgeParams ib denom w1 w2 w3 w4 w5
+    × BridgeKclRat ib i1 i2 i3 i4 i5 denom
+    × BridgeKvlRat i1 i2 i3 i4 i5 w1 w2 w3 w4 w5 denom
+
+unfoldable pub BridgeBalancedRat : ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeBalancedRat w1 w2 w3 w4 =
+    ValidBridgeResistors4 w1 w2 w3 w4 × ((w1 // w2) ≡ (w3 // w4))
+
+abbrev pub BridgeBalancedNat : ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeBalancedNat w1 w2 w3 w4 =
+    ValidBridgeResistors4 w1 w2 w3 w4 × (w1 * w4 ≡ w2 * w3)
+
+unfoldable pub BridgeTransposeRat : ℕ → ℕ → ℕ → ℕ → Type 0
+BridgeTransposeRat w1 w2 w3 w4 =
+    ValidBridgeResistors4 w1 w2 w3 w4 × ((w1 // w3) ≡ (w2 // w4))
+
+unfoldable pub StrictBridgeBalancedRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+StrictBridgeBalancedRat denom w1 w2 w3 w4 w5 =
+    (0 < denom) × ValidBridgeResistors5 w1 w2 w3 w4 w5 × BridgeBalancedRat w1 w2 w3 w4
+
+unfoldable pub StrictNullBalancedRat : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+StrictNullBalancedRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    StrictBridgeStateRat ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+    × (int_over_nat i5 denom ≡ 𝟘)
+
+unfoldable pub Loop2WrongDiffRat : ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+Loop2WrongDiffRat ib i2 i4 i5 denom w1 w2 w3 w4 w5 =
+    ValidBridgeParams ib denom w1 w2 w3 w4 w5
+    × (kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 denom ≢ kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom)
+
+-- ---- Anti-cheating decidable Q evaluators for the 7 output status flag bits ----
+
+abbrev pub valid_resistors5_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+valid_resistors5_b w1 w2 w3 w4 w5 =
+    nat_pos_b w1 && nat_pos_b w2 && nat_pos_b w3 && nat_pos_b w4 && nat_pos_b w5
+
+abbrev pub valid_params_b : ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+valid_params_b ib denom w1 w2 w3 w4 w5 =
+    nat_pos_b denom && valid_resistors5_b w1 w2 w3 w4 w5 && z_nonzero_b ib
+
+abbrev pub strict_kcl_rat_b : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    cond (valid_params_b ib denom w1 w2 w3 w4 w5)
+      (rat_eqb (node_c_rat i1 i2 i5 denom) 𝟘
+       && rat_eqb (node_d_rat i3 i4 i5 denom) 𝟘
+       && rat_eqb (node_a_rat ib i1 i3 denom) 𝟘
+       && rat_eqb (node_b_rat ib i2 i4 denom) 𝟘)
+      false
+
+abbrev pub strict_kvl_rat_b : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    cond (valid_params_b ib denom w1 w2 w3 w4 w5)
+      (rat_eqb (kvl_loop1_rat i1 i3 i5 w1 w3 w5 denom) 𝟘
+       && rat_eqb (kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom) 𝟘)
+      false
+
+abbrev pub strict_battery_rat_b : ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℤ → Bool
+strict_battery_rat_b ib i1 i2 denom rb w1 w2 w3 w4 w5 emf =
+    cond (valid_params_b ib denom w1 w2 w3 w4 w5)
+      (rat_eqb (kvl_battery_lhs_rat i1 i2 ib w1 w2 rb denom) (int_over_nat emf denom))
+      false
+
+abbrev pub strict_balanced_rat_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+strict_balanced_rat_b denom w1 w2 w3 w4 w5 =
+    cond (nat_pos_b denom && valid_resistors5_b w1 w2 w3 w4 w5)
+      (rat_eqb (w1 // w2) (w3 // w4))
+      false
+
+abbrev pub strict_null_bal_rat_b : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+strict_null_bal_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5 =
+    strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+    && strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5
+    && rat_eqb (int_over_nat i5 denom) 𝟘
+
+abbrev pub wrong_sign_diff_rat_b : ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+wrong_sign_diff_rat_b ib i2 i4 i5 denom w1 w2 w3 w4 w5 =
+    cond (valid_params_b ib denom w1 w2 w3 w4 w5)
+      (not (rat_eqb (kvl_loop2_wrong_rat i2 i4 i5 w2 w4 w5 denom)
+                    (kvl_loop2_rat i2 i4 i5 w2 w4 w5 denom)))
+      false
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+abbrev pub bridge_flags_spec :
+    ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℤ → ℕ
+bridge_flags_spec ib i1 i2 i3 i4 i5 denom rb w1 w2 w3 w4 w5 emf =
+    flag_bit (valid_params_b ib denom w1 w2 w3 w4 w5) 1
+    + flag_bit (strict_kcl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5) 2
+    + flag_bit (strict_kvl_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5) 4
+    + flag_bit (strict_battery_rat_b ib i1 i2 denom rb w1 w2 w3 w4 w5 emf) 8
+    + flag_bit (strict_balanced_rat_b denom w1 w2 w3 w4 w5) 16
+    + flag_bit (strict_null_bal_rat_b ib i1 i2 i3 i4 i5 denom w1 w2 w3 w4 w5) 32
+    + flag_bit (wrong_sign_diff_rat_b ib i2 i4 i5 denom w1 w2 w3 w4 w5) 64
+
+-- ---- Exact little-endian signed/unsigned wire codecs ----
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1
+
+abbrev pub u32_le : ℕ → ℕ → ℕ → ℕ → ℕ
+u32_le b0 b1 b2 b3 = b0 + 256 * (b1 + 256 * (b2 + 256 * b3))
+
+abbrev pub u16_to_i16_z : ℕ → ℤ
+u16_to_i16_z raw = cond (leb 32768 raw) (negsuc (65535 - raw)) (pos raw)
+
+abbrev pub i16_le : ℕ → ℕ → ℤ
+i16_le b0 b1 = u16_to_i16_z (u16_le b0 b1)
+
+abbrev pub u32_to_i32_z : ℕ → ℤ
+u32_to_i32_z raw = cond (leb 2147483648 raw) (negsuc (4294967295 - raw)) (pos raw)
+
+abbrev pub i32_le : ℕ → ℕ → ℕ → ℕ → ℤ
+i32_le b0 b1 b2 b3 = u32_to_i32_z (u32_le b0 b1 b2 b3)
+
+-- Exact 64-bit two's complement representation in [0 .. 2^64 - 1]:
+--   pos m      -> m
+--   negsuc k   -> (2^64 - 1) - k = 2^64 - (k + 1).
+abbrev pub i64_twos_nat : ℤ → ℕ
+i64_twos_nat (pos m) = m
+i64_twos_nat (negsuc k) = 18446744073709551615 - k
