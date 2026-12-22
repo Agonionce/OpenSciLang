@@ -37,6 +37,14 @@ class HscHaloBenchmarkTest(unittest.TestCase):
                     gap = mod.unit_gap(row, s, c)
                     self.assertTrue(gap < 1e-9 or gap > 1e-2, (row.rank, s, c, gap))
 
+    def test_large_density_conversions_do_not_change_the_answer(self):
+        for c in (1e-12, 1e12):
+            for row in mod.ROWS:
+                if row.linear:
+                    density = mod.unit_freedom(row)[1]
+                    self.assertEqual(mod.unit_gap(row, 1.0, c) < 1e-9, density, (row.rank, c))
+            self.assertGreater(mod.unit_gap(mod.BY_RANK[22], 1 / 0.7, c), 1e-2)
+
     def test_explicit_length_maps(self):
         s, p, q = 1.7, 2.0, 1.3
         maps = {6: (p / s ** 2, q ** s), 10: (p / s, q ** s), 32: (p / s ** 3, q * s ** 2),
@@ -89,6 +97,11 @@ class HscHaloBenchmarkTest(unittest.TestCase):
                 for p in (1 / 3, 1.0, 3.0):
                     for q in (1 / 3, 1.0, 3.0):
                         self.assertTrue(math.isfinite(row.rho(r, p, q)), (row.rank, r, p, q))
+
+    def test_exact_poles_raise(self):
+        for rank, r, q in ((2, 1.0, 1.0), (22, 0.5, 0.25)):
+            with self.assertRaises(ZeroDivisionError):
+                rho(rank, r, 1.0, q)
 
     def test_pole_parameters(self):
         for r in (mod.R_MIN, .7, 1.2, 1.9, mod.R_MAX):

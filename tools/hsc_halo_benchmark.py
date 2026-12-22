@@ -10,7 +10,8 @@ p = |theta0| and q = |theta1|. An overall prefactor is taken positive. The sign 
 theta0 in rank 32 and of theta1 in rank 22 changes the shape and is treated below.
 
 The rho functions are plain floating point, tested finite for R_MIN <= r <= R_MAX and
-p, q in 1/3, 1, 3. Rank 2 overflows for q above about 4. No fitted values are published.
+p, q in 1/3, 1, 3, away from the poles of ranks 2 and 22. At a pole they may raise
+ZeroDivisionError. Rank 2 overflows for q above about 4.
 
 Run: python tools/hsc_halo_benchmark.py
 """
@@ -129,10 +130,11 @@ DUPLICATES = (
 
 
 def unit_gap(row, s, c):
-    """Misfit after asking the family to reproduce c*rho(s*r).
+    """Relative misfit after asking the family to reproduce c*rho(s*r).
 
     The two parameters are solved exactly at R_MIN and R_MAX, and the largest
-    mismatch at three radii between them is returned. The solution is unique, so a
+    mismatch at three radii between them is returned, divided by the largest target
+    value so that a large c cannot turn rounding into a gap. The solution is unique, so a
     nonzero gap proves the rescaled profile is outside the family.
     """
     transform, fixed, f, g = row.linear
@@ -144,7 +146,9 @@ def unit_gap(row, s, c):
     det = f(a) * g(b) - f(b) * g(a)
     x = (target(a) * g(b) - target(b) * g(a)) / det
     y = (f(a) * target(b) - f(b) * target(a)) / det
-    return max(abs(target(r) - x * f(r) - y * g(r)) for r in (0.7, 1.4, 2.8))
+    inner = (0.7, 1.4, 2.8)
+    misfit = max(abs(target(r) - x * f(r) - y * g(r)) for r in inner)
+    return misfit / max(abs(target(r)) for r in (a, b) + inner)
 
 
 def unit_freedom(row):
