@@ -35,10 +35,14 @@ class SparcRarBenchmarkTests(unittest.TestCase):
     def test_rank2_slope_changes_sign_only_at_its_cusp(self):
         cusp = rar.MODELS[2].singular(*rar.MODELS[2].theta)
         self.assertAlmostEqual(cusp, 0.0225198886418848, places=14)
-        for x in (rar.X_MIN, 0.02, cusp * (1 - 2e-6)):
+        for x in (rar.X_MIN, 0.02, cusp * (1 - 1e-12)):
             self.assertLess(rar.evaluate(2, x)[1], 0)
-        for x in (cusp * (1 + 2e-6), 0.1, 1.0, rar.X_MAX):
+        for x in (cusp * (1 + 1e-12), 0.1, 1.0, rar.X_MAX):
             self.assertGreater(rar.evaluate(2, x)[1], 0)
+        # 70-digit mpmath derivative at the cusp rounded to six digits.
+        y, slope = rar.evaluate(2, 0.0225199)
+        self.assertAlmostEqual(y, 0.0235483900321126, places=10)
+        self.assertAlmostEqual(slope / 31175.6041831749, 1, delta=1e-7)
 
     def test_rank8_slope_keeps_the_square_root_term(self):
         # Without it the slope would be only 0.72 x / y.
@@ -73,9 +77,9 @@ class SparcRarBenchmarkTests(unittest.TestCase):
         for x in (0.0083, 65.5, 0.0, -1.0, inf, float("nan")):
             with self.assertRaisesRegex(ValueError, "data range"):
                 rar.evaluate(7, x)
-        for rank in (1, 3, 4, 5, 6):
+        for rank in (1, 2, 3, 4, 5, 6):
             with self.assertRaisesRegex(ValueError, "cusp"):
-                rar.evaluate(rank, 0.02)
+                rar.evaluate(rank, rar.MODELS[rank].singular(*rar.MODELS[rank].theta))
 
     def test_intervals_below_the_baryonic_line(self):
         expected = {1: (14.4937, 65.4), 5: (9.819, 65.4), 6: (9.302, 29.971), 8: (12.753, 65.4), 9: (9.339, 38.120)}
@@ -86,6 +90,13 @@ class SparcRarBenchmarkTests(unittest.TestCase):
                 continue
             for got, want in zip(band, expected[rank]):
                 self.assertAlmostEqual(got, want, delta=1e-3, msg=rank)
+
+    def test_at_most_one_band_for_every_supported_parameter_set(self):
+        grid = [rar.BAND_MIN * (rar.X_MAX / rar.BAND_MIN) ** (i / 3000) for i in range(3001)]
+        for rank, model in rar.MODELS.items():
+            for theta in [model.theta, *rar.corners(rank)]:
+                below = [False] + [model.curve(x, *theta)[0] < x for x in grid]
+                self.assertLessEqual(sum(b and not a for a, b in zip(below, below[1:])), 1, (rank, theta))
 
     def test_rounding_flips_only_rank3(self):
         hits = {rank: sum(rar.below_baryons(rank, t) is not None for t in rar.corners(rank)) for rank in rar.MODELS}

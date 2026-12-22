@@ -16,7 +16,7 @@ from math import exp, inf, log, sqrt
 from typing import Callable, NamedTuple
 
 X_MIN, X_MAX = 0.00832, 65.4
-CUSP_GAP = 1e-6  # relative distance from a cusp inside which no slope is given
+BAND_MIN = 0.05  # above every cusp near x = 0.02, also at the rounding corners
 
 
 def _plus(term, slope, line):
@@ -107,14 +107,18 @@ MODELS = {
 
 
 def evaluate(rank, x):
-    """Return (y, slope) at the printed parameters, for x in the data range."""
+    """Return (y, slope) at the printed parameters, for x in the data range.
+
+    There is no slope at a cusp. The rank 2 cusp is irrational, so x within
+    about 1e-16 of it counts as the cusp in double precision.
+    """
     model = MODELS[rank]
     if not X_MIN <= x <= X_MAX:
         raise ValueError(f"x must lie in the data range [{X_MIN}, {X_MAX}]")
-    cusp = model.singular(*model.theta)
-    if cusp is not None and abs(x / cusp - 1) < CUSP_GAP:
-        raise ValueError(f"rank {rank} has no slope at its cusp, x = {cusp:.6g}")
-    return model.curve(x, *model.theta)
+    try:
+        return model.curve(x, *model.theta)
+    except ZeroDivisionError:
+        raise ValueError(f"rank {rank} has no slope at its cusp, x = {x!r}") from None
 
 
 def limits(rank):
@@ -122,13 +126,14 @@ def limits(rank):
     return MODELS[rank].limits(*MODELS[rank].theta)
 
 
-def below_baryons(rank, theta=None, low=0.05, steps=400):
-    """Return the interval of [low, X_MAX] where y < x, or None.
+def below_baryons(rank, theta=None):
+    """Return the interval of [BAND_MIN, X_MAX] where y < x, or None.
 
-    It starts above the cusps near x = 0.02. At ranks 1 and 3 the curve also
-    dips below y = x where |x - 0.02| is under about 5e-7.
+    There is at most one at the printed parameters and at the rounding corners.
+    Below BAND_MIN, ranks 1 and 3 also dip under y = x where |x - 0.02| is
+    under about 5e-7.
     """
-    model = MODELS[rank]
+    model, steps = MODELS[rank], 400
     theta = theta or model.theta
 
     def excess(x):
@@ -143,12 +148,12 @@ def below_baryons(rank, theta=None, low=0.05, steps=400):
                 right = middle
         return left
 
-    grid = [low * (X_MAX / low) ** (i / steps) for i in range(steps)] + [X_MAX]
+    grid = [BAND_MIN * (X_MAX / BAND_MIN) ** (i / steps) for i in range(steps)] + [X_MAX]
     inside = [i for i, x in enumerate(grid) if excess(x) < 0]
     if not inside:
         return None
     first, last = inside[0], inside[-1]
-    start = crossing(grid[first - 1], grid[first]) if first else low
+    start = crossing(grid[first - 1], grid[first]) if first else BAND_MIN
     end = crossing(grid[last], grid[last + 1]) if last < steps else X_MAX
     return start, end
 
