@@ -1,0 +1,53 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_spring_io_abc9ac_4_k0tp5zs_/app:spring_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_spring_io_abc9ac_4_k0tp5zs_/app:spring_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_spring_io_abc9ac_4_k0tp5zs_/app:spring_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_spring_io_abc9ac_4_k0tp5zs_/core/BUILD.bazel:3:15: Checking the theorem of //osc_spring_io_abc9ac_4_k0tp5zs_/core:openscilang_spring_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_spring_io_abc9ac_4_k0tp5zs_/core:openscilang_spring_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring_core --output bazel-out/k8-fastbuild/bin/osc_spring_io_abc9ac_4_k0tp5zs_/core/openscilang_spring_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_level_bar_load` has goals that its tactic doesn't prove
+  --> osc_spring_io_abc9ac_4_k0tp5zs_/core/src/lib.rt:63:1
+   |
+63 | pub fn is_level_bar_load(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { k1 : ℕ; k2 : ℕ; force : ℕ; load_a : ℕ; beam_l : ℕ; }
+      ranges : { k1 : args.k1 < (2 ^ 16); k2 : args.k2 < (2 ^ 16); force : args.force < (2 ^ 16); load_a : args.load_a < (2 ^ 16); beam_l : args.beam_l < (2 ^ 16); }
+      valid_spring_system : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ValidSpringSystem k1 k2 force load_a beam_l⟧ where k1 = args.k1, k2 = args.k2, force = args.force, load_a = args.load_a, beam_l = args.beam_l, result = valid_spring_system.result; }; }
+      if-valid_spring_system : { is : valid_spring_system.result ≡ true; }
+      k1q : { result : ℕ; is : k1q.result ≡ args.k1; range : k1q.result < (2 ^ 64); }
+      k2q : { result : ℕ; is : k2q.result ≡ args.k2; range : k2q.result < (2 ^ 64); }
+      aq : { result : ℕ; is : aq.result ≡ args.load_a; range : aq.result < (2 ^ 64); }
+      -- no longer known: if-valid_spring_system, k1q, k2q, aq
+      if-valid_spring_system : { value : Bool; branch :
+      | inl way
+        if-valid_spring_system : { is : valid_spring_system.result ≡ true; }
+        k1q : { result : ℕ; is : k1q.result ≡ args.k1; range : k1q.result < (2 ^ 64); }
+        k2q : { result : ℕ; is : k2q.result ≡ args.k2; range : k2q.result < (2 ^ 64); }
+        aq : { result : ℕ; is : aq.result ≡ args.load_a; range : aq.result < (2 ^ 64); }
+        bq : { result : ℕ; is : bq.result ≡ args.beam_l - args.load_a; range : bq.result < (2 ^ 64); }
+        value-is : if-valid_spring_system.value ≡ eqb aq.result bq.result
+      | inr way
+        if-valid_spring_system : { is : valid_spring_system.result ≡ false; }
+        value-is : if-valid_spring_system.value ≡ false
+      }
+    goal returns, line 74 : ⟦(result ≡ true) ↔ specs.LevelBarLoadRat k1 k2 force load_a beam_l⟧ where k1 = args.k1, k2 = args.k2, force = args.force, load_a = args.load_a, beam_l = args.beam_l, result = if-valid_spring_system.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring_core.crate.needs use is_level_bar_load-returns-goal
+      pub is_level_bar_load-returns {𝓁} : is_level_bar_load-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_level_bar_load-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_spring_io_abc9ac_4_k0tp5zs_/app:spring_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.692s, Critical Path: 1.56s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully
