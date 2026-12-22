@@ -137,6 +137,13 @@ test("replays recover exact inputs in either language and recompute provenance",
       assert.ok(note.includes(copy.rule) && note.includes(copy.tss.toFixed(9)));
       assert.equal(note.includes(zh?"合成对照":"Synthetic control"),!row.published);
       assert.ok(note.includes("FN = "+row.counts.fn));
+      const {download, href} = table.evidenceFile(copy,zh);
+      assert.ok(download.startsWith((row.published ? "figure9-" : "synthetic-") + row.rule + "-"));
+      assert.ok(download.endsWith(zh ? "-zh.md" : "-en.md"));
+      assert.ok(href.startsWith("data:text/markdown;charset=utf-8,"));
+      assert.equal(decodeURIComponent(href.split(",")[1]),note+"\n");
+      assert.ok(note.includes(table.auditCommand(row,zh)));
+      assert.ok(note.includes("pp. 11–12, Fig. 9 & Eq. (12)"));
     }
   }
   for (const bad of ["#m1/fake/2940/0/146999", "#m1/nearest/2940/2941/147000",
@@ -237,11 +244,30 @@ test("the first action opens the working sliders and both scores share one live 
   }
 });
 
+test("the lab cites the article as its source in both languages", () => {
+  for (const prefix of ["", "zh/"]) {
+    for (const [name,doi,title] of [
+      ["metrics", "10.3390/axioms12040348", "One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets"],
+      ["dublin", "10.5194/os-18-511-2022", "A newly reconciled dataset for identifying sea level rise and variability in Dublin Bay"],
+    ]) {
+      const html = read(prefix + name + ".html");
+      assert.ok(html.includes('itemtype="https://schema.org/WebPage"'));
+      const cite = html.split('itemprop="citation" itemscope itemtype="https://schema.org/ScholarlyArticle">')[1].split("</p>")[0];
+      assert.ok(cite.includes('itemprop="name">' + title + "</cite>"));
+      assert.ok(cite.includes('href="https://doi.org/' + doi + '"'));
+      assert.ok(cite.includes('itemprop="identifier">' + doi + "</span>"));
+    }
+    const compare = read(prefix + "paper.html").split('<details id="compare" hidden>')[1].split('</details>')[0];
+    assert.ok(compare.includes('id="figure-comparison" hidden>'));
+    assert.ok(compare.includes('href="./metrics.html"'));
+  }
+});
+
 test("both versions link the source-only task, evidence, proof and offline lab", () => {
   for (const prefix of ["", "zh/"]) {
     const html = read(prefix + "metrics.html");
     for (const id of ["#source=ref-c4f1b6670ac4", "axioms-12-00348-v4.pdf#page=11",
-                      "2955 / 149773", "openscilang.pyz", "counts.json"]) assert.ok(html.includes(id));
+                      "2955 / 149773", "openscilang.pyz", "counts.json", 'id="save-evidence"']) assert.ok(html.includes(id));
     for (const doc of ["index.html", "research.html"]) assert.ok(read(prefix + doc).includes("metrics.html"));
   }
 });

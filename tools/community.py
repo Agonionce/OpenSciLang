@@ -1,5 +1,6 @@
 """Render credited, versioned reading notes. The Casebook release stays frozen."""
 import argparse
+from collections import Counter
 from html import escape
 import hashlib
 import io
@@ -33,6 +34,14 @@ LABS = {
         "33d8bdcc3ccfc766ce516dc1d769b4aec797154cbf1566abb6717e3be04806f1",
         "./research.html#pairs/overlap",
         "Extension · Compare synthetic overlap and filtering", "延伸实验 · 用合成数据比较重叠与筛选"),
+    "contributions/bns-disk-eq-3/pyoperon-periodicity-negativity-and-leakage-audit.json": (
+        "58ea7f660a94eb8b1472704b60af838046c8e09f555d02fddb4a851d1e2639b9",
+        "./bns-disk.html#lab/3/raw/all",
+        "Count negative disk masses from equation (3)", "统计式（3）预测出负盘质量的次数"),
+    "contributions/bns-disk-eq-11/bns-six-equation-benchmark.json": (
+        "64e1ecdaf14b32a665bdb65973855545c3a0d97af37290b15bd5630b6d0aebbe",
+        "./bns-disk.html#lab/11/raw/all",
+        "Check the two scores for equation (11) in Table 1", "复算表 1 中式（11）的两项指标"),
     "contributions/crystal-d6e6b2ac8d87/crossed-settings.json": (
         "7513a2d2092284bb5c04c9572acb318d7dc4bf7094c2b52c2513e1414038fb40",
         "./research.html#sensor/254/4/3",
@@ -81,6 +90,10 @@ LABS = {
         "dc3a1c2d52843a06f89334bb4201688cae614392c1e400cc1c86abda2bde5f8f",
         "./six-checks.html#season",
         "Change the season for the same 14 years", "固定 14 个年份，改变季节窗口"),
+    "contributions/sea-516dfcf328d6/datum-shift.json": (
+        "4044061407a01d6d50848ddc934d24467410b9452129018411b3bda2d71895d8",
+        "./dublin.html",
+        "Put both Dublin readings on the same datum", "把都柏林两年的潮位换到同一零点"),
     "contributions/storage-cb502398f253/latent-energy.json": (
         "2502f4c41c3d4bf52c6c36072b8228d4db50dfc0b84c33a90c76309ed7a66e12",
         "./one-degree.html#try=4500,0",
@@ -158,7 +171,19 @@ def dual(en, zh):
     return f'<span data-zh="{escape(zh)}">{escape(en, quote=False)}</span>'
 
 
-def card(path, row, revision):
+def task_counts(records):
+    return Counter(path.split("/")[1] for path in records)
+
+
+def conjecture_counts(counts):
+    catalog = json.loads((ROOT / "conjectures.json").read_bytes())
+    ids = {collection["id"] + "-" + entry["key"]
+           for collection in catalog["collections"] for entry in collection["entries"]}
+    # Keep a variant's submissions separate even when the catalog groups claims.
+    return {task: count for task, count in counts.items() if task in ids}
+
+
+def card(path, row, revision, count=1, conjecture=False):
     name, pr, via = row["submitted_by"], row["pr"], row["via"]
     kind = row["kind"]
     source = row["url"]
@@ -171,9 +196,20 @@ def card(path, row, revision):
         links.append(f'<a href="{REPO}/pull/{pr}">PR #{pr} ↗</a>')
     if via:
         links.append(f'<a href="{REPO}/pull/{via}">{dual("Merged via", "经此合并")} #{via} ↗</a>')
+    task = record.split("/")[0]
+    if count > 1:
+        label = dual(f"Compare {count} submissions", f"对照同题 {count} 份投稿")
+        links.append(f'<a class="compare-link" href="#task/{task}" hidden>{label} →</a>')
+    else:
+        links.append(f'<a class="sheet-link" href="#task/{task}" hidden>{dual("Review worksheet", "复核单")} →</a>')
+    if conjecture:
+        links.append(f'<a href="./conjectures.html#{task}">{dual("View conjecture", "查看猜想")} →</a>')
     if source.startswith("https://doi.org/"):
         doi = quote(source.removeprefix("https://doi.org/"), safe="")
         links.append(f'<a href="./paper.html#p/{doi}">{dual("Try this paper", "独立审读这篇论文")} →</a>')
+        # A paper-level cross-reference is separate from credit for a specific experiment below.
+        if source.lower() == "https://doi.org/10.3390/axioms12040348":
+            links.append(f'<a href="./metrics.html">{dual("Same paper · Recalculate Fig. 9", "同篇论文 · 复算图 9")} →</a>')
     action = ""
     lab = LABS.get(path)
     if lab and lab[0] == row["sha256"]:
@@ -181,7 +217,7 @@ def card(path, row, revision):
         action = f'            <a class="lab-link" href="{escape(href)}">{dual(en, zh)} →</a>\n'
     return (
         f'        <article id="note/{record}" data-kind="{kind}" data-user="{name or ""}" '
-        f'data-pr="{pr or ""}" data-via="{via or ""}">\n'
+        f'data-pr="{pr or ""}" data-via="{via or ""}" data-sha256="{row["sha256"]}">\n'
         f'          <div class="credit">{credit}{dual(*KINDS[kind])}</div>\n'
         f'          <div class="finding"><h2><a href="{escape(source)}">{escape(row["title"])} ↗</a></h2>\n'
         f'            <p>{dual(row["en"], row["zh"])}</p>\n'
@@ -198,7 +234,10 @@ def render(html):
     names = sorted({row["submitted_by"] for row in records.values() if row["submitted_by"]}, key=str.casefold)
     authors = " ".join(f'<a href="#by/{name}">@{name}</a>' for name in names)
     rows = sorted(records.items(), key=lambda pair: (-(pair[1]["pr"] or 0), pair[0]))
-    cards = "\n".join(card(path, row, rev) for path, row in rows)
+    counts = task_counts(records)
+    conjectures = conjecture_counts(counts)
+    cards = "\n".join(card(path, row, rev, counts[path.split("/")[1]], path.split("/")[1] in conjectures)
+                      for path, row in rows)
     count = len(rows)
     pin = f'<a href="{REPO}/tree/{rev}/contributions">{rev[:7]} ↗</a>'
     sections = {

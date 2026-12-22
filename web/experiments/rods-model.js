@@ -31,7 +31,31 @@
     return modulus(2780.56, 0.73660, 2083.02, nu);
   }
 
-  const api = {model, modulus, aluminium};
+  // SH₁ on a hypothetical traction-free plate of the same material, assuming
+  // nondispersive shear speed. Table 8's ±0.45 Hz is a continuous sensitivity
+  // sweep around 2083.02 Hz, with no assigned confidence level.
+  function plateScan(frequencyTicks) {
+    if (!Number.isSafeInteger(frequencyTicks) ||
+        frequencyTicks < 3_834_500_000 || frequencyTicks > 3_837_300_000) {
+      throw new RangeError("Choose 383450 to 383730 Hz in integer ticks of 0.0001 Hz");
+    }
+
+    // f_cut = c/(2d) = L f_rod/d. With total thickness d = 4 mm, each
+    // rod centihertz gives (736.60 / 4) × 100 = 18415 plate ticks exactly.
+    const center = 208_302 * 18_415;
+    const spread = 45 * 18_415;
+    const low = center - spread;
+    const high = center + spread;
+    const nominal = frequencyTicks < center ? "evanescent" :
+      frequencyTicks > center ? "propagating" : "cutoff";
+    const possible = [];
+    if (frequencyTicks < high) possible.push("evanescent");
+    if (low <= frequencyTicks && frequencyTicks <= high) possible.push("cutoff");
+    if (frequencyTicks > low) possible.push("propagating");
+    return {low, center, high, nominal, possible};
+  }
+
+  const api = {model, modulus, aluminium, plateScan};
   if (typeof module !== "undefined") module.exports = api;
   else root.RodModel = api;
 })(globalThis);

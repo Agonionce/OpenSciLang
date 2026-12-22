@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ephemeral6.github.io/OpenSciLang/knowledge/schema.json",
+  "title": "OpenSciLang Composable Multi-Paper Scientific Knowledge Graph Schema",
+  "description": "Strict schema for executable multi-paper scientific knowledge graphs separating bibliographic citations (`cites`) from logical/modeling dependency edges (`depends_on`), preserving variable unit/symbol mappings, assumption provenance, verified Rattle links, disputes, and quantitative failure records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "graph_id", "title", "summary", "sources", "nodes"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "graph_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{1,63}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["citation", "year", "locator"],
+        "properties": {
+          "citation": { "type": "string", "minLength": 1 },
+          "year": { "type": "integer", "minimum": 1500, "maximum": 2100 },
+          "locator": { "type": "string", "minLength": 1 },
+          "url_or_doi": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "statement",
+          "status",
+          "variables",
+          "assumptions",
+          "depends_on",
+          "cites",
+          "disputes",
+          "failure_records"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "assumption",
+              "equation",
+              "approximation",
+              "model",
+              "adapter",
+              "correction",
+              "transfer",
+              "discrepancy",
+              "counterexample",
+              "bibliography_note"
+            ]
+          },
+          "title": { "type": "string", "minLength": 1 },
+          "statement": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": [
+              "verified_in_rattle",
+              "recomputed_exact",
+              "empirical_bounded",
+              "open_dispute",
+              "falsified_outside_domain"
+            ]
+          },
+          "variables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["symbol", "meaning", "unit", "historical_symbol", "modern_symbol"],
+              "properties": {
+                "symbol": { "type": "string", "minLength": 1 },
+                "meaning": { "type": "string", "minLength": 1 },
+                "unit": { "type": "string", "minLength": 1 },
+                "historical_symbol": { "type": "string", "minLength": 1 },
+                "modern_symbol": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "text", "provenance", "source_locator"],
+              "properties": {
+                "id": { "type": "string", "minLength": 1 },
+                "text": { "type": "string", "minLength": 1 },
+                "provenance": {
+                  "type": "string",
+                  "enum": [
+                    "stated_in_source",
+                    "derived",
+                    "introduced_in_modeling"
+                  ]
+                },
+                "source_locator": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["target", "relation", "note"],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "derives_from",
+                    "approximates",
+                    "requires_assumption",
+                    "measures_via",
+                    "transfers_structure_from"
+                  ]
+                },
+                "note": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "cites": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["target", "target_kind", "locator", "note"],
+              "properties": {
+                "target": { "type": "string", "minLength": 1 },
+                "target_kind": {
+                  "type": "string",
+                  "enum": ["source", "node"]
+                },
+                "locator": { "type": "string", "minLength": 1 },
+                "note": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "rattle_link": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "symbols"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "symbols": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "repo_links": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "disputes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["summary", "source_locator", "status"],
+              "properties": {
+                "summary": { "type": "string", "minLength": 1 },
+                "source_locator": { "type": "string", "minLength": 1 },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "resolved_by_domain_restriction",
+                    "falsified_outside_domain"
+                  ]
+                }
+              }
+            }
+          },
+          "failure_records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["regime", "witness", "quantitative_effect"],
+              "properties": {
+                "regime": { "type": "string", "minLength": 1 },
+                "witness": { "type": "string", "minLength": 1 },
+                "quantitative_effect": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

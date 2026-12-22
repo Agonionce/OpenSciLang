@@ -4,7 +4,9 @@ import errno
 import hashlib
 import json
 import math
+import os
 import re
+import stat
 import subprocess
 import sys
 import time
@@ -28,6 +30,25 @@ ROLES = {
 PROTOCOL = "openscilang.draft.v1"
 MAX_BATCH = 100
 MAX_RESPONSE = 1_048_576
+REPARSE_NAME_SURROGATE = 0x20000000
+
+
+def is_link(path):
+    """Detect POSIX symlinks and Windows symlinks, junctions, or mount points."""
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    reparse = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+    if reparse and (getattr(info, "st_file_attributes", 0) & reparse):
+        tag = getattr(info, "st_reparse_tag", 0)
+        if tag:
+            return bool(tag & REPARSE_NAME_SURROGATE)
+        isjunction = getattr(os.path, "isjunction", None)
+        return bool(isjunction(path)) if isjunction else False
+    return False
 
 
 def unique_fields(pairs):
@@ -121,7 +142,7 @@ def english_atlas(tracks, references, tasks, en):
 
 def merge_atlas(path, tasks, sources, *, en=None):
     """Load candidate tasks from a local snapshot. Never fetch metadata URLs."""
-    if path.is_symlink():
+    if is_link(path):
         raise ValueError("unexpected atlas symlink")
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     tracks = index(data["tracks"])
@@ -208,7 +229,7 @@ def conjecture_metadata(data, meta, entry):
 
 def merge_conjectures(path, tasks, sources, *, lang="zh"):
     """Expose catalog entries as local reading tasks, outside the DOI atlas."""
-    if path.is_symlink():
+    if is_link(path):
         raise ValueError("unexpected conjectures symlink")
     data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
     if type(data["schema"]) is not int or data["schema"] not in (1, 2) or not data["collections"]:
@@ -353,13 +374,13 @@ def local_contributions(task_id):
         raise ValueError("invalid task ID")
     base = ROOT / "contributions"
     folder = base / task_id
-    if base.is_symlink() or folder.is_symlink() or not folder.is_dir() or folder.resolve() != folder:
+    if is_link(base) or is_link(folder) or not folder.is_dir() or folder.resolve() != folder:
         return []
     return sorted(
         path.relative_to(ROOT).as_posix()
         for path in folder.iterdir()
         if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}\.json", path.name)
-        and not path.is_symlink() and path.is_file()
+        and not is_link(path) and path.is_file()
     )
 
 
@@ -493,12 +514,23 @@ def invoke(agent, req, timeout):
         raise ValueError("worker did not return a UTF-8 JSON object") from None
 
 
-def execute(req, run_dir, agent, timeout, reuse, tag):
+def execute(req, run_dir, agent, timeout, prior_runs, tag):
     key = req["task"]["id"]
     stamp = hashlib.sha256(encode([req, agent, tag])).hexdigest()
     reused = False
-    previous = run_dir.parent.glob(f"*/draft-{key}.json") if reuse else ()
-    for cache in sorted(previous, key=lambda p: p.stat().st_mtime_ns, reverse=True):
+    candidates = []
+    for prior in prior_runs:
+        cache = prior / f"draft-{key}.json"
+        try:
+            if is_link(cache.parent) or is_link(cache):
+                continue
+            info = cache.stat()
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 2 * MAX_RESPONSE:
+                continue
+            candidates.append((info.st_mtime_ns, cache))
+        except OSError:
+            continue
+    for _, cache in sorted(candidates, key=lambda item: item[0], reverse=True):
         try:
             entry = json.loads(cache.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
             draft = validate(entry["draft"])
@@ -522,11 +554,19 @@ def execute(req, run_dir, agent, timeout, reuse, tag):
 
 
 def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=False, tag=""):
-    if not 1 <= workers <= MAX_BATCH or not math.isfinite(timeout) or timeout <= 0:
+    if (isinstance(workers, bool) or not isinstance(workers, int) or not 1 <= workers <= MAX_BATCH
+            or isinstance(timeout, bool) or not isinstance(timeout, (int, float))
+            or not math.isfinite(timeout) or timeout <= 0):
         raise ValueError(f"expected 1–{MAX_BATCH} workers and a positive finite timeout")
     if len(tasks) > MAX_BATCH:
         raise ValueError(f"batch exceeds {MAX_BATCH} tasks including dependencies. Split the targets.")
+    # A linked root makes every draft look like a miss. Stop before invoking
+    # a possibly billable worker or writing a new run through that link.
+    if reuse and is_link(output):
+        raise ValueError("--reuse requires a real run directory, not a symlink or junction")
     output.mkdir(parents=True, exist_ok=True)
+    # Snapshot the root once. A failed listing must surface before scheduling.
+    prior_runs = tuple(output.iterdir()) if reuse else ()
     prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
     folder = output / (prefix + uuid.uuid4().hex[:12])
     folder.mkdir()
@@ -557,7 +597,7 @@ def run(tasks, sources, output, *, agent=None, workers=3, timeout=180, reuse=Fal
                     finish(key, "blocked", ", ".join(missing))
                     continue
                 req = brief(task, sources, {d: drafts[d] for d in task["depends"]})
-                active[pool.submit(execute, req, folder, agent, timeout, reuse, tag)] = key
+                active[pool.submit(execute, req, folder, agent, timeout, prior_runs, tag)] = key
             if active:
                 completed, _ = wait(active, return_when=FIRST_COMPLETED)
                 for future in completed:
@@ -671,6 +711,14 @@ def main(argv=None):
     listing.add_argument("--json", action="store_true", help="write a JSON page for another tool")
     commands.add_parser("tracks", help="list track IDs and counts").add_argument("--json", action="store_true")
     commands.add_parser("brief").add_argument("id")
+    follow = commands.add_parser("follow", help="continue a pinned submission or conjecture with a review trail")
+    follow.add_argument("id", help="note/TASK/NAME or a conjecture ID")
+    follow.add_argument("--limitation", type=int, help="one-based starting limitation in a submission")
+    follow.add_argument("--trail", type=Path, help="previously exported JSON trail")
+    follow.add_argument("--return-from", type=Path, help="browser handoff extending --trail")
+    follow.add_argument("--rounds", type=int, default=1, help="at most 1–8 new worker calls")
+    follow.add_argument("--timeout", type=float, default=180)
+    follow.add_argument("--agent", nargs=argparse.REMAINDER, help="trusted local worker and arguments, last")
     runner = commands.add_parser("run")
     runner.add_argument("--workers", type=int, default=3,
                         help=f"concurrent workers (1–{MAX_BATCH}, default: %(default)s)")
@@ -688,6 +736,9 @@ def main(argv=None):
     args = cli.parse_args(argv)
     try:
         tasks, sources = load_catalog(ROOT / "catalog.json", lang=args.lang)
+        if args.action == "follow":
+            from tools import followup
+            return followup.run(args, tasks, sources)
         if args.action == "list":
             list_page(tasks, sources, args)
         elif args.action == "tracks":

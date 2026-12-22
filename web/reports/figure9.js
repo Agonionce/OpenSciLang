@@ -14,8 +14,39 @@
     truncate: t("Truncate", "直接截断")
   };
   let initial, current;
+  const share = get("share"), note = get("share-note"), manual = get("manual-link");
+  const standalone = window === window.top;
+  const nativeShare = standalone && typeof window.navigator?.share === "function";
+  share.hidden = !standalone;
+  share.textContent = nativeShare ? t("Share quiz", "分享题卡") : t("Copy quiz link", "复制题卡链接");
+  get("open-quiz").hidden = standalone;
+
+  // Never forward the incoming URL, the reader's prediction or the verdict.
+  share.addEventListener("click", async () => {
+    const row = current;
+    const url = figureCard(row,zh,"link");
+    note.textContent = "";
+    manual.hidden = true;
+    try {
+      if (nativeShare) {
+        await window.navigator.share({title:get("question").textContent, url});
+      } else {
+        await window.navigator.clipboard.writeText(url);
+        if (row === current) note.textContent = t("Quiz link copied without your answer.", "已复制题卡链接，不含作答。");
+      }
+    } catch (error) {
+      if (row !== current || (nativeShare && error?.name === "AbortError")) return;
+      note.textContent = t("Copy this quiz link. It contains no answer.", "请手动复制题卡链接，链接不含作答。");
+      manual.value = url;
+      manual.hidden = false;
+      manual.select();
+    }
+  });
   function render(row) {
     current = row;
+    note.textContent = manual.value = "";
+    manual.hidden = true;
+    get("open-quiz").href = figureCard(row,zh,"link");
     get("kind").textContent = row.published ? t("Figure 9 · published", "图 9 · 论文原表") :
       t("Synthetic table", "合成表 · 假设计数");
     get("assumptions").textContent = t("One threshold, equal weights. ", "同一阈值，样本等权。") +
@@ -54,6 +85,15 @@
   get("swap").addEventListener("click", () => {
     const other = examples(initial.rule);
     render(current !== initial ? initial : initial.published ? other.control : other.reset);
+    // Keep the standalone URL shareable without firing hashchange and resetting initial.
+    if (standalone) {
+      const hash = new URL(get("replay").href).hash;
+      try {
+        history.replaceState(history.state, "", hash);
+      } catch {
+        // The quiz still works when the browser blocks history updates.
+      }
+    }
     get("invalid").hidden = true;
     get("yes").focus();
   });

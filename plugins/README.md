@@ -44,6 +44,23 @@ codex plugin marketplace add ./openscilang-plugin-0.3.0
 codex plugin add openscilang@ephemeral6
 ```
 
+## Gemini CLI
+
+Start with a paper or a challenge. The [Gemini extension](../gemini-extension.json) bundles the [openscilang skill](../skills/openscilang/) and six local read-only MCP tools. Choose this extension or the [project skill](../docs/lab.md#install) in Gemini CLI. Remove duplicate OpenSciLang connections first.
+
+Review the [manifest](../gemini-extension.json) and [server](openscilang/server/) before installing for your user account. Use a current Gemini CLI with Node.js 20+ and Python 3.11+ for the skill's arithmetic. The MCP server runs locally. Chat content can reach your model provider.
+
+```sh
+gemini extensions install https://github.com/Ephemeral6/OpenSciLang --ref=agent-kit-1.0.1
+gemini extensions list
+gemini mcp list
+gemini skills list
+```
+
+If GitHub limits anonymous downloads, the CLI may offer to clone the whole repository. For a small download, get a `.openscilang.tar.gz` file and `SHA256SUMS.txt` from [Agent Kit 1.0.1](https://github.com/Ephemeral6/OpenSciLang/releases/tag/agent-kit-1.0.1). All three archives have identical contents. Verify the checksum, extract into a new directory and run `gemini extensions install ./directory` with its path.
+
+Look for a connected server and an enabled skill, both named `openscilang`. In a fresh chat, try “Use list_challenges with level 3 and lang en. Return the IDs without solving.” Check for `mixed-samples` and `tank-order`. Then [open the challenge desk](https://ephemeral6.github.io/OpenSciLang/research.html?lang=en) to test an answer. For removal run `gemini extensions uninstall openscilang`.
+
 ## Bring your own DOI
 
 > Use paper-referee to call audit_reference with {"reference":"10.3847/1538-3881/ac8dee","lang":"en"}. Give me only the returned input.
@@ -101,6 +118,23 @@ Maintainers can rerun the command without `--check` to restore these files from 
 To build the plugin ZIP and checksum from the checked-out commit, run `python tools/package_plugin.py dist` with a fresh destination. The site generator copies the bilingual prompts from [prompts/discovery](../prompts/discovery/) into the skill. Run it without `--check` after editing a prompt.
 
 ## 中文
+
+### Gemini CLI 扩展
+
+扩展在用户目录中安装 [openscilang 技能](../skills/openscilang/)和六个本地只读 MCP 工具。请先检查[清单](../gemini-extension.json)和[服务端](openscilang/server/)。与[项目技能](../docs/lab.md#install)任选其一，避免重复添加同名 MCP 服务。使用新版 Gemini CLI 和 Node.js 20+，技能中的算术复算需要 Python 3.11+。MCP 在本地运行，对话可能发给模型服务商。
+
+```sh
+gemini extensions install https://github.com/Ephemeral6/OpenSciLang --ref=agent-kit-1.0.1
+gemini extensions list
+gemini mcp list
+gemini skills list
+```
+
+如果 GitHub 限制匿名下载，CLI 可能提示克隆整个仓库。也可从 [Agent Kit 1.0.1](https://github.com/Ephemeral6/OpenSciLang/releases/tag/agent-kit-1.0.1) 下载任一 `.openscilang.tar.gz` 和 `SHA256SUMS.txt`。三份压缩包内容相同。核对校验值后解压到新目录，运行 `gemini extensions install ./directory`，将路径替换为实际目录。
+
+检查 `openscilang` 服务已连接、技能已启用。新开对话，输入「请调用 list_challenges，设置 level 为 3，lang 为 zh。只返回题目编号，不求解。」应该看到 `mixed-samples` 和 `tank-order`。到[挑战区](https://ephemeral6.github.io/OpenSciLang/zh/research.html)检验答案。卸载命令为 `gemini extensions uninstall openscilang`。
+
+### Codex CLI 与 Claude Code
 
 **指定论文**　让 paper-referee 调用 `audit_reference`，传入 `{"reference":"10.3847/1538-3881/ac8dee","lang":"zh"}`，只返回 input 字段。也可从[自己的文献库](https://ephemeral6.github.io/OpenSciLang/zh/paper.html)选择论文，复制 MCP 审读指令。支持库外 DOI 和指定版本的 arXiv 编号。
 

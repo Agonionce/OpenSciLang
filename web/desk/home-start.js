@@ -36,11 +36,11 @@
   const prompt = get("paper-" + lang).textContent;
   const link = get("paper-text");
   link.href = new URL("prompts/paper-" + lang + ".txt", root).href;
-  const fallback = get("paper-fallback");
-  const note = get("paper-note");
-
   function enable(id, text, success) {
     const button = get(id);
+    const prefix = button.closest("dialog") ? "paper-dialog-" : "paper-";
+    const fallback = get(prefix + "fallback");
+    const note = get(prefix + "note");
     button.hidden = false;
     button.addEventListener("click", async () => {
       fallback.hidden = true;
@@ -57,8 +57,10 @@
     });
   }
 
-  enable("copy-paper", prompt, t("Task copied. Paste it into a fresh chat with an agent that can read the paper.",
-    "已复制题面。请新开对话，粘贴给能访问论文的 Agent。"));
+  for (const id of ["copy-paper", "copy-paper-dialog"]) {
+    enable(id, prompt, t("Task copied. Paste it into a fresh chat with an agent that can read the paper.",
+      "已复制题面。请新开对话，粘贴给能访问论文的 Agent。"));
+  }
   if (link.protocol === "https:" || link.protocol === "http:") {
     enable("share-paper", window.OSL.pageURL("paper.html#p/10.3390%2Faxioms12040348").href, t("Link copied. The recipient can try the paper without seeing a solution.",
       "已复制挑战链接。收件人可先独立作答，随后再查看对照。"));

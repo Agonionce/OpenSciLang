@@ -33,7 +33,7 @@ function run(args) {
       }))}, null, 2);
   }
   if (["check", "pack"].includes(op) && [4, 5].includes(args.length)) {
-    const inputs = [id, lang, read(file), proof ? read(proof) : ""];
+    const inputs = [id, lang, read(file), args.length === 5 ? read(proof) : ""];
     if (op === "pack") return JSON.stringify(R.packet(...inputs));
     const result = R.inspect(...inputs);
     if (["incorrect", "missing-proof", "packet-too-large"].includes(result.status)) process.exitCode = 1;
