@@ -9,6 +9,9 @@ Radii are in Mpc and densities in 10^12 Msun Mpc^-3, as in the table headers.
 p = |theta0| and q = |theta1|. An overall prefactor is taken positive. The sign of
 theta0 in rank 32 and of theta1 in rank 22 changes the shape and is treated below.
 
+The rho functions are plain floating point, tested finite for R_MIN <= r <= R_MAX and
+p, q in 1/3, 1, 3. Rank 2 overflows for q above about 4. No fitted values are published.
+
 Run: python tools/hsc_halo_benchmark.py
 """
 from collections import namedtuple
@@ -17,10 +20,11 @@ import math
 # p. 3: nine logarithmic bins, comoving R = 0.3 to 3 h^-1 Mpc, h = 0.7.
 R_MIN, R_MAX = 0.3 / 0.7, 3.0 / 0.7
 
-ln, exp = math.log, math.exp
+ln = math.log
 
 # linear = (T(r, rho), fixed(r), basis1(r), basis2(r)): T = fixed + x*basis1 + y*basis2,
-# with (x, y) in one-to-one correspondence with the two parameters.
+# with (x, y) in one-to-one correspondence with the two parameters. The abs() in ranks 21
+# and 38 drops a sign, so a mismatch there excludes both signs of theta0 or ln p.
 # sample = parameters used to test unit changes. They are test inputs, not fits.
 Row = namedtuple("Row", "rank where formula residual rho sample linear outer")
 
@@ -83,7 +87,7 @@ ROWS = (
         "-> 0 only if q > 1"),
     Row(21, "Table 3 no. 3; Eq. 26", "1/r + r/(t0 |t1|^r)", "623.64",
         lambda r, p, q: 1 / r + r / (p * q ** r), (2.0, 1.5),
-        (lambda r, rho: ln((rho - 1 / r) / r), lambda r: 0.0, _one, _r),
+        (lambda r, rho: ln(abs(rho - 1 / r) / r), lambda r: 0.0, _one, _r),
         "-> 0 as 1/r, only if q > 1; r rho -> 1 at r = 0"),
     Row(22, "Table 3 no. 4", "1/(t0 (r + (t1 - r)/r))", "399.38",
         lambda r, p, q: 1 / (p * (r + (q - r) / r)), (2.0, 1.5),
@@ -95,8 +99,8 @@ ROWS = (
         "never -> 0: rises beyond (2 t0)^(1/3) if t0 > 0, "
         "changes sign at |t0|^(1/3) if t0 < 0"),
     Row(38, "Table 2", "|t0|^(-|t1|^r)", "753.98",
-        lambda r, p, q: p ** -(q ** r), (20.0, 1.2),
-        (lambda r, rho: ln(-ln(rho)), lambda r: 0.0, _one, _r),
+        lambda r, p, q: p ** -(q ** r), (3.0, 1.2),
+        (lambda r, rho: ln(abs(ln(rho))), lambda r: 0.0, _one, _r),
         "-> 1 if q < 1; -> 0 only if q > 1 and p > 1"),
     Row(49, "Table 2", "|r t0|^(-1/|t1|^r)", "753.32",
         lambda r, p, q: (r * p) ** -(q ** -r), (2.0, 1.5), None,
@@ -144,59 +148,28 @@ def unit_gap(row, s, c):
 
 
 def unit_freedom(row):
-    """(length free, density free): can new units be absorbed by new parameters?"""
+    """(length free, density free): can new units be absorbed by new parameters?
+
+    The length change is Mpc to h^-1 Mpc, the density change a factor of 2.
+    """
     if row.linear is None:
         return ARGUED[row.rank]
-    return unit_gap(row, 0.5, 1.0) < 1e-9, unit_gap(row, 1.0, 2.0) < 1e-9
+    return unit_gap(row, 1 / 0.7, 1.0) < 1e-9, unit_gap(row, 1.0, 2.0) < 1e-9
 
 
-def _g(r):
-    return ln(r) * r ** -r
+# A pole at radius r fixes the shape parameter, so the parameters that put a pole in the
+# data window are the image of [R_MIN, R_MAX] under these two functions.
+def rank2_pole_q(r):
+    """q for which q^(r^r) = r. Rises up to R_TANGENT, then falls towards 1."""
+    return r ** (r ** -r)
 
 
-def _bisect(f, lo, hi):
-    """Root of f, which is negative at lo and positive at hi."""
-    for _ in range(100):
-        mid = (lo + hi) / 2
-        if f(mid) < 0:
-            lo = mid
-        else:
-            hi = mid
-    return (lo + hi) / 2
+def rank22_pole_theta1(r):
+    """theta1 for which r + (theta1 - r)/r = 0. Largest, 1/4, at r = 1/2."""
+    return r - r * r
 
 
-# Rank 2 has a pole where ln q = ln(r) r^-r. The right side rises from -infinity to
-# its maximum at R_TANGENT and then falls towards 0.
-R_TANGENT = _bisect(lambda r: ln(r) * (ln(r) + 1) - 1 / r, 1.0, 3.0)
-Q_POLE_FREE = exp(_g(R_TANGENT))
-
-
-def rank2_poles(q):
-    """Radii where the rank 2 density is infinite, for q = |theta1| > 0."""
-    if not (math.isfinite(q) and q > 0):
-        raise ValueError("need finite |theta1| > 0")
-    if q > Q_POLE_FREE:
-        return []
-    level, lo = ln(q), R_TANGENT
-    while _g(lo) >= level:
-        lo /= 2
-    poles = [_bisect(lambda r: _g(r) - level, lo, R_TANGENT)]
-    if q > 1:
-        hi = R_TANGENT
-        while _g(hi) >= level:
-            hi *= 2
-        poles.append(_bisect(lambda r: level - _g(r), R_TANGENT, hi))
-    return poles
-
-
-def rank22_poles(theta1):
-    """Positive roots of r^2 - r + theta1, for nonzero theta1 of either sign."""
-    if not math.isfinite(theta1) or theta1 == 0:
-        raise ValueError("need finite nonzero theta1")
-    if theta1 > 0.25:
-        return []
-    root = math.sqrt(1 - 4 * theta1)
-    return [r for r in ((1 - root) / 2, (1 + root) / 2) if r > 0]
+R_TANGENT = 1.5591335165256545  # root of ln(r) (ln(r) + 1) = 1/r
 
 
 def report():
@@ -212,9 +185,11 @@ def report():
         lines.append(f"         {row.where}. {row.outer}")
     lines += ["", f"{tied} of {len(ROWS)} rows are tied to the units they were fitted in.",
               "", "Poles inside the data window",
-              f"  rank 2:  {exp(_g(R_MIN)):.4f} <= q <= {Q_POLE_FREE:.6f} "
-              f"(no pole at any radius above that; tangency at r = {R_TANGENT:.6f})",
-              f"  rank 22: {R_MAX - R_MAX ** 2:.4f} <= theta1 <= 0.25 (no pole at any radius above that)",
+              f"  rank 2:  q from (3/7)^((7/3)^(3/7)), about {rank2_pole_q(R_MIN):.5f}, "
+              f"to about {rank2_pole_q(R_TANGENT):.5f}",
+              f"           (no pole at any radius above that; tangency near r = {R_TANGENT:.5f})",
+              f"  rank 22: theta1 from -690/49, about {rank22_pole_theta1(R_MAX):.4f}, "
+              "to exactly 1/4 (no pole at any radius above that)",
               "", "Same function printed twice"]
     for first, second, how, _ in DUPLICATES:
         a, b = BY_RANK[first].residual, BY_RANK[second].residual

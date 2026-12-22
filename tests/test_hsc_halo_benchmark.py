@@ -33,7 +33,7 @@ class HscHaloBenchmarkTest(unittest.TestCase):
     def test_failed_unit_changes_are_not_rounding(self):
         for row in mod.ROWS:
             if row.linear:
-                for s, c in ((0.5, 1.0), (1.0, 2.0)):
+                for s, c in ((0.5, 1.0), (1 / 0.7, 1.0), (1.0, 0.5), (1.0, 2.0)):
                     gap = mod.unit_gap(row, s, c)
                     self.assertTrue(gap < 1e-9 or gap > 1e-2, (row.rank, s, c, gap))
 
@@ -83,28 +83,33 @@ class HscHaloBenchmarkTest(unittest.TestCase):
         self.assertGreater(rho(32, 1.9, -8, 1), 0)
         self.assertLess(rho(32, 2.1, -8, 1), 0)
 
-    def test_rank_2_poles(self):
-        self.assertAlmostEqual(mod.R_TANGENT, 1.559134, places=6)
-        self.assertAlmostEqual(mod.Q_POLE_FREE, 1.248844, places=6)
-        self.assertEqual(mod.rank2_poles(1.25), [])
-        self.assertAlmostEqual(mod.rank2_poles(1.0)[0], 1)
-        for q, count in ((.1, 1), (.5, 1), (1.001, 2), (1.1, 2), (1.24, 2)):
-            poles = mod.rank2_poles(q)
-            self.assertEqual(len(poles), count)
-            for r in poles:
-                self.assertAlmostEqual(q ** (r ** r), r, places=9)
-                self.assertLess(rho(2, r * (1 - 1e-6), 1, q) * rho(2, r * (1 + 1e-6), 1, q), 0)
-        self.assertAlmostEqual(mod.rank2_poles(math.exp(mod._g(mod.R_MIN)))[0], mod.R_MIN)
+    def test_densities_are_finite_in_the_stated_domain(self):
+        for row in mod.ROWS:
+            for r in (mod.R_MIN, .7, 1.9, mod.R_MAX):
+                for p in (1 / 3, 1.0, 3.0):
+                    for q in (1 / 3, 1.0, 3.0):
+                        self.assertTrue(math.isfinite(row.rho(r, p, q)), (row.rank, r, p, q))
 
-    def test_rank_22_poles(self):
-        self.assertEqual(mod.rank22_poles(.26), [])
-        self.assertEqual(mod.rank22_poles(.25), [.5, .5])
-        self.assertEqual(len(mod.rank22_poles(-3)), 1)
-        self.assertAlmostEqual(mod.rank22_poles(mod.R_MAX - mod.R_MAX ** 2)[0], mod.R_MAX)
+    def test_pole_parameters(self):
+        for r in (mod.R_MIN, .7, 1.2, 1.9, mod.R_MAX):
+            for rank, theta1 in ((2, mod.rank2_pole_q(r)), (22, mod.rank22_pole_theta1(r))):
+                # 1/rho passes through zero at r.
+                below, above = (1 / rho(rank, r * k, 1, theta1) for k in (1 - 1e-6, 1 + 1e-6))
+                self.assertLess(below * above, 0, (rank, r))
+                self.assertLess(max(abs(below), abs(above)), 1e-3, (rank, r))
 
-    def test_pole_inputs_outside_the_domain(self):
-        for call in (lambda: mod.rank2_poles(0), lambda: mod.rank22_poles(0)):
-            self.assertRaises(ValueError, call)
+    def test_pole_ranges(self):
+        self.assertAlmostEqual(mod.rank2_pole_q(mod.R_MIN), (3 / 7) ** ((7 / 3) ** (3 / 7)), places=14)
+        self.assertAlmostEqual(mod.rank22_pole_theta1(mod.R_MAX), -690 / 49, places=12)
+        log = math.log(mod.R_TANGENT)
+        self.assertAlmostEqual(log * (log + 1), 1 / mod.R_TANGENT, places=14)
+        radii = [mod.R_MIN + k * (mod.R_MAX - mod.R_MIN) / 1000 for k in range(1001)]
+        q = [mod.rank2_pole_q(r) for r in radii]
+        self.assertEqual(min(q), q[0])
+        self.assertLessEqual(max(q), mod.rank2_pole_q(mod.R_TANGENT))
+        theta1 = [mod.rank22_pole_theta1(r) for r in radii]
+        self.assertEqual(min(theta1), theta1[-1])
+        self.assertLessEqual(max(theta1), .25)
 
     def test_duplicates(self):
         for first, second, _, convert in mod.DUPLICATES:
