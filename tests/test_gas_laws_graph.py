@@ -37,7 +37,8 @@ class GasLawsGraphTests(unittest.TestCase):
 
     def test_dropped_premises(self):
         self.assertEqual(self.lost("gas.assumption.dilute"), {"gas.law.ideal_gas", "gas.law.boyle"})
-        self.assertEqual(self.lost("gas.assumption.constant_temperature"), {"gas.law.boyle"})
+        for premise in ("gas.assumption.constant_temperature", "gas.assumption.fixed_amount"):
+            self.assertEqual(self.lost(premise), {"gas.law.boyle", "gas.discrepancy.boyle_range"})
         self.assertEqual(self.lost("gas.adapter.absolute_pressure"), {
             "gas.check.boyle_table_1662", "gas.discrepancy.boyle_range",
         })

@@ -358,7 +358,7 @@
       "id": "gas.discrepancy.boyle_range",
       "kind": "discrepancy",
       "title": "Non-ideality is too small, and of the wrong sign, to explain Boyle's residuals",
-      "statement": "From 29 1/8 to 117 9/16 in Hg at 0 C, van der Waals predicts that PV falls by 0.24% for air (1873 constants) and 0.30% for N2 (Table 9.3). Boyle's table rises by up to 1.23%. CO2 would fall by 1.94% (1873) or 1.59% (Table 9.3), outside the kernel's 1/80 bound.",
+      "statement": "From 29 1/8 to 117 9/16 in Hg at 0 C, van der Waals predicts that PV falls by 0.24% for air (1873 constants) and 0.30% for N2 (Table 9.3). Boyle's table rises by up to 1.23% and ends 0.91% higher. CO2 would fall by 1.94% (1873) or 1.59% (Table 9.3), outside the kernel's 1/80 bound.",
       "status": "recomputed_exact",
       "variables": [
         { "symbol": "PV ratio", "meaning": "PV at 117 9/16 in Hg over PV at 29 1/8 in Hg", "unit": "1", "historical_symbol": "A x D", "modern_symbol": "Z(P2) / Z(P1)" }
@@ -373,6 +373,8 @@
       ],
       "depends_on": [
         { "target": "gas.law.van_der_waals", "relation": "derives_from", "note": "Gas root at both ends of Boyle's range." },
+        { "target": "gas.assumption.constant_temperature", "relation": "requires_assumption", "note": "Otherwise the PV ratio also carries T2/T1." },
+        { "target": "gas.assumption.fixed_amount", "relation": "requires_assumption", "note": "Otherwise the PV ratio also carries n2/n1." },
         { "target": "gas.check.boyle_table_1662", "relation": "measures_via", "note": "The residuals compared." }
       ],
       "cites": [
