@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://ephemeral6.github.io/OpenSciLang/"
 PAGES = {
     "cosmogen": ("Twenty dark-energy formulas fitted to the past. Which ones break later?", "二十个暗能量公式拟合了过去，哪些会在未来失效？"),
+    "sparc-rar": ("Ten formulas fit the same galaxies. Their curves separate beyond the observed range.",
+                  "十条公式拟合同一批星系，超出观测范围后曲线各奔东西。"),
     "bns-disk-cusp": ("Ten post-merger BNS disk-mass models across 119 simulations, 56/63 vs 48/71 calibration splits, and Eq. (11)’s C₁ compactness V-cusp",
                       "十个双中子星并合吸积盘质量模型在 119 组模拟、56/63 对比 48/71 校准拆分与式 (11) C₁ 致密度 V 形尖点上的对照"),
     "bns-disk": ("Can one set of neutron star disk mass predictions give both MSE 0.003340 and R² 0.520834?",

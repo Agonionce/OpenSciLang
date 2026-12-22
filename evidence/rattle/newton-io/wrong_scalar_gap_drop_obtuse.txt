@@ -1,0 +1,59 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_newton_io_08f0d4_6_ycpu8p0j/app:newton_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_newton_io_08f0d4_6_ycpu8p0j/app:newton_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_newton_io_08f0d4_6_ycpu8p0j/app:newton_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_newton_io_08f0d4_6_ycpu8p0j/core/BUILD.bazel:3:15: Checking the theorem of //osc_newton_io_08f0d4_6_ycpu8p0j/core:openscilang_newton_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_newton_io_08f0d4_6_ycpu8p0j/core:openscilang_newton_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton_core --output bazel-out/k8-fastbuild/bin/osc_newton_io_08f0d4_6_ycpu8p0j/core/openscilang_newton_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `strict_scalar_add_gap` has goals that its tactic doesn't prove
+   --> osc_newton_io_08f0d4_6_ycpu8p0j/core/src/lib.rt:174:1
+    |
+174 | pub fn strict_scalar_add_gap(vx: i16, vy: i16, wx: i16, wy: i16, t: i16) -> bool
+    | ^
+      this-call : ThisCall
+      args : { vx : ℤ; vy : ℤ; wx : ℤ; wy : ℤ; t : ℤ; }
+      ranges : { vx : InRange (int_sort i16) args.vx; vy : InRange (int_sort i16) args.vy; wx : InRange (int_sort i16) args.wx; wy : InRange (int_sort i16) args.wy; t : InRange (int_sort i16) args.t; }
+      valid_duration : { result : Bool; ensures : { value : ⟦((result ≡ true) ↔ specs.ValidDuration t) × (result ≡ specs.valid_duration_b t)⟧ where t = args.t, result = valid_duration.result; }; }
+      after-if-valid_duration : { value : Bool; branch :
+      | inl way
+        if-valid_duration : { is : valid_duration.result ≡ true; }
+        cross_product : { result : ℤ; ensures : { value : ⟦result ≡ specs.cross vx vy wx wy⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, result = cross_product.result; }; range : InRange (int_sort i64) cross_product.result; }
+        if-cross_product-ne0 : { is : ¬ (cross_product.result ≡ pos 0); }
+        value-is : after-if-valid_duration.value ≡ true
+      | inr way
+        not-then-valid_duration : { branch :
+        | inl way
+          if-valid_duration : { is : valid_duration.result ≡ false; }
+        | inr way
+          if-valid_duration : { is : valid_duration.result ≡ true; }
+          cross_product : { result : ℤ; ensures : { value : ⟦result ≡ specs.cross vx vy wx wy⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, result = cross_product.result; }; range : InRange (int_sort i64) cross_product.result; }
+          if-cross_product-ne0 : { is : cross_product.result ≡ pos 0; }
+        }
+        value-is : after-if-valid_duration.value ≡ false
+      }
+    goal returns, line 180 : ⟦((result ≡ true) ↔ specs.StrictScalarAddGapValid vx vy wx wy t) × (result ≡ specs.strict_scalar_gap_b vx vy wx wy t)⟧ where vx = args.vx, vy = args.vy, wx = args.wx, wy = args.wy, t = args.t, result = after-if-valid_duration.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.after-if-valid_duration.value std.Bool.true`, at `known.after-if-valid_duration.value` = `std.Bool.false`
+      -- `known.args.t` = `RattleIntegers.Integer.pos 1`, `RattleIntegers.Integer.positive_part known.args.t` = `1`, `known.valid_duration.result` = `std.Bool.true`, `Rattle.openscilang_newton_core.specs.valid_duration_b known.args.t`
+      -- = `std.Bool.true`, `known.args.vx` = `RattleIntegers.Integer.pos 0`, `known.args.vy` = `RattleIntegers.Integer.pos 1`, `RattleIntegers.Integer.positive_part known.args.vy` = `1`, `known.args.wx` = `RattleIntegers.Integer.pos 0`, `known.args.wy` = `RattleIntegers.Integer.negsuc 0`, `RattleIntegers.Integer.negative_part known.args.wy` = `1`,
+      -- `RattleIntegers.Integer.◌*ℤ◌ known.args.vx known.args.wy`
+      -- = `RattleIntegers.Integer.pos 0`, and 15 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton_core.crate.needs use strict_scalar_add_gap-returns-goal
+      pub strict_scalar_add_gap-returns {𝓁} : strict_scalar_add_gap-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      strict_scalar_add_gap-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_newton_io_08f0d4_6_ycpu8p0j/app:newton_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.703s, Critical Path: 1.56s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

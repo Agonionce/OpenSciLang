@@ -1,0 +1,64 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_spring_93a4fzcl:openscilang_spring (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_spring_93a4fzcl:openscilang_spring (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_spring_93a4fzcl:openscilang_spring (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_spring_93a4fzcl/BUILD.bazel:3:15: Checking the theorem of //openscilang_spring_93a4fzcl:openscilang_spring failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_spring_93a4fzcl:openscilang_spring) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring --output bazel-out/k8-fastbuild/bin/openscilang_spring_93a4fzcl/openscilang_spring.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `bar_no_tilt_point` has goals that its tactic doesn't prove
+   --> openscilang_spring_93a4fzcl/src/lib.rt:186:1
+    |
+186 | pub fn bar_no_tilt_point(k1: u16, k2: u16, a_num: u16, a_den: u16) -> bool
+    | ^
+      this-call : ThisCall
+      args : { k1 : ℕ; k2 : ℕ; a_num : ℕ; a_den : ℕ; }
+      ranges : { k1 : args.k1 < (2 ^ 16); k2 : args.k2 < (2 ^ 16); a_num : args.a_num < (2 ^ 16); a_den : args.a_den < (2 ^ 16); }
+      if-k1-gt0 : { is : 0 < args.k1; }
+      if-k2-gt0 : { is : 0 < args.k2; }
+      if-a_num-gt0 : { is : 0 < args.a_num; }
+      if-a_num-a_den : { is : args.a_num < args.a_den; }
+      -- no longer known: if-k1-gt0, if-k2-gt0, if-a_num-gt0, if-a_num-a_den
+      after-if-k1-gt0 : { value : Bool; branch :
+      | inl way
+        if-k1-gt0 : { is : 0 < args.k1; }
+        if-k2-gt0 : { is : 0 < args.k2; }
+        if-a_num-gt0 : { is : 0 < args.a_num; }
+        if-a_num-a_den : { is : args.a_num < args.a_den; }
+        value-is : after-if-k1-gt0.value ≡ eqb (2 * args.a_num) args.a_den
+      | inr way
+        not-then-k1-gt0 : { branch :
+        | inl way
+          if-k1-gt0 : { is : args.k1 ≤ 0; }
+        | inr (inl way)
+          if-k1-gt0 : { is : 0 < args.k1; }
+          if-k2-gt0 : { is : args.k2 ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-k1-gt0
+          if-k2-gt0 : { is : 0 < args.k2; }
+          if-a_num-gt0 : { is : args.a_num ≤ 0; }
+        | inr (inr (inr way))
+          -- as in the way before, through if-k2-gt0
+          if-a_num-gt0 : { is : 0 < args.a_num; }
+          if-a_num-a_den : { is : args.a_den ≤ args.a_num; }
+        }
+        value-is : after-if-k1-gt0.value ≡ false
+      }
+    goal returns, line 193 : ⟦(result ≡ true) ↔ specs.RigidBarPureTranslationRat k1 k2 a_num a_den⟧ where k1 = args.k1, k2 = args.k2, a_num = args.a_num, a_den = args.a_den, result = after-if-k1-gt0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring.crate.needs use bar_no_tilt_point-returns-goal
+      pub bar_no_tilt_point-returns {𝓁} : bar_no_tilt_point-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      bar_no_tilt_point-returns known = grind_qf
+
+found 1 error
+Target //openscilang_spring_93a4fzcl:openscilang_spring failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.287s, Critical Path: 1.16s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

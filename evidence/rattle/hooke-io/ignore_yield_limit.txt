@@ -1,0 +1,78 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_hooke_io_fb66a0_1_bgjswhaa/app:hooke_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_hooke_io_fb66a0_1_bgjswhaa/app:hooke_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_hooke_io_fb66a0_1_bgjswhaa/app:hooke_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_hooke_io_fb66a0_1_bgjswhaa/core/BUILD.bazel:3:15: Checking the theorem of //osc_hooke_io_fb66a0_1_bgjswhaa/core:openscilang_hooke_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_hooke_io_fb66a0_1_bgjswhaa/core:openscilang_hooke_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_hooke_core --output bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_1_bgjswhaa/core/openscilang_hooke_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `valid_hooke_frame` has goals that its tactic doesn't prove
+  --> osc_hooke_io_fb66a0_1_bgjswhaa/core/src/lib.rt:10:1
+   |
+10 | pub fn valid_hooke_frame(
+   | ^
+      this-call : ThisCall
+      args : { f1 : ℕ; l1 : ℕ; f2 : ℕ; l2 : ℕ; l0 : ℕ; x_yield : ℕ; tol_pct : ℕ; }
+      ranges : { f1 : args.f1 < (2 ^ 16); l1 : args.l1 < (2 ^ 16); f2 : args.f2 < (2 ^ 16); l2 : args.l2 < (2 ^ 16); l0 : args.l0 < (2 ^ 16); x_yield : args.x_yield < (2 ^ 16); tol_pct : args.tol_pct < (2 ^ 16); }
+      if-f1-gt0 : { is : 0 < args.f1; }
+      if-f2-gt0 : { is : 0 < args.f2; }
+      if-l0-l1 : { is : args.l0 < args.l1; }
+      if-l0-l2 : { is : args.l0 < args.l2; }
+      -- no longer known: if-f1-gt0, if-f2-gt0, if-l0-l1, if-l0-l2
+      after-if-f1-gt0 : { value : Bool; branch :
+      | inl way
+        if-f1-gt0 : { is : 0 < args.f1; }
+        if-f2-gt0 : { is : 0 < args.f2; }
+        if-l0-l1 : { is : args.l0 < args.l1; }
+        if-l0-l2 : { is : args.l0 < args.l2; }
+        if-l2-x_yield : { is : (args.l2 - args.l0) ≤ args.x_yield; }
+        if-tol_pct-le50 : { is : args.tol_pct ≤ 50; }
+        value-is : after-if-f1-gt0.value ≡ true
+      | inr way
+        not-then-f1-gt0 : { branch :
+        | inl way
+          if-f1-gt0 : { is : args.f1 ≤ 0; }
+        | inr (inl way)
+          if-f1-gt0 : { is : 0 < args.f1; }
+          if-f2-gt0 : { is : args.f2 ≤ 0; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-f1-gt0
+          if-f2-gt0 : { is : 0 < args.f2; }
+          if-l0-l1 : { is : args.l1 ≤ args.l0; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-f2-gt0
+          if-l0-l1 : { is : args.l0 < args.l1; }
+          if-l0-l2 : { is : args.l2 ≤ args.l0; }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-l0-l1
+          if-l0-l2 : { is : args.l0 < args.l2; }
+          if-l2-x_yield : { is : args.x_yield < (args.l2 - args.l0); }
+        | inr (inr (inr (inr (inr way))))
+          -- as in the way before, through if-l0-l2
+          if-l2-x_yield : { is : (args.l2 - args.l0) ≤ args.x_yield; }
+          if-tol_pct-le50 : { is : 50 < args.tol_pct; }
+        }
+        value-is : after-if-f1-gt0.value ≡ false
+      }
+    goal returns, line 20 : ⟦(result ≡ true) ↔ specs.ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct⟧ where f1 = args.f1, l1 = args.l1, f2 = args.f2, l2 = args.l2, l0 = args.l0, x_yield = args.x_yield, tol_pct = args.tol_pct, result = after-if-f1-gt0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ (Prim.Native.Nat.◌-◌ known.args.l1 known.args.l0) known.args.x_yield`
+      -- at `Prim.Native.Nat.◌-◌ known.args.l1 known.args.l0` = `2`, `known.args.l1` = `2`, `known.args.x_yield` = `1`, `known.args.l0` = `0`, `known.after-if-f1-gt0.value` = `std.Bool.true`, `known.args.f1` = `1`, `known.args.f2` = `1`, `known.args.l2` = `1`, `Prim.Native.Nat.◌-◌ known.args.l2 known.args.l0` = `1`, `known.args.tol_pct` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_hooke_core.crate.needs use valid_hooke_frame-returns-goal
+      pub valid_hooke_frame-returns {𝓁} : valid_hooke_frame-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid_hooke_frame-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_hooke_io_fb66a0_1_bgjswhaa/app:hooke_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.685s, Critical Path: 1.55s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

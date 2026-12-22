@@ -1,0 +1,29 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_spring_io_abc9ac_8_9qademg1/app:spring_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_spring_io_abc9ac_8_9qademg1/app:spring_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_spring_io_abc9ac_8_9qademg1/app:spring_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_spring_io_abc9ac_8_9qademg1/app:spring_io; 0s linux-sandbox ... (2 actions, 1 running)
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_spring_io_abc9ac_8_9qademg1/app/BUILD.bazel:3:14: Checking the theorem of //osc_spring_io_abc9ac_8_9qademg1/app:spring_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_spring_io_abc9ac_8_9qademg1/app:spring_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name spring_io --output bazel-out/k8-fastbuild/bin/osc_spring_io_abc9ac_8_9qademg1/app/spring_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: as printed, the two types differ only where one has `(λ unnamed-variable. record {always = AlwaysOfCalls specs.Streaming; ensures = EndsOfCalls specs.St…[87 bytes]…_panic = true; total = none; detaches = true; limit = none})`
+  --> osc_spring_io_abc9ac_8_9qademg1/app/proofs/Guarantee.antt:24:9
+   |
+24 | claim = refl
+   |         ^^^^
+      (expected), right after `main-guarantee {𝓁} ≡`, and the other has `main-guarantee {𝓁}` (found)
+      computed as far as they go, the first 4096 bytes of the two types are identical
+      expected type `main-guarantee {𝓁} ≡ (λ unnamed-variable. record {always = AlwaysOfCalls specs.Streaming; ensures = EndsOfCalls specs.Streaming (λ status calls. Both {𝓁, 0, 0} (Unit {0}) (specs.Exits status calls)); may_panic = true; total = none; detaches = true; limit = none})`
+      but this has type `main-guarantee {𝓁} ≡ main-guarantee {𝓁}`
+      compared part by part, the two types first differ where one has `true` (expected) and the other has `false` (found)
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_spring_io_abc9ac_8_9qademg1/app:spring_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.712s, Critical Path: 1.58s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

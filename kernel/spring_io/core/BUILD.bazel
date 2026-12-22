@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "openscilang_spring_core",
+    srcs = ["src/lib.rt"],
+    specs = ["specs/Lib.antt"],
+    proofs = ["proofs/Lib.antt"],
+    proved = True,
+    visibility = ["//visibility:public"],
+)

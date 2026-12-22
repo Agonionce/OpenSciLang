@@ -1,0 +1,70 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_coulomb_io_ssuh_esj/app:coulomb_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_coulomb_io_ssuh_esj/app:coulomb_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_coulomb_io_ssuh_esj/app:coulomb_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_coulomb_io_ssuh_esj/core:openscilang_coulomb_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_coulomb_io_ssuh_esj/core/BUILD.bazel:3:15: Checking the theorem of //osc_coulomb_io_ssuh_esj/core:openscilang_coulomb_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_coulomb_io_ssuh_esj/core:openscilang_coulomb_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_coulomb_core --output bazel-out/k8-fastbuild/bin/osc_coulomb_io_ssuh_esj/core/openscilang_coulomb_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_coulomb_within_tol5` has goals that its tactic doesn't prove
+  --> osc_coulomb_io_ssuh_esj/core/src/lib.rt:76:1
+   |
+76 | pub fn is_coulomb_within_tol5(mic1: u16, d1: u16, mic2: u16, d2: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { mic1 : ℕ; d1 : ℕ; mic2 : ℕ; d2 : ℕ; }
+      ranges : { mic1 : args.mic1 < (2 ^ 16); d1 : args.d1 < (2 ^ 16); mic2 : args.mic2 < (2 ^ 16); d2 : args.d2 < (2 ^ 16); }
+      valid_torsion_pair : { result : Bool; ensures : { value : ⟦((result ≡ true) ↔ specs.ValidTorsionPair mic1 d1 mic2 d2) × (result ≡ specs.valid_torsion_b mic1 d1 mic2 d2)⟧ where mic1 = args.mic1, d1 = args.d1, mic2 = args.mic2, d2 = args.d2, result = valid_torsion_pair.result; }; }
+      if-valid_torsion_pair : { is : valid_torsion_pair.result ≡ true; }
+      t1 : { result : ℕ; is : t1.result ≡ args.mic1 + args.d1; range : t1.result < (2 ^ 64); }
+      t2 : { result : ℕ; is : t2.result ≡ args.mic2 + args.d2; range : t2.result < (2 ^ 64); }
+      coulomb_prod_u64-p1 : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = t1.result, d = args.d1, result = coulomb_prod_u64-p1.result; }; range : coulomb_prod_u64-p1.result < (2 ^ 64); }
+      coulomb_prod_u64-p2 : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = t2.result, d = args.d2, result = coulomb_prod_u64-p2.result; }; range : coulomb_prod_u64-p2.result < (2 ^ 64); }
+      if-p1-p2 : { is : (18 * coulomb_prod_u64-p1.result) ≤ (20 * coulomb_prod_u64-p2.result); }
+      -- no longer known: if-valid_torsion_pair, t1, t2, coulomb_prod_u64-p1, coulomb_prod_u64-p2, if-p1-p2
+      if-valid_torsion_pair : { value : Bool; branch :
+      | inl way
+        if-valid_torsion_pair : { is : valid_torsion_pair.result ≡ true; }
+        t1 : { result : ℕ; is : t1.result ≡ args.mic1 + args.d1; range : t1.result < (2 ^ 64); }
+        t2 : { result : ℕ; is : t2.result ≡ args.mic2 + args.d2; range : t2.result < (2 ^ 64); }
+        coulomb_prod_u64-p1 : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = t1.result, d = args.d1, result = coulomb_prod_u64-p1.result; }; range : coulomb_prod_u64-p1.result < (2 ^ 64); }
+        coulomb_prod_u64-p2 : { result : ℕ; ensures : { value : ⟦result ≡ tau * (d * d)⟧ where tau = t2.result, d = args.d2, result = coulomb_prod_u64-p2.result; }; range : coulomb_prod_u64-p2.result < (2 ^ 64); }
+        after-if-p1-p2 : { value : Bool; branch :
+        | inl way
+          if-p1-p2 : { is : (18 * coulomb_prod_u64-p1.result) ≤ (20 * coulomb_prod_u64-p2.result); }
+          if-p2-p1 : { is : (20 * coulomb_prod_u64-p2.result) ≤ (22 * coulomb_prod_u64-p1.result); }
+          value-is : after-if-p1-p2.value ≡ true
+        | inr way
+          not-then-p1-p2 : { branch :
+          | inl way
+            if-p1-p2 : { is : (20 * coulomb_prod_u64-p2.result) < (18 * coulomb_prod_u64-p1.result); }
+          | inr way
+            if-p1-p2 : { is : (18 * coulomb_prod_u64-p1.result) ≤ (20 * coulomb_prod_u64-p2.result); }
+            if-p2-p1 : { is : (22 * coulomb_prod_u64-p1.result) < (20 * coulomb_prod_u64-p2.result); }
+          }
+          value-is : after-if-p1-p2.value ≡ false
+        }
+        value-is : if-valid_torsion_pair.value ≡ after-if-p1-p2.value
+      | inr way
+        if-valid_torsion_pair : { is : valid_torsion_pair.result ≡ false; }
+        value-is : if-valid_torsion_pair.value ≡ false
+      }
+    goal returns, line 90 : ⟦((result ≡ true) ↔ specs.CoulombWithinTol5Rat mic1 d1 mic2 d2) × (result ≡ specs.coulomb_tol5_b mic1 d1 mic2 d2)⟧ where mic1 = args.mic1, d1 = args.d1, mic2 = args.mic2, d2 = args.d2, result = if-valid_torsion_pair.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_coulomb_core.crate.needs use is_coulomb_within_tol5-returns-goal
+      pub is_coulomb_within_tol5-returns {𝓁} : is_coulomb_within_tol5-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_coulomb_within_tol5-returns known = grind_qf
+
+found 1 error
+Target //osc_coulomb_io_ssuh_esj/app:coulomb_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.174s, Critical Path: 2.04s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

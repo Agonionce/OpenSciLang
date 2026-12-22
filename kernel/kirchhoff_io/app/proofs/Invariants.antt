@@ -1,0 +1,48 @@
+-- Loop invariants and termination measures for `kirchhoff_io` / `kirchhoff_io.o3`.
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.kirchhoff_io.crate.given use
+    encode_chunk-given, shift_tail-given, stream_kirchhoff-given, write_all-given
+from Rattle.kirchhoff_io.specs use Behind, bytes_in, encode_one_frame, rem_tail
+from native.List use drop, get_or, length, take
+from std.List use []
+from std.Path use ◌≡◌
+
+abbrev pub encode_chunk {𝓁} : encode_chunk-given {𝓁, _}
+encode_chunk = record {
+  loop-index = λ now.
+      (now.index ≤ now.args.frames)
+      × ((f : ℕ) → f < now.index → (k : ℕ) → k < 33
+          → get_or now.dst.old (33 * f + k) 0
+            ≡ get_or (encode_one_frame (take 40 (drop (40 * f) now.args.src.now))) k 0);
+  loop-index-measure = λ now. now.args.frames - now.index;
+}
+
+abbrev pub shift_tail {𝓁} : shift_tail-given {𝓁, _}
+shift_tail = record {
+  loop-i = λ now.
+      (now.i ≤ now.args.rem)
+      × ((k : ℕ) → k < now.i
+          → get_or now.buf.old k 0 ≡ get_or now.args.buf.old (now.args.consumed + k) 0)
+      × ((k : ℕ) → now.args.consumed ≤ k → k < now.args.consumed + now.args.rem
+          → get_or now.buf.old k 0 ≡ get_or now.args.buf.old k 0);
+  loop-i-measure = λ now. now.args.rem - now.i;
+}
+
+abbrev pub write_all {𝓁} : write_all-given {𝓁, _}
+write_all = record {
+  loop-bytes = λ now.
+      Behind now.io.now now.bytes.now
+      × (length now.bytes.now ≤ 3300)
+      × (bytes_in 0 now.io.now ≡ bytes_in 0 now.io.old);
+}
+
+abbrev pub stream_kirchhoff {𝓁} : stream_kirchhoff-given {𝓁, _}
+stream_kirchhoff = record {
+  loop-in_buf = λ now.
+      Behind now.io.now []
+      × (now.carry ≤ 39)
+      × (take now.carry now.in_buf ≡ rem_tail (bytes_in 0 now.io.now));
+}

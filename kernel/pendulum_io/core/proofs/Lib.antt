@@ -1,0 +1,1254 @@
+-- Zero-axiom proofs for Stage 2/3 Multi-Paper Pendulum Measurement Adapter,
+-- Elliptic-Integral Rational Brackets, & Finite-Sphere Rotational Inertia
+-- (`openscilang_pendulum_core`).
+--
+-- Proves with zero axioms:
+--   1. Exact u64 overflow-freedom across the full valid domain (l_top + r <= 65535,
+--      theta <= 157/100 rad < pi/2, 1 <= tol <= 10000; max intermediate 3.44e18 < 2^64).
+--   2. Anti-cheating `native.Rat` <-> cleared-denominator equivalences for all 8
+--      physical predicates and decidable flag-bit evaluators.
+--   3. Structural physics theorems:
+--        - `agm_lower_le_upper`: 1 + theta^2/16 <= 16 / (16 - theta^2) on [0, 1.57]
+--        - `small_angle_certified_disjoint_refuted`
+--        - `adapter_optional_disjoint_required`
+--        - `point_mass_disjoint_finite_sphere`
+--        - `half_tol_sq_lt_tol`: (1 + 1/(2*tol+1))^2 < 1 + 1/tol for all tol > 0
+--        - `combined_certified_implies_both_and_product`: proves CombinedSmallPointCertifiedRat
+--          implies SmallAngleCertifiedRat, PointMassValidRat, AND the exact squared
+--          combined bound `eff_length_ratio_rat * agm_upper_rat^2 < (1 + 1/tol)^2` in Q!
+--        - `zero_l_top_excluded`, `zero_theta_den_excluded`, `over_half_pi_excluded`,
+--          `zero_tol_den_excluded`.
+--   4. Multi-paper historical & IEEE-754 f64 exact-tie witnesses.
+
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use pred, suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_pendulum_core.crate.needs use evaluate_pendulum_flags-returns-goal
+from Rattle.openscilang_pendulum_core.specs use
+    AdapterOptionalRat, AdapterRequiredRat, CombinedSmallPointCertifiedRat,
+    FiniteSphereRequiredRat, MAX_U16, PointMassValidRat, SmallAngleCertifiedRat,
+    SmallAngleRefutedRat, TOL_DEN_MAX, ValidPendulumInput, adapter_optional_b,
+    adapter_ratio_rat, adapter_required_b, agm_hi_den_spec, agm_hi_num_spec,
+    agm_lower_rat, agm_upper_rat, combined_certified_b, eff_length_ratio_rat,
+    finite_sphere_required_b, flag_bit, half_tol_factor, half_tol_sq_factor,
+    l_center, l_eff_den_spec, l_eff_num_spec, nat_pos_b, pendulum_flags_spec,
+    point_mass_valid_b, rat_ltb, small_angle_certified_b, small_angle_refuted_b,
+    theta_sq_rat, tol_factor, tol_sq_factor, valid_pendulum_b
+from native.Bool use leb, leb-eq-true_iff
+from native.Nat use
+    le_of_mul-le-mul_right, mul-le-mul, mul-le-mul_left, mul-le-mul_right,
+    suc-pred-eq_of_pos, zero-lt-suc
+from native.Rat use
+    Below-of_≤, <_irrefl, <_of_<_of_≤, <_of_≤_of_<, ≤_dec, ≤_of_Below,
+    ≤_trans, field_computes, inv, leb as rat_leb, leb→≤, mk, mul-inv, mul-one,
+    mul_assoc, mul_comm, nat, sound, zero-lt-one, zero-mul as qzero-mul, ≤→leb,
+    ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌,
+    ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+from native.Rat.Frac use frac
+from std.Bool use Bool, cond, false, false≢true, not, true, ◌&&◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ── 1. Exact u64 overflow bounds & Nat helpers
+
+nat_le_dec : (a b : ℕ) → (a ≤ b) ⊎ (b < a)
+nat_le_dec zero b = inl omega
+nat_le_dec (suc a) zero = inr omega
+nat_le_dec (suc a) (suc b) =
+    elim (nat_le_dec a b) [
+      | inl h ↦ inl omega
+      | inr h ↦ inr omega
+    ]
+
+mul_pos_nat : (x y : ℕ) → 0 < x → 0 < y → 0 < x * y
+mul_pos_nat zero y hx hy = absurd omega
+mul_pos_nat (suc x') zero hx hy = absurd omega
+mul_pos_nat (suc x') (suc y') hx hy = omega
+
+mul_lt_of_pos_left : (c a b : ℕ) → 0 < c → a < b → c * a < c * b
+mul_lt_of_pos_left zero a b hc hlt = absurd omega
+mul_lt_of_pos_left (suc c') a b hc hlt =
+    let h1 : c' * a ≤ c' * b = mul-le-mul_left c' (omega hlt) in
+    omega (hlt, h1)
+
+pub sq_u16_bound : (x : ℕ) → x ≤ MAX_U16 → x * x ≤ MAX_U16 * MAX_U16
+sq_u16_bound x hx = mul-le-mul hx hx
+
+pub tol_sq_bound : (tol : ℕ) → tol ≤ TOL_DEN_MAX → tol * tol ≤ TOL_DEN_MAX * TOL_DEN_MAX
+tol_sq_bound tol ht = mul-le-mul ht ht
+
+pub half_tol_sq_bound : (tol : ℕ) → tol ≤ TOL_DEN_MAX
+    → (2 * tol + 1) * (2 * tol + 1) ≤ (2 * TOL_DEN_MAX + 1) * (2 * TOL_DEN_MAX + 1)
+half_tol_sq_bound tol ht =
+    let h1 : 2 * tol + 1 ≤ 2 * TOL_DEN_MAX + 1 = omega ht in
+    mul-le-mul h1 h1
+
+pub adapter_lhs_bound : (r tol : ℕ) → r ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → r * (tol * tol) ≤ MAX_U16 * (TOL_DEN_MAX * TOL_DEN_MAX)
+adapter_lhs_bound r tol hr ht = mul-le-mul hr (tol_sq_bound tol ht)
+
+pub adapter_rhs_bound : (l_top tol : ℕ) → l_top ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → l_top * (2 * tol + 1) ≤ MAX_U16 * (2 * TOL_DEN_MAX + 1)
+adapter_rhs_bound l_top tol hl ht =
+    let h1 : 2 * tol + 1 ≤ 2 * TOL_DEN_MAX + 1 = omega ht in
+    mul-le-mul hl h1
+
+pub sa_cert_lhs_bound : (tn tol : ℕ) → tn ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → (tol + 1) * (tn * tn) ≤ (TOL_DEN_MAX + 1) * (MAX_U16 * MAX_U16)
+sa_cert_lhs_bound tn tol htn ht =
+    let h1 : tol + 1 ≤ TOL_DEN_MAX + 1 = omega ht in
+    mul-le-mul h1 (sq_u16_bound tn htn)
+
+pub sa_ref_lhs_bound : (tn tol : ℕ) → tn ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → tol * (tn * tn) ≤ TOL_DEN_MAX * (MAX_U16 * MAX_U16)
+sa_ref_lhs_bound tn tol htn ht = mul-le-mul ht (sq_u16_bound tn htn)
+
+pub sa_comb_lhs_bound : (tn tol : ℕ) → tn ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → (2 * tol + 2) * (tn * tn) ≤ (2 * TOL_DEN_MAX + 2) * (MAX_U16 * MAX_U16)
+sa_comb_lhs_bound tn tol htn ht =
+    let h1 : 2 * tol + 2 ≤ 2 * TOL_DEN_MAX + 2 = omega ht in
+    mul-le-mul h1 (sq_u16_bound tn htn)
+
+pub sphere_lhs_bound : (r tol : ℕ) → r ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → 2 * (r * r) * (tol * tol) ≤ 2 * (MAX_U16 * MAX_U16) * (TOL_DEN_MAX * TOL_DEN_MAX)
+sphere_lhs_bound r tol hr ht =
+    mul-le-mul (mul-le-mul_left 2 (sq_u16_bound r hr)) (tol_sq_bound tol ht)
+
+pub sphere_rhs_bound : (lc tol : ℕ) → lc ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → 5 * (lc * lc) * (2 * tol + 1) ≤ 5 * (MAX_U16 * MAX_U16) * (2 * TOL_DEN_MAX + 1)
+sphere_rhs_bound lc tol hlc ht =
+    let h1 : 2 * tol + 1 ≤ 2 * TOL_DEN_MAX + 1 = omega ht in
+    mul-le-mul (mul-le-mul_left 5 (sq_u16_bound lc hlc)) h1
+
+pub comb_sphere_lhs_bound : (r tol : ℕ) → r ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → 2 * (r * r) * ((2 * tol + 1) * (2 * tol + 1))
+      ≤ 2 * (MAX_U16 * MAX_U16) * ((2 * TOL_DEN_MAX + 1) * (2 * TOL_DEN_MAX + 1))
+comb_sphere_lhs_bound r tol hr ht =
+    mul-le-mul (mul-le-mul_left 2 (sq_u16_bound r hr)) (half_tol_sq_bound tol ht)
+
+pub comb_sphere_rhs_bound : (lc tol : ℕ) → lc ≤ MAX_U16 → tol ≤ TOL_DEN_MAX
+    → 5 * (lc * lc) * (2 * (2 * tol + 1) + 1)
+      ≤ 5 * (MAX_U16 * MAX_U16) * (2 * (2 * TOL_DEN_MAX + 1) + 1)
+comb_sphere_rhs_bound lc tol hlc ht =
+    let h1 : 2 * (2 * tol + 1) + 1 ≤ 2 * (2 * TOL_DEN_MAX + 1) + 1 = omega ht in
+    mul-le-mul (mul-le-mul_left 5 (sq_u16_bound lc hlc)) h1
+
+pub theta_sq_lt_16 : (tn td : ℕ) → 0 < td → 100 * tn ≤ 157 * td → tn * tn < 16 * (td * td)
+theta_sq_lt_16 tn td htd hcap =
+    let hsq : (100 * tn) * (100 * tn) ≤ (157 * td) * (157 * td) = mul-le-mul hcap hcap in
+    let htd2 : 0 < td * td = mul_pos_nat td td htd htd in
+    omega (hsq, htd2)
+
+-- ── 2. Fraction arithmetic & native.Rat reduction helpers
+
+inv_eq_of_mul : (x y : ℚ) → x *ℚ y ≡ 𝟙 → inv x ≡ y
+inv_eq_of_mul x y h =
+    let nz : ¬ (x ≡ 𝟘) = λ e.
+      let z : 𝟘 ≡ 𝟙 = sym (qzero-mul y) ∙ ap (λ (t : ℚ). t *ℚ y) (sym e) ∙ h in
+      <_irrefl 𝟘 (subst (λ (t : ℚ). 𝟘 <ℚ t) (sym z) zero-lt-one) in
+    sym (mul-one (inv x))
+    ∙ ap (λ (t : ℚ). inv x *ℚ t) (sym h)
+    ∙ sym (mul_assoc (inv x) x y)
+    ∙ ap (λ (t : ℚ). t *ℚ y) (mul_comm (inv x) x ∙ mul-inv x nz)
+    ∙ mul_comm 𝟙 y ∙ mul-one y
+
+mul_nat_16_inv : nat 16 *ℚ mk (frac 1 0 15) ≡ 𝟙
+unfolding field_computes
+mul_nat_16_inv = sound refl
+
+inv_16 : inv (nat 16) ≡ mk (frac 1 0 15)
+inv_16 = inv_eq_of_mul (nat 16) (mk (frac 1 0 15)) mul_nat_16_inv
+
+mul_frac_raw : (p1 d1 p2 d2 : ℕ)
+    → mk (frac p1 0 d1) *ℚ mk (frac p2 0 d2) ≡ mk (frac (p1 * p2) 0 (d1 + suc d1 * d2))
+unfolding field_computes
+mul_frac_raw p1 d1 p2 d2 = sound omega
+
+mul_pos_frac_inv_suc : (p' d : ℕ) → mk (frac (suc p') 0 d) *ℚ mk (frac (suc d) 0 p') ≡ 𝟙
+unfolding field_computes
+mul_pos_frac_inv_suc p' d = sound omega
+
+inv_pos_frac : (p d : ℕ) → 0 < p → inv (mk (frac p 0 d)) ≡ mk (frac (suc d) 0 (pred p))
+inv_pos_frac zero d hp = absurd omega
+inv_pos_frac (suc p') d _ =
+    inv_eq_of_mul (mk (frac (suc p') 0 d)) (mk (frac (suc d) 0 p')) (mul_pos_frac_inv_suc p' d)
+
+div_as_frac : (a k : ℕ) → (a // suc k) ≡ mk (frac a 0 k)
+unfolding field_computes
+div_as_frac a k = sound omega
+
+mul_nat_frac : (c p d : ℕ) → nat c *ℚ mk (frac p 0 d) ≡ mk (frac (c * p) 0 d)
+unfolding field_computes
+mul_nat_frac c p d = sound omega
+
+abbrev sq_den : ℕ → ℕ
+sq_den k = k + suc k * k
+
+suc_sq_eq : (k : ℕ) → suc (sq_den k) ≡ suc k * suc k
+suc_sq_eq k = omega
+
+abbrev den5 : ℕ → ℕ
+den5 d = 4 + 5 * d
+
+suc_den5_eq : (d : ℕ) → suc (den5 d) ≡ 5 * suc d
+suc_den5_eq d = omega
+
+abbrev den16 : ℕ → ℕ
+den16 d = 15 + 16 * d
+
+suc_den16_eq : (d : ℕ) → suc (den16 d) ≡ 16 * suc d
+suc_den16_eq d = omega
+
+rat_lt_iff_not_le : (x y : ℚ) → (x <ℚ y) ↔ (¬ (y ≤ℚ x))
+rat_lt_iff_not_le x y = (
+  λ hlt hge. <_irrefl x (<_of_<_of_≤ x y x hlt hge),
+  λ hnle.
+    elim (≤_dec y x) [
+      | inl hge ↦ absurd (hnle hge)
+      | inr hlt ↦ hlt
+    ]
+)
+
+frac_le_frac_iff : (p1 d1 p2 d2 : ℕ)
+    → (mk (frac p1 0 d1) ≤ℚ mk (frac p2 0 d2)) ↔ (p1 * suc d2 ≤ p2 * suc d1)
+frac_le_frac_iff p1 d1 p2 d2 = (
+  λ h. omega (Below-of_≤ (frac p1 0 d1) (frac p2 0 d2) h),
+  λ h. ≤_of_Below (frac p1 0 d1) (frac p2 0 d2) (omega h)
+)
+
+frac_lt_frac_iff : (p1 d1 p2 d2 : ℕ)
+    → (mk (frac p1 0 d1) <ℚ mk (frac p2 0 d2)) ↔ (p1 * suc d2 < p2 * suc d1)
+frac_lt_frac_iff p1 d1 p2 d2 = (
+  λ hlt.
+    let hnle = (rat_lt_iff_not_le _ _).0 hlt in
+    elim (nat_le_dec (p2 * suc d1) (p1 * suc d2)) [
+      | inl hge ↦ absurd (hnle ((frac_le_frac_iff p2 d2 p1 d1).1 hge))
+      | inr hstrict ↦ hstrict
+    ],
+  λ hlt_n.
+    (rat_lt_iff_not_le _ _).1 λ hge.
+      absurd (omega (hlt_n, (frac_le_frac_iff p2 d2 p1 d1).0 hge))
+)
+
+tol_factor_as_frac : (kt : ℕ) → tol_factor (suc kt) ≡ mk (frac (suc (suc kt)) 0 kt)
+unfolding field_computes
+tol_factor_as_frac kt = sound omega
+
+tol_sq_factor_as_frac : (kt : ℕ)
+    → tol_sq_factor (suc kt) ≡ mk (frac (suc (suc kt) * suc (suc kt)) 0 (sq_den kt))
+tol_sq_factor_as_frac kt =
+    let e = tol_factor_as_frac kt in
+    (λ i. e i *ℚ e i) ∙ mul_frac_raw (suc (suc kt)) kt (suc (suc kt)) kt
+
+half_tol_factor_as_frac : (tol : ℕ)
+    → half_tol_factor tol ≡ mk (frac (2 * tol + 2) 0 (2 * tol))
+half_tol_factor_as_frac tol =
+    let e : 2 * tol + 1 ≡ suc (2 * tol) = omega in
+    ap (λ z. 𝟙 +ℚ (1 // z)) e
+    ∙ tol_factor_as_frac (2 * tol)
+    ∙ ap (λ n. mk (frac n 0 (2 * tol))) omega
+
+half_tol_sq_factor_as_frac : (tol : ℕ)
+    → half_tol_sq_factor tol ≡ mk (frac ((2 * tol + 2) * (2 * tol + 2)) 0 (sq_den (2 * tol)))
+half_tol_sq_factor_as_frac tol =
+    let e = half_tol_factor_as_frac tol in
+    (λ i. e i *ℚ e i) ∙ mul_frac_raw (2 * tol + 2) (2 * tol) (2 * tol + 2) (2 * tol)
+
+theta_sq_as_frac : (tn kd : ℕ) → theta_sq_rat tn (suc kd) ≡ mk (frac (tn * tn) 0 (sq_den kd))
+unfolding field_computes
+theta_sq_as_frac tn kd = sound omega
+
+agm_lower_step_frac : (tn kd : ℕ)
+    → 𝟙 +ℚ (mk (frac (tn * tn) 0 (sq_den kd)) *ℚ mk (frac 1 0 15))
+      ≡ mk (frac (16 * (suc kd * suc kd) + tn * tn) 0 (den16 (sq_den kd)))
+unfolding field_computes
+agm_lower_step_frac tn kd = sound (omega (suc_sq_eq kd))
+
+agm_lower_as_frac : (tn kd : ℕ)
+    → agm_lower_rat tn (suc kd)
+      ≡ mk (frac (16 * (suc kd * suc kd) + tn * tn) 0 (den16 (sq_den kd)))
+agm_lower_as_frac tn kd =
+    ap (λ (t : ℚ). 𝟙 +ℚ (t *ℚ inv (nat 16))) (theta_sq_as_frac tn kd)
+    ∙ ap (λ (t : ℚ). 𝟙 +ℚ (mk (frac (tn * tn) 0 (sq_den kd)) *ℚ t)) inv_16
+    ∙ agm_lower_step_frac tn kd
+
+sixteen_sub_raw : (n d : ℕ) → nat 16 -ℚ mk (frac n 0 d) ≡ mk (frac (16 * suc d) n d)
+unfolding field_computes
+sixteen_sub_raw n d = sound omega
+
+frac_sub_cancel : (a b d : ℕ) → b ≤ a → mk (frac a b d) ≡ mk (frac (a - b) 0 d)
+unfolding field_computes
+frac_sub_cancel a b d hle = sound (grind hle)
+
+sixteen_minus_frac : (n d : ℕ) → n < 16 * suc d
+    → nat 16 -ℚ mk (frac n 0 d) ≡ mk (frac (16 * suc d - n) 0 d)
+sixteen_minus_frac n d hlt =
+    sixteen_sub_raw n d ∙ frac_sub_cancel (16 * suc d) n d (omega hlt)
+
+sixteen_minus_theta_sq : (tn kd : ℕ) → tn * tn < 16 * (suc kd * suc kd)
+    → nat 16 -ℚ mk (frac (tn * tn) 0 (sq_den kd))
+      ≡ mk (frac (16 * (suc kd * suc kd) - tn * tn) 0 (sq_den kd))
+sixteen_minus_theta_sq tn kd hlt =
+    let esq = suc_sq_eq kd in
+    let hlt' : tn * tn < 16 * suc (sq_den kd) = subst (λ z. tn * tn < 16 * z) (sym esq) hlt in
+    sixteen_minus_frac (tn * tn) (sq_den kd) hlt'
+    ∙ ap (λ z. mk (frac (16 * z - tn * tn) 0 (sq_den kd))) esq
+
+agm_upper_as_frac : (tn kd : ℕ) → tn * tn < 16 * (suc kd * suc kd)
+    → agm_upper_rat tn (suc kd)
+      ≡ mk (frac (16 * (suc kd * suc kd)) 0 (pred (16 * (suc kd * suc kd) - tn * tn)))
+agm_upper_as_frac tn kd hlt =
+    let diff = 16 * (suc kd * suc kd) - tn * tn in
+    let e_sub : nat 16 -ℚ theta_sq_rat tn (suc kd) ≡ mk (frac diff 0 (sq_den kd)) =
+      ap (λ (t : ℚ). nat 16 -ℚ t) (theta_sq_as_frac tn kd)
+      ∙ sixteen_minus_theta_sq tn kd hlt in
+    let e_inv : inv (nat 16 -ℚ theta_sq_rat tn (suc kd))
+                ≡ mk (frac (suc (sq_den kd)) 0 (pred diff)) =
+      ap inv e_sub ∙ inv_pos_frac diff (sq_den kd) (omega hlt) in
+    ap (λ (t : ℚ). nat 16 *ℚ t) e_inv
+    ∙ mul_nat_frac 16 (suc (sq_den kd)) (pred diff)
+    ∙ ap (λ z. mk (frac (16 * z) 0 (pred diff))) (suc_sq_eq kd)
+
+eff_length_ratio_as_frac : (kl r : ℕ)
+    → eff_length_ratio_rat (suc kl) r
+      ≡ mk (frac (5 * (suc kl * suc kl) + 2 * (r * r)) 0 (den5 (sq_den kl)))
+unfolding field_computes
+eff_length_ratio_as_frac kl r = sound (omega (suc_sq_eq kl))
+
+-- ── 3. Cleared-denominator equivalences for all 8 physical predicates
+
+theta_cap_step : (tn kd : ℕ)
+    → ((tn // suc kd) ≤ℚ (157 // 100)) ↔ (100 * tn ≤ 157 * suc kd)
+theta_cap_step tn kd =
+    let el = div_as_frac tn kd in
+    let er = div_as_frac 157 99 in
+    let base = frac_le_frac_iff tn kd 157 99 in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ (157 // 100)) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac tn 0 kd) ≤ℚ t) er h1 in
+        omega (base.0 h2),
+      λ h.
+        let h2 = base.1 (omega h) in
+        let h1 = subst (λ (t : ℚ). mk (frac tn 0 kd) ≤ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t ≤ℚ (157 // 100)) (sym el) h1
+    )
+
+pub valid_pendulum_iff_nat : (l_top r tn td tol : ℕ)
+    → ValidPendulumInput l_top r tn td tol
+      ↔ ((0 < l_top) × (l_top + r ≤ MAX_U16) × (0 < td)
+         × (100 * tn ≤ 157 * td) × (0 < tol) × (tol ≤ TOL_DEN_MAX))
+unfolding ValidPendulumInput
+valid_pendulum_iff_nat l_top r tn td tol = (
+  λ (hl, hlc, htd, hcap, htol, htm).
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos htd in
+    let h1 = subst (λ z. (tn // z) ≤ℚ (157 // 100)) (sym ed) hcap in
+    let hnat = (theta_cap_step tn (pred td)).0 h1 in
+    (hl, hlc, htd, subst (λ z. 100 * tn ≤ 157 * z) ed hnat, htol, htm),
+  λ (hl, hlc, htd, hcap, htol, htm).
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos htd in
+    let h1 = subst (λ z. 100 * tn ≤ 157 * z) (sym ed) hcap in
+    let hq = (theta_cap_step tn (pred td)).1 h1 in
+    (hl, hlc, htd, subst (λ z. (tn // z) ≤ℚ (157 // 100)) ed hq, htol, htm)
+)
+
+adapter_le_step : (kl r kt : ℕ)
+    → (adapter_ratio_rat (suc kl) r ≤ℚ tol_sq_factor (suc kt))
+      ↔ (r * (suc kt * suc kt) ≤ suc kl * (2 * suc kt + 1))
+adapter_le_step kl r kt =
+    let el = div_as_frac (suc kl + r) kl in
+    let er = tol_sq_factor_as_frac kt in
+    let base = frac_le_frac_iff (suc kl + r) kl (suc (suc kt) * suc (suc kt)) (sq_den kt) in
+    let esq = suc_sq_eq kt in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ tol_sq_factor (suc kt)) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac (suc kl + r) 0 kl) ≤ℚ t) er h1 in
+        omega (base.0 h2, esq),
+      λ h.
+        let h2 = base.1 (omega (h, esq)) in
+        let h1 = subst (λ (t : ℚ). mk (frac (suc kl + r) 0 kl) ≤ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t ≤ℚ tol_sq_factor (suc kt)) (sym el) h1
+    )
+
+adapter_gt_step : (kl r kt : ℕ)
+    → (tol_sq_factor (suc kt) <ℚ adapter_ratio_rat (suc kl) r)
+      ↔ (suc kl * (2 * suc kt + 1) < r * (suc kt * suc kt))
+adapter_gt_step kl r kt =
+    let el = tol_sq_factor_as_frac kt in
+    let er = div_as_frac (suc kl + r) kl in
+    let base = frac_lt_frac_iff (suc (suc kt) * suc (suc kt)) (sq_den kt) (suc kl + r) kl in
+    let esq = suc_sq_eq kt in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t <ℚ adapter_ratio_rat (suc kl) r) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac (suc (suc kt) * suc (suc kt)) 0 (sq_den kt)) <ℚ t) er h1 in
+        omega (base.0 h2, esq),
+      λ h.
+        let h2 = base.1 (omega (h, esq)) in
+        let h1 = subst (λ (t : ℚ). mk (frac (suc (suc kt) * suc (suc kt)) 0 (sq_den kt)) <ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t <ℚ adapter_ratio_rat (suc kl) r) (sym el) h1
+    )
+
+pub adapter_optional_iff_nat : (l_top r tn td tol : ℕ)
+    → AdapterOptionalRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × (r * (tol * tol) ≤ l_top * (2 * tol + 1)))
+unfolding AdapterOptionalRat
+adapter_optional_iff_nat l_top r tn td tol = (
+  λ (hv, hle).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let el : suc (pred l_top) ≡ l_top = suc-pred-eq_of_pos hf.0 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. adapter_ratio_rat z r ≤ℚ tol_sq_factor tol) (sym el) hle in
+    let h2 = subst (λ z. adapter_ratio_rat (suc (pred l_top)) r ≤ℚ tol_sq_factor z) (sym et) h1 in
+    let r1 = (adapter_le_step (pred l_top) r (pred tol)).0 h2 in
+    let r2 = subst (λ z. r * (z * z) ≤ suc (pred l_top) * (2 * z + 1)) et r1 in
+    (hv, subst (λ z. r * (tol * tol) ≤ z * (2 * tol + 1)) el r2),
+  λ (hv, hle).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let el : suc (pred l_top) ≡ l_top = suc-pred-eq_of_pos hf.0 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. r * (tol * tol) ≤ z * (2 * tol + 1)) (sym el) hle in
+    let h2 = subst (λ z. r * (z * z) ≤ suc (pred l_top) * (2 * z + 1)) (sym et) h1 in
+    let r1 = (adapter_le_step (pred l_top) r (pred tol)).1 h2 in
+    let r2 = subst (λ z. adapter_ratio_rat (suc (pred l_top)) r ≤ℚ tol_sq_factor z) et r1 in
+    (hv, subst (λ z. adapter_ratio_rat z r ≤ℚ tol_sq_factor tol) el r2)
+)
+
+pub adapter_required_iff_nat : (l_top r tn td tol : ℕ)
+    → AdapterRequiredRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × (l_top * (2 * tol + 1) < r * (tol * tol)))
+unfolding AdapterRequiredRat
+adapter_required_iff_nat l_top r tn td tol = (
+  λ (hv, hlt).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let el : suc (pred l_top) ≡ l_top = suc-pred-eq_of_pos hf.0 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. tol_sq_factor tol <ℚ adapter_ratio_rat z r) (sym el) hlt in
+    let h2 = subst (λ z. tol_sq_factor z <ℚ adapter_ratio_rat (suc (pred l_top)) r) (sym et) h1 in
+    let r1 = (adapter_gt_step (pred l_top) r (pred tol)).0 h2 in
+    let r2 = subst (λ z. suc (pred l_top) * (2 * z + 1) < r * (z * z)) et r1 in
+    (hv, subst (λ z. z * (2 * tol + 1) < r * (tol * tol)) el r2),
+  λ (hv, hlt).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let el : suc (pred l_top) ≡ l_top = suc-pred-eq_of_pos hf.0 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. z * (2 * tol + 1) < r * (tol * tol)) (sym el) hlt in
+    let h2 = subst (λ z. suc (pred l_top) * (2 * z + 1) < r * (z * z)) (sym et) h1 in
+    let r1 = (adapter_gt_step (pred l_top) r (pred tol)).1 h2 in
+    let r2 = subst (λ z. tol_sq_factor z <ℚ adapter_ratio_rat (suc (pred l_top)) r) et r1 in
+    (hv, subst (λ z. tol_sq_factor tol <ℚ adapter_ratio_rat z r) el r2)
+)
+
+sa_cert_nat_iff : (A B T : ℕ) → B < A → (A * T ≤ (T + 1) * (A - B)) ↔ ((T + 1) * B ≤ A)
+sa_cert_nat_iff A B T hlt =
+    let h_sum : (A - B) + B ≡ A = omega hlt in
+    let h_dist : (T + 1) * (A - B) + (T + 1) * B ≡ (T + 1) * A =
+      omega ∙ ap (λ z. (T + 1) * z) h_sum in
+    (λ h. omega (h, h_dist), λ h. omega (h, h_dist))
+
+sa_cert_step : (tn kd kt : ℕ) → tn * tn < 16 * (suc kd * suc kd)
+    → (agm_upper_rat tn (suc kd) ≤ℚ tol_factor (suc kt))
+      ↔ ((suc kt + 1) * (tn * tn) ≤ 16 * (suc kd * suc kd))
+sa_cert_step tn kd kt hlt =
+    let A = 16 * (suc kd * suc kd) in
+    let B = tn * tn in
+    let T = suc kt in
+    let diff = A - B in
+    let ediff : suc (pred diff) ≡ diff = suc-pred-eq_of_pos (omega hlt) in
+    let el = agm_upper_as_frac tn kd hlt in
+    let er = tol_factor_as_frac kt in
+    let base = frac_le_frac_iff A (pred diff) (suc T) kt in
+    let nat_eq = sa_cert_nat_iff A B T hlt in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ tol_factor T) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac A 0 (pred diff)) ≤ℚ t) er h1 in
+        let hb = subst (λ z. A * T ≤ suc T * z) ediff (base.0 h2) in
+        nat_eq.0 (omega hb),
+      λ h.
+        let hb0 : A * T ≤ suc T * diff = omega (nat_eq.1 h) in
+        let hb = subst (λ z. A * T ≤ suc T * z) (sym ediff) hb0 in
+        let h2 = base.1 hb in
+        let h1 = subst (λ (t : ℚ). mk (frac A 0 (pred diff)) ≤ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t ≤ℚ tol_factor T) (sym el) h1
+    )
+
+pub small_angle_certified_iff_nat : (l_top r tn td tol : ℕ)
+    → SmallAngleCertifiedRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × ((tol + 1) * (tn * tn) ≤ 16 * (td * td)))
+unfolding SmallAngleCertifiedRat
+small_angle_certified_iff_nat l_top r tn td tol = (
+  λ (hv, hle).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let hlt0 : tn * tn < 16 * (td * td) = theta_sq_lt_16 tn td hf.2 hf.3 in
+    let hlt = subst (λ z. tn * tn < 16 * (z * z)) (sym ed) hlt0 in
+    let h1 = subst (λ z. agm_upper_rat tn z ≤ℚ tol_factor tol) (sym ed) hle in
+    let h2 = subst (λ z. agm_upper_rat tn (suc (pred td)) ≤ℚ tol_factor z) (sym et) h1 in
+    let r1 = (sa_cert_step tn (pred td) (pred tol) hlt).0 h2 in
+    let r2 = subst (λ z. (z + 1) * (tn * tn) ≤ 16 * (suc (pred td) * suc (pred td))) et r1 in
+    (hv, subst (λ z. (tol + 1) * (tn * tn) ≤ 16 * (z * z)) ed r2),
+  λ (hv, hle).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let hlt0 : tn * tn < 16 * (td * td) = theta_sq_lt_16 tn td hf.2 hf.3 in
+    let hlt = subst (λ z. tn * tn < 16 * (z * z)) (sym ed) hlt0 in
+    let h1 = subst (λ z. (tol + 1) * (tn * tn) ≤ 16 * (z * z)) (sym ed) hle in
+    let h2 = subst (λ z. (z + 1) * (tn * tn) ≤ 16 * (suc (pred td) * suc (pred td))) (sym et) h1 in
+    let r1 = (sa_cert_step tn (pred td) (pred tol) hlt).1 h2 in
+    let r2 = subst (λ z. agm_upper_rat tn (suc (pred td)) ≤ℚ tol_factor z) et r1 in
+    (hv, subst (λ z. agm_upper_rat tn z ≤ℚ tol_factor tol) ed r2)
+)
+
+sa_ref_step : (tn kd kt : ℕ)
+    → (tol_factor (suc kt) <ℚ agm_lower_rat tn (suc kd))
+      ↔ (16 * (suc kd * suc kd) < suc kt * (tn * tn))
+sa_ref_step tn kd kt =
+    let el = tol_factor_as_frac kt in
+    let er = agm_lower_as_frac tn kd in
+    let base = frac_lt_frac_iff (suc (suc kt)) kt (16 * (suc kd * suc kd) + tn * tn) (den16 (sq_den kd)) in
+    let ed16 : suc (den16 (sq_den kd)) ≡ 16 * (suc kd * suc kd) =
+      suc_den16_eq (sq_den kd) ∙ ap (λ z. 16 * z) (suc_sq_eq kd) in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t <ℚ agm_lower_rat tn (suc kd)) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac (suc (suc kt)) 0 kt) <ℚ t) er h1 in
+        omega (base.0 h2, ed16),
+      λ h.
+        let h2 = base.1 (omega (h, ed16)) in
+        let h1 = subst (λ (t : ℚ). mk (frac (suc (suc kt)) 0 kt) <ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t <ℚ agm_lower_rat tn (suc kd)) (sym el) h1
+    )
+
+pub small_angle_refuted_iff_nat : (l_top r tn td tol : ℕ)
+    → SmallAngleRefutedRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × (16 * (td * td) < tol * (tn * tn)))
+unfolding SmallAngleRefutedRat
+small_angle_refuted_iff_nat l_top r tn td tol = (
+  λ (hv, hlt).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. tol_factor tol <ℚ agm_lower_rat tn z) (sym ed) hlt in
+    let h2 = subst (λ z. tol_factor z <ℚ agm_lower_rat tn (suc (pred td))) (sym et) h1 in
+    let r1 = (sa_ref_step tn (pred td) (pred tol)).0 h2 in
+    let r2 = subst (λ z. 16 * (suc (pred td) * suc (pred td)) < z * (tn * tn)) et r1 in
+    (hv, subst (λ z. 16 * (z * z) < tol * (tn * tn)) ed r2),
+  λ (hv, hlt).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. 16 * (z * z) < tol * (tn * tn)) (sym ed) hlt in
+    let h2 = subst (λ z. 16 * (suc (pred td) * suc (pred td)) < z * (tn * tn)) (sym et) h1 in
+    let r1 = (sa_ref_step tn (pred td) (pred tol)).1 h2 in
+    let r2 = subst (λ z. tol_factor z <ℚ agm_lower_rat tn (suc (pred td))) et r1 in
+    (hv, subst (λ z. tol_factor tol <ℚ agm_lower_rat tn z) ed r2)
+)
+
+sphere_le_step : (kl r kt : ℕ)
+    → (eff_length_ratio_rat (suc kl) r ≤ℚ tol_sq_factor (suc kt))
+      ↔ (2 * (r * r) * (suc kt * suc kt) ≤ 5 * (suc kl * suc kl) * (2 * suc kt + 1))
+sphere_le_step kl r kt =
+    let el = eff_length_ratio_as_frac kl r in
+    let er = tol_sq_factor_as_frac kt in
+    let base = frac_le_frac_iff (5 * (suc kl * suc kl) + 2 * (r * r)) (den5 (sq_den kl))
+                                (suc (suc kt) * suc (suc kt)) (sq_den kt) in
+    let ed5 : suc (den5 (sq_den kl)) ≡ 5 * (suc kl * suc kl) =
+      suc_den5_eq (sq_den kl) ∙ ap (λ z. 5 * z) (suc_sq_eq kl) in
+    let esq = suc_sq_eq kt in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t ≤ℚ tol_sq_factor (suc kt)) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac (5 * (suc kl * suc kl) + 2 * (r * r)) 0 (den5 (sq_den kl))) ≤ℚ t) er h1 in
+        omega (base.0 h2, ed5, esq),
+      λ h.
+        let h2 = base.1 (omega (h, ed5, esq)) in
+        let h1 = subst (λ (t : ℚ). mk (frac (5 * (suc kl * suc kl) + 2 * (r * r)) 0 (den5 (sq_den kl))) ≤ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t ≤ℚ tol_sq_factor (suc kt)) (sym el) h1
+    )
+
+sphere_gt_step : (kl r kt : ℕ)
+    → (tol_sq_factor (suc kt) <ℚ eff_length_ratio_rat (suc kl) r)
+      ↔ (5 * (suc kl * suc kl) * (2 * suc kt + 1) < 2 * (r * r) * (suc kt * suc kt))
+sphere_gt_step kl r kt =
+    let el = tol_sq_factor_as_frac kt in
+    let er = eff_length_ratio_as_frac kl r in
+    let base = frac_lt_frac_iff (suc (suc kt) * suc (suc kt)) (sq_den kt)
+                                (5 * (suc kl * suc kl) + 2 * (r * r)) (den5 (sq_den kl)) in
+    let ed5 : suc (den5 (sq_den kl)) ≡ 5 * (suc kl * suc kl) =
+      suc_den5_eq (sq_den kl) ∙ ap (λ z. 5 * z) (suc_sq_eq kl) in
+    let esq = suc_sq_eq kt in
+    (
+      λ h.
+        let h1 = subst (λ (t : ℚ). t <ℚ eff_length_ratio_rat (suc kl) r) el h in
+        let h2 = subst (λ (t : ℚ). mk (frac (suc (suc kt) * suc (suc kt)) 0 (sq_den kt)) <ℚ t) er h1 in
+        omega (base.0 h2, ed5, esq),
+      λ h.
+        let h2 = base.1 (omega (h, ed5, esq)) in
+        let h1 = subst (λ (t : ℚ). mk (frac (suc (suc kt) * suc (suc kt)) 0 (sq_den kt)) <ℚ t) (sym er) h2 in
+        subst (λ (t : ℚ). t <ℚ eff_length_ratio_rat (suc kl) r) (sym el) h1
+    )
+
+pub point_mass_valid_iff_nat : (l_top r tn td tol : ℕ)
+    → PointMassValidRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × (2 * (r * r) * (tol * tol) ≤ 5 * ((l_top + r) * (l_top + r)) * (2 * tol + 1)))
+unfolding PointMassValidRat
+point_mass_valid_iff_nat l_top r tn td tol = (
+  λ (hv, hle).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. eff_length_ratio_rat z r ≤ℚ tol_sq_factor tol) (sym elc) hle in
+    let h2 = subst (λ z. eff_length_ratio_rat (suc (pred (l_top + r))) r ≤ℚ tol_sq_factor z) (sym et) h1 in
+    let r1 = (sphere_le_step (pred (l_top + r)) r (pred tol)).0 h2 in
+    let r2 = subst (λ z. 2 * (r * r) * (z * z) ≤ 5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) * (2 * z + 1)) et r1 in
+    (hv, subst (λ z. 2 * (r * r) * (tol * tol) ≤ 5 * (z * z) * (2 * tol + 1)) elc r2),
+  λ (hv, hle).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. 2 * (r * r) * (tol * tol) ≤ 5 * (z * z) * (2 * tol + 1)) (sym elc) hle in
+    let h2 = subst (λ z. 2 * (r * r) * (z * z) ≤ 5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) * (2 * z + 1)) (sym et) h1 in
+    let r1 = (sphere_le_step (pred (l_top + r)) r (pred tol)).1 h2 in
+    let r2 = subst (λ z. eff_length_ratio_rat (suc (pred (l_top + r))) r ≤ℚ tol_sq_factor z) et r1 in
+    (hv, subst (λ z. eff_length_ratio_rat z r ≤ℚ tol_sq_factor tol) elc r2)
+)
+
+pub finite_sphere_required_iff_nat : (l_top r tn td tol : ℕ)
+    → FiniteSphereRequiredRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × (5 * ((l_top + r) * (l_top + r)) * (2 * tol + 1) < 2 * (r * r) * (tol * tol)))
+unfolding FiniteSphereRequiredRat
+finite_sphere_required_iff_nat l_top r tn td tol = (
+  λ (hv, hlt).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. tol_sq_factor tol <ℚ eff_length_ratio_rat z r) (sym elc) hlt in
+    let h2 = subst (λ z. tol_sq_factor z <ℚ eff_length_ratio_rat (suc (pred (l_top + r))) r) (sym et) h1 in
+    let r1 = (sphere_gt_step (pred (l_top + r)) r (pred tol)).0 h2 in
+    let r2 = subst (λ z. 5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) * (2 * z + 1) < 2 * (r * r) * (z * z)) et r1 in
+    (hv, subst (λ z. 5 * (z * z) * (2 * tol + 1) < 2 * (r * r) * (tol * tol)) elc r2),
+  λ (hv, hlt).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let h1 = subst (λ z. 5 * (z * z) * (2 * tol + 1) < 2 * (r * r) * (tol * tol)) (sym elc) hlt in
+    let h2 = subst (λ z. 5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) * (2 * z + 1) < 2 * (r * r) * (z * z)) (sym et) h1 in
+    let r1 = (sphere_gt_step (pred (l_top + r)) r (pred tol)).1 h2 in
+    let r2 = subst (λ z. tol_sq_factor z <ℚ eff_length_ratio_rat (suc (pred (l_top + r))) r) et r1 in
+    (hv, subst (λ z. tol_sq_factor tol <ℚ eff_length_ratio_rat z r) elc r2)
+)
+
+pub combined_certified_iff_nat : (l_top r tn td tol : ℕ)
+    → CombinedSmallPointCertifiedRat l_top r tn td tol
+      ↔ (ValidPendulumInput l_top r tn td tol
+         × (((2 * tol + 1) + 1) * (tn * tn) ≤ 16 * (td * td))
+         × (2 * (r * r) * ((2 * tol + 1) * (2 * tol + 1))
+            ≤ 5 * ((l_top + r) * (l_top + r)) * (2 * (2 * tol + 1) + 1)))
+unfolding CombinedSmallPointCertifiedRat
+combined_certified_iff_nat l_top r tn td tol = (
+  λ (hv, hsa, hsp).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let hlt0 : tn * tn < 16 * (td * td) = theta_sq_lt_16 tn td hf.2 hf.3 in
+    let hlt = subst (λ z. tn * tn < 16 * (z * z)) (sym ed) hlt0 in
+    let eht : 2 * tol + 1 ≡ suc (2 * tol) = omega in
+    let hsa' : agm_upper_rat tn td ≤ℚ tol_factor (suc (2 * tol)) =
+      subst (λ z. agm_upper_rat tn td ≤ℚ tol_factor z) eht hsa in
+    let h_sa1 = subst (λ z. agm_upper_rat tn z ≤ℚ tol_factor (suc (2 * tol))) (sym ed) hsa' in
+    let r_sa = subst (λ z. ((2 * tol + 1) + 1) * (tn * tn) ≤ 16 * (z * z)) ed
+      (subst (λ z. (z + 1) * (tn * tn) ≤ 16 * (suc (pred td) * suc (pred td))) (sym eht)
+        ((sa_cert_step tn (pred td) (2 * tol) hlt).0 h_sa1)) in
+    let hsp' : eff_length_ratio_rat (l_top + r) r ≤ℚ tol_sq_factor (suc (2 * tol)) =
+      subst (λ z. eff_length_ratio_rat (l_top + r) r ≤ℚ tol_sq_factor z) eht hsp in
+    let h_sp1 = subst (λ z. eff_length_ratio_rat z r ≤ℚ tol_sq_factor (suc (2 * tol))) (sym elc) hsp' in
+    let r_sp = subst (λ z. 2 * (r * r) * ((2 * tol + 1) * (2 * tol + 1))
+                           ≤ 5 * (z * z) * (2 * (2 * tol + 1) + 1)) elc
+      (subst (λ z. 2 * (r * r) * (z * z) ≤ 5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) * (2 * z + 1)) (sym eht)
+        ((sphere_le_step (pred (l_top + r)) r (2 * tol)).0 h_sp1)) in
+    (hv, r_sa, r_sp),
+  λ (hv, r_sa, r_sp).
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let hlt0 : tn * tn < 16 * (td * td) = theta_sq_lt_16 tn td hf.2 hf.3 in
+    let hlt = subst (λ z. tn * tn < 16 * (z * z)) (sym ed) hlt0 in
+    let eht : 2 * tol + 1 ≡ suc (2 * tol) = omega in
+    let h_sa0 = subst (λ z. (z + 1) * (tn * tn) ≤ 16 * (suc (pred td) * suc (pred td))) eht
+                  (subst (λ z. ((2 * tol + 1) + 1) * (tn * tn) ≤ 16 * (z * z)) (sym ed) r_sa) in
+    let hsa = subst (λ z. agm_upper_rat tn td ≤ℚ tol_factor z) (sym eht)
+                (subst (λ z. agm_upper_rat tn z ≤ℚ tol_factor (suc (2 * tol))) ed
+                  ((sa_cert_step tn (pred td) (2 * tol) hlt).1 h_sa0)) in
+    let h_sp0 = subst (λ z. 2 * (r * r) * (z * z) ≤ 5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) * (2 * z + 1)) eht
+                  (subst (λ z. 2 * (r * r) * ((2 * tol + 1) * (2 * tol + 1))
+                               ≤ 5 * (z * z) * (2 * (2 * tol + 1) + 1)) (sym elc) r_sp) in
+    let hsp = subst (λ z. eff_length_ratio_rat (l_top + r) r ≤ℚ tol_sq_factor z) (sym eht)
+                (subst (λ z. eff_length_ratio_rat z r ≤ℚ tol_sq_factor (suc (2 * tol))) elc
+                  ((sphere_le_step (pred (l_top + r)) r (2 * tol)).1 h_sp0)) in
+    (hv, hsa, hsp)
+)
+
+-- ── 4. Structural physics theorems (brackets, disjointness, combined product bound)
+
+diff_sq_le : (A B : ℕ) → B < A → (A + B) * (A - B) ≤ A * A
+diff_sq_le A B hlt =
+    let h_sum : (A - B) + B ≡ A = omega hlt in
+    let h_d1 : (A + B) * (A - B) + (A + B) * B ≡ (A + B) * A =
+      omega ∙ ap (λ z. (A + B) * z) h_sum in
+    omega h_d1
+
+pub agm_lower_le_upper : (tn td : ℕ) → 0 < td → 100 * tn ≤ 157 * td
+    → agm_lower_rat tn td ≤ℚ agm_upper_rat tn td
+agm_lower_le_upper tn td htd hcap =
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos htd in
+    let hlt0 : tn * tn < 16 * (td * td) = theta_sq_lt_16 tn td htd hcap in
+    let hlt = subst (λ z. tn * tn < 16 * (z * z)) (sym ed) hlt0 in
+    let kd = pred td in
+    let A = 16 * (suc kd * suc kd) in
+    let B = tn * tn in
+    let diff = A - B in
+    let ediff : suc (pred diff) ≡ diff = suc-pred-eq_of_pos (omega hlt) in
+    let ed16 : suc (den16 (sq_den kd)) ≡ A =
+      suc_den16_eq (sq_den kd) ∙ ap (λ z. 16 * z) (suc_sq_eq kd) in
+    let el = agm_lower_as_frac tn kd in
+    let er = agm_upper_as_frac tn kd hlt in
+    let h_prod : (A + B) * suc (pred diff) ≤ A * suc (den16 (sq_den kd)) =
+      subst (λ z. (A + B) * suc (pred diff) ≤ A * z) (sym ed16)
+        (subst (λ z. (A + B) * z ≤ A * A) (sym ediff) (diff_sq_le A B hlt)) in
+    let hq_k : agm_lower_rat tn (suc kd) ≤ℚ agm_upper_rat tn (suc kd) =
+      subst (λ (t : ℚ). t ≤ℚ agm_upper_rat tn (suc kd)) (sym el)
+        (subst (λ (t : ℚ). mk (frac (A + B) 0 (den16 (sq_den kd))) ≤ℚ t)
+          (sym er) ((frac_le_frac_iff _ _ _ _).1 h_prod)) in
+    subst (λ z. agm_lower_rat tn z ≤ℚ agm_upper_rat tn z) ed hq_k
+
+pub small_angle_certified_disjoint_refuted : (l_top r tn td tol : ℕ)
+    → ¬ (SmallAngleCertifiedRat l_top r tn td tol × SmallAngleRefutedRat l_top r tn td tol)
+small_angle_certified_disjoint_refuted l_top r tn td tol (hc, hr) =
+    let h1 = (small_angle_certified_iff_nat l_top r tn td tol).0 hc in
+    let h2 = (small_angle_refuted_iff_nat l_top r tn td tol).0 hr in
+    omega (h1.1, h2.1)
+
+pub adapter_optional_disjoint_required : (l_top r tn td tol : ℕ)
+    → ¬ (AdapterOptionalRat l_top r tn td tol × AdapterRequiredRat l_top r tn td tol)
+adapter_optional_disjoint_required l_top r tn td tol (ho, hr) =
+    omega ((adapter_optional_iff_nat l_top r tn td tol).0 ho,
+           (adapter_required_iff_nat l_top r tn td tol).0 hr)
+
+pub point_mass_disjoint_finite_sphere : (l_top r tn td tol : ℕ)
+    → ¬ (PointMassValidRat l_top r tn td tol × FiniteSphereRequiredRat l_top r tn td tol)
+point_mass_disjoint_finite_sphere l_top r tn td tol (hp, hf) =
+    omega ((point_mass_valid_iff_nat l_top r tn td tol).0 hp,
+           (finite_sphere_required_iff_nat l_top r tn td tol).0 hf)
+
+-- Exact rational identity: (1 + 1/(2*tol + 1))^2 < 1 + 1/tol for all tol > 0.
+pub half_tol_sq_lt_tol : (tol : ℕ) → 0 < tol → half_tol_sq_factor tol <ℚ tol_factor tol
+half_tol_sq_lt_tol tol htol =
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos htol in
+    let kt = pred tol in
+    let t = suc kt in
+    let el = half_tol_sq_factor_as_frac t in
+    let er = tol_factor_as_frac kt in
+    let esq = suc_sq_eq (2 * t) in
+    let h_nat : ((2 * t + 2) * (2 * t + 2)) * t < suc t * suc (sq_den (2 * t)) =
+      let h1 : (2 * t + 2) * (2 * t + 2) ≡ 4 * (t * t) + 8 * t + 4 = omega in
+      let h2 : suc (sq_den (2 * t)) ≡ 4 * (t * t) + 4 * t + 1 = esq ∙ omega in
+      let h3 : (4 * (t * t) + 8 * t + 4) * t ≡ 4 * (t * (t * t)) + 8 * (t * t) + 4 * t = omega in
+      let h4 : (t + 1) * (4 * (t * t) + 4 * t + 1) ≡ 4 * (t * (t * t)) + 8 * (t * t) + 5 * t + 1 = omega in
+      omega (h1, h2, h3, h4) in
+    let hq : half_tol_sq_factor t <ℚ tol_factor t =
+      subst (λ (x : ℚ). x <ℚ tol_factor t) (sym el)
+        (subst (λ (y : ℚ). mk (frac ((2 * t + 2) * (2 * t + 2)) 0 (sq_den (2 * t))) <ℚ y) (sym er)
+          ((frac_lt_frac_iff _ _ _ _).1 h_nat)) in
+    subst (λ z. half_tol_sq_factor z <ℚ tol_factor z) et hq
+
+mul_nonneg_frac_le : (p1 d1 p2 d2 q1 e1 q2 e2 : ℕ)
+    → mk (frac p1 0 d1) ≤ℚ mk (frac p2 0 d2)
+    → mk (frac q1 0 e1) ≤ℚ mk (frac q2 0 e2)
+    → (mk (frac p1 0 d1) *ℚ mk (frac q1 0 e1)) ≤ℚ (mk (frac p2 0 d2) *ℚ mk (frac q2 0 e2))
+mul_nonneg_frac_le p1 d1 p2 d2 q1 e1 q2 e2 h1 h2 =
+    let n1 : p1 * suc d2 ≤ p2 * suc d1 = (frac_le_frac_iff p1 d1 p2 d2).0 h1 in
+    let n2 : q1 * suc e2 ≤ q2 * suc e1 = (frac_le_frac_iff q1 e1 q2 e2).0 h2 in
+    let prod_le : (p1 * suc d2) * (q1 * suc e2) ≤ (p2 * suc d1) * (q2 * suc e1) = mul-le-mul n1 n2 in
+    let el = mul_frac_raw p1 d1 q1 e1 in
+    let er = mul_frac_raw p2 d2 q2 e2 in
+    subst (λ (x : ℚ). x ≤ℚ (mk (frac p2 0 d2) *ℚ mk (frac q2 0 e2))) (sym el)
+      (subst (λ (y : ℚ). mk (frac (p1 * q1) 0 (d1 + suc d1 * e1)) ≤ℚ y) (sym er)
+        ((frac_le_frac_iff _ _ _ _).1 (omega prod_le)))
+
+mul_pos_frac_lt : (p1 d1 p2 d2 : ℕ)
+    → mk (frac p1 0 d1) <ℚ mk (frac p2 0 d2)
+    → (mk (frac p1 0 d1) *ℚ mk (frac p1 0 d1)) <ℚ (mk (frac p2 0 d2) *ℚ mk (frac p2 0 d2))
+mul_pos_frac_lt p1 d1 p2 d2 hlt =
+    let n1 : p1 * suc d2 < p2 * suc d1 = (frac_lt_frac_iff p1 d1 p2 d2).0 hlt in
+    let n_le : p1 * suc d2 ≤ p2 * suc d1 = omega n1 in
+    let a = p1 * suc d2 in
+    let b = p2 * suc d1 in
+    let h_ab : a * a ≤ a * b = mul-le-mul_left a n_le in
+    let h_ba : b * a < b * b = mul_lt_of_pos_left b a b (omega n1) n1 in
+    let h_sq_lt : (p1 * suc d2) * (p1 * suc d2) < (p2 * suc d1) * (p2 * suc d1) = omega (h_ab, h_ba) in
+    let el = mul_frac_raw p1 d1 p1 d1 in
+    let er = mul_frac_raw p2 d2 p2 d2 in
+    subst (λ (x : ℚ). x <ℚ (mk (frac p2 0 d2) *ℚ mk (frac p2 0 d2))) (sym el)
+      (subst (λ (y : ℚ). mk (frac (p1 * p1) 0 (d1 + suc d1 * d1)) <ℚ y) (sym er)
+        ((frac_lt_frac_iff _ _ _ _).1 (omega h_sq_lt)))
+
+-- SOUND COMBINED BOUND THEOREM:
+-- Whenever `CombinedSmallPointCertifiedRat` holds, BOTH `SmallAngleCertifiedRat` AND
+-- `PointMassValidRat` hold AND the combined squared period upper bound satisfies
+-- `eff_length_ratio_rat (l_top + r) r * (agm_upper_rat tn td)^2 < (1 + 1/tol)^2` in Q!
+pub combined_certified_implies_both_and_product : (l_top r tn td tol : ℕ)
+    → CombinedSmallPointCertifiedRat l_top r tn td tol
+    → SmallAngleCertifiedRat l_top r tn td tol
+      × PointMassValidRat l_top r tn td tol
+      × (eff_length_ratio_rat (l_center l_top r) r
+         *ℚ (agm_upper_rat tn td *ℚ agm_upper_rat tn td)
+         <ℚ tol_sq_factor tol)
+unfolding CombinedSmallPointCertifiedRat PointMassValidRat
+combined_certified_implies_both_and_product l_top r tn td tol hc =
+    let (hv, hsa_q, hsp_q) = hc in
+    let hf = (valid_pendulum_iff_nat l_top r tn td tol).0 hv in
+    let h_sa_cert : SmallAngleCertifiedRat l_top r tn td tol =
+      let (_, hsa_n, _) = (combined_certified_iff_nat l_top r tn td tol).0 hc in
+      (small_angle_certified_iff_nat l_top r tn td tol).1 (hv, omega hsa_n) in
+    let hlt_tf : half_tol_sq_factor tol <ℚ tol_factor tol = half_tol_sq_lt_tol tol hf.4 in
+    let et : suc (pred tol) ≡ tol = suc-pred-eq_of_pos hf.4 in
+    let kt = pred tol in
+    let e_ht = half_tol_factor_as_frac tol in
+    let e_ht2 = half_tol_sq_factor_as_frac tol in
+    let e_tf : tol_factor tol ≡ mk (frac (suc (suc kt)) 0 kt) =
+      subst (λ z. tol_factor z ≡ mk (frac (suc (suc kt)) 0 kt)) et (tol_factor_as_frac kt) in
+    let h_ht2_lt_tf_f = subst (λ (y : ℚ). mk (frac ((2 * tol + 2) * (2 * tol + 2)) 0 (sq_den (2 * tol))) <ℚ y) e_tf
+                          (subst (λ (x : ℚ). x <ℚ tol_factor tol) e_ht2 hlt_tf) in
+    let h_ht2_le_tf : half_tol_sq_factor tol ≤ℚ tol_factor tol =
+      let nlt = (frac_lt_frac_iff _ _ _ _).0 h_ht2_lt_tf_f in
+      subst (λ (x : ℚ). x ≤ℚ tol_factor tol) (sym e_ht2)
+        (subst (λ (y : ℚ). mk (frac ((2 * tol + 2) * (2 * tol + 2)) 0 (sq_den (2 * tol))) ≤ℚ y) (sym e_tf)
+          ((frac_le_frac_iff _ _ _ _).1 (omega nlt))) in
+    let h_tf_le_sq : tol_factor tol ≤ℚ tol_sq_factor tol =
+      let h1 = (frac_le_frac_iff (suc (suc kt)) kt (suc (suc kt) * suc (suc kt)) (sq_den kt)).1
+        (omega (suc_sq_eq kt)) in
+      let hq = subst (λ (x : ℚ). x ≤ℚ tol_sq_factor (suc kt)) (sym (tol_factor_as_frac kt))
+        (subst (λ (y : ℚ). mk (frac (suc (suc kt)) 0 kt) ≤ℚ y) (sym (tol_sq_factor_as_frac kt)) h1) in
+      subst (λ z. tol_factor z ≤ℚ tol_sq_factor z) et hq in
+    let h_pm_ok : ValidPendulumInput l_top r tn td tol × (eff_length_ratio_rat (l_center l_top r) r ≤ℚ tol_sq_factor tol) =
+      (hv, ≤_trans _ _ _ (≤_trans _ _ _ hsp_q h_ht2_le_tf) h_tf_le_sq) in
+    let ed : suc (pred td) ≡ td = suc-pred-eq_of_pos hf.2 in
+    let elc : suc (pred (l_top + r)) ≡ l_top + r = suc-pred-eq_of_pos (omega hf.0) in
+    let hlt0 : tn * tn < 16 * (td * td) = theta_sq_lt_16 tn td hf.2 hf.3 in
+    let hlt_d = subst (λ z. tn * tn < 16 * (z * z)) (sym ed) hlt0 in
+    let p_a = 16 * (suc (pred td) * suc (pred td)) in
+    let d_a = pred (16 * (suc (pred td) * suc (pred td)) - tn * tn) in
+    let e_agm : agm_upper_rat tn td ≡ mk (frac p_a 0 d_a) =
+      subst (λ z. agm_upper_rat tn z ≡ mk (frac p_a 0 d_a)) ed
+        (agm_upper_as_frac tn (pred td) hlt_d) in
+    let e_eff : eff_length_ratio_rat (l_top + r) r
+                ≡ mk (frac (5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) + 2 * (r * r)) 0 (den5 (sq_den (pred (l_top + r))))) =
+      subst (λ z. eff_length_ratio_rat z r
+                  ≡ mk (frac (5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) + 2 * (r * r)) 0 (den5 (sq_den (pred (l_top + r)))))) elc
+        (eff_length_ratio_as_frac (pred (l_top + r)) r) in
+    let hsa_f = subst (λ (y : ℚ). mk (frac p_a 0 d_a) ≤ℚ y) e_ht
+                  (subst (λ (x : ℚ). x ≤ℚ half_tol_factor tol) e_agm hsa_q) in
+    let hsa_sq_f = mul_nonneg_frac_le _ _ _ _ _ _ _ _ hsa_f hsa_f in
+    let hsa_sq_q : (agm_upper_rat tn td *ℚ agm_upper_rat tn td) ≤ℚ half_tol_sq_factor tol =
+      subst (λ (x : ℚ). x ≤ℚ half_tol_sq_factor tol) (λ i. sym e_agm i *ℚ sym e_agm i)
+        (subst (λ (y : ℚ). (mk (frac p_a 0 d_a) *ℚ mk (frac p_a 0 d_a)) ≤ℚ y)
+          (λ i. sym e_ht i *ℚ sym e_ht i) hsa_sq_f) in
+    let e_agm2 : agm_upper_rat tn td *ℚ agm_upper_rat tn td ≡ mk (frac (p_a * p_a) 0 (d_a + suc d_a * d_a)) =
+      (λ i. e_agm i *ℚ e_agm i) ∙ mul_frac_raw p_a d_a p_a d_a in
+    let hsp_f = subst (λ (y : ℚ). mk (frac (5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) + 2 * (r * r)) 0 (den5 (sq_den (pred (l_top + r))))) ≤ℚ y) e_ht2
+                  (subst (λ (x : ℚ). x ≤ℚ half_tol_sq_factor tol) e_eff hsp_q) in
+    let hsa2_f = subst (λ (y : ℚ). mk (frac (p_a * p_a) 0 (d_a + suc d_a * d_a)) ≤ℚ y) e_ht2
+                   (subst (λ (x : ℚ). x ≤ℚ half_tol_sq_factor tol) e_agm2 hsa_sq_q) in
+    let hprod_f = mul_nonneg_frac_le _ _ _ _ _ _ _ _ hsp_f hsa2_f in
+    let hprod_le : (eff_length_ratio_rat (l_center l_top r) r *ℚ (agm_upper_rat tn td *ℚ agm_upper_rat tn td))
+                   ≤ℚ (half_tol_sq_factor tol *ℚ half_tol_sq_factor tol) =
+      subst (λ (x : ℚ). x ≤ℚ (half_tol_sq_factor tol *ℚ half_tol_sq_factor tol))
+        (λ i. sym e_eff i *ℚ sym e_agm2 i)
+        (subst (λ (y : ℚ). (mk (frac (5 * (suc (pred (l_top + r)) * suc (pred (l_top + r))) + 2 * (r * r)) 0 (den5 (sq_den (pred (l_top + r))))) *ℚ mk (frac (p_a * p_a) 0 (d_a + suc d_a * d_a))) ≤ℚ y)
+          (λ i. sym e_ht2 i *ℚ sym e_ht2 i) hprod_f) in
+    let h_sq_lt : (half_tol_sq_factor tol *ℚ half_tol_sq_factor tol) <ℚ tol_sq_factor tol =
+      subst (λ (x : ℚ). x <ℚ tol_sq_factor tol) (λ i. sym e_ht2 i *ℚ sym e_ht2 i)
+        (subst (λ (y : ℚ). (mk (frac ((2 * tol + 2) * (2 * tol + 2)) 0 (sq_den (2 * tol))) *ℚ mk (frac ((2 * tol + 2) * (2 * tol + 2)) 0 (sq_den (2 * tol)))) <ℚ y)
+          (λ i. sym e_tf i *ℚ sym e_tf i)
+          (mul_pos_frac_lt _ _ _ _ h_ht2_lt_tf_f)) in
+    (h_sa_cert, h_pm_ok, <_of_≤_of_< _ _ _ hprod_le h_sq_lt)
+
+pub zero_l_top_excluded : (r tn td tol : ℕ) → ¬ ValidPendulumInput 0 r tn td tol
+zero_l_top_excluded r tn td tol h = omega ((valid_pendulum_iff_nat 0 r tn td tol).0 h).0
+
+pub zero_theta_den_excluded : (l_top r tn tol : ℕ) → ¬ ValidPendulumInput l_top r tn 0 tol
+zero_theta_den_excluded l_top r tn tol h = omega ((valid_pendulum_iff_nat l_top r tn 0 tol).0 h).2
+
+pub over_half_pi_excluded : (l_top r tn td tol : ℕ)
+    → 157 * td < 100 * tn → ¬ ValidPendulumInput l_top r tn td tol
+over_half_pi_excluded l_top r tn td tol hov h =
+    omega (hov, ((valid_pendulum_iff_nat l_top r tn td tol).0 h).3)
+
+pub zero_tol_den_excluded : (l_top r tn td : ℕ) → ¬ ValidPendulumInput l_top r tn td 0
+zero_tol_den_excluded l_top r tn td h = omega ((valid_pendulum_iff_nat l_top r tn td 0).0 h).4
+
+-- ── 5. Boolean evaluator bridges for default_tactic
+
+bool_eq_of_iff : (b1 b2 : Bool) → ((b1 ≡ true) ↔ (b2 ≡ true)) → b1 ≡ b2
+bool_eq_of_iff true true _ = refl
+bool_eq_of_iff false false _ = refl
+bool_eq_of_iff true false h = absurd (false≢true (h.0 refl))
+bool_eq_of_iff false true h = absurd (false≢true (h.1 refl))
+
+and_true_iff : (a b : Bool) → ((a && b) ≡ true) ↔ ((a ≡ true) × (b ≡ true))
+and_true_iff true true = (λ _. (refl, refl), λ _. refl)
+and_true_iff true false = (λ h. absurd (false≢true h), λ h. absurd (false≢true h.1))
+and_true_iff false _ = (λ h. absurd (false≢true h), λ h. absurd (false≢true h.0))
+
+nat_pos_b_iff : (n : ℕ) → (nat_pos_b n ≡ true) ↔ (0 < n)
+nat_pos_b_iff zero = (λ h. absurd (false≢true h), λ h. absurd omega)
+nat_pos_b_iff (suc _) = (λ _. omega, λ _. refl)
+
+not_true_iff_false : (b : Bool) → (not b ≡ true) ↔ (b ≡ false)
+not_true_iff_false true = (λ h. absurd (false≢true h), λ h. absurd (false≢true (sym h)))
+not_true_iff_false false = (λ _. refl, λ _. refl)
+
+t_eq_true : (b : Bool) → T b → b ≡ true
+t_eq_true true _ = refl
+t_eq_true false e = elim e [ ]
+
+bool_false_of_ne_true : (b : Bool) → ¬ (b ≡ true) → b ≡ false
+bool_false_of_ne_true true h = absurd (h refl)
+bool_false_of_ne_true false _ = refl
+
+rat_leb_iff : (x y : ℚ) → (rat_leb x y ≡ true) ↔ (x ≤ℚ y)
+rat_leb_iff x y = (
+  λ h. leb→≤ x y (subst T (sym h) tt),
+  λ h. t_eq_true (rat_leb x y) (≤→leb x y h)
+)
+
+rat_ltb_iff : (x y : ℚ) → (rat_ltb x y ≡ true) ↔ (x <ℚ y)
+rat_ltb_iff x y = (
+  λ h.
+    let hf : rat_leb y x ≡ false = (not_true_iff_false (rat_leb y x)).0 h in
+    (rat_lt_iff_not_le x y).1 λ hle. false≢true (sym hf ∙ (rat_leb_iff y x).1 hle),
+  λ hlt.
+    let hnle : ¬ (y ≤ℚ x) = (rat_lt_iff_not_le x y).0 hlt in
+    (not_true_iff_false (rat_leb y x)).1
+      (bool_false_of_ne_true (rat_leb y x) λ e. hnle ((rat_leb_iff y x).0 e))
+)
+
+cond_guard_iff : {P Q : Type 0} (g c : Bool)
+    → ((g ≡ true) ↔ P) → ((c ≡ true) ↔ Q) → (cond g c false ≡ true) ↔ (P × Q)
+cond_guard_iff true c hg hc = (λ h. (hg.0 refl, hc.0 h), λ (_, hq). hc.1 hq)
+cond_guard_iff false _ hg _ = (λ h. absurd (false≢true h), λ (hp, _). absurd (false≢true (hg.1 hp)))
+
+pub valid_pendulum_b_iff : (l_top r tn td tol : ℕ)
+    → (valid_pendulum_b l_top r tn td tol ≡ true) ↔ ValidPendulumInput l_top r tn td tol
+unfolding ValidPendulumInput
+valid_pendulum_b_iff l_top r tn td tol = (
+  λ h.
+    let (h12345, h6) = (and_true_iff _ _).0 h in
+    let (h1234, h5) = (and_true_iff _ _).0 h12345 in
+    let (h123, h4) = (and_true_iff _ _).0 h1234 in
+    let (h12, h3) = (and_true_iff _ _).0 h123 in
+    let (h1, h2) = (and_true_iff _ _).0 h12 in
+    ((nat_pos_b_iff l_top).0 h1,
+     (leb-eq-true_iff (l_top + r) MAX_U16).0 h2,
+     (nat_pos_b_iff td).0 h3,
+     (rat_leb_iff (tn // td) (157 // 100)).0 h4,
+     (nat_pos_b_iff tol).0 h5,
+     (leb-eq-true_iff tol TOL_DEN_MAX).0 h6),
+  λ (h1, h2, h3, h4, h5, h6).
+    (and_true_iff _ _).1
+      ((and_true_iff _ _).1
+        ((and_true_iff _ _).1
+          ((and_true_iff _ _).1
+            ((and_true_iff _ _).1 ((nat_pos_b_iff l_top).1 h1, (leb-eq-true_iff (l_top + r) MAX_U16).1 h2),
+             (nat_pos_b_iff td).1 h3),
+           (rat_leb_iff (tn // td) (157 // 100)).1 h4),
+         (nat_pos_b_iff tol).1 h5),
+       (leb-eq-true_iff tol TOL_DEN_MAX).1 h6)
+)
+
+pub adapter_optional_b_iff : (l_top r tn td tol : ℕ)
+    → (adapter_optional_b l_top r tn td tol ≡ true) ↔ AdapterOptionalRat l_top r tn td tol
+unfolding AdapterOptionalRat
+adapter_optional_b_iff l_top r tn td tol =
+    cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol)
+      (rat_leb_iff (adapter_ratio_rat l_top r) (tol_sq_factor tol))
+
+pub adapter_required_b_iff : (l_top r tn td tol : ℕ)
+    → (adapter_required_b l_top r tn td tol ≡ true) ↔ AdapterRequiredRat l_top r tn td tol
+unfolding AdapterRequiredRat
+adapter_required_b_iff l_top r tn td tol =
+    cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol)
+      (rat_ltb_iff (tol_sq_factor tol) (adapter_ratio_rat l_top r))
+
+pub small_angle_certified_b_iff : (l_top r tn td tol : ℕ)
+    → (small_angle_certified_b l_top r tn td tol ≡ true) ↔ SmallAngleCertifiedRat l_top r tn td tol
+unfolding SmallAngleCertifiedRat
+small_angle_certified_b_iff l_top r tn td tol =
+    cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol)
+      (rat_leb_iff (agm_upper_rat tn td) (tol_factor tol))
+
+pub small_angle_refuted_b_iff : (l_top r tn td tol : ℕ)
+    → (small_angle_refuted_b l_top r tn td tol ≡ true) ↔ SmallAngleRefutedRat l_top r tn td tol
+unfolding SmallAngleRefutedRat
+small_angle_refuted_b_iff l_top r tn td tol =
+    cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol)
+      (rat_ltb_iff (tol_factor tol) (agm_lower_rat tn td))
+
+pub point_mass_valid_b_iff : (l_top r tn td tol : ℕ)
+    → (point_mass_valid_b l_top r tn td tol ≡ true) ↔ PointMassValidRat l_top r tn td tol
+unfolding PointMassValidRat
+point_mass_valid_b_iff l_top r tn td tol =
+    cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol)
+      (rat_leb_iff (eff_length_ratio_rat (l_center l_top r) r) (tol_sq_factor tol))
+
+pub finite_sphere_required_b_iff : (l_top r tn td tol : ℕ)
+    → (finite_sphere_required_b l_top r tn td tol ≡ true) ↔ FiniteSphereRequiredRat l_top r tn td tol
+unfolding FiniteSphereRequiredRat
+finite_sphere_required_b_iff l_top r tn td tol =
+    cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol)
+      (rat_ltb_iff (tol_sq_factor tol) (eff_length_ratio_rat (l_center l_top r) r))
+
+pub combined_certified_b_iff : (l_top r tn td tol : ℕ)
+    → (combined_certified_b l_top r tn td tol ≡ true) ↔ CombinedSmallPointCertifiedRat l_top r tn td tol
+unfolding CombinedSmallPointCertifiedRat
+combined_certified_b_iff l_top r tn td tol =
+    let hpair : ((rat_leb (agm_upper_rat tn td) (half_tol_factor tol)
+                  && rat_leb (eff_length_ratio_rat (l_center l_top r) r) (half_tol_sq_factor tol)) ≡ true)
+                ↔ ((agm_upper_rat tn td ≤ℚ half_tol_factor tol)
+                   × (eff_length_ratio_rat (l_center l_top r) r ≤ℚ half_tol_sq_factor tol)) =
+      (λ h. let (h1, h2) = (and_true_iff _ _).0 h in ((rat_leb_iff _ _).0 h1, (rat_leb_iff _ _).0 h2),
+       λ (h1, h2). (and_true_iff _ _).1 ((rat_leb_iff _ _).1 h1, (rat_leb_iff _ _).1 h2)) in
+    let hstep = cond_guard_iff _ _ (valid_pendulum_b_iff l_top r tn td tol) hpair in
+    (λ h. let (hv, (ha, hb)) = hstep.0 h in (hv, ha, hb),
+     λ (hv, ha, hb). hstep.1 (hv, (ha, hb)))
+
+pub bool_eq_valid_pendulum : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ ValidPendulumInput l_top r tn td tol) → res ≡ valid_pendulum_b l_top r tn td tol
+bool_eq_valid_pendulum res l_top r tn td tol h =
+    bool_eq_of_iff res (valid_pendulum_b l_top r tn td tol)
+      (λ hr. (valid_pendulum_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((valid_pendulum_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_adapter_optional : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ AdapterOptionalRat l_top r tn td tol) → res ≡ adapter_optional_b l_top r tn td tol
+bool_eq_adapter_optional res l_top r tn td tol h =
+    bool_eq_of_iff res (adapter_optional_b l_top r tn td tol)
+      (λ hr. (adapter_optional_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((adapter_optional_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_adapter_required : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ AdapterRequiredRat l_top r tn td tol) → res ≡ adapter_required_b l_top r tn td tol
+bool_eq_adapter_required res l_top r tn td tol h =
+    bool_eq_of_iff res (adapter_required_b l_top r tn td tol)
+      (λ hr. (adapter_required_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((adapter_required_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_small_angle_certified : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ SmallAngleCertifiedRat l_top r tn td tol) → res ≡ small_angle_certified_b l_top r tn td tol
+bool_eq_small_angle_certified res l_top r tn td tol h =
+    bool_eq_of_iff res (small_angle_certified_b l_top r tn td tol)
+      (λ hr. (small_angle_certified_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((small_angle_certified_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_small_angle_refuted : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ SmallAngleRefutedRat l_top r tn td tol) → res ≡ small_angle_refuted_b l_top r tn td tol
+bool_eq_small_angle_refuted res l_top r tn td tol h =
+    bool_eq_of_iff res (small_angle_refuted_b l_top r tn td tol)
+      (λ hr. (small_angle_refuted_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((small_angle_refuted_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_point_mass_valid : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ PointMassValidRat l_top r tn td tol) → res ≡ point_mass_valid_b l_top r tn td tol
+bool_eq_point_mass_valid res l_top r tn td tol h =
+    bool_eq_of_iff res (point_mass_valid_b l_top r tn td tol)
+      (λ hr. (point_mass_valid_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((point_mass_valid_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_finite_sphere_required : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ FiniteSphereRequiredRat l_top r tn td tol) → res ≡ finite_sphere_required_b l_top r tn td tol
+bool_eq_finite_sphere_required res l_top r tn td tol h =
+    bool_eq_of_iff res (finite_sphere_required_b l_top r tn td tol)
+      (λ hr. (finite_sphere_required_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((finite_sphere_required_b_iff l_top r tn td tol).0 hb))
+
+pub bool_eq_combined_certified : (res : Bool) (l_top r tn td tol : ℕ)
+    → ((res ≡ true) ↔ CombinedSmallPointCertifiedRat l_top r tn td tol) → res ≡ combined_certified_b l_top r tn td tol
+bool_eq_combined_certified res l_top r tn td tol h =
+    bool_eq_of_iff res (combined_certified_b l_top r tn td tol)
+      (λ hr. (combined_certified_b_iff l_top r tn td tol).1 (h.0 hr),
+       λ hb. h.1 ((combined_certified_b_iff l_top r tn td tol).0 hb))
+
+pub flag_bit_bound : (b : Bool) (m : ℕ) → flag_bit b m ≤ m
+flag_bit_bound true _ = omega
+flag_bit_bound false _ = omega
+
+pub l_eff_num_valid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ true
+    → l_eff_num_spec l_top r tn td tol ≡ 5 * ((l_top + r) * (l_top + r)) + 2 * (r * r)
+l_eff_num_valid l_top r tn td tol h = ap (λ b. cond b (5 * ((l_top + r) * (l_top + r)) + 2 * (r * r)) 0) h
+
+pub l_eff_num_invalid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ false
+    → l_eff_num_spec l_top r tn td tol ≡ 0
+l_eff_num_invalid l_top r tn td tol h = ap (λ b. cond b (5 * ((l_top + r) * (l_top + r)) + 2 * (r * r)) 0) h
+
+pub l_eff_den_valid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ true
+    → l_eff_den_spec l_top r tn td tol ≡ 5 * ((l_top + r) * (l_top + r))
+l_eff_den_valid l_top r tn td tol h = ap (λ b. cond b (5 * ((l_top + r) * (l_top + r))) 0) h
+
+pub l_eff_den_invalid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ false
+    → l_eff_den_spec l_top r tn td tol ≡ 0
+l_eff_den_invalid l_top r tn td tol h = ap (λ b. cond b (5 * ((l_top + r) * (l_top + r))) 0) h
+
+pub agm_hi_num_valid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ true
+    → agm_hi_num_spec l_top r tn td tol ≡ 16 * (td * td)
+agm_hi_num_valid l_top r tn td tol h = ap (λ b. cond b (16 * (td * td)) 0) h
+
+pub agm_hi_num_invalid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ false
+    → agm_hi_num_spec l_top r tn td tol ≡ 0
+agm_hi_num_invalid l_top r tn td tol h = ap (λ b. cond b (16 * (td * td)) 0) h
+
+pub agm_hi_den_valid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ true
+    → agm_hi_den_spec l_top r tn td tol ≡ 16 * (td * td) - tn * tn
+agm_hi_den_valid l_top r tn td tol h = ap (λ b. cond b (16 * (td * td) - tn * tn) 0) h
+
+pub agm_hi_den_invalid : (l_top r tn td tol : ℕ) → valid_pendulum_b l_top r tn td tol ≡ false
+    → agm_hi_den_spec l_top r tn td tol ≡ 0
+agm_hi_den_invalid l_top r tn td tol h = ap (λ b. cond b (16 * (td * td) - tn * tn) 0) h
+
+-- ── 6. Multi-paper pendulum & IEEE-754 f64 exact-tie witnesses
+
+-- (a) Measurement-adapter trap (L_top = 500 mm, R = 25 mm, theta0 = 5 deg ~ 87/1000 rad, tol = 1%):
+--     Omitting +R violates 1% tolerance (AdapterRequiredRat: 525/500 = 1.05 > 1.0201),
+--     yet once L_center = 525 mm is enforced, small-angle, point-mass, and combined ALL pass!
+pub witness_adapter_trap_500_25 :
+    AdapterRequiredRat 500 25 87 1000 100
+    × CombinedSmallPointCertifiedRat 500 25 87 1000 100
+witness_adapter_trap_500_25 =
+    let hv = (valid_pendulum_iff_nat 500 25 87 1000 100).1 (omega, omega, omega, omega, omega, omega) in
+    ((adapter_required_iff_nat 500 25 87 1000 100).1 (hv, omega),
+     (combined_certified_iff_nat 500 25 87 1000 100).1 (hv, omega, omega))
+
+-- (b) Large-angle violation with valid point mass (L_top = 1000 mm, R = 5 mm, theta0 = 60 deg ~ 1047/1000, tol = 1%):
+pub witness_large_angle_60deg :
+    AdapterOptionalRat 1000 5 1047 1000 100
+    × SmallAngleRefutedRat 1000 5 1047 1000 100
+    × PointMassValidRat 1000 5 1047 1000 100
+witness_large_angle_60deg =
+    let hv = (valid_pendulum_iff_nat 1000 5 1047 1000 100).1 (omega, omega, omega, omega, omega, omega) in
+    ((adapter_optional_iff_nat 1000 5 1047 1000 100).1 (hv, omega),
+     (small_angle_refuted_iff_nat 1000 5 1047 1000 100).1 (hv, omega),
+     (point_mass_valid_iff_nat 1000 5 1047 1000 100).1 (hv, omega))
+
+-- (c) Finite-sphere inertia violation even at small 5 deg angle (L_top = 150 mm, R = 50 mm, L_c = 200 mm -> L_eff/L_c = 1.025):
+pub witness_finite_sphere_short_bob :
+    AdapterRequiredRat 150 50 87 1000 100
+    × SmallAngleCertifiedRat 150 50 87 1000 100
+    × FiniteSphereRequiredRat 150 50 87 1000 100
+witness_finite_sphere_short_bob =
+    let hv = (valid_pendulum_iff_nat 150 50 87 1000 100).1 (omega, omega, omega, omega, omega, omega) in
+    ((adapter_required_iff_nat 150 50 87 1000 100).1 (hv, omega),
+     (small_angle_certified_iff_nat 150 50 87 1000 100).1 (hv, omega),
+     (finite_sphere_required_iff_nat 150 50 87 1000 100).1 (hv, omega))
+
+-- (d) Both large-angle AND finite-sphere violated (L_top = 150 mm, R = 50 mm, theta0 = 45 deg ~ 785/1000):
+pub witness_both_violated_45deg_short :
+    AdapterRequiredRat 150 50 785 1000 100
+    × SmallAngleRefutedRat 150 50 785 1000 100
+    × FiniteSphereRequiredRat 150 50 785 1000 100
+witness_both_violated_45deg_short =
+    let hv = (valid_pendulum_iff_nat 150 50 785 1000 100).1 (omega, omega, omega, omega, omega, omega) in
+    ((adapter_required_iff_nat 150 50 785 1000 100).1 (hv, omega),
+     (small_angle_refuted_iff_nat 150 50 785 1000 100).1 (hv, omega),
+     (finite_sphere_required_iff_nat 150 50 785 1000 100).1 (hv, omega))
+
+-- (e) IEEE-754 f64 exact rational tie traps:
+--     16 / (16 - (4/6)^2) == 36/35 == 1 + 1/35 (f64 exceeds by +2.22e-16!),
+--     (121 + 23) / 121 == 144/121 == (1 + 1/11)^2 (f64 exceeds by +2.22e-16!).
+pub witness_f64_exact_ties :
+    SmallAngleCertifiedRat 1000 0 4 6 35
+    × AdapterOptionalRat 121 23 0 1 11
+witness_f64_exact_ties = (
+    (small_angle_certified_iff_nat 1000 0 4 6 35).1
+      ((valid_pendulum_iff_nat 1000 0 4 6 35).1 (omega, omega, omega, omega, omega, omega), omega),
+    (adapter_optional_iff_nat 121 23 0 1 11).1
+      ((valid_pendulum_iff_nat 121 23 0 1 11).1 (omega, omega, omega, omega, omega, omega), omega)
+)
+
+pub evaluate_pendulum_flags-returns {𝓁} : evaluate_pendulum_flags-returns-goal {𝓁}
+evaluate_pendulum_flags-returns known =
+    let lt = known.args.l_top in
+    let r = known.args.r in
+    let tn = known.args.tn in
+    let td = known.args.td in
+    let tol = known.args.tol in
+    let e0 = known.mask_bit-b0.ensures.value ∙ ap (λ b. flag_bit b 1) (bool_eq_valid_pendulum _ lt r tn td tol known.valid_pendulum_input.ensures.value) in
+    let e1 = known.mask_bit-b1.ensures.value ∙ ap (λ b. flag_bit b 2) (bool_eq_adapter_optional _ lt r tn td tol known.is_adapter_optional.ensures.value) in
+    let e2 = known.mask_bit-b2.ensures.value ∙ ap (λ b. flag_bit b 4) (bool_eq_adapter_required _ lt r tn td tol known.is_adapter_required.ensures.value) in
+    let e3 = known.mask_bit-b3.ensures.value ∙ ap (λ b. flag_bit b 8) (bool_eq_small_angle_certified _ lt r tn td tol known.is_small_angle_certified.ensures.value) in
+    let e4 = known.mask_bit-b4.ensures.value ∙ ap (λ b. flag_bit b 16) (bool_eq_small_angle_refuted _ lt r tn td tol known.is_small_angle_refuted.ensures.value) in
+    let e5 = known.mask_bit-b5.ensures.value ∙ ap (λ b. flag_bit b 32) (bool_eq_point_mass_valid _ lt r tn td tol known.is_point_mass_valid.ensures.value) in
+    let e6 = known.mask_bit-b6.ensures.value ∙ ap (λ b. flag_bit b 64) (bool_eq_finite_sphere_required _ lt r tn td tol known.is_finite_sphere_required.ensures.value) in
+    let e7 = known.mask_bit-b7.ensures.value ∙ ap (λ b. flag_bit b 128) (bool_eq_combined_certified _ lt r tn td tol known.is_combined_certified.ensures.value) in
+    λ i. ((((((e0 i + e1 i) + e2 i) + e3 i) + e4 i) + e5 i) + e6 i) + e7 i
+
+pub ruleset default_tactic = (
+  auto,
+  sq_u16_bound,
+  tol_sq_bound,
+  half_tol_sq_bound,
+  adapter_lhs_bound,
+  adapter_rhs_bound,
+  sa_cert_lhs_bound,
+  sa_ref_lhs_bound,
+  sa_comb_lhs_bound,
+  sphere_lhs_bound,
+  sphere_rhs_bound,
+  comb_sphere_lhs_bound,
+  comb_sphere_rhs_bound,
+  theta_sq_lt_16,
+  flag_bit_bound,
+  l_eff_num_valid,
+  l_eff_num_invalid,
+  l_eff_den_valid,
+  l_eff_den_invalid,
+  agm_hi_num_valid,
+  agm_hi_num_invalid,
+  agm_hi_den_valid,
+  agm_hi_den_invalid,
+  valid_pendulum_iff_nat,
+  adapter_optional_iff_nat,
+  adapter_required_iff_nat,
+  small_angle_certified_iff_nat,
+  small_angle_refuted_iff_nat,
+  point_mass_valid_iff_nat,
+  finite_sphere_required_iff_nat,
+  combined_certified_iff_nat,
+  valid_pendulum_b_iff,
+  adapter_optional_b_iff,
+  adapter_required_b_iff,
+  small_angle_certified_b_iff,
+  small_angle_refuted_b_iff,
+  point_mass_valid_b_iff,
+  finite_sphere_required_b_iff,
+  combined_certified_b_iff,
+  bool_eq_valid_pendulum,
+  bool_eq_adapter_optional,
+  bool_eq_adapter_required,
+  bool_eq_small_angle_certified,
+  bool_eq_small_angle_refuted,
+  bool_eq_point_mass_valid,
+  bool_eq_finite_sphere_required,
+  bool_eq_combined_certified
+)

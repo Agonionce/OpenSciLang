@@ -1,0 +1,494 @@
+{
+  "allow_double_short_0_0": {
+    "bazel_exit": 1,
+    "log_sha256": "af4cd9ef72f9f64ebb1127d4e00e769374961998d68000d12ac7e4b0740f5d3d",
+    "package": "osc_parallel_io_6979ed_1_f14c_n0o",
+    "staged_sha256": {
+      "app/BUILD.bazel": "381556fda214acdd2868cfcaa96b86076fbaa5391e7a61ad13b6313a3da7b245",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "d9bd9a2902c23bfdeeb16cb44efcf2201730cc4a49da667e57b913cd0592664f"
+    }
+  },
+  "bazel": "bazel 9.3.1",
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "46b42a7a49090dde5fe8c13ff5862b012ae0f4cbcb3340a96fdfa57f6b2f5467",
+    "package": "osc_parallel_io_6979ed_9_cupb4mx5",
+    "staged_sha256": {
+      "app/BUILD.bazel": "2ecbc06e56dc00c8af1d0d0db7294a927dbe6c9d9727e9fb02b11019847e372e",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "a407755406c3d97ad91e1783b91f6f36aaeefbcbecc759746311c1f3fc1e66e6",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "f33af64ce10a8552d0ab6e7d52bb614da25f7ee6239336a27e521ce24cf081a6"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "replay_parallel_io.py": "107878c61e2d496da4a6cd10c6e604b9d3f77391b37687481094a39afb2928cf",
+    "verify_parallel_io.py": "14460fec1a15b3eaa5800409aa9c637a6f3334d9a2b8730fa147c6fc6e13b248"
+  },
+  "drop_lead_zero_check": {
+    "bazel_exit": 1,
+    "log_sha256": "d0438551427899fd66d890d66ae38b464e02bab404783e69f4399663e0909e93",
+    "package": "osc_parallel_io_6979ed_5_jy1bqu__",
+    "staged_sha256": {
+      "app/BUILD.bazel": "ef5aa782ce11bbf8986fbc62a8c52630b4a0687658c6d942d841f4c25069cbd0",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "37a76750037e840406c879bbbe1c08602ed4f98121b9d84d8dca9de41cd614fe"
+    }
+  },
+  "event": "local_parallel_io_dual_program_check",
+  "flags": [
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false"
+  ],
+  "inputs_sha256": {
+    "app/BUILD.bazel": "48bc436f5d585beb0e8b287f3c621f90a94367706c0effcb70faa05191abadad",
+    "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+    "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+    "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+    "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+    "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+    "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+    "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+    "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+    "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+    "core/src/lib.rt": "f33af64ce10a8552d0ab6e7d52bb614da25f7ee6239336a27e521ce24cf081a6"
+  },
+  "machine": "x86_64",
+  "narrow_u32_power_overflow": {
+    "bazel_exit": 1,
+    "log_sha256": "5a99d75777a7a5c821f5855a35385014b9e4d644761dcec575516997a7e1a1cd",
+    "package": "osc_parallel_io_6979ed_6_5dow1rqb",
+    "staged_sha256": {
+      "app/BUILD.bazel": "be8cbf0afd6d4f8ee842527cbaf72910cd61d04d94c5cda1547171a293d383ea",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "0072d8b25293a59bcd9f8597af7267ee40f4df99e87b9bf08209be41cfd2e860"
+    }
+  },
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "bazel_exit": 0,
+    "benchmark_sha256": "71546e82ab416521074e305f7618a497d14dc9d2c660687034e4d8cd9905ce0e",
+    "dual_profile_byte_identical_replay": true,
+    "elf_bytes": 83824,
+    "elf_sha256": "fc563c23ef25d259653a736493b481069637c45d9a2b34a9f42951474ff60fb0",
+    "entry": "0x36b0",
+    "execution_log_sha256": "6ec1a18d3602903275125432cf2008c6dc5bc305c0499a806c931af90737c9c8",
+    "log_sha256": "64a85e39ceac11521531e8aa506bc950095bcea900df07659de8d6f9806d0094",
+    "o3": {
+      "elf_bytes": 63528,
+      "elf_sha256": "e9bc33300af429a4ca395c046c2e292046715c48f46765414a2400ed1d5023b8",
+      "entry": "0x3890",
+      "fallback": false,
+      "o3": true,
+      "proved": true,
+      "replay": {
+        "corpus_counts": {
+          "both_positive": 61687,
+          "defined": 64399,
+          "double_short_rejected": 1393,
+          "floor_collapses_zero": 5877,
+          "int_closed": 14015,
+          "lead_valid": 41207,
+          "sharp4_am_hm": 9003,
+          "single_short": 2712,
+          "three_branch_sub_unit": 10539
+        },
+        "corpus_frames": 65792,
+        "corpus_input_sha256": "c2560859082934dc8a961d09b2fb7818f15f938c88a65d1f6e26b0e61b79e037",
+        "corpus_output_sha256": "3c976cefc8c0fd76fc6715d48268f94316844299ad0a7a4580941e794f348127",
+        "dev_full_exit_2_checked": true,
+        "irregular_pipe_frames": 512,
+        "transcript_sha256": "261b3cc31162995ecaa959bf17c4d5f681a8d7f6534db0f1f80641173f6a8cf1",
+        "truncated_tail_lengths_tested": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "witness_summary": {
+          "witness_output_sha256": "0bd985429cfef917bae4ae581ecec222f7d590a3a35cb640f6f4a6436487f55d",
+          "witnesses": {
+            "canonical_resistors_3_6_3a": {
+              "flags_hex": "0x4b",
+              "p_num": 162,
+              "rp_den": 9,
+              "rp_num": 18,
+              "v_num": 54
+            },
+            "double_short_0_0_rejected": {
+              "flags_hex": "0x00",
+              "p_num": 0,
+              "rp_den": 0,
+              "rp_num": 0,
+              "v_num": 0
+            },
+            "f32_am_hm_sharp4_fail_7_7": {
+              "flags_hex": "0x63",
+              "p_num": 49,
+              "rp_den": 14,
+              "rp_num": 49,
+              "v_num": 49
+            },
+            "f64_am_hm_sharp4_fail_49_49": {
+              "flags_hex": "0x63",
+              "p_num": 9604,
+              "rp_den": 98,
+              "rp_num": 2401,
+              "v_num": 4802
+            },
+            "f64_int_closed_fail_10_15": {
+              "flags_hex": "0x4b",
+              "p_num": 3750,
+              "rp_den": 25,
+              "rp_num": 150,
+              "v_num": 750
+            },
+            "f64_three_branch_unit_fail_2_3_6": {
+              "flags_hex": "0xc3",
+              "p_num": 6,
+              "rp_den": 5,
+              "rp_num": 6,
+              "v_num": 6
+            },
+            "floor_zero_1_255_short_illusion": {
+              "flags_hex": "0x53",
+              "p_num": 16581375,
+              "rp_den": 256,
+              "rp_num": 255,
+              "v_num": 65025
+            },
+            "lead_resistance_premise_fail_3_6_1": {
+              "flags_hex": "0x0b",
+              "p_num": 162,
+              "rp_den": 9,
+              "rp_num": 18,
+              "v_num": 54
+            },
+            "nonclosure_1_1_half_ohm": {
+              "flags_hex": "0x73",
+              "p_num": 4,
+              "rp_den": 2,
+              "rp_num": 1,
+              "v_num": 2
+            },
+            "openstax_example_10_3_1_2_2": {
+              "flags_hex": "0xd3",
+              "p_num": 2,
+              "rp_den": 3,
+              "rp_num": 2,
+              "v_num": 2
+            },
+            "single_short_left_0_6_3a": {
+              "flags_hex": "0x45",
+              "p_num": 0,
+              "rp_den": 6,
+              "rp_num": 0,
+              "v_num": 0
+            },
+            "single_short_right_6_0_3a": {
+              "flags_hex": "0x45",
+              "p_num": 0,
+              "rp_den": 6,
+              "rp_num": 0,
+              "v_num": 0
+            },
+            "u16_voltage_wrap_first_2_129_255": {
+              "flags_hex": "0x43",
+              "p_num": 131580,
+              "rp_den": 384,
+              "rp_num": 32895,
+              "v_num": 65790
+            },
+            "u32_quartic_power_max_65535": {
+              "flags_hex": "0x63",
+              "p_num": 18445618199572250625,
+              "rp_den": 131070,
+              "rp_num": 4294836225,
+              "v_num": 281462092005375
+            }
+          }
+        }
+      },
+      "target": "app:parallel_io.o3",
+      "theorem_sha256": "439ebca22763a2ce21179571d61d9cb2cf5ee0f77ded4a484e9871ea1ee66759",
+      "whole_program": true
+    },
+    "package": "osc_parallel_io_6979ed_0_nrfyzigo",
+    "replay": {
+      "corpus_counts": {
+        "both_positive": 61687,
+        "defined": 64399,
+        "double_short_rejected": 1393,
+        "floor_collapses_zero": 5877,
+        "int_closed": 14015,
+        "lead_valid": 41207,
+        "sharp4_am_hm": 9003,
+        "single_short": 2712,
+        "three_branch_sub_unit": 10539
+      },
+      "corpus_frames": 65792,
+      "corpus_input_sha256": "c2560859082934dc8a961d09b2fb7818f15f938c88a65d1f6e26b0e61b79e037",
+      "corpus_output_sha256": "3c976cefc8c0fd76fc6715d48268f94316844299ad0a7a4580941e794f348127",
+      "dev_full_exit_2_checked": true,
+      "irregular_pipe_frames": 512,
+      "transcript_sha256": "261b3cc31162995ecaa959bf17c4d5f681a8d7f6534db0f1f80641173f6a8cf1",
+      "truncated_tail_lengths_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "witness_summary": {
+        "witness_output_sha256": "0bd985429cfef917bae4ae581ecec222f7d590a3a35cb640f6f4a6436487f55d",
+        "witnesses": {
+          "canonical_resistors_3_6_3a": {
+            "flags_hex": "0x4b",
+            "p_num": 162,
+            "rp_den": 9,
+            "rp_num": 18,
+            "v_num": 54
+          },
+          "double_short_0_0_rejected": {
+            "flags_hex": "0x00",
+            "p_num": 0,
+            "rp_den": 0,
+            "rp_num": 0,
+            "v_num": 0
+          },
+          "f32_am_hm_sharp4_fail_7_7": {
+            "flags_hex": "0x63",
+            "p_num": 49,
+            "rp_den": 14,
+            "rp_num": 49,
+            "v_num": 49
+          },
+          "f64_am_hm_sharp4_fail_49_49": {
+            "flags_hex": "0x63",
+            "p_num": 9604,
+            "rp_den": 98,
+            "rp_num": 2401,
+            "v_num": 4802
+          },
+          "f64_int_closed_fail_10_15": {
+            "flags_hex": "0x4b",
+            "p_num": 3750,
+            "rp_den": 25,
+            "rp_num": 150,
+            "v_num": 750
+          },
+          "f64_three_branch_unit_fail_2_3_6": {
+            "flags_hex": "0xc3",
+            "p_num": 6,
+            "rp_den": 5,
+            "rp_num": 6,
+            "v_num": 6
+          },
+          "floor_zero_1_255_short_illusion": {
+            "flags_hex": "0x53",
+            "p_num": 16581375,
+            "rp_den": 256,
+            "rp_num": 255,
+            "v_num": 65025
+          },
+          "lead_resistance_premise_fail_3_6_1": {
+            "flags_hex": "0x0b",
+            "p_num": 162,
+            "rp_den": 9,
+            "rp_num": 18,
+            "v_num": 54
+          },
+          "nonclosure_1_1_half_ohm": {
+            "flags_hex": "0x73",
+            "p_num": 4,
+            "rp_den": 2,
+            "rp_num": 1,
+            "v_num": 2
+          },
+          "openstax_example_10_3_1_2_2": {
+            "flags_hex": "0xd3",
+            "p_num": 2,
+            "rp_den": 3,
+            "rp_num": 2,
+            "v_num": 2
+          },
+          "single_short_left_0_6_3a": {
+            "flags_hex": "0x45",
+            "p_num": 0,
+            "rp_den": 6,
+            "rp_num": 0,
+            "v_num": 0
+          },
+          "single_short_right_6_0_3a": {
+            "flags_hex": "0x45",
+            "p_num": 0,
+            "rp_den": 6,
+            "rp_num": 0,
+            "v_num": 0
+          },
+          "u16_voltage_wrap_first_2_129_255": {
+            "flags_hex": "0x43",
+            "p_num": 131580,
+            "rp_den": 384,
+            "rp_num": 32895,
+            "v_num": 65790
+          },
+          "u32_quartic_power_max_65535": {
+            "flags_hex": "0x63",
+            "p_num": 18445618199572250625,
+            "rp_den": 131070,
+            "rp_num": 4294836225,
+            "v_num": 281462092005375
+          }
+        }
+      }
+    },
+    "staged_sha256": {
+      "app/BUILD.bazel": "b91d467add8158006e49a1d85dca71b09d6336ce722625e67013a9379f411570",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "f33af64ce10a8552d0ab6e7d52bb614da25f7ee6239336a27e521ce24cf081a6"
+    },
+    "theorem_sha256": "439ebca22763a2ce21179571d61d9cb2cf5ee0f77ded4a484e9871ea1ee66759"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "relax_floor_zero_le": {
+    "bazel_exit": 1,
+    "log_sha256": "4db64f70cd2adf692fb7778549f5cc36d1362fa4209a47340edaeb3b75b7ced8",
+    "package": "osc_parallel_io_6979ed_3_08p1x785",
+    "staged_sha256": {
+      "app/BUILD.bazel": "e882f8d580e14cfb6b40e5fa9c9005606cbab5a9fc98da8d82f2fb8bc5e755f7",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "f90db6bc8f089f4a7b0712702f053a25fe2fea6f9df88e49150d3684159222d2"
+    }
+  },
+  "status_truncated": {
+    "bazel_exit": 1,
+    "log_sha256": "2119ff6b369c9b0e5122d461fcb43b832135dfcf865e2ac32d277a97858d82e3",
+    "package": "osc_parallel_io_6979ed_8_b1r7dvtx",
+    "staged_sha256": {
+      "app/BUILD.bazel": "7207dcb77adb653c6ef5f519b721e220c8412aa1a699dab50dce91d2d2fa39d0",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "64fc44d8861d30130db8ef1e8111b1a5f8b49902b871b0b4b666023d4cdece0b",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "f33af64ce10a8552d0ab6e7d52bb614da25f7ee6239336a27e521ce24cf081a6"
+    }
+  },
+  "swap_endian": {
+    "bazel_exit": 1,
+    "log_sha256": "d39a37b82aaeddf64d8268de6e479314088f4e9877885e43083c341bb8050df0",
+    "package": "osc_parallel_io_6979ed_7_06_exh89",
+    "staged_sha256": {
+      "app/BUILD.bazel": "ad0040452d4b24d2c7ce831942bc7dbd14767a67448aa84169625a9186316901",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "398e0a88ebd09c57773eea97970939a2cffb29f2ed53d8c477d3bafe83ff626a"
+    }
+  },
+  "wrong_int_closed_floor_only": {
+    "bazel_exit": 1,
+    "log_sha256": "50bbd9185c51c9645ac7dd3c859543d2b93b39bdb9d79a85ab98c119db98452f",
+    "package": "osc_parallel_io_6979ed_2_e6bycnky",
+    "staged_sha256": {
+      "app/BUILD.bazel": "b20100c8726d20dbfb1946552865fef1e5818405617277fe4f9c45059500bf35",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "8ad7493375cdc0d54edc081bcc46de2af838b58ea1675d54a3c0f447108b7200"
+    }
+  },
+  "wrong_sharp4_factor_2": {
+    "bazel_exit": 1,
+    "log_sha256": "5d9f0f19c90f2058a75a8746175a3ee9ec07c0ce2ae4dd0e3cd984c7669a9ca7",
+    "package": "osc_parallel_io_6979ed_4_8a52lzei",
+    "staged_sha256": {
+      "app/BUILD.bazel": "1c9bd6f215ef2f0b7efcf35a0639b8e890d668db97d25e4aade6b3f9c49e7880",
+      "app/proofs/Events.antt": "cac47c3f307d40c069da97a47550334e80a60ddcbbbc6851d87e63b4916b8dfb",
+      "app/proofs/Guarantee.antt": "860333e500480519270503166c1da5dd5d6f9b91a7edc98f2ae04982f8d8e74a",
+      "app/proofs/Invariants.antt": "eb3d17b262ab728e6ab272bfcee9e54f962774ef314f2ad62b31b7522e639e45",
+      "app/proofs/Lib.antt": "4df74c98459b34845b9c68dcb05580284bff67f4903c74359e4a6bad9ddd6a55",
+      "app/specs/Lib.antt": "e916c1eed51b9ffba8311f29b36b2fc0b4a28945c33f5005439d0f1a25fc7d0f",
+      "app/src/main.rt": "fa776772f5751d8206a7d88746c628c8d9b5f01bba2aeb6bd2abe2a255fd41ad",
+      "core/BUILD.bazel": "653e366c81c982baf8d348a737021107958a0510a0c09850d511f28636538ae7",
+      "core/proofs/Lib.antt": "35767f5c1b5b67f96f606544858d83f6808c1260c4f2e2445c3f5ef2aa757704",
+      "core/specs/Lib.antt": "cc3d3a0a37b8e93e34458f8beb352675b25b1234765bd470b9a90a767425d641",
+      "core/src/lib.rt": "952ebafdec8a2ea785d1d9a0d3b6cf160950f8c649729add60b11c4147611b13"
+    }
+  }
+}

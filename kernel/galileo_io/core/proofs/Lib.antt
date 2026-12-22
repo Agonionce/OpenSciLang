@@ -1,0 +1,429 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.core.specs.Lemmas.Auto use auto
+from Rattle.openscilang_galileo_core.specs use
+    disp_rat, doubled_disp, euler_left_doubled, euler_right_doubled, galileo_premises,
+    interval_disp_rat, interval_doubled_disp, piecewise_second_doubled, piecewise_second_rat,
+    step_disp_rat, step_doubled_disp, trapezoid_doubled
+from native.Nat use add-mul, add-sub_cancel_left, mul-add, mul-le-mul, mul-pos, mul_assoc, sub-add_cancel
+use native.Rat as Rat
+from native.Rat use
+    Below-of_≤, field_computes, nat, nat-add, nat-mul, sound, ≤_of_Below, ℚ, ℚ_set, ◌*◌ as ◌*ℚ◌,
+    ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+use native.Rat.Frac as Frac
+from native.Rat.Frac use frac
+from std.Bool use Bool, false, true
+from std.HLevel use →_prop
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
+
+nat_trichotomy : (x y : ℕ) → (x < y) ⊎ ((x ≡ y) ⊎ (y < x))
+nat_trichotomy x y = grind
+
+-- ── 1. Exact doubled-N kinematics & monotonicity (no truncating subtraction)
+
+pub doubled_disp_expand : (v0 a t0 dt : ℕ)
+    → doubled_disp v0 a (t0 + dt)
+      ≡ doubled_disp v0 a t0 + (2 * v0 * dt + a * (2 * t0 * dt + dt * dt))
+doubled_disp_expand v0 a t0 dt = omega
+
+pub doubled_disp_mono : (v0 a t0 dt : ℕ)
+    → doubled_disp v0 a t0 ≤ doubled_disp v0 a (t0 + dt)
+doubled_disp_mono v0 a t0 dt =
+    let e = doubled_disp_expand v0 a t0 dt in omega
+
+pub interval_doubled_closed : (v0 a t0 dt : ℕ)
+    → interval_doubled_disp v0 a t0 dt ≡ 2 * v0 * dt + a * (2 * t0 * dt + dt * dt)
+interval_doubled_closed v0 a t0 dt =
+    ap (λ x. x - doubled_disp v0 a t0) (doubled_disp_expand v0 a t0 dt)
+      ∙ add-sub_cancel_left (doubled_disp v0 a t0) (2 * v0 * dt + a * (2 * t0 * dt + dt * dt))
+
+pub step_doubled_closed : (v0 a dt k : ℕ)
+    → step_doubled_disp v0 a dt k ≡ 2 * v0 * dt + (2 * k + 1) * (a * (dt * dt))
+step_doubled_closed v0 a dt k =
+    interval_doubled_closed v0 a (k * dt) dt ∙ omega
+
+pub step_doubled_zero : (v0 a dt : ℕ)
+    → step_doubled_disp v0 a dt 0 ≡ 2 * v0 * dt + a * (dt * dt)
+step_doubled_zero v0 a dt = step_doubled_closed v0 a dt 0 ∙ omega
+
+-- ── 2. Exact bridge between native.Rat kinematics and doubled-N kinematics
+
+pub disp_rat_doubled : (v0 a t : ℕ)
+    → nat 2 *ℚ disp_rat v0 a t ≡ nat (doubled_disp v0 a t)
+unfolding field_computes
+disp_rat_doubled v0 a t = sound omega
+
+pub interval_disp_rat_doubled : (v0 a t0 dt : ℕ)
+    → nat 2 *ℚ interval_disp_rat v0 a t0 dt ≡ nat (interval_doubled_disp v0 a t0 dt)
+unfolding field_computes
+interval_disp_rat_doubled v0 a t0 dt =
+    let c = interval_doubled_closed v0 a t0 dt in
+    sound omega
+
+pub step_disp_rat_doubled : (v0 a dt k : ℕ)
+    → nat 2 *ℚ step_disp_rat v0 a dt k ≡ nat (step_doubled_disp v0 a dt k)
+step_disp_rat_doubled v0 a dt k = interval_disp_rat_doubled v0 a (k * dt) dt
+
+pub piecewise_second_rat_doubled : (a1 a2 dt : ℕ)
+    → nat 2 *ℚ piecewise_second_rat a1 a2 dt ≡ nat (piecewise_second_doubled a1 a2 dt)
+piecewise_second_rat_doubled a1 a2 dt = disp_rat_doubled (a1 * dt) a2 dt
+
+nat_lt_rat : (m n : ℕ) → m < n → nat m <ℚ nat n
+unfolding ◌//◌
+nat_lt_rat m n h k = omega (Below-of_≤ (frac n 0 0) (frac m 0 0) k)
+
+half_double : (x : ℚ) → (1 // 2) *ℚ (nat 2 *ℚ x) ≡ x
+unfolding field_computes
+half_double = Rat.ind (λ q. ℚ_set _ _) (λ a. sound omega)
+
+half_eq_of_double_eq : (x y : ℚ) → nat 2 *ℚ x ≡ nat 2 *ℚ y → x ≡ y
+half_eq_of_double_eq x y e =
+    sym (half_double x) ∙ ap ((1 // 2) *ℚ◌) e ∙ half_double y
+
+double_mono : (x y : ℚ) → x ≤ℚ y → nat 2 *ℚ x ≤ℚ nat 2 *ℚ y
+unfolding field_computes
+double_mono =
+    Rat.ind₂ (λ a b. →_prop (Rat.≤_prop (nat 2 *ℚ a) (nat 2 *ℚ b)))
+      (λ a b p.
+        let p' = Below-of_≤ a b p in
+        ≤_of_Below (Frac.mul (frac 2 0 0) a) (Frac.mul (frac 2 0 0) b) omega)
+
+half_lt_of_double_lt : (x y : ℚ) → nat 2 *ℚ x <ℚ nat 2 *ℚ y → x <ℚ y
+half_lt_of_double_lt x y h k = h (double_mono y x k)
+
+-- ── 3. Sufficiency: Galileo's odd-number law in doubled-N and exact native.Rat
+
+pub galileo_odd_law_doubled : (a dt k : ℕ)
+    → step_doubled_disp 0 a dt k ≡ (2 * k + 1) * step_doubled_disp 0 a dt 0
+galileo_odd_law_doubled a dt k =
+    let mid : 2 * 0 * dt + (2 * k + 1) * (a * (dt * dt))
+              ≡ (2 * k + 1) * (2 * 0 * dt + a * (dt * dt)) = omega in
+    step_doubled_closed 0 a dt k
+      ∙ mid
+      ∙ ap ((2 * k + 1) *◌) (sym (step_doubled_zero 0 a dt))
+
+pub galileo_odd_law_rat : (a dt k : ℕ)
+    → step_disp_rat 0 a dt k ≡ nat (2 * k + 1) *ℚ step_disp_rat 0 a dt 0
+galileo_odd_law_rat a dt k =
+    half_eq_of_double_eq (step_disp_rat 0 a dt k) (nat (2 * k + 1) *ℚ step_disp_rat 0 a dt 0)
+      (step_disp_rat_doubled 0 a dt k
+        ∙ ap nat (galileo_odd_law_doubled a dt k)
+        ∙ nat-mul (2 * k + 1) (step_doubled_disp 0 a dt 0)
+        ∙ ap (nat (2 * k + 1) *ℚ◌) (sym (step_disp_rat_doubled 0 a dt 0))
+        ∙ sym (Rat.mul_assoc (nat (2 * k + 1)) (nat 2) (step_disp_rat 0 a dt 0))
+        ∙ ap (◌*ℚ step_disp_rat 0 a dt 0) (Rat.mul_comm (nat (2 * k + 1)) (nat 2))
+        ∙ Rat.mul_assoc (nat 2) (nat (2 * k + 1)) (step_disp_rat 0 a dt 0))
+
+-- 1-indexed form matching Galileo's Corollary I (n >= 1 gives odd factor 2*n - 1).
+pub galileo_odd_law_ordinal_rat : (a dt n : ℕ)
+    → 1 ≤ n
+    → step_disp_rat 0 a dt (n - 1) ≡ nat (2 * n - 1) *ℚ step_disp_rat 0 a dt 0
+galileo_odd_law_ordinal_rat a dt n h =
+    galileo_odd_law_rat a dt (n - 1)
+      ∙ ap (λ m. nat m *ℚ step_disp_rat 0 a dt 0) omega
+
+-- Combined sufficiency from galileo_premises on two consecutive intervals.
+pub galileo_premises_suffice_doubled : (v0 dt1 dt2 a1 a2 : ℕ)
+    → galileo_premises v0 dt1 dt2 a1 a2
+    → interval_doubled_disp v0 a2 dt1 dt2 ≡ 3 * interval_doubled_disp v0 a1 0 dt1
+galileo_premises_suffice_doubled v0 dt1 dt2 a1 a2 (hv, _, hdt, _, ha) =
+    rw (hv, hdt, ha, interval_doubled_closed 0 a2 dt2 dt2, interval_doubled_closed 0 a2 0 dt2) omega
+
+pub galileo_premises_suffice_piecewise_rat : (v0 dt1 dt2 a1 a2 : ℕ)
+    → galileo_premises v0 dt1 dt2 a1 a2
+    → piecewise_second_rat a1 a2 dt1 ≡ nat 3 *ℚ disp_rat 0 a1 dt1
+galileo_premises_suffice_piecewise_rat v0 dt1 dt2 a1 a2 (_, _, _, _, ha) =
+    let e : piecewise_second_doubled a1 a2 dt1 ≡ 3 * doubled_disp 0 a1 dt1 =
+        rw ha (let m1 = mul_assoc a2 dt1 dt1 in omega) in
+    half_eq_of_double_eq (piecewise_second_rat a1 a2 dt1) (nat 3 *ℚ disp_rat 0 a1 dt1)
+      (piecewise_second_rat_doubled a1 a2 dt1
+        ∙ ap nat e
+        ∙ nat-mul 3 (doubled_disp 0 a1 dt1)
+        ∙ ap (nat 3 *ℚ◌) (sym (disp_rat_doubled 0 a1 dt1))
+        ∙ sym (Rat.mul_assoc (nat 3) (nat 2) (disp_rat 0 a1 dt1))
+        ∙ ap (◌*ℚ disp_rat 0 a1 dt1) (Rat.mul_comm (nat 3) (nat 2))
+        ∙ Rat.mul_assoc (nat 2) (nat 3) (disp_rat 0 a1 dt1))
+
+-- ── 4. Premise 1 Failure: Non-zero initial velocity (v0 > 0)
+
+pub nonzero_v0_gap_doubled : (v0 a dt k : ℕ)
+    → step_doubled_disp v0 a dt k + 4 * k * v0 * dt
+      ≡ (2 * k + 1) * step_doubled_disp v0 a dt 0
+nonzero_v0_gap_doubled v0 a dt k =
+    rw (step_doubled_closed v0 a dt k, step_doubled_zero v0 a dt)
+      (let m1 = mul-add (2 * k + 1) (2 * v0 * dt) (a * (dt * dt)) in
+       let m2 = add-mul (2 * k) 1 (2 * v0 * dt) in
+       let m3 = mul_assoc (2 * k) (2 * v0) dt in
+       let m4 = mul_assoc (2 * k) 2 v0 in
+       omega)
+
+pub nonzero_v0_gap_rat : (v0 a dt k : ℕ)
+    → step_disp_rat v0 a dt k +ℚ nat (2 * k * v0 * dt)
+      ≡ nat (2 * k + 1) *ℚ step_disp_rat v0 a dt 0
+nonzero_v0_gap_rat v0 a dt k =
+    half_eq_of_double_eq
+      (step_disp_rat v0 a dt k +ℚ nat (2 * k * v0 * dt))
+      (nat (2 * k + 1) *ℚ step_disp_rat v0 a dt 0)
+      (Rat.mul-add (nat 2) (step_disp_rat v0 a dt k) (nat (2 * k * v0 * dt))
+        ∙ ap (◌+ℚ nat 2 *ℚ nat (2 * k * v0 * dt)) (step_disp_rat_doubled v0 a dt k)
+        ∙ ap (nat (step_doubled_disp v0 a dt k) +ℚ◌) (sym (nat-mul 2 (2 * k * v0 * dt)))
+        ∙ sym (nat-add (step_doubled_disp v0 a dt k) (2 * (2 * k * v0 * dt)))
+        ∙ ap nat (omega (nonzero_v0_gap_doubled v0 a dt k))
+        ∙ nat-mul (2 * k + 1) (step_doubled_disp v0 a dt 0)
+        ∙ ap (nat (2 * k + 1) *ℚ◌) (sym (step_disp_rat_doubled v0 a dt 0))
+        ∙ sym (Rat.mul_assoc (nat (2 * k + 1)) (nat 2) (step_disp_rat v0 a dt 0))
+        ∙ ap (◌*ℚ step_disp_rat v0 a dt 0) (Rat.mul_comm (nat (2 * k + 1)) (nat 2))
+        ∙ Rat.mul_assoc (nat 2) (nat (2 * k + 1)) (step_disp_rat v0 a dt 0))
+
+pub nonzero_v0_breaks_odd_law : (v0 a dt k : ℕ)
+    → 0 < v0 → 0 < dt → 0 < k
+    → step_doubled_disp v0 a dt k < (2 * k + 1) * step_doubled_disp v0 a dt 0
+nonzero_v0_breaks_odd_law v0 a dt k hv hdt hk =
+    let p1 : 0 < k * v0 = mul-pos hk hv in
+    let p2 : 0 < (k * v0) * dt = mul-pos p1 hdt in
+    let gap = nonzero_v0_gap_doubled v0 a dt k in
+    omega
+
+pub nonzero_v0_breaks_odd_law_rat : (v0 a dt k : ℕ)
+    → 0 < v0 → 0 < dt → 0 < k
+    → step_disp_rat v0 a dt k <ℚ nat (2 * k + 1) *ℚ step_disp_rat v0 a dt 0
+nonzero_v0_breaks_odd_law_rat v0 a dt k hv hdt hk =
+    let d_lt : nat (step_doubled_disp v0 a dt k) <ℚ nat ((2 * k + 1) * step_doubled_disp v0 a dt 0) =
+        nat_lt_rat _ _ (nonzero_v0_breaks_odd_law v0 a dt k hv hdt hk) in
+    let lhs_eq : nat (step_doubled_disp v0 a dt k) ≡ nat 2 *ℚ step_disp_rat v0 a dt k =
+        sym (step_disp_rat_doubled v0 a dt k) in
+    let rhs_eq : nat ((2 * k + 1) * step_doubled_disp v0 a dt 0)
+                 ≡ nat 2 *ℚ (nat (2 * k + 1) *ℚ step_disp_rat v0 a dt 0) =
+        nat-mul (2 * k + 1) (step_doubled_disp v0 a dt 0)
+          ∙ ap (nat (2 * k + 1) *ℚ◌) (sym (step_disp_rat_doubled v0 a dt 0))
+          ∙ sym (Rat.mul_assoc (nat (2 * k + 1)) (nat 2) (step_disp_rat v0 a dt 0))
+          ∙ ap (◌*ℚ step_disp_rat v0 a dt 0) (Rat.mul_comm (nat (2 * k + 1)) (nat 2))
+          ∙ Rat.mul_assoc (nat 2) (nat (2 * k + 1)) (step_disp_rat v0 a dt 0) in
+    let step1 : nat 2 *ℚ step_disp_rat v0 a dt k <ℚ nat ((2 * k + 1) * step_doubled_disp v0 a dt 0) =
+        subst (λ x. x <ℚ nat ((2 * k + 1) * step_doubled_disp v0 a dt 0)) lhs_eq d_lt in
+    let step2 : nat 2 *ℚ step_disp_rat v0 a dt k <ℚ nat 2 *ℚ (nat (2 * k + 1) *ℚ step_disp_rat v0 a dt 0) =
+        subst (λ y. nat 2 *ℚ step_disp_rat v0 a dt k <ℚ y) rhs_eq step1 in
+    half_lt_of_double_lt _ _ step2
+
+pub rest_iff_odd_law_doubled : (v0 a dt k : ℕ)
+    → 0 < dt → 0 < k
+    → (step_doubled_disp v0 a dt k ≡ (2 * k + 1) * step_doubled_disp v0 a dt 0) ↔ (v0 ≡ 0)
+rest_iff_odd_law_doubled zero a dt k hdt hk = (λ _. refl, λ _. galileo_odd_law_doubled a dt k)
+rest_iff_odd_law_doubled (suc v0) a dt k hdt hk =
+    (λ eq. let lt = nonzero_v0_breaks_odd_law (suc v0) a dt k omega hdt hk in absurd omega,
+     λ eq. absurd omega)
+
+-- ── 5. Premise 2 Failure: Unequal time steps (dt1 != dt2)
+
+dt_poly_longer : (dt1 d : ℕ)
+    → 2 * dt1 * (d + dt1) + (d + dt1) * (d + dt1)
+      ≡ 3 * (dt1 * dt1) + d * ((d + dt1) + 3 * dt1)
+dt_poly_longer dt1 d = omega
+
+dt_poly_shorter : (dt2 d : ℕ)
+    → 2 * (d + dt2) * dt2 + dt2 * dt2 + d * (dt2 + 3 * (d + dt2))
+      ≡ 3 * ((d + dt2) * (d + dt2))
+dt_poly_shorter dt2 d = omega
+
+pub unequal_dt_longer_gap : (a dt1 dt2 : ℕ)
+    → dt1 ≤ dt2
+    → interval_doubled_disp 0 a dt1 dt2
+      ≡ 3 * interval_doubled_disp 0 a 0 dt1 + a * ((dt2 - dt1) * (dt2 + 3 * dt1))
+unequal_dt_longer_gap a dt1 dt2 h =
+    rw (interval_doubled_closed 0 a dt1 dt2, interval_doubled_closed 0 a 0 dt1)
+      (let poly : 2 * dt1 * dt2 + dt2 * dt2 ≡ 3 * (dt1 * dt1) + (dt2 - dt1) * (dt2 + 3 * dt1) =
+           subst (λ x. 2 * dt1 * x + x * x ≡ 3 * (dt1 * dt1) + (dt2 - dt1) * (x + 3 * dt1))
+             (sub-add_cancel h) (dt_poly_longer dt1 (dt2 - dt1)) in
+       let m1 = ap (a *◌) poly in
+       let m2 = mul-add a (3 * (dt1 * dt1)) ((dt2 - dt1) * (dt2 + 3 * dt1)) in
+       omega)
+
+pub unequal_dt_shorter_gap : (a dt1 dt2 : ℕ)
+    → dt2 ≤ dt1
+    → interval_doubled_disp 0 a dt1 dt2 + a * ((dt1 - dt2) * (dt2 + 3 * dt1))
+      ≡ 3 * interval_doubled_disp 0 a 0 dt1
+unequal_dt_shorter_gap a dt1 dt2 h =
+    rw (interval_doubled_closed 0 a dt1 dt2, interval_doubled_closed 0 a 0 dt1)
+      (let poly : 2 * dt1 * dt2 + dt2 * dt2 + (dt1 - dt2) * (dt2 + 3 * dt1) ≡ 3 * (dt1 * dt1) =
+           subst (λ x. 2 * x * dt2 + dt2 * dt2 + (dt1 - dt2) * (dt2 + 3 * x) ≡ 3 * (x * x))
+             (sub-add_cancel h) (dt_poly_shorter dt2 (dt1 - dt2)) in
+       let m1 = ap (a *◌) poly in
+       let m2 = mul-add a (2 * dt1 * dt2 + dt2 * dt2) ((dt1 - dt2) * (dt2 + 3 * dt1)) in
+       omega)
+
+pub equal_dt_iff_three_to_one : (a dt1 dt2 : ℕ)
+    → 0 < a
+    → (interval_doubled_disp 0 a dt1 dt2 ≡ 3 * interval_doubled_disp 0 a 0 dt1) ↔ (dt1 ≡ dt2)
+equal_dt_iff_three_to_one a dt1 dt2 ha =
+    (fwd, bwd)
+  where
+    bwd : dt1 ≡ dt2 → interval_doubled_disp 0 a dt1 dt2 ≡ 3 * interval_doubled_disp 0 a 0 dt1
+    bwd e =
+        rw (e, interval_doubled_closed 0 a dt2 dt2, interval_doubled_closed 0 a 0 dt2) omega
+    fwd : interval_doubled_disp 0 a dt1 dt2 ≡ 3 * interval_doubled_disp 0 a 0 dt1 → dt1 ≡ dt2
+    fwd eq =
+        elim (nat_trichotomy dt1 dt2) [
+          | inl lt ↦
+              let g = unequal_dt_longer_gap a dt1 dt2 omega in
+              let p1 : 0 < (dt2 - dt1) * (dt2 + 3 * dt1) = mul-pos omega omega in
+              let p2 : 0 < a * ((dt2 - dt1) * (dt2 + 3 * dt1)) = mul-pos ha p1 in
+              absurd omega
+          | inr (inl e) ↦ e
+          | inr (inr gt) ↦
+              let g = unequal_dt_shorter_gap a dt1 dt2 omega in
+              let p1 : 0 < (dt1 - dt2) * (dt2 + 3 * dt1) = mul-pos omega omega in
+              let p2 : 0 < a * ((dt1 - dt2) * (dt2 + 3 * dt1)) = mul-pos ha p1 in
+              absurd omega
+        ]
+
+-- Concrete counterexample witness: intervals [0, 1] and [1, 3] give 1:8 ratio.
+pub unequal_dt_witness_1_8_rat : (a : ℕ)
+    → interval_disp_rat 0 a 1 2 ≡ nat 8 *ℚ interval_disp_rat 0 a 0 1
+unfolding field_computes
+unequal_dt_witness_1_8_rat a = sound omega
+
+-- ── 6. Premise 3 Failure: Non-constant acceleration / drag (a1 != a2)
+
+pub piecewise_acc_decel_gap : (a1 a2 dt : ℕ)
+    → a2 ≤ a1
+    → piecewise_second_doubled a1 a2 dt + (a1 - a2) * (dt * dt) ≡ 3 * doubled_disp 0 a1 dt
+piecewise_acc_decel_gap a1 a2 dt h =
+    let m1 = mul_assoc a1 dt dt in
+    let m2 = add-mul (a1 - a2) a2 (dt * dt) in
+    let m3 = ap (λ x. x * (dt * dt)) (sub-add_cancel h) in
+    omega
+
+pub piecewise_acc_accel_gap : (a1 a2 dt : ℕ)
+    → a1 ≤ a2
+    → piecewise_second_doubled a1 a2 dt ≡ 3 * doubled_disp 0 a1 dt + (a2 - a1) * (dt * dt)
+piecewise_acc_accel_gap a1 a2 dt h =
+    let m1 = mul_assoc a1 dt dt in
+    let m2 = add-mul (a2 - a1) a1 (dt * dt) in
+    let m3 = ap (λ x. x * (dt * dt)) (sub-add_cancel h) in
+    omega
+
+pub constant_acc_iff_three_to_one : (a1 a2 dt : ℕ)
+    → 0 < dt
+    → (piecewise_second_doubled a1 a2 dt ≡ 3 * doubled_disp 0 a1 dt) ↔ (a1 ≡ a2)
+constant_acc_iff_three_to_one a1 a2 dt hdt =
+    (fwd, bwd)
+  where
+    bwd : a1 ≡ a2 → piecewise_second_doubled a1 a2 dt ≡ 3 * doubled_disp 0 a1 dt
+    bwd e = rw e (let m1 = mul_assoc a2 dt dt in omega)
+    fwd : piecewise_second_doubled a1 a2 dt ≡ 3 * doubled_disp 0 a1 dt → a1 ≡ a2
+    fwd eq =
+        let dt2_pos : 0 < dt * dt = mul-pos hdt hdt in
+        elim (nat_trichotomy a1 a2) [
+          | inl lt ↦
+              let g = piecewise_acc_accel_gap a1 a2 dt omega in
+              let p : 0 < (a2 - a1) * (dt * dt) = mul-pos omega dt2_pos in
+              absurd omega
+          | inr (inl e) ↦ e
+          | inr (inr gt) ↦
+              let g = piecewise_acc_decel_gap a1 a2 dt omega in
+              let p : 0 < (a1 - a2) * (dt * dt) = mul-pos omega dt2_pos in
+              absurd omega
+        ]
+
+-- Monotonicity trap: even when acceleration drops to 0 on step 2 (e.g., drag),
+-- displacement still strictly grows (d2 >= 2*d1 > d1), so monotonicity checks
+-- fail to detect the violation of d2 = 3*d1.
+pub decel_still_monotone : (a1 a2 dt : ℕ)
+    → 0 < a1 → 0 < dt
+    → doubled_disp 0 a1 dt < piecewise_second_doubled a1 a2 dt
+decel_still_monotone a1 a2 dt ha1 hdt =
+    let dt2_pos : 0 < dt * dt = mul-pos hdt hdt in
+    let d1_pos : 0 < a1 * (dt * dt) = mul-pos ha1 dt2_pos in
+    omega
+
+-- ── 7. Implementation-layer discretization: Trapezoid exact, Left/Right Euler biased
+
+pub trapezoid_exact_doubled : (v0 a dt k : ℕ)
+    → trapezoid_doubled v0 a dt k ≡ step_doubled_disp v0 a dt k
+trapezoid_exact_doubled v0 a dt k =
+    let c = step_doubled_closed v0 a dt k in omega
+
+pub left_euler_underestimates : (v0 a dt k : ℕ)
+    → euler_left_doubled v0 a dt k + a * (dt * dt) ≡ step_doubled_disp v0 a dt k
+left_euler_underestimates v0 a dt k =
+    let c = step_doubled_closed v0 a dt k in omega
+
+pub right_euler_overestimates : (v0 a dt k : ℕ)
+    → step_doubled_disp v0 a dt k + a * (dt * dt) ≡ euler_right_doubled v0 a dt k
+right_euler_overestimates v0 a dt k =
+    let c = step_doubled_closed v0 a dt k in omega
+
+pub right_euler_natural_ratios : (a dt k : ℕ)
+    → euler_right_doubled 0 a dt k ≡ (k + 1) * euler_right_doubled 0 a dt 0
+right_euler_natural_ratios a dt k = omega
+
+-- ── 8. Fixed-width overflow bounds for Rattle functions
+
+pub bound_u8_sq : (t : ℕ) → t ≤ 255 → t * t ≤ 65025
+bound_u8_sq t ht = mul-le-mul ht ht
+
+pub bound_u8_mul : (x y : ℕ) → x ≤ 255 → y ≤ 255 → x * y ≤ 65025
+bound_u8_mul x y hx hy = mul-le-mul hx hy
+
+pub bound_u8_cube : (a t : ℕ) → a ≤ 255 → t ≤ 255 → a * (t * t) ≤ 16581375
+bound_u8_cube a t ha ht = mul-le-mul ha (bound_u8_sq t ht)
+
+pub bound_t1_sq : (t1 : ℕ) → t1 ≤ 510 → t1 * t1 ≤ 260100
+bound_t1_sq t1 ht = mul-le-mul ht ht
+
+pub bound_u8_t1 : (v t1 : ℕ) → v ≤ 255 → t1 ≤ 510 → v * t1 ≤ 130050
+bound_u8_t1 v t1 hv ht = mul-le-mul hv ht
+
+pub bound_u8_t1_sq : (a t1 : ℕ) → a ≤ 255 → t1 ≤ 510 → a * (t1 * t1) ≤ 66325500
+bound_u8_t1_sq a t1 ha ht = mul-le-mul ha (bound_t1_sq t1 ht)
+
+pub bound_odd_step_u64 : (a dt k : ℕ)
+    → a ≤ 255 → dt ≤ 255 → k ≤ 255
+    → (2 * k + 1) * (a * (dt * dt)) ≤ 8473082625
+bound_odd_step_u64 a dt k ha hdt hk =
+    let f : 2 * k + 1 ≤ 511 = omega in
+    mul-le-mul f (bound_u8_cube a dt ha hdt)
+
+pub bound_trap_u64 : (v0 a dt k : ℕ)
+    → v0 ≤ 255 → a ≤ 255 → dt ≤ 255 → k ≤ 255
+    → ((v0 + a * (k * dt)) + ((v0 + a * (k * dt)) + a * dt)) * dt ≤ 8473212675
+bound_trap_u64 v0 a dt k hv ha hdt hk =
+    let b1 : k * dt ≤ 65025 = bound_u8_mul k dt hk hdt in
+    let b2 : a * (k * dt) ≤ 16581375 = mul-le-mul ha b1 in
+    let b3 : a * dt ≤ 65025 = bound_u8_mul a dt ha hdt in
+    let b4 : (v0 + a * (k * dt)) + ((v0 + a * (k * dt)) + a * dt) ≤ 33228285 = omega in
+    mul-le-mul b4 hdt
+
+pub odd_step_goal : (a dt k : ℕ)
+    → (2 * k + 1) * (a * (dt * dt)) ≡ step_doubled_disp 0 a dt k
+odd_step_goal a dt k =
+    omega ∙ sym (step_doubled_closed 0 a dt k)
+
+pub trapezoid_goal : (v0 a dt k : ℕ)
+    → ((v0 + a * (k * dt)) + ((v0 + a * (k * dt)) + a * dt)) * dt
+      ≡ step_doubled_disp v0 a dt k
+trapezoid_goal v0 a dt k =
+    let c = step_doubled_closed v0 a dt k in omega
+
+pub piecewise_goal : (a1 a2 dt : ℕ)
+    → 2 * a1 * (dt * dt) + a2 * (dt * dt) ≡ piecewise_second_doubled a1 a2 dt
+piecewise_goal a1 a2 dt = omega
+
+pub ruleset default_tactic = (
+    auto,
+    doubled_disp_mono,
+    bound_u8_sq,
+    bound_u8_mul,
+    bound_u8_cube,
+    bound_t1_sq,
+    bound_u8_t1,
+    bound_u8_t1_sq,
+    bound_odd_step_u64,
+    bound_trap_u64,
+    odd_step_goal,
+    trapezoid_goal,
+    piecewise_goal
+)

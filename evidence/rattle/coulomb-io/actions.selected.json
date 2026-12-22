@@ -1,0 +1,528 @@
+[
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "d53e8a58614c97066c13d2aba58971c6f7c6f756cff0a2b86cac3384c849e969",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1931726"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/core:openscilang_coulomb_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "31aa72624e2e2ba91fecfb53a7d2b1e97042526e161c7af2f29c86b92ce17c55",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2112562"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.typing"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "d53e8a58614c97066c13d2aba58971c6f7c6f756cff0a2b86cac3384c849e969",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "1931726"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.theorem"
+      }
+    ],
+    "mnemonic": "RattleTyping",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/core:openscilang_coulomb_core"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "5b35af871e96c74afecfe159b330ddec51d367cfacd4c59835d700df769cdd0d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2920951"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/app:coulomb_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "59f17623298be7b69308e002cc2911dfe8b29795b3650ae715e2051a85e46c95",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83888"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "coulomb_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "31aa72624e2e2ba91fecfb53a7d2b1e97042526e161c7af2f29c86b92ce17c55",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2112562"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "5b35af871e96c74afecfe159b330ddec51d367cfacd4c59835d700df769cdd0d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2920951"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/app:coulomb_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "59f17623298be7b69308e002cc2911dfe8b29795b3650ae715e2051a85e46c95",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83888"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "59f17623298be7b69308e002cc2911dfe8b29795b3650ae715e2051a85e46c95",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "83888"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/app:coulomb_io"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "5b35af871e96c74afecfe159b330ddec51d367cfacd4c59835d700df769cdd0d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2920951"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.theorem"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      }
+    ],
+    "mnemonic": "RattleTheorem",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/app:coulomb_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "b2d4b9821a5b67f51fdac399bf556288dcf4f946bfd9b5230e1234d695b5c4fd",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "63520"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.verdict"
+      }
+    ],
+    "cacheHit": false,
+    "commandArgs": [
+      "bazel-out/k8-fastbuild/bin/rattle",
+      "verdict",
+      "--crate-name",
+      "coulomb_io",
+      "--output",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.verdict",
+      "--threads",
+      "12",
+      "--logic-hashes",
+      "bazel-out/k8-fastbuild/bin/bazel/linux_logic.hashes",
+      "--logic",
+      "std=antt/lib/src",
+      "--logic",
+      "native=antt/lib/native/src",
+      "--logic",
+      "collections=antt/port/collections/src",
+      "--logic",
+      "seplogic=antt/port/seplogic/src",
+      "--logic",
+      "RattleIntegers=logic/semantics/integers/src",
+      "--logic",
+      "RattleTrees=logic/semantics/trees/src",
+      "--logic",
+      "RattleIeee=logic/semantics/ieee/src",
+      "--logic",
+      "RattleLanguage=logic/semantics/language/src",
+      "--logic",
+      "RattleTypeCheck=logic/guarantees/typecheck/src",
+      "--logic",
+      "RattleMemory=logic/semantics/memory/src",
+      "--logic",
+      "RattleDenotation=logic/semantics/denotation/src",
+      "--logic",
+      "RattleMachine=logic/semantics/machine/src",
+      "--logic",
+      "RattleGuarantees=logic/guarantees/src",
+      "--logic",
+      "RattleLinuxInputs=logic/linux/inputs/src",
+      "--logic",
+      "RattleAssembly=logic/assembly/src",
+      "--logic",
+      "RattleRoutines=logic/routines/src",
+      "--logic",
+      "RattleCallTable=external/+call_table+call_table/src",
+      "--logic",
+      "RattleLinux=logic/linux/calls/src",
+      "--logic",
+      "RattleAssertions=logic/assertions/src",
+      "--logic",
+      "RattleTriples=logic/triples/src",
+      "--logic",
+      "RattleOwnership=logic/ownership/src",
+      "--logic",
+      "RattleSpecs=logic/specs/src",
+      "--logic",
+      "RattleLinuxSignatures=logic/linux/signatures/src",
+      "--logic",
+      "RattleDescriptions=logic/descriptions/src",
+      "--logic",
+      "RattleGenerated=logic/generated/src",
+      "--logic",
+      "RattleSep=logic/sep/src",
+      "--logic",
+      "RattleTypes=logic/types/src",
+      "--logic",
+      "RattleContracts=logic/contracts/src",
+      "--logic",
+      "RattleStatements=logic/statements/src",
+      "--logic",
+      "RattleCoroutines=logic/coroutines/src",
+      "--logic",
+      "RattleTyping=logic/typing/src",
+      "--logic",
+      "RattleFutures=logic/futures/src",
+      "--logic",
+      "RattleGlue=logic/glue/src",
+      "--logic",
+      "reals=antt/lib/reals/src",
+      "--logic",
+      "RattleFloats=logic/floats/src",
+      "--logic",
+      "RattleForeign=logic/foreign/src",
+      "--logic",
+      "RattleSwapping=logic/swapping/src",
+      "--logic",
+      "text=antt/lib/native-text/src",
+      "--logic",
+      "RattleChecker=logic/checker/src",
+      "--logic",
+      "RattleLinuxDescriptors=logic/linux/descriptors/src",
+      "--logic",
+      "RattleReordering=logic/reordering/src",
+      "--logic",
+      "RattleLinuxHost=logic/linux/host/src",
+      "--checked-logic",
+      "bazel-out/k8-fastbuild/bin/bazel/checked_linux_logic",
+      "-O3",
+      "--whole-program",
+      "--no-fallback",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/core/core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/os/os.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/access/access.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/global/global.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/library/std/std.rtb",
+      "--bodies",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.rtb",
+      "bazel-out/k8-fastbuild/bin/library/core/core.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.typing",
+      "bazel-out/k8-fastbuild/bin/library/os/os.theorem",
+      "bazel-out/k8-fastbuild/bin/library/access/access.theorem",
+      "bazel-out/k8-fastbuild/bin/library/global/global.theorem",
+      "bazel-out/k8-fastbuild/bin/library/alloc/alloc.theorem",
+      "bazel-out/k8-fastbuild/bin/library/heap/heap.theorem",
+      "bazel-out/k8-fastbuild/bin/library/std/std.theorem",
+      "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.theorem"
+    ],
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "111869920"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/rattle"
+      },
+      {
+        "digest": {
+          "hash": "beddde58f1192d482aecbcd4ca68b2525e5e56e1c2687a71c2f25bb8ed80cf74",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "881076800"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/library/core/core.theorem"
+      },
+      {
+        "digest": {
+          "hash": "31aa72624e2e2ba91fecfb53a7d2b1e97042526e161c7af2f29c86b92ce17c55",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2112562"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/core/openscilang_coulomb_core.typing"
+      },
+      {
+        "digest": {
+          "hash": "5b35af871e96c74afecfe159b330ddec51d367cfacd4c59835d700df769cdd0d",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "2920951"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.theorem"
+      }
+    ],
+    "mnemonic": "RattleVerdict",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/app:coulomb_io.o3"
+  },
+  {
+    "actualOutputs": [
+      {
+        "digest": {
+          "hash": "b2d4b9821a5b67f51fdac399bf556288dcf4f946bfd9b5230e1234d695b5c4fd",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "63520"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3"
+      }
+    ],
+    "cacheHit": false,
+    "exitCode": 0,
+    "inputs": [
+      {
+        "digest": {
+          "hash": "b2d4b9821a5b67f51fdac399bf556288dcf4f946bfd9b5230e1234d695b5c4fd",
+          "hashFunctionName": "SHA-256",
+          "sizeBytes": "63520"
+        },
+        "path": "bazel-out/k8-fastbuild/bin/osc_coulomb_io_h0243314/app/coulomb_io.o3.verdict"
+      }
+    ],
+    "mnemonic": "RattlePublish",
+    "runner": "linux-sandbox",
+    "targetLabel": "//osc_coulomb_io_h0243314/app:coulomb_io.o3"
+  }
+]

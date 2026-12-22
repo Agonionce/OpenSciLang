@@ -1,0 +1,385 @@
+{
+  "benchmark": {
+    "c_o2_f32_stream": {
+      "flag_mismatches_in_single_corpus": 3817,
+      "frames_per_trial": 526336,
+      "max_ms": 17.553,
+      "median_frames_per_sec": 31837749.0,
+      "median_million_frames_per_sec": 31.838,
+      "median_ms": 16.532,
+      "min_ms": 15.641,
+      "mismatched_frames_in_single_corpus": 3817,
+      "peak_rss_kib_max": 2024,
+      "peak_rss_kib_median": 1844,
+      "trials": 5
+    },
+    "c_o2_f64_stream": {
+      "flag_mismatches_in_single_corpus": 4632,
+      "frames_per_trial": 526336,
+      "max_ms": 23.477,
+      "median_frames_per_sec": 23105690.2,
+      "median_million_frames_per_sec": 23.106,
+      "median_ms": 22.779,
+      "min_ms": 15.496,
+      "mismatched_frames_in_single_corpus": 4632,
+      "peak_rss_kib_max": 2056,
+      "peak_rss_kib_median": 2016,
+      "trials": 5
+    },
+    "c_o2_u32_wrapping_stream": {
+      "flag_mismatches_in_single_corpus": 8339,
+      "frames_per_trial": 526336,
+      "max_ms": 18.792,
+      "median_frames_per_sec": 36696938.1,
+      "median_million_frames_per_sec": 36.697,
+      "median_ms": 14.343,
+      "min_ms": 12.862,
+      "mismatched_frames_in_single_corpus": 53299,
+      "peak_rss_kib_max": 1512,
+      "peak_rss_kib_median": 1444,
+      "trials": 5
+    },
+    "c_o2_u64_exact_stream": {
+      "flag_mismatches_in_single_corpus": 0,
+      "frames_per_trial": 526336,
+      "max_ms": 15.911,
+      "median_frames_per_sec": 34895184.4,
+      "median_million_frames_per_sec": 34.895,
+      "median_ms": 15.083,
+      "min_ms": 12.352,
+      "mismatched_frames_in_single_corpus": 0,
+      "peak_rss_kib_max": 1336,
+      "peak_rss_kib_median": 1336,
+      "trials": 5
+    },
+    "c_o3_u64_exact_stream": {
+      "flag_mismatches_in_single_corpus": 0,
+      "frames_per_trial": 526336,
+      "max_ms": 14.478,
+      "median_frames_per_sec": 37213182.7,
+      "median_million_frames_per_sec": 37.213,
+      "median_ms": 14.144,
+      "min_ms": 13.889,
+      "mismatched_frames_in_single_corpus": 0,
+      "peak_rss_kib_max": 1512,
+      "peak_rss_kib_median": 1508,
+      "trials": 5
+    },
+    "corpus_input_sha256": "c2560859082934dc8a961d09b2fb7818f15f938c88a65d1f6e26b0e61b79e037",
+    "corpus_output_sha256": "3c976cefc8c0fd76fc6715d48268f94316844299ad0a7a4580941e794f348127",
+    "float_eval_note": "IEEE-754 f32/f64 C baselines compiled with -ffp-contract=off evaluating R_p = 1/(1/r1 + 1/r2), floor(R_p) == R_p, 4*R_p == r1 + r2, and R_{p3} = 1/(1/r1 + 1/r2 + 1/r3) <= 1 directly in floating point; exact u64 diagnostic fields emitted to isolate pure FP flag misclassifications.",
+    "frames_per_trial": 526336,
+    "input_bytes_per_trial": 5263360,
+    "machine": "x86_64",
+    "output_bytes_per_trial": 17369088,
+    "platform": "7.0.0-48-generic",
+    "python_f64_in_process": {
+      "frames_per_trial": 65792,
+      "median_million_frames_per_sec": 3.25057,
+      "median_ms": 20.24,
+      "mismatched_frames_in_single_corpus": 4632,
+      "peak_rss_kib": 38676,
+      "trials": 5
+    },
+    "python_fraction_in_process": {
+      "frames_per_trial": 65792,
+      "median_million_frames_per_sec": 0.33568,
+      "median_ms": 195.999,
+      "mismatched_frames_in_single_corpus": 0,
+      "peak_rss_kib": 38844,
+      "trials": 3
+    },
+    "repeats": 8,
+    "rss_measurement_method": "fork+execve+wait4 ru_maxrss KiB (eliminates Python parent RSS floor)",
+    "trials": 5,
+    "verified_rattle_elf_o3_whole_program": {
+      "frames_per_trial": 526336,
+      "max_ms": 15.263,
+      "median_frames_per_sec": 35355185.1,
+      "median_million_frames_per_sec": 35.355,
+      "median_ms": 14.887,
+      "min_ms": 13.115,
+      "peak_rss_kib_max": 192,
+      "peak_rss_kib_median": 192,
+      "trials": 5
+    },
+    "verified_rattle_elf_scalar": {
+      "frames_per_trial": 526336,
+      "max_ms": 22.267,
+      "median_frames_per_sec": 31355713.3,
+      "median_million_frames_per_sec": 31.356,
+      "median_ms": 16.786,
+      "min_ms": 16.496,
+      "peak_rss_kib_max": 192,
+      "peak_rss_kib_median": 192,
+      "trials": 5
+    }
+  },
+  "dual_profile_byte_identical": true,
+  "replay": {
+    "corpus_counts": {
+      "both_positive": 61687,
+      "defined": 64399,
+      "double_short_rejected": 1393,
+      "floor_collapses_zero": 5877,
+      "int_closed": 14015,
+      "lead_valid": 41207,
+      "sharp4_am_hm": 9003,
+      "single_short": 2712,
+      "three_branch_sub_unit": 10539
+    },
+    "corpus_frames": 65792,
+    "corpus_input_sha256": "c2560859082934dc8a961d09b2fb7818f15f938c88a65d1f6e26b0e61b79e037",
+    "corpus_output_sha256": "3c976cefc8c0fd76fc6715d48268f94316844299ad0a7a4580941e794f348127",
+    "dev_full_exit_2_checked": true,
+    "irregular_pipe_frames": 512,
+    "transcript_sha256": "261b3cc31162995ecaa959bf17c4d5f681a8d7f6534db0f1f80641173f6a8cf1",
+    "truncated_tail_lengths_tested": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "witness_summary": {
+      "witness_output_sha256": "0bd985429cfef917bae4ae581ecec222f7d590a3a35cb640f6f4a6436487f55d",
+      "witnesses": {
+        "canonical_resistors_3_6_3a": {
+          "flags_hex": "0x4b",
+          "p_num": 162,
+          "rp_den": 9,
+          "rp_num": 18,
+          "v_num": 54
+        },
+        "double_short_0_0_rejected": {
+          "flags_hex": "0x00",
+          "p_num": 0,
+          "rp_den": 0,
+          "rp_num": 0,
+          "v_num": 0
+        },
+        "f32_am_hm_sharp4_fail_7_7": {
+          "flags_hex": "0x63",
+          "p_num": 49,
+          "rp_den": 14,
+          "rp_num": 49,
+          "v_num": 49
+        },
+        "f64_am_hm_sharp4_fail_49_49": {
+          "flags_hex": "0x63",
+          "p_num": 9604,
+          "rp_den": 98,
+          "rp_num": 2401,
+          "v_num": 4802
+        },
+        "f64_int_closed_fail_10_15": {
+          "flags_hex": "0x4b",
+          "p_num": 3750,
+          "rp_den": 25,
+          "rp_num": 150,
+          "v_num": 750
+        },
+        "f64_three_branch_unit_fail_2_3_6": {
+          "flags_hex": "0xc3",
+          "p_num": 6,
+          "rp_den": 5,
+          "rp_num": 6,
+          "v_num": 6
+        },
+        "floor_zero_1_255_short_illusion": {
+          "flags_hex": "0x53",
+          "p_num": 16581375,
+          "rp_den": 256,
+          "rp_num": 255,
+          "v_num": 65025
+        },
+        "lead_resistance_premise_fail_3_6_1": {
+          "flags_hex": "0x0b",
+          "p_num": 162,
+          "rp_den": 9,
+          "rp_num": 18,
+          "v_num": 54
+        },
+        "nonclosure_1_1_half_ohm": {
+          "flags_hex": "0x73",
+          "p_num": 4,
+          "rp_den": 2,
+          "rp_num": 1,
+          "v_num": 2
+        },
+        "openstax_example_10_3_1_2_2": {
+          "flags_hex": "0xd3",
+          "p_num": 2,
+          "rp_den": 3,
+          "rp_num": 2,
+          "v_num": 2
+        },
+        "single_short_left_0_6_3a": {
+          "flags_hex": "0x45",
+          "p_num": 0,
+          "rp_den": 6,
+          "rp_num": 0,
+          "v_num": 0
+        },
+        "single_short_right_6_0_3a": {
+          "flags_hex": "0x45",
+          "p_num": 0,
+          "rp_den": 6,
+          "rp_num": 0,
+          "v_num": 0
+        },
+        "u16_voltage_wrap_first_2_129_255": {
+          "flags_hex": "0x43",
+          "p_num": 131580,
+          "rp_den": 384,
+          "rp_num": 32895,
+          "v_num": 65790
+        },
+        "u32_quartic_power_max_65535": {
+          "flags_hex": "0x63",
+          "p_num": 18445618199572250625,
+          "rp_den": 131070,
+          "rp_num": 4294836225,
+          "v_num": 281462092005375
+        }
+      }
+    }
+  },
+  "replay_o3": {
+    "corpus_counts": {
+      "both_positive": 61687,
+      "defined": 64399,
+      "double_short_rejected": 1393,
+      "floor_collapses_zero": 5877,
+      "int_closed": 14015,
+      "lead_valid": 41207,
+      "sharp4_am_hm": 9003,
+      "single_short": 2712,
+      "three_branch_sub_unit": 10539
+    },
+    "corpus_frames": 65792,
+    "corpus_input_sha256": "c2560859082934dc8a961d09b2fb7818f15f938c88a65d1f6e26b0e61b79e037",
+    "corpus_output_sha256": "3c976cefc8c0fd76fc6715d48268f94316844299ad0a7a4580941e794f348127",
+    "dev_full_exit_2_checked": true,
+    "irregular_pipe_frames": 512,
+    "transcript_sha256": "261b3cc31162995ecaa959bf17c4d5f681a8d7f6534db0f1f80641173f6a8cf1",
+    "truncated_tail_lengths_tested": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "witness_summary": {
+      "witness_output_sha256": "0bd985429cfef917bae4ae581ecec222f7d590a3a35cb640f6f4a6436487f55d",
+      "witnesses": {
+        "canonical_resistors_3_6_3a": {
+          "flags_hex": "0x4b",
+          "p_num": 162,
+          "rp_den": 9,
+          "rp_num": 18,
+          "v_num": 54
+        },
+        "double_short_0_0_rejected": {
+          "flags_hex": "0x00",
+          "p_num": 0,
+          "rp_den": 0,
+          "rp_num": 0,
+          "v_num": 0
+        },
+        "f32_am_hm_sharp4_fail_7_7": {
+          "flags_hex": "0x63",
+          "p_num": 49,
+          "rp_den": 14,
+          "rp_num": 49,
+          "v_num": 49
+        },
+        "f64_am_hm_sharp4_fail_49_49": {
+          "flags_hex": "0x63",
+          "p_num": 9604,
+          "rp_den": 98,
+          "rp_num": 2401,
+          "v_num": 4802
+        },
+        "f64_int_closed_fail_10_15": {
+          "flags_hex": "0x4b",
+          "p_num": 3750,
+          "rp_den": 25,
+          "rp_num": 150,
+          "v_num": 750
+        },
+        "f64_three_branch_unit_fail_2_3_6": {
+          "flags_hex": "0xc3",
+          "p_num": 6,
+          "rp_den": 5,
+          "rp_num": 6,
+          "v_num": 6
+        },
+        "floor_zero_1_255_short_illusion": {
+          "flags_hex": "0x53",
+          "p_num": 16581375,
+          "rp_den": 256,
+          "rp_num": 255,
+          "v_num": 65025
+        },
+        "lead_resistance_premise_fail_3_6_1": {
+          "flags_hex": "0x0b",
+          "p_num": 162,
+          "rp_den": 9,
+          "rp_num": 18,
+          "v_num": 54
+        },
+        "nonclosure_1_1_half_ohm": {
+          "flags_hex": "0x73",
+          "p_num": 4,
+          "rp_den": 2,
+          "rp_num": 1,
+          "v_num": 2
+        },
+        "openstax_example_10_3_1_2_2": {
+          "flags_hex": "0xd3",
+          "p_num": 2,
+          "rp_den": 3,
+          "rp_num": 2,
+          "v_num": 2
+        },
+        "single_short_left_0_6_3a": {
+          "flags_hex": "0x45",
+          "p_num": 0,
+          "rp_den": 6,
+          "rp_num": 0,
+          "v_num": 0
+        },
+        "single_short_right_6_0_3a": {
+          "flags_hex": "0x45",
+          "p_num": 0,
+          "rp_den": 6,
+          "rp_num": 0,
+          "v_num": 0
+        },
+        "u16_voltage_wrap_first_2_129_255": {
+          "flags_hex": "0x43",
+          "p_num": 131580,
+          "rp_den": 384,
+          "rp_num": 32895,
+          "v_num": 65790
+        },
+        "u32_quartic_power_max_65535": {
+          "flags_hex": "0x63",
+          "p_num": 18445618199572250625,
+          "rp_den": 131070,
+          "rp_num": 4294836225,
+          "v_num": 281462092005375
+        }
+      }
+    }
+  }
+}

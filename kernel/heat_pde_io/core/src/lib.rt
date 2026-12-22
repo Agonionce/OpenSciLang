@@ -1,0 +1,277 @@
+//! Stage 2/3 Flagship: Verified Whole-Rod Multi-Step 1D Heat Diffusion PDE Solver (FTCS).
+//!
+//! Continuous PDE: du/dt = alpha * d^2 u / dx^2 on x in [0, L], t in [0, T], alpha > 0,
+//! homogeneous Dirichlet boundaries u(0, t) = u(L, t) = 0.
+//!
+//! Upgrades over single-node u16 Stage 2/3B (`kernel/heat/`, `kernel/heat_io/`):
+//!   1. Strict physical CFL (`StrictCflStableRat`): requires 0 < alpha, 0 < dt, 0 < dx,
+//!      and 2 * alpha * dt <= dx^2, explicitly rejecting degenerate r = 0 (alpha == 0 or dt == 0).
+//!   2. Full u32 fixed-point nodal temperatures (supporting S = 10^6, 10^7, ... without overflow
+//!      via exact u64 intermediate arithmetic: max numerator <= 65,025 * (2^32 - 1) < 2^49 << 2^64).
+//!   3. Verified round-half-to-even (`ftcs_round_even_step`) proved against `RoundHalfEvenRat`
+//!      directly in `native.Rat`, eliminating PR #476 ties-up spontaneous L1/L2^2 growth
+//!      ([0,1,0,1,0] -> [0,0,0,0,0]) and macroscopic parabolic freeze traps.
+//!   4. Verified whole-rod multi-step PDE evolution (`advance_rod_steps`) for 2 <= N <= 64
+//!      intervals and 1 <= steps <= 1024 steps inside a verified spatial + temporal ping-pong
+//!      double loop, enforcing homogeneous Dirichlet boundaries u[0] == u[N] == 0 at entry and
+//!      every step, and proving unconditionally:
+//!        - exact equivalence to the whole-rod fixed-point recurrence,
+//!        - global whole-rod discrete maximum/minimum principle across all steps,
+//!        - whole-rod multi-step l_inf rational FTCS error bound <= steps / 2 ULP.
+
+/// Decides strict physical CFL stability: alpha > 0, dt > 0, dx > 0, and
+/// r = (alpha * dt) / (dx^2) <= 1/2 in Q.
+#[total]
+pub fn strict_cfl_stable(alpha: u8, dt: u8, dx: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.StrictCflStableRat alpha dt dx }
+    ensures cleared { (result ≡ true) ↔ specs.StrictCflStableNat alpha dt dx }
+{
+    if alpha == 0 || dt == 0 || dx == 0 {
+        false
+    } else {
+        let r_num: u64 = (alpha as u64) * (dt as u64);
+        let r_den: u64 = (dx as u64) * (dx as u64);
+        2u64 * r_num <= r_den
+    }
+}
+
+/// Computes one round-half-to-even fixed-point FTCS interior update on full u32 temperatures
+/// using exact u64 intermediates (overflow-free since dx^2 * u32::MAX < 2^49 << 2^64).
+#[total]
+fn ftcs_round_even_unchecked(
+    alpha: u8,
+    dt: u8,
+    dx: u8,
+    r_num: u64,
+    r_den: u64,
+    w_center: u64,
+    u_left: u32,
+    u_center: u32,
+    u_right: u32,
+) -> u32
+    requires {
+        specs.StrictCflStableRat alpha dt dx
+        × (r_num ≡ alpha * dt)
+        × (r_den ≡ dx * dx)
+        × (w_center ≡ dx * dx - 2 * (alpha * dt))
+    }
+    ensures {
+        specs.RoundHalfEvenRat (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) result
+        × (result ≡ specs.ftcs_round_even_step alpha dt dx u_left u_center u_right)
+        × (min u_left (min u_center u_right) ≤ result)
+        × (result ≤ max u_left (max u_center u_right))
+    }
+{
+    let num: u64 =
+        r_num * (u_left as u64) + w_center * (u_center as u64) + r_num * (u_right as u64);
+    let q: u64 = num / r_den;
+    let rem: u64 = num - q * r_den;
+    let two_rem: u64 = 2u64 * rem;
+    let rounded: u64 = if two_rem > r_den {
+        q + 1u64
+    } else if two_rem == r_den {
+        let half_q: u64 = q / 2u64;
+        if q - 2u64 * half_q != 0u64 {
+            q + 1u64
+        } else {
+            q
+        }
+    } else {
+        q
+    };
+    rounded as u32
+}
+
+/// Public checked single-stencil round-half-to-even FTCS update.
+#[total]
+pub fn ftcs_round_even_step(
+    alpha: u8,
+    dt: u8,
+    dx: u8,
+    u_left: u32,
+    u_center: u32,
+    u_right: u32,
+) -> Option<u32>
+    ensures {
+        elim result [
+          | Some next ↦
+              specs.StrictCflStableRat alpha dt dx
+              × specs.RoundHalfEvenRat (specs.ftcs_step_rat alpha dt dx u_left u_center u_right) next
+              × (next ≡ specs.ftcs_round_even_step alpha dt dx u_left u_center u_right)
+              × (min u_left (min u_center u_right) ≤ next)
+              × (next ≤ max u_left (max u_center u_right))
+          | None ↦ ¬ specs.StrictCflStableRat alpha dt dx
+        ]
+    }
+{
+    if strict_cfl_stable(alpha, dt, dx) {
+        let r_num: u64 = (alpha as u64) * (dt as u64);
+        let r_den: u64 = (dx as u64) * (dx as u64);
+        let w_center: u64 = r_den - 2u64 * r_num;
+        Some(ftcs_round_even_unchecked(
+            alpha, dt, dx, r_num, r_den, w_center, u_left, u_center, u_right,
+        ))
+    } else {
+        None
+    }
+}
+
+/// Zeroes all 65 slots of a rod buffer.
+#[total]
+fn zero_rod_buf(dst: &mut [u32])
+    requires { length dst.old ≡ 65 }
+    ensures { (length dst.new ≡ 65) × (dst.new ≡ specs.zero_rod) }
+{
+    let mut j: usize = 0;
+    while j < 65 {
+        dst[j] = 0;
+        j += 1;
+    }
+}
+
+/// Copies active nodes 0..=n_intervals from `init` into `dst`, zeroing inactive tail slots j > n_intervals.
+#[total]
+fn copy_clean_rod(n_intervals: u8, init: &[u32], dst: &mut [u32])
+    requires { (2 ≤ n_intervals) × (n_intervals ≤ 64) × (length init.now ≡ 65) × (length dst.old ≡ 65) }
+    ensures { (length dst.new ≡ 65) × (dst.new ≡ specs.rod_init_clean n_intervals init.now) }
+{
+    let n: usize = n_intervals as usize;
+    let mut j: usize = 0;
+    while j < 65 {
+        if j <= n {
+            dst[j] = init[j];
+        } else {
+            dst[j] = 0;
+        }
+        j += 1;
+    }
+}
+
+/// Copies all 65 slots of `src` into `dst`.
+#[total]
+fn copy_rod_buf(src: &[u32], dst: &mut [u32])
+    requires { (length src.now ≡ 65) × (length dst.old ≡ 65) }
+    ensures { (length dst.new ≡ 65) × (dst.new ≡ src.now) }
+{
+    let mut j: usize = 0;
+    while j < 65 {
+        dst[j] = src[j];
+        j += 1;
+    }
+}
+
+/// Executes one verified whole-rod spatial FTCS sweep from `cur` into `next`, enforcing
+/// homogeneous Dirichlet boundaries `next[0] = 0` and `next[n_intervals] = 0` and zeroing
+/// inactive tail slots `j > n_intervals`.
+#[total]
+fn step_rod_once(
+    alpha: u8,
+    dt: u8,
+    dx: u8,
+    n_intervals: u8,
+    r_num: u64,
+    r_den: u64,
+    w_center: u64,
+    cur: &[u32],
+    next: &mut [u32],
+)
+    requires {
+        specs.StrictCflStableRat alpha dt dx
+        × (2 ≤ n_intervals) × (n_intervals ≤ 64)
+        × (r_num ≡ alpha * dt)
+        × (r_den ≡ dx * dx)
+        × (w_center ≡ dx * dx - 2 * (alpha * dt))
+        × (length cur.now ≡ 65) × (length next.old ≡ 65)
+    }
+    ensures {
+        (length next.new ≡ 65)
+        × (next.new ≡ specs.rod_step_fixed alpha dt dx n_intervals cur.now)
+    }
+{
+    let n: usize = n_intervals as usize;
+    next[0] = 0;
+    let mut j: usize = 1;
+    while j < 65 {
+        if j < n {
+            next[j] = ftcs_round_even_unchecked(
+                alpha, dt, dx, r_num, r_den, w_center, cur[j - 1], cur[j], cur[j + 1],
+            );
+        } else {
+            next[j] = 0;
+        }
+        j += 1;
+    }
+}
+
+/// Verified whole-rod multi-step 1D heat-diffusion PDE solver.
+///
+/// Validates strict physical CFL (0 < alpha, 0 < dt, 0 < dx, 2*alpha*dt <= dx^2),
+/// spatial grid size (2 <= n_intervals <= 64), step count (1 <= steps <= 1024),
+/// and initial homogeneous Dirichlet boundary coherence (init[0] == 0 && init[n_intervals] == 0).
+/// On valid input, executes `steps` ping-pong whole-rod FTCS sweeps with round-half-to-even
+/// and returns `true`; on invalid input, zeroes `out` and returns `false`.
+#[total]
+pub fn advance_rod_steps(
+    alpha: u8,
+    dt: u8,
+    dx: u8,
+    n_intervals: u8,
+    steps: u16,
+    init: &[u32],
+    out: &mut [u32],
+) -> bool
+    requires { (length init.now ≡ 65) × (length out.old ≡ 65) }
+    ensures {
+        (length out.new ≡ 65)
+        × ((result ≡ true) ↔ specs.ValidRodInput alpha dt dx n_intervals steps init.now)
+        × cond result
+            ((out.new ≡ specs.rod_evolve_fixed alpha dt dx n_intervals steps (specs.rod_init_clean n_intervals init.now))
+             × specs.RodDirichletZero n_intervals out.new
+             × specs.RodBoundedByInitMax n_intervals init.now out.new
+             × specs.RodErrWithinSteps alpha dt dx n_intervals steps init.now out.new)
+            (out.new ≡ specs.zero_rod)
+    }
+{
+    if !strict_cfl_stable(alpha, dt, dx)
+        || n_intervals < 2
+        || n_intervals > 64
+        || steps == 0
+        || steps > 1024
+    {
+        zero_rod_buf(out);
+        return false;
+    }
+    let n: usize = n_intervals as usize;
+    if init[0] != 0 || init[n] != 0 {
+        zero_rod_buf(out);
+        return false;
+    }
+    let r_num: u64 = (alpha as u64) * (dt as u64);
+    let r_den: u64 = (dx as u64) * (dx as u64);
+    let w_center: u64 = r_den - 2u64 * r_num;
+    let mut cur = [0u32; 65];
+    let mut scratch = [0u32; 65];
+    copy_clean_rod(n_intervals, init, cur.split_at_mut(65).0);
+    let total: usize = steps as usize;
+    let mut t: usize = 0;
+    while t + 1 < total {
+        step_rod_once(
+            alpha, dt, dx, n_intervals, r_num, r_den, w_center,
+            cur.split_at(65).0, scratch.split_at_mut(65).0,
+        );
+        step_rod_once(
+            alpha, dt, dx, n_intervals, r_num, r_den, w_center,
+            scratch.split_at(65).0, cur.split_at_mut(65).0,
+        );
+        t += 2;
+    }
+    if t < total {
+        step_rod_once(
+            alpha, dt, dx, n_intervals, r_num, r_den, w_center,
+            cur.split_at(65).0, out,
+        );
+    } else {
+        copy_rod_buf(cur.split_at(65).0, out);
+    }
+    true
+}

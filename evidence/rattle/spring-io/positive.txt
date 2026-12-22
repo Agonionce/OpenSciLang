@@ -1,0 +1,15 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: 2 targets (1 packages loaded, 0 targets configured)
+Analyzing: 2 targets (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed 2 targets (2 packages loaded, 15 targets configured).
+[13 / 25] [Prepa] Checking the theorem of //osc_spring_io_abc9ac_0_ostreak9/core:openscilang_spring_core ... (4 actions, 0 running)
+[16 / 25] Checking the theorem of //osc_spring_io_abc9ac_0_ostreak9/app:spring_io.o3; 1s linux-sandbox ... (3 actions, 2 running)
+[19 / 25] Checking the verdict of //osc_spring_io_abc9ac_0_ostreak9/app:spring_io.o3; 0s linux-sandbox ... (2 actions running)
+[21 / 25] [Prepa] RattlePublish osc_spring_io_abc9ac_0_ostreak9/app/spring_io
+INFO: Found 2 targets...
+INFO: Elapsed time: 6.074s, Critical Path: 5.91s
+INFO: 25 processes: 9 internal, 16 linux-sandbox.
+INFO: Build completed successfully, 25 total actions

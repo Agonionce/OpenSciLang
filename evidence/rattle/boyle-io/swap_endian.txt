@@ -1,0 +1,43 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_boyle_io_xolqqc7s/app:boyle_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_boyle_io_xolqqc7s/app:boyle_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_boyle_io_xolqqc7s/app:boyle_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_boyle_io_xolqqc7s/app:boyle_io; 0s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_boyle_io_xolqqc7s/app:boyle_io; 2s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_boyle_io_xolqqc7s/app/BUILD.bazel:3:14: Checking the theorem of //osc_boyle_io_xolqqc7s/app:boyle_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_boyle_io_xolqqc7s/app:boyle_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name boyle_io --output bazel-out/k8-fastbuild/bin/osc_boyle_io_xolqqc7s/app/boyle_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind only (…)`: it then reads no others
+   --> osc_boyle_io_xolqqc7s/app/proofs/Lib.antt:156:9
+    |
+156 |         grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h_b0),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` stopped at its own limit of distance from the text at which lemmas are taken, so the goal may hold. By the facts that it had used, the goal fails, where it asks for `get_or (set (set (set (set (set (set (set (set known.loop-index.dst known.pos.result known.eval_boyle_frame-res.result.0) (known.pos.result + 1) known.eval_boyle_frame-res.result.1) (known.pos.result + 2) known.b1.result)
+        (known.pos.result + 3) known.b0.result) (known.pos.result + 4) known.b2.result) (known.pos.result + 5) known.q3.result) (known.pos.result + 6) known.den_lo.result) (known.pos.res…`
+      at `known.den_lo.result` = `3`, `known.b1.result` = `1`, `known.eval_boyle_frame-res.result.0` = `2`, `k` = `0`, `known.b0.result` = `0`, `known.den_hi.result` = `0`, `known.q3.result` = `0`, `known.b2.result` = `0`, `known.eval_boyle_frame-res.result.1` = `0`, `known.index.result` = `1`, `known.eval_boyle_frame-res.result.2` = `256`, `known.eval_boyle_frame-res.result.2 / 256` = `1`, and 104
+        more terms
+      the first search took no instance of `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from native.List use set)
+
+error: prove a part of the goal as a lemma of its own, with fewer hypotheses in reach; name the hypotheses that the call needs after `only`, `grind only (…)`: it then reads no others
+   --> osc_boyle_io_xolqqc7s/app/proofs/Lib.antt:157:9
+    |
+157 |         grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h_b1),
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      `grind` stopped at its own limit of distance from the text at which lemmas are taken, so the goal may hold. By the facts that it had used, the goal fails, where it asks for `get_or (set (set (set (set (set (set (set (set known.loop-index.dst known.pos.result known.eval_boyle_frame-res.result.0) (known.pos.result + 1) known.eval_boyle_frame-res.result.1) (known.pos.result + 2) known.b1.result)
+        (known.pos.result + 3) known.b0.result) (known.pos.result + 4) known.b2.result) (known.pos.result + 5) known.q3.result) (known.pos.result + 6) known.den_lo.result) (known.pos.res…`
+      at `known.den_lo.result` = `3`, `known.b0.result` = `1`, `known.eval_boyle_frame-res.result.1` = `1`, `known.eval_boyle_frame-res.result.0` = `2`, `k` = `0`, `known.b1.result` = `0`, `known.den_hi.result` = `0`, `known.q3.result` = `0`, `known.b2.result` = `0`, `known.index.result` = `1`, `known.eval_boyle_frame-res.result.2` = `1`, `known.eval_boyle_frame-res.result.3` = `3`, and 104 more terms
+      the first search took no instance of `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      these don't unfold here, and an `unfolding` line may name them: `RattleSpecs.ThisTarget.usize_bits`
+      (to paste this, add: from native.List use set)
+
+found 2 errors
+Target //osc_boyle_io_xolqqc7s/app:boyle_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.494s, Critical Path: 4.35s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

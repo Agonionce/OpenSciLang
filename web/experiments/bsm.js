@@ -109,11 +109,13 @@
   };
   get("copy-state").onclick = async () => {
     const selection = record;
+    get("manual").hidden = true;
     try {
       await navigator.clipboard.writeText(selection.experiment);
       if (record === selection) get("feedback").textContent = t("Experiment link copied.","已复制实验链接。");
     } catch {
       if (record !== selection) return;
+      get("feedback").textContent = t("Copy the selected link below.","请手动复制下方选中的链接。");
       const link = get("manual");
       link.value = selection.experiment;
       link.hidden = false;

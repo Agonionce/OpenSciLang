@@ -1,0 +1,51 @@
+{
+  "c_o2_u32_stream": {
+    "frames_per_trial": 657920,
+    "max_ms": 3.573,
+    "median_million_frames_per_sec": 341.0,
+    "median_ms": 1.929,
+    "median_ns_per_frame": 2.93,
+    "min_ms": 1.903,
+    "trials": 5,
+    "u32_overflow_mismatches_in_trial": 1960
+  },
+  "c_o2_u64_stream": {
+    "frames_per_trial": 657920,
+    "max_ms": 2.319,
+    "median_million_frames_per_sec": 331.16,
+    "median_ms": 1.987,
+    "median_ns_per_frame": 3.02,
+    "min_ms": 1.925,
+    "trials": 5
+  },
+  "elf_sha256": "b1a7f20957752e7de6906faa1709767296af34cf45a04602b7ec00c64ef767bc",
+  "machine": "x86_64",
+  "methodology": "Streaming binary measurements (verified Rattle ELF and optional C -O2 references) include process startup and full stdin/stdout pipe I/O over identical 4096-byte input / 6144-byte output framing (repeats * 65,792 frames per trial, 1 warmup + N timed trials, env={}, exact full stdout & empty stderr validated after every trial outside the timer). Python float (1 warmup + 5 timed trials) and exact Fraction (1 warmup + 3 timed trials) time pure in-process evaluation over pre-unpacked 65,792 frames with no IPC.",
+  "platform_release": "6.18.58.1-microsoft-standard-WSL2",
+  "python_f64_in_process": {
+    "f64_mismatches_in_corpus": 0,
+    "frames_per_trial": 65792,
+    "median_million_frames_per_sec": 9.4797,
+    "median_ms": 6.94,
+    "median_ns_per_frame": 105.49,
+    "strict_binary32_mismatches_in_corpus": 211,
+    "strict_binary32_order": "non-fused per-op binary32: 2.0 * (s(t1) - s(t0)) with s(t) = v0*t + 0.5*(a*(t*t))",
+    "trials": 5
+  },
+  "python_fraction_in_process": {
+    "frames_per_trial": 65792,
+    "median_million_frames_per_sec": 0.3122,
+    "median_ms": 210.74,
+    "median_ns_per_frame": 3203.12,
+    "trials": 3
+  },
+  "verified_rattle_elf": {
+    "frames_per_trial": 657920,
+    "max_ms": 3.15,
+    "median_million_frames_per_sec": 257.44,
+    "median_ms": 2.556,
+    "median_ns_per_frame": 3.88,
+    "min_ms": 2.215,
+    "trials": 5
+  }
+}

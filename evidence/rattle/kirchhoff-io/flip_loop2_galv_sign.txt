@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_kirchhoff_io_pq8oy7lm/app:kirchhoff_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_kirchhoff_io_pq8oy7lm/app:kirchhoff_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_kirchhoff_io_pq8oy7lm/app:kirchhoff_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_kirchhoff_io_pq8oy7lm/core:openscilang_kirchhoff_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_kirchhoff_io_pq8oy7lm/core/BUILD.bazel:3:15: Checking the theorem of //osc_kirchhoff_io_pq8oy7lm/core:openscilang_kirchhoff_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_kirchhoff_io_pq8oy7lm/core:openscilang_kirchhoff_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kirchhoff_core --output bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_pq8oy7lm/core/openscilang_kirchhoff_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `kvl_bridge_loop2_residual` has goals that its tactic doesn't prove
+  --> osc_kirchhoff_io_pq8oy7lm/core/src/lib.rt:74:1
+   |
+74 | pub fn kvl_bridge_loop2_residual(
+   | ^
+      this-call : ThisCall
+      args : { i2 : ℤ; i4 : ℤ; i5 : ℤ; w2 : ℕ; w4 : ℕ; w5 : ℕ; }
+      ranges : { i2 : InRange (int_sort i16) args.i2; i4 : InRange (int_sort i16) args.i4; i5 : InRange (int_sort i16) args.i5; w2 : args.w2 < (2 ^ 32); w4 : args.w4 < (2 ^ 32); w5 : args.w5 < (2 ^ 32); }
+    goal returns, line 79 : ⟦result ≡ specs.kvl_loop2_res i2 i4 i5 w2 w4 w5⟧ where i2 = args.i2, i4 = args.i4, i5 = args.i5, w2 = args.w2, w4 = args.w4, w5 = args.w5, result = ((args.i2 *ℤ (pos args.w2)) -ℤ (args.i5 *ℤ (pos args.w5))) -ℤ (args.i4 *ℤ (pos args.w4))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_kirchhoff_core.crate.needs use kvl_bridge_loop2_residual-returns-goal
+      pub kvl_bridge_loop2_residual-returns {𝓁} : kvl_bridge_loop2_residual-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      kvl_bridge_loop2_residual-returns known = grind_qf
+
+found 1 error
+Target //osc_kirchhoff_io_pq8oy7lm/app:kirchhoff_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.163s, Critical Path: 2.03s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,55 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_newton_io_08f0d4_5_2kitopcq/app:newton_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_newton_io_08f0d4_5_2kitopcq/app:newton_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_newton_io_08f0d4_5_2kitopcq/app:newton_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_newton_io_08f0d4_5_2kitopcq/core/BUILD.bazel:3:15: Checking the theorem of //osc_newton_io_08f0d4_5_2kitopcq/core:openscilang_newton_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_newton_io_08f0d4_5_2kitopcq/core:openscilang_newton_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton_core --output bazel-out/k8-fastbuild/bin/osc_newton_io_08f0d4_5_2kitopcq/core/openscilang_newton_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_initial_rest` has goals that its tactic doesn't prove
+   --> osc_newton_io_08f0d4_5_2kitopcq/core/src/lib.rt:161:1
+    |
+161 | pub fn is_initial_rest(ux: i16, uy: i16, t: i16) -> bool
+    | ^
+      this-call : ThisCall
+      args : { ux : ℤ; uy : ℤ; t : ℤ; }
+      ranges : { ux : InRange (int_sort i16) args.ux; uy : InRange (int_sort i16) args.uy; t : InRange (int_sort i16) args.t; }
+      valid_duration : { result : Bool; ensures : { value : ⟦((result ≡ true) ↔ specs.ValidDuration t) × (result ≡ specs.valid_duration_b t)⟧ where t = args.t, result = valid_duration.result; }; }
+      after-if-valid_duration : { value : Bool; branch :
+      | inl way
+        if-valid_duration : { is : valid_duration.result ≡ true; }
+        if-ux-eq0 : { is : args.ux ≡ pos 0; }
+        value-is : after-if-valid_duration.value ≡ true
+      | inr way
+        not-then-valid_duration : { branch :
+        | inl way
+          if-valid_duration : { is : valid_duration.result ≡ false; }
+        | inr way
+          if-valid_duration : { is : valid_duration.result ≡ true; }
+          if-ux-eq0 : { is : ¬ (args.ux ≡ pos 0); }
+        }
+        value-is : after-if-valid_duration.value ≡ false
+      }
+    goal returns, line 167 : ⟦((result ≡ true) ↔ specs.InitialRestValid ux uy t) × (result ≡ specs.initial_rest_b ux uy t)⟧ where ux = args.ux, uy = args.uy, t = args.t, result = after-if-valid_duration.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ known.args.uy (RattleIntegers.Integer.pos 0)`, at `known.args.uy` = `RattleIntegers.Integer.pos 1`
+      -- `known.after-if-valid_duration.value` = `std.Bool.true`, `known.args.t` = `RattleIntegers.Integer.pos 1`, `RattleIntegers.Integer.positive_part known.args.t` = `1`, `known.valid_duration.result` = `std.Bool.true`, `Rattle.openscilang_newton_core.specs.valid_duration_b known.args.t`
+      -- = `std.Bool.true`, `known.args.ux` = `RattleIntegers.Integer.pos 0`, `RattleIntegers.Integer.positive_part known.args.uy` = `1`, `RattleIntegers.Integer.negative_part known.args.t` = `0`, `RattleIntegers.Integer.negative_part known.args.ux` = `0`, `RattleIntegers.Integer.positive_part known.args.ux` = `0`, `RattleIntegers.Integer.negative_part known.args.uy` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton_core.crate.needs use is_initial_rest-returns-goal
+      pub is_initial_rest-returns {𝓁} : is_initial_rest-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_initial_rest-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_newton_io_08f0d4_5_2kitopcq/app:newton_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.715s, Critical Path: 1.58s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

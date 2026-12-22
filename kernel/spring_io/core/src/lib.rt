@@ -1,0 +1,208 @@
+//! Verified Stage 2/3 Series/Parallel Linear Spring Composition, Energy Conservation,
+//! Compliance Admissibility, & Eccentric Rigid-Bar Equilibrium core
+//! (`openscilang_spring_core`; Featured Task #19, `spring-compose`;
+//! Hooke 1678 pp. [1]-[4], OpenStax College Physics 2e §16.1, Univ. Phys. Vol. 2 §10.2).
+//!
+//! Evaluates exact `native.Rat` series stiffness, integer-stiffness closure,
+//! u8 mm/N compliance admissibility, AM-GM series/parallel ratio sharpness (>= 4),
+//! eccentric rigid-bar moment equilibrium (level bar vs tilt), and 10% deflection
+//! tolerance in proved overflow-free `u64` arithmetic.
+
+#[total]
+pub fn valid_spring_system(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.ValidSpringSystem k1 k2 force load_a beam_l }
+{
+    k1 > 0 && k2 > 0 && force > 0 && beam_l > 0 && beam_l <= 16383u16 && load_a <= beam_l
+}
+
+#[total]
+pub fn is_series_stiffness_int(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SeriesStiffnessIntRat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let num: u64 = k1q * k2q;
+        let den: u64 = k1q + k2q;
+        let q: u64 = num / den;
+        q * den == num
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_admissible_u8_compliance(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.AdmissibleU8ComplianceRat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let c1: u64 = 1000u64 / k1q;
+        let c2: u64 = 1000u64 / k2q;
+        let ok1: bool = c1 >= 1u64 && c1 <= 255u64 && (c1 * k1q == 1000u64);
+        let ok2: bool = c2 >= 1u64 && c2 <= 255u64 && (c2 * k2q == 1000u64);
+        ok1 && ok2
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_series_parallel_ratio_eq4(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.SeriesParallelRatioEq4Rat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        k1 == k2
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_level_bar_load(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.LevelBarLoadRat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let aq: u64 = load_a as u64;
+        let bq: u64 = (beam_l - load_a) as u64;
+        aq * k1q == bq * k2q
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_bar_tilts_spring1(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.BarTiltsSpring1Rat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let aq: u64 = load_a as u64;
+        let bq: u64 = (beam_l - load_a) as u64;
+        aq * k1q < bq * k2q
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_bar_tilts_spring2(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.BarTiltsSpring2Rat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let aq: u64 = load_a as u64;
+        let bq: u64 = (beam_l - load_a) as u64;
+        bq * k2q < aq * k1q
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn is_load_within_10pct_parallel(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> bool
+    ensures { (result ≡ true) ↔ specs.LoadWithin10PctOfParallelRat k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let aq: u64 = load_a as u64;
+        let bq: u64 = (beam_l - load_a) as u64;
+        let lq: u64 = beam_l as u64;
+        let t1: u64 = aq * k1q;
+        let t2: u64 = bq * k2q;
+        let diff: u64 = if t1 >= t2 { t1 - t2 } else { t2 - t1 };
+        let lhs: u64 = 10u64 * (diff * diff);
+        let rhs: u64 = (k1q * k2q) * (lq * lq);
+        lhs <= rhs
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn k_ser_num_u64(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> u64
+    ensures { result ≡ specs.k_ser_num_spec k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        (k1 as u64) * (k2 as u64)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+pub fn k_ser_den_u64(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> u64
+    ensures { result ≡ specs.k_ser_den_spec k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        (k1 as u64) + (k2 as u64)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+pub fn x_load_num_u64(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> u64
+    ensures { result ≡ specs.x_load_num_spec k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let fq: u64 = force as u64;
+        let aq: u64 = load_a as u64;
+        let bq: u64 = (beam_l - load_a) as u64;
+        fq * (k2q * (bq * bq) + k1q * (aq * aq))
+    } else {
+        0u64
+    }
+}
+
+#[total]
+pub fn x_load_den_u64(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> u64
+    ensures { result ≡ specs.x_load_den_spec k1 k2 force load_a beam_l }
+{
+    if valid_spring_system(k1, k2, force, load_a, beam_l) {
+        let k1q: u64 = k1 as u64;
+        let k2q: u64 = k2 as u64;
+        let lq: u64 = beam_l as u64;
+        (k1q * k2q) * (lq * lq)
+    } else {
+        0u64
+    }
+}
+
+#[total]
+fn mask_bit(cond_val: bool, bit: u8) -> u8
+    ensures { result ≡ specs.flag_bit cond_val bit }
+{
+    if cond_val { bit } else { 0u8 }
+}
+
+/// Evaluates all 8 anti-cheating `native.Rat` spring-composition status bits in a single `u8`.
+#[total]
+pub fn evaluate_spring_flags(k1: u16, k2: u16, force: u16, load_a: u16, beam_l: u16) -> u8
+    ensures { result ≡ specs.spring_flags_spec k1 k2 force load_a beam_l }
+{
+    let b0: u8 = mask_bit(valid_spring_system(k1, k2, force, load_a, beam_l), 1u8);
+    let b1: u8 = mask_bit(is_series_stiffness_int(k1, k2, force, load_a, beam_l), 2u8);
+    let b2: u8 = mask_bit(is_admissible_u8_compliance(k1, k2, force, load_a, beam_l), 4u8);
+    let b3: u8 = mask_bit(is_series_parallel_ratio_eq4(k1, k2, force, load_a, beam_l), 8u8);
+    let b4: u8 = mask_bit(is_level_bar_load(k1, k2, force, load_a, beam_l), 16u8);
+    let b5: u8 = mask_bit(is_bar_tilts_spring1(k1, k2, force, load_a, beam_l), 32u8);
+    let b6: u8 = mask_bit(is_bar_tilts_spring2(k1, k2, force, load_a, beam_l), 64u8);
+    let b7: u8 = mask_bit(is_load_within_10pct_parallel(k1, k2, force, load_a, beam_l), 128u8);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}

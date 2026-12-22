@@ -1,0 +1,132 @@
+-- Specifications for Stage 3D: streaming verified Galileo odd-number law & kinematics ELF (`galileo_io`).
+--
+-- Anti-cheating invariant:
+--   1. `step0_pos_b` evaluates `step_disp_rat v0 a dt 0 > 0` directly in `native.Rat` (Q),
+--      anchoring status classification to first-principles rational kinematics `s(t) = v0*t + (1/2)*a*t^2`.
+--   2. `frame_doubled` uses `step_doubled_disp v0 a dt k = 2*s((k+1)*dt) - 2*s(k*dt)` directly;
+--      no odd-number formula (2*k + 1) or trapezoid formula appears in either core/specs or app/specs.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌-◌, ◌/◌, ◌≤◌
+from Rattle.openscilang_galileo_core.specs use step_disp_rat, step_doubled_disp
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.List use length
+from native.Rat use leb as rat_leb, nat
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Decidable zero check on N (true iff n == 0).
+abbrev pub nat_zero_b : ℕ → Bool
+nat_zero_b zero = true
+nat_zero_b (suc _) = false
+
+-- Exact decidable rational positivity of first-step displacement in Q:
+-- true iff step_disp_rat v0 a dt 0 = v0*dt + (1/2)*a*dt^2 > 0 in Q.
+abbrev pub step0_pos_b : ℕ → ℕ → ℕ → Bool
+step0_pos_b v0 a dt = cond (rat_leb (step_disp_rat v0 a dt 0) (nat 0)) false true
+
+-- Three-way disjoint Galileo frame classification:
+--   1 = non-degenerate rest kinematics (v0 == 0 and step_disp_rat 0 a dt 0 > 0 in Q),
+--   2 = non-zero initial velocity (v0 > 0 and step_disp_rat v0 a dt 0 > 0 in Q),
+--   0 = degenerate zero first-step displacement (step_disp_rat v0 a dt 0 <= 0 in Q).
+abbrev pub frame_status : ℕ → ℕ → ℕ → ℕ
+frame_status v0 a dt = cond (step0_pos_b v0 a dt) (cond (nat_zero_b v0) 1 2) 0
+
+-- Exact doubled step displacement 2 * Δs_k = 2*s((k+1)*dt) - 2*s(k*dt).
+abbrev pub frame_doubled : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_doubled v0 a dt k = step_doubled_disp v0 a dt k
+
+-- 5-byte little-endian decomposition (u40) for values up to 8,473,212,675 < 2^40.
+abbrev pub byte0 : ℕ → ℕ
+byte0 v = v - 256 * (v / 256)
+
+abbrev pub byte1 : ℕ → ℕ
+byte1 v = (v / 256) - 256 * ((v / 256) / 256)
+
+abbrev pub byte2 : ℕ → ℕ
+byte2 v = ((v / 256) / 256) - 256 * (((v / 256) / 256) / 256)
+
+abbrev pub byte3 : ℕ → ℕ
+byte3 v = (((v / 256) / 256) / 256) - 256 * ((((v / 256) / 256) / 256) / 256)
+
+abbrev pub byte4 : ℕ → ℕ
+byte4 v = (((v / 256) / 256) / 256) / 256
+
+-- Exact stream transformation: 4-byte frames -> 6-byte outputs [status, b0, b1, b2, b3, b4];
+-- any trailing 1..3 bytes at the end of a partial prefix are carried until complete (or rejected at EOF).
+abbrev pub encode_frames : List ℕ → List ℕ
+encode_frames [] = []
+encode_frames [ _ ] = []
+encode_frames [ _, _ ] = []
+encode_frames [ _, _, _ ] = []
+encode_frames (v0 ∷ a ∷ dt ∷ k ∷ rest) =
+    frame_status v0 a dt
+    ∷ byte0 (frame_doubled v0 a dt k)
+    ∷ byte1 (frame_doubled v0 a dt k)
+    ∷ byte2 (frame_doubled v0 a dt k)
+    ∷ byte3 (frame_doubled v0 a dt k)
+    ∷ byte4 (frame_doubled v0 a dt k)
+    ∷ encode_frames rest
+
+-- Trailing unpaired bytes modulo 4 (length 0..3).
+abbrev pub rem_tail : List ℕ → List ℕ
+rem_tail [] = []
+rem_tail (b0 ∷ []) = [ b0 ]
+rem_tail (b0 ∷ b1 ∷ []) = [ b0, b1 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ []) = [ b0, b1, b2 ]
+rem_tail (_ ∷ _ ∷ _ ∷ _ ∷ rest) = rem_tail rest
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- All stdout bytes written so far plus `waiting` match exact Galileo frame encoding
+-- of all complete 4-byte frames read from stdin so far.
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_frames (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 6144.
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 6144)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, total stdin bytes a multiple of 4, every frame written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (rem_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated non-multiple-of-4 input (exit 1): EOF reached with 1..3 dangling bytes, all prior frames written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × (1 ≤ length (rem_tail (bytes_in 0 calls)))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)

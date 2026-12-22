@@ -1,0 +1,506 @@
+{
+  "allow_nonpos_duration": {
+    "bazel_exit": 1,
+    "log_sha256": "a0db6bce5e34bf9da84b95c467030006e8ac08665c3417095efb28e6db7e4967",
+    "package": "osc_newton_io_08f0d4_1_x4cva5pa",
+    "staged_sha256": {
+      "app/BUILD.bazel": "58cf4ed2973bc2157eeeb0865533a0ae3bd4baaf505b25e71e0c585ff13144dd",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "36e4f58574a7590168ad8b0ada2f28c3a6a56ac19d556f5bdbff2fade0b5a580"
+    }
+  },
+  "bazel": "bazel 9.3.1",
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "87cc5ef1d98e8ea610dd23ffe9f486ab37100c35197adb8abe6129a5daf75a3c",
+    "package": "osc_newton_io_08f0d4_9_y71afhvf",
+    "staged_sha256": {
+      "app/BUILD.bazel": "2ae552a1a2eebecda6bc3c7f4cb63bcfa70679ebcb9e7eb37c96f07f44563126",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "cf379156e051f25fd18eb9c91773d75eb92268aa9e926f5f2979348c389a96ce",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "429f041f58a8a0654a3cb695eb99add959d4b7eaa790859a562067abedfedda1"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "replay_newton_io.py": "5ff30cd1bf2322a1cc8524924533b7669a72cd566a43bfbe83bde3f49bca091e",
+    "verify_newton_io.py": "acdc6cf8ad54f2f085997f342fbce0fdcdd95eb68f210cd55865e1a75bf18007"
+  },
+  "drop_cross_term_cosines": {
+    "bazel_exit": 1,
+    "log_sha256": "2829e51d3a4fed1b9190967a3c11bd6abb5e2e2b782d7cd261ceea6a125a4df8",
+    "package": "osc_newton_io_08f0d4_2_7xcgu826",
+    "staged_sha256": {
+      "app/BUILD.bazel": "609bdff330385b429c3756f2a7ef399fb3ed4058d033b81e72718c065db69eff",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "d3aa7166ef9e3df578df45f4826d74aa1abb6fa4ee3fab43350da4ac17c1b426"
+    }
+  },
+  "event": "local_newton_io_dual_program_check",
+  "flags": [
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false"
+  ],
+  "i32_overflow_narrow": {
+    "bazel_exit": 1,
+    "log_sha256": "b73a6de8763d4a3aa74f0122fd178bba738582ec739f3c3a79f6db40ec1bf697",
+    "package": "osc_newton_io_08f0d4_4_w947xy2t",
+    "staged_sha256": {
+      "app/BUILD.bazel": "c2b9f865006f809560335ae5472cddacad81ae2d2431327132870538cb41c617",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "50a29f9cf9cd0b41a0c8d5ade07fade741d99db0da3cbef0865d2500b2b65209"
+    }
+  },
+  "inputs_sha256": {
+    "app/BUILD.bazel": "9cb50d2345b9a5f0e252b4b1ac2387ea0673426796b7a2400cab5dd00ebbf6b7",
+    "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+    "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+    "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+    "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+    "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+    "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+    "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+    "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+    "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+    "core/src/lib.rt": "429f041f58a8a0654a3cb695eb99add959d4b7eaa790859a562067abedfedda1"
+  },
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "bazel_exit": 0,
+    "benchmark_sha256": "73c5b0abd80895d06b90295c09b7c18dcd48d228f6af900ce4cae809c42e32fc",
+    "dual_profile_byte_identical_replay": true,
+    "elf_bytes": 83816,
+    "elf_sha256": "9ee786d0ca3a3c21fcdcd1755fd07132bf06d463ceb04011a67d048845e026b5",
+    "entry": "0x3800",
+    "execution_log_sha256": "746f3bec290c03067a11ef1baab44777e4a2589ab3b9e6764e31df9dbd45fefc",
+    "log_sha256": "f6154ccb4b58b2546da7cf5584d6891268e3f9e8683dbade826036fe1642adcf",
+    "o3": {
+      "elf_bytes": 63520,
+      "elf_sha256": "33f5bbae04c9b4e964977313d89cfced7b76b44a8892f0e3231e4306d111a9cd",
+      "entry": "0x3990",
+      "fallback": false,
+      "o3": true,
+      "proved": true,
+      "replay": {
+        "corpus_counts": {
+          "acute": 31028,
+          "ccw_oriented": 26657,
+          "collinear": 2176,
+          "initial_rest": 16565,
+          "invalid": 8114,
+          "obtuse": 24476,
+          "orthogonal": 2174,
+          "strict_scalar_add_gap": 56582,
+          "valid": 57678
+        },
+        "corpus_frames": 65792,
+        "corpus_input_sha256": "2a033f59bd9d3f181add58df949ff04e5571e15ce8826df44d1f790b0bfb36ac",
+        "corpus_output_sha256": "cc3efadfd99d1740390d67d44036c456bb7a6159d1fa69f59238b3efbf54f703",
+        "dev_full_exit_2_checked": true,
+        "initial_rest_grid_cases": 31250,
+        "initial_rest_grid_rest_cases": 1250,
+        "irregular_pipe_frames": 512,
+        "transcript_sha256": "7b4c377e0e88d08adbde1789dfda2ba3786f32548da5125b2bbc767624f8e3a5",
+        "truncated_tail_lengths_tested": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ],
+        "witness_summary": {
+          "witness_output_sha256": "d284ab62a43a4da0a6a843907b49ee0de4d57d9c98c10eaab8bf6d4c78e1faee",
+          "witnesses": {
+            "clockwise_obtuse_abdc": {
+              "cross_sq": 144,
+              "diff_norm_sq": 34,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xc9",
+              "res_norm_sq": 18
+            },
+            "codirectional_sharp_triangle": {
+              "cross_sq": 0,
+              "diff_norm_sq": 25,
+              "drift_gap_sq": 0,
+              "flags_hex": "0x55",
+              "res_norm_sq": 225
+            },
+            "f32_dot_false_orthogonality": {
+              "cross_sq": 288300751338602500,
+              "diff_norm_sq": 1073872900,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xc5",
+              "res_norm_sq": 1073872904
+            },
+            "f64_near_collinear_cancellation": {
+              "cross_sq": 1,
+              "diff_norm_sq": 1,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xe5",
+              "res_norm_sq": 4294574093
+            },
+            "f64_near_collinear_large_diag": {
+              "cross_sq": 1,
+              "diff_norm_sq": 2,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xc5",
+              "res_norm_sq": 8588886050
+            },
+            "i32_overflow_boundary_neg32768": {
+              "cross_sq": 0,
+              "diff_norm_sq": 2147483648,
+              "drift_gap_sq": 0,
+              "flags_hex": "0x53",
+              "res_norm_sq": 2147483648
+            },
+            "initial_rest_counterexample_u10": {
+              "cross_sq": 64,
+              "diff_norm_sq": 20,
+              "drift_gap_sq": 1,
+              "flags_hex": "0xa3",
+              "res_norm_sq": 20
+            },
+            "latin_editions_oblique_29_ne_17": {
+              "cross_sq": 36,
+              "diff_norm_sq": 5,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xe5",
+              "res_norm_sq": 29
+            },
+            "max_cross_sq_and_drift_u64": {
+              "cross_sq": 4611545282012774400,
+              "diff_norm_sq": 4294836225,
+              "drift_gap_sq": 2305702273872822272,
+              "flags_hex": "0xa5",
+              "res_norm_sq": 4294967297
+            },
+            "negative_duration_rejected": {
+              "cross_sq": 0,
+              "diff_norm_sq": 0,
+              "drift_gap_sq": 0,
+              "flags_hex": "0x00",
+              "res_norm_sq": 0
+            },
+            "opposing_cancellation_3_neg3": {
+              "cross_sq": 0,
+              "diff_norm_sq": 36,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xd9",
+              "res_norm_sq": 0
+            },
+            "principia_3_4_5_orthogonal": {
+              "cross_sq": 144,
+              "diff_norm_sq": 25,
+              "drift_gap_sq": 0,
+              "flags_hex": "0xe3",
+              "res_norm_sq": 25
+            },
+            "u32_wrap_zero_double_min": {
+              "cross_sq": 0,
+              "diff_norm_sq": 0,
+              "drift_gap_sq": 0,
+              "flags_hex": "0x55",
+              "res_norm_sq": 8589934592
+            },
+            "zero_duration_rejected": {
+              "cross_sq": 0,
+              "diff_norm_sq": 0,
+              "drift_gap_sq": 0,
+              "flags_hex": "0x00",
+              "res_norm_sq": 0
+            }
+          }
+        }
+      },
+      "target": "app:newton_io.o3",
+      "theorem_sha256": "83f896493f02669ea643d996f5e91382960ca5d9dd7606b00670730516222586",
+      "whole_program": true
+    },
+    "package": "osc_newton_io_08f0d4_0_mrks73ez",
+    "replay": {
+      "corpus_counts": {
+        "acute": 31028,
+        "ccw_oriented": 26657,
+        "collinear": 2176,
+        "initial_rest": 16565,
+        "invalid": 8114,
+        "obtuse": 24476,
+        "orthogonal": 2174,
+        "strict_scalar_add_gap": 56582,
+        "valid": 57678
+      },
+      "corpus_frames": 65792,
+      "corpus_input_sha256": "2a033f59bd9d3f181add58df949ff04e5571e15ce8826df44d1f790b0bfb36ac",
+      "corpus_output_sha256": "cc3efadfd99d1740390d67d44036c456bb7a6159d1fa69f59238b3efbf54f703",
+      "dev_full_exit_2_checked": true,
+      "initial_rest_grid_cases": 31250,
+      "initial_rest_grid_rest_cases": 1250,
+      "irregular_pipe_frames": 512,
+      "transcript_sha256": "7b4c377e0e88d08adbde1789dfda2ba3786f32548da5125b2bbc767624f8e3a5",
+      "truncated_tail_lengths_tested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "witness_summary": {
+        "witness_output_sha256": "d284ab62a43a4da0a6a843907b49ee0de4d57d9c98c10eaab8bf6d4c78e1faee",
+        "witnesses": {
+          "clockwise_obtuse_abdc": {
+            "cross_sq": 144,
+            "diff_norm_sq": 34,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xc9",
+            "res_norm_sq": 18
+          },
+          "codirectional_sharp_triangle": {
+            "cross_sq": 0,
+            "diff_norm_sq": 25,
+            "drift_gap_sq": 0,
+            "flags_hex": "0x55",
+            "res_norm_sq": 225
+          },
+          "f32_dot_false_orthogonality": {
+            "cross_sq": 288300751338602500,
+            "diff_norm_sq": 1073872900,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xc5",
+            "res_norm_sq": 1073872904
+          },
+          "f64_near_collinear_cancellation": {
+            "cross_sq": 1,
+            "diff_norm_sq": 1,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xe5",
+            "res_norm_sq": 4294574093
+          },
+          "f64_near_collinear_large_diag": {
+            "cross_sq": 1,
+            "diff_norm_sq": 2,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xc5",
+            "res_norm_sq": 8588886050
+          },
+          "i32_overflow_boundary_neg32768": {
+            "cross_sq": 0,
+            "diff_norm_sq": 2147483648,
+            "drift_gap_sq": 0,
+            "flags_hex": "0x53",
+            "res_norm_sq": 2147483648
+          },
+          "initial_rest_counterexample_u10": {
+            "cross_sq": 64,
+            "diff_norm_sq": 20,
+            "drift_gap_sq": 1,
+            "flags_hex": "0xa3",
+            "res_norm_sq": 20
+          },
+          "latin_editions_oblique_29_ne_17": {
+            "cross_sq": 36,
+            "diff_norm_sq": 5,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xe5",
+            "res_norm_sq": 29
+          },
+          "max_cross_sq_and_drift_u64": {
+            "cross_sq": 4611545282012774400,
+            "diff_norm_sq": 4294836225,
+            "drift_gap_sq": 2305702273872822272,
+            "flags_hex": "0xa5",
+            "res_norm_sq": 4294967297
+          },
+          "negative_duration_rejected": {
+            "cross_sq": 0,
+            "diff_norm_sq": 0,
+            "drift_gap_sq": 0,
+            "flags_hex": "0x00",
+            "res_norm_sq": 0
+          },
+          "opposing_cancellation_3_neg3": {
+            "cross_sq": 0,
+            "diff_norm_sq": 36,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xd9",
+            "res_norm_sq": 0
+          },
+          "principia_3_4_5_orthogonal": {
+            "cross_sq": 144,
+            "diff_norm_sq": 25,
+            "drift_gap_sq": 0,
+            "flags_hex": "0xe3",
+            "res_norm_sq": 25
+          },
+          "u32_wrap_zero_double_min": {
+            "cross_sq": 0,
+            "diff_norm_sq": 0,
+            "drift_gap_sq": 0,
+            "flags_hex": "0x55",
+            "res_norm_sq": 8589934592
+          },
+          "zero_duration_rejected": {
+            "cross_sq": 0,
+            "diff_norm_sq": 0,
+            "drift_gap_sq": 0,
+            "flags_hex": "0x00",
+            "res_norm_sq": 0
+          }
+        }
+      }
+    },
+    "staged_sha256": {
+      "app/BUILD.bazel": "14ce934628c3cafb8420edc499bb401630047d86830a95b6c20edb0cdbf9c616",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "429f041f58a8a0654a3cb695eb99add959d4b7eaa790859a562067abedfedda1"
+    },
+    "theorem_sha256": "83f896493f02669ea643d996f5e91382960ca5d9dd7606b00670730516222586"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "status_truncated": {
+    "bazel_exit": 1,
+    "log_sha256": "2e8ab1c1cd01197f29f88401570da0968d3a46325397019ba6b142c300108f01",
+    "package": "osc_newton_io_08f0d4_8_bd7mdgks",
+    "staged_sha256": {
+      "app/BUILD.bazel": "2d3995ed0576324905eb8837195112a7301760955c0ffb8f16513916b3b73e35",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "3618b8f5647144c8879366f1c017c6279a88a32e4d9d004297881090d0f342e0",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "429f041f58a8a0654a3cb695eb99add959d4b7eaa790859a562067abedfedda1"
+    }
+  },
+  "swap_endian": {
+    "bazel_exit": 1,
+    "log_sha256": "0b26a604d183459a28560bbde10c6bcec8dcd511f621f55c6a217c44fd1d6b4e",
+    "package": "osc_newton_io_08f0d4_7_t6d6za7k",
+    "staged_sha256": {
+      "app/BUILD.bazel": "b19002fb62a2669dbc33d10d6975511a61a105d77ca436a15c9be3fa960516fb",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "7d7ccb121ead9df0b52b79cc871d319ca86f32c4706e12d755658fa6834a2f5e"
+    }
+  },
+  "swap_sum_diff_sign": {
+    "bazel_exit": 1,
+    "log_sha256": "fa29940b69929128a55a7f61315e6232df627e5309b4a31cfbccb6312f83a212",
+    "package": "osc_newton_io_08f0d4_3_5oc132ku",
+    "staged_sha256": {
+      "app/BUILD.bazel": "740b049d433d0c4727987576982fe1933537c1f346bd1a67a0746e5cd50be5a6",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "a68c1eea0d396184077c0b49868e68ddff0a103a31cca0340417e20a2fc6dfec"
+    }
+  },
+  "wrong_initial_rest_drop_uy": {
+    "bazel_exit": 1,
+    "log_sha256": "55dc1eaf2188704a0bda5b616d9803452309a4511bf36a5b6473c9896db884c3",
+    "package": "osc_newton_io_08f0d4_5_2kitopcq",
+    "staged_sha256": {
+      "app/BUILD.bazel": "254ef9add025489edcc89fb086ef478899b1268bb42c7373f25af51be8a97b3e",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "3566fa212a31e4ead5e6d87a00e90e8ea1e9020d4852540f0d151e9cb83e160e"
+    }
+  },
+  "wrong_scalar_gap_drop_obtuse": {
+    "bazel_exit": 1,
+    "log_sha256": "47b847f42ec25cbe422177bc5faec0d6be25a57c559dd33a612a11f6d9f6ba29",
+    "package": "osc_newton_io_08f0d4_6_ycpu8p0j",
+    "staged_sha256": {
+      "app/BUILD.bazel": "ea654258fb29b63a1dbc1609a4c3818da7e3f93fde4e90f44f747ef3a3d954bf",
+      "app/proofs/Events.antt": "5f031708d554cdb9179f3f85813c93b45ce6c40199a391f4a8b70da0aa1e890e",
+      "app/proofs/Guarantee.antt": "0b27a3b9c4f610c2949c38764fd389ef9cfd9b25a36979c4eebd409292cffc90",
+      "app/proofs/Invariants.antt": "5b706ce854aaf2aec5390d923e4987b6292004ec4937244c69e536b16ebcf5c1",
+      "app/proofs/Lib.antt": "30af892febcb1da32566a0778d50f6b4854e4ac611de6dcf48e5d313837c4741",
+      "app/specs/Lib.antt": "d89e122e035dea2ce33b99657169de123cc1d97c58b7ad3938ec4390e2dac15d",
+      "app/src/main.rt": "220b3d4bc90ffa7802eadcf5f411bb70768d88b7ee9ec48122dd7f19c37e880e",
+      "core/BUILD.bazel": "c5bd7d9b9a9d42e34131e6cb3e57e4dcd6cc107d45e57578edb961c72968cb9c",
+      "core/proofs/Lib.antt": "c8b6b44163e4b5a2bc2d53285c547278d4ab9491ba972d30f925fb14bbc6d2e5",
+      "core/specs/Lib.antt": "c33aaeca58bd8e9a2cdb5c0ecffce754eee0d2cf9201febfcb9cfa96f2a673b8",
+      "core/src/lib.rt": "8ff82447deb275c341ea6dfe2f946c518510f154ccea15cadccd45f40e7b8754"
+    }
+  }
+}

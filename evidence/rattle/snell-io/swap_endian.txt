@@ -1,0 +1,42 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_snell_io_23dxzoxa/app:snell_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_snell_io_23dxzoxa/app:snell_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_snell_io_23dxzoxa/app:snell_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_snell_io_23dxzoxa/app:snell_io; 0s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_snell_io_23dxzoxa/app:snell_io; 2s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_snell_io_23dxzoxa/app/BUILD.bazel:3:14: Checking the theorem of //osc_snell_io_23dxzoxa/app:snell_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_snell_io_23dxzoxa/app:snell_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name snell_io --output bazel-out/k8-fastbuild/bin/osc_snell_io_23dxzoxa/app/snell_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> osc_snell_io_23dxzoxa/app/proofs/Lib.antt:94:13
+   |
+94 |             grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h0, h1, h2, h3, h_lo),
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `leb`, `◌//◌`, `native.Rat.◌*◌`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or known.match-snell_refract_exact.dst (4 * k + 1) 0 ≡ cond (cond (cond (nat_pos_b (get_or known.args.src.now (4 * k) 0)) (cond (nat_pos_b (get_or known.args.src.now (4 * k + 1) 0))
+        (cond (nat_pos_b (get_or known.args.src.now (4 * k + 3) 0)) (leb (get_or known.args.src.now (4 * k + 2) 0 // get_or known.args.src.now (4 * k + 3) 0) (1 // 1)) false) false) false) (leb (native.Rat.◌*◌ (nativ…`
+      at `get_or known.match-snell_refract_exact.dst (4 * k + 1) 0` = `2`, `get_or known.args.src.now (4 * k) 0` = `2`, `nat_pos_b (get_or known.args.src.now (4 * k) 0)` = `true`, `k` = `0`, `length known.loop-index.dst` = `4`, `known.args.frames` = `1`, `known.element-src.value` = `2`, `known.element-src-2.value` = `3`, `known.element-src-4.value` = `1`, `nat_pos_b known.element-src.value` = `true`,
+        `nat_pos_b known.element-src-2.value` = `true`, `nat_pos_b known.element-src-4.value` = `true`, and 62 more terms
+      the first search took no instance of `known.ranges-match-snell_refract_exact.dst-items`, `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from Rattle.snell_io.specs use nat_pos_b; from native.Rat use leb, ◌//◌; from std.Bool use cond)
+
+error: list a lemma about the terms that it did not look into, or the instance that you need, `grind (h a)` — `grind` found no proof.
+  --> osc_snell_io_23dxzoxa/app/proofs/Lib.antt:95:13
+   |
+95 |             grind (get_or-set_same, get_or-set-ne, length-set, h_done, h_len_dst, h0, h1, h2, h3, h_hi),
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      It did not look into `leb`, `◌//◌`, `native.Rat.◌*◌`, nor every instance of a hypothesis that holds for all values of a variable, so these may not break the goal: the goal fails, where it asks for `get_or known.match-snell_refract_exact.dst (4 * k + 2) 0 ≡ cond (cond (cond (nat_pos_b (get_or known.args.src.now (4 * k) 0)) (cond (nat_pos_b (get_or known.args.src.now (4 * k + 1) 0))
+        (cond (nat_pos_b (get_or known.args.src.now (4 * k + 3) 0)) (leb (get_or known.args.src.now (4 * k + 2) 0 // get_or known.args.src.now (4 * k + 3) 0) (1 // 1)) false) false) false) (leb (native.Rat.◌*◌ (nativ…`
+      at `get_or known.match-snell_refract_exact.dst (4 * k + 2) 0` = `2`, `get_or known.args.src.now (4 * k) 0` = `2`, `nat_pos_b (get_or known.args.src.now (4 * k) 0)` = `true`, `k` = `0`, `length known.loop-index.dst` = `4`, `known.args.frames` = `1`, `known.element-src.value` = `2`, `known.element-src-2.value` = `3`, `known.element-src-4.value` = `1`, `nat_pos_b known.element-src.value` = `true`,
+        `nat_pos_b known.element-src-2.value` = `true`, `nat_pos_b known.element-src-4.value` = `true`, and 61 more terms
+      the first search took no instance of `known.ranges-match-snell_refract_exact.dst-items`, `known.ranges.dst-items` (if the goal needs one, list it with its arguments)
+      (to paste this, add: from Rattle.snell_io.specs use nat_pos_b; from native.Rat use leb, ◌//◌; from std.Bool use cond)
+
+found 2 errors
+Target //osc_snell_io_23dxzoxa/app:snell_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 4.513s, Critical Path: 4.37s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

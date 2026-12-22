@@ -1,0 +1,56 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_spring_l6gl4qly:openscilang_spring (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_spring_l6gl4qly:openscilang_spring (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_spring_l6gl4qly:openscilang_spring (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_spring_l6gl4qly/BUILD.bazel:3:15: Checking the theorem of //openscilang_spring_l6gl4qly:openscilang_spring failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_spring_l6gl4qly:openscilang_spring) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring --output bazel-out/k8-fastbuild/bin/openscilang_spring_l6gl4qly/openscilang_spring.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `parallel_load_share_exact` has goals that its tactic doesn't prove
+   --> openscilang_spring_l6gl4qly/src/lib.rt:162:1
+    |
+162 | pub fn parallel_load_share_exact(f: u16, k1: u16, k2: u16) -> Option<(u32, u32, u32)>
+    | ^
+      this-call : ThisCall
+      args : { f : ℕ; k1 : ℕ; k2 : ℕ; }
+      ranges : { f : args.f < (2 ^ 16); k1 : args.k1 < (2 ^ 16); k2 : args.k2 < (2 ^ 16); }
+      if-k1-gt0 : { is : 0 < args.k1; }
+      if-k2-gt0 : { is : 0 < args.k2; }
+      f1n : { result : ℕ; is : f1n.result ≡ args.f; range : f1n.result < (2 ^ 32); }
+      -- no longer known: if-k1-gt0, if-k2-gt0, f1n
+      after-if-k1-gt0 : { value : option-Option-Value (TupleOf (cons ℕ (cons ℕ (cons ℕ nil)))); branch :
+      | inl way
+        if-k1-gt0 : { is : 0 < args.k1; }
+        if-k2-gt0 : { is : 0 < args.k2; }
+        f1n : { result : ℕ; is : f1n.result ≡ args.f; range : f1n.result < (2 ^ 32); }
+        f2n : { result : ℕ; is : f2n.result ≡ args.f; range : f2n.result < (2 ^ 32); }
+        value-is : after-if-k1-gt0.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ (cons ℕ nil)))) { 0 = f1n.result; 1 = f2n.result; 2 = 2; }
+      | inr way
+        not-then-k1-gt0 : { branch :
+        | inl way
+          if-k1-gt0 : { is : args.k1 ≤ 0; }
+        | inr way
+          if-k1-gt0 : { is : 0 < args.k1; }
+          if-k2-gt0 : { is : args.k2 ≤ 0; }
+        }
+        value-is : after-if-k1-gt0.value ≡ option-Option-make-None (TupleOf (cons ℕ (cons ℕ (cons ℕ nil))))
+      }
+      ranges-after-if-k1-gt0 : { value-variants : { Some : (this-field-0 : TupleOf (cons ℕ (cons ℕ (cons ℕ nil)))) → (after-if-k1-gt0.value ≡ option-Option-make-Some (TupleOf (cons ℕ (cons ℕ (cons ℕ nil)))) this-field-0) → BothFacts (this-field-0.0 < (2 ^ 32)) (BothFacts (this-field-0.1 < (2 ^ 32)) (this-field-0.2 < (2 ^ 32))); }; }
+    goal returns, line 177 : ⟦elim result [ | Some q ↦ specs.ParallelLoadShareRat f k1 k2 q.0 q.1 q.2 | None ↦ ¬ ((0 < k1) × (0 < k2)) ]⟧ where f = args.f, k1 = args.k1, k2 = args.k2, result = after-if-k1-gt0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring.crate.needs use parallel_load_share_exact-returns-goal
+      pub parallel_load_share_exact-returns {𝓁} : parallel_load_share_exact-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      parallel_load_share_exact-returns known = grind_qf
+
+found 1 error
+Target //openscilang_spring_l6gl4qly:openscilang_spring failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.163s, Critical Path: 1.04s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

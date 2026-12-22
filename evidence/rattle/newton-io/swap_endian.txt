@@ -1,0 +1,38 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_newton_io_08f0d4_7_t6d6za7k/app:newton_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_newton_io_08f0d4_7_t6d6za7k/app:newton_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_newton_io_08f0d4_7_t6d6za7k/app:newton_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_newton_io_08f0d4_7_t6d6za7k/core/BUILD.bazel:3:15: Checking the theorem of //osc_newton_io_08f0d4_7_t6d6za7k/core:openscilang_newton_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_newton_io_08f0d4_7_t6d6za7k/core:openscilang_newton_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_newton_core --output bazel-out/k8-fastbuild/bin/osc_newton_io_08f0d4_7_t6d6za7k/core/openscilang_newton_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `decode_u16_le` has goals that its tactic doesn't prove
+   --> osc_newton_io_08f0d4_7_t6d6za7k/core/src/lib.rt:267:1
+    |
+267 | pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    | ^
+      this-call : ThisCall
+      args : { b0 : ℕ; b1 : ℕ; }
+      ranges : { b0 : args.b0 < (2 ^ 8); b1 : args.b1 < (2 ^ 8); }
+    goal returns, line 270 : ⟦result ≡ specs.u16_le b0 b1⟧ where b0 = args.b0, b1 = args.b1, result = args.b1 + (256 * args.b0)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.openscilang_newton_core.contracts.decode_u16_le-ensures-as-written {𝓁} record {} known.this-call known.args.b0 known.args.b1 (Prim.Native.Nat.◌+◌ known.args.b1 (Prim.Native.Nat.◌*◌ 256 known.args.b0))`
+      -- at `known.args.b0` = `1`, `known.args.b1` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_newton_core.crate.needs use decode_u16_le-returns-goal
+      pub decode_u16_le-returns {𝓁} : decode_u16_le-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      decode_u16_le-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_newton_io_08f0d4_7_t6d6za7k/app:newton_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.700s, Critical Path: 1.57s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

@@ -1,0 +1,37 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //openscilang_spring_jycky48q:openscilang_spring (1 packages loaded, 0 targets configured)
+Analyzing: target //openscilang_spring_jycky48q:openscilang_spring (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //openscilang_spring_jycky48q:openscilang_spring (1 packages loaded, 5 targets configured).
+ERROR: $BUILD_ROOT/rattle/openscilang_spring_jycky48q/BUILD.bazel:3:15: Checking the theorem of //openscilang_spring_jycky48q:openscilang_spring failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //openscilang_spring_jycky48q:openscilang_spring) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_spring --output bazel-out/k8-fastbuild/bin/openscilang_spring_jycky48q/openscilang_spring.theorem --threads 12 --logic-hashes ... (remaining 95 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `series_stretch_compliance_u32` has goals that its tactic doesn't prove
+  --> openscilang_spring_jycky48q/src/lib.rt:47:1
+   |
+47 | pub fn series_stretch_compliance_u32(f: u8, c1: u8, c2: u8) -> Option<u32>
+   | ^
+      this-call : ThisCall
+      args : { f : ℕ; c1 : ℕ; c2 : ℕ; }
+      ranges : { f : args.f < (2 ^ 8); c1 : args.c1 < (2 ^ 8); c2 : args.c2 < (2 ^ 8); }
+      if-c1-gt0 : { is : 0 < args.c1; }
+      if-c2-gt0 : { is : 0 < args.c2; }
+      c_eq : { result : ℕ; is : c_eq.result ≡ args.c1 + args.c2; range : c_eq.result < (2 ^ 16); }
+    goal overflow_mul-result, line 57 : (args.f * c_eq.result) < (2 ^ 16)
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_spring.crate.needs use series_stretch_compliance_u32-overflow_mul-result-goal
+      pub series_stretch_compliance_u32-overflow_mul-result {𝓁} : series_stretch_compliance_u32-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      series_stretch_compliance_u32-overflow_mul-result known = grind_qf
+
+found 1 error
+Target //openscilang_spring_jycky48q:openscilang_spring failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.276s, Critical Path: 1.15s
+INFO: 8 processes: 2 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

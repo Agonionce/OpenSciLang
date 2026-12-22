@@ -1,0 +1,136 @@
+-- Specifications for Stage 3C: streaming verified Snell-Descartes half-chord refraction ELF (`snell_io`).
+--
+-- Anti-cheating invariant: `valid_incident_b` and `transmits_b` evaluate the unsimplified
+-- rational sine bounds `sin_incident h1 r <= 1` and `sin_refracted n1 n2 h1 r <= 1` directly
+-- in `native.Rat` (Q), without mentioning `SnellTransmitsNat` or `n1 * h1 <= n2 * r`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌-◌, ◌/◌, ◌≤◌
+from Rattle.openscilang_snell_core.specs use sin_incident, sin_refracted
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.List use length
+from native.Rat use leb as rat_leb, 𝟙
+from std.Bool use Bool, cond, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- Decidable positivity helper on N (true iff n > 0).
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+-- Exact decidable rational domain check in Q: n1 > 0, n2 > 0, r > 0, sin(theta1) = h1/r <= 1.
+abbrev pub valid_incident_b : ℕ → ℕ → ℕ → ℕ → Bool
+valid_incident_b n1 n2 h1 r =
+    cond (nat_pos_b n1)
+      (cond (nat_pos_b n2)
+        (cond (nat_pos_b r) (rat_leb (sin_incident h1 r) 𝟙) false)
+        false)
+      false
+
+-- Exact decidable rational transmission check in Q: valid_incident_b and sin(theta2) <= 1.
+abbrev pub transmits_b : ℕ → ℕ → ℕ → ℕ → Bool
+transmits_b n1 n2 h1 r =
+    cond (valid_incident_b n1 n2 h1 r) (rat_leb (sin_refracted n1 n2 h1 r) 𝟙) false
+
+-- Byte splitting for u16 little-endian optical moment n1 * h1.
+abbrev pub hi_byte : ℕ → ℕ
+hi_byte v = v / 256
+
+abbrev pub lo_byte : ℕ → ℕ
+lo_byte v = v - 256 * (v / 256)
+
+-- Three-way disjoint frame classification:
+--   1 = transmitted (exact rational refracted half-chord (n1*h1)/n2 in [0, r]),
+--   2 = total internal reflection (valid incident ray with sin(theta2) > 1 in Q),
+--   0 = out of domain (n1=0, n2=0, r=0, or sin(theta1) > 1).
+abbrev pub frame_status : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_status n1 n2 h1 r =
+    cond (valid_incident_b n1 n2 h1 r)
+      (cond (rat_leb (sin_refracted n1 n2 h1 r) 𝟙) 1 2)
+      0
+
+abbrev pub frame_lo : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_lo n1 n2 h1 r = cond (transmits_b n1 n2 h1 r) (lo_byte (n1 * h1)) 0
+
+abbrev pub frame_hi : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_hi n1 n2 h1 r = cond (transmits_b n1 n2 h1 r) (hi_byte (n1 * h1)) 0
+
+abbrev pub frame_den : ℕ → ℕ → ℕ → ℕ → ℕ
+frame_den n1 n2 h1 r = cond (transmits_b n1 n2 h1 r) n2 0
+
+-- Exact stream transformation: 4-byte frames -> 4-byte outputs [status, num_lo, num_hi, den];
+-- any trailing 1..3 bytes at the end of a partial prefix are carried until complete (or rejected at EOF).
+abbrev pub encode_frames : List ℕ → List ℕ
+encode_frames [] = []
+encode_frames [ _ ] = []
+encode_frames [ _, _ ] = []
+encode_frames [ _, _, _ ] = []
+encode_frames (n1 ∷ n2 ∷ h1 ∷ r ∷ rest) =
+    frame_status n1 n2 h1 r
+    ∷ frame_lo n1 n2 h1 r
+    ∷ frame_hi n1 n2 h1 r
+    ∷ frame_den n1 n2 h1 r
+    ∷ encode_frames rest
+
+-- Trailing unpaired bytes modulo 4 (length 0..3).
+abbrev pub rem_tail : List ℕ → List ℕ
+rem_tail [] = []
+rem_tail (b0 ∷ []) = [ b0 ]
+rem_tail (b0 ∷ b1 ∷ []) = [ b0, b1 ]
+rem_tail (b0 ∷ b1 ∷ b2 ∷ []) = [ b0, b1, b2 ]
+rem_tail (_ ∷ _ ∷ _ ∷ _ ∷ rest) = rem_tail rest
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- All stdout bytes written so far plus `waiting` match exact Snell-Descartes frame encoding
+-- of all complete 4-byte frames read from stdin so far.
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_frames (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 4096.
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 4096)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, total stdin bytes a multiple of 4, every frame written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (rem_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated non-multiple-of-4 input (exit 1): EOF reached with 1..3 dangling bytes, all prior frames written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × (1 ≤ length (rem_tail (bytes_in 0 calls)))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)

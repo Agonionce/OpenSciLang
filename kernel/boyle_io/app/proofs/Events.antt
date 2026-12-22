@@ -1,0 +1,587 @@
+-- Stream-I/O, exact rational Boyle decision bridges, and 8-byte frame-encoding lemmas for `boyle_io`.
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from Rattle.openscilang_boyle_core.specs use
+    BoyleWithinTolRat, PredictedExceedsInitial, TOL_DEN, boyle_predicted_p2
+from Rattle.boyle_io.specs use
+    AtEof, Behind, IsDone, Lags, ReadFailed, Streaming, Truncated, WriteFailed,
+    byte0, byte1, byte2, byte3, comp_raises_b, encode_frames, frame_comp, frame_den,
+    frame_num, frame_status, has_succeeded, hi_byte, is_io, lo_byte, nat_pos_b, rem_tail,
+    u16_le, valid_pair_b, within_tol_b
+from Rattle.std.specs.System.Io use
+    Exchange, Reads, StartsWith, Writes, bytes_in, bytes_out, bytes_read, count_of, decode,
+    is_transfer
+from Rattle.std.specs.Lemmas.Io use
+    all_and_one_more, append_assoc, append_nothing, count_is, is_a_read, is_a_write, or_true,
+    read_adds_input, read_adds_no_output, take-drop, write_adds_no_input, write_adds_output
+from Rattle.std.types use io-Errno
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from RattleLanguage.Options use all
+from native.List use
+    drop, get_or, length, length-append, length-drop, length-eq-zero_iff, length-take_of_le, take,
+    take-add, take-append-drop, take_left
+from native.Rat use abs, leb as rat_leb, leb→≤, ≤→leb, nat, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from native.Rat.Dec use T
+from std.Bool use Bool, cond, false, false≢true, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌↔◌, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Exact rational Boyle 3-way decision & monotonicity bridges ----
+
+T_iff_true : (b : Bool) → T b ↔ (b ≡ true)
+T_iff_true true = (λ _. refl, λ _. tt)
+T_iff_true false = (λ h. absurd h, λ e. absurd (false≢true e))
+
+bool_false_of_ne_true : (b : Bool) → ¬ (b ≡ true) → b ≡ false
+bool_false_of_ne_true true h = absurd (h refl)
+bool_false_of_ne_true false _ = refl
+
+bool_true_of_ne_false : (b : Bool) → ¬ (b ≡ false) → b ≡ true
+bool_true_of_ne_false true _ = refl
+bool_true_of_ne_false false h = absurd (h refl)
+
+nat_pos_b_true : (n : ℕ) → 0 < n → nat_pos_b n ≡ true
+nat_pos_b_true zero h = absurd (omega h)
+nat_pos_b_true (suc _) _ = refl
+
+pub valid_pair_b_true : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → valid_pair_b p1 v1 p2 v2 ≡ true
+valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 =
+    let e1 = nat_pos_b_true p1 hp1 in
+    let e2 = nat_pos_b_true v1 hv1 in
+    let e3 = nat_pos_b_true p2 hp2 in
+    let e4 = nat_pos_b_true v2 hv2 in
+    ap (λ b. cond b (cond (nat_pos_b v1) (cond (nat_pos_b p2) (nat_pos_b v2) false) false) false) e1
+    ∙ ap (λ b. cond b (cond (nat_pos_b p2) (nat_pos_b v2) false) false) e2
+    ∙ ap (λ b. cond b (nat_pos_b v2) false) e3
+    ∙ e4
+
+valid_pair_b_false_p1 : (p1 v1 p2 v2 : ℕ) → p1 ≡ 0 → valid_pair_b p1 v1 p2 v2 ≡ false
+valid_pair_b_false_p1 p1 v1 p2 v2 h = rw h refl
+
+valid_pair_b_false_v1 : (p1 v1 p2 v2 : ℕ) → v1 ≡ 0 → valid_pair_b p1 v1 p2 v2 ≡ false
+valid_pair_b_false_v1 zero v1 p2 v2 _ = refl
+valid_pair_b_false_v1 (suc _) v1 p2 v2 h = rw h refl
+
+valid_pair_b_false_p2 : (p1 v1 p2 v2 : ℕ) → p2 ≡ 0 → valid_pair_b p1 v1 p2 v2 ≡ false
+valid_pair_b_false_p2 zero _ _ _ _ = refl
+valid_pair_b_false_p2 (suc _) zero _ _ _ = refl
+valid_pair_b_false_p2 (suc _) (suc _) p2 _ h = rw h refl
+
+valid_pair_b_false_v2 : (p1 v1 p2 v2 : ℕ) → v2 ≡ 0 → valid_pair_b p1 v1 p2 v2 ≡ false
+valid_pair_b_false_v2 zero _ _ _ _ = refl
+valid_pair_b_false_v2 (suc _) zero _ _ _ = refl
+valid_pair_b_false_v2 (suc _) (suc _) zero _ _ = refl
+valid_pair_b_false_v2 (suc _) (suc _) (suc _) v2 h = rw h refl
+
+invalid_all_zero : (p1 v1 p2 v2 : ℕ) → valid_pair_b p1 v1 p2 v2 ≡ false
+    → (frame_status p1 v1 p2 v2 ≡ 0)
+      × (frame_comp p1 v1 p2 v2 ≡ 0)
+      × (frame_num p1 v1 p2 v2 ≡ 0)
+      × (frame_den p1 v1 p2 v2 ≡ 0)
+invalid_all_zero p1 v1 p2 v2 hf =
+    let hcomp : comp_raises_b p1 v1 p2 v2 ≡ false =
+      ap (λ b. cond b (cond (rat_leb (boyle_predicted_p2 p1 v1 v2) (nat p1)) false true) false) hf in
+    (ap (λ b. cond b (cond (within_tol_b p1 v1 p2 v2) 1 2) 0) hf,
+     ap (λ b. cond b 1 0) hcomp,
+     ap (λ b. cond b (p1 * v1) 0) hf,
+     ap (λ b. cond b v2 0) hf)
+
+pub invalid_of_p1_0 : (p1 v1 p2 v2 : ℕ) → p1 ≡ 0
+    → (frame_status p1 v1 p2 v2 ≡ 0) × (frame_comp p1 v1 p2 v2 ≡ 0)
+      × (frame_num p1 v1 p2 v2 ≡ 0) × (frame_den p1 v1 p2 v2 ≡ 0)
+invalid_of_p1_0 p1 v1 p2 v2 h = invalid_all_zero p1 v1 p2 v2 (valid_pair_b_false_p1 p1 v1 p2 v2 h)
+
+pub invalid_of_v1_0 : (p1 v1 p2 v2 : ℕ) → v1 ≡ 0
+    → (frame_status p1 v1 p2 v2 ≡ 0) × (frame_comp p1 v1 p2 v2 ≡ 0)
+      × (frame_num p1 v1 p2 v2 ≡ 0) × (frame_den p1 v1 p2 v2 ≡ 0)
+invalid_of_v1_0 p1 v1 p2 v2 h = invalid_all_zero p1 v1 p2 v2 (valid_pair_b_false_v1 p1 v1 p2 v2 h)
+
+pub invalid_of_p2_0 : (p1 v1 p2 v2 : ℕ) → p2 ≡ 0
+    → (frame_status p1 v1 p2 v2 ≡ 0) × (frame_comp p1 v1 p2 v2 ≡ 0)
+      × (frame_num p1 v1 p2 v2 ≡ 0) × (frame_den p1 v1 p2 v2 ≡ 0)
+invalid_of_p2_0 p1 v1 p2 v2 h = invalid_all_zero p1 v1 p2 v2 (valid_pair_b_false_p2 p1 v1 p2 v2 h)
+
+pub invalid_of_v2_0 : (p1 v1 p2 v2 : ℕ) → v2 ≡ 0
+    → (frame_status p1 v1 p2 v2 ≡ 0) × (frame_comp p1 v1 p2 v2 ≡ 0)
+      × (frame_num p1 v1 p2 v2 ≡ 0) × (frame_den p1 v1 p2 v2 ≡ 0)
+invalid_of_v2_0 p1 v1 p2 v2 h = invalid_all_zero p1 v1 p2 v2 (valid_pair_b_false_v2 p1 v1 p2 v2 h)
+
+pub status_of_tol_true : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → BoyleWithinTolRat p1 v1 p2 v2
+    → frame_status p1 v1 p2 v2 ≡ 1
+unfolding BoyleWithinTolRat
+status_of_tol_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 (_, htol) =
+    let hv = valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 in
+    let hleb : rat_leb (abs (nat p2 -ℚ boyle_predicted_p2 p1 v1 v2))
+                       (boyle_predicted_p2 p1 v1 v2 /ℚ nat TOL_DEN) ≡ true =
+      (T_iff_true _).0 (≤→leb _ _ htol) in
+    let hw : within_tol_b p1 v1 p2 v2 ≡ true =
+      ap (λ b. cond b (rat_leb (abs (nat p2 -ℚ boyle_predicted_p2 p1 v1 v2))
+                               (boyle_predicted_p2 p1 v1 v2 /ℚ nat TOL_DEN)) false) hv
+      ∙ hleb in
+    ap (λ b. cond b (cond (within_tol_b p1 v1 p2 v2) 1 2) 0) hv
+    ∙ ap (λ b. cond b 1 2) hw
+
+pub status_of_tol_false : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → ¬ BoyleWithinTolRat p1 v1 p2 v2
+    → frame_status p1 v1 p2 v2 ≡ 2
+unfolding BoyleWithinTolRat
+status_of_tol_false p1 v1 p2 v2 hp1 hv1 hp2 hv2 hntol =
+    let hv = valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 in
+    let hleb : rat_leb (abs (nat p2 -ℚ boyle_predicted_p2 p1 v1 v2))
+                       (boyle_predicted_p2 p1 v1 v2 /ℚ nat TOL_DEN) ≡ false =
+      bool_false_of_ne_true _ λ e.
+        hntol ((hp1, hv1, hp2, hv2), leb→≤ _ _ ((T_iff_true _).1 e)) in
+    let hw : within_tol_b p1 v1 p2 v2 ≡ false =
+      ap (λ b. cond b (rat_leb (abs (nat p2 -ℚ boyle_predicted_p2 p1 v1 v2))
+                               (boyle_predicted_p2 p1 v1 v2 /ℚ nat TOL_DEN)) false) hv
+      ∙ hleb in
+    ap (λ b. cond b (cond (within_tol_b p1 v1 p2 v2) 1 2) 0) hv
+    ∙ ap (λ b. cond b 1 2) hw
+
+pub comp_of_exceeds_true : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → PredictedExceedsInitial p1 v1 v2
+    → frame_comp p1 v1 p2 v2 ≡ 1
+unfolding PredictedExceedsInitial
+comp_of_exceeds_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 (_, hlt) =
+    let hv = valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 in
+    let hleb : rat_leb (boyle_predicted_p2 p1 v1 v2) (nat p1) ≡ false =
+      bool_false_of_ne_true _ λ e. hlt (leb→≤ _ _ ((T_iff_true _).1 e)) in
+    let hc : comp_raises_b p1 v1 p2 v2 ≡ true =
+      ap (λ b. cond b (cond (rat_leb (boyle_predicted_p2 p1 v1 v2) (nat p1)) false true) false) hv
+      ∙ ap (λ b. cond b false true) hleb in
+    ap (λ b. cond b 1 0) hc
+
+pub comp_of_exceeds_false : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → ¬ PredictedExceedsInitial p1 v1 v2
+    → frame_comp p1 v1 p2 v2 ≡ 0
+unfolding PredictedExceedsInitial
+comp_of_exceeds_false p1 v1 p2 v2 hp1 hv1 hp2 hv2 hnlt =
+    let hv = valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2 in
+    let hleb : rat_leb (boyle_predicted_p2 p1 v1 v2) (nat p1) ≡ true =
+      bool_true_of_ne_false _ λ ef.
+        hnlt ((hp1, hv1, hv2),
+              λ hle. false≢true (sym ef ∙ (T_iff_true _).0 (≤→leb _ _ hle))) in
+    let hc : comp_raises_b p1 v1 p2 v2 ≡ false =
+      ap (λ b. cond b (cond (rat_leb (boyle_predicted_p2 p1 v1 v2) (nat p1)) false true) false) hv
+      ∙ ap (λ b. cond b false true) hleb in
+    ap (λ b. cond b 1 0) hc
+
+pub num_of_valid : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → frame_num p1 v1 p2 v2 ≡ p1 * v1
+num_of_valid p1 v1 p2 v2 hp1 hv1 hp2 hv2 =
+    ap (λ b. cond b (p1 * v1) 0) (valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2)
+
+pub den_of_valid : (p1 v1 p2 v2 : ℕ)
+    → 0 < p1 → 0 < v1 → 0 < p2 → 0 < v2
+    → frame_den p1 v1 p2 v2 ≡ v2
+den_of_valid p1 v1 p2 v2 hp1 hv1 hp2 hv2 =
+    ap (λ b. cond b v2 0) (valid_pair_b_true p1 v1 p2 v2 hp1 hv1 hp2 hv2)
+
+-- ---- List & 8-byte frame-encoding lemmas ----
+
+pub drop_shortens : (count : ℕ) (bytes : List ℕ) → length (drop count bytes) ≤ length bytes
+drop_shortens zero _ = omega
+drop_shortens (suc _) [] = omega
+drop_shortens (suc count) (_ ∷ rest) = omega (drop_shortens count rest)
+
+pub get_or_drop : (n : ℕ) (xs : List ℕ) (i : ℕ) → get_or (drop n xs) i 0 ≡ get_or xs (n + i) 0
+get_or_drop zero xs i = ap (λ k. get_or xs k 0) (let e : i ≡ 0 + i = omega in e)
+get_or_drop (suc _) [] _ = refl
+get_or_drop (suc n) (x ∷ xs) i =
+    let e : suc (n + i) ≡ suc n + i = omega in
+    get_or_drop n xs i ∙ ap (λ k. get_or (x ∷ xs) k 0) e
+
+pub list_eq_of_get_or : (xs ys : List ℕ)
+    → length xs ≡ length ys
+    → ((k : ℕ) → k < length xs → get_or xs k 0 ≡ get_or ys k 0)
+    → xs ≡ ys
+list_eq_of_get_or [] [] _ _ = refl
+list_eq_of_get_or [] (_ ∷ _) h _ = absurd omega
+list_eq_of_get_or (_ ∷ _) [] h _ = absurd omega
+list_eq_of_get_or (x ∷ xs) (y ∷ ys) hlen hget =
+    ap₂ ◌∷◌ (hget zero omega)
+        (list_eq_of_get_or xs ys omega (λ k hk. hget (suc k) omega))
+
+pub encode_frames_append_rem : (xs ys : List ℕ)
+    → encode_frames (xs ++ ys) ≡ encode_frames xs ++ encode_frames (rem_tail xs ++ ys)
+encode_frames_append_rem [] _ = refl
+encode_frames_append_rem [ _ ] _ = refl
+encode_frames_append_rem [ _, _ ] _ = refl
+encode_frames_append_rem [ _, _, _ ] _ = refl
+encode_frames_append_rem [ _, _, _, _ ] _ = refl
+encode_frames_append_rem [ _, _, _, _, _ ] _ = refl
+encode_frames_append_rem [ _, _, _, _, _, _ ] _ = refl
+encode_frames_append_rem [ _, _, _, _, _, _, _ ] _ = refl
+encode_frames_append_rem (p1l ∷ p1h ∷ v1l ∷ v1h ∷ p2l ∷ p2h ∷ v2l ∷ v2h ∷ rest) ys =
+    let p1 = u16_le p1l p1h in
+    let v1 = u16_le v1l v1h in
+    let p2 = u16_le p2l p2h in
+    let v2 = u16_le v2l v2h in
+    ap (λ rest_out.
+          frame_status p1 v1 p2 v2
+          ∷ frame_comp p1 v1 p2 v2
+          ∷ byte0 (frame_num p1 v1 p2 v2)
+          ∷ byte1 (frame_num p1 v1 p2 v2)
+          ∷ byte2 (frame_num p1 v1 p2 v2)
+          ∷ byte3 (frame_num p1 v1 p2 v2)
+          ∷ lo_byte (frame_den p1 v1 p2 v2)
+          ∷ hi_byte (frame_den p1 v1 p2 v2)
+          ∷ rest_out)
+       (encode_frames_append_rem rest ys)
+
+pub rem_tail_append_rem : (xs ys : List ℕ)
+    → rem_tail (xs ++ ys) ≡ rem_tail (rem_tail xs ++ ys)
+rem_tail_append_rem [] _ = refl
+rem_tail_append_rem [ _ ] _ = refl
+rem_tail_append_rem [ _, _ ] _ = refl
+rem_tail_append_rem [ _, _, _ ] _ = refl
+rem_tail_append_rem [ _, _, _, _ ] _ = refl
+rem_tail_append_rem [ _, _, _, _, _ ] _ = refl
+rem_tail_append_rem [ _, _, _, _, _, _ ] _ = refl
+rem_tail_append_rem [ _, _, _, _, _, _, _ ] _ = refl
+rem_tail_append_rem (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ rest) ys = rem_tail_append_rem rest ys
+
+pub rem_tail_mult8 : (xs : List ℕ) (n : ℕ) → length xs ≡ 8 * n → rem_tail xs ≡ []
+rem_tail_mult8 [] zero _ = refl
+rem_tail_mult8 [] (suc _) h = absurd omega
+rem_tail_mult8 [ _ ] _ h = absurd omega
+rem_tail_mult8 [ _, _ ] _ h = absurd omega
+rem_tail_mult8 [ _, _, _ ] _ h = absurd omega
+rem_tail_mult8 [ _, _, _, _ ] _ h = absurd omega
+rem_tail_mult8 [ _, _, _, _, _ ] _ h = absurd omega
+rem_tail_mult8 [ _, _, _, _, _, _ ] _ h = absurd omega
+rem_tail_mult8 [ _, _, _, _, _, _, _ ] _ h = absurd omega
+rem_tail_mult8 (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) zero h = absurd omega
+rem_tail_mult8 (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ rest) (suc n) h = rem_tail_mult8 rest n omega
+
+pub encode_frames_short : (xs : List ℕ) → length xs ≤ 7 → encode_frames xs ≡ []
+encode_frames_short [] _ = refl
+encode_frames_short [ _ ] _ = refl
+encode_frames_short [ _, _ ] _ = refl
+encode_frames_short [ _, _, _ ] _ = refl
+encode_frames_short [ _, _, _, _ ] _ = refl
+encode_frames_short [ _, _, _, _, _ ] _ = refl
+encode_frames_short [ _, _, _, _, _, _ ] _ = refl
+encode_frames_short [ _, _, _, _, _, _, _ ] _ = refl
+encode_frames_short (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) h = absurd omega
+
+pub rem_tail_short : (xs : List ℕ) → length xs ≤ 7 → rem_tail xs ≡ xs
+rem_tail_short [] _ = refl
+rem_tail_short [ _ ] _ = refl
+rem_tail_short [ _, _ ] _ = refl
+rem_tail_short [ _, _, _ ] _ = refl
+rem_tail_short [ _, _, _, _ ] _ = refl
+rem_tail_short [ _, _, _, _, _ ] _ = refl
+rem_tail_short [ _, _, _, _, _, _ ] _ = refl
+rem_tail_short [ _, _, _, _, _, _, _ ] _ = refl
+rem_tail_short (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) h = absurd omega
+
+pub rem_tail_len : (xs : List ℕ) → length (rem_tail xs) ≤ 7
+rem_tail_len [] = omega
+rem_tail_len [ _ ] = omega
+rem_tail_len [ _, _ ] = omega
+rem_tail_len [ _, _, _ ] = omega
+rem_tail_len [ _, _, _, _ ] = omega
+rem_tail_len [ _, _, _, _, _ ] = omega
+rem_tail_len [ _, _, _, _, _, _ ] = omega
+rem_tail_len [ _, _, _, _, _, _, _ ] = omega
+rem_tail_len (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ rest) = rem_tail_len rest
+
+pub length_encode_frames_le : (xs : List ℕ) → length (encode_frames xs) ≤ length xs
+length_encode_frames_le [] = omega
+length_encode_frames_le [ _ ] = omega
+length_encode_frames_le [ _, _ ] = omega
+length_encode_frames_le [ _, _, _ ] = omega
+length_encode_frames_le [ _, _, _, _ ] = omega
+length_encode_frames_le [ _, _, _, _, _ ] = omega
+length_encode_frames_le [ _, _, _, _, _, _ ] = omega
+length_encode_frames_le [ _, _, _, _, _, _, _ ] = omega
+length_encode_frames_le (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ rest) = omega (length_encode_frames_le rest)
+
+pub encode_frames_split8 : (w : List ℕ) (frames : ℕ)
+    → 8 * frames ≤ length w → length w ≤ 8 * frames + 7
+    → encode_frames w ≡ encode_frames (take (8 * frames) w)
+encode_frames_split8 w frames hlo hhi =
+    let split : take (8 * frames) w ++ drop (8 * frames) w ≡ w = take-append-drop (8 * frames) w in
+    let hlen_l : length (take (8 * frames) w) ≡ 8 * frames = length-take_of_le (8 * frames) w hlo in
+    let hlen_r : length (drop (8 * frames) w) ≤ 7 = omega (length-drop (8 * frames) w, hhi) in
+    let htail : rem_tail (take (8 * frames) w) ≡ [] = rem_tail_mult8 (take (8 * frames) w) frames hlen_l in
+    ap encode_frames (sym split)
+    ∙ encode_frames_append_rem (take (8 * frames) w) (drop (8 * frames) w)
+    ∙ ap (λ t. encode_frames (take (8 * frames) w) ++ encode_frames (t ++ drop (8 * frames) w)) htail
+    ∙ ap (λ r. encode_frames (take (8 * frames) w) ++ r) (encode_frames_short (drop (8 * frames) w) hlen_r)
+    ∙ append_nothing (encode_frames (take (8 * frames) w))
+
+pub rem_tail_split8 : (w : List ℕ) (frames : ℕ)
+    → 8 * frames ≤ length w → length w ≤ 8 * frames + 7
+    → rem_tail w ≡ drop (8 * frames) w
+rem_tail_split8 w frames hlo hhi =
+    let split : take (8 * frames) w ++ drop (8 * frames) w ≡ w = take-append-drop (8 * frames) w in
+    let hlen_l : length (take (8 * frames) w) ≡ 8 * frames = length-take_of_le (8 * frames) w hlo in
+    let hlen_r : length (drop (8 * frames) w) ≤ 7 = omega (length-drop (8 * frames) w, hhi) in
+    let htail : rem_tail (take (8 * frames) w) ≡ [] = rem_tail_mult8 (take (8 * frames) w) frames hlen_l in
+    ap rem_tail (sym split)
+    ∙ rem_tail_append_rem (take (8 * frames) w) (drop (8 * frames) w)
+    ∙ ap (λ t. rem_tail (t ++ drop (8 * frames) w)) htail
+    ∙ rem_tail_short (drop (8 * frames) w) hlen_r
+
+get_or_cons8 : (a b c d e f g h : ℕ) (xs : List ℕ) (i : ℕ)
+    → get_or (a ∷ b ∷ c ∷ d ∷ e ∷ f ∷ g ∷ h ∷ xs) (suc (suc (suc (suc (suc (suc (suc (suc i)))))))) 0 ≡ get_or xs i 0
+get_or_cons8 _ _ _ _ _ _ _ _ _ _ = refl
+
+pub frames_eq_encode_frames : (n : ℕ) (src dst : List ℕ)
+    → length src ≡ 8 * n → length dst ≡ 8 * n
+    → ((k : ℕ) → k < n
+        → let p1 = u16_le (get_or src (8 * k) 0) (get_or src (8 * k + 1) 0) in
+          let v1 = u16_le (get_or src (8 * k + 2) 0) (get_or src (8 * k + 3) 0) in
+          let p2 = u16_le (get_or src (8 * k + 4) 0) (get_or src (8 * k + 5) 0) in
+          let v2 = u16_le (get_or src (8 * k + 6) 0) (get_or src (8 * k + 7) 0) in
+          (get_or dst (8 * k) 0 ≡ frame_status p1 v1 p2 v2)
+          × (get_or dst (8 * k + 1) 0 ≡ frame_comp p1 v1 p2 v2)
+          × (get_or dst (8 * k + 2) 0 ≡ byte0 (frame_num p1 v1 p2 v2))
+          × (get_or dst (8 * k + 3) 0 ≡ byte1 (frame_num p1 v1 p2 v2))
+          × (get_or dst (8 * k + 4) 0 ≡ byte2 (frame_num p1 v1 p2 v2))
+          × (get_or dst (8 * k + 5) 0 ≡ byte3 (frame_num p1 v1 p2 v2))
+          × (get_or dst (8 * k + 6) 0 ≡ lo_byte (frame_den p1 v1 p2 v2))
+          × (get_or dst (8 * k + 7) 0 ≡ hi_byte (frame_den p1 v1 p2 v2)))
+    → dst ≡ encode_frames src
+frames_eq_encode_frames zero [] [] _ _ _ = refl
+frames_eq_encode_frames zero [] (_ ∷ _) _ hd _ = absurd omega
+frames_eq_encode_frames zero (_ ∷ _) _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _, _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _, _, _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _, _, _, _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _, _, _, _, _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _, _, _, _, _, _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) [ _, _, _, _, _, _, _ ] _ hs _ _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _, _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _, _, _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _, _, _, _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _, _, _, _, _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _, _, _, _, _, _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc _) (_ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _ ∷ _) [ _, _, _, _, _, _, _ ] _ hd _ = absurd omega
+frames_eq_encode_frames (suc n)
+    (p1l ∷ p1h ∷ v1l ∷ v1h ∷ p2l ∷ p2h ∷ v2l ∷ v2h ∷ srest)
+    (st ∷ cp ∷ b0 ∷ b1 ∷ b2 ∷ b3 ∷ dl ∷ dh ∷ drest) hs hd h =
+    let h0 = h zero omega in
+    let hrest : drest ≡ encode_frames srest =
+      frames_eq_encode_frames n srest drest omega omega λ k hk.
+        let hk' = h (suc k) omega in
+        let shift8 : (xs : List ℕ) (x0 x1 x2 x3 x4 x5 x6 x7 off : ℕ)
+            → get_or (x0 ∷ x1 ∷ x2 ∷ x3 ∷ x4 ∷ x5 ∷ x6 ∷ x7 ∷ xs) (8 * suc k + off) 0 ≡ get_or xs (8 * k + off) 0 =
+          λ xs x0 x1 x2 x3 x4 x5 x6 x7 off.
+            let es : 8 * suc k + off ≡ suc (suc (suc (suc (suc (suc (suc (suc (8 * k + off)))))))) = omega in
+            ap (λ i. get_or (x0 ∷ x1 ∷ x2 ∷ x3 ∷ x4 ∷ x5 ∷ x6 ∷ x7 ∷ xs) i 0) es
+            ∙ get_or_cons8 x0 x1 x2 x3 x4 x5 x6 x7 xs (8 * k + off) in
+        let shift8_0 : (xs : List ℕ) (x0 x1 x2 x3 x4 x5 x6 x7 : ℕ)
+            → get_or (x0 ∷ x1 ∷ x2 ∷ x3 ∷ x4 ∷ x5 ∷ x6 ∷ x7 ∷ xs) (8 * suc k) 0 ≡ get_or xs (8 * k) 0 =
+          λ xs x0 x1 x2 x3 x4 x5 x6 x7.
+            let es : 8 * suc k ≡ suc (suc (suc (suc (suc (suc (suc (suc (8 * k)))))))) = omega in
+            ap (λ i. get_or (x0 ∷ x1 ∷ x2 ∷ x3 ∷ x4 ∷ x5 ∷ x6 ∷ x7 ∷ xs) i 0) es
+            ∙ get_or_cons8 x0 x1 x2 x3 x4 x5 x6 x7 xs (8 * k) in
+        let o0 = shift8_0 drest st cp b0 b1 b2 b3 dl dh in
+        let o1 = shift8 drest st cp b0 b1 b2 b3 dl dh 1 in
+        let o2 = shift8 drest st cp b0 b1 b2 b3 dl dh 2 in
+        let o3 = shift8 drest st cp b0 b1 b2 b3 dl dh 3 in
+        let o4 = shift8 drest st cp b0 b1 b2 b3 dl dh 4 in
+        let o5 = shift8 drest st cp b0 b1 b2 b3 dl dh 5 in
+        let o6 = shift8 drest st cp b0 b1 b2 b3 dl dh 6 in
+        let o7 = shift8 drest st cp b0 b1 b2 b3 dl dh 7 in
+        let s0 = shift8_0 srest p1l p1h v1l v1h p2l p2h v2l v2h in
+        let s1 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 1 in
+        let s2 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 2 in
+        let s3 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 3 in
+        let s4 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 4 in
+        let s5 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 5 in
+        let s6 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 6 in
+        let s7 = shift8 srest p1l p1h v1l v1h p2l p2h v2l v2h 7 in
+        let qp1 = ap₂ u16_le s0 s1 in
+        let qv1 = ap₂ u16_le s2 s3 in
+        let qp2 = ap₂ u16_le s4 s5 in
+        let qv2 = ap₂ u16_le s6 s7 in
+        (sym o0 ∙ hk'.0 ∙ (λ i. frame_status (qp1 i) (qv1 i) (qp2 i) (qv2 i)),
+         sym o1 ∙ hk'.1 ∙ (λ i. frame_comp (qp1 i) (qv1 i) (qp2 i) (qv2 i)),
+         sym o2 ∙ hk'.2 ∙ (λ i. byte0 (frame_num (qp1 i) (qv1 i) (qp2 i) (qv2 i))),
+         sym o3 ∙ hk'.3 ∙ (λ i. byte1 (frame_num (qp1 i) (qv1 i) (qp2 i) (qv2 i))),
+         sym o4 ∙ hk'.4 ∙ (λ i. byte2 (frame_num (qp1 i) (qv1 i) (qp2 i) (qv2 i))),
+         sym o5 ∙ hk'.5 ∙ (λ i. byte3 (frame_num (qp1 i) (qv1 i) (qp2 i) (qv2 i))),
+         sym o6 ∙ hk'.6 ∙ (λ i. lo_byte (frame_den (qp1 i) (qv1 i) (qp2 i) (qv2 i))),
+         sym o7 ∙ hk'.7 ∙ (λ i. hi_byte (frame_den (qp1 i) (qv1 i) (qp2 i) (qv2 i)))) in
+    ap₂ ◌∷◌ h0.0 (ap₂ ◌∷◌ h0.1 (ap₂ ◌∷◌ h0.2 (ap₂ ◌∷◌ h0.3 (ap₂ ◌∷◌ h0.4 (ap₂ ◌∷◌ h0.5 (ap₂ ◌∷◌ h0.6 (ap₂ ◌∷◌ h0.7 hrest)))))))
+
+pub take_window_concat : (carry count : ℕ) (front tail_new : List ℕ)
+    → length front ≡ carry → count ≤ length tail_new
+    → take (carry + count) (front ++ tail_new) ≡ front ++ take count tail_new
+take_window_concat carry count front tail_new hlen hcnt =
+    take-add carry count (front ++ tail_new)
+    ∙ ap₂ ◌++◌
+        (ap (λ n. take n (front ++ tail_new)) (sym hlen) ∙ take_left front tail_new)
+        (ap (λ n. take count (drop n (front ++ tail_new))) (sym hlen)
+         ∙ ap (take count) (drop_left_eq front tail_new))
+  where
+    drop_left_eq : (s t : List ℕ) → drop (length s) (s ++ t) ≡ t
+    drop_left_eq [] t = refl
+    drop_left_eq (_ ∷ xs) t = drop_left_eq xs t
+
+pub empty_if_no_length : (l : List ℕ) → length l ≡ 0 → l ≡ []
+empty_if_no_length l h = (length-eq-zero_iff l).0 h
+
+-- ---- I/O transition lemmas (adapted from rattle/tests/programs/cat/proofs/Events.antt) ----
+
+abbrev pub as_error : ℕ → Result ℕ io-Errno
+as_error error = Err (record { field-0 = error })
+
+mod _ (io after : List Exchange) where
+  still_io : (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → is_io call ≡ true
+      → all is_io after ≡ all is_io io
+  still_io call is_next ok =
+      ap (all is_io) (sym is_next) ∙ all_and_one_more is_io io call ok
+
+  still_succeeding : {count : ℕ} (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → call.result ≡ pos count
+      → all has_succeeded after ≡ all has_succeeded io
+  still_succeeding call is_next answered =
+      ap (all has_succeeded) (sym is_next)
+      ∙ all_and_one_more has_succeeded io call
+          λ i. has_succeeded (record call { result = answered i })
+
+  reading_is_io : {size : ℕ} (it : Reads 0 size io after) → is_io it.call ≡ true
+  reading_is_io it = ap (◌|| is_transfer "write" 1 it.call) (is_a_read it)
+
+  writing_is_io : {bytes : List ℕ} (it : Writes 1 bytes io after) → is_io it.call ≡ true
+  writing_is_io it = ap (is_transfer "read" 0 it.call ||◌) (is_a_write it) ∙ or_true _
+
+  after_read :
+      {size : ℕ} (it : Reads 0 size io after)
+      → Lags io []
+      → Lags after (encode_frames (rem_tail (bytes_in 0 io) ++ bytes_read it.call))
+  after_read it before =
+      let w = encode_frames (rem_tail (bytes_in 0 io) ++ bytes_read it.call) in
+      let h_out : bytes_out 1 after ++ w ≡ encode_frames (bytes_in 0 io) ++ w =
+        ap (◌++ w) (read_adds_no_output it 1 ∙ before.1) in
+      let h_in : encode_frames (bytes_in 0 io) ++ w ≡ encode_frames (bytes_in 0 after) =
+        sym (encode_frames_append_rem (bytes_in 0 io) (bytes_read it.call))
+        ∙ ap encode_frames (sym (read_adds_input it)) in
+      (still_io it.call it.is_next (reading_is_io it) ∙ before.0, h_out ∙ h_in)
+
+  after_write : {waiting : List ℕ} (it : Writes 1 waiting io after)
+      → Lags io waiting
+      → Lags after (drop (count_of it.call) waiting)
+  after_write {waiting} it before =
+      let count = count_of it.call in
+      (still_io it.call it.is_next (writing_is_io it) ∙ before.0,
+        ap (◌++ drop count waiting) (write_adds_output it)
+          ∙ append_assoc (bytes_out 1 io) _ _
+          ∙ ap (bytes_out 1 io ++◌) (take-drop count waiting)
+          ∙ before.1
+          ∙ ap encode_frames (sym (write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io))))
+
+  pub read_streams :
+      (size : ℕ) → Behind io [] × (size + length (rem_tail (bytes_in 0 io)) ≤ 4096)
+      → Reads 0 size io after → Streaming after
+  read_streams size (behind, bound) it =
+      let w = encode_frames (rem_tail (bytes_in 0 io) ++ bytes_read it.call) in
+      let hlen : length w ≤ 4096 =
+        omega (length_encode_frames_le (rem_tail (bytes_in 0 io) ++ bytes_read it.call),
+               length-append (rem_tail (bytes_in 0 io)) (bytes_read it.call),
+               it.has_bytes, it.at_most, bound) in
+      (w, after_read it behind.0, hlen)
+
+  pub write_streams : (waiting : List ℕ)
+      → Behind io waiting × (length waiting ≤ 4096)
+      → Writes 1 waiting io after
+      → Streaming after
+  write_streams waiting (behind, few) it =
+      let count = count_of it.call in
+      (drop count waiting, after_write it behind.0, omega only (drop_shortens count waiting, few))
+
+  mod _ (result : Result ℕ io-Errno) where
+    abbrev pub ReadOutcome : (IfOk : ℕ → Type 0) → Type 0
+    ReadOutcome IfOk =
+        ((count : ℕ) × (result ≡ Ok count) × IfOk count)
+        ⊎ ((error : io-Errno) × (result ≡ Err error) × ReadFailed after)
+
+    abbrev pub WriteOutcome : (IfOk : ℕ → Type 0) → Type 0
+    WriteOutcome IfOk =
+        ((count : ℕ) × (result ≡ Ok count) × IfOk count)
+        ⊎ ((error : io-Errno) × (result ≡ Err error) × WriteFailed after)
+
+    pub was_read : (size : ℕ) (buffer : List ℕ)
+        → Behind io []
+        → (it : Reads 0 size io after) × StartsWith buffer it.call
+          × (result ≡ decode Ok as_error it.call.result)
+        → ReadOutcome λ count.
+            Behind after (encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (rem_tail (bytes_in 0 after) ≡ rem_tail (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (count ≤ size)
+            × (count ≡ 0 → AtEof after)
+    was_read size buffer before (it, starts, is) = go it.call.result refl
+      where
+        go : (ans : ℤ) → it.call.result ≡ ans → ReadOutcome λ count.
+            Behind after (encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (rem_tail (bytes_in 0 after) ≡ rem_tail (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (count ≤ size)
+            × (count ≡ 0 → AtEof after)
+        go (pos count) answered =
+            let eq_read : bytes_read it.call ≡ take count buffer =
+              sym starts ∙ ap (λ n. take n buffer) (count_is it.call count answered) in
+            let behind : Behind after (encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer)) =
+              (subst (λ b. Lags after (encode_frames (rem_tail (bytes_in 0 io) ++ b))) eq_read
+                (after_read it before.0),
+               still_succeeding it.call it.is_next answered ∙ before.1) in
+            let h_tail : rem_tail (bytes_in 0 after)
+                         ≡ rem_tail (rem_tail (bytes_in 0 io) ++ take count buffer) =
+              ap rem_tail (read_adds_input it)
+              ∙ rem_tail_append_rem (bytes_in 0 io) (bytes_read it.call)
+              ∙ ap (λ b. rem_tail (rem_tail (bytes_in 0 io) ++ b)) eq_read in
+            let h_le : count ≤ size =
+              omega (count_is it.call count answered, it.has_bytes, it.at_most) in
+            inl (count, is ∙ ap (decode Ok as_error) answered,
+                 (behind, h_tail, h_le,
+                  λ is_zero.
+                    let e_nil : rem_tail (bytes_in 0 io) ++ take count buffer
+                                ≡ rem_tail (bytes_in 0 io) =
+                      ap (λ n. rem_tail (bytes_in 0 io) ++ take n buffer) is_zero
+                      ∙ append_nothing (rem_tail (bytes_in 0 io)) in
+                    let h_short : length (rem_tail (bytes_in 0 io)) ≤ 7 = rem_tail_len (bytes_in 0 io) in
+                    let e_enc : encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer) ≡ [] =
+                      ap encode_frames e_nil ∙ encode_frames_short (rem_tail (bytes_in 0 io)) h_short in
+                    ((io, it.call, it.is_next, (is_a_read it, answered ∙ ap pos is_zero)),
+                     subst (Behind after) e_enc behind)))
+        go (negsuc error) answered =
+            inr (record { field-0 = suc error }, is ∙ ap (decode Ok as_error) answered,
+                 (io, it.call, it.is_next, (is_a_read it, error, answered)))
+
+    pub was_written : (waiting : List ℕ)
+        → Behind io waiting
+        → (it : Writes 1 waiting io after) × (result ≡ decode Ok as_error it.call.result)
+        → WriteOutcome λ count. Behind after (drop count waiting) × (bytes_in 0 after ≡ bytes_in 0 io)
+    was_written waiting before (it, is) = go it.call.result refl
+      where
+        go : (ans : ℤ) → it.call.result ≡ ans
+            → WriteOutcome λ count. Behind after (drop count waiting) × (bytes_in 0 after ≡ bytes_in 0 io)
+        go (pos count) answered =
+            inl (count, is ∙ ap (decode Ok as_error) answered,
+                 ((subst (λ n. Lags after (drop n waiting)) (count_is it.call count answered)
+                    (after_write it before.0),
+                   still_succeeding it.call it.is_next answered ∙ before.1),
+                  write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io)))
+        go (negsuc error) answered =
+            inr (record { field-0 = suc error }, is ∙ ap (decode Ok as_error) answered,
+                 (io, it.call, it.is_next, (is_a_write it, error, answered)))

@@ -19,6 +19,25 @@
     }
   },
   {
+    "path": "sparc-rar.html",
+    "updated": "2026-12-21T12:00:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/311",
+    "en": {
+      "topic": "Galaxy dynamics",
+      "title": "Ten formulas fit the same galaxies. Which behave at both ends?",
+      "question": "Symbolic regression ranked formulas for how observed acceleration follows visible matter in 147 galaxies. Which of the top ten still make sense above and below the data?",
+      "check": "Tick the formulas you trust at each end, then extend all ten published fits beyond the observed range and compare their limiting slopes.",
+      "credit": "Rank 1 audit by @Monkeypox966 · #311"
+    },
+    "zh": {
+      "topic": "星系动力学",
+      "title": "十条公式拟合同一批星系，哪几条两端都合理？",
+      "question": "符号回归用 147 个星系的数据，为观测加速度与可见物质的关系排出公式名次。前十名里，哪些在数据范围之外依然合理？",
+      "check": "先勾选你认为低端、高端合理的公式，再把论文给出的十条拟合延伸到观测范围之外，对比极限斜率。",
+      "credit": "@Monkeypox966 的排名 1 审计 · #311"
+    }
+  },
+  {
     "path": "bns-disk-cusp.html",
     "updated": "2026-12-20T11:30:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/pull/552",

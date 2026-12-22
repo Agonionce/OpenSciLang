@@ -1,0 +1,50 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_hooke_io_fb66a0_2_dzdcgyc0/app:hooke_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_hooke_io_fb66a0_2_dzdcgyc0/app:hooke_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_hooke_io_fb66a0_2_dzdcgyc0/app:hooke_io (2 packages loaded, 13 targets configured).
+ERROR: <RATTLE_CHECKOUT>/rattle/osc_hooke_io_fb66a0_2_dzdcgyc0/core/BUILD.bazel:3:15: Checking the theorem of //osc_hooke_io_fb66a0_2_dzdcgyc0/core:openscilang_hooke_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_hooke_io_fb66a0_2_dzdcgyc0/core:openscilang_hooke_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_hooke_core --output bazel-out/k8-fastbuild/bin/osc_hooke_io_fb66a0_2_dzdcgyc0/core/openscilang_hooke_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_exact_hooke_proportional` has goals that its tactic doesn't prove
+  --> osc_hooke_io_fb66a0_2_dzdcgyc0/core/src/lib.rt:26:1
+   |
+26 | pub fn is_exact_hooke_proportional(
+   | ^
+      this-call : ThisCall
+      args : { f1 : ℕ; l1 : ℕ; f2 : ℕ; l2 : ℕ; l0 : ℕ; x_yield : ℕ; tol_pct : ℕ; }
+      ranges : { f1 : args.f1 < (2 ^ 16); l1 : args.l1 < (2 ^ 16); f2 : args.f2 < (2 ^ 16); l2 : args.l2 < (2 ^ 16); l0 : args.l0 < (2 ^ 16); x_yield : args.x_yield < (2 ^ 16); tol_pct : args.tol_pct < (2 ^ 16); }
+      valid_hooke_frame : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct⟧ where f1 = args.f1, l1 = args.l1, f2 = args.f2, l2 = args.l2, l0 = args.l0, x_yield = args.x_yield, tol_pct = args.tol_pct, result = valid_hooke_frame.result; }; }
+      if-valid_hooke_frame : { is : valid_hooke_frame.result ≡ true; }
+      x1 : { result : ℕ; is : x1.result ≡ args.l1 - args.l0; range : x1.result < (2 ^ 64); }
+      x2 : { result : ℕ; is : x2.result ≡ args.l2 - args.l0; range : x2.result < (2 ^ 64); }
+      -- no longer known: if-valid_hooke_frame, x1, x2
+      if-valid_hooke_frame : { value : Bool; branch :
+      | inl way
+        if-valid_hooke_frame : { is : valid_hooke_frame.result ≡ true; }
+        x1 : { result : ℕ; is : x1.result ≡ args.l1 - args.l0; range : x1.result < (2 ^ 64); }
+        x2 : { result : ℕ; is : x2.result ≡ args.l2 - args.l0; range : x2.result < (2 ^ 64); }
+        value-is : if-valid_hooke_frame.value ≡ eqb (args.f1 * x1.result) (args.f2 * x2.result)
+      | inr way
+        if-valid_hooke_frame : { is : valid_hooke_frame.result ≡ false; }
+        value-is : if-valid_hooke_frame.value ≡ false
+      }
+    goal returns, line 37 : ⟦(result ≡ true) ↔ specs.ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct⟧ where f1 = args.f1, l1 = args.l1, f2 = args.f2, l2 = args.l2, l0 = args.l0, x_yield = args.x_yield, tol_pct = args.tol_pct, result = if-valid_hooke_frame.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_hooke_core.crate.needs use is_exact_hooke_proportional-returns-goal
+      pub is_exact_hooke_proportional-returns {𝓁} : is_exact_hooke_proportional-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_exact_hooke_proportional-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //osc_hooke_io_fb66a0_2_dzdcgyc0/app:hooke_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.644s, Critical Path: 1.51s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

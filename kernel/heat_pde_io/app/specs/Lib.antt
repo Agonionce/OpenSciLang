@@ -1,0 +1,179 @@
+-- Specifications for Stage 3 Flagship: dual-profile streaming verified whole-rod
+-- multi-step 1D heat-diffusion PDE solver (`heat_pde_io` and `heat_pde_io.o3`).
+--
+-- Wire protocol:
+--   Input frame (266 bytes):
+--     [alpha: u8, dt: u8, dx: u8, n_intervals: u8, steps: u16 LE, u_init[0..65]: 65 x u32 LE]
+--   Output frame (261 bytes):
+--     [status: u8, u_out[0..65]: 65 x u32 LE]
+--     where status = 1 iff strict physical CFL (0 < alpha, 0 < dt, 0 < dx,
+--     (alpha * dt) / (dx^2) <= 1/2 in native.Rat), 2 <= n_intervals <= 64,
+--     1 <= steps <= 1024, and initial Dirichlet boundaries u_init[0] == 0 == u_init[n_intervals];
+--     otherwise status = 0 and all 65 output nodes are 0.
+--
+-- Anti-cheating invariant: `strict_cfl_b` evaluates the unsimplified rational Fourier-number
+-- bound `fourier_rat alpha dt dx <= 1/2` directly in `native.Rat` (Q), without writing
+-- the cleared-denominator inequality `2 * alpha * dt <= dx^2`.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌≤◌
+from Rattle.openscilang_heat_pde_core.specs use
+    fourier_rat, rod_evolve_fixed, rod_init_clean, tabulate, zero_rod
+pub from Rattle.std.specs.System.Io use Own, all_calls, bytes_in, bytes_out
+from Rattle.std.specs.System.Io use Exchange, is_transfer
+from RattleIntegers.Integer use negsuc, pos
+from RattleLanguage.Options use all
+from native.Bool use eqb, leb
+pub from native.List use get_or
+from native.List use drop, length, take
+from native.Rat use leb as rat_leb, ◌//◌
+from std.Bool use Bool, cond, false, true, ◌&&◌, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use ◌⊎◌
+from std.Path use ◌≡◌
+
+-- ---- Exact rational strict CFL & input validity predicates ----
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+-- Exact decidable strict physical CFL check directly in Q (native.Rat):
+--   alpha > 0, dt > 0, dx > 0, and (alpha * dt) / (dx * dx) <= 1/2.
+abbrev pub strict_cfl_b : ℕ → ℕ → ℕ → Bool
+strict_cfl_b alpha dt dx =
+    cond (nat_pos_b alpha && nat_pos_b dt && nat_pos_b dx)
+        (rat_leb (fourier_rat alpha dt dx) (1 // 2))
+        false
+
+-- ---- Little-endian u16 / u32 wire decoding & encoding ----
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le lo hi = lo + 256 * hi
+
+abbrev pub u32_le : ℕ → ℕ → ℕ → ℕ → ℕ
+u32_le b0 b1 b2 b3 = b0 + 256 * (b1 + 256 * (b2 + 256 * b3))
+
+abbrev pub byte_mod256 : ℕ → ℕ
+byte_mod256 v = v - 256 * (v / 256)
+
+abbrev pub u32_b0 : ℕ → ℕ
+u32_b0 v = byte_mod256 v
+
+abbrev pub u32_b1 : ℕ → ℕ
+u32_b1 v = byte_mod256 (v / 256)
+
+abbrev pub u32_b2 : ℕ → ℕ
+u32_b2 v = byte_mod256 (v / 256 / 256)
+
+abbrev pub u32_b3 : ℕ → ℕ
+u32_b3 v = v / 256 / 256 / 256
+
+-- Decode 65 little-endian u32 rod nodes starting at byte offset `base` in `src`.
+abbrev pub decode_rod_node_at : List ℕ → ℕ → ℕ → ℕ
+decode_rod_node_at src base j =
+    u32_le
+        (get_or src (base + 4 * j) 0)
+        (get_or src (base + 4 * j + 1) 0)
+        (get_or src (base + 4 * j + 2) 0)
+        (get_or src (base + 4 * j + 3) 0)
+
+abbrev pub decode_rod_at : List ℕ → ℕ → List ℕ
+decode_rod_at src base = tabulate 65 0 (decode_rod_node_at src base)
+
+-- Encode a 65-element u32 rod list into 260 little-endian bytes.
+abbrev pub encode_u32_bytes : ℕ → List ℕ
+encode_u32_bytes v = [ u32_b0 v, u32_b1 v, u32_b2 v, u32_b3 v ]
+
+abbrev pub encode_rod_bytes : List ℕ → List ℕ
+encode_rod_bytes [] = []
+encode_rod_bytes (v ∷ rest) = encode_u32_bytes v ++ encode_rod_bytes rest
+
+-- Encode [status] ++ encode_rod_bytes rod (261 bytes when length rod == 65).
+abbrev pub encode_rod_frame : ℕ → List ℕ → List ℕ
+encode_rod_frame status rod = status ∷ encode_rod_bytes rod
+
+-- Decidable whole-rod input validity predicate directly in Q.
+abbrev pub valid_rod_b : ℕ → ℕ → ℕ → ℕ → ℕ → List ℕ → Bool
+valid_rod_b alpha dt dx n_int steps u =
+    strict_cfl_b alpha dt dx
+    && leb 2 n_int && leb n_int 64
+    && leb 1 steps && leb steps 1024
+    && eqb (get_or u 0 0) 0 && eqb (get_or u n_int 0) 0
+
+-- Exact 266-byte -> 261-byte single-frame transformation (reading at offset 0 of `frame`).
+abbrev pub encode_one_frame : List ℕ → List ℕ
+encode_one_frame frame =
+    let alpha = get_or frame 0 0 in
+    let dt = get_or frame 1 0 in
+    let dx = get_or frame 2 0 in
+    let n_int = get_or frame 3 0 in
+    let steps = u16_le (get_or frame 4 0) (get_or frame 5 0) in
+    let init = decode_rod_at frame 6 in
+    cond (valid_rod_b alpha dt dx n_int steps init)
+        (encode_rod_frame 1 (rod_evolve_fixed alpha dt dx n_int steps (rod_init_clean n_int init)))
+        (encode_rod_frame 0 zero_rod)
+
+-- Exact stream transformation: encodes `n` consecutive 266-byte frames from `xs`.
+abbrev pub encode_n_frames : ℕ → List ℕ → List ℕ
+encode_n_frames zero _ = []
+encode_n_frames (suc n) xs = encode_one_frame (take 266 xs) ++ encode_n_frames n (drop 266 xs)
+
+abbrev pub encode_frames : List ℕ → List ℕ
+encode_frames xs = encode_n_frames (length xs / 266) xs
+
+-- Trailing unpaired bytes modulo 266 (length 0..265).
+abbrev pub rem_tail : List ℕ → List ℕ
+rem_tail xs = drop (266 * (length xs / 266)) xs
+
+-- ---- Streaming I/O protocol specifications ----
+
+abbrev pub is_io : Exchange → Bool
+is_io call = is_transfer "read" 0 call || is_transfer "write" 1 call
+
+abbrev pub has_succeeded : Exchange → Bool
+has_succeeded call = elim call.result [ pos _ ↦ true | negsuc _ ↦ false ]
+
+-- All stdout bytes written so far plus `waiting` match exact whole-rod PDE encoding
+-- of all complete 266-byte frames read from stdin so far.
+abbrev pub Lags : List Exchange → List ℕ → Type 0
+Lags calls waiting =
+    (all is_io calls ≡ true)
+    × (bytes_out 1 calls ++ waiting ≡ encode_frames (bytes_in 0 calls))
+
+-- Invariant maintained at every system call: only read(0)/write(1), bounded lag <= 4176 (16 * 261).
+abbrev pub Streaming : List Exchange → Type 0
+Streaming calls = (waiting : List ℕ) × Lags calls waiting × (length waiting ≤ 4176)
+
+abbrev pub Behind : List Exchange → List ℕ → Type 0
+Behind calls waiting = Lags calls waiting × (all has_succeeded calls ≡ true)
+
+abbrev pub EndsWith : List Exchange → (Exchange → Type 0) → Type 0
+EndsWith calls Holds =
+    (earlier : List Exchange) × (last : Exchange) × (earlier ++ [ last ] ≡ calls) × Holds last
+
+abbrev pub ReadFailed : List Exchange → Type 0
+ReadFailed calls =
+    EndsWith calls λ last. (is_transfer "read" 0 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub WriteFailed : List Exchange → Type 0
+WriteFailed calls =
+    EndsWith calls λ last. (is_transfer "write" 1 last ≡ true) × (error : ℕ) × (last.result ≡ negsuc error)
+
+abbrev pub AtEof : List Exchange → Type 0
+AtEof calls =
+    EndsWith calls (λ last. (is_transfer "read" 0 last ≡ true) × (last.result ≡ pos 0))
+    × Behind calls []
+
+-- Clean completion (exit 0): EOF reached, total stdin bytes a multiple of 266, every frame written.
+abbrev pub IsDone : List Exchange → Type 0
+IsDone calls = AtEof calls × (rem_tail (bytes_in 0 calls) ≡ [])
+
+-- Truncated non-multiple-of-266 input (exit 1): EOF reached with 1..265 dangling bytes, all prior frames written.
+abbrev pub Truncated : List Exchange → Type 0
+Truncated calls = AtEof calls × (1 ≤ length (rem_tail (bytes_in 0 calls)))
+
+abbrev pub Exits : ℕ → List Exchange → Type 0
+Exits status calls =
+    ((status ≡ 0) × IsDone calls)
+    ⊎ ((status ≡ 1) × (ReadFailed calls ⊎ Truncated calls))
+    ⊎ ((status ≡ 2) × WriteFailed calls)

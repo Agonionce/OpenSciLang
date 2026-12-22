@@ -1,0 +1,50 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_heat_pde_io_f6l7_u_2/app:heat_pde_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_heat_pde_io_f6l7_u_2/app:heat_pde_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_heat_pde_io_f6l7_u_2/app:heat_pde_io (2 packages loaded, 14 targets configured).
+[11 / 16] Checking the theorem of //osc_heat_pde_io_f6l7_u_2/core:openscilang_heat_pde_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_heat_pde_io_f6l7_u_2/core/BUILD.bazel:3:15: Checking the theorem of //osc_heat_pde_io_f6l7_u_2/core:openscilang_heat_pde_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_heat_pde_io_f6l7_u_2/core:openscilang_heat_pde_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_heat_pde_core --output bazel-out/k8-fastbuild/bin/osc_heat_pde_io_f6l7_u_2/core/openscilang_heat_pde_core.theorem --threads 12 ... (remaining 98 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `strict_cfl_stable` has goals that its tactic doesn't prove
+  --> osc_heat_pde_io_f6l7_u_2/core/src/lib.rt:25:1
+   |
+25 | pub fn strict_cfl_stable(alpha: u8, dt: u8, dx: u8) -> bool
+   | ^
+      this-call : ThisCall
+      args : { alpha : ℕ; dt : ℕ; dx : ℕ; }
+      ranges : { alpha : args.alpha < (2 ^ 8); dt : args.dt < (2 ^ 8); dx : args.dx < (2 ^ 8); }
+      if-dx-eq0 : { is : ¬ (args.dx ≡ 0); }
+      r_num : { result : ℕ; is : r_num.result ≡ args.alpha * args.dt; range : r_num.result < (2 ^ 64); }
+      r_den : { result : ℕ; is : r_den.result ≡ args.dx * args.dx; range : r_den.result < (2 ^ 64); }
+      -- no longer known: if-dx-eq0, r_num, r_den
+      if-dx-eq0 : { value : Bool; branch :
+      | inl way
+        if-dx-eq0 : { is : args.dx ≡ 0; }
+        value-is : if-dx-eq0.value ≡ false
+      | inr way
+        if-dx-eq0 : { is : ¬ (args.dx ≡ 0); }
+        r_num : { result : ℕ; is : r_num.result ≡ args.alpha * args.dt; range : r_num.result < (2 ^ 64); }
+        r_den : { result : ℕ; is : r_den.result ≡ args.dx * args.dx; range : r_den.result < (2 ^ 64); }
+        value-is : if-dx-eq0.value ≡ leb (2 * r_num.result) r_den.result
+      }
+    goal returns, line 35 : ⟦(result ≡ true) ↔ specs.StrictCflStableRat alpha dt dx⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, result = if-dx-eq0.value
+    goal returns-clause-cleared, line 35 : ⟦(result ≡ true) ↔ specs.StrictCflStableNat alpha dt dx⟧ where alpha = args.alpha, dt = args.dt, dx = args.dx, result = if-dx-eq0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_heat_pde_core.crate.needs use strict_cfl_stable-returns-goal
+      pub strict_cfl_stable-returns {𝓁} : strict_cfl_stable-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      strict_cfl_stable-returns known = grind_qf
+
+found 1 error
+Target //osc_heat_pde_io_f6l7_u_2/app:heat_pde_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 6.720s, Critical Path: 6.59s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

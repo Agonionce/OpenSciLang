@@ -1,0 +1,194 @@
+-- First-principles anti-cheating `native.Rat` specifications for Stage 2/3 Hooke's Law
+-- of Elasticity, Zero-Baseline Tare Subtraction, Proportional Yield Limit, Relative
+-- Stiffness Tolerance, & Exact Elastic Potential Energy (`openscilang_hooke_core`;
+-- Featured Task #18 `hooke-source`).
+--
+-- Primary sources anchored to `contributions/hooke-source/ut-tensio-sic-vis.json`:
+--   * R. Hooke, *Lectures de Potentia Restitutiva, or of Spring* (London, 1678),
+--     pp. [1]-[4] (*"Ut tensio, sic vis"*, zero-baseline self-weight + scale-pan tare).
+--   * OpenStax, *University Physics Volume 1*, §12.4 (*Elasticity and Plasticity*,
+--     proportional / linearity limit `x_yield`) & §12.3 Table 12.1 (steel wire modulus).
+--
+-- Anti-cheating design:
+--   * Every stiffness comparison (`ExactHookeProportionalRat`, `WithinToleranceRat`,
+--     `RawLengthDistortedRat`, `StiffeningDeviationRat`, `SofteningDeviationRat`) and
+--     predicted elastic energy (`u_pred_rat = (1 // 2) *ℚ (f1 // x1) *ℚ nat (x2 * x2)`)
+--     is stated DIRECTLY in `native.Rat` (Q) on exact tare-subtracted extensions
+--     `x1 = l1 - l0`, `x2 = l2 - l0`, WITHOUT pre-clearing denominators.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from native.Rat use
+    leb as rat_leb, nat, ℚ,
+    ◌*◌ as ◌*ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+from std.Logic use ◌≢◌
+from std.Path use ◌≡◌
+
+-- ---- 1. Decidable helpers ----
+
+abbrev pub rat_eqb : ℚ → ℚ → Bool
+rat_eqb x y = rat_leb x y && rat_leb y x
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub nat_ltb : ℕ → ℕ → Bool
+nat_ltb a b = leb (suc a) b
+
+abbrev pub nat_eqb : ℕ → ℕ → Bool
+nat_eqb a b = leb a b && leb b a
+
+-- ---- 2. Strict valid elastic domain & tare-subtracted extensions ----
+
+abbrev pub ValidHookeFrame : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct =
+    (0 < f1) × (0 < f2)
+    × (l0 < l1) × (l0 < l2)
+    × (l1 - l0 ≤ x_yield) × (l2 - l0 ≤ x_yield)
+    × (tol_pct ≤ 50)
+
+-- Exact rational secant stiffness k_i = F_i / (L_i - L_0) in Q.
+abbrev pub secant_stiffness_rat : ℕ → ℕ → ℕ → ℚ
+secant_stiffness_rat f l l0 = f // (l - l0)
+
+-- Exact elastic potential energy U(F, x) = (1/2) * F * x in Q.
+abbrev pub elastic_energy_rat : ℕ → ℕ → ℚ
+elastic_energy_rat f x = (1 // 2) *ℚ nat (f * x)
+
+-- Exact predicted Load-2 elastic potential energy U_pred(x2) = (1/2) * (F1/x1) * x2^2 in Q.
+abbrev pub pred_energy_rat : ℕ → ℕ → ℕ → ℕ → ℚ
+pred_energy_rat f1 l1 l2 l0 =
+    (1 // 2) *ℚ secant_stiffness_rat f1 l1 l0 *ℚ nat ((l2 - l0) * (l2 - l0))
+
+-- ---- 3. Anti-cheating native.Rat physical predicates (all gated on ValidHookeFrame) ----
+
+-- Exact Hooke proportionality F1 / (L1 - L0) = F2 / (L2 - L0) in Q inside x_yield.
+unfoldable pub ExactHookeProportionalRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ExactHookeProportionalRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × (secant_stiffness_rat f1 l1 l0 ≡ secant_stiffness_rat f2 l2 l0)
+
+-- Relative stiffness tolerance directly in Q:
+-- ((100 - tol_pct) / 100) * k1 <= k2 <= ((100 + tol_pct) / 100) * k1.
+unfoldable pub WithinToleranceRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+WithinToleranceRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × (((100 - tol_pct) // 100) *ℚ secant_stiffness_rat f1 l1 l0 ≤ℚ secant_stiffness_rat f2 l2 l0)
+    × (secant_stiffness_rat f2 l2 l0 ≤ℚ ((100 + tol_pct) // 100) *ℚ secant_stiffness_rat f1 l1 l0)
+
+-- Superposition safety: combined extension (L1 - L0) + (L2 - L0) stays inside x_yield.
+unfoldable pub SuperpositionSafeRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SuperpositionSafeRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × ((l1 - l0) + (l2 - l0) ≤ x_yield)
+
+-- Raw un-tared length ratio distortion (Failure Mode A): F1 / L1 != F2 / L2 in Q.
+unfoldable pub RawLengthDistortedRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+RawLengthDistortedRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × ((f1 // l1) ≢ (f2 // l2))
+
+-- Stiffening deviation: k1 < k2 in Q.
+unfoldable pub StiffeningDeviationRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+StiffeningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × (secant_stiffness_rat f1 l1 l0 <ℚ secant_stiffness_rat f2 l2 l0)
+
+-- Softening deviation: k2 < k1 in Q.
+unfoldable pub SofteningDeviationRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SofteningDeviationRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × (secant_stiffness_rat f2 l2 l0 <ℚ secant_stiffness_rat f1 l1 l0)
+
+-- Exact Hooke doubling regime (double extension & double load => 4x elastic potential energy).
+unfoldable pub EnergyQuadrupleScaleRat : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+EnergyQuadrupleScaleRat f1 l1 f2 l2 l0 x_yield tol_pct =
+    ValidHookeFrame f1 l1 f2 l2 l0 x_yield tol_pct
+    × (l2 - l0 ≡ 2 * (l1 - l0))
+    × (f2 ≡ 2 * f1)
+
+-- ---- 4. Decidable native.Rat flag & u64 payload specs ----
+
+abbrev pub valid_hooke_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    nat_pos_b f1 && nat_pos_b f2
+    && nat_ltb l0 l1 && nat_ltb l0 l2
+    && leb (l1 - l0) x_yield && leb (l2 - l0) x_yield
+    && leb tol_pct 50
+
+abbrev pub exact_prop_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+exact_prop_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && rat_eqb (secant_stiffness_rat f1 l1 l0) (secant_stiffness_rat f2 l2 l0)
+
+abbrev pub within_tol_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+within_tol_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && rat_leb (((100 - tol_pct) // 100) *ℚ secant_stiffness_rat f1 l1 l0) (secant_stiffness_rat f2 l2 l0)
+    && rat_leb (secant_stiffness_rat f2 l2 l0) (((100 + tol_pct) // 100) *ℚ secant_stiffness_rat f1 l1 l0)
+
+abbrev pub superpos_safe_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+superpos_safe_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && leb ((l1 - l0) + (l2 - l0)) x_yield
+
+abbrev pub raw_distorted_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+raw_distorted_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && not (rat_eqb (f1 // l1) (f2 // l2))
+
+abbrev pub stiffening_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+stiffening_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && rat_ltb (secant_stiffness_rat f1 l1 l0) (secant_stiffness_rat f2 l2 l0)
+
+abbrev pub softening_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+softening_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && rat_ltb (secant_stiffness_rat f2 l2 l0) (secant_stiffness_rat f1 l1 l0)
+
+abbrev pub energy_quad_b : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+energy_quad_b f1 l1 f2 l2 l0 x_yield tol_pct =
+    valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct
+    && nat_eqb (l2 - l0) (2 * (l1 - l0))
+    && nat_eqb f2 (2 * f1)
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+abbrev pub hooke_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+hooke_flags_spec f1 l1 f2 l2 l0 x_yield tol_pct =
+    flag_bit (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct) 1
+    + flag_bit (exact_prop_b f1 l1 f2 l2 l0 x_yield tol_pct) 2
+    + flag_bit (within_tol_b f1 l1 f2 l2 l0 x_yield tol_pct) 4
+    + flag_bit (superpos_safe_b f1 l1 f2 l2 l0 x_yield tol_pct) 8
+    + flag_bit (raw_distorted_b f1 l1 f2 l2 l0 x_yield tol_pct) 16
+    + flag_bit (stiffening_b f1 l1 f2 l2 l0 x_yield tol_pct) 32
+    + flag_bit (softening_b f1 l1 f2 l2 l0 x_yield tol_pct) 64
+    + flag_bit (energy_quad_b f1 l1 f2 l2 l0 x_yield tol_pct) 128
+
+abbrev pub two_u1_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+two_u1_spec f1 l1 f2 l2 l0 x_yield tol_pct =
+    cond (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct) (f1 * (l1 - l0)) 0
+
+abbrev pub two_u2_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+two_u2_spec f1 l1 f2 l2 l0 x_yield tol_pct =
+    cond (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct) (f2 * (l2 - l0)) 0
+
+abbrev pub u_pred_num_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+u_pred_num_spec f1 l1 f2 l2 l0 x_yield tol_pct =
+    cond (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct) (f1 * ((l2 - l0) * (l2 - l0))) 0
+
+abbrev pub u_pred_den_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+u_pred_den_spec f1 l1 f2 l2 l0 x_yield tol_pct =
+    cond (valid_hooke_b f1 l1 f2 l2 l0 x_yield tol_pct) (2 * (l1 - l0)) 0
+
+-- ---- 5. Little-endian u16 wire decoder ----
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1

@@ -1,0 +1,51 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_pendulum_io_w2ovhk3i/app:pendulum_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_pendulum_io_w2ovhk3i/app:pendulum_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_pendulum_io_w2ovhk3i/app:pendulum_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_pendulum_io_w2ovhk3i/core:openscilang_pendulum_core; 1s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_pendulum_io_w2ovhk3i/core/BUILD.bazel:3:15: Checking the theorem of //osc_pendulum_io_w2ovhk3i/core:openscilang_pendulum_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_pendulum_io_w2ovhk3i/core:openscilang_pendulum_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_pendulum_core --output bazel-out/k8-fastbuild/bin/osc_pendulum_io_w2ovhk3i/core/openscilang_pendulum_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `l_eff_num_u64` has goals that its tactic doesn't prove
+   --> osc_pendulum_io_w2ovhk3i/core/src/lib.rt:128:1
+    |
+128 | pub fn l_eff_num_u64(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> u64
+    | ^
+      this-call : ThisCall
+      args : { l_top : ℕ; r : ℕ; tn : ℕ; td : ℕ; tol : ℕ; }
+      ranges : { l_top : args.l_top < (2 ^ 16); r : args.r < (2 ^ 16); tn : args.tn < (2 ^ 16); td : args.td < (2 ^ 16); tol : args.tol < (2 ^ 16); }
+      valid_pendulum_input : { result : Bool; ensures : { value : ⟦(result ≡ true) ↔ specs.ValidPendulumInput l_top r tn td tol⟧ where l_top = args.l_top, r = args.r, tn = args.tn, td = args.td, tol = args.tol, result = valid_pendulum_input.result; }; }
+      if-valid_pendulum_input : { is : valid_pendulum_input.result ≡ true; }
+      lc : { result : ℕ; is : lc.result ≡ args.l_top; range : lc.result < (2 ^ 64); }
+      rq : { result : ℕ; is : rq.result ≡ args.r; range : rq.result < (2 ^ 64); }
+      -- no longer known: if-valid_pendulum_input, lc, rq
+      if-valid_pendulum_input : { value : ℕ; branch :
+      | inl way
+        if-valid_pendulum_input : { is : valid_pendulum_input.result ≡ true; }
+        lc : { result : ℕ; is : lc.result ≡ args.l_top; range : lc.result < (2 ^ 64); }
+        rq : { result : ℕ; is : rq.result ≡ args.r; range : rq.result < (2 ^ 64); }
+        value-is : if-valid_pendulum_input.value ≡ (5 * (lc.result * lc.result)) + (2 * (rq.result * rq.result))
+      | inr way
+        if-valid_pendulum_input : { is : valid_pendulum_input.result ≡ false; }
+        value-is : if-valid_pendulum_input.value ≡ 0
+      }
+      ranges-if-valid_pendulum_input : { value : if-valid_pendulum_input.value < (2 ^ 64); }
+    goal returns, line 137 : ⟦result ≡ specs.l_eff_num_spec l_top r tn td tol⟧ where l_top = args.l_top, r = args.r, tn = args.tn, td = args.td, tol = args.tol, result = if-valid_pendulum_input.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_pendulum_core.crate.needs use l_eff_num_u64-returns-goal
+      pub l_eff_num_u64-returns {𝓁} : l_eff_num_u64-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      l_eff_num_u64-returns known = grind_qf
+
+found 1 error
+Target //osc_pendulum_io_w2ovhk3i/app:pendulum_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.199s, Critical Path: 2.07s
+INFO: 12 processes: 5 internal, 7 linux-sandbox.
+ERROR: Build did NOT complete successfully

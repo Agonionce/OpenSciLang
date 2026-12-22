@@ -1,0 +1,172 @@
+{
+  "bazel": "bazel 9.3.1",
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "744cc86ba284e1b44b04614b2fc39e46d92c5d27f4cf9c75ca0d5bd3b3b41ade",
+    "package": "osc_boyle_io_13gwqq0u",
+    "staged_sha256": {
+      "app/BUILD.bazel": "67a05ad50fcdf980159560612ac6127a3a613789d6e57f92c2079f52b0868281",
+      "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+      "app/proofs/Guarantee.antt": "5425922b8f23bcba02340a3af96b27af6dfeca970ea93e3cd031526a464cb7e6",
+      "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+      "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+      "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+      "app/src/main.rt": "80a42ebf62167a5f9be02024b54d072ed09d4667757b3c844cb61f29f1a80b56",
+      "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+      "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+      "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+      "core/src/lib.rt": "adf628594275642fa4ff14f0849d3f95798e3890f599571973bcf5eb0fec5c53"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "replay_boyle_io.py": "a0de93f6c44c1ccbcdbadc381243fbbf6fcc720248ed6137b98491aec82f2110",
+    "verify_boyle_io.py": "3a604c634b5e7fd2c40d9aa4ee7eec62d06f1e401d80760f37af659258aa37c9"
+  },
+  "event": "local_boyle_io_program_check",
+  "finished_utc": "2026-12-20T06:06:00.855086+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=6"
+  ],
+  "inputs_sha256": {
+    "app/BUILD.bazel": "4b0435784b5e452f70b3716366f9a4c87f44e9597e2041f9b43dc5687fe8ff2d",
+    "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+    "app/proofs/Guarantee.antt": "f20ce9b389f47ae65b50c6a84ef2c67966671a26d4e9bf6682141a8a8df03f08",
+    "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+    "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+    "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+    "app/src/main.rt": "80a42ebf62167a5f9be02024b54d072ed09d4667757b3c844cb61f29f1a80b56",
+    "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+    "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+    "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+    "core/src/lib.rt": "adf628594275642fa4ff14f0849d3f95798e3890f599571973bcf5eb0fec5c53"
+  },
+  "invert_monotonicity": {
+    "bazel_exit": 1,
+    "log_sha256": "74143f99e4de016f9408277827d5642202f6187ef363ece1893809e0e06e6d91",
+    "package": "osc_boyle_io_t8w_tiup",
+    "staged_sha256": {
+      "app/BUILD.bazel": "5f7d4e68973fd47c8196760c77a9a28ea38f65577153def2334f013c60e52fb0",
+      "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+      "app/proofs/Guarantee.antt": "f20ce9b389f47ae65b50c6a84ef2c67966671a26d4e9bf6682141a8a8df03f08",
+      "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+      "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+      "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+      "app/src/main.rt": "80a42ebf62167a5f9be02024b54d072ed09d4667757b3c844cb61f29f1a80b56",
+      "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+      "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+      "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+      "core/src/lib.rt": "3e5baf2c3f2c24c627de87d0fbb82224d94f93a226578b1f8b5864f69960fb95"
+    }
+  },
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "bazel_exit": 0,
+    "benchmark_sha256": "0083ac04436ae7c027c1b7d5f7d4511c1677cec28bdc621323c14a1568ff3123",
+    "elf_bytes": 83760,
+    "elf_sha256": "fcc79f407483b8a98dc48580ba92e3f1d33db55ee742125b982236a7ac8a83ca",
+    "entry": "0x3430",
+    "execution_log_sha256": "345e3692472fb90d1e3d354d98e9c1302ab4f314b7f3b28c26eaece9439b9373",
+    "log_sha256": "cdf02af34d54ecc3e84b2a80c4a44fa30cdc3d802ab7dd46888b0dccf8ec4a16",
+    "package": "osc_boyle_io_vdixr56_",
+    "replay": {
+      "boyle_1662_sweep": {
+        "boyle_1662_abs_compressed": 24,
+        "boyle_1662_abs_passed": 25,
+        "boyle_1662_gauge_invalid": 1,
+        "boyle_1662_gauge_outside": 24,
+        "boyle_1662_gauge_passed": 0,
+        "exact_1_80_f64_boundary_80_1_1_81_pass": true,
+        "max_u16_pv_product": 4294836225,
+        "sharp_a34_666_pass_667_fail": true,
+        "trace_sha256": "37dba455a0485304d097bed18d24c5c1fe0c570f0b78bf4c6a962b467192f76f"
+      },
+      "corpus_compression_raises": 23680,
+      "corpus_frames": 65792,
+      "corpus_input_sha256": "bc0269a07e3f56729e685f2cd272d94967ea995e373dd0ed5708f3cb1b748119",
+      "corpus_invalid": 14920,
+      "corpus_output_sha256": "677669b931914a81f9cabc24d19408115fa0dc5e3f6811d10e749f003a60508a",
+      "corpus_outside_tol": 49922,
+      "corpus_within_tol": 950,
+      "edge_and_truncation_cases": 19,
+      "elf_sha256": "fcc79f407483b8a98dc48580ba92e3f1d33db55ee742125b982236a7ac8a83ca",
+      "odd_pipe_frames": 10000,
+      "transcript_sha256": "b9e5cdb0dd3437da423fc71ab5bacd26d90735d1a0f57bf38b8073c0411372d9",
+      "write_error_cases": 1
+    },
+    "staged_sha256": {
+      "app/BUILD.bazel": "57853743397b0a0c29ba64c2fe03d3277a25be8ab92545c2195942f915ba0908",
+      "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+      "app/proofs/Guarantee.antt": "f20ce9b389f47ae65b50c6a84ef2c67966671a26d4e9bf6682141a8a8df03f08",
+      "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+      "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+      "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+      "app/src/main.rt": "80a42ebf62167a5f9be02024b54d072ed09d4667757b3c844cb61f29f1a80b56",
+      "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+      "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+      "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+      "core/src/lib.rt": "adf628594275642fa4ff14f0849d3f95798e3890f599571973bcf5eb0fec5c53"
+    },
+    "theorem_sha256": "b96f7c29d0a9095cacad50de51a04a96d6f97f914e6a8557a725fa37232c7b56"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "relax_tolerance_bound": {
+    "bazel_exit": 1,
+    "log_sha256": "19e45611713c73db0c32793a1782c2a48a10733a52af487516ffb89323b2340a",
+    "package": "osc_boyle_io_yeonjzwn",
+    "staged_sha256": {
+      "app/BUILD.bazel": "90d8d82e4bf27499de8183cfdddbae49c28620898096a03a8d382e4a754a27bf",
+      "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+      "app/proofs/Guarantee.antt": "f20ce9b389f47ae65b50c6a84ef2c67966671a26d4e9bf6682141a8a8df03f08",
+      "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+      "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+      "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+      "app/src/main.rt": "80a42ebf62167a5f9be02024b54d072ed09d4667757b3c844cb61f29f1a80b56",
+      "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+      "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+      "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+      "core/src/lib.rt": "ace6657b995367f0d49eb13e8ab56a3f23e516a501f4b29440880081011949fc"
+    }
+  },
+  "status_truncated": {
+    "bazel_exit": 1,
+    "log_sha256": "7111329870f55e0f1ffc8fbf7838342d2828f3a570d3090cccc6e47db5d4ed81",
+    "package": "osc_boyle_io_u_fsu2wv",
+    "staged_sha256": {
+      "app/BUILD.bazel": "a86f7d5edd383fd213972689da9dd5fb94be52cdcdeb881b2c934e635ffef1a7",
+      "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+      "app/proofs/Guarantee.antt": "f20ce9b389f47ae65b50c6a84ef2c67966671a26d4e9bf6682141a8a8df03f08",
+      "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+      "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+      "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+      "app/src/main.rt": "320683d517dd69d1d2fd51aa184c1482b5b18db4f0d9ec4a324cd15d9929308a",
+      "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+      "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+      "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+      "core/src/lib.rt": "adf628594275642fa4ff14f0849d3f95798e3890f599571973bcf5eb0fec5c53"
+    }
+  },
+  "swap_endian": {
+    "bazel_exit": 1,
+    "log_sha256": "57d611a9fc2fffd5eb6081798f73660b95d234c8c8e5c19c5cfbacb74864f202",
+    "package": "osc_boyle_io_xolqqc7s",
+    "staged_sha256": {
+      "app/BUILD.bazel": "517b28cc9ff2dda082b9b4534d2b7770f5617c0d6c191e2d2ac284e7b4a8ea22",
+      "app/proofs/Events.antt": "635433d46f5a3170fb2de5440e052c964b648439668996fc3a62f026cf21a68b",
+      "app/proofs/Guarantee.antt": "f20ce9b389f47ae65b50c6a84ef2c67966671a26d4e9bf6682141a8a8df03f08",
+      "app/proofs/Invariants.antt": "6cf9a94ca9ebaa941f86a19224832dc38842747d06a0a0f2064a975af2a4419a",
+      "app/proofs/Lib.antt": "9943939c8425d2259fd499870b27ed7c9f880a06a2419bbe11cde3627de7bc4a",
+      "app/specs/Lib.antt": "d05449baadc6babaf89dbff6529dfbc98096e92590e403f3461ffbfa0fb9def2",
+      "app/src/main.rt": "309c1da3498c30948f00ca8b8d8f6fbc627b8ef9bdb7aae97b1f817b5e7cc912",
+      "core/BUILD.bazel": "660a08a30e59d0c774ce723580bad334eac2b54df0fdf8eaa756509b4e6f377d",
+      "core/proofs/Lib.antt": "838d6411e206fb95fa945ceb2e03c260c9377e0790b8003624e115d3c2941061",
+      "core/specs/Lib.antt": "742359789c8ac47235b20d3c6a2efd40ff7040a235d91ddc2c0763d1b868f61f",
+      "core/src/lib.rt": "adf628594275642fa4ff14f0849d3f95798e3890f599571973bcf5eb0fec5c53"
+    }
+  }
+}

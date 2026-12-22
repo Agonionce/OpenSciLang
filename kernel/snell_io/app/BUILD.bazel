@@ -1,0 +1,8 @@
+load("//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "snell_io",
+    deps = ["//openscilang_snell_core:openscilang_snell_core", "//library/std"],
+    proved = True,
+    fallback = False,
+)

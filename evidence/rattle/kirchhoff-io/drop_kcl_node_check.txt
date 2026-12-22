@@ -1,0 +1,25 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_kirchhoff_io_gzc8i1vw/app:kirchhoff_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_kirchhoff_io_gzc8i1vw/app:kirchhoff_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_kirchhoff_io_gzc8i1vw/app:kirchhoff_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_kirchhoff_io_gzc8i1vw/core/BUILD.bazel:3:15: Checking the theorem of //osc_kirchhoff_io_gzc8i1vw/core:openscilang_kirchhoff_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_kirchhoff_io_gzc8i1vw/core:openscilang_kirchhoff_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_kirchhoff_core --output bazel-out/k8-fastbuild/bin/osc_kirchhoff_io_gzc8i1vw/core/openscilang_kirchhoff_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `record {if-node_c-eq0 : record {is : Equal {𝓁} ℤ way.node_c.result (pos 0)}; if-node_d-eq0 : record {is : Equal {𝓁} ℤ way.node_d.result (pos 0)}; value-is : Equal {𝓁} Bool way.after-if-node_c-eq0.value true}`
+    --> osc_kirchhoff_io_gzc8i1vw/core/proofs/Lib.antt:1363:76
+     |
+1363 |                                                      sym way.node_a.is ∙ w2.if-node_a-eq0.is)) in
+     |                                                                            ^^^^^^^^^^^^^^
+      has no field `if-node_a-eq0`
+      its fields are `if-node_c-eq0`, `if-node_d-eq0`, `value-is`
+      (to paste this, add: from RattleTyping.Proofs.Citations use Equal)
+
+found 1 error
+Target //osc_kirchhoff_io_gzc8i1vw/app:kirchhoff_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.504s, Critical Path: 1.37s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully

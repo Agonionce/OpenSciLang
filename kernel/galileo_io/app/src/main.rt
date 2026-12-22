@@ -1,0 +1,185 @@
+//! Streaming verified Galileo (1638) odd-number law & uniform-acceleration kinematics executable.
+//!
+//! Reads a binary stream of 4-byte frames on stdin (fd 0):
+//!   [v0: u8, a: u8, dt: u8, k: u8]
+//! For each complete 4-byte frame, writes a 6-byte response on stdout (fd 1):
+//!   [status: u8, b0, b1, b2, b3, b4]
+//! where (b0..b4) is the 5-byte little-endian unsigned integer encoding the exact doubled step
+//! displacement `2 * Δs_k = 2 * s((k + 1) * dt) - 2 * s(k * dt)` (max `8,473,212,675 < 2^40`,
+//! exceeding `u32::MAX = 4,294,967,295`), linked in `core/proofs/Lib.antt` to `native.Rat`:
+//!   - status 1: non-degenerate rest kinematics (`v0 == 0` and `step_disp_rat 0 a dt 0 > 0` in Q),
+//!     where Galileo's odd-number law `Δs_k = (2*k + 1) * Δs_0` holds strictly; computed via
+//!     `openscilang_galileo_core::odd_step_doubled(a, dt, k)`.
+//!   - status 2: non-zero initial velocity (`v0 > 0` and `step_disp_rat v0 a dt 0 > 0` in Q),
+//!     where the rest premise fails (`Δs_k < (2*k + 1) * Δs_0` for all `k > 0`); computed via
+//!     exact trapezoidal integration `openscilang_galileo_core::trapezoid_step_doubled(v0, a, dt, k)`.
+//!   - status 0: degenerate zero first-step displacement (`step_disp_rat v0 a dt 0 <= 0` in Q,
+//!     i.e., `dt == 0` or `v0 == 0 && a == 0`), emitting `[0, 0, 0, 0, 0, 0]`.
+//!
+//! Exit codes:
+//!   0: EOF reached with total stdin byte count a multiple of 4; all outputs flushed.
+//!   1: stdin read error or truncated partial frame (1..3 trailing bytes) at EOF.
+//!   2: stdout write error.
+
+#![never_panics]
+
+use std::io::{self, Errno};
+
+const INPUT: u32 = 0;
+const OUTPUT: u32 = 1;
+
+/// Classifies one 4-byte Galileo kinematics frame and computes exact doubled step displacement `2 * Δs_k`.
+#[total]
+fn eval_galileo_frame(v0: u8, a: u8, dt: u8, k: u8) -> (u8, u64)
+    ensures {
+        (result.0 ≡ specs.frame_status v0 a dt)
+        × (result.1 ≡ specs.frame_doubled v0 a dt k)
+        × (result.1 ≤ 8473212675)
+    }
+{
+    if dt == 0 {
+        (0u8, 0u64)
+    } else if v0 == 0 {
+        if a == 0 {
+            (0u8, 0u64)
+        } else {
+            (1u8, openscilang_galileo_core::odd_step_doubled(a, dt, k))
+        }
+    } else {
+        (2u8, openscilang_galileo_core::trapezoid_step_doubled(v0, a, dt, k))
+    }
+}
+
+/// Encodes `frames` consecutive 4-byte input frames from `src` into 6-byte outputs in `dst`.
+#[total]
+fn encode_chunk(src: &[u8], dst: &mut [u8], frames: usize)
+    requires { (length src.now ≡ 4 * frames) × (length dst.old ≡ 6 * frames) }
+    ensures {
+        (length dst.new ≡ length dst.old)
+        × (dst.new ≡ specs.encode_frames src.now)
+    }
+{
+    let mut index: usize = 0;
+    while index < frames {
+        let in_pos = 4 * index;
+        let out_pos = 6 * index;
+        let v0 = src[in_pos];
+        let a = src[in_pos + 1];
+        let dt = src[in_pos + 2];
+        let k = src[in_pos + 3];
+        let res = eval_galileo_frame(v0, a, dt, k);
+        let status = res.0;
+        let val = res.1;
+        let q1: u64 = val / 256u64;
+        let b0: u64 = val - 256u64 * q1;
+        let q2: u64 = q1 / 256u64;
+        let b1: u64 = q1 - 256u64 * q2;
+        let q3: u64 = q2 / 256u64;
+        let b2: u64 = q2 - 256u64 * q3;
+        let q4: u64 = q3 / 256u64;
+        let b3: u64 = q3 - 256u64 * q4;
+        dst[out_pos] = status;
+        dst[out_pos + 1] = b0 as u8;
+        dst[out_pos + 2] = b1 as u8;
+        dst[out_pos + 3] = b2 as u8;
+        dst[out_pos + 4] = b3 as u8;
+        dst[out_pos + 5] = q4 as u8;
+        index += 1;
+    }
+}
+
+/// Copies `rem` trailing bytes from `buf[consumed .. consumed + rem]` down to `buf[0 .. rem]`.
+/// Requires `rem < consumed` so source and destination ranges are disjoint.
+#[total]
+fn shift_tail(buf: &mut [u8], consumed: usize, rem: usize)
+    requires { (consumed + rem ≤ length buf.old) × (rem < consumed) }
+    ensures {
+        (length buf.new ≡ length buf.old)
+        × (take rem buf.new ≡ drop consumed (take (consumed + rem) buf.old))
+    }
+{
+    let mut i: usize = 0;
+    while i < rem {
+        buf[i] = buf[consumed + i];
+        i += 1;
+    }
+}
+
+/// Flushes an entire output chunk to stdout, handling short writes.
+fn write_all(mut bytes: &[u8]) -> Result<(), Errno>
+    requires io { specs.Behind io.old bytes.now × (length bytes.now ≤ 6144) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.Behind io.new [] × (specs.bytes_in 0 io.new ≡ specs.bytes_in 0 io.old)
+          | Err _ ↦ specs.WriteFailed io.new
+        ]
+    }
+{
+    while bytes.len() > 0 {
+        let written = io::write(OUTPUT, bytes)?;
+        bytes = bytes.split_at(written).1;
+    }
+    Ok(())
+}
+
+/// Streams arbitrary-length input in 4096-byte chunks (1024 frames -> 6144 output bytes),
+/// carrying 0..3 trailing bytes across short reads.
+fn stream_galileo() -> Result<(), u8>
+    requires io { specs.Behind io.old [] × (specs.rem_tail (specs.bytes_in 0 io.old) ≡ []) }
+    always io { specs.Own specs.Streaming io.log }
+    ensures io {
+        elim result [
+          | Ok _ ↦ specs.IsDone io.new
+          | Err code ↦ ((code ≡ 1) × (specs.ReadFailed io.new ⊎ specs.Truncated io.new))
+                       ⊎ ((code ≡ 2) × specs.WriteFailed io.new)
+        ]
+    }
+{
+    let mut in_buf = [0u8; 4096];
+    let mut out_buf = [0u8; 6144];
+    let mut carry: usize = 0;
+    loop {
+        let count = {
+            let (_, tail) = in_buf.split_at_mut(carry);
+            match io::read(INPUT, tail) {
+                Ok(n) => n,
+                Err(_) => return Err(1),
+            }
+        };
+        if count == 0 {
+            if carry == 0 {
+                return Ok(());
+            } else {
+                return Err(1);
+            }
+        }
+        let total = carry + count;
+        let frames = total / 4;
+        let consumed = 4 * frames;
+        let out_bytes = 6 * frames;
+        let rem = total - consumed;
+        if frames > 0 {
+            encode_chunk(in_buf.split_at(consumed).0, out_buf.split_at_mut(out_bytes).0, frames);
+            match write_all(out_buf.split_at(out_bytes).0) {
+                Ok(()) => {}
+                Err(_) => return Err(2),
+            }
+            if rem > 0 {
+                shift_tail(&mut in_buf, consumed, rem);
+            }
+        }
+        carry = rem;
+    }
+}
+
+#[never_panics]
+fn main() -> u8
+    always io { specs.Own specs.Streaming io.log }
+    ensures io { specs.Exits result (specs.all_calls io.log) }
+{
+    match stream_galileo() {
+        Ok(()) => 0,
+        Err(code) => code,
+    }
+}

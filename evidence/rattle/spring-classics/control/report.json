@@ -1,0 +1,208 @@
+{
+  "all_mutants": [
+    "wrong_series_add_stiffness",
+    "wrong_parallel_equal_load_split",
+    "allow_zero_stiffness",
+    "wrong_bar_midpoint_assumption",
+    "narrow_u16_compliance_stretch",
+    "narrow_u32_series_stretch_num"
+  ],
+  "full_suite": true,
+  "mutants": {
+    "allow_zero_stiffness": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_spring.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "series_spring_stiffness_exact return goal SeriesStiffnessRat (resistor-short confusion: allowing k1 = 0 or k2 = 0 violates 0 < k1, 0 < k2 and undefined compliance 1/0 on witness (0, 500))",
+      "inputs_sha256": {
+        "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+        "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+        "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+        "src/lib.rt": "1a202e1870b7a1b6ba2461be04a5a1d5ae1aa488e96a3db1dbe11e75fe76f5c8"
+      },
+      "logs_sha256": {
+        "mutant_allow_zero_stiffness.stderr": "d69c3137f0d3836847bd248c487c8a76f9c057a97f11e96d40b15371c5955cdc",
+        "mutant_allow_zero_stiffness.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        0,
+        500
+      ]
+    },
+    "narrow_u16_compliance_stretch": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_spring.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "series_stretch_compliance_u32 overflow_mul-result goal in u16 as sole open error (compliance-sum.json \u00a75: F*(c1+c2) reaches 255*510 = 130,050 > 65,535; overflows u16 on witness (200, 200, 200) -> 80,000)",
+      "inputs_sha256": {
+        "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+        "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+        "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+        "src/lib.rt": "8acfa3d05a8b603281b37b136f468d5ac968db812acdc38998bde69f47f736f2"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u16_compliance_stretch.stderr": "0f935bf52f24dc494becf0335e00a70a4936775511a82850e6013511345facb9",
+        "mutant_narrow_u16_compliance_stretch.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        200,
+        200,
+        200
+      ]
+    },
+    "narrow_u32_series_stretch_num": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_spring.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "series_spring_stretch_exact overflow_mul-num goal in u32 as sole open error (F*(k1+k2) reaches 65,535*131,070 = 8,589,672,450 > 2^32 - 1; overflows u32 on witness (40000, 60000, 60000) -> 4,800,000,000)",
+      "inputs_sha256": {
+        "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+        "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+        "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+        "src/lib.rt": "b8b66017552a6d22e3b007e3d12381d8847aca97832390f9afcd0136060c1b57"
+      },
+      "logs_sha256": {
+        "mutant_narrow_u32_series_stretch_num.stderr": "7f660489f22609aa7d9b68765501d1f772debcf9f33e569d9effb80a4b5c10de",
+        "mutant_narrow_u32_series_stretch_num.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        40000,
+        60000,
+        60000
+      ]
+    },
+    "wrong_bar_midpoint_assumption": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_spring.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "bar_no_tilt_point return goal RigidBarPureTranslationRat (compliance-sum.json \u00a77 midpoint error: assumes geometric midpoint a = 1/2 never tilts, accepting tilting midpoint (200, 500, 1, 2) and rejecting pure translation point (200, 500, 5, 7))",
+      "inputs_sha256": {
+        "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+        "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+        "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+        "src/lib.rt": "c33ae26569c9fdd848084841178b62ed977f404db8a8cd8825378154fd4403bf"
+      },
+      "logs_sha256": {
+        "mutant_wrong_bar_midpoint_assumption.stderr": "a97edda17b1ff54ae238e2e63b022922e7fab3d18a924a69da3902a761c2b4a5",
+        "mutant_wrong_bar_midpoint_assumption.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        200,
+        500,
+        1,
+        2
+      ]
+    },
+    "wrong_parallel_equal_load_split": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_spring.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "parallel_load_share_exact return goal ParallelLoadShareRat (splits force 50/50 like a midpoint-loaded tilting bar: preserves F1 + F2 == F but violates equal extension F1/k1 == F2/k2 on witness (F=10, k1=200, k2=500))",
+      "inputs_sha256": {
+        "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+        "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+        "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+        "src/lib.rt": "b873aa874d11def569e8b03af3abd455c51b392015e89c571cf115a979e7bc4b"
+      },
+      "logs_sha256": {
+        "mutant_wrong_parallel_equal_load_split.stderr": "b7873affcb0439219cfed66d9c7451e52377393740c925080eaebc84d4edd22d",
+        "mutant_wrong_parallel_equal_load_split.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        10,
+        200,
+        500
+      ]
+    },
+    "wrong_series_add_stiffness": {
+      "command": [
+        "python3",
+        "-I",
+        "verify_spring.py",
+        "<rattle_root>"
+      ],
+      "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+      "exit_code": 1,
+      "expected_obligation": "series_spring_stiffness_exact return goal SeriesStiffnessRat (Error A from compliance-sum.json \u00a76: adding stiffnesses k1 + k2 in series instead of harmonic compliance sum gives 700 N/m vs 1000/7 N/m on (200, 500))",
+      "inputs_sha256": {
+        "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+        "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+        "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+        "src/lib.rt": "100610eae41b9065e7e518fc3b5b3beb7319e5fafaa7deaef63ec9a7796a1b62"
+      },
+      "logs_sha256": {
+        "mutant_wrong_series_add_stiffness.stderr": "739bb50a95d2af1a7e5940b5eb822a55250f1341f42735b690324f6de1fb39c9",
+        "mutant_wrong_series_add_stiffness.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "unchanged": true,
+      "witness": [
+        200,
+        500
+      ]
+    }
+  },
+  "mutants_requested": [
+    "wrong_series_add_stiffness",
+    "wrong_parallel_equal_load_split",
+    "allow_zero_stiffness",
+    "wrong_bar_midpoint_assumption",
+    "narrow_u16_compliance_stretch",
+    "narrow_u32_series_stretch_num"
+  ],
+  "positive": {
+    "command": [
+      "python3",
+      "-I",
+      "verify_spring.py",
+      "<rattle_root>"
+    ],
+    "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+    "exit_code": 0,
+    "inputs_sha256": {
+      "BUILD.bazel": "33234875030a7eea84e88eaa3bb471cdb052ff5f3930786257d24a07f4e051fc",
+      "proofs/Lib.antt": "ccc700ced419025d30ae3e6405ce8abd833f172a27be36efef1bfaa94e3a7793",
+      "specs/Lib.antt": "4c06536e44e5b39c5dd8a888f5b5a04d7f5e2420ac5e7c93f72ec2611648018c",
+      "src/lib.rt": "1b5d598c05e83317da9f20128e59e68decb07a93f5bf9b5ea1b933bab668c690"
+    },
+    "logs_sha256": {
+      "positive.stderr": "2263999a4be130b461953af6b71ead459710174e6a7974dc4cd13931b05680e1",
+      "positive.stdout": "fbf834f4de72cc16acb76656d689942ac1ea8bf530a7e66a3fad79d88826f42e"
+    },
+    "unchanged": true
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "runner_sha256": "0bf5daf5612a3a03f1842a483868f3b8bf637499f6e87e2cc4253d9aef66a92d",
+  "status": "review_required",
+  "target": "openscilang_spring",
+  "verifier_sha256": "0725b4c262c57caa828276a3d86dadf9ef16a180766c3ce3e3dd657a9c27f676"
+}

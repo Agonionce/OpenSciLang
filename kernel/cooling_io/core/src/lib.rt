@@ -1,0 +1,249 @@
+//! Stage 2/3 Verified Core for Newton's Law of Cooling, Explicit Euler Multi-Step
+//! Stability, & Stefan-Boltzmann T^4 Radiative Departure (`openscilang_cooling_core`;
+//! I. Newton [anonymous], *Scala graduum caloris*, *Phil. Trans.* 22, 1701, pp. 824-829;
+//! Featured Task `#27`, `cooling-attack`).
+//!
+//! Anti-cheating design:
+//!   * All 3-sample ratio regimes (`GeometricAboveAmbientRat`, `RadiativeAboveAmbientRat`,
+//!     `SubGeometricAboveAmbientRat`), Euler step bounds (`EulerMonotoneRat`,
+//!     `EulerOvershootOrDivergeRat`), Stefan-Boltzmann radiative departure
+//!     (`RadiativeDominatedRat`), and the 8-bit `cooling_flags_spec` are stated DIRECTLY
+//!     in `native.Rat` (Q) without pre-clearing denominators.
+//!   * Uses exact `u64` arithmetic for `u32` temperature excesses (`d <= 2^32 - 1 =>
+//!     d^2 < 2^64`) and `u16` Kelvin radiative factors (`(T^2 + Ta^2)*(T + Ta) <=
+//!     4 * 65535^3 < 2^51`), eliminating both `u32` wraparound (`d >= 65536`, `Ta >= 1024`)
+//!     and IEEE-754 `f32`/`f64` Cassini-Fibonacci and AM-GM classification failures.
+
+#![never_panics]
+
+/// Exact `u32 x u32 -> u64` product (`(2^32 - 1)^2 < 2^64`).
+#[total]
+pub fn cooling_product_u64(a: u32, b: u32) -> u64
+    ensures { result ≡ a * b }
+{
+    (a as u64) * (b as u64)
+}
+
+/// Strictly positive, strictly decreasing ambient-subtracted temperature triple:
+/// `ta < t2 < t1 < t0`, guaranteeing `0 < (t2 - ta) < (t1 - ta) < (t0 - ta)`.
+#[total]
+pub fn valid_excess_triple(t0: u32, t1: u32, t2: u32, ta: u32) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.ValidExcessTriple t0 t1 t2 ta)
+        × (result ≡ specs.valid_excess_b t0 t1 t2 ta)
+    }
+{
+    ta < t2 && t2 < t1 && t1 < t0
+}
+
+/// Decides `GeometricAboveAmbientRat`: `(t1 - ta)/(t0 - ta) == (t2 - ta)/(t1 - ta)` in Q.
+/// Ambient-shift invariant (eliminates Error B: Celsius vs Kelvin scale shift).
+#[total]
+pub fn is_geometric_above_ambient(t0: u32, t1: u32, t2: u32, ta: u32) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.GeometricAboveAmbientRat t0 t1 t2 ta)
+        × (result ≡ specs.geometric_above_b t0 t1 t2 ta)
+    }
+{
+    if valid_excess_triple(t0, t1, t2, ta) {
+        let d0: u32 = t0 - ta;
+        let d1: u32 = t1 - ta;
+        let d2: u32 = t2 - ta;
+        cooling_product_u64(d1, d1) == cooling_product_u64(d0, d2)
+    } else {
+        false
+    }
+}
+
+/// Decides `RadiativeAboveAmbientRat`: `(t1 - ta)/(t0 - ta) < (t2 - ta)/(t1 - ta)` in Q.
+/// Captures high-temperature `T^4` radiative cooling where the hotter step cools faster.
+#[total]
+pub fn is_radiative_above_ambient(t0: u32, t1: u32, t2: u32, ta: u32) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.RadiativeAboveAmbientRat t0 t1 t2 ta)
+        × (result ≡ specs.radiative_above_b t0 t1 t2 ta)
+    }
+{
+    if valid_excess_triple(t0, t1, t2, ta) {
+        let d0: u32 = t0 - ta;
+        let d1: u32 = t1 - ta;
+        let d2: u32 = t2 - ta;
+        cooling_product_u64(d1, d1) < cooling_product_u64(d0, d2)
+    } else {
+        false
+    }
+}
+
+/// Decides `SubGeometricAboveAmbientRat`: `(t2 - ta)/(t1 - ta) < (t1 - ta)/(t0 - ta)` in Q.
+/// Proved by strict AM-GM separation to contain every strictly positive linear triple.
+#[total]
+pub fn is_sub_geometric_above_ambient(t0: u32, t1: u32, t2: u32, ta: u32) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.SubGeometricAboveAmbientRat t0 t1 t2 ta)
+        × (result ≡ specs.sub_geometric_above_b t0 t1 t2 ta)
+    }
+{
+    if valid_excess_triple(t0, t1, t2, ta) {
+        let d0: u32 = t0 - ta;
+        let d1: u32 = t1 - ta;
+        let d2: u32 = t2 - ta;
+        cooling_product_u64(d0, d2) < cooling_product_u64(d1, d1)
+    } else {
+        false
+    }
+}
+
+/// Decides `LinearAboveAmbientNat`: equal absolute drops `d0 - d1 == d1 - d2` above ambient,
+/// allowing `t2 == ta` (`d2 == 0`) so minimal counterexample `(4, 2, 0)` is captured.
+#[total]
+pub fn is_linear_above_ambient(t0: u32, t1: u32, t2: u32, ta: u32) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.LinearAboveAmbientNat t0 t1 t2 ta)
+        × (result ≡ specs.linear_above_b t0 t1 t2 ta)
+    }
+{
+    if ta <= t2 && t2 < t1 && t1 < t0 {
+        let d0: u64 = (t0 - ta) as u64;
+        let d1: u64 = (t1 - ta) as u64;
+        let d2: u64 = (t2 - ta) as u64;
+        d0 + d2 == 2u64 * d1
+    } else {
+        false
+    }
+}
+
+/// Decides `EulerMonotoneRat`: `0 < k_den` and `0 < k_num / k_den < 1` in Q (Error C guard).
+/// Proved inductively in `proofs/Lib.antt` to guarantee strict positivity, strict monotone
+/// decay, boundedness, and exact geometric 3-sample ratios across all Euler steps `n : N`.
+#[total]
+pub fn is_euler_monotone(k_num: u16, k_den: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.EulerMonotoneRat k_num k_den)
+        × (result ≡ specs.euler_monotone_b k_num k_den)
+    }
+{
+    k_den > 0 && k_num > 0 && k_num < k_den
+}
+
+/// Decides `EulerOvershootOrDivergeRat`: `0 < k_den` and `1 <= k_num / k_den` in Q.
+/// Flags explicit Euler instant freeze (`k*dt = 1`), sign-flip oscillation (`1 < k*dt < 2`),
+/// and unstable blow-up (`k*dt >= 2`).
+#[total]
+pub fn is_euler_overshoot_or_diverge(k_num: u16, k_den: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.EulerOvershootOrDivergeRat k_num k_den)
+        × (result ≡ specs.euler_overshoot_b k_num k_den)
+    }
+{
+    k_den > 0 && k_num >= k_den
+}
+
+/// Exact Stefan-Boltzmann radiative coefficient factor `(T^2 + Ta^2) * (T + Ta)` in `u64`
+/// (max over `u16`: `4 * 65535^3 = 1,125,848,368,021,500 < 2^51 < 2^64`).
+#[total]
+pub fn rad_factor_u64(t_k: u16, ta_k: u16) -> u64
+    ensures { result ≡ specs.rad_factor t_k ta_k }
+{
+    let t: u64 = t_k as u64;
+    let ta: u64 = ta_k as u64;
+    (t * t + ta * ta) * (t + ta)
+}
+
+/// Exact small-excess Stefan-Boltzmann limit factor `4 * Ta^3` in `u64`
+/// (max over `u16`: `4 * 65535^3 < 2^51 < 2^64`).
+#[total]
+pub fn rad_small_excess_u64(ta_k: u16) -> u64
+    ensures { result ≡ specs.rad_small_excess_factor ta_k }
+{
+    let ta: u64 = ta_k as u64;
+    4u64 * (ta * (ta * ta))
+}
+
+/// Decides `RadiativeDominatedRat`: `0 < ta_k < t_k` and `h_rad(T) / (4*eps*sigma*Ta^3) >= 2` in Q.
+#[total]
+pub fn is_radiative_dominated(t_k: u16, ta_k: u16) -> bool
+    ensures {
+        ((result ≡ true) ↔ specs.RadiativeDominatedRat t_k ta_k)
+        × (result ≡ specs.radiative_dominated_b t_k ta_k)
+    }
+{
+    if ta_k > 0 && ta_k < t_k {
+        let rf = rad_factor_u64(t_k, ta_k);
+        let lim = rad_small_excess_u64(ta_k);
+        2u64 * lim <= rf
+    } else {
+        false
+    }
+}
+
+#[total]
+pub fn bool_bit(flag: bool, mask: u8) -> u8
+    ensures { result ≡ specs.flag_bit flag mask }
+{
+    if flag { mask } else { 0u8 }
+}
+
+/// Evaluates all 8 rational cooling, Euler stability, and Stefan-Boltzmann flags into one byte.
+#[total]
+pub fn evaluate_cooling_flags(
+    t0: u32, t1: u32, t2: u32, ta: u32,
+    k_num: u16, k_den: u16,
+    t_k: u16, ta_k: u16,
+) -> u8
+    ensures { result ≡ specs.cooling_flags_spec t0 t1 t2 ta k_num k_den t_k ta_k }
+{
+    let b0 = bool_bit(valid_excess_triple(t0, t1, t2, ta), 1u8);
+    let b1 = bool_bit(is_geometric_above_ambient(t0, t1, t2, ta), 2u8);
+    let b2 = bool_bit(is_radiative_above_ambient(t0, t1, t2, ta), 4u8);
+    let b3 = bool_bit(is_sub_geometric_above_ambient(t0, t1, t2, ta), 8u8);
+    let b4 = bool_bit(is_linear_above_ambient(t0, t1, t2, ta), 16u8);
+    let b5 = bool_bit(is_euler_monotone(k_num, k_den), 32u8);
+    let b6 = bool_bit(is_euler_overshoot_or_diverge(k_num, k_den), 64u8);
+    let b7 = bool_bit(is_radiative_dominated(t_k, ta_k), 128u8);
+    b0 + b1 + b2 + b3 + b4 + b5 + b6 + b7
+}
+
+/// Output diagnostic `(t1 - ta)^2` when `ta <= t1`, else `0`.
+#[total]
+pub fn cooling_d1_sq(t1: u32, ta: u32) -> u64
+    ensures { result ≡ specs.cooling_d1_sq_spec t1 ta }
+{
+    if ta <= t1 {
+        let d1: u32 = t1 - ta;
+        cooling_product_u64(d1, d1)
+    } else {
+        0u64
+    }
+}
+
+/// Output diagnostic `(t0 - ta) * (t2 - ta)` when `ta <= t0 && ta <= t2`, else `0`.
+#[total]
+pub fn cooling_d0_d2(t0: u32, t2: u32, ta: u32) -> u64
+    ensures { result ≡ specs.cooling_d0_d2_spec t0 t2 ta }
+{
+    if ta <= t0 && ta <= t2 {
+        cooling_product_u64(t0 - ta, t2 - ta)
+    } else {
+        0u64
+    }
+}
+
+/// Decodes little-endian `u16`.
+#[total]
+pub fn decode_u16_le(b0: u8, b1: u8) -> u16
+    ensures { result ≡ specs.u16_le b0 b1 }
+{
+    (b0 as u16) + 256u16 * (b1 as u16)
+}
+
+/// Decodes little-endian `u32`.
+#[total]
+pub fn decode_u32_le(b0: u8, b1: u8, b2: u8, b3: u8) -> u32
+    ensures { result ≡ specs.u32_le b0 b1 b2 b3 }
+{
+    let x0: u32 = b0 as u32;
+    let x1: u32 = b1 as u32;
+    let x2: u32 = b2 as u32;
+    let x3: u32 = b3 as u32;
+    x0 + 256u32 * (x1 + 256u32 * (x2 + 256u32 * x3))
+}
