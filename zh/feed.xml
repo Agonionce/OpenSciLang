@@ -4,10 +4,19 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T11:30:00Z</updated>
+  <updated>2026-12-21T12:00:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html</id>
+    <title>十条公式拟合同一批星系，哪几条两端都合理？</title>
+    <updated>2026-12-21T12:00:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html" type="text/html" />
+    <category term="星系动力学" />
+    <summary>符号回归用 147 个星系的数据，为观测加速度与可见物质的关系排出公式名次。前十名里，哪些在数据范围之外依然合理？</summary>
+    <content type="html">&lt;p&gt;符号回归用 147 个星系的数据，为观测加速度与可见物质的关系排出公式名次。前十名里，哪些在数据范围之外依然合理？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;先勾选你认为低端、高端合理的公式，再把论文给出的十条拟合延伸到观测范围之外，对比极限斜率。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/311"&gt;@Monkeypox966 的排名 1 审计 · #311&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/bns-disk-cusp.html</id>
     <title>双中子星盘质量公式在何处变负？校准拆分如何改变误差？</title>
