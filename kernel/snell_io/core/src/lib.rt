@@ -1,0 +1,72 @@
+//! Snell-Descartes half-chord refraction core library for Stage 3 streaming ELF (`snell_io`,
+//! Featured Task #24, `snell-model`).
+//!
+//! Primary source: R. Descartes, *La Dioptrique*, Discours second (1637; Cousin
+//! 1824 ed., t. V, Wikisource djvu/27-32, pp. 23-28). Inclination is measured
+//! by half-chords AH = h1 and IG = h2 on a common circle of radius R > 0, with
+//! constant ratio n1 * h1 = n2 * h2 across all inclinations for a fixed pair of
+//! isotropic homogeneous transparent media.
+
+/// Exact optical moment n * h widened to u16.
+/// Across all u8 x u8 inputs, n * h <= 255 * 255 = 65,025 <= 65,535 = u16::MAX,
+/// so widening prevents overflow unconditionally.
+#[total]
+pub fn optical_moment(n: u8, h: u8) -> u16
+    ensures { result ≡ n * h }
+{
+    (n as u16) * (h as u16)
+}
+
+/// Decides whether an incident half-chord h1 on a circle of radius R > 0
+/// admits a refracted half-chord h2 in [0, R] obeying Descartes's law
+/// n1 * h1 = n2 * h2.
+#[total]
+pub fn snell_transmits(n1: u8, n2: u8, h1: u8, radius: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.SnellExistsRat n1 n2 h1 radius }
+    ensures rat_sine { (result ≡ true) ↔ specs.SnellTransmitsRat n1 n2 h1 radius }
+    ensures cleared { (result ≡ true) ↔ specs.SnellTransmitsNat n1 n2 h1 radius }
+{
+    if n1 == 0 || n2 == 0 || radius == 0 || h1 > radius {
+        false
+    } else {
+        optical_moment(n1, h1) <= optical_moment(n2, radius)
+    }
+}
+
+/// Decides whether a valid incident ray undergoes total internal reflection
+/// (0 < n1, 0 < n2, 0 < radius, h1 <= radius, and sin(theta2) > 1 in Q).
+/// Out-of-domain inputs (zero index, zero radius, or h1 > radius) return false.
+#[total]
+pub fn snell_is_tir(n1: u8, n2: u8, h1: u8, radius: u8) -> bool
+    ensures { (result ≡ true) ↔ specs.TotalInternalReflectionRat n1 n2 h1 radius }
+{
+    if n1 == 0 || n2 == 0 || radius == 0 || h1 > radius {
+        false
+    } else {
+        optical_moment(n1, h1) > optical_moment(n2, radius)
+    }
+}
+
+/// Returns the exact rational refracted half-chord h2 = (num: u16, den: u8) = (n1 * h1, n2)
+/// with den > 0 and zero truncation iff refraction is solvable; returns None on invalid
+/// domain inputs or total internal reflection.
+#[total]
+pub fn snell_refract_exact(n1: u8, n2: u8, h1: u8, radius: u8) -> Option<(u16, u8)>
+    ensures {
+        elim result [
+          | Some q ↦
+              specs.SnellExistsRat n1 n2 h1 radius
+              × specs.SnellTransmitsRat n1 n2 h1 radius
+              × specs.ExactRefractedPair n1 n2 h1 radius q.0 q.1
+              × (q.0 ≡ n1 * h1)
+              × (q.1 ≡ n2)
+          | None ↦ ¬ specs.SnellTransmitsRat n1 n2 h1 radius
+        ]
+    }
+{
+    if snell_transmits(n1, n2, h1, radius) {
+        Some((optical_moment(n1, h1), n2))
+    } else {
+        None
+    }
+}

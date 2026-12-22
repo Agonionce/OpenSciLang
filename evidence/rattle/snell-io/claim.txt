@@ -1,0 +1,28 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_snell_io_wqi2phrq/app:snell_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_snell_io_wqi2phrq/app:snell_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_snell_io_wqi2phrq/app:snell_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_snell_io_wqi2phrq/app:snell_io; 0s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_snell_io_wqi2phrq/app:snell_io; 2s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_snell_io_wqi2phrq/app/BUILD.bazel:3:14: Checking the theorem of //osc_snell_io_wqi2phrq/app:snell_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_snell_io_wqi2phrq/app:snell_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name snell_io --output bazel-out/k8-fastbuild/bin/osc_snell_io_wqi2phrq/app/snell_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: computed as far as they go, the two types differ only where one has `true` (expected) and the other has `false` (found)
+  --> osc_snell_io_wqi2phrq/app/proofs/Guarantee.antt:25:9
+   |
+25 | claim = refl
+   |         ^^^^
+      as printed, the two types differ only where one has `(λ unnamed-variable. record {always = AlwaysOfCalls specs.Streaming; ensures = EndsOfCalls specs.St…[87 bytes]…_panic = true; total = none; detaches = true; limit = none})`
+      (expected), right after `main-guarantee {𝓁} ≡`, and the other has `main-guarantee {𝓁}` (found)
+      expected type `main-guarantee {𝓁} ≡ (λ unnamed-variable. record {always = AlwaysOfCalls specs.Streaming; ensures = EndsOfCalls specs.Streaming (λ status calls. Both {𝓁, 0, 0} (Unit {0}) (specs.Exits status calls)); may_panic = true; total = none; detaches = true; limit = none})`
+      but this has type `main-guarantee {𝓁} ≡ main-guarantee {𝓁}`
+
+found 1 error
+Target //osc_snell_io_wqi2phrq/app:snell_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.482s, Critical Path: 3.36s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

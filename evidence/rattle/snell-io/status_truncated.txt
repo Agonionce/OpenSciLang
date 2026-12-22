@@ -1,0 +1,26 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_snell_io_jb2y_c9a/app:snell_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_snell_io_jb2y_c9a/app:snell_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_snell_io_jb2y_c9a/app:snell_io (2 packages loaded, 13 targets configured).
+[11 / 16] Checking the theorem of //osc_snell_io_jb2y_c9a/app:snell_io; 0s linux-sandbox ... (2 actions, 1 running)
+[12 / 16] Checking the theorem of //osc_snell_io_jb2y_c9a/app:snell_io; 2s linux-sandbox
+ERROR: $BUILD_ROOT/rattle/osc_snell_io_jb2y_c9a/app/BUILD.bazel:3:14: Checking the theorem of //osc_snell_io_jb2y_c9a/app:snell_io failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _binary rule target //osc_snell_io_jb2y_c9a/app:snell_io) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name snell_io --output bazel-out/k8-fastbuild/bin/osc_snell_io_jb2y_c9a/app/snell_io.theorem --threads 12 --logic-hashes ... (remaining 119 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `inl`, a constructor of `std.Logic.◌⊎◌`, is checked against `elim (result-Result-make-Ok {𝓁} ⊤ ℕ record {}) as (λ x''. Type 0) [ Ok x'' ↦ IsDone (io_after {𝓁} known.io.old known.read.io).new | Err code ↦ ◌⊎◌ {0, 0} (◌≡◌ {A = ℕ} code 1 × (ReadFailed (io_after {𝓁} known.io.old known.read.io).new ⊎ Truncated (io_after {𝓁} known.io.old known.read.io).new)) (◌≡◌ {A = ℕ} code 2 × WriteFailed (io_after {𝓁} known.io.old known.read.io).new) ]`
+   --> osc_snell_io_jb2y_c9a/app/proofs/Lib.antt:253:37
+    |
+253 |           record { plain = tt; io = inl (refl, inr (h_eof hc0, h_len_pos)) }
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      which is not a data type
+      (to paste this, add: from Rattle.core.contracts use result-Result-make-Ok; from Rattle.snell_io.specs use IsDone, ReadFailed, Truncated, WriteFailed; from RattleGenerated.Logic.Special use io_after; from RattleGenerated.Prelude use Err, Ok, ⊤; from std.Logic use ◌⊎◌)
+
+found 1 error
+Target //osc_snell_io_jb2y_c9a/app:snell_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.466s, Critical Path: 3.33s
+INFO: 13 processes: 5 internal, 8 linux-sandbox.
+ERROR: Build did NOT complete successfully

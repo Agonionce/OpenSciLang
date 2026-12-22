@@ -1,0 +1,105 @@
+-- Specifications for Descartes's Half-Chord Refraction Law (Snell-Descartes).
+--
+-- Primary source: R. Descartes, La Dioptrique, Discours second (1637; verified
+-- against Oeuvres de Descartes, ed. Cousin, t. V, Paris, 1824, Wikisource
+-- djvu/27-32, printed pp. 23-28):
+--   - p. 25 (djvu/29): ray inclination is measured by perpendicular half-chords
+--     AH, IG on a common circle of radius R centered at the incidence point B,
+--     NOT by angle ratios; for a given pair of transparent media the ratio
+--     AH : IG is constant across all inclinations (n1 * h1 = n2 * h2).
+--   - p. 23 (djvu/27) & p. 25 (djvu/29): normal incidence (h1 = 0) passes
+--     undeflected (h2 = 0); when the refracted vertical line FE fails to cut
+--     the circle of radius R (ball analogy on p. 23; extended to light as a
+--     modern corollary of p. 25's statement that light obeys the same laws),
+--     no refracted ray exists (total internal reflection).
+--   - p. 28 (djvu/32): optical reversibility between incoming and outgoing rays.
+--
+-- Modeling choices (Featured Task #24, snell-model):
+--   - n1, n2 in u8 encode a positive integer optical-index ratio n1 : n2
+--     (0 < n1, 0 < n2).
+--   - radius in u8 encodes the positive radius R > 0 of Descartes's reference
+--     circle (excluding R = 0 so sin(theta1) = h1 / R has no 0/0 singularity).
+--   - h1 in u8 encodes the incident half-chord AH with 0 <= h1 <= R.
+--
+-- Anti-cheating invariant:
+--   - SnellExistsRat states pure geometric solvability (existence of a rational
+--     half-chord h2 in [0, R] satisfying n1 * h1 = n2 * h2 in Q) without
+--     writing the derived inequality n1 * h1 <= n2 * R or division formula.
+--   - SnellTransmitsRat states the exact sine-ratio inequalities
+--     sin(theta1) = h1/R <= 1 and sin(theta2) = (n1 * (h1/R)) / n2 <= 1 in Q.
+--   - TotalInternalReflectionRat states valid incidence with sin(theta2) > 1.
+
+from Prim.Native.Nat use ℕ, ◌*◌, ◌<◌, ◌≤◌
+from native.Rat use
+    nat, ℚ, 𝟘, 𝟙, ◌*◌ as ◌*ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Path use ◌≡◌
+
+-- ---- Valid geometric & medium domain ----
+
+-- Strictly positive indices, strictly positive Descartes circle radius,
+-- and incident half-chord lying on the circle (0 <= h1 <= R).
+abbrev pub ValidIncident : ℕ → ℕ → ℕ → ℕ → Type 0
+ValidIncident n1 n2 h1 radius =
+    (0 < n1) × (0 < n2) × (0 < radius) × (h1 ≤ radius)
+
+-- ---- Exact rational Descartes / Snell formulas (native.Rat) ----
+
+-- Normalized incident half-chord sin(theta1) = h1 / R in Q.
+abbrev pub sin_incident : ℕ → ℕ → ℚ
+sin_incident h1 radius = h1 // radius
+
+-- Required refracted sine sin(theta2) = (n1 * (h1 / R)) / n2 in Q.
+abbrev pub sin_refracted : ℕ → ℕ → ℕ → ℕ → ℚ
+sin_refracted n1 n2 h1 radius = (nat n1 *ℚ sin_incident h1 radius) /ℚ nat n2
+
+-- Exact rational refracted half-chord h2 = (n1 * h1) / n2 in Q.
+abbrev pub refracted_half_chord : ℕ → ℕ → ℕ → ℚ
+refracted_half_chord n1 n2 h1 = (nat n1 *ℚ nat h1) /ℚ nat n2
+
+-- Descartes's exact half-chord refraction relation in Q: n1 * h1 = n2 * h2.
+abbrev pub SnellRelationRat : ℕ → ℕ → ℕ → ℚ → Type 0
+SnellRelationRat n1 n2 h1 h2 = nat n1 *ℚ nat h1 ≡ nat n2 *ℚ h2
+
+-- Pure existential geometric solvability specification (anti-cheating):
+-- ValidIncident holds and there exists a rational half-chord h2 on [0, R]
+-- satisfying Descartes's law n1 * h1 = n2 * h2.
+unfoldable pub SnellExistsRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SnellExistsRat n1 n2 h1 radius =
+    ValidIncident n1 n2 h1 radius
+    × ((h2 : ℚ) × (𝟘 ≤ℚ h2) × (h2 ≤ℚ nat radius) × SnellRelationRat n1 n2 h1 h2)
+
+-- Exact rational sine-bound specification:
+-- positive media/circle with sin(theta1) <= 1 and sin(theta2) <= 1 in Q.
+unfoldable pub SnellTransmitsRat : ℕ → ℕ → ℕ → ℕ → Type 0
+SnellTransmitsRat n1 n2 h1 radius =
+    (0 < n1) × (0 < n2) × (0 < radius)
+    × (sin_incident h1 radius ≤ℚ 𝟙)
+    × (sin_refracted n1 n2 h1 radius ≤ℚ 𝟙)
+
+-- Exact cleared-denominator natural-number solvability domain:
+-- ValidIncident and n1 * h1 <= n2 * R.
+unfoldable pub SnellTransmitsNat : ℕ → ℕ → ℕ → ℕ → Type 0
+SnellTransmitsNat n1 n2 h1 radius =
+    ValidIncident n1 n2 h1 radius × (n1 * h1 ≤ n2 * radius)
+
+-- Exact total internal reflection specification in Q:
+-- valid incident ray whose required refracted sine strictly exceeds 1
+-- (Descartes's line FE fails to intersect the reference circle of radius R).
+unfoldable pub TotalInternalReflectionRat : ℕ → ℕ → ℕ → ℕ → Type 0
+TotalInternalReflectionRat n1 n2 h1 radius =
+    ValidIncident n1 n2 h1 radius × (𝟙 <ℚ sin_refracted n1 n2 h1 radius)
+
+-- Exact critical half-chord / grazing refraction boundary (h2 = R, sin(theta2) = 1).
+abbrev pub CriticalGrazingRat : ℕ → ℕ → ℕ → ℕ → Type 0
+CriticalGrazingRat n1 n2 h1 radius =
+    ValidIncident n1 n2 h1 radius × (refracted_half_chord n1 n2 h1 ≡ nat radius)
+
+-- Specification for an exact rational output pair (num, den) representing
+-- h2 = num / den in Q with positive denominator, exact Descartes relation,
+-- and circle-radius containment h2 <= R (ruling out integer truncation).
+unfoldable pub ExactRefractedPair : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ExactRefractedPair n1 n2 h1 radius num den =
+    (0 < den)
+    × (num // den ≡ refracted_half_chord n1 n2 h1)
+    × SnellRelationRat n1 n2 h1 (num // den)
+    × ((num // den) ≤ℚ nat radius)
