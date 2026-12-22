@@ -4,7 +4,9 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from openscilang import reconstruct, reconstruct_three
 from tools import report_corpus, rounding_plot, rounding_metadata
@@ -33,6 +35,17 @@ class RoundingStudy(unittest.TestCase):
             link = "../" if page.startswith("zh/") else "./"
             for name in ("summary.json", "reports.jsonl", "answers.jsonl", "tables.jsonl", "croissant.json"):
                 self.assertIn(f'href="{link}rounding/{name}" download', html)
+
+    def test_check_rejects_changed_line_endings(self):
+        with TemporaryDirectory() as folder, patch.object(report_corpus, "DEST", Path(folder)), \
+                patch.object(report_corpus, "files", return_value=[("reports.jsonl", "{}\n")]), \
+                patch("sys.argv", ["report_corpus.py", "--check"]):
+            path = Path(folder) / "reports.jsonl"
+            path.write_bytes(b"{}\n")
+            report_corpus.main()
+            path.write_bytes(b"{}\r\n")
+            with self.assertRaisesRegex(SystemExit, "reports.jsonl"):
+                report_corpus.main()
 
     def test_all_report_keys(self):
         generated = Counter(key for row in rows("tables") for key in row["reports"].values())
