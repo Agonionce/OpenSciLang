@@ -43,10 +43,10 @@ def slab_modes(biot, count=40):
     return roots
 
 
-def slab_centre(biot, fourier):
+def slab_centre(biot, fourier, terms=40):
     """Mid-plane temperature of a slab cooled from 100 C in a 20 C fluid."""
     return 20 + 80 * sum(2 * math.sin(x) / (x + math.sin(x) * math.cos(x)) * math.exp(-x * x * fourier)
-                         for x in slab_modes(biot))
+                         for x in slab_modes(biot, terms))
 
 
 class CoolingGraphTests(unittest.TestCase):
@@ -84,13 +84,15 @@ class CoolingGraphTests(unittest.TestCase):
 
     def test_nonuniform_interior_breaks_only_the_coefficient(self):
         # The rate is in units of alpha/L^2, so the lumped reading of it is Bi itself.
-        for biot, ratio in ((2.0, 0.580), (0.1, 0.967)):
+        for biot, expected, ratio in ((2.0, 20.00, 0.580), (0.1, 19.97, 0.967)):
             ambient, rate = infer(*(slab_centre(biot, f) for f in (1, 1.5, 2)), 0.5)
-            self.assertAlmostEqual(ambient, 20, delta=0.03)
+            self.assertAlmostEqual(ambient, expected, delta=0.005)
             self.assertAlmostEqual(rate / biot, ratio, delta=0.001)
         early, _ = infer(*(slab_centre(2.0, f) for f in (0.1, 0.35, 0.6)), 0.25)
         self.assertAlmostEqual(early, -262.1, delta=0.1)
         # Each reading here is within 0.02% of the one-term solution, yet the inferred ambient is useless.
+        for f in (0.5, 0.55, 0.6):
+            self.assertAlmostEqual(slab_centre(0.1, f, 1) / slab_centre(0.1, f), 1, delta=0.0002)
         close, _ = infer(*(slab_centre(0.1, f) for f in (0.5, 0.55, 0.6)), 0.05)
         self.assertAlmostEqual(close, -580.1, delta=0.1)
 

@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "graph_id": "cooling_laws",
   "title": "When Newton's cooling law holds, and what falls with each premise",
-  "summary": "Three equally spaced readings are used to infer both the ambient temperature and the heat-transfer coefficient. The graph records which premise each inference needs. A thick body spoils the coefficient but not the ambient. A coefficient that changes with temperature, or a drifting ambient, spoils both. Dependencies are joint requirements: when radiation matters and the excess is large, drop constant_coefficient itself, because small_excess is only one way to justify it.",
+  "summary": "Three equally spaced readings are used to infer both the ambient temperature and the heat-transfer coefficient. The graph records which premise each inference needs. A thick body spoils the coefficient but not the ambient, provided the readings are late enough for a single exponential. A coefficient that changes with temperature, or a drifting ambient, spoils both. Dependencies are joint requirements: when radiation matters and the excess is large, drop constant_coefficient itself, because small_excess is only one way to justify it.",
   "sources": {
     "newton_1701": {
       "citation": "[I. Newton], 'Scala graduum caloris', Philosophical Transactions 22, 824-829, 1701",
@@ -25,7 +25,7 @@
     "lienhard_2024": {
       "citation": "J. H. Lienhard V and J. H. Lienhard IV, A Heat Transfer Textbook, 6th ed., version 6.00, Phlogiston Press, 2024",
       "year": 2024,
-      "locator": "Secs. 1.3, 2.3, 5.2, 5.3, 5.5",
+      "locator": "Secs. 1.3, 2.3, 5.2, 5.3, 5.5, 10.4",
       "url_or_doi": "https://ahtt.mit.edu/wp-content/uploads/2024/04/AHTTv600.pdf"
     }
   },
@@ -193,7 +193,7 @@
         {
           "regime": "Bi = 2 slab",
           "witness": "cooling.example.slab_biot_two",
-          "quantitative_effect": "The coefficient read from the decay rate is 0.580 of the true one. The ambient is still recovered."
+          "quantitative_effect": "The coefficient read from the decay rate is 0.580 of the true one. The ambient is still recovered from late readings."
         }
       ]
     },
@@ -492,15 +492,16 @@
       "id": "cooling.approx.linear_radiation",
       "kind": "approximation",
       "title": "Radiation looks Newtonian at small excess",
-      "statement": "T^4 - Ta^4 is about 4 Ta^3 (T - Ta), which gives h_r = 4 epsilon sigma Ta^3.",
+      "statement": "T^4 - Ta^4 is about 4 Ta^3 (T - Ta), which gives h_r = 4 F12 sigma Ta^3. The transfer factor F12 equals the emissivity of the body only when the body is small in a much larger isothermal enclosure, or when the enclosure is black.",
       "status": "recomputed_exact",
       "variables": [
-        { "symbol": "h_r", "meaning": "Radiative coefficient", "unit": "W/(m^2 K)", "historical_symbol": "not used", "modern_symbol": "h_r" }
+        { "symbol": "h_r", "meaning": "Radiative coefficient", "unit": "W/(m^2 K)", "historical_symbol": "not used", "modern_symbol": "h_r" },
+        { "symbol": "F12", "meaning": "Transfer factor from body to enclosure, set by both emissivities and the geometry", "unit": "1", "historical_symbol": "not used", "modern_symbol": "F12" }
       ],
       "assumptions": [
         {
           "id": "a_fixed_ta",
-          "text": "The coefficient is taken at Ta, so it stays fixed while the body cools. The textbook form uses the mean temperature.",
+          "text": "The coefficient is taken at Ta and F12 is constant, so h_r stays fixed while the body cools. The textbook form uses the mean temperature.",
           "provenance": "introduced_in_modeling",
           "source_locator": "Lienhard & Lienhard (2024) eqs. (2.28)-(2.31), pp. 71-72"
         }
@@ -516,6 +517,12 @@
           "target_kind": "source",
           "locator": "eqs. (2.28)-(2.31), pp. 71-72",
           "note": "Radiation coefficient and its condition."
+        },
+        {
+          "target": "lienhard_2024",
+          "target_kind": "source",
+          "locator": "eq. (1.35), p. 33, and eqs. (10.27)-(10.30), p. 570",
+          "note": "Transfer factor for an enclosed gray body, and its small-body and black-enclosure limits."
         },
         {
           "target": "cooling.assumption.constant_coefficient",
