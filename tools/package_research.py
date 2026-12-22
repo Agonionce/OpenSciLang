@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import urljoin
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,6 +20,8 @@ KIT = [
 for group in ("l23", "l4", "l5"):
     KIT.extend([f"web/research/research-{group}.js", f"tests/research-{group}.test.js",
                 f"docs/research-{group}.md"])
+for task in ("tides", "sensor", "pairs"):
+    KIT.extend([f"prompts/{task}-en.txt", f"prompts/{task}-zh.txt"])
 
 
 def cli(*args):
@@ -28,20 +31,18 @@ def cli(*args):
 def content(name):
     text = (ROOT / name).read_text(encoding="utf-8")
     if name.endswith(".html"):
-        # The review kit includes only the challenge desk. Keep sibling pages
-        # reachable online without changing shared local scripts or the toggle.
-        zh = name.startswith("zh/")
-        base = ORIGIN + ("zh/" if zh else "")
-
+        # The review kit includes only the challenge desk. Keep everything else
+        # reachable online without changing bundled files or the toggle.
         def link(match):
-            target = match[1]
-            if target.startswith("zh/"):
+            path, sep, anchor = match[1].partition("#")
+            target = urljoin(ORIGIN + name, path)
+            if target.removeprefix(ORIGIN) in KIT:
                 return match[0]
-            path, sep, anchor = target.partition("#")
-            query = "" if zh else "?lang=en"
-            return f'href="{base}{path}{query}{sep}{anchor}"'
+            if not name.startswith("zh/") and target.endswith(("/", ".html")):
+                target += "?lang=en"
+            return f' href="{target}{sep}{anchor}"'
 
-        text = re.sub(r'href="\./((?:[\w-]+\.html)?(?:#[\w-]+)?)"', link, text)
+        text = re.sub(r'\shref="(\.\.?/[^"]*)"', link, text)
     return text
 
 

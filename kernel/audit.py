@@ -72,7 +72,7 @@ def audit(receipt, compiler):
     require(data.get("openscilang") == control.BASELINE, "Unexpected OpenSciLang revision")
     run = data.get("run")
     require(isinstance(run, str) and re.fullmatch(r"[0-9]{8}T[0-9]{6}Z", run), "Invalid run ID")
-    if receipt.name == "receipt.json" and receipt.parent.name == run:
+    if receipt.name == "receipt.json" and receipt.absolute().parent.name == run:
         prefix = ""
     else:
         require(receipt.name == run+"-receipt.json", "Receipt name does not match run")

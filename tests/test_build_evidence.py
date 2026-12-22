@@ -1,5 +1,6 @@
 """Local fixtures exercise evidence consistency only. They never execute a compiler."""
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -58,6 +59,16 @@ class AuditTests(unittest.TestCase):
         paths["verify.log"].write_text("different", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "hash mismatch"):
             self.check()
+
+    def test_run_folder_bundle_from_inside_the_folder(self):
+        folder = self.root/self.run_id
+        folder.mkdir()
+        for name, path in self.add_bundle().items():
+            path.rename(folder/name)
+        (folder/"receipt.json").write_text(json.dumps(self.data), encoding="utf-8")
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(folder)
+        self.assertIn("reproduce independently", audit.audit(Path("receipt.json"), self.compiler))
 
     def test_inconsistent_stage_even_if_evidence_rehashed(self):
         stages = self.add_bundle()["bootstrap.sha256"]
