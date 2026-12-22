@@ -6,7 +6,7 @@
   const $ = id => document.getElementById(id);
   const ends = ["low", "high"];
   const ranks = models.map((_, i) => i + 1);
-  let rank, shown, exact, predicted = false;
+  let rank, shown, exact;
 
   // Eight decades on each axis, so a slope of 1 is drawn at 45 degrees.
   const px = x => 60 + (Math.log10(x) + 4) * 60;
@@ -39,11 +39,11 @@
       "公式 " + rank + " 与参考曲线，观测加速度随可见物质加速度的变化");
   }
 
-  const lowText = m => m.low ? "x^" + m.low.toFixed(2) : t("flat", "持平");
+  const lowText = m => m.low ? "x^" + m.low : t("flat", "持平");
   function highText({slope, factor}) {
     if (slope === Infinity) return t("too fast", "过快");
     if (slope === 0) return t("flat", "持平");
-    return slope === 1 ? (factor === 1 ? "x" : factor + "x") : "x^" + slope.toFixed(2);
+    return slope === 1 ? (factor === 1 ? "x" : factor + "x") : "x^" + slope.toFixed(4);
   }
 
   function describe(m) {
@@ -69,7 +69,7 @@
           "一条也没有。只有公式 6 的低端斜率恰为 ½，但它在高端增长过快。")
       : t("Two of the ten, 7 and 10. The paper gives the six top-ranked formulas almost all of the probability, yet each fails at one end or both.",
           "有两条，公式 7 和 10。论文把几乎全部概率给了排名前六的公式，但它们每条都至少在一端不合格。");
-    const score = predicted
+    const score = $("predicted").value
       ? t(` You called ${right} of 20 ends correctly.`, `你判断对了 20 处中的 ${right} 处。`) : "";
     return answer + score;
   }
@@ -108,9 +108,10 @@
   }
 
   for (const r of ranks) $("f" + r).onclick = () => { rank = r; render(); };
-  $("check").onclick = () => { shown = predicted = true; render(); $("outcome").focus(); };
+  $("check").onclick = () => { shown = true; $("predicted").value = "yes"; render(); $("outcome").focus(); };
   $("again").onclick = () => {
-    shown = exact = predicted = false;
+    shown = exact = false;
+    $("predicted").value = "";
     for (const r of ranks) for (const end of ends) $(end + "-" + r).checked = false;
     render();
     $("f" + rank).focus();
