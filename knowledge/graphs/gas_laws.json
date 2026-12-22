@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "graph_id": "gas_laws",
   "title": "Boyle, the ideal gas and van der Waals: when PV = const fails",
-  "summary": "Boyle's 1662 compression table, the ideal gas law and van der Waals's 1873 equation, with the premises each one needs. PV = const at fixed T and n requires a constant temperature, a sealed amount of gas, absolute pressure and a dilute gas. Dropping the dilute-gas premise removes Boyle's law and the ideal gas law. The check on Boyle's table survives, because van der Waals predicts too small a departure over Boyle's pressure range to matter. The van der Waals branch then says at what pressure the departure reaches 1%.",
+  "summary": "Boyle's 1662 compression table, the ideal gas law and van der Waals's 1873 equation, with the premises each one needs. PV = const at fixed T and n requires a constant temperature, a sealed amount of gas, absolute pressure and a dilute gas. Dropping the dilute-gas premise removes Boyle's law and the ideal gas law. The check on Boyle's table survives, because it is arithmetic on the printed numbers and only cites the law it tests. The van der Waals branch then says at what pressure the departure reaches 1%.",
   "sources": {
     "boyle_1662": {
       "citation": "R. Boyle, A Defence of the Doctrine touching the Spring and Weight of the Air, London, 1662 (EEBO-TCP transcription A28956)",
@@ -320,7 +320,7 @@
         {
           "regime": "Hydrogen, where a is negligible",
           "witness": "Regnault at 4.4 C, 2.211 and 4.431 m: p v / p1 v1 = 0.998584 (van der Waals pp. 67-68)",
-          "quantitative_effect": "PV rises with pressure; b = 0.00066 from this pair and 0.00069 on average. Regnault called hydrogen a 'gaz plus que parfait' (p. 69)."
+          "quantitative_effect": "PV rises with pressure; b = 0.00065 from this pair and 0.00069 on average. Regnault called hydrogen a 'gaz plus que parfait' (p. 69)."
         }
       ]
     },
