@@ -47,7 +47,7 @@ class CommunityTests(unittest.TestCase):
         names = {r["pr"]: r["submitted_by"] for r in self.records.values()}
         for pr in (246,327):
             self.assertEqual(names[pr],"Monkeypox966")
-        for pr in (406,428,429,431,432,434,435,436):
+        for pr in (406,428,429,431,432,434,435,436,511):
             self.assertEqual(names[pr],"UknownPerson")
         self.assertEqual(names[87],"ExamineeRedBamboo")
 
@@ -63,6 +63,7 @@ class CommunityTests(unittest.TestCase):
                 self.assertIn(escape(note[lang],quote=False),card)
                 self.assertIn('href="' + escape(note["url"]) + '"',card)
                 self.assertIn("/blob/" + self.index["revision"] + "/" + path,card)
+                self.assertIn('data-sha256="' + note["sha256"] + '"',card)
                 lab = community.LABS.get(path)
                 self.assertEqual(card.count('class="lab-link"'), int(lab is not None))
                 if lab:
@@ -79,12 +80,20 @@ class CommunityTests(unittest.TestCase):
             for entry in ("index","casebook"):
                 self.assertIn('href="./community.html"',(folder / (entry + ".html")).read_text(encoding="utf-8"))
 
+    def test_figure_nine_is_a_paper_link_separate_from_experiment_credit(self):
+        for path, row in self.records.items():
+            card = community.card(path, row, self.index["revision"])
+            same_paper = row["url"].lower() == "https://doi.org/10.3390/axioms12040348"
+            self.assertEqual('href="./metrics.html"' in card, same_paper)
+
     def test_experiments_follow_one_evidence_revision(self):
         expected = {
             82: "./rods.html", 193: "./one-degree.html#try=4500,0", 246: "./metrics.html#one-sample",
             305: "./research.html#discovery-6", 309: "./research.html#discovery-5",
+            318: "./bns-disk.html#lab/3/raw/all", 519: "./bns-disk.html#lab/11/raw/all",
             353: "./tides.html?h1=12&h2=2&twice=1#plan", 403: "./research.html#pairs/overlap",
             406: "./gw170817.html#L1/4/0", 410: "./research.html#sensor/254/4/3", 435: "./orbit.html",
+            511: "./dublin.html",
             405: "./six-checks.html#frames", 399: "./six-checks.html#axes", 400: "./six-checks.html#drag",
             402: "./six-checks.html#soil", 407: "./six-checks.html#season", 409: "./six-checks.html#energy",
         }

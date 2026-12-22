@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="复核一篇系外行星探测论文的两项指标。重新分配漏报和误报，构造对照，证明舍入能解释哪些差异。">
+  <meta name="description" content="复算 Iglesias Álvarez 等人（2023）系外行星论文图 9 的准确率和真技能统计量（TSS）。用 30 万条模拟光变曲线的计数检验舍入能否解释两项指标。">
   <title>99.02% 与 0.97 能同时成立吗？ · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/zh/metrics.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/metrics.html">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
   <meta property="og:title" content="99.02% 与 0.97 能同时成立吗？ · OpenSciLang">
-  <meta property="og:description" content="复核一篇系外行星探测论文的两项指标。重新分配漏报和误报，构造对照，证明舍入能解释哪些差异。">
+  <meta property="og:description" content="复算 Iglesias Álvarez 等人（2023）系外行星论文图 9 的准确率和真技能统计量（TSS）。用 30 万条模拟光变曲线的计数检验舍入能否解释两项指标。">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/zh/metrics.html">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:locale:alternate" content="en_US">
@@ -56,7 +56,7 @@
          target="_blank" rel="noopener">GitHub <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
     </div>
   </header>
-  <main class="wrap" id="main">
+  <main class="wrap" id="main" itemscope itemtype="https://schema.org/WebPage">
     <section class="matrix-lead">
       <div>
         <p class="eyebrow"><span class="seal"></span><span>论文复核　/　系外行星</span></p>
@@ -82,7 +82,7 @@
             <tr><th scope="row">实际有</th><td class="error"><small>FN</small><span id="fn">2,475</span></td><td><small>TP</small><span id="tp">147,752</span></td></tr>
           </tbody>
         </table>
-        <div class="topline"><span>橙色格为错误预测</span><strong id="errors">2,938</strong></div>
+        <div class="topline"><span>红色格为错误预测</span><strong id="errors">2,938</strong></div>
       </div>
     </section>
     <section id="test" aria-labelledby="try-title">
@@ -198,13 +198,21 @@
         </div>
         <p class="fine" id="bound" hidden></p>
         <p class="fine">用精确的整数比值判断，屏幕上的小数仅供参考。复算链接会保留计数与显示规则。</p>
-        <a class="matrix-source" href="#replay" id="save" hidden download="counts.json">计数 JSON ↓</a>
+        <div class="trial-files">
+          <a class="matrix-source" id="save-evidence" hidden download>复算记录 Markdown ↓</a>
+          <a class="matrix-source" href="#replay" id="save" hidden download="counts.json">计数 JSON ↓</a>
+        </div>
         <noscript><p>请启用 JavaScript 调整计数，或直接阅读下方证明。</p></noscript>
       </div>
     </section>
     <section class="text-block" id="proof">
       <p class="eyebrow">02　/　覆盖所有分配</p>
       <h2>舍入能解释差异吗？</h2>
+      <p class="paper-credit" itemprop="citation" itemscope itemtype="https://schema.org/ScholarlyArticle">
+        <cite lang="en" itemprop="name">One-Dimensional Convolutional Neural Networks for Detecting Transiting Exoplanets</cite>
+        Iglesias Álvarez et al. · Axioms 12, 348 (2023) · <span>第 11–12 页，图 9 与式（12）</span><br>
+        <a itemprop="url" href="https://doi.org/10.3390/axioms12040348">DOI <span itemprop="identifier">10.3390/axioms12040348</span> ↗</a>
+      </p>
       <p>先看原图。实际有凌日的曲线有 150,227 条，无凌日的有 149,773 条。式（12）中的 TSS 等于命中率减去误报率。假设两项指标基于同一阈值、同一批样本，每条样本权重相同。</p>
       <div class="formula">TSS = 1 − FN / 150227 − FP / 149773</div>
       <p>即使允许两个中点，准确率显示为 99.02% 也只允许 2,925 至 2,955 个错误。把 2,955 个错误全部放在较小的类别中，TSS 达到最小。</p>

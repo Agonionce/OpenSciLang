@@ -1,0 +1,62 @@
+-- Polynomial identities behind the piecewise-linear area mean in #556.
+-- The carrier is a commutative ring. The identities therefore include
+-- signed integer ticks, without truncated subtraction or division.
+from solver.Algebra use Ring
+from solver.Ring use Setting, atoms, ring
+from solver.Settings use of_ring
+from std.Path use ap, sym, ◌∙◌, ◌≡◌
+
+mod _ {ℓ} {R : Type ℓ} (A : Ring R) where
+  infixl 65 ◌+◌ ◌-◌
+  infixl 70 ◌*◌
+  infixr 75 ◌^◌
+  open A use ◌-◌
+  open A.semiring use 𝟘, ◌+◌, ◌*◌, ◌^◌, nat
+
+  instance abbrev at_ring : Setting R
+  at_ring = of_ring A
+
+  abbrev pub segment : R → R → R → R → R
+  segment x z u w = (z - x) * ((nat 2 * x + z) * u + (x + nat 2 * z) * w)
+
+  -- Compare to the independently integrated slope and intercept terms.
+  -- The left side clears the common denominator of the interpolating line.
+  pub primitive : (x z u w : R) →
+      (z - x) * segment x z u w
+      ≡ nat 2 * (w - u) * (z ^ 3 - x ^ 3) + nat 3 * (z * u - x * w) * (z ^ 2 - x ^ 2)
+  primitive x z u w = ring (reify atoms) tt
+
+  pub refinement : (x y z u v w : R) →
+      segment x y u v + segment y z v w - segment x z u w
+      ≡ (x + y + z) * ((z - x) * v - ((z - y) * u + (y - x) * w))
+  refinement x y z u v w = ring (reify atoms) tt
+
+  pub on_line : (x y z u v w : R) →
+      (z - x) * v ≡ (z - y) * u + (y - x) * w →
+      segment x y u v + segment y z v w - segment x z u w ≡ 𝟘
+  on_line x y z u v w h =
+      refinement x y z u v w
+      ∙ ap (λ t. (x + y + z) * (t - ((z - y) * u + (y - x) * w))) h
+      ∙ ring (reify atoms) tt
+
+  -- In an ordered domain, 0 ≤ x < y < z gives cancellation by x+y+z.
+  -- State that hypothesis explicitly because rings may have zero divisors.
+  pub only_on_line : (x y z u v w : R) →
+      ((t : R) → (x + y + z) * t ≡ 𝟘 → t ≡ 𝟘) →
+      segment x y u v + segment y z v w - segment x z u w ≡ 𝟘 →
+      (z - x) * v - ((z - y) * u + (y - x) * w) ≡ 𝟘
+  only_on_line x y z u v w cancel h =
+      cancel _ (sym (refinement x y z u v w) ∙ h)
+
+  pub upper_slack : (x z u w m : R) →
+      nat 3 * m * (z ^ 2 - x ^ 2) - segment x z u w ≡ segment x z (m - u) (m - w)
+  upper_slack x z u w m = ring (reify atoms) tt
+
+  pub lower_slack : (x z u w m : R) →
+      nat 3 * m * (z ^ 2 - x ^ 2) + segment x z u w ≡ segment x z (m + u) (m + w)
+  lower_slack x z u w m = ring (reify atoms) tt
+
+  pub telescope : (x y z m : R) →
+      nat 3 * m * (y ^ 2 - x ^ 2) + nat 3 * m * (z ^ 2 - y ^ 2)
+      ≡ nat 3 * m * (z ^ 2 - x ^ 2)
+  telescope x y z m = ring (reify atoms) tt

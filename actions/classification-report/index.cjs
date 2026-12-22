@@ -1,7 +1,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const {parse, solve, encode} = require("../../web/reports/report-core.js");
+const {parse, solve, encode, compareMatrix} = require("../../web/reports/report-core.js");
 
 const limit = 16 * 1024;
 const input = key => (process.env["INPUT_" + key.toUpperCase()] || "").trim();
@@ -12,9 +12,9 @@ function flag(key) {
 }
 
 // Accept a regular file in this checkout. Do not follow links out of a PR.
-function readReport(root, file) {
+function readInput(root, file) {
   if (!root || !file || path.isAbsolute(file) || path.win32.isAbsolute(file) ||
-      /[\x00-\x1f:]/.test(file)) throw new Error("path");
+      /[\x00-\x1f:]/.test(file) || /[\\/]$/.test(file)) throw new Error("path");
   const parts = file.split(/[\\/]/);
   if (parts.includes("..")) throw new Error("path");
   const workspace = fs.realpathSync(root);
@@ -43,7 +43,9 @@ function readReport(root, file) {
 }
 
 function evaluate() {
+  const matrix = input("matrix");
   const out = {status:"invalid", policy:"not-evaluated", count:"",
+               "matrix-status":matrix ? "not-evaluated" : "not-requested", conflicts:"",
                "min-errors":"", "max-errors":"", "error-span":"", "replay-url":""};
   const result = (code, detail) => ({out, code, detail});
   let maxSpan, unique, replay;
@@ -59,7 +61,7 @@ function evaluate() {
 
   let text, report;
   try {
-    text = readReport(process.env.GITHUB_WORKSPACE, input("report"));
+    text = readInput(process.env.GITHUB_WORKSPACE, input("report"));
   } catch {
     return result(2, "Check the workspace-relative report path, UTF-8 encoding and 16 KiB file limit. Links are unsupported.");
   }
@@ -67,6 +69,16 @@ function evaluate() {
     report = parse(text);
   } catch {
     return result(2, "Expected a binary classification report with two classes, decimal scores and positive integer supports.");
+  }
+  if (matrix) {
+    try {
+      const conflicts = compareMatrix(report, readInput(process.env.GITHUB_WORKSPACE, matrix));
+      out["matrix-status"] = conflicts.length ? "mismatch" : "matched";
+      out.conflicts = conflicts.map(c => c.field).join(",");
+    } catch {
+      out["matrix-status"] = "invalid";
+      return result(2, "Check the matrix path and format. Supply a 2x2 JSON array of nonnegative integer counts in a UTF-8 file up to 16 KiB.");
+    }
   }
   if (replay) out["replay-url"] = "https://ephemeral6.github.io/OpenSciLang/classification-report.html?lang=en" + encode(report);
   let solved;
@@ -92,9 +104,11 @@ function evaluate() {
   const gaps = [];
   if (maxSpan && high - low > Number(maxSpan)) gaps.push("Error span exceeds " + maxSpan + ".");
   if (unique && solved.count !== 1n) gaps.push("More than one matrix fits.");
-  if (gaps.length) {
+  if (gaps.length || out.conflicts) {
     out.policy = "failed";
-    return result(1, gaps.join(" ") + " Generate the report again with more digits or publish the counts.");
+    if (gaps.length) gaps.push("Generate the report again with more digits or publish the counts.");
+    if (out.conflicts) gaps.push("Matrix disagrees on " + out.conflicts + ". Check class order and the evaluation run.");
+    return result(1, gaps.join(" "));
   }
   out.policy = "passed";
   if (solved.count === 1n) return result(0, "Exactly one matrix fits the displayed scores.");
@@ -106,6 +120,9 @@ function run() {
   const {out, code, detail} = evaluate();
   const summary = ["### OpenSciLang · Binary classification report", "",
     "**" + out.status + "** · Policy " + out.policy, ""];
+  if (out["matrix-status"] !== "not-requested")
+    summary.push("Supplied matrix · " + out["matrix-status"] +
+      (out.conflicts ? " (" + out.conflicts + ")" : ""), "");
   if (out.status === "compatible") summary.push(
     "| Possible matrices | Minimum errors | Maximum errors | Error span |",
     "| ---: | ---: | ---: | ---: |",

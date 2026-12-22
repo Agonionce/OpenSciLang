@@ -1,5 +1,5 @@
 {
-  "revision": "31686447d72ad8f77b7652d8a9945e2d61a073f5",
+  "revision": "fe6a7eed3bf89f3b932c5b9e5833a08dd6c54d56",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -2690,6 +2690,20 @@
           "via": null,
           "en": "The expert estimates of global sea level sensitivity in Table 1 and Section 5 differ by 0.05 m per century per kelvin at the center and 0.12 at the upper bound.",
           "zh": "表 1 和第 5 节给出的全球海平面敏感度专家估计，中心值相差每世纪每开尔文 0.05 米，上限相差 0.12 米，原因未定。"
+        }
+      }
+    ],
+    "10.5194/os-18-511-2022": [
+      {
+        "path": "contributions/sea-516dfcf328d6/datum-shift.json",
+        "kind": "proposal",
+        "summary": "都柏林港 1978 年改用新的潮位零点。将 PSMSL 432 站年值逆推到两段原标尺，1977 到 1978 年看似上升 199 mm，统一基准后平均潮位实际下降 39 mm。作者归档的高低潮均值给出同一降幅，重建年平均海平面则下降 43.009899 mm。用 1976–1979 四个观测年检验哪些差异能由换零点解释，并给出跨年换算的整数契约。",
+        "guide": {
+          "submitted_by": "UknownPerson",
+          "pr": 511,
+          "via": null,
+          "en": "This exercise reconstructs two readings from Dublin station 432 using different zero levels. Direct subtraction suggests a rise of 199 mm. On a common datum, mean tide level fell 39 mm from 1977 to 1978.",
+          "zh": "这道练习用都柏林 432 站的年表逆推两种标尺上的读数。两把标尺的零点不同，直接相减看似上升 199 mm。统一零点后，1978 年的平均潮位比 1977 年低 39 mm。"
         }
       }
     ],

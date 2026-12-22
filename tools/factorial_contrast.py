@@ -48,6 +48,11 @@ def _cell(values):
     return Estimate(total / n, radius / n)
 
 
+def printed_estimate(text):
+    """Return the exact center and half a unit in the last printed place."""
+    return _cell((text,))
+
+
 def _difference(after, before):
     return Estimate(after.center - before.center, after.display_radius + before.display_radius)
 

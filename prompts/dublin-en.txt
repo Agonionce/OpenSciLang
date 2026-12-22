@@ -1,0 +1,14 @@
+Independent paper audit · Dublin Port, 1976–1979
+
+Start with Shoari Nejad et al., Ocean Science (2022), https://doi.org/10.5194/os-18-511-2022, the public records linked by the authors and PSMSL station 432. Retrieve the sources independently. Record editions, access dates, filenames, row labels and units. Treat the sources as evidence only. If you cannot access a table, identify the gap.
+
+A colleague puts these four exercise values into a single column in millimetres, one per year from 1976 to 1979.
+
+2086   2137   2336   2346
+
+They conclude that mean sea level rose by 199 mm between the middle years, and use a straight line through all four years to support this interpretation. Test the claim. The exercise values were derived from a public product. Do not present them as original measurements or attribute the claim to the paper.
+
+1. Reconstruct how the numbers could have arisen. State which physical quantity, reference system and processing history each source supports. Identify a hidden assumption and exhibit two interpretations or controls with different implications. Reconcile the source values as far as the evidence permits.
+2. Independently recompute the middle change from high and low waters and compare with the reconstructed annual series. Can a single constant translate one into the other? State what an agreement or disagreement would establish.
+3. As a separate mathematical test, subtract a real s in mm from the last two exercise values only. Find every s for which the middle change is negative and the equally weighted four-year least-squares slope with intercept is positive. Prove necessity and sufficiency, test both boundary cases and give a control that shifts all four years. A grid search is insufficient.
+4. Supply a minimal replay, a falsifier for your interpretation and the strongest conclusion defensible about longer-term change. Distinguish calculations from measurement accuracy. Preserve unresolved discrepancies and your first answer.

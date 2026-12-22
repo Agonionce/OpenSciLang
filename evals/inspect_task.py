@@ -11,7 +11,10 @@ from inspect_ai.dataset import Sample
 from inspect_ai.model import ModelOutput, ModelUsage, get_model
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 
-from export_inspect import line, questions
+if __package__:
+    from .export_inspect import line, questions
+else:
+    from export_inspect import line, questions
 
 INSPECT_VERSION = "0.3.298"
 
@@ -61,17 +64,23 @@ def openscilang(lang: str, receipts: str) -> Task:
 def run(lang, directory, model="mockllm/model"):
     if version("inspect-ai") != INSPECT_VERSION:
         raise ValueError(f"Requires inspect-ai=={INSPECT_VERSION}")
-    directory = directory.resolve()
-    directory.mkdir(parents=True, exist_ok=False)
-    receipts = directory / "receipts.jsonl"
-    receipts.touch(exist_ok=False)
+    if lang not in ("en", "zh"):
+        raise ValueError("Use en or zh / 请选择 en 或 zh")
+    if isinstance(model, str) and ("," in model or not model.strip()):
+        raise ValueError("Choose exactly one model / 只可指定一个模型")
+    raw_dir = Path(directory)
+    if raw_dir.is_symlink() or raw_dir.exists():
+        raise FileExistsError(f"Directory already exists / 目录已存在: {raw_dir}")
+    directory = raw_dir.resolve()
     if isinstance(model, str):
-        if "," in model or not model.strip():
-            raise ValueError("Choose exactly one model / 只可指定一个模型")
         model = (get_model(model, custom_outputs=mock_output)
                  if model == "mockllm/model" else get_model(model))
+    receipts = directory / "receipts.jsonl"
+    evaluation = openscilang(lang, str(receipts))
+    directory.mkdir(parents=True, exist_ok=False)
+    receipts.touch(exist_ok=False)
     logs = inspect_eval(
-        openscilang(lang, str(receipts)), model=model, epochs=1,
+        evaluation, model=model, epochs=1,
         max_samples=1, retry_on_error=0, max_retries=0, score=False,
         log_dir=str(directory / "inspect"), log_samples=False,
         log_realtime=False, log_model_api=False, display="none",

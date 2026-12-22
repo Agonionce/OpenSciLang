@@ -3,9 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Compare all 10 top-ranked SPARC radial acceleration symbolic-regression models from arXiv:2301.04368v2 against unit and fitted MLS RAR curves, global physical limits, and Rank 2 Table B1 counterexamples." data-zh-content="对比 arXiv:2301.04368v2 表 1 中全部 10 个 SPARC 径向加速度符号回归模型与单位及拟合 MLS RAR 曲线、全局物理极限以及排名 2 的表 B1 反例。">
-  <title data-zh="高分符号回归，经得起物理极限检验吗？SPARC RAR · OpenSciLang">Top-ranked fits, broken physical limits? SPARC RAR · OpenSciLang</title>
+  <meta name="description" content="Ten published formulas fit the same galaxy accelerations. Predict which keep sensible limits above and below the data, then extend the curves." data-zh-content="十条公式拟合同一批星系的加速度。先预测哪些在数据两端之外依然合理，再延伸曲线核对。">
+  <title data-zh="十条公式拟合同一批星系，哪几条两端都合理？· OpenSciLang">Ten formulas fit the same galaxies. Which behave at both ends? · OpenSciLang</title>
   <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html">
   <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html">
   <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/sparc-rar.html">
@@ -13,15 +12,15 @@
   <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="OpenSciLang">
-  <meta property="og:title" content="Top-ranked fits, broken physical limits? SPARC RAR · OpenSciLang">
-  <meta property="og:description" content="Compare all 10 top-ranked SPARC radial acceleration symbolic-regression models from arXiv:2301.04368v2 against unit and fitted MLS RAR curves, global physical limits, and Rank 2 Table B1 counterexamples.">
+  <meta property="og:title" content="Ten formulas fit the same galaxies. Which behave at both ends? · OpenSciLang">
+  <meta property="og:description" content="Ten published formulas fit the same galaxy accelerations. Predict which keep sensible limits above and below the data, then extend the curves.">
   <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/sparc-rar.html">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/sparc-rar-en.png">
   <meta property="og:image:width" content="1280">
   <meta property="og:image:height" content="640">
-  <meta property="og:image:alt" content="Ten SPARC radial acceleration symbolic-regression models compared against MLS RAR curves and global physical limits">
+  <meta property="og:image:alt" content="Ten formulas fit the same galaxies. Their curves separate beyond the observed range.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./web/shared/site.css">
@@ -36,8 +35,6 @@
       <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
       <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
     </symbol>
-    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
-    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
   </svg>
   <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
   <header class="wrap masthead">
@@ -53,173 +50,117 @@
     </div>
   </header>
   <main id="main" class="wrap">
-    <div class="lab-grid">
-      <div class="intro">
-        <p class="eyebrow"><span class="seal"></span><span data-zh="天体物理　/　SPARC 径向加速度">ASTROPHYSICS　/　SPARC RAR</span></p>
-        <h1><span data-zh="高分符号回归，">Top-ranked fits,</span><br><em data-zh="经得起物理极限吗？">broken physical limits?</em></h1>
-        <p class="lead" data-zh="Desmond 等人（2023）用穷举符号回归（ESR）拟合了 147 个 SPARC 星系的 2,696 条径向加速度观测。切换表 1 的全部 10 个高排名模型，对照 MLS 曲线检验零重子加速度下的非零极限、尖点、极点与亚牛顿区。">Desmond et al. (2023) ran Exhaustive Symbolic Regression on 2,696 radial acceleration points from 147 SPARC galaxies. Inspect all 10 top-ranked Table 1 fits against MLS RAR curves for zero-baryon floors, cusps, poles and sub-Newtonian regions.</p>
-        <p class="sources">
-          <a href="https://arxiv.org/pdf/2301.04368v2#page=8" data-zh="论文表 1（第 8 页）↗">Paper Table 1 (p. 8) ↗</a>
-          <a href="https://arxiv.org/pdf/2301.04368v2#page=15" data-zh="表 B1 极限斜率（第 15 页）↗">Table B1 slopes (p. 15) ↗</a>
-          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/contributions/sparc-rar-1/cusp-likelihood-and-table-b1-slope-audit.json" data-zh="排名 1 审计投稿 ↗">Rank 1 audit record ↗</a>
-        </p>
-        <p id="hash-warning" class="hash-warning" role="alert" hidden data-zh="链接中的状态参数无效，已回退到默认设置（排名 1 · RAR 视图）。">Invalid URL hash parameters; showing default Rank 1 in RAR view.</p>
-        <div class="controls" id="controls" hidden>
-          <p class="control-label" data-zh="选择表 1 ESR 模型（✓ 通过基准全局物理条件，× 未通过）">Select Table 1 ESR model (✓ = passes benchmark physical criteria, × = fails)</p>
-          <div class="rank-grid" id="rank-buttons" role="group" aria-label="ESR model rank" data-zh-aria-label="选择 ESR 模型排名">
-            <button type="button" data-rank="rank-1" aria-pressed="true" aria-label="R1 (Rank 1): fails global physical criteria" data-zh-aria-label="R1（排名 1）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R1</span></button>
-            <button type="button" data-rank="rank-2" aria-pressed="false" aria-label="R2 (Rank 2): fails global physical criteria" data-zh-aria-label="R2（排名 2）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R2</span></button>
-            <button type="button" data-rank="rank-3" aria-pressed="false" aria-label="R3 (Rank 3): fails global physical criteria" data-zh-aria-label="R3（排名 3）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R3</span></button>
-            <button type="button" data-rank="rank-4" aria-pressed="false" aria-label="R4 (Rank 4): fails global physical criteria" data-zh-aria-label="R4（排名 4）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R4</span></button>
-            <button type="button" data-rank="rank-5" aria-pressed="false" aria-label="R5 (Rank 5): fails global physical criteria" data-zh-aria-label="R5（排名 5）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R5</span></button>
-            <button type="button" data-rank="rank-6" aria-pressed="false" aria-label="R6 (Rank 6): fails global physical criteria" data-zh-aria-label="R6（排名 6）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R6</span></button>
-            <button type="button" data-rank="rank-7" aria-pressed="false" aria-label="R7 (Rank 7): passes global physical criteria" data-zh-aria-label="R7（排名 7）：通过全局物理条件"><span class="dot pass" aria-hidden="true">✓</span><span>R7</span></button>
-            <button type="button" data-rank="rank-8" aria-pressed="false" aria-label="R8 (Rank 8): fails global physical criteria" data-zh-aria-label="R8（排名 8）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R8</span></button>
-            <button type="button" data-rank="rank-9" aria-pressed="false" aria-label="R9 (Rank 9): fails global physical criteria" data-zh-aria-label="R9（排名 9）：未通过全局物理条件"><span class="dot fail" aria-hidden="true">×</span><span>R9</span></button>
-            <button type="button" data-rank="rank-10" aria-pressed="false" aria-label="R10 (Rank 10): passes global physical criteria" data-zh-aria-label="R10（排名 10）：通过全局物理条件"><span class="dot pass" aria-hidden="true">✓</span><span>R10</span></button>
-          </div>
-          <p class="control-label" data-zh="选择视图模式">Select diagnostic view</p>
-          <div class="view-tabs" id="view-buttons" role="group" aria-label="Plot view mode" data-zh-aria-label="图形视图模式">
-            <button type="button" data-view="rar" aria-pressed="true" data-zh="RAR 对数图">RAR (log–log)</button>
-            <button type="button" data-view="boost" aria-pressed="false" data-zh="增强比 y/x">Boost y/x</button>
-            <button type="button" data-view="slope" aria-pressed="false" data-zh="对数斜率 s(x)">Slope s(x)</button>
-          </div>
-          <div class="model-card" id="model-card" aria-live="polite">
-            <div id="custom-card-summary" class="custom-card-summary" hidden>
-              <div class="card-head">
-                <strong id="custom-card-title"></strong>
-                <span id="custom-card-tag" class="prob-pill custom-pill"></span>
-              </div>
-              <p id="custom-card-params" class="params"></p>
-              <div id="custom-status-badges" class="badges"></div>
-            </div>
-            <p id="published-fit-label" class="card-section-label" hidden></p>
-            <div class="card-head">
-              <strong id="model-title"></strong>
-              <span id="model-prob" class="prob-pill"></span>
-            </div>
-            <p id="model-formula" class="formula"></p>
-            <p id="model-params" class="params"></p>
-            <p id="model-dl" class="dl-line"></p>
-            <div id="status-badges" class="badges"></div>
-          </div>
-        </div>
-      </div>
-      <section id="panel" class="panel" hidden aria-labelledby="plot-heading">
-        <div class="cap">
-          <h2 id="plot-heading" class="panel-heading" tabindex="-1" data-zh="径向加速度诊断图">Radial acceleration diagnostic</h2>
-          <span id="view-badge"></span>
-        </div>
-        <p id="custom-banner" class="custom-banner" hidden></p>
-        <div class="chart-key" id="chart-key"></div>
-        <div class="plot-box">
-          <svg id="plot" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="plot-heading" aria-describedby="plot-desc plot-caption"></svg>
-        </div>
-        <p id="plot-caption" class="plot-caption" aria-live="polite"></p>
-        <div class="metrics-strip">
-          <div><span data-zh="零重子极限 y(0⁺)">y(0⁺)</span><strong id="stat-y0"></strong></div>
-          <div><span data-zh="低端斜率 s₋">s₋</span><strong id="stat-sminus"></strong></div>
-          <div><span data-zh="高端斜率 s₊">s₊</span><strong id="stat-splus"></strong></div>
-          <div><span data-zh="单位 MLS / 拟合 MLS 最大 dex">Unit MLS / Fitted MLS max dex</span><strong id="stat-dex"></strong></div>
-        </div>
-        <p class="definition" data-zh="坐标已按 10⁻¹⁰ m s⁻² 归一化：x = g_bar / 10⁻¹⁰，y = g_obs / 10⁻¹⁰。阴影区标出 SPARC 观测范围 [0.00832, 65.4]（约 [0.01, 100]）。">Dimensionless axes in units of 10⁻¹⁰ m s⁻²: x = g_bar / 10⁻¹⁰, y = g_obs / 10⁻¹⁰. Shaded band marks the SPARC range [0.00832, 65.4] (~[0.01, 100]).</p>
-        <div class="share">
-          <button id="copy-state" type="button" data-zh="复制实验链接">Copy experiment link</button>
-          <button id="save-result" type="button" data-zh="导出快照 · JSON ↓">Snapshot · JSON ↓</button>
-          <button id="reset" type="button" data-zh="重置">Reset</button>
-        </div>
-        <p id="feedback" role="status"></p>
-        <textarea id="manual" hidden readonly rows="3" aria-label="Link to copy" data-zh-aria-label="待复制的链接"></textarea>
+    <div class="sparc">
+      <section class="lead">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="星系动力学　/　符号回归">GALAXY DYNAMICS　/　SYMBOLIC REGRESSION</span></p>
+        <h1><span data-zh="十条公式拟合同一批星系，">Ten formulas fit the same galaxies.</span> <em data-zh="哪几条两端都合理？">Which behave at both ends?</em></h1>
+        <p class="question" data-zh="x 是可见物质产生的加速度，y 是实际观测到的加速度，单位均为 10⁻¹⁰ m s⁻²。论文用 147 个星系的 2,696 个点给公式排名，数据只覆盖 x = 0.0083 到 65。超出这个范围，公式会怎么走？">Here x is the acceleration due to visible matter and y the acceleration observed, both in 10⁻¹⁰ m s⁻². The paper ranked formulas on 2,696 points from 147 galaxies, which only cover x = 0.0083 to 65. What does each formula do beyond that?</p>
+        <p class="question" data-zh="高端应回到牛顿定律，即 y 趋近 x。低端以 MOND 的预期为参照，y 像 √x 一样下降，斜率为 ½，这里接受 0.45 到 0.55。点选公式查看曲线，勾选你认为合格的一端，再核对。">At the high end y should approach x, as Newton requires. At the low end the yardstick is MOND, where y falls like √x, a slope of ½. We accept 0.45 to 0.55. Select a formula to see its curve, tick the ends you expect to pass, then check.</p>
       </section>
+      <figure id="view" hidden>
+        <div class="key"><span data-zh="所选公式">Selected formula</span><span data-zh="参考曲线，两端都合格">Reference, passes both ends</span><span data-zh="有数据的区间">Observed range</span></div>
+        <svg viewBox="0 0 572 524" role="img" aria-labelledby="plot-title">
+          <title id="plot-title"></title>
+          <clipPath id="frame"><rect x="60" y="10" width="480" height="480"/></clipPath>
+          <clipPath id="seen"><rect id="seen-range" y="10" height="480"/></clipPath>
+          <g id="marks"></g>
+        </svg>
+        <figcaption>
+          <p id="caption" aria-live="polite"></p>
+          <p class="fine" data-zh="横轴 x，纵轴 y，均为对数刻度。">x across, y upwards, both on log scales.</p>
+        </figcaption>
+      </figure>
+      <section id="lab" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" data-zh="公式（按论文排名）">Formula, by rank in the paper</th>
+              <th scope="col" id="h-low"><span data-zh="低端">Low end</span> <small>y ~ √x</small></th>
+              <th scope="col" id="h-high"><span data-zh="高端">High end</span> <small>y → x</small></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><button type="button" id="f1"><b>1</b><span>0.84 (|x − 0.02|<sup>0.38</sup> + x)</span></button></th>
+              <td><label><input type="checkbox" id="low-1" aria-labelledby="f1 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-1" aria-labelledby="f1 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f2"><b>2</b><span>|0.64<sup>x</sup> − 0.99|<sup>0.36</sup> + x</span></button></th>
+              <td><label><input type="checkbox" id="low-2" aria-labelledby="f2 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-2" aria-labelledby="f2 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f3"><b>3</b><span>140<sup>|0.02 − x|^0.14 − 0.89</sup></span></button></th>
+              <td><label><input type="checkbox" id="low-3" aria-labelledby="f3 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-3" aria-labelledby="f3 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f4"><b>4</b><span>|0.35 (x − 0.02)|<sup>0.34</sup> + x</span></button></th>
+              <td><label><input type="checkbox" id="low-4" aria-labelledby="f4 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-4" aria-labelledby="f4 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f5"><b>5</b><span>|0.30 + |0.02 − x|<sup>0.42</sup>|<sup>2.14</sup></span></button></th>
+              <td><label><input type="checkbox" id="low-5" aria-labelledby="f5 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-5" aria-labelledby="f5 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f6"><b>6</b><span>√x · exp(|x − 0.02|<sup>0.36</sup> / 2)</span></button></th>
+              <td><label><input type="checkbox" id="low-6" aria-labelledby="f6 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-6" aria-labelledby="f6 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f7"><b>7</b><span>(1.87<sup>x</sup> / x)<sup>−0.52</sup> + x</span></button></th>
+              <td><label><input type="checkbox" id="low-7" aria-labelledby="f7 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-7" aria-labelledby="f7 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f8"><b>8</b><span>√|x − 0.0018| + 0.72x</span></button></th>
+              <td><label><input type="checkbox" id="low-8" aria-labelledby="f8 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-8" aria-labelledby="f8 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f9"><b>9</b><span>|x<sup>−1/4</sup> − 0.22|<sup>−2.14</sup></span></button></th>
+              <td><label><input type="checkbox" id="low-9" aria-labelledby="f9 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-9" aria-labelledby="f9 h-high"><span></span></label></td>
+            </tr>
+            <tr>
+              <th scope="row"><button type="button" id="f10"><b>10</b><span>(√x + 1/x)<sup>−0.53</sup> + x</span></button></th>
+              <td><label><input type="checkbox" id="low-10" aria-labelledby="f10 h-low"><span></span></label></td>
+              <td><label><input type="checkbox" id="high-10" aria-labelledby="f10 h-high"><span></span></label></td>
+            </tr>
+          </tbody>
+        </table>
+        <p id="outcome" role="status" tabindex="-1"></p>
+        <div class="actions"><button type="button" class="btn primary" id="check" data-zh="核对我的判断">Check my predictions</button></div>
+        <div id="after" hidden>
+          <fieldset id="rule">
+            <legend data-zh="低端斜率要求多严格？">How strict should the low end be?</legend>
+            <button type="button" class="btn" value="near" data-zh="0.45 到 0.55">0.45 to 0.55</button>
+            <button type="button" class="btn" value="exact" data-zh="恰好 ½">Exactly ½</button>
+          </fieldset>
+          <button type="button" class="btn" id="again" data-zh="重新预测">Start again</button>
+        </div>
+      </section>
+      <noscript><p data-zh="开启 JavaScript 可查看曲线并核对预测。极限斜率见论文表 B1。">Enable JavaScript to see the curves and check predictions. Table B1 of the paper lists the limiting slopes.</p></noscript>
     </div>
-    <noscript><p data-zh="启用 JavaScript 以交互查看全部 10 个 SPARC RAR 模型、视图切换与排名 2 参数反例。">Enable JavaScript to explore all 10 SPARC RAR models, diagnostic views and Rank 2 Table B1 counterexamples.</p></noscript>
-
-    <section class="explorer-section" id="r2-explorer" hidden aria-labelledby="r2-title">
-      <div class="explorer-head">
-        <p class="eyebrow" data-zh="表 B1 反例检验　/　排名 2">TABLE B1 COUNTEREXAMPLE EXPLORER　/　RANK 2</p>
-        <h2 id="r2-title" data-zh="排名 2 的指数发散条件何时成立？">When does Rank 2 blow up exponentially?</h2>
-        <p class="explorer-lead" data-zh="表 B1 对排名 2（y = ||θ₁|ˣ + θ₀|^θ₂ + x）印出“无条件 s₋ = 0”以及“当 |θ₁| ≤ 1 或 (|θ₁| > 1 且 θ₂ ≤ 0) 时 s₊ = 1”。试着切换预设或修改参数，检验充要发散条件。">Table B1 prints unconditional s₋ = 0 and s₊ = 1 whenever |θ₁| ≤ 1 or (|θ₁| > 1 and θ₂ ≤ 0) for Rank 2 (y = ||θ₁|ˣ + θ₀|^θ₂ + x). Test presets or custom parameters against the exact blow-up theorem.</p>
-      </div>
-      <div class="r2-grid">
-        <div class="r2-controls">
-          <div class="preset-list" id="r2-presets" role="group" aria-label="Rank 2 presets" data-zh-aria-label="排名 2 参数预设">
-            <button type="button" data-preset="fitted" aria-pressed="true" data-zh="表 1 拟合 (−0.99, 0.64, 0.36)">Fitted (−0.99, 0.64, 0.36)</button>
-            <button type="button" data-preset="counterexample-splus" aria-pressed="false" data-zh="表 B1 s₊ 反例 (0, 0.5, −1) → 2ˣ + x">Table B1 s₊ counterexample (0, 0.5, −1)</button>
-            <button type="button" data-preset="subtle-non-blowup" aria-pressed="false" data-zh="非发散对照 (1, 0.5, −1) → x + 1/(1+2⁻ˣ)">Subtle non-blowup (1, 0.5, −1)</button>
-            <button type="button" data-preset="counterexample-sminus" aria-pressed="false" data-zh="表 B1 s₋ 反例 (−1, e⁻¹, 0.5) → s₋ = 1/2">Table B1 s₋ counterexample (−1, e⁻¹, 0.5)</button>
-          </div>
-          <div class="param-inputs">
-            <label for="r2-a"><span>θ₀ (a)</span><input id="r2-a" type="number" step="any" value="-0.99"></label>
-            <label for="r2-b"><span>θ₁ (b)</span><input id="r2-b" type="number" step="any" value="0.64"></label>
-            <label for="r2-c"><span>θ₂ (c)</span><input id="r2-c" type="number" step="any" value="0.36"></label>
-          </div>
-          <p id="r2-error" class="r2-error" role="alert" hidden></p>
-        </div>
-        <div class="r2-readout" aria-live="polite">
-          <p class="condition-box">
-            <strong data-zh="精确充要发散条件（B = |θ₁| > 0）">Exact blow-up criterion (B = |θ₁| > 0)</strong>
-            <code>(B &gt; 1 and c &gt; 0) or (0 &lt; B &lt; 1 and a == 0 and c &lt; 0)</code>
-          </p>
-          <div class="r2-facts">
-            <div><span data-zh="指数增长 s₊ = +∞">Exponential blow-up</span><strong id="r2-blowup"></strong></div>
-            <div><span data-zh="c · ln|θ₁|（启发式量）">c · ln|θ₁|</span><strong id="r2-clnb"></strong></div>
-            <div><span data-zh="低端斜率 s₋（实际 / 印出）">s₋ (actual / Table B1)</span><strong id="r2-sminus"></strong></div>
-            <div><span data-zh="高端斜率 s₊（实际 / 印出）">s₊ (actual / Table B1)</span><strong id="r2-splus"></strong></div>
-          </div>
-          <p id="r2-note" class="r2-note"></p>
-          <p class="r2-convention" data-zh="约定：当底数为 0 且指数 θ₂ = 0 时，采用 0⁰ = 1（故 ||θ₁|ˣ + θ₀| = 0 且 θ₂ = 0 时取 y(x) = 1 + x）。自定义计算均在 IEEE-754 双精度（binary64）参数与探针坐标（例如 0.1）上执行；紧邻精确奇点或有理边界时，二进制舍入可能给出有限但极大的数值。">Convention: degenerate zero-base cases with θ₂ = 0 use 0⁰ = 1 (so y(x) = 1 + x whenever ||θ₁|ˣ + θ₀| = 0 and θ₂ = 0). Custom evaluations use IEEE-754 binary64 parameters and probe coordinates (e.g. 0.1), so probes immediately adjacent to an exact singularity can evaluate to a finite large value rather than an exact pole.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="comparison-section" aria-labelledby="compare-heading">
-      <div class="summary-banner">
-        <div>
-          <p class="eyebrow" data-zh="十模型基准汇总">TEN-MODEL BENCHMARK SUMMARY</p>
-          <h2 id="compare-heading" data-zh="全局物理条件 2/10，严格 MOND 0/10">Global physical criteria: 2/10 · Strict MOND: 0/10</h2>
-          <p class="fine" data-zh="此统计在表 1 舍入参数上按基准定义的全局物理条件（y(0⁺) = 0、全局光滑单调、全程超牛顿 y ≥ x 且高端 y/x → 1）与严格 MOND 条件（同时满足全部全局物理条件及精确极限斜率 s₋ = 1/2、s₊ = 1）评估，并非对 MOND 理论的经验否定。仅有排名 7（y′ > 0.8903，最小值约 0.890357，s₋ = 0.52）与排名 10（y′ > 0.9689，最小值约 0.968966，s₋ = 0.53）通过全局物理条件（合计印出权重 3.22×10⁻¹⁰），严格 MOND 通过数为 0/10；6 个存在零重子加速度下的非零极限的模型在表 1 中的印出概率之和为 99.615%。">Evaluated on the rounded Table 1 fits under benchmark-defined global physical criteria (y(0⁺) = 0, smooth and globally monotone, super-Newtonian y ≥ x, and Newtonian high limit y/x → 1) and strict MOND criteria (y(0⁺) = 0, smooth, monotone, super-Newtonian y ≥ x, Newtonian high limit y/x → 1, with exact deep-MOND slope s₋ = 1/2 and Newtonian slope s₊ = 1); this does not empirically refute MOND. Only Ranks 7 (y′ &gt; 0.8903, min ≈ 0.890357, s₋ = 0.52) and 10 (y′ &gt; 0.9689, min ≈ 0.968966, s₋ = 0.53) pass global physical criteria (combined printed weight 3.22×10⁻¹⁰), 0/10 pass strict MOND, and the six models with nonzero zero-baryon limits have printed Table 1 probabilities summing to 99.615%.</p>
-        </div>
-      </div>
-      <details id="comparison-details">
-        <summary data-zh="展开全部 10 个 ESR 模型与 MLS 基准对照表">Expand 10-model comparison table (with Unit &amp; Fitted MLS baselines)</summary>
-        <div class="table-wrap" tabindex="0" role="region" aria-label="Ten-model SPARC RAR comparison table" data-zh-aria-label="十模型 SPARC RAR 对照表">
-          <table>
-            <caption data-zh="表 1 舍入拟合的精确渐近值、奇点位置、SPARC 区间 [0.00832, 65.4] 最大对数偏差（2,000 点对数网格 + 尖点探针 + 二分驻点求精）及物理条件判定（点击模型行可在上方绘图）">Exact asymptotics, singularities, max dex over SPARC [0.00832, 65.4] (2,000 log-spaced samples + cusp probes + bisected stationary points), and physical-limit criteria for rounded Table 1 fits (click a model to plot it above)</caption>
-            <thead>
-              <tr>
-                <th scope="col" data-zh="模型">Model</th>
-                <th scope="col">y(0⁺)</th>
-                <th scope="col">s₋</th>
-                <th scope="col">s₊</th>
-                <th scope="col" data-zh="尖点 / 极点">Cusp / Pole</th>
-                <th scope="col" data-zh="偏差 · 单位 MLS">Max dex (unit)</th>
-                <th scope="col" data-zh="偏差 · 拟合 MLS">Max dex (fit)</th>
-                <th scope="col" data-zh="全局物理">Physical</th>
-                <th scope="col" data-zh="严格 MOND">Strict MOND</th>
-              </tr>
-            </thead>
-            <tbody id="comparison-rows"></tbody>
-          </table>
-        </div>
-      </details>
-    </section>
-
-    <section class="methods" id="methods">
+    <section class="notes">
       <div>
-        <h2 data-zh="关键解析证明">Key analytical diagnostics</h2>
-        <p data-zh="排名 7 与排名 10 是仅有的两个全局严格单调模型：解析求导给出排名 7 在 x ≈ 3.813075 处达到最小导数 y′ ≈ 0.890357（y′ > 0.8903）；对排名 10 令 t = x³/²，y″ = 0 化为唯一正根二次方程 2.53t² − 13.12t − 1.88 = 0，在 x ≈ 3.049509 处达到最小导数 y′ ≈ 0.968966（y′ > 0.9689）。">Ranks 7 and 10 are the only globally strictly monotone fits: exact differentiation gives Rank 7 minimum derivative y′ ≈ 0.890357 (&gt; 0.8903) at x ≈ 3.813075, and for Rank 10 (with t = x³/²) y″ = 0 reduces to the unique positive root of 2.53t² − 13.12t − 1.88 = 0, giving minimum derivative y′ ≈ 0.968966 (&gt; 0.9689) at x ≈ 3.049509.</p>
-        <p data-zh="排名 9 在 x = 0.22⁻⁴ ≈ 426.8834 处出现无穷极点，随后单调递减并从上方趋近常数渐近线 y(+∞) = 0.22⁻²·¹⁴ ≈ 25.54，在 x > 960.83 后进入亚牛顿区（y < x）。">Rank 9 hits an infinite pole at x = 0.22⁻⁴ ≈ 426.8834, then decreases from above toward the constant asymptote y(+∞) = 0.22⁻²·¹⁴ ≈ 25.54, dropping sub-Newtonian (y < x) above x ≈ 960.83.</p>
+        <h2 data-zh="核对原文">Check the source</h2>
+        <p><a href="https://arxiv.org/abs/2301.04368v2">Desmond, Bartlett &amp; Ferreira · arXiv:2301.04368v2 ↗</a><br>On the functional form of the radial acceleration relation</p>
+        <p><a href="https://arxiv.org/pdf/2301.04368v2#page=8" data-zh="第 8 页 · 表 1，公式与参数 ↗">p. 8 · Table 1, formulas and parameters ↗</a><br><a href="https://arxiv.org/pdf/2301.04368v2#page=15" data-zh="第 15 页 · 表 B1，极限斜率 ↗">p. 15 · Table B1, limiting slopes ↗</a><br><a href="https://arxiv.org/pdf/2301.04368v2#page=7" data-zh="第 7 页 · 数据范围与尖点 ↗">p. 7 · data range and cusps ↗</a></p>
+        <p data-zh="参考曲线是表 1 中的 RAR 插值函数，y = x / (1 − exp(−√(x / 1.13)))。">The reference is the RAR interpolating function from Table 1, y = x / (1 − exp(−√(x / 1.13))).</p>
+        <p><a href="./community.html#pr-311" data-zh="@Monkeypox966 对公式 1 和表 B1 的审计 · #311">@Monkeypox966’s audit of formula 1 and Table B1 · #311</a></p>
       </div>
       <div>
-        <h2 data-zh="证据边界">Evidence boundaries</h2>
-        <p data-zh="表 1 公布的是舍入后的拟合参数，且原论文未随预印本打包筛选后的 2,696 条 SPARC 数据表。本页所有曲线、奇点、最大偏差与 2/10（严格 MOND 0/10）计数均在公开的舍入拟合式上复算，反映函数形式本身的外推与物理极限性质。">Table 1 prints rounded fit parameters and the arXiv preprint does not bundle the filtered 2,696-point SPARC table. Every curve, singularity, max dex deviation, and pass count (2/10 global physical, 0/10 strict MOND) is computed directly on the published rounded fits under benchmark-defined criteria.</p>
-        <p><a href="https://arxiv.org/abs/2301.04368v2" data-zh="阅读 arXiv:2301.04368v2 ↗">Read arXiv:2301.04368v2 ↗</a> · <a href="./conjectures.html" data-zh="查看猜想库记录 →">Browse conjectures catalog →</a></p>
+        <h2 data-zh="能说明什么，不能说明什么">What this can and cannot show</h2>
+        <p data-zh="论文已经报告了这些极限，本页只是重算和演示。它们来自超出数据的外推，不能说明公式在观测范围内拟合得差，也不能检验 MOND。">The paper already reports these limits. This page recomputes and draws them. They are extrapolations beyond the data, so they neither show a poor fit within it nor test MOND.</p>
+        <p data-zh="0.45 到 0.55 是本页自定的宽容度。论文指出公式 7 的斜率 0.52 与 ½ 相差 9.3σ，不能充当纯 MOND 插值函数，但外场效应会让低端斜率高于 ½。">The 0.45 to 0.55 band is our choice. The paper notes that formula 7’s slope of 0.52 lies 9.3σ from ½, so it cannot serve as a pure MOND function, though an external field would raise the slope above ½.</p>
+        <p data-zh="曲线采用表 1 的舍入参数，尖点和平台的位置会随被舍去的位数略有变动。页面未载入观测数据点。">Curves use the rounded parameters printed in Table 1. Cusps and plateaus would shift slightly with the missing digits. The observed points themselves are not plotted.</p>
       </div>
     </section>
   </main>
-  <footer class="wrap"><a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
-    <a href="./#experiments" data-zh="更多实验 →">More experiments →</a>
-    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏项目 ↗">Star on GitHub ↗</a>
-  </footer>
+  <footer class="wrap"><a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a><a href="./#experiments" data-zh="更多实验 →">More experiments →</a></footer>
 </body>
 </html>

@@ -85,3 +85,17 @@ test("version and entry point match across the desktop and npm packages", () => 
   assert.deepEqual(manifest.server.mcp_config.args,["${__dirname}/server/index.cjs"]);
   assert.deepEqual(manifest.tools.map(t=>t.name),["list_challenges","get_challenge","check_submission","list_sources","audit_source","audit_reference"]);
 });
+
+test("operations reject invalid languages, levels, offsets, collections and queries", () => {
+  for (const lang of ["es", "", null, "toString", "__proto__"]) {
+    assert.throws(() => api.list({lang}), /language/i);
+    assert.throws(() => api.reference({reference:"1109.4897v2",lang}), /language/i);
+    assert.throws(() => api.audit({lang}), /language/i);
+  }
+  for (const level of [0, 6, 1.5, NaN, null, "3"]) assert.throws(() => api.list({level}), /level/i);
+  for (const offset of [-1, 236, 1.5, NaN, "10", null]) assert.throws(() => api.search({offset}), /offset/i);
+  for (const collection of ["unknown", "", null, "toString"]) assert.throws(() => api.search({collection}), /collection/i);
+  for (const query of [123, null, "a".repeat(1025)]) assert.throws(() => api.search({query}), /query/i);
+  assert.equal(api.list().challenges.length, 10);
+  assert.equal(api.search({offset:235}).sources.length, 0);
+});

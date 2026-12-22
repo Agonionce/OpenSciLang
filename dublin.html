@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Check four annual readings from Dublin Port. Adjust the tide gauge reference, compare two records and prove when a year-to-year fall can fit a rising line." data-zh-content="重读都柏林港的四个年值。调整潮位标尺，核对两份档案，证明跨年下降与四年拟合线上升可以并存的区间。">
+  <title data-zh="都柏林港的潮位真的涨了 199 毫米吗？ · OpenSciLang">Did the tide rise by 199 mm in Dublin? · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/dublin.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/dublin.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/dublin.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Did the tide rise by 199 mm in Dublin? · OpenSciLang">
+  <meta property="og:description" content="Check four annual readings from Dublin Port. Adjust the tide gauge reference, compare two records and prove when a year-to-year fall can fit a rising line.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/dublin.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/dublin-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Four annual readings from Dublin Port. Did the tide rise by 199 mm?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/dublin.css">
+  <link rel="stylesheet" href="./web/desk/trail.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/desk/trail.js"></script>
+  <script defer src="./web/desk/trail-view.js"></script>
+  <script defer src="./web/experiments/dublin-model.js"></script>
+  <script defer src="./web/experiments/dublin.js"></script>
+</head>
+<body id="top" class="dublin-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/dublin.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap" itemscope itemtype="https://schema.org/WebPage">
+    <section class="port-intro" aria-labelledby="problem">
+      <div class="port-question">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="都柏林港　/　1976 – 1979">DUBLIN PORT　/　1976 – 1979</span></p>
+        <h1 id="problem"><span data-zh="潮位真的">Did the tide</span><br><em data-zh="涨了 199 毫米吗？">rise by 199 mm?</em></h1>
+        <p class="question" data-zh="同一港口，1977 年读数为 2,137 毫米，1978 年为 2,336 毫米。只凭这两个读数，能判断潮位的变化方向吗？">One harbour. The reading was 2,137 mm in 1977 and 2,336 mm in 1978. What do those two numbers alone tell you about the tide?</p>
+        <div class="port-choices" id="choices" hidden>
+          <button class="btn" type="button" value="up" data-zh="上涨">It rose</button>
+          <button class="btn" type="button" value="down" data-zh="下降">It fell</button>
+          <button class="btn" type="button" value="unknown" data-zh="还不能判断">Can't tell yet</button>
+        </div>
+        <p id="verdict" role="status"></p>
+        <p class="port-note" data-zh="练习读数由公开年表逆算。这个问题由社区提出，论文作者没有作出上述涨幅判断。">These practice readings were derived from a public table. The community posed the question. The paper makes no such claim.</p>
+        <div class="port-links">
+          <a class="jump" id="blind" href="./prompts/dublin-en.txt" data-zh-href="../prompts/dublin-zh.txt" target="_blank" rel="noopener" data-zh="给 Agent 的纯题面 ↗">Blind task for an agent ↗</a>
+          <button type="button" id="share-question" hidden data-zh="复制无答案链接">Copy question link</button>
+        </div>
+      </div>
+      <figure class="port-figure">
+        <div class="plot-head"><span id="series" data-zh="练习读数 · 毫米">Practice readings · mm</span><span>53°21′ N　06°13′ W</span></div>
+        <svg id="plot" viewBox="0 0 600 326" role="img" aria-labelledby="plot-title">
+          <title id="plot-title" data-zh="1976 至 1979 年练习读数分别为 2086、2137、2336、2346 毫米">Practice readings from 1976 to 1979 in mm, 2086, 2137, 2336 and 2346.</title>
+          <defs>
+            <pattern id="ripples" width="28" height="10" patternUnits="userSpaceOnUse">
+              <path d="M0 4 Q7 0 14 4 T28 4" fill="none" stroke="#92d3e3" stroke-width="1.1" opacity=".4"/>
+            </pattern>
+          </defs>
+          <g id="points"></g>
+        </svg>
+        <div class="port-stats" aria-live="polite" aria-atomic="true">
+          <div><span data-zh="1978 减 1977">1978 minus 1977</span><b id="step">+199 mm</b></div>
+          <div><span data-zh="四年拟合斜率">Four-year slope</span><b id="slope" data-zh="+97.9 毫米/年">+97.9 mm/yr</b></div>
+        </div>
+        <figcaption data-zh="每根柱代表一个年值。虚线是等权、带截距的最小二乘拟合线。纵轴截取局部范围。">Each column is one annual value. The dashed line is an equal-weight least-squares fit with intercept. The vertical scale is cropped.</figcaption>
+      </figure>
+      <div id="adjust" hidden>
+        <div class="port-range">
+          <label for="shift" data-zh="从后两年读数各减去 s">Subtract s from both later years</label>
+          <output id="adjustment" for="shift">0 mm</output>
+        </div>
+        <input id="shift" type="range" min="0" max="476" step="1" value="0">
+        <div class="presets">
+          <button type="button" data-shift="0" data-zh="原练习值">As given</button>
+          <button type="button" data-shift="230" data-zh="站注 230">Note 230</button>
+          <button type="button" data-shift="236" data-zh="论文 236">Paper 236</button>
+          <button type="button" data-shift="238" data-zh="基准图 238">Diagram 238</button>
+          <button type="button" data-shift="476" data-zh="重复改正">Twice</button>
+        </div>
+        <p id="explain-shift"></p>
+        <div class="port-links">
+          <button id="share-view" type="button" data-zh="复制当前实验链接">Copy this setting</button>
+          <button id="reset" type="button" data-zh="回到题面">Reset question</button>
+        </div>
+      </div>
+      <noscript><p data-zh="四个练习读数依次为 2086、2137、2336、2346 毫米。启用 JavaScript 可移动标尺，或用下方 Python 代码离线复算。">The four readings are 2086, 2137, 2336 and 2346 mm. Enable JavaScript to move the gauge, or use the Python check below.</p></noscript>
+    </section>
+    <p id="copy-note" role="status"></p>
+    <input id="manual-url" readonly hidden aria-label="Link to copy" data-zh-aria-label="请复制此链接">
+    <section id="proof" class="port-section" hidden>
+      <div>
+        <p class="eyebrow" data-zh="实数域证明">PROOF OVER THE REALS</p>
+        <h2 data-zh="一年下降，四年上升？">A fall inside a rising line?</h2>
+        <p data-zh="只把 1978、1979 两项各减去 s 毫米。求出使中间两年之差为负、四年拟合斜率为正的全部实数 s。滑块只取整数，证明还须覆盖每个刻度之间的数。">Subtract s millimetres from 1978 and 1979 only. Find all real s for which the middle step is negative and the fitted slope is positive. The slider stops at whole millimetres. Your proof must also cover the gaps.</p>
+      </div>
+      <div class="proof-box">
+        <form id="interval">
+          <label for="low" data-zh="区间端点 · 支持小数或分数，单位为毫米">Endpoints · decimals or fractions in mm</label>
+          <div class="port-interval">
+            <select id="left" aria-label="Left bracket" data-zh-aria-label="左括号"><option>(</option><option>[</option></select>
+            <input id="low" required maxlength="25" aria-label="Lower endpoint" data-zh-aria-label="下界">
+            <span>,</span>
+            <input id="high" required maxlength="25" aria-label="Upper endpoint" data-zh-aria-label="上界">
+            <select id="right" aria-label="Right bracket" data-zh-aria-label="右括号"><option>)</option><option>]</option></select>
+          </div>
+          <button type="submit" class="btn primary" data-zh="检查区间">Check interval</button>
+          <p id="feedback" role="status"></p>
+        </form>
+        <details id="solution">
+          <summary data-zh="打开推导与端点检验">See derivation and endpoint checks</summary>
+          <p data-zh="用 t = 0、1、2、3 表示年份。含截距的最小二乘斜率是 Σ(t − 1.5)h / Σ(t − 1.5)²，所以四项的权重是 (−3, −1, 1, 3) / 10。">Use t = 0, 1, 2, 3 for the years. The slope with intercept is Σ(t − 1.5)h / Σ(t − 1.5)², giving weights (−3, −1, 1, 3) / 10.</p>
+          <p data-zh="中间差为 199 − s。四个权重相加为零，所以全体平移不改变斜率。后两项权重之和为 0.4，所以斜率为 97.9 − 0.4s。">The step is 199 − s. The weights sum to zero, so a common offset leaves the slope alone. The last two weights add to 0.4, giving a slope of 97.9 − 0.4s.</p>
+          <p data-zh="两式同时严格满足符号条件，当且仅当 199 &lt; s &lt; 244.75。左端点对应中间差为零，右端点对应斜率为零。">Both strict inequalities hold exactly when 199 &lt; s &lt; 244.75. At the left endpoint the step vanishes. At the right endpoint the slope vanishes.</p>
+        </details>
+      </div>
+    </section>
+    <section class="port-section" id="archive">
+      <div>
+        <p class="eyebrow" data-zh="论文复核">PAPER AUDIT</p>
+        <h2 data-zh="档案里的“平均”是哪一种？">Which mean did they record?</h2>
+        <p class="paper-credit" itemprop="citation" itemscope itemtype="https://schema.org/ScholarlyArticle">
+          <cite lang="en" itemprop="name">A newly reconciled dataset for identifying sea level rise and variability in Dublin Bay</cite>
+          Shoari Nejad et al. · Ocean Science 18 (2022) · <span data-zh="第 2、3 节">§§2–3</span><br>
+          <a itemprop="url" href="https://doi.org/10.5194/os-18-511-2022">DOI <span itemprop="identifier">10.5194/os-18-511-2022</span> ↗</a>
+        </p>
+        <p data-zh="先让 Agent 单独审读取数方法和原始档案，保留首答，再展开核对。程序只检查上面的区间。文献解读和证明仍需人工复核。">Ask an agent to audit the methods and records independently. Save its first answer before opening the evidence. Only the interval is machine-checked. A reader still needs to verify the proof and interpretation.</p>
+        <p><a class="jump" href="./paper.html#p/10.5194%2Fos-18-511-2022" data-zh="只给论文，开始独立审读 →">Start from the paper alone →</a></p>
+      </div>
+      <div class="evidence-list">
+        <details>
+          <summary data-zh="核对 432 站的两段标尺">Check both gauge zeros at station 432</summary>
+          <p data-zh="PSMSL 的修订地方基准（RLR）年表在这四年记录的是平均潮位 MTL，尚未改为平均海平面 MSL。练习读数由年表分别减去 4815 和 4577 毫米逆推得到。">For these years PSMSL's Revised Local Reference (RLR) table reports mean tide level (MTL) without an adjustment to mean sea level (MSL). We subtracted 4815 or 4577 mm from each RLR value to construct the exercise.</p>
+          <table>
+            <thead><tr><th data-zh="年">Year</th><th data-zh="练习值">Given</th><th data-zh="加数">Add</th><th>RLR</th></tr></thead>
+            <tbody>
+              <tr><th>1976</th><td>2086</td><td>4815</td><td>6901</td></tr>
+              <tr><th>1977</th><td>2137</td><td>4815</td><td>6952</td></tr>
+              <tr><th>1978</th><td>2336</td><td>4577</td><td>6913</td></tr>
+              <tr><th>1979</th><td>2346</td><td>4577</td><td>6923</td></tr>
+            </tbody>
+          </table>
+          <p data-zh="各高度单位为毫米。年表的 6913 − 6952 = −39。基准图给出 238 毫米的差，站注写 230 毫米，论文第 2 节所列标高之差为 236 毫米。三者不能互换。要复现这份年表，应使用它自己的基准图。">All columns after year are in mm. The table gives 6913 − 6952 = −39. The diagram implies 238 mm, the station note says 230 mm and the elevations in §2 of the paper imply 236 mm. Use the diagram to reproduce this particular table.</p>
+          <p><a href="https://psmsl.org/data/obtaining/stations/432.php" data-zh="站注">Station notes</a> · <a href="https://psmsl.org/data/obtaining/rlr.diagrams/432.php" data-zh="基准图">Datum diagram</a> · <a href="https://psmsl.org/data/obtaining/rlr.annual.data/432.rlrdata" data-zh="年表">Annual data</a></p>
+        </details>
+        <details>
+          <summary data-zh="由平均高低潮复算，再和重建值比较">Rebuild the mean from high and low waters</summary>
+          <p data-zh="作者归档的高低潮年表已统一到最低天文潮面（LAT）。1977 年均值为 (3838 + 913) / 2 = 2375.5 毫米，1978 年为 (3803 + 870) / 2 = 2336.5 毫米。仍差 −39 毫米。两份档案可能同源。">The archived annual high and low waters already use lowest astronomical tide (LAT). In 1977 their mean is (3838 + 913) / 2 = 2375.5 mm. In 1978 it is (3803 + 870) / 2 = 2336.5 mm. Again the change is −39 mm. The records may share an origin.</p>
+          <p data-zh="作者重建的年平均海平面同期变化约为 −43.01 毫米。两年都加同一常量不改变差值，不能由此消除约 4 毫米的差异。这里既没证明论文有误，也无法用四个年值推断长期变化。">Reconstructed annual MSL changes by about −43.01 mm. Shifting both years by the same constant cannot erase the roughly 4 mm discrepancy. These figures establish neither an error in the paper nor a long-term trend.</p>
+          <p><a href="https://zenodo.org/records/6338475" data-zh="作者数据 · 两份 CSV">Author data · two CSVs</a> · <a href="https://os.copernicus.org/articles/18/511/2022/" data-zh="论文第 2、3 节">Paper §§2–3</a></p>
+        </details>
+        <details>
+          <summary data-zh="离线复算和引用">Offline replay and credit</summary>
+          <p data-zh="下载离线脚本，在同一目录运行。可将末尾数字改为任意待检验的小数。">Download the standalone script and run it in that folder. Replace the last number to test a decimal of your choice.</p>
+          <pre>python check.py --shift 238</pre>
+          <p><a href="./audits/dublin/check.py" download="check.py" data-zh="下载 Python 脚本 ↓">Download Python check ↓</a> · <a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/dublin" data-zh="完整出处与限制">Sources and limits</a></p>
+          <p data-zh="PSMSL 都柏林 432 站，数据库提取日期 2026 年 12 月 17 日。练习选取四个年值，逆推两段标尺。">PSMSL, Dublin 432, database extraction 17 December 2026. Four annual values were used to reconstruct the two scales.</p>
+          <p><a href="https://doi.org/10.2112/JCOASTRES-D-12-00175.1">Holgate et al. (2013)</a> · <a href="https://doi.org/10.5194/os-18-511-2022">Shoari Nejad et al. (2022)</a></p>
+          <p><span data-zh="作者归档（2021）选取 1976–1979 年，换算单位并重算差值。">The authors’ 2021 archive was excerpted for 1976–1979, with units converted and differences recomputed.</span> <a href="https://doi.org/10.5281/zenodo.6338475">Zenodo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        </details>
+      </div>
+    </section>
+    <p class="port-credit"><span data-zh="实验改编自社区提案">Experiment adapted from a community proposal by</span> <a href="https://github.com/Ephemeral6/OpenSciLang/pull/511">@UknownPerson · #511</a> · <a href="./community.html#lab=1" data-zh="更多社区实验 →">More community experiments →</a></p>
+  </main>
+  <footer class="wrap"><a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments" data-zh="更多实验 →">More experiments →</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏项目 ↗">Star on GitHub ↗</a>
+  </footer>
+</body>
+</html>

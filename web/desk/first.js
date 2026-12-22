@@ -17,6 +17,30 @@
     limits:$("limits"), stem:form.elements.stem};
   const values = () => Object.fromEntries(Object.entries(inputs).map(([key, input]) => [key, input.value]));
 
+  const participant = document.createElement("select");
+  function recap(includeDraft = true) {
+    const {finding, steps, evidence, limits} = values();
+    const url = active.querySelector("a.jump").href;
+    return {
+      target:{id:active.id, version:url}, title:$("selected").textContent, url,
+      byline:t("Local draft · Issue #","本地草稿 · 任务 #") + active.dataset.issue,
+      initial:includeDraft ? [{actor:participant.value,kind:"reading",finding,evidence:steps + "\n" + evidence,remaining:limits}] : []
+    };
+  }
+  if (root.OSL.review) {
+    const label = document.createElement("label");
+    label.textContent = t("Credit in the local review · ","本地手记署名 · ");
+    const labels = root.OSL.trail.labels(lang);
+    for (const actor of root.OSL.trail.actors) participant.add(new Option(labels[actor],actor));
+    label.append(participant);
+    $("claim").parentNode.after(label);
+    $("claim").parentNode.after(root.OSL.review.button(() => recap(false),
+      t("Continue an earlier review","接着复核已有手记")));
+    for (const id of ["copy-note","copy-record"]) {
+      $(id).after(root.OSL.review.button(recap, t("Review my work →","复盘我的工作 →")));
+    }
+  }
+
   function invalidate() {
     $("error").textContent = "";
     $("note-preview").hidden = true;

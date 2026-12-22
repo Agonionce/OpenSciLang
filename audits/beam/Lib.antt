@@ -1,0 +1,71 @@
+-- Zhang et al., Materials 17 (2024) 4636. See audits/identities/README.md and OpenSciLang #559.
+-- Each coefficient below is 384 C. Substitute 2a = L - p before
+-- normalizing p = L x. No division or order is assumed in the ring.
+from solver.Algebra use Ring
+from solver.Ring use Setting, atoms, ring
+from solver.Settings use of_ring
+from std.Path use ◌≡◌
+
+mod _ {ℓ} {R : Type ℓ} (A : Ring R) where
+  infixl 65 ◌+◌ ◌-◌
+  infixl 70 ◌*◌
+  infixr 75 ◌^◌
+  open A use ◌-◌
+  open A.semiring use ◌+◌, ◌*◌, ◌^◌, nat
+
+  instance abbrev at_ring : Setting R
+  at_ring = of_ring A
+
+  abbrev pub three : R → R
+  three L = nat 8 * L ^ 3
+
+  abbrev pub distributed : R → R → R
+  distributed L p = three L - p ^ 2 * (nat 4 * L - p)
+
+  abbrev pub four : R → R → R
+  four L p = nat 4 * (L - p) * (nat 3 * L ^ 2 - (L - p) ^ 2)
+
+  -- Same two loads as four, but read at a loading point.
+  abbrev pub edge : R → R → R
+  edge L p = nat 8 * (L - p) ^ 2 * (nat 3 * L - nat 2 * (L - p))
+
+  pub normalize_three : (L : R) → three L ≡ L ^ 3 * nat 8
+  normalize_three L = ring (reify atoms) tt
+
+  pub normalize_distributed : (L x : R) →
+      distributed L (L * x) ≡ L ^ 3 * (nat 8 - nat 4 * x ^ 2 + x ^ 3)
+  normalize_distributed L x = ring (reify atoms) tt
+
+  pub normalize_four : (L x : R) →
+      four L (L * x) ≡ L ^ 3 * (nat 4 * (nat 1 - x) * (nat 2 + nat 2 * x - x ^ 2))
+  normalize_four L x = ring (reify atoms) tt
+
+  pub normalize_edge : (L x : R) →
+      edge L (L * x) ≡ L ^ 3 * (nat 8 * (nat 1 - x) ^ 2 * (nat 1 + nat 2 * x))
+  normalize_edge L x = ring (reify atoms) tt
+
+  -- Over the reals all gaps vanish at p = 0 and are positive for 0 < p < L.
+  pub three_distributed_gap : (L p : R) →
+      three L - distributed L p ≡ p ^ 2 * (nat 4 * L - p)
+  three_distributed_gap L p = ring (reify atoms) tt
+
+  pub distributed_four_gap : (L p : R) →
+      distributed L p - four L p ≡ p ^ 2 * (nat 8 * L - nat 3 * p)
+  distributed_four_gap L p = ring (reify atoms) tt
+
+  pub four_edge_gap : (L p : R) →
+      four L p - edge L p ≡ nat 12 * p ^ 2 * (L - p)
+  four_edge_gap L p = ring (reify atoms) tt
+
+  -- Cross product for distributed/four at two widths on a unit span.
+  -- For 0 ≤ x < y < 1 the bracket is at least 10x + 4y over the reals.
+  pub ratio_gap : (x y : R) →
+      distributed (nat 1) y * four (nat 1) x - distributed (nat 1) x * four (nat 1) y
+      ≡ nat 4 * (y - x) *
+        (nat 16 * (x + y) - nat 6 * (x ^ 2 + x * y + y ^ 2) + x ^ 2 * y ^ 2)
+  ratio_gap x y = ring (reify atoms) tt
+
+  -- A shared calibration factor preserves cross products. Inferring
+  -- equality of ratios additionally requires nonzero denominators.
+  pub shared_scale : (u v k : R) → (k * u) * v ≡ u * (k * v)
+  shared_scale u v k = ring (reify atoms) tt

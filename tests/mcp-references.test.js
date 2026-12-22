@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const {spawnSync} = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
 const api = require("../mcp/operations.cjs");
@@ -64,4 +65,17 @@ test("An unlisted paper gets the same general prompt as the browser without a lo
     assert.deepEqual(task,{id:ref.id,url:ref.url,needsEdition:false,input:web.task(ref,template(lang))});
     assert.ok(!/ignore|#part|orbit\.html|community\.html|paper-readings/.test(task.input));
   }
+});
+
+test("build-readings rejects unrecognized flags instead of overwriting readings.json", () => {
+  const script = path.join(__dirname, "..", "mcp", "build-readings.cjs");
+  const readings = path.join(__dirname, "..", "mcp", "readings.json");
+  const before = fs.readFileSync(readings);
+  for (const args of [["--help"], ["--chek"], ["--check", "extra"]]) {
+    const r = spawnSync(process.execPath, [script, ...args], {encoding: "utf8", windowsHide: true});
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, "");
+    assert.match(r.stderr, /build-readings\.cjs \[--check\]/);
+  }
+  assert.deepEqual(fs.readFileSync(readings), before);
 });
