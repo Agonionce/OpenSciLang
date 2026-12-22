@@ -1,0 +1,466 @@
+-- Stream-I/O and 12-byte -> 25-byte Kepler frame-encoding lemmas for `kepler_io` / `kepler_io.o3`.
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+from Rattle.kepler_io.specs use
+    AtEof, Behind, IsDone, Lags, ReadFailed, Streaming, Truncated, WriteFailed,
+    encode_frames, encode_kepler_out, encode_n_frames, encode_one_frame,
+    encode_u64_bytes, has_succeeded, is_io, rem_tail
+from Rattle.std.specs.Lemmas.Io use
+    all_and_one_more, append_assoc, append_nothing, count_is, is_a_read, is_a_write, or_true,
+    read_adds_input, read_adds_no_output, take-drop, write_adds_no_input, write_adds_output
+from Rattle.std.specs.System.Io use
+    Exchange, Reads, StartsWith, Writes, bytes_in, bytes_out, bytes_read, count_of, decode,
+    is_transfer
+from Rattle.std.types use io-Errno
+from RattleGenerated.Prelude use Err, Ok, Result
+from RattleIntegers.Integer use negsuc, pos, ℤ
+from RattleLanguage.Options use all
+from native.List use
+    drop, drop-drop, get_or, get_or-take, length, length-append, length-drop,
+    length-eq-zero_iff, length-take_of_le, take, take-add, take-append-drop, take_left
+from native.Nat use div-lt_iff_lt-mul, div-mul-le_self, le-div_iff_mul-le, lt-div-mul-add, zero-lt-suc
+from std.Bool use Bool, false, true, ◌||◌
+from std.List use List, [], ◌++◌, ◌∷◌
+from std.Logic use inl, inr, ◌⊎◌
+from std.Path use ap, ap₂, refl, subst, sym, ◌∙◌, ◌≡◌
+
+-- ---- Basic list & 25-byte frame lookup helpers ----
+
+pub drop_shortens : (count : ℕ) (bytes : List ℕ) → length (drop count bytes) ≤ length bytes
+drop_shortens zero _ = omega
+drop_shortens (suc _) [] = omega
+drop_shortens (suc count) (_ ∷ rest) = omega (drop_shortens count rest)
+
+pub get_or_drop : (n : ℕ) (xs : List ℕ) (i : ℕ) → get_or (drop n xs) i 0 ≡ get_or xs (n + i) 0
+get_or_drop zero xs i = ap (λ k. get_or xs k 0) omega
+get_or_drop (suc _) [] _ = refl
+get_or_drop (suc n) (x ∷ xs) i =
+    let e : suc (n + i) ≡ suc n + i = omega in
+    get_or_drop n xs i ∙ ap (λ k. get_or (x ∷ xs) k 0) e
+
+pub list_eq_of_get_or : (xs ys : List ℕ)
+    → length xs ≡ length ys
+    → ((k : ℕ) → k < length xs → get_or xs k 0 ≡ get_or ys k 0)
+    → xs ≡ ys
+list_eq_of_get_or [] [] _ _ = refl
+list_eq_of_get_or [] (_ ∷ _) h _ = absurd omega
+list_eq_of_get_or (_ ∷ _) [] h _ = absurd omega
+list_eq_of_get_or (x ∷ xs) (y ∷ ys) hlen hget =
+    ap₂ ◌∷◌ (hget zero omega)
+        (list_eq_of_get_or xs ys omega (λ k hk. hget (suc k) omega))
+
+pub length_encode_kepler_out : (flags c1 c2 diff : ℕ)
+    → length (encode_kepler_out flags c1 c2 diff) ≡ 25
+length_encode_kepler_out _ _ _ _ = refl
+
+pub length_encode_one_frame : (frame : List ℕ) → length (encode_one_frame frame) ≡ 25
+length_encode_one_frame _ = refl
+
+pub length_encode_n_frames : (n : ℕ) (xs : List ℕ) → length (encode_n_frames n xs) ≡ 25 * n
+length_encode_n_frames zero _ = refl
+length_encode_n_frames (suc n) xs =
+    length-append (encode_one_frame (take 12 xs)) (encode_n_frames n (drop 12 xs))
+    ∙ ap₂ ◌+◌ (length_encode_one_frame (take 12 xs)) (length_encode_n_frames n (drop 12 xs))
+    ∙ omega
+
+-- Element lookups into `encode_kepler_out flags c1 c2 diff` (25 bytes = 1 + 8 + 8 + 8).
+pub get_or_kepler_out_c1 : (flags c1 c2 diff k : ℕ)
+    → k < 8 → get_or (encode_kepler_out flags c1 c2 diff) (1 + k) 0 ≡ get_or (encode_u64_bytes c1) k 0
+get_or_kepler_out_c1 flags c1 c2 diff k hk =
+    let h8 : (k ≡ 0) ⊎ (k ≡ 1) ⊎ (k ≡ 2) ⊎ (k ≡ 3) ⊎ (k ≡ 4) ⊎ (k ≡ 5) ⊎ (k ≡ 6) ⊎ (k ≡ 7) = omega in
+    elim h8 [
+      | inl e ↦ rw e refl
+      | inr (inl e) ↦ rw e refl
+      | inr (inr (inl e)) ↦ rw e refl
+      | inr (inr (inr (inl e))) ↦ rw e refl
+      | inr (inr (inr (inr (inl e)))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inl e))))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inr (inl e)))))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inr (inr e)))))) ↦ rw e refl
+    ]
+
+pub get_or_kepler_out_c2 : (flags c1 c2 diff k : ℕ)
+    → k < 8 → get_or (encode_kepler_out flags c1 c2 diff) (9 + k) 0 ≡ get_or (encode_u64_bytes c2) k 0
+get_or_kepler_out_c2 flags c1 c2 diff k hk =
+    let h8 : (k ≡ 0) ⊎ (k ≡ 1) ⊎ (k ≡ 2) ⊎ (k ≡ 3) ⊎ (k ≡ 4) ⊎ (k ≡ 5) ⊎ (k ≡ 6) ⊎ (k ≡ 7) = omega in
+    elim h8 [
+      | inl e ↦ rw e refl
+      | inr (inl e) ↦ rw e refl
+      | inr (inr (inl e)) ↦ rw e refl
+      | inr (inr (inr (inl e))) ↦ rw e refl
+      | inr (inr (inr (inr (inl e)))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inl e))))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inr (inl e)))))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inr (inr e)))))) ↦ rw e refl
+    ]
+
+pub get_or_kepler_out_diff : (flags c1 c2 diff k : ℕ)
+    → k < 8 → get_or (encode_kepler_out flags c1 c2 diff) (17 + k) 0 ≡ get_or (encode_u64_bytes diff) k 0
+get_or_kepler_out_diff flags c1 c2 diff k hk =
+    let h8 : (k ≡ 0) ⊎ (k ≡ 1) ⊎ (k ≡ 2) ⊎ (k ≡ 3) ⊎ (k ≡ 4) ⊎ (k ≡ 5) ⊎ (k ≡ 6) ⊎ (k ≡ 7) = omega in
+    elim h8 [
+      | inl e ↦ rw e refl
+      | inr (inl e) ↦ rw e refl
+      | inr (inr (inl e)) ↦ rw e refl
+      | inr (inr (inr (inl e))) ↦ rw e refl
+      | inr (inr (inr (inr (inl e)))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inl e))))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inr (inl e)))))) ↦ rw e refl
+      | inr (inr (inr (inr (inr (inr (inr e)))))) ↦ rw e refl
+    ]
+
+-- ---- Quotient-based 12-byte stream framing lemmas ----
+
+drop_left_eq : (s t : List ℕ) → drop (length s) (s ++ t) ≡ t
+drop_left_eq [] t = refl
+drop_left_eq (_ ∷ xs) t = drop_left_eq xs t
+
+drop_take_append : (n : ℕ) (xs ys : List ℕ) → n ≤ length xs → take n (xs ++ ys) ≡ take n xs
+drop_take_append zero _ _ _ = refl
+drop_take_append (suc _) [] _ h = absurd omega
+drop_take_append (suc n) (x ∷ xs) ys h = ap (x ∷◌) (drop_take_append n xs ys omega)
+
+drop_append_le : (n : ℕ) (xs ys : List ℕ) → n ≤ length xs → drop n (xs ++ ys) ≡ drop n xs ++ ys
+drop_append_le zero _ _ _ = refl
+drop_append_le (suc _) [] _ h = absurd omega
+drop_append_le (suc n) (_ ∷ xs) ys h = drop_append_le n xs ys omega
+
+div_exact_mul : (k : ℕ) → (12 * k) / 12 ≡ k
+div_exact_mul k =
+    let h1 : k ≤ (12 * k) / 12 = (le-div_iff_mul-le (zero-lt-suc 11)).1 omega in
+    let h2 : (12 * k) / 12 < suc k = (div-lt_iff_lt-mul (zero-lt-suc 11)).1 omega in
+    omega (h1, h2)
+
+div_add_mul : (k r : ℕ) → (12 * k + r) / 12 ≡ k + r / 12
+div_add_mul k r =
+    let hle : r / 12 * 12 ≤ r = div-mul-le_self r 12 in
+    let hlt : r < r / 12 * 12 + 12 = lt-div-mul-add {a = r} (zero-lt-suc 11) in
+    let h1 : k + r / 12 ≤ (12 * k + r) / 12 =
+      (le-div_iff_mul-le (zero-lt-suc 11)).1 (omega hle) in
+    let h2 : (12 * k + r) / 12 < suc (k + r / 12) =
+      (div-lt_iff_lt-mul (zero-lt-suc 11)).1 (omega hlt) in
+    omega (h1, h2)
+
+div_short_zero : (r : ℕ) → r ≤ 11 → r / 12 ≡ 0
+div_short_zero r hr =
+    let hlt : r / 12 < 1 = (div-lt_iff_lt-mul (zero-lt-suc 11)).1 omega in
+    omega hlt
+
+encode_n_frames_add : (k m : ℕ) (pref rest : List ℕ)
+    → length pref ≡ 12 * k
+    → encode_n_frames (k + m) (pref ++ rest) ≡ encode_n_frames k pref ++ encode_n_frames m rest
+encode_n_frames_add zero m [] rest _ = ap (λ n. encode_n_frames n rest) omega
+encode_n_frames_add zero _ (_ ∷ _) _ h = absurd omega
+encode_n_frames_add (suc k) m pref rest hlen =
+    let ht : take 12 (pref ++ rest) ≡ take 12 pref = drop_take_append 12 pref rest omega in
+    let hd : drop 12 (pref ++ rest) ≡ drop 12 pref ++ rest = drop_append_le 12 pref rest omega in
+    let hlen_d : length (drop 12 pref) ≡ 12 * k = length-drop 12 pref ∙ omega hlen in
+    let e_suc : suc k + m ≡ suc (k + m) = omega in
+    ap (λ n. encode_n_frames n (pref ++ rest)) e_suc
+    ∙ ap₂ ◌++◌ (ap encode_one_frame ht)
+        (ap (encode_n_frames (k + m)) hd ∙ encode_n_frames_add k m (drop 12 pref) rest hlen_d)
+    ∙ sym (append_assoc (encode_one_frame (take 12 pref)) (encode_n_frames k (drop 12 pref)) (encode_n_frames m rest))
+
+encode_n_frames_prefix : (k : ℕ) (pref rest : List ℕ)
+    → length pref ≡ 12 * k
+    → encode_n_frames k (pref ++ rest) ≡ encode_n_frames k pref
+encode_n_frames_prefix k pref rest hlen =
+    ap (λ n. encode_n_frames n (pref ++ rest)) omega
+    ∙ encode_n_frames_add k 0 pref rest hlen
+    ∙ append_nothing (encode_n_frames k pref)
+
+pub encode_frames_append_rem : (xs ys : List ℕ)
+    → encode_frames (xs ++ ys) ≡ encode_frames xs ++ encode_frames (rem_tail xs ++ ys)
+encode_frames_append_rem xs ys =
+    let k = length xs / 12 in
+    let pref = take (12 * k) xs in
+    let tail = rem_tail xs in
+    let hle : 12 * k ≤ length xs = omega (div-mul-le_self (length xs) 12) in
+    let hlen_p : length pref ≡ 12 * k = length-take_of_le (12 * k) xs hle in
+    let hsplit : pref ++ tail ≡ xs = take-append-drop (12 * k) xs in
+    let hlen_app : length (xs ++ ys) ≡ 12 * k + length (tail ++ ys) =
+      length-append xs ys
+      ∙ ap (λ n. n + length ys) (ap length (sym hsplit) ∙ length-append pref tail ∙ ap (◌+ length tail) hlen_p)
+      ∙ omega (length-append tail ys) in
+    let hdiv : length (xs ++ ys) / 12 ≡ k + length (tail ++ ys) / 12 =
+      ap (λ n. n / 12) hlen_app ∙ div_add_mul k (length (tail ++ ys)) in
+    ap (λ n. encode_n_frames n (xs ++ ys)) hdiv
+    ∙ ap (encode_n_frames (k + length (tail ++ ys) / 12))
+         (ap (◌++ ys) (sym hsplit) ∙ append_assoc pref tail ys)
+    ∙ encode_n_frames_add k (length (tail ++ ys) / 12) pref (tail ++ ys) hlen_p
+    ∙ ap (◌++ encode_frames (tail ++ ys))
+         (sym (encode_n_frames_prefix k pref tail hlen_p) ∙ ap (encode_n_frames k) hsplit)
+
+pub rem_tail_append_rem : (xs ys : List ℕ)
+    → rem_tail (xs ++ ys) ≡ rem_tail (rem_tail xs ++ ys)
+rem_tail_append_rem xs ys =
+    let k = length xs / 12 in
+    let pref = take (12 * k) xs in
+    let tail = rem_tail xs in
+    let hle : 12 * k ≤ length xs = omega (div-mul-le_self (length xs) 12) in
+    let hlen_p : length pref ≡ 12 * k = length-take_of_le (12 * k) xs hle in
+    let hsplit : pref ++ tail ≡ xs = take-append-drop (12 * k) xs in
+    let hlen_app : length (xs ++ ys) ≡ 12 * k + length (tail ++ ys) =
+      length-append xs ys
+      ∙ ap (λ n. n + length ys) (ap length (sym hsplit) ∙ length-append pref tail ∙ ap (◌+ length tail) hlen_p)
+      ∙ omega (length-append tail ys) in
+    let hdiv : length (xs ++ ys) / 12 ≡ k + length (tail ++ ys) / 12 =
+      ap (λ n. n / 12) hlen_app ∙ div_add_mul k (length (tail ++ ys)) in
+    let m = length (tail ++ ys) / 12 in
+    let e_mul : 12 * (length (xs ++ ys) / 12) ≡ 12 * k + 12 * m =
+      ap (λ n. 12 * n) hdiv ∙ omega in
+    ap (λ n. drop n (xs ++ ys)) e_mul
+    ∙ sym (drop-drop (12 * m) (12 * k) (xs ++ ys))
+    ∙ ap (drop (12 * m))
+         (ap (drop (12 * k)) (ap (◌++ ys) (sym hsplit) ∙ append_assoc pref tail ys)
+          ∙ ap (λ n. drop n (pref ++ (tail ++ ys))) (sym hlen_p)
+          ∙ drop_left_eq pref (tail ++ ys))
+
+pub encode_frames_short : (xs : List ℕ) → length xs ≤ 11 → encode_frames xs ≡ []
+encode_frames_short xs hle =
+    ap (λ n. encode_n_frames n xs) (div_short_zero (length xs) hle)
+
+pub rem_tail_short : (xs : List ℕ) → length xs ≤ 11 → rem_tail xs ≡ xs
+rem_tail_short xs hle =
+    ap (λ n. drop (12 * n) xs) (div_short_zero (length xs) hle)
+
+pub rem_tail_len : (xs : List ℕ) → length (rem_tail xs) ≤ 11
+rem_tail_len xs =
+    let hle : length xs / 12 * 12 ≤ length xs = div-mul-le_self (length xs) 12 in
+    let hlt : length xs < length xs / 12 * 12 + 12 = lt-div-mul-add {a = length xs} (zero-lt-suc 11) in
+    omega (length-drop (12 * (length xs / 12)) xs, hle, hlt)
+
+pub length_encode_frames_scaled : (xs : List ℕ) → 12 * length (encode_frames xs) ≤ 25 * length xs
+length_encode_frames_scaled xs =
+    let hlen : length (encode_frames xs) ≡ 25 * (length xs / 12) =
+      length_encode_n_frames (length xs / 12) xs in
+    let hle : length xs / 12 * 12 ≤ length xs = div-mul-le_self (length xs) 12 in
+    omega (hlen, hle)
+
+pub encode_frames_split12 : (w : List ℕ) (frames : ℕ)
+    → 12 * frames ≤ length w → length w ≤ 12 * frames + 11
+    → encode_frames w ≡ encode_frames (take (12 * frames) w)
+encode_frames_split12 w frames hlo hhi =
+    let hdiv_w : length w / 12 ≡ frames =
+      let h1 : frames ≤ length w / 12 = (le-div_iff_mul-le (zero-lt-suc 11)).1 omega in
+      let h2 : length w / 12 < suc frames = (div-lt_iff_lt-mul (zero-lt-suc 11)).1 omega in
+      omega (h1, h2) in
+    let hlen_t : length (take (12 * frames) w) ≡ 12 * frames = length-take_of_le (12 * frames) w hlo in
+    let hdiv_t : length (take (12 * frames) w) / 12 ≡ frames =
+      ap (λ n. n / 12) hlen_t ∙ div_exact_mul frames in
+    ap (λ n. encode_n_frames n w) hdiv_w
+    ∙ ap (encode_n_frames frames) (sym (take-append-drop (12 * frames) w))
+    ∙ encode_n_frames_prefix frames (take (12 * frames) w) (drop (12 * frames) w) hlen_t
+    ∙ ap (λ n. encode_n_frames n (take (12 * frames) w)) (sym hdiv_t)
+
+pub rem_tail_split12 : (w : List ℕ) (frames : ℕ)
+    → 12 * frames ≤ length w → length w ≤ 12 * frames + 11
+    → rem_tail w ≡ drop (12 * frames) w
+rem_tail_split12 w frames hlo hhi =
+    let hdiv_w : length w / 12 ≡ frames =
+      let h1 : frames ≤ length w / 12 = (le-div_iff_mul-le (zero-lt-suc 11)).1 omega in
+      let h2 : length w / 12 < suc frames = (div-lt_iff_lt-mul (zero-lt-suc 11)).1 omega in
+      omega (h1, h2) in
+    ap (λ n. drop (12 * n) w) hdiv_w
+
+frames_eq_encode_n : (n : ℕ) (src dst : List ℕ)
+    → length src ≡ 12 * n → length dst ≡ 25 * n
+    → ((f : ℕ) → f < n → (k : ℕ) → k < 25
+        → get_or dst (25 * f + k) 0
+          ≡ get_or (encode_one_frame (take 12 (drop (12 * f) src))) k 0)
+    → dst ≡ encode_n_frames n src
+frames_eq_encode_n zero src dst hs hd _ =
+    list_eq_of_get_or dst [] hd λ _ hk. absurd omega
+frames_eq_encode_n (suc n) src dst hs hd h =
+    let f0 = encode_one_frame (take 12 src) in
+    let hf0_len : length f0 ≡ 25 = length_encode_one_frame (take 12 src) in
+    let hsplit : take 25 dst ++ drop 25 dst ≡ dst = take-append-drop 25 dst in
+    let h_head : take 25 dst ≡ f0 =
+      list_eq_of_get_or (take 25 dst) f0 (length-take_of_le 25 dst omega ∙ sym hf0_len)
+        λ k hk.
+          let hk25 : k < 25 = omega (hk, length-take_of_le 25 dst omega) in
+          get_or-take 25 dst k 0 hk25
+          ∙ ap (λ i. get_or dst i 0) omega
+          ∙ h zero omega k hk25
+          ∙ ap (λ m. get_or (encode_one_frame (take 12 (drop m src))) k 0) (let e : 12 * zero ≡ 0 = omega in e) in
+    let h_tail : drop 25 dst ≡ encode_n_frames n (drop 12 src) =
+      frames_eq_encode_n n (drop 12 src) (drop 25 dst)
+        (length-drop 12 src ∙ omega hs)
+        (length-drop 25 dst ∙ omega hd)
+        λ f hf k hk.
+          get_or_drop 25 dst (25 * f + k)
+          ∙ ap (λ i. get_or dst i 0) omega
+          ∙ h (suc f) omega k hk
+          ∙ ap (λ x. get_or (encode_one_frame (take 12 x)) k 0)
+               (let e12 : 12 * suc f ≡ 12 + 12 * f = omega in
+                ap (λ m. drop m src) e12 ∙ sym (drop-drop (12 * f) 12 src)) in
+    sym hsplit ∙ ap₂ ◌++◌ h_head h_tail
+
+pub frames_eq_encode_frames : (n : ℕ) (src dst : List ℕ)
+    → length src ≡ 12 * n → length dst ≡ 25 * n
+    → ((f : ℕ) → f < n → (k : ℕ) → k < 25
+        → get_or dst (25 * f + k) 0
+          ≡ get_or (encode_one_frame (take 12 (drop (12 * f) src))) k 0)
+    → dst ≡ encode_frames src
+frames_eq_encode_frames n src dst hs hd h =
+    frames_eq_encode_n n src dst hs hd h
+    ∙ ap (λ m. encode_n_frames m src) (sym (ap (λ z. z / 12) hs ∙ div_exact_mul n))
+
+pub take_window_concat : (carry count : ℕ) (front tail_new : List ℕ)
+    → length front ≡ carry → count ≤ length tail_new
+    → take (carry + count) (front ++ tail_new) ≡ front ++ take count tail_new
+take_window_concat carry count front tail_new hlen hcnt =
+    take-add carry count (front ++ tail_new)
+    ∙ ap₂ ◌++◌
+        (ap (λ n. take n (front ++ tail_new)) (sym hlen) ∙ take_left front tail_new)
+        (ap (λ n. take count (drop n (front ++ tail_new))) (sym hlen)
+         ∙ ap (take count) (drop_left_eq front tail_new))
+
+pub empty_if_no_length : (l : List ℕ) → length l ≡ 0 → l ≡ []
+empty_if_no_length l h = (length-eq-zero_iff l).0 h
+
+-- ---- I/O transition lemmas ----
+
+abbrev pub as_error : ℕ → Result ℕ io-Errno
+as_error error = Err (record { field-0 = error })
+
+mod _ (io after : List Exchange) where
+  still_io : (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → is_io call ≡ true
+      → all is_io after ≡ all is_io io
+  still_io call is_next ok =
+      ap (all is_io) (sym is_next) ∙ all_and_one_more is_io io call ok
+
+  still_succeeding : {count : ℕ} (call : Exchange)
+      → io ++ [ call ] ≡ after
+      → call.result ≡ pos count
+      → all has_succeeded after ≡ all has_succeeded io
+  still_succeeding call is_next answered =
+      ap (all has_succeeded) (sym is_next)
+      ∙ all_and_one_more has_succeeded io call
+          λ i. has_succeeded (record call { result = answered i })
+
+  reading_is_io : {size : ℕ} (it : Reads 0 size io after) → is_io it.call ≡ true
+  reading_is_io it = ap (◌|| is_transfer "write" 1 it.call) (is_a_read it)
+
+  writing_is_io : {bytes : List ℕ} (it : Writes 1 bytes io after) → is_io it.call ≡ true
+  writing_is_io it = ap (is_transfer "read" 0 it.call ||◌) (is_a_write it) ∙ or_true _
+
+  after_read :
+      {size : ℕ} (it : Reads 0 size io after)
+      → Lags io []
+      → Lags after (encode_frames (rem_tail (bytes_in 0 io) ++ bytes_read it.call))
+  after_read it before =
+      let w = encode_frames (rem_tail (bytes_in 0 io) ++ bytes_read it.call) in
+      let h_out : bytes_out 1 after ++ w ≡ encode_frames (bytes_in 0 io) ++ w =
+        ap (◌++ w) (read_adds_no_output it 1 ∙ before.1) in
+      let h_in : encode_frames (bytes_in 0 io) ++ w ≡ encode_frames (bytes_in 0 after) =
+        sym (encode_frames_append_rem (bytes_in 0 io) (bytes_read it.call))
+        ∙ ap encode_frames (sym (read_adds_input it)) in
+      (still_io it.call it.is_next (reading_is_io it) ∙ before.0, h_out ∙ h_in)
+
+  after_write : {waiting : List ℕ} (it : Writes 1 waiting io after)
+      → Lags io waiting
+      → Lags after (drop (count_of it.call) waiting)
+  after_write {waiting} it before =
+      let count = count_of it.call in
+      (still_io it.call it.is_next (writing_is_io it) ∙ before.0,
+        ap (◌++ drop count waiting) (write_adds_output it)
+          ∙ append_assoc (bytes_out 1 io) _ _
+          ∙ ap (bytes_out 1 io ++◌) (take-drop count waiting)
+          ∙ before.1
+          ∙ ap encode_frames (sym (write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io))))
+
+  pub read_streams :
+      (size : ℕ) → Behind io [] × (size + length (rem_tail (bytes_in 0 io)) ≤ 4032)
+      → Reads 0 size io after → Streaming after
+  read_streams size (behind, bound) it =
+      let w = encode_frames (rem_tail (bytes_in 0 io) ++ bytes_read it.call) in
+      let hlen : length w ≤ 8400 =
+        omega (length_encode_frames_scaled (rem_tail (bytes_in 0 io) ++ bytes_read it.call),
+               length-append (rem_tail (bytes_in 0 io)) (bytes_read it.call),
+               it.has_bytes, it.at_most, bound) in
+      (w, after_read it behind.0, hlen)
+
+  pub write_streams : (waiting : List ℕ)
+      → Behind io waiting × (length waiting ≤ 8400)
+      → Writes 1 waiting io after
+      → Streaming after
+  write_streams waiting (behind, few) it =
+      let count = count_of it.call in
+      (drop count waiting, after_write it behind.0, omega only (drop_shortens count waiting, few))
+
+  mod _ (result : Result ℕ io-Errno) where
+    abbrev pub ReadOutcome : (IfOk : ℕ → Type 0) → Type 0
+    ReadOutcome IfOk =
+        ((count : ℕ) × (result ≡ Ok count) × IfOk count)
+        ⊎ ((error : io-Errno) × (result ≡ Err error) × ReadFailed after)
+
+    abbrev pub WriteOutcome : (IfOk : ℕ → Type 0) → Type 0
+    WriteOutcome IfOk =
+        ((count : ℕ) × (result ≡ Ok count) × IfOk count)
+        ⊎ ((error : io-Errno) × (result ≡ Err error) × WriteFailed after)
+
+    pub was_read : (size : ℕ) (buffer : List ℕ)
+        → Behind io []
+        → (it : Reads 0 size io after) × StartsWith buffer it.call
+          × (result ≡ decode Ok as_error it.call.result)
+        → ReadOutcome λ count.
+            Behind after (encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (rem_tail (bytes_in 0 after) ≡ rem_tail (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (count ≤ size)
+            × (count ≡ 0 → AtEof after)
+    was_read size buffer before (it, starts, is) = go it.call.result refl
+      where
+        go : (ans : ℤ) → it.call.result ≡ ans → ReadOutcome λ count.
+            Behind after (encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (rem_tail (bytes_in 0 after) ≡ rem_tail (rem_tail (bytes_in 0 io) ++ take count buffer))
+            × (count ≤ size)
+            × (count ≡ 0 → AtEof after)
+        go (pos count) answered =
+            let eq_read : bytes_read it.call ≡ take count buffer =
+              sym starts ∙ ap (λ n. take n buffer) (count_is it.call count answered) in
+            let behind : Behind after (encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer)) =
+              (subst (λ b. Lags after (encode_frames (rem_tail (bytes_in 0 io) ++ b))) eq_read
+                (after_read it before.0),
+               still_succeeding it.call it.is_next answered ∙ before.1) in
+            let h_tail : rem_tail (bytes_in 0 after)
+                         ≡ rem_tail (rem_tail (bytes_in 0 io) ++ take count buffer) =
+              ap rem_tail (read_adds_input it)
+              ∙ rem_tail_append_rem (bytes_in 0 io) (bytes_read it.call)
+              ∙ ap (λ b. rem_tail (rem_tail (bytes_in 0 io) ++ b)) eq_read in
+            let h_le : count ≤ size =
+              omega (count_is it.call count answered, it.has_bytes, it.at_most) in
+            inl (count, is ∙ ap (decode Ok as_error) answered,
+                 (behind, h_tail, h_le,
+                  λ is_zero.
+                    let e_nil : rem_tail (bytes_in 0 io) ++ take count buffer
+                                ≡ rem_tail (bytes_in 0 io) =
+                      ap (λ n. rem_tail (bytes_in 0 io) ++ take n buffer) is_zero
+                      ∙ append_nothing (rem_tail (bytes_in 0 io)) in
+                    let h_short : length (rem_tail (bytes_in 0 io)) ≤ 11 = rem_tail_len (bytes_in 0 io) in
+                    let e_enc : encode_frames (rem_tail (bytes_in 0 io) ++ take count buffer) ≡ [] =
+                      ap encode_frames e_nil ∙ encode_frames_short (rem_tail (bytes_in 0 io)) h_short in
+                    ((io, it.call, it.is_next, (is_a_read it, answered ∙ ap pos is_zero)),
+                     subst (Behind after) e_enc behind)))
+        go (negsuc error) answered =
+            inr (record { field-0 = suc error }, is ∙ ap (decode Ok as_error) answered,
+                 (io, it.call, it.is_next, (is_a_read it, error, answered)))
+
+    pub was_written : (waiting : List ℕ)
+        → Behind io waiting
+        → (it : Writes 1 waiting io after) × (result ≡ decode Ok as_error it.call.result)
+        → WriteOutcome λ count. Behind after (drop count waiting) × (bytes_in 0 after ≡ bytes_in 0 io)
+    was_written waiting before (it, is) = go it.call.result refl
+      where
+        go : (ans : ℤ) → it.call.result ≡ ans
+            → WriteOutcome λ count. Behind after (drop count waiting) × (bytes_in 0 after ≡ bytes_in 0 io)
+        go (pos count) answered =
+            inl (count, is ∙ ap (decode Ok as_error) answered,
+                 ((subst (λ n. Lags after (drop n waiting)) (count_is it.call count answered)
+                    (after_write it before.0),
+                   still_succeeding it.call it.is_next answered ∙ before.1),
+                  write_adds_no_input it 0 ∙ append_nothing (bytes_in 0 io)))
+        go (negsuc error) answered =
+            inr (record { field-0 = suc error }, is ∙ ap (decode Ok as_error) answered,
+                 (io, it.call, it.is_next, (is_a_write it, error, answered)))

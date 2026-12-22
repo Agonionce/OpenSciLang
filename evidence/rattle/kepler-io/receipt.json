@@ -1,0 +1,495 @@
+{
+  "bazel": "bazel 9.3.1",
+  "claim": {
+    "bazel_exit": 1,
+    "log_sha256": "2299445ae19e213c9700bf295b1aecaf921c9663d76be5f926af24a4e622c419",
+    "package": "osc_kepler_io_zcg8zuzl",
+    "staged_sha256": {
+      "app/BUILD.bazel": "bc1aaf373b1d5d80310185e1bb7d8cd9f10e76fce7e09a93cba47ff70c901b3a",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f0f686baea8f204561666afa44d13e8088457e36edac435d3c327f880345f5fa",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "bbac283bdef34171afb21aaa65c7aed2ef11f06bfb42adfd00329d83a87052de"
+    }
+  },
+  "compiler_sha256": "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0",
+  "drivers_sha256": {
+    "replay_kepler_io.py": "6040ecda5a103fec838aa5d7785a03025b2f7ca92ee850fe050df5249cf9adfb",
+    "verify_kepler_io.py": "cd10a40ceb9e57448e8247972353bd4072bdb237e82ae70396def33b8071e933"
+  },
+  "drop_domain_cap": {
+    "bazel_exit": 1,
+    "log_sha256": "95160373d2e1f1bc6924f4bc6c8fd23b54da4205d3de3b0c8f144bdc2f8a11d6",
+    "package": "osc_kepler_io_5gdn1sll",
+    "staged_sha256": {
+      "app/BUILD.bazel": "3c532d90f60bbcdfe602de7f49fad3d1c099dcb4f4859228fed3e5df6936a120",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "48a5cc8bde9c03da00948cdb2ed7dfdec2ce1f0a1c5f1db2127cb5b30dc8aecc"
+    }
+  },
+  "drop_positivity_guard": {
+    "bazel_exit": 1,
+    "log_sha256": "8a287619c77ac7c7b10d84e158c9efafc7e170fad59cf547da65d22903a4066b",
+    "package": "osc_kepler_io__7m6s4rs",
+    "staged_sha256": {
+      "app/BUILD.bazel": "f534d7376660e302edd9def8bb421c20652d66b7d9b11cb5f333d5e9dbba1866",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "34db824641e0d7ad89b9d78ac69b9dccd7d5ea5221b8453dc69f5687b62b9938"
+    }
+  },
+  "event": "local_kepler_io_dual_program_check",
+  "finished_utc": "2026-12-20T08:18:24.732383+00:00",
+  "flags": [
+    "--@rules_rust//rust/toolchain/channel=nightly",
+    "--define=checked=off",
+    "--incompatible_strict_action_env",
+    "--sandbox_default_allow_network=false",
+    "--jobs=6"
+  ],
+  "inputs_sha256": {
+    "app/BUILD.bazel": "a2f52e44ba69b1f7a03dae75c324a6b04eedd3dcc293d6e74f8d5fb8ab75b7bf",
+    "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+    "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+    "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+    "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+    "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+    "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+    "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+    "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+    "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+    "core/src/lib.rt": "bbac283bdef34171afb21aaa65c7aed2ef11f06bfb42adfd00329d83a87052de"
+  },
+  "machine": "x86_64",
+  "platform": "6.18.58.1-microsoft-standard-WSL2",
+  "positive": {
+    "bazel_exit": 0,
+    "benchmark_sha256": "b342db222d78019a3e53cc7b36d9b37f430e04c5e9c875a87fd5a4f3dafeaf51",
+    "dual_profile_byte_identical_replay": true,
+    "elf_bytes": 83880,
+    "elf_sha256": "1e9ade9552b3e807d04ec4b0223a41bb6ded74a4c7f0944d1de32fa1d9834022",
+    "entry": "0x38b0",
+    "execution_log_sha256": "1a5861e15c45584808d563a89a9beb00436a4fc1739b8eeea5000fb1f317719d",
+    "log_sha256": "475b72163d63bb8ef885182709045717319a32e16613ea671ba7a7d450675e60",
+    "o3": {
+      "elf_bytes": 63520,
+      "elf_sha256": "ade2f8a60aa06f32aa5236da272f1d0244b031ff928aae36848bab084ccf8085",
+      "entry": "0x3b50",
+      "fallback": false,
+      "o3": true,
+      "proved": true,
+      "replay": {
+        "corpus_counts": {
+          "exact_rat": 8257,
+          "gt_rat": 26083,
+          "lt_rat": 23250,
+          "rejected_out_of_box_or_zero": 8202,
+          "safe_domain": 57590,
+          "u32_cube_overflow_risk": 20128,
+          "within_tol_100": 30386,
+          "within_tol_200": 20057
+        },
+        "corpus_frames": 65792,
+        "corpus_input_sha256": "00c4a384883f61753abdad68854a393c22401bf125196739ebbbc18eb14b5597",
+        "corpus_output_sha256": "06e760b3396b4faa57d8315030bf620611fca2df0b72541d7dbb534627212b71",
+        "dev_full_exit2_checked": true,
+        "elf_sha256": "ade2f8a60aa06f32aa5236da272f1d0244b031ff928aae36848bab084ccf8085",
+        "irregular_pipe_frames": 512,
+        "transcript_sha256": "2b1082668f62dbe3ab92fa015d487c743cf40856fffabc770bc554888d721a74",
+        "truncation_lengths_checked": 11,
+        "witness_summary": {
+          "catalogs": {
+            "classical_6_jpl_table1": {
+              "pairs": 15,
+              "passed_tol_100": 11,
+              "passed_tol_200": 7,
+              "u32_cube_overflow_pairs": 5
+            },
+            "galilean_moons_4": {
+              "pairs": 6,
+              "passed_tol_100": 6,
+              "passed_tol_200": 6,
+              "u32_cube_overflow_pairs": 3
+            },
+            "inner_planets_4": {
+              "pairs": 6,
+              "passed_tol_100": 6,
+              "passed_tol_200": 6,
+              "u32_cube_overflow_pairs": 0
+            },
+            "outer_planets_4": {
+              "pairs": 6,
+              "passed_tol_100": 6,
+              "passed_tol_200": 6,
+              "u32_cube_overflow_pairs": 0
+            },
+            "trappist1_7": {
+              "pairs": 21,
+              "passed_tol_100": 21,
+              "passed_tol_200": 20,
+              "u32_cube_overflow_pairs": 0
+            }
+          },
+          "witness_output_sha256": "6ba25c313ee11610ea0ec519e09cc2579563779c53cdcfadf5b862f3414dd383",
+          "witnesses": {
+            "cross_body_earth_moon_rejected": {
+              "abs_diff": 11880942367933,
+              "c1": 57632067,
+              "c2": 11881000000000,
+              "flags_hex": "0x11"
+            },
+            "f32_exact_boundary_125_175_343": {
+              "abs_diff": 0,
+              "c1": 630525109375,
+              "c2": 630525109375,
+              "flags_hex": "0x0f"
+            },
+            "f64_tol100_boundary_101_100": {
+              "abs_diff": 102010000,
+              "c1": 10201000000,
+              "c2": 10303010000,
+              "flags_hex": "0x19"
+            },
+            "f64_tol200_boundary_201_200": {
+              "abs_diff": 1616040000,
+              "c1": 323208000000,
+              "c2": 324824040000,
+              "flags_hex": "0x1d"
+            },
+            "galilean_io_callisto": {
+              "abs_diff": 169859490005,
+              "c1": 209169083152323,
+              "c2": 209338942642328,
+              "flags_hex": "0x5d"
+            },
+            "jpl_classical_saturn_earth": {
+              "abs_diff": 33303570000,
+              "c1": 69384200000000,
+              "c2": 69350896430000,
+              "flags_hex": "0x6d"
+            },
+            "kepler_1619_item_xi": {
+              "abs_diff": 0,
+              "c1": 46656,
+              "c2": 46656,
+              "flags_hex": "0x0f"
+            },
+            "solar_earth_mars_inner": {
+              "abs_diff": 3858963050304,
+              "c1": 7555362963050304,
+              "c2": 7551504000000000,
+              "flags_hex": "0x2d"
+            },
+            "solar_jupiter_neptune_outer": {
+              "abs_diff": 228841204937,
+              "c1": 190710073611063,
+              "c2": 190938914816000,
+              "flags_hex": "0x1d"
+            },
+            "trappist1_e_f": {
+              "abs_diff": 56702708375,
+              "c1": 169875929300000,
+              "c2": 169819226591625,
+              "flags_hex": "0x2d"
+            },
+            "u32_cube_boundary_1625_safe": {
+              "abs_diff": 0,
+              "c1": 42910156250000,
+              "c2": 42910156250000,
+              "flags_hex": "0x0f"
+            },
+            "u32_cube_boundary_1626_overflow": {
+              "abs_diff": 79267510000,
+              "c1": 42910156250000,
+              "c2": 42989423760000,
+              "flags_hex": "0x5d"
+            },
+            "u64_75bit_uranus_neptune_rejected": {
+              "abs_diff": 0,
+              "c1": 0,
+              "c2": 0,
+              "flags_hex": "0x00"
+            },
+            "zero_vacuity_rejected": {
+              "abs_diff": 0,
+              "c1": 0,
+              "c2": 0,
+              "flags_hex": "0x00"
+            }
+          }
+        }
+      },
+      "target": "app:kepler_io.o3",
+      "theorem_sha256": "7c1f0adb5ea19248c4da87da4510a33bbd1f2447799be24e9ca8c51db9623836",
+      "whole_program": true
+    },
+    "package": "osc_kepler_io__cl3hzgc",
+    "replay": {
+      "corpus_counts": {
+        "exact_rat": 8257,
+        "gt_rat": 26083,
+        "lt_rat": 23250,
+        "rejected_out_of_box_or_zero": 8202,
+        "safe_domain": 57590,
+        "u32_cube_overflow_risk": 20128,
+        "within_tol_100": 30386,
+        "within_tol_200": 20057
+      },
+      "corpus_frames": 65792,
+      "corpus_input_sha256": "00c4a384883f61753abdad68854a393c22401bf125196739ebbbc18eb14b5597",
+      "corpus_output_sha256": "06e760b3396b4faa57d8315030bf620611fca2df0b72541d7dbb534627212b71",
+      "dev_full_exit2_checked": true,
+      "elf_sha256": "1e9ade9552b3e807d04ec4b0223a41bb6ded74a4c7f0944d1de32fa1d9834022",
+      "irregular_pipe_frames": 512,
+      "transcript_sha256": "2b1082668f62dbe3ab92fa015d487c743cf40856fffabc770bc554888d721a74",
+      "truncation_lengths_checked": 11,
+      "witness_summary": {
+        "catalogs": {
+          "classical_6_jpl_table1": {
+            "pairs": 15,
+            "passed_tol_100": 11,
+            "passed_tol_200": 7,
+            "u32_cube_overflow_pairs": 5
+          },
+          "galilean_moons_4": {
+            "pairs": 6,
+            "passed_tol_100": 6,
+            "passed_tol_200": 6,
+            "u32_cube_overflow_pairs": 3
+          },
+          "inner_planets_4": {
+            "pairs": 6,
+            "passed_tol_100": 6,
+            "passed_tol_200": 6,
+            "u32_cube_overflow_pairs": 0
+          },
+          "outer_planets_4": {
+            "pairs": 6,
+            "passed_tol_100": 6,
+            "passed_tol_200": 6,
+            "u32_cube_overflow_pairs": 0
+          },
+          "trappist1_7": {
+            "pairs": 21,
+            "passed_tol_100": 21,
+            "passed_tol_200": 20,
+            "u32_cube_overflow_pairs": 0
+          }
+        },
+        "witness_output_sha256": "6ba25c313ee11610ea0ec519e09cc2579563779c53cdcfadf5b862f3414dd383",
+        "witnesses": {
+          "cross_body_earth_moon_rejected": {
+            "abs_diff": 11880942367933,
+            "c1": 57632067,
+            "c2": 11881000000000,
+            "flags_hex": "0x11"
+          },
+          "f32_exact_boundary_125_175_343": {
+            "abs_diff": 0,
+            "c1": 630525109375,
+            "c2": 630525109375,
+            "flags_hex": "0x0f"
+          },
+          "f64_tol100_boundary_101_100": {
+            "abs_diff": 102010000,
+            "c1": 10201000000,
+            "c2": 10303010000,
+            "flags_hex": "0x19"
+          },
+          "f64_tol200_boundary_201_200": {
+            "abs_diff": 1616040000,
+            "c1": 323208000000,
+            "c2": 324824040000,
+            "flags_hex": "0x1d"
+          },
+          "galilean_io_callisto": {
+            "abs_diff": 169859490005,
+            "c1": 209169083152323,
+            "c2": 209338942642328,
+            "flags_hex": "0x5d"
+          },
+          "jpl_classical_saturn_earth": {
+            "abs_diff": 33303570000,
+            "c1": 69384200000000,
+            "c2": 69350896430000,
+            "flags_hex": "0x6d"
+          },
+          "kepler_1619_item_xi": {
+            "abs_diff": 0,
+            "c1": 46656,
+            "c2": 46656,
+            "flags_hex": "0x0f"
+          },
+          "solar_earth_mars_inner": {
+            "abs_diff": 3858963050304,
+            "c1": 7555362963050304,
+            "c2": 7551504000000000,
+            "flags_hex": "0x2d"
+          },
+          "solar_jupiter_neptune_outer": {
+            "abs_diff": 228841204937,
+            "c1": 190710073611063,
+            "c2": 190938914816000,
+            "flags_hex": "0x1d"
+          },
+          "trappist1_e_f": {
+            "abs_diff": 56702708375,
+            "c1": 169875929300000,
+            "c2": 169819226591625,
+            "flags_hex": "0x2d"
+          },
+          "u32_cube_boundary_1625_safe": {
+            "abs_diff": 0,
+            "c1": 42910156250000,
+            "c2": 42910156250000,
+            "flags_hex": "0x0f"
+          },
+          "u32_cube_boundary_1626_overflow": {
+            "abs_diff": 79267510000,
+            "c1": 42910156250000,
+            "c2": 42989423760000,
+            "flags_hex": "0x5d"
+          },
+          "u64_75bit_uranus_neptune_rejected": {
+            "abs_diff": 0,
+            "c1": 0,
+            "c2": 0,
+            "flags_hex": "0x00"
+          },
+          "zero_vacuity_rejected": {
+            "abs_diff": 0,
+            "c1": 0,
+            "c2": 0,
+            "flags_hex": "0x00"
+          }
+        }
+      }
+    },
+    "staged_sha256": {
+      "app/BUILD.bazel": "8bc88403b158edb556b5903d9aef01f6b03487fee61e3c4fd85c2f80564bee34",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "bbac283bdef34171afb21aaa65c7aed2ef11f06bfb42adfd00329d83a87052de"
+    },
+    "theorem_sha256": "7c1f0adb5ea19248c4da87da4510a33bbd1f2447799be24e9ca8c51db9623836"
+  },
+  "rattle": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+  "relax_tolerance_200": {
+    "bazel_exit": 1,
+    "log_sha256": "0bbedb06c3298acd2284ae3c89d8e3896f9ef7f1e06d6b09605577f23f77a991",
+    "package": "osc_kepler_io_cdwnh_v4",
+    "staged_sha256": {
+      "app/BUILD.bazel": "41f9e27c321b4deaae7757c69a61ae0b858bf88cdb201ac0b157d3b08807e6a0",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "6c11b2fdf9d458dba3d3a4b227f48c78ae519796e95efcb63d473dd740c3ddd1"
+    }
+  },
+  "status_truncated": {
+    "bazel_exit": 1,
+    "log_sha256": "f0cc938db7b087f706df0277c58ce445fbd7fad50961bf510edeab132f94159c",
+    "package": "osc_kepler_io_xdopqgtl",
+    "staged_sha256": {
+      "app/BUILD.bazel": "3d809fb4dc64492299a611b578f9abe6b24be2f05aa5155c5542458234d5f269",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "c10c0b08dbffe7d7624081e71688f2321122763b097759177fdcb3f427a6a21c",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "bbac283bdef34171afb21aaa65c7aed2ef11f06bfb42adfd00329d83a87052de"
+    }
+  },
+  "swap_cross_product": {
+    "bazel_exit": 1,
+    "log_sha256": "95fb54441b9037106832f03f005c3f324aac41243e70199d092fc0f35d70197b",
+    "package": "osc_kepler_io_fl9hwqp1",
+    "staged_sha256": {
+      "app/BUILD.bazel": "0eff256924ce9c51c0d274fe2f034d563e9e61e4bdc4fc55aae454ed7333b7ce",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "1d855b3c1c5c8b05d36aeb81d680ede1cb0ae8cfa38466ffdda34ff4de9b1e4f"
+    }
+  },
+  "swap_endian": {
+    "bazel_exit": 1,
+    "log_sha256": "ebab00ec67d73e3da15f98507949f3afed881d7adc12a6be15dc39b40e621b48",
+    "package": "osc_kepler_io_4_gcosw2",
+    "staged_sha256": {
+      "app/BUILD.bazel": "983a0af87278492963f6e1f0253f01b9a0feae113575142af667331c96b02088",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "8a65cd7c1ff05b25270b04cb139c84a7c3951cec9a15bcebe52c72f9e1499af1"
+    }
+  },
+  "wrong_u32_cube_threshold": {
+    "bazel_exit": 1,
+    "log_sha256": "77be072c273da428fecb95a9035d331fd8a776b2a3049a3e13d08c23dea7e122",
+    "package": "osc_kepler_io_8ksl1_1q",
+    "staged_sha256": {
+      "app/BUILD.bazel": "aa9e16d81d90f0282179e78c0b4155f5e5e69d934cc242d8f27ae505ddffa568",
+      "app/proofs/Events.antt": "609c825581b53a07ebfdba9b83817bed19bf977e7d33eb8b769a63b722abecb3",
+      "app/proofs/Guarantee.antt": "f40c37141448de293a61dc6fac49a818a104dcc4f0569825f995caa0cea2e400",
+      "app/proofs/Invariants.antt": "8e57b76a28960650be1d507a615df6af422be771d6d214a1e2c2ecbf92224835",
+      "app/proofs/Lib.antt": "eab1910df55e5c1bbc69c2fb5fe209b93569f5b834d0b78a49f1652cffd658ae",
+      "app/specs/Lib.antt": "f269e41dd449a48b1503fa1a9fec6fa8dd8dc8fffa42d123cb4046e308e7dd02",
+      "app/src/main.rt": "0452ff9212bfa760999b8a1861bebedb735aa257f35796e08c926c48ad4b190a",
+      "core/BUILD.bazel": "8c518433392f88c177ca47930dee96edc90e99ecc395b3407e642f032b2dba8e",
+      "core/proofs/Lib.antt": "568dc5638a6fddd23b4fab7704510495c3ec3945a2a255dd2e655fc16333a672",
+      "core/specs/Lib.antt": "7847b7ef3217b8f0331ed525806d2851a1644af3d82f7b64227757db5e1eb454",
+      "core/src/lib.rt": "ac7dac6dec7c423dc25eaa27ad07b4acf343208b8e84a4ccf69dd0731fe819f8"
+    }
+  }
+}
