@@ -45,7 +45,7 @@ class KnowledgeGraphTests(unittest.TestCase):
             "pendulum": {"nodes": 14, "rattle": 0, "repo": 0, "cites_node": 2},
             "oscillator_rlc_transfer": {"nodes": 18, "rattle": 4, "repo": 8, "cites_node": 4},
             "cross_kernel_composition": {"nodes": 14, "rattle": 8, "repo": 14, "cites_node": 5},
-            "gas_laws": {"nodes": 12, "rattle": 1, "repo": 6, "cites_node": 3},
+            "gas_laws": {"nodes": 12, "rattle": 1, "repo": 6, "cites_node": 2},
         }
         found = sorted(p.stem for p in GRAPHS.glob("*.json"))
         self.assertEqual(found, sorted(expected.keys()))

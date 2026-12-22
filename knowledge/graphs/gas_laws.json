@@ -86,7 +86,7 @@
       "id": "gas.adapter.absolute_pressure",
       "kind": "adapter",
       "title": "Use absolute pressure D = B + C",
-      "statement": "The pressure on the air is the mercury column B plus the atmosphere C = 29 1/8 inches of mercury, not B alone.",
+      "statement": "The pressure on the air is the mercury column B plus the atmosphere C = 29 1/8 inches of mercury, not B alone. The table check reads the printed D column. In five transcribed rows (A = 28, 17, 16, 15, 13) printed D differs from B + C.",
       "status": "recomputed_exact",
       "variables": [
         { "symbol": "D", "meaning": "Absolute pressure on the enclosed air", "unit": "in Hg", "historical_symbol": "D", "modern_symbol": "P" },
@@ -201,17 +201,17 @@
       "id": "gas.check.boyle_table_1662",
       "kind": "model",
       "title": "Boyle's 25 compression rows within 1/80",
-      "statement": "Each row of the p. 60 table satisfies |D - E*| <= E*/80 with E* = 29 1/8 x 48 / A. Relative to the first row, A x D ranges from -0.08% to +1.23%.",
-      "status": "verified_in_rattle",
+      "statement": "Each row of the p. 60 table satisfies |D - E*| <= E*/80 with E* = 29 1/8 x 48 / A, using printed D. Relative to the first row, A x D ranges from -0.08% to +1.23%. With D recomputed as B + C, all 25 rows still pass and the minimum is -0.15%.",
+      "status": "recomputed_exact",
       "variables": [
         { "symbol": "E*", "meaning": "Pressure predicted by reciprocal proportion", "unit": "in Hg", "historical_symbol": "E", "modern_symbol": "P1 V1 / V2" }
       ],
       "assumptions": [
         {
           "id": "a_table_only",
-          "text": "A statement about the printed numbers. It does not say whether the air was ideal.",
+          "text": "A statement about the printed numbers. It does not say whether the air was ideal. The Rattle spec defines the 1/80 predicate and its proofs cover selected rows. The 25-row result comes from the exact Python audit in kernel/boyle/negative_control_boyle.py --python-only.",
           "provenance": "derived",
-          "source_locator": "kernel/boyle/specs/Lib.antt"
+          "source_locator": "kernel/boyle/specs/Lib.antt; kernel/boyle/negative_control_boyle.py"
         }
       ],
       "depends_on": [
@@ -328,7 +328,7 @@
       "id": "gas.example.one_percent_pressure",
       "kind": "model",
       "title": "Pressure at which PV departs from Boyle by 1% at 0 C",
-      "statement": "The gas root of the van der Waals equation gives |PV / RT - 1| = 0.01 at 9.99 atm for N2 and 1.89 atm for CO2 with the Table 9.3 constants. With the 1873 constants it gives 9.64 m Hg (12.7 atm) for air, 1.19 m Hg for CO2, and +1% at 14.48 m Hg for hydrogen.",
+      "statement": "The gas root of the van der Waals equation gives |PV / nRT - 1| = 0.01 at 9.99 atm for N2 and 1.89 atm for CO2 with the Table 9.3 constants. With the 1873 constants it gives 9.64 m Hg (12.7 atm) for air, 1.19 m Hg for CO2, and +1% at 14.48 m Hg for hydrogen.",
       "status": "recomputed_exact",
       "variables": [
         { "symbol": "P1%", "meaning": "Pressure of a 1% departure from the low-pressure PV", "unit": "atm or m Hg", "historical_symbol": "not used", "modern_symbol": "P1%" }
@@ -366,17 +366,17 @@
       "assumptions": [
         {
           "id": "a_zero_c",
-          "text": "Evaluated at 0 C, where the 1873 constants were fitted. Boyle did not record the temperature. With constant a and b, a warmer gas below its Boyle temperature departs less.",
+          "text": "Evaluated at 0 C, where the 1873 constants were fitted. Boyle did not record the temperature. With constant a and b, the low-pressure slope b - a/RT shrinks in size as T rises toward the Boyle temperature.",
           "provenance": "introduced_in_modeling",
           "source_locator": "van der Waals (1873) p. 67; Boyle (1662) p. 60"
         }
       ],
       "depends_on": [
-        { "target": "gas.law.van_der_waals", "relation": "derives_from", "note": "Gas root at both ends of Boyle's range." }
+        { "target": "gas.law.van_der_waals", "relation": "derives_from", "note": "Gas root at both ends of Boyle's range." },
+        { "target": "gas.check.boyle_table_1662", "relation": "measures_via", "note": "The residuals compared." }
       ],
       "cites": [
-        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 60", "note": "First and last rows, 29 2/16 and 117 9/16." },
-        { "target": "gas.check.boyle_table_1662", "target_kind": "node", "locator": "this graph", "note": "The residuals compared." }
+        { "target": "boyle_1662", "target_kind": "source", "locator": "p. 60", "note": "First and last rows, 29 2/16 and 117 9/16." }
       ],
       "disputes": [],
       "failure_records": [],
