@@ -57,16 +57,18 @@ class CoolingGraphTests(unittest.TestCase):
 
     def test_dropped_premises_separate_the_two_inferences(self):
         lumped, exponential = "cooling.model.lumped_newton", "cooling.model.exponential_approach"
-        slab = "cooling.example.slab_biot_two"
+        slab, linear = "cooling.example.slab_biot_two", "cooling.approx.linear_radiation"
         self.assertEqual(self.lost("uniform_interior"), {lumped, COEFFICIENT})
-        for name in ("fixed_ambient", "single_mode"):
-            self.assertEqual(self.lost(name), {exponential, AMBIENT, COEFFICIENT, slab})
+        self.assertEqual(self.lost("single_mode"), {exponential, AMBIENT, COEFFICIENT, slab})
+        self.assertEqual(self.lost("fixed_ambient"), {exponential, AMBIENT, COEFFICIENT, slab, linear})
         for name in ("constant_coefficient", "constant_properties"):
             self.assertEqual(self.lost(name), {lumped, exponential, AMBIENT, COEFFICIENT, slab})
-        self.assertEqual(self.lost("small_excess"), {"cooling.approx.linear_radiation"})
+        self.assertEqual(self.lost("small_excess"), {linear})
 
     def test_both_printed_radiation_columns(self):
-        for (t, _, printed), fourth in zip(DULONG_PETIT, STEFAN):
+        for (t, observed, printed), fourth in zip(DULONG_PETIT, STEFAN):
+            self.assertLess(abs(observed - printed), 0.0801)
+            self.assertLess(abs(observed - fourth), 0.1101)
             self.assertAlmostEqual(M * math.expm1(LOG_A * t), printed, delta=0.016)
             self.assertAlmostEqual(((273 + t) ** 4 - 273 ** 4) / 6e9, fourth, delta=0.0051)
 
@@ -88,6 +90,9 @@ class CoolingGraphTests(unittest.TestCase):
             self.assertAlmostEqual(rate / biot, ratio, delta=0.001)
         early, _ = infer(*(slab_centre(2.0, f) for f in (0.1, 0.35, 0.6)), 0.25)
         self.assertAlmostEqual(early, -262.1, delta=0.1)
+        # Each reading here is within 0.02% of the one-term solution, yet the inferred ambient is useless.
+        close, _ = infer(*(slab_centre(0.1, f) for f in (0.5, 0.55, 0.6)), 0.05)
+        self.assertAlmostEqual(close, -580.1, delta=0.1)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 | `pendulum.json` | `14` | `17` | `25 / 2` | `0 / 0` | Galileo (1638) -> Huygens (1673) -> Nelson & Olsson (1986) -> OpenStax §15.4: separates nonlinear EOM, small-angle `T0`, exact AGM elliptic period, `L_center = L_top + R` adapter, finite-sphere `L_eff = L_center + 2R^2/(5 L_center)`, and discrepancy ledger. |
 | `oscillator_rlc_transfer.json` | `18` | `19` | `18 / 4` | `4 / 8` | Exact force-voltage isomorphism `(m, c, k, x, F) <-> (L, R, 1/C, q, V)` linked to merged `kernel/hooke`, `kernel/parallel`, `kernel/kirchhoff`, and pinned `kernel/` DC circuit, plus Coulomb dry-friction & Hookean yield-limit breakdown counterexamples. |
 | `cross_kernel_composition.json` | `14` | `6` | `14 / 5` | `8 / 14` | Connects merged kernels & audits across 4 domains: Coulomb (1785) total torsion vs `289/288` micrometer-only trap; Newton (1701) cooling vs Stefan-Boltzmann $T^4$ vs 1D Heat FTCS; Einstein (1905) vs Galilean velocity (`pq <= 65`); ESR `x^x` & PySR halo DF symbolic-regression audits. |
-| `cooling_laws.json` | `16` | `15` | `23 / 8` | `0 / 15` | Newton (1701) -> Dulong & Petit (1817) -> Stefan (1879) -> Lienhard (2024): which premises are needed to infer the ambient temperature, and which to infer the heat-transfer coefficient, from three readings. |
+| `cooling_laws.json` | `16` | `16` | `23 / 8` | `0 / 15` | Newton (1701) -> Dulong & Petit (1817) -> Stefan (1879) -> Lienhard (2024): which premises are needed to infer the ambient temperature, and which to infer the heat-transfer coefficient, from three readings. |
 
 ---
 
@@ -79,9 +79,12 @@ Three equally spaced readings give an ambient temperature, `Ta = (T0 T2 - T1^2) 
 | `single_mode` | lost | lost | The same slab read too early (`Fo = 0.1, 0.35, 0.6`): inferred ambient `-262.1 C` |
 | `fixed_ambient` | lost | lost | See entry 3B of the [linked contribution](../contributions/cooling-attack/identifiability-quantization-and-kernel-audit.json) |
 
-The 1817 and 1879 radiation laws stay reusable in every row, because they contradict Newton's premise and do not depend on it. The 1817 vacuum table fits both laws, so it cannot choose between them.
+The 1817 and 1879 radiation laws stay reusable in every row, because they contradict Newton's premise and do not depend on it. The linear radiation formula also falls with `fixed_ambient`, because its coefficient scales as `Ta^3`. The 1817 vacuum table fits both laws, so it cannot choose between them.
 
 Dependencies are joint requirements. The engine cannot express "either forced flow or a small excess justifies a constant `h`". Dropping `small_excess` alone therefore removes only the linear radiation formula. If radiation matters and the excess is large, drop `constant_coefficient`. The numerical checks use the published laws without noise. They are not new measurements.
+
+A good one-term fit does not certify the inferred ambient, which depends on the second difference of the readings. For a slab at `Bi = 0.1` read at `Fo = 0.50, 0.55, 0.60`, the formula returns `-580.1 C` without any noise. Readings at `Fo = 1, 1.5, 2` return `19.97 C`.
+
 ---
 
 ## 4. Scope, Limitations, & AI-Assistance Disclosure

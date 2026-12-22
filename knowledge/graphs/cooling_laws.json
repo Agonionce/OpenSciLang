@@ -85,7 +85,7 @@
       "id": "cooling.assumption.fixed_ambient",
       "kind": "assumption",
       "title": "The surroundings keep one temperature",
-      "statement": "Ta is the same at every reading.",
+      "statement": "Ta stays constant from the first reading to the last. Equal values at the reading times alone are not enough.",
       "status": "empirical_bounded",
       "variables": [
         { "symbol": "Ta", "meaning": "Temperature of the surroundings", "unit": "deg C", "historical_symbol": "calor atmosphaerae (Newton p. 828)", "modern_symbol": "Ta" }
@@ -129,7 +129,7 @@
       "id": "cooling.assumption.constant_properties",
       "kind": "assumption",
       "title": "Heat capacity and conductivity do not change with temperature",
-      "statement": "The heat capacity rho c V and the conductivity of the body are constants over the readings.",
+      "statement": "The heat capacity rho c V and the conductivity of the body stay constant from the first reading to the last.",
       "status": "empirical_bounded",
       "variables": [
         { "symbol": "rho c", "meaning": "Heat capacity per unit volume", "unit": "J/(m^3 K)", "historical_symbol": "not used", "modern_symbol": "rho c" }
@@ -507,7 +507,8 @@
       ],
       "depends_on": [
         { "target": "cooling.law.stefan_fourth_power", "relation": "approximates", "note": "First-order expansion." },
-        { "target": "cooling.assumption.small_excess", "relation": "requires_assumption", "note": "Drops the higher powers." }
+        { "target": "cooling.assumption.small_excess", "relation": "requires_assumption", "note": "Drops the higher powers." },
+        { "target": "cooling.assumption.fixed_ambient", "relation": "requires_assumption", "note": "Keeps h_r constant, since it scales as Ta^3." }
       ],
       "cites": [
         {
@@ -539,7 +540,7 @@
       "id": "cooling.discrepancy.one_table_two_laws",
       "kind": "discrepancy",
       "title": "The 1817 vacuum table fits both radiation laws",
-      "statement": "Nine speeds at excesses of 80 to 240 degrees agree with a^t - 1 within 0.08 degrees per minute and with T^4 within 0.11. They reject a constant coefficient but do not identify the radiation law.",
+      "statement": "Nine speeds at excesses of 80 to 240 degrees agree with the printed a^t - 1 column within 0.08 degrees per minute and with the printed T^4 column within 0.11. They reject a constant coefficient but do not identify the radiation law.",
       "status": "recomputed_exact",
       "variables": [
         { "symbol": "V", "meaning": "Cooling speed", "unit": "deg C/min", "historical_symbol": "V (Dulong & Petit)", "modern_symbol": "-dT/dx, x in minutes" },
