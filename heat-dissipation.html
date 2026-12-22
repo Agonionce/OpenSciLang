@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Test the pinned r = 1/4 fixed-point heat kernel. Every step stays within 1/2 ULP and obeys the maximum principle, yet discrete energy can rise by +50% and parabolic arches freeze permanently." data-zh-content="测试固定的 r = 1/4 定点热扩散核函数。每步误差不超 1/2 ULP 且满足极值原理，但离散能量仍可反增 50%，抛物拱会永久冻结。">
+  <title data-zh="误差不超 ½ ULP，这根杆还会降温吗？热扩散实验 · OpenSciLang">Within ½ ULP, does the rod still cool? Heat Diffusion · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Within ½ ULP, does the rod still cool? Heat Diffusion · OpenSciLang">
+  <meta property="og:description" content="Test the pinned r = 1/4 fixed-point heat kernel. Every step stays within 1/2 ULP and obeys the maximum principle, yet discrete energy can rise by +50% and parabolic arches freeze permanently.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/heat-dissipation.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/heat-dissipation-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Within 1/2 ULP, does the rod still cool? Fixed-point heat diffusion freezes parabolic arches and raises spike energy by 50%.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/heat-dissipation.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/experiments/heat-dissipation-model.js"></script>
+  <script defer src="./web/experiments/heat-dissipation.js"></script>
+</head>
+<body id="top" class="heat-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/heat-dissipation.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="lab-grid">
+      <div class="intro">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="阶段 2　/　热扩散与量化耗散">STAGE 2　/　HEAT DISSIPATION &amp; QUANTIZATION</span></p>
+        <h1><span data-zh="一次舍入，">Can rounding stop</span><br><em data-zh="能让降温停住吗？">a rod from cooling?</em></h1>
+        <p class="lead" data-zh="两端保持为零，最高读数也没上升。试试双峰初值，看看仅改变舍入规则，模拟中的温度读数之和为何能一步多出一半。这里 1 ULP 是相邻整数读数之差。">Both ends stay at zero. The hottest point never gets hotter. Try the two spikes to see how rounding alone can raise the sum of the simulated readings by half in one step. One ULP here is the gap between consecutive integers.</p>
+        <p class="sources">
+          <a href="#h1/spikes/4/ties-up/1" data-zh="看双峰的第一步 →">See the first step →</a>
+          <a href="#stationary" data-zh="挑战 10¹⁸ 段的杆 →">Try 10¹⁸ intervals →</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/src/lib.rt" data-zh="核函数源码 lib.rt ↗">Kernel source lib.rt ↗</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/README.md" data-zh="阶段 2 证明说明 ↗">Stage 2 notes ↗</a>
+          <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/flagship.md" data-zh="旗舰路线图 ↗">Flagship plan ↗</a>
+        </p>
+        <div class="controls" id="controls" hidden>
+          <div>
+            <span class="control-label" data-zh="初始温度分布">Initial profile</span>
+            <div class="segmented" role="group" aria-label="Initial profile" data-zh-aria-label="初始温度分布">
+              <button type="button" data-preset="spikes" aria-pressed="false" data-zh="双峰 [0,1,0,1,0]">Spikes [0,1,0,1,0]</button>
+              <button type="button" data-preset="parabola" aria-pressed="true" data-zh="抛物拱 j(N−j)">Parabolic arch j(N−j)</button>
+            </div>
+          </div>
+          <label class="control-row">
+            <span data-zh="空间网格数 N（偶数）">Grid intervals N (even)</span>
+            <select id="grid-size">
+              <option value="4">N = 4</option>
+              <option value="6">N = 6</option>
+              <option value="8" selected>N = 8</option>
+              <option value="12">N = 12</option>
+              <option value="16">N = 16</option>
+              <option value="24">N = 24</option>
+              <option value="32">N = 32</option>
+              <option value="64">N = 64</option>
+            </select>
+          </label>
+          <div>
+            <span class="control-label" data-zh="u16 舍入规则（r = 1/4）">u16 rounding rule (r = 1/4)</span>
+            <div class="segmented" role="group" aria-label="Rounding rule" data-zh-aria-label="舍入规则">
+              <button type="button" data-rule="ties-up" aria-pressed="true" data-zh="ties-up（核函数）">ties-up (kernel)</button>
+              <button type="button" data-rule="floor" aria-pressed="false" data-zh="floor（截断）">floor</button>
+              <button type="button" data-rule="half-to-even" aria-pressed="false" data-zh="half-to-even">half-to-even</button>
+            </div>
+          </div>
+          <div>
+            <div class="step-head">
+              <label for="step" data-zh="时间步 m（t = m / 4N²）">Time step m (t = m / 4N²)</label>
+              <output id="step-out" for="step">m = 16 · t = 0.0625</output>
+            </div>
+            <div class="step-bar">
+              <button type="button" class="step-btn" id="step-down" aria-label="Previous step" data-zh-aria-label="上一步">−1</button>
+              <input id="step" type="range" min="0" max="40" step="1" value="16">
+              <button type="button" class="step-btn" id="step-up" aria-label="Next step" data-zh-aria-label="下一步">+1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section id="results" class="panel" hidden aria-labelledby="result-label">
+        <div class="cap">
+          <span id="result-label" data-zh="空间温度分布 u_j">Spatial profile u_j</span>
+          <span id="state-badge" class="badge warn"></span>
+        </div>
+        <div class="chart-wrap">
+          <p class="chart-title" data-zh="温度 u（u16 刻度）">Temperature u (u16 units)</p>
+          <svg id="chart" viewBox="0 0 480 256" role="img" aria-label="Spatial profile chart" data-zh-aria-label="空间温度分布图"></svg>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i class="swatch"></i><em data-zh="定点量化 u16">Quantized u16</em></span>
+          <span><i class="swatch exact"></i><em data-zh="精确离散 FTCS">Exact FTCS</em></span>
+          <span><i class="swatch cont"></i><em data-zh="连续热方程 PDE">Continuous PDE</em></span>
+          <span><i class="swatch init"></i><em data-zh="初值 u⁰">Initial u⁰</em></span>
+        </div>
+        <p id="profile-overlap" class="overlap-note"></p>
+        <div class="metrics">
+          <div class="metric">
+            <span data-zh="最大值 Max">Max</span>
+            <strong id="m-max"></strong>
+            <small id="m-max-sub"></small>
+          </div>
+          <div class="metric" id="m-sum-card">
+            <span data-zh="离散和 Σu_j">Discrete sum</span>
+            <strong id="m-sum"></strong>
+            <small id="m-sum-sub"></small>
+          </div>
+          <div class="metric" id="m-sq-card">
+            <span data-zh="平方和 L2²">Sum of squares (∑u²)</span>
+            <strong id="m-sq"></strong>
+            <small id="m-sq-sub"></small>
+          </div>
+          <div class="metric" id="m-step-card">
+            <span data-zh="最大单步误差 (1..m)">Max step err (1..m)</span>
+            <strong id="m-step-err"></strong>
+            <small id="m-step-err-sub"></small>
+          </div>
+          <div class="metric" id="m-cum-card">
+            <span data-zh="累计误差">Cumulative error</span>
+            <strong id="m-cum-err"></strong>
+            <small id="m-cum-err-sub"></small>
+          </div>
+          <div class="metric" id="m-state-card">
+            <span data-zh="演化状态">State</span>
+            <strong id="m-state"></strong>
+            <small id="m-state-sub"></small>
+          </div>
+        </div>
+        <p id="explain" aria-live="polite" aria-atomic="true"></p>
+        <p class="definition" data-zh="固定核函数格式为 u_next = floor((l + 2c + r + 2) / 4)，两端保持齐次 Dirichlet 边界 u_0 = u_N = 0。连续参照求解 x ∈ [0, 1] 上的 u_t = α u_xx（α = 1，Δx = 1/N，Δt = 1/(4N²)，t_m = m/(4N²)）。精确离散 FTCS 以 IEEE-754 binary64 计算（约 53 位相对精度：小步数下因分母为 4^m 的二进制有理数而完全精确，较大 m 下相对精确 BigInt / 4^m 运算存在浮点舍入）。">The pinned stencil computes floor((l + 2c + r + 2) / 4) with Dirichlet endpoints u_0 = u_N = 0. The continuous reference solves u_t = α u_xx (α = 1) on x ∈ [0, 1] with Δx = 1/N, Δt = 1/(4N²), and t_m = m/(4N²). Exact discrete FTCS is evaluated in IEEE-754 binary64 (~53-bit relative precision: exact for small m with dyadic denominators 4^m, with floating-point rounding relative to exact BigInt / 4^m arithmetic at larger m).</p>
+        <details class="profile-details">
+          <summary data-zh="展开节点数值表">Show numerical profile table</summary>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Sampled node profile values" data-zh-aria-label="采样节点温度数值表">
+            <table class="profile-table">
+              <caption id="profile-caption"></caption>
+              <thead>
+                <tr>
+                  <th scope="col" data-zh="节点 j (x)">Node j (x)</th>
+                  <th scope="col" data-zh="量化 u16">Quantized</th>
+                  <th scope="col" data-zh="精确 FTCS">Exact FTCS</th>
+                  <th scope="col" data-zh="连续 PDE">Continuous</th>
+                </tr>
+              </thead>
+              <tbody id="profile-rows"></tbody>
+            </table>
+          </div>
+        </details>
+        <div class="share">
+          <button id="copy-state" type="button" data-zh="复制实验链接">Copy experiment link</button>
+          <button id="save-result" type="button" data-zh="保存快照 · JSON ↓">Snapshot · JSON ↓</button>
+          <button id="reset" type="button" data-zh="重置">Reset</button>
+        </div>
+        <p id="feedback" role="status"></p>
+        <textarea id="manual" hidden readonly rows="3" aria-label="Link to copy" data-zh-aria-label="待复制的链接"></textarea>
+      </section>
+    </div>
+    <noscript><p data-zh="启用 JavaScript 可交互探索所有初值、网格与舍入规则。下方记录了固定核函数算式与主要反例。">Enable JavaScript to explore profiles, grid sizes, and rounding rules interactively. The pinned stencil and key findings are summarized below.</p></noscript>
+    <section class="ledger" id="ledger" hidden aria-labelledby="compare-title">
+      <div>
+        <p class="eyebrow" data-zh="三种舍入规则对照">THREE-RULE COMPARISON</p>
+        <h2 id="compare-title" data-zh="同一初值，三种舍入走到哪里？">Same initial rod, three rounding rules</h2>
+        <p data-zh="每一行都在相同网格和相同时间步 m 上演化。高亮行对应上方当前选择。可以切到 N = 8 抛物拱并拉到 m = 22，对照 ties-up（84，冻结）、half-to-even（68，第 7 步冻结）与 floor（0，但单步误差 0.75 ULP 突破契约）。">Every row evolves the exact same initial grid to step m. The highlighted row tracks your selection above. On the N = 8 parabola at m = 22, compare ties-up (sum 84, frozen), half-to-even (sum 68, frozen at step 7), and floor (sum 0, but 0.75 ULP breaks the ≤ 0.50 contract).</p>
+      </div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Rounding rule comparison table" data-zh-aria-label="舍入规则对照表">
+        <table>
+          <caption id="compare-caption"></caption>
+          <thead>
+            <tr>
+              <th scope="col" data-zh="规则">Rule</th>
+              <th scope="col" data-zh="离散和">Sum</th>
+              <th scope="col" data-zh="平方和 L2²">L2²</th>
+              <th scope="col" title="Historical maximum per-step local rounding error over steps 1..m" data-zh-title="第 1..m 步历史最大单步局部舍入误差" data-zh="最大单步误差 (1..m)">Max step err (1..m)</th>
+              <th scope="col" data-zh="累计误差 / 上界">Cum. err / bound</th>
+              <th scope="col" data-zh="状态">State</th>
+            </tr>
+          </thead>
+          <tbody id="compare-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="readings" id="stationary" aria-labelledby="stationary-title">
+      <p class="eyebrow" data-zh="L4 加试　/　独立证明">L4 EXTENSION　/　INDEPENDENT PROOF</p>
+      <h2 id="stationary-title" data-zh="10¹⁸ 段的杆能保留多高的读数？">What can stay frozen on a grid of 10¹⁸ intervals?</h2>
+      <div class="columns">
+        <article>
+          <p data-zh="将实验推广到任意整数 N ≥ 2，读数不再受 u16 位宽限制。两端保持为零，每个内点都用上一步的三个值同时更新。">Extend the experiment to every integer N ≥ 2 with nonnegative integers of unlimited size. Keep the endpoints at zero. Update all interior nodes simultaneously using the previous step.</p>
+          <p class="proof">u′ⱼ = R((uⱼ₋₁ + 2uⱼ + uⱼ₊₁) / 4)</p>
+          <p data-zh="分别考虑向下取整、最近舍入遇半向上和最近舍入遇半取偶。能否找到一个静止解，在每个位置都不小于其他所有静止解？还要证明从 j(N−j) 出发能否在有限步到达它。">Consider floor, nearest with ties up and nearest with ties to even. Is there a stationary profile that dominates every other one at every node? Prove whether starting at j(N−j) reaches it in finitely many steps.</p>
+          <p class="sources"><a href="https://ephemeral6.github.io/OpenSciLang/prompts/heat-fixed-points-en.txt" lang="en">English prompt ↗</a><a href="https://ephemeral6.github.io/OpenSciLang/prompts/heat-fixed-points-zh.txt" lang="zh-CN">中文无答案题面 ↗</a></p>
+        </article>
+        <article>
+          <p data-zh="只把对应语言的纯文本题面发给 Agent。保留首答后再展开证明。此题独立评阅，不计入原基准成绩。">Give the agent only the plain-text prompt. Save the first reply before opening the proof. Review this extension separately from the original benchmark.</p>
+          <details id="stationary-proof">
+            <summary data-zh="查看逐点上界和取等证明">Reveal the sharp bounds and proof</summary>
+            <p data-zh="设 pⱼ = j(N−j)，Δuⱼ = uⱼ₋₁ − 2uⱼ + uⱼ₊₁。向下取整时静止要求 Δu ≥ 0。凸序列两端为零又非负，故只能全零。最近舍入时静止要求 Δu ≥ −2。于是 v = p − u 为凹序列，两端为零，故 v ≥ 0。遇半向上时 p 本身静止。">Write pⱼ = j(N−j) and Δuⱼ = uⱼ₋₁ − 2uⱼ + uⱼ₊₁. Floor requires Δu ≥ 0 at rest. Convexity, zero endpoints and nonnegativity force u = 0. Both nearest rules require Δu ≥ −2, so v = p − u is concave with zero endpoints. Thus v ≥ 0. Ties up keep p fixed.</p>
+            <p data-zh="遇半取偶时，若 N 为奇数，p 的各项均为偶数，故仍静止。若 N = 2d，令 qⱼ = pⱼ − min(j, N−j)。各项均为偶数，二阶差分在中心为零，其余为 −2，所以 q 静止。">For ties to even, odd N makes every pⱼ even, so p is stationary. For N = 2d, set qⱼ = pⱼ − min(j, N−j). Its entries are even. Its second differences are zero at the center and −2 elsewhere. Hence q is stationary.</p>
+            <p data-zh="证明偶数 N 时 u ≤ q。假如在左半边首次出现 vₖ &lt; k，则从 k−1 到 k 的整数斜率不大于零。斜率不增，而后面还剩 N−k ≥ k 步才到零。若下一步斜率为负，终点必为负。故这两步斜率均为零，vₖ = k−1。于是 uₖ 为奇数且 Δuₖ = −2，恰在半值时会改为偶数，矛盾。反向同理。">To prove u ≤ q, suppose k ≤ d is the first index where vₖ &lt; k. The integer slope into k is nonpositive. Slopes never increase. A negative next slope would drive the endpoint below zero in the remaining N−k ≥ k steps. Both slopes must therefore be zero, with vₖ = k−1. Then uₖ is odd and Δuₖ = −2, so rounding a tie changes it. This contradicts stationarity. Reflect for the other half.</p>
+            <p data-zh="更新保持逐点次序，且 p 的第一步不超过 p。从 p 出发，序列逐步不增，始终支配最大静止解。每次实际改变令非负整数总和至少减一，所以有限步后必停在该解。最大总和依次为 0、S、S（仅偶数 N 时第三项改为 S−N²/4），其中 S = N(N²−1)/6。">Each update preserves order and maps p below or onto itself. Starting there, every iterate dominates the greatest fixed point and never increases. Each change decreases a nonnegative integer sum, so the process reaches that fixed point in finite time. For S = N(N²−1)/6 the largest sums are 0, S and S, except that the last sum is S−N²/4 for even N.</p>
+            <p data-zh="进一步，偶数 N 遇半取偶时恰在第 N−1 步首次到达 q。记 bⱼ = min(j, N−j)。第 2k 步读数为 pⱼ − min(k,bⱼ)。初始显然成立。已到 q 的节点不会再动，余下节点的未舍入值比当前值低 ½，其中奇数值节点交替降一。再下一步，刚降过的节点因自身权重为 ½ 而不再降，其余节点因两邻居各降一而降一。这就完成归纳。第 N−2 步只剩中心高出一，故再一步便到。">In fact, for even N, ties to even first reach q at step N−1. Let bⱼ = min(j, N−j). At step 2k the profile is pⱼ − min(k,bⱼ), initially true at k = 0. Nodes at q cannot move. Elsewhere the unrounded update lowers each value by ½, so alternating odd values drop one unit. On the next step their own weight of ½ holds them steady, while each remaining node loses one unit because both neighbors dropped. This proves the formula by induction. At step N−2 only the center has one unit left to lose.</p>
+            <p data-zh="每行先给出 N，再按题目顺序列出三种最大总和。">Each block gives N followed by the three largest sums in prompt order.</p>
+            <p class="proof">N = 10¹⁸<br>0<br>166666666666666666666666666666666666500000000000000000<br>166666666666666666416666666666666666500000000000000000</p>
+            <p class="proof">N = 10¹⁸ + 1<br>0<br>166666666666666667166666666666666667000000000000000000<br>166666666666666667166666666666666667000000000000000000</p>
+            <p data-zh="例如 N = 4，遇半取偶仍能保持 [0,2,2,2,0] 不动。整数网格停住不能说明真实的杆停止散热。">At N = 4, ties to even still preserve [0,2,2,2,0]. A stationary integer profile cannot establish that a physical rod stops cooling.</p>
+          </details>
+        </article>
+      </div>
+    </section>
+    <section class="readings" aria-labelledby="findings-title">
+      <p class="eyebrow" data-zh="已有披露与新增发现">DOCUMENTED VS. NEW FINDINGS</p>
+      <h2 id="findings-title" data-zh="局部契约全部成立，全局耗散仍可能失效">Local contracts hold while global dissipation fails</h2>
+      <div class="columns">
+        <article>
+          <h3 data-zh="A　[0, 1, 0, 1, 0]：离散和与 L2² 能量同时上升 50%">A　[0, 1, 0, 1, 0]: +50% discrete sum and L2² jump</h3>
+          <p data-zh="kernel/heat/README.md 已经明确披露了单点孤峰 (0, 1, 0) → 1 的停滞现象。本实验进一步给出更强的全局耗散反例：N = 4 初值 [0, 1, 0, 1, 0] 经一步 ties-up 后变为 [0, 1, 1, 1, 0]。第 1 步最大值仍为 1、每个内点均触发 0.50 ULP 半整数舍入，但离散和与 L2² 能量同时从 2 增至 3（+50%）并永久冻结；对后续任意步 m ≥ 2，冻结态 [0, 1, 1, 1, 0] 的内点单步局部误差为 [0.25, 0, 0.25] ULP（每步最大 0.25 ULP；第 1..m 步历史最大误差为 0.50 ULP）。">kernel/heat/README.md already discloses single-unit peak stagnation (0, 1, 0) → 1. This experiment adds a stronger global dissipation counterexample: on N = 4, [0, 1, 0, 1, 0] steps under ties-up to [0, 1, 1, 1, 0]. On step 1, max stays 1 and every interior node hits a 0.50 ULP half-tie, yet both discrete sum and squared L2 jump from 2 to 3 (+50%) and freeze permanently; on all subsequent steps m ≥ 2, the frozen [0, 1, 1, 1, 0] state has interior local errors [0.25, 0, 0.25] ULP (max 0.25 ULP per step; historical max over 1..m is 0.50 ULP).</p>
+          <details>
+            <summary data-zh="展开逐点算式">Show node-by-node arithmetic</summary>
+            <p class="proof"><span data-zh="u⁰ = [0, 1, 0, 1, 0]   （离散和 = 2，L2² = 2）">u⁰ = [0, 1, 0, 1, 0]   (sum = 2, L2² = 2)</span><br>j = 1, 3: (0 + 2·1 + 0)/4 = 1/2 → floor((2 + 2)/4) = 1<br>j = 2:    (1 + 2·0 + 1)/4 = 1/2 → floor((2 + 2)/4) = 1<br><span data-zh="u¹ = [0, 1, 1, 1, 0]   （离散和 = 3，L2² = 3，+50%）">u¹ = [0, 1, 1, 1, 0]   (sum = 3, L2² = 3, +50%)</span></p>
+            <p data-zh="对任意 m ≥ 2，j = 1, 3 得 3/4 → 1（局部误差 0.25 ULP），j = 2 得 4/4 → 1（0 ULP），此后每一步都永久锁定在 [0, 1, 1, 1, 0]。">On every step m ≥ 2, j = 1, 3 evaluate to 3/4 → 1 (local error 0.25 ULP) and j = 2 evaluates to 4/4 → 1 (0 ULP), locking [0, 1, 1, 1, 0] forever.</p>
+          </details>
+        </article>
+        <article>
+          <h3 data-zh="B　抛物拱 j(N−j)：254 个偶数 u16 网格整体冻结并贴紧 m/2 上界">B　Parabolic arch j(N−j): all 254 even u16 grids freeze &amp; saturate m/2</h3>
+          <p data-zh="对任意偶数 N ∈ [4, 510]（峰值 (N/2)² ≤ 65,025，全部落入 u16 范围），抛物初值 u_j = j(N−j) 在每个内点的二阶差分恒为 −2，首次无舍入更新时所有内点恰好下降 1/2。因此 ties-up 将全部 254 个网格从第 0 步起永久冻结，并在 m ≤ N/2 内以精确等号饱和 proofs/Lib.antt 的 m/2 ULP 累计误差上界。">For every even N ∈ [4, 510] (peak (N/2)² ≤ 65,025, fitting u16), u_j = j(N−j) has constant discrete second difference −2 at every interior node, so the first unrounded step lowers each interior value by 1/2. Ties-up freezes all 254 grids permanently from step 0 and saturates proofs/Lib.antt’s m/2 ULP cumulative bound with exact equality through m = N/2.</p>
+          <details id="gap-proof">
+            <summary data-zh="哪一步开始严格小于上界？">When does the bound become strict?</summary>
+            <p data-zh="记 A 为内点的精确离散更新，三项权重为 ¼、½、¼，两端始终为零。令 pⱼ = j(N−j)，1 表示内点全为 1 的向量。初始一步满足 p − Ap = ½·1。半值向上舍入后仍为 p，所以 m 步误差可写成望远镜求和。">Let A update the interior with weights ¼, ½, ¼ and fixed zero endpoints. For pⱼ = j(N−j), the first step gives p − Ap = ½·1, where 1 is the interior vector of ones. Rounding ties up leaves p unchanged. The error after m steps telescopes.</p>
+            <p class="proof">p − Aᵐp = ½ (1 + A1 + ⋯ + Aᵐ⁻¹1)</p>
+            <p data-zh="每项在各点的值至多为 1。把权重看成每步向左、停留、向右的概率，碰到端点就退出。设 d = N/2，从中点出发，少于 d 步无法碰到端点。因此当 1 ≤ m ≤ d 时，中点误差达到 m/2。">Each term is at most one at every node. Treat the three weights as probabilities of moving left, staying put or moving right. A path ends when it reaches either endpoint. From the center that takes at least d = N/2 steps. The center therefore attains m/2 for 1 ≤ m ≤ d.</p>
+            <p data-zh="恰好 d 步时，从中点出发只有一直向左或一直向右这两条路径退出，各占 4⁻ᵈ。其他内点至少有一条更早退出的路径，概率不小于 4⁻⁽ᵈ⁻¹⁾。故第 d+1 步最大误差为 (d+1)/2 − 4⁻ᵈ，以后也不会再取等。">At step d only two paths from the center reach an endpoint, each of weight 4⁻ᵈ. Every other node loses a path of weight at least 4⁻⁽ᵈ⁻¹⁾ earlier. At step d+1 the maximum error is (d+1)/2 − 4⁻ᵈ. The gap stays positive thereafter.</p>
+            <p data-zh="试试 N = 64，第 33 步。二进制浮点数将最大误差显示为 16.5，精确值却比它小 2⁻⁶⁴。页面用整数递推计算差值，导出的 exact_parabola_gap_ulp 用字符串保存分子和分母。该字段仅适用于抛物线初值和半值向上舍入。">Try N = 64 at step 33. Binary64 gives 16.5, yet the exact error is smaller by 2⁻⁶⁴. The page computes this gap with integers and exports the numerator and denominator as strings in exact_parabola_gap_ulp for the ties-up parabola only.</p>
+          </details>
+          <details>
+            <summary data-zh="为什么改用银行家舍入也会冻结？">Why does half-to-even still freeze?</summary>
+            <p class="proof"><span data-zh="u_{j−1} + 2u_j + u_{j+1} = 4u_j − 2  ⇒  精确值 = u_j − 1/2">u_{j−1} + 2u_j + u_{j+1} = 4u_j − 2  ⇒  exact = u_j − 1/2</span><br><span data-zh="ties-up: floor((4u_j − 2 + 2) / 4) = u_j   （第 0 步起即冻结）">ties-up: floor((4u_j − 2 + 2) / 4) = u_j   (frozen at m = 0)</span><br><span data-zh="N = 8，half-to-even：衰减至 [0, 6, 10, 12, 12, 12, 10, 6, 0]（离散和 = 68，m = 7 冻结）">N = 8, half-to-even: decays to [0, 6, 10, 12, 12, 12, 10, 6, 0] (sum = 68, m = 7)</span></p>
+            <p data-zh="在 N = 8 上，floor 虽在第 22 步降至 0，却在余数 3/4 处出现 0.75 ULP 误差；half-to-even 保持 ≤ 0.50 ULP，但一旦各内点全部落到偶数且相邻二阶差分为 −2 或 0，仍会冻结在非零平台。">On N = 8, floor reaches 0 at step 22 only by incurring 0.75 ULP at 3/4 remainders, while half-to-even preserves ≤ 0.50 ULP yet still locks onto an all-even plateau of sum 68 at step 7.</p>
+          </details>
+        </article>
+      </div>
+    </section>
+    <section class="methods" id="methods">
+      <div>
+        <h2 data-zh="核函数契约与已证范围">Pinned kernel &amp; proved scope</h2>
+        <p data-zh="本页的 ties-up 规则与 kernel/heat/src/lib.rt 的 ftcs_interior_step 完全一致（取 alpha = 1, dt = 1, dx = 2 得 r = 1/4，r_den = 4，r_den / 2 = 2）。">The ties-up rule matches ftcs_interior_step in kernel/heat/src/lib.rt verbatim at alpha = 1, dt = 1, dx = 2 (r = 1/4, r_den = 4, r_den / 2 = 2).</p>
+        <code>rounded = (num + r_den / 2) / r_den = (u_left + 2 * u_center + u_right + 2) // 4</code>
+        <p class="fine" data-zh="AnTT 已无公理证明：CFL 判定、每步 HalfUlpClose（≤ 1/2 ULP）、离散最小/最大值原理、u32/u16 防溢出以及条件性的 M 步累计上界 m/2 ULP。">AnTT proves without axioms: exact rational CFL stability, per-step HalfUlpClose (≤ 1/2 ULP), discrete min/max bounds, u32/u16 overflow safety, and the conditional multistep_half_ulp_bound (m/2 ULP).</p>
+        <p class="fine" data-zh="连续初值与归一化（x ∈ [0, 1]，u_t = α u_xx，α = 1，Δx = 1/N，Δt = 1/(4N²)，t_m = m/(4N²)）：双峰取两模态正弦插值 u(x, 0) = (sin(πx) + sin(3πx)) / √2（穿过 5 个离散样点 [0, 1, 0, 1, 0]，其连续峰值达 ≈ 1.089，高于离散最大值 1）；抛物拱取 u(x, 0) = N²x(1 − x)（改变 N 会同时改变整数网格峰值振幅 N²/4，而非固定物理振幅）。">Continuous initial conditions &amp; normalization on x ∈ [0, 1] (u_t = α u_xx with α = 1, Δx = 1/N, Δt = 1/(4N²), t_m = m/(4N²)): Spikes uses u(x, 0) = (sin(πx) + sin(3πx)) / √2, a two-mode sine interpolant through [0, 1, 0, 1, 0] whose continuous peak reaches ≈ 1.089 even though the discrete max is 1; Parabolic arch uses u(x, 0) = N²x(1 − x), so changing N rescales the integer-grid peak amplitude N²/4 as well as grid count rather than holding physical amplitude fixed.</p>
+        <p class="fine" data-zh="数值精度披露：exactDiscrete 以 IEEE-754 binary64 递推计算（约 53 位相对精度：小步数 m 下因分母为 4^m 的二进制有理数而完全精确，较大 m 下相对精确 BigInt / 4^m 运算会产生浮点舍入——例如在 N = 64、m = 33 时，中心节点的精确数学误差为 16.5 − 2⁻⁶⁴ 而 binary64 报告为 16.5，且节点绝对浮点误差可达 ~2.4e-13）。">Numerical disclosure: exactDiscrete is evaluated in IEEE-754 binary64 (~53-bit relative precision: exact for small m with dyadic denominators 4^m, and incurring floating-point rounding relative to exact BigInt / 4^m arithmetic at larger m—for example, at N = 64, m = 33 the center node’s exact mathematical error is 16.5 − 2⁻⁶⁴ while binary64 reports 16.5, and nodal absolute error reaches ~2.4e-13).</p>
+      </div>
+      <div>
+        <h2 data-zh="证据边界与致谢">Evidence boundary &amp; attribution</h2>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/pull/521" data-zh="原始实验与反例由 @GavinNull 提交 · #521 ↗">Experiment and counterexamples by @GavinNull · #521 ↗</a></p>
+        <p data-zh="kernel/heat/README.md 已经指出两项定点局限：（1）固定刻度 S = 10,000 下加密网格会使累计舍入误差 O(N²/S) 超过空间离散误差；（2）ties-up 会让单点峰 (0, 1, 0) 永久停滞。局部极值原理与半单位误差上界仍允许整杆冻结，或读数之和与平方和上升。网页独立复算这些例子，未运行编译器。">kernel/heat/README.md already discloses two fixed-point limitations: (1) on fixed scale S = 10,000, mesh refinement lets O(N²/S) rounding overtake discretization error, and (2) ties-up stagnates the single-unit spike (0, 1, 0). The local min/max and half-unit guarantees leave room for a frozen rod or a rise in the sum and sum of squares. This browser exercise checks those examples independently of the compiler.</p>
+        <p><a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/specs/Lib.antt" data-zh="查看 specs/Lib.antt ↗">Inspect specs/Lib.antt ↗</a> · <a href="https://github.com/Ephemeral6/OpenSciLang/blob/main/kernel/heat/proofs/Lib.antt" data-zh="查看 proofs/Lib.antt ↗">Inspect proofs/Lib.antt ↗</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <a href="./#experiments" data-zh="更多实验 →">More experiments →</a>
+    <a href="https://github.com/Ephemeral6/OpenSciLang" data-zh="在 GitHub 收藏项目 ↗">Star on GitHub ↗</a>
+  </footer>
+</body>
+</html>

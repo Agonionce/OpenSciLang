@@ -79,7 +79,8 @@ function filterRows(rows, {q = "", collection, field, topic, mode, kind, status,
     if (collection && collection !== row.source.id || field && field !== row.source.field ||
         topic && topic !== row.topic || kind && kind !== row.kind || status && status !== row.status ||
         review && review !== row.reviewStatus) return false;
-    if (mode === "guide" && !row.guide || mode === "exercise" && !row.guide?.exercise ||
+    if (mode === "submitted" && !row.submissions ||
+        mode === "guide" && !row.guide || mode === "exercise" && !row.guide?.exercise ||
         mode === "report" && row.status === "unreported" || mode === "evidence" && !row.evidence?.length) return false;
     if (/^(?:#[a-z0-9_-]+|\d+[a-z]?)$/.test(search)) return row.key === search.replace("#", "");
     return words.every(w => row.search.includes(w));
@@ -94,6 +95,8 @@ function startCatalog(data) {
   const {lang, t, englishCount, locale, briefCommand} = window.OSL;
   const $ = id => document.getElementById(id);
   const rows = catalogRows(data);
+  const counts = JSON.parse($("submission-counts").textContent);
+  for (const row of rows) row.submissions = counts[row.id] || 0;
   const fields = ["q", "collection", "field", "topic", "kind", "status", "review", "mode", "view"];
   const byId = new Map(rows.map(r => [r.id,r]));
   const perPage = 15;
@@ -248,6 +251,7 @@ function startCatalog(data) {
     }
     const extra = row.guide?.exercise ? t("Exercise","交互练习") : row.guide ? t("Guide","导读") : "";
     if (extra) label.lastChild.append("  ·  " + extra);
+    if (row.submissions) label.lastChild.append(t(" · Community submission", " · 有社区投稿"));
     const badge = element("span",data.statuses[row.status][lang],"kind");
     badge.dataset.status = row.status;
     summary.append(element("span","#" + row.key,"number"),label,badge);
@@ -262,6 +266,14 @@ function startCatalog(data) {
     content.append(element("p",t("Source · ","原站 · ") + data.statuses[row.status][lang] +
       "　 OpenSciLang · " + data.reviews[row.reviewStatus][lang],"status-line"));
     if (row.review) content.append(link(row.review.date + " · " + row.review[lang] + " ↗",row.review.url));
+    if (row.submissions) {
+      const note = element("p","","fine");
+      const label = t("Read " + englishCount(row.submissions,"submission") + " ↗",
+        "查看 " + row.submissions + " 份社区投稿 ↗");
+      note.append(link(label, window.OSL.pageURL("community.html#task/" + row.id)),
+        t(" · Submissions do not change the review status.", " · 收录投稿不改变项目复核状态。"));
+      content.append(note);
+    }
     if (row.guide) content.append(element("p",row.guide[lang],"guide"));
     if (row.evidence?.length) {
       const evidence = element("div","","leads");
@@ -271,11 +283,17 @@ function startCatalog(data) {
     }
     const links = element("div","","resources");
     links.append(link(t("Read original ↗","查看原文 ↗"),row.url));
+    if (window.OSL.review) links.append(window.OSL.review.button(() => ({
+      target:window.OSL.trail.conjecture(row), title:row[lang], url:row.url, acceptDraft:true,
+      byline:c.name + " · " + c.accessed + "　" + t("Source · ","原站 · ") + data.statuses[row.status][lang] +
+        "　OpenSciLang · " + data.reviews[row.reviewStatus][lang]
+    })));
     const locator = row.locator || row.guide?.locator;
     if (locator) links.append(element("span",locator,"fine"));
     if (c.url !== row.url) links.append(link(t("Collection ↗","来源目录 ↗"),c.url));
-    if (examples.includes(row)) links.append(button(t("Try exercise ↑","进入交互练习 ↑"),() => {
+    if (examples.includes(row)) links.append(button(t("Try exercise ↓","进入交互练习 ↓"),() => {
       exercise(row);
+      $("workbench").open = true;
       $("exercises").querySelector('[aria-pressed="true"]').focus({preventScroll:true});
       $("workbench").scrollIntoView({block:"center"});
     }));
@@ -364,6 +382,7 @@ function startCatalog(data) {
     setURL(index >= 0 ? target : "");
   }
   const params = new URLSearchParams(location.search);
+  $("advanced-filters").open = ["collection", "topic", "kind", "mode"].some(k => params.get(k));
   for (const k of fields) {
     $(k).value = params.get(k) || "";
     if ($(k).selectedIndex === -1) $(k).selectedIndex = 0;

@@ -1,5 +1,100 @@
 [
   {
+    "path": "bns-disk-cusp.html",
+    "updated": "2026-12-20T11:30:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/552",
+    "en": {
+      "topic": "Relativistic astrophysics",
+      "title": "Where do BNS disk-mass formulas go negative, and how do calibration splits shift?",
+      "question": "Ten post-merger disk-mass models are benchmarked across 119 Nedora21 simulations. Where does Eq. (11)’s compactness V-cusp turn negative, and how do scores shift across the 56/63 vs 48/71 calibration-proxy splits?",
+      "check": "Compare all six printed symbolic-regression equations, the sign-flipped Eq. (15)+ diagnostic, and three literature fits across equal-mass, unequal-mass, 56/63, and 48/71 splits, then probe Eq. (11)’s C₁ V-cusp at 1126/6026.",
+      "credit": "@GavinNull · #552"
+    },
+    "zh": {
+      "topic": "相对论天体物理",
+      "title": "双中子星盘质量公式在何处变负？校准拆分如何改变误差？",
+      "question": "十个并合后吸积盘质量模型在 119 组 Nedora21 模拟上对照评测。式（11）的致密度 V 形尖点在何处产生负质量？在 56/63 与 48/71 校准代理拆分下误差如何跃升？",
+      "check": "对照全部 6 条刊印符号回归公式、式 (15)+ 符号翻转诊断与 3 条文献基线，切换等质量、不等质量、56/63 与 48/71 拆分，并探测式 (11) 在 1126/6026 处的 C₁ 致密度 V 形尖点。",
+      "credit": "@GavinNull · #552"
+    }
+  },
+  {
+    "path": "bns-disk.html",
+    "updated": "2026-12-20T10:28:37Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk",
+    "en": {
+      "topic": "Neutron star mergers",
+      "title": "Can one set of predictions match both MSE and R² in Table 1?",
+      "question": "Equation (11) predicts the disk mass after two neutron stars merge. Can the same predictions reproduce both reported scores for 119 equally weighted simulations?",
+      "check": "Compare the raw predictions with two ways of handling negative masses. Then check how much rounding could change each score.",
+      "credit": "@Monkeypox966 · #318 and @GavinNull · #519"
+    },
+    "zh": {
+      "topic": "双中子星并合",
+      "title": "同一组预测能同时复现表 1 中的 MSE 和 R² 吗？",
+      "question": "式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？",
+      "check": "对比原始预测和两种处理负质量的方法，再检查舍入给两项指标各留了多少余地。",
+      "credit": "@Monkeypox966 · #318 和 @GavinNull · #519"
+    }
+  },
+  {
+    "path": "heat-dissipation.html",
+    "updated": "2026-12-20T09:24:43Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/521",
+    "en": {
+      "topic": "Heat diffusion",
+      "title": "Can a cooling rod gain 50% in one step?",
+      "question": "Both ends stay at zero. The hottest point never gets hotter. Can rounding still raise the sum of the readings by half?",
+      "check": "Compare three rounding rules, then find the first step where a frozen parabolic profile falls strictly below its error bound.",
+      "credit": "@GavinNull · #521"
+    },
+    "zh": {
+      "topic": "热扩散",
+      "title": "模拟降温时，读数之和能一步增加 50% 吗？",
+      "question": "两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？",
+      "check": "对比三种舍入规则，找出抛物线初值下累计误差首次严格小于上界的步数。",
+      "credit": "@GavinNull · #521"
+    }
+  },
+  {
+    "path": "cooling-identifiability.html",
+    "updated": "2026-12-20T09:05:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/553",
+    "en": {
+      "topic": "Thermodynamics",
+      "title": "Three cooling readings beat exponential decay. Does that prove radiation?",
+      "question": "Three equal-interval readings (5, 3, 2) satisfy 3² < 5 × 2, the radiative signature. Does that prove radiation — or just an unknown room temperature?",
+      "check": "Subtract s* = 1 to recover exact geometric decay (4, 2, 1) — the minimal integer-offset Radiative witness (note (5, 2, 1) is also Radiative with rational offset s* = 1/2). Then test the constant-property, lumped-capacitance 1000 °C iron-slab ODE with a 4th reading (+38.52 K unrounded RK4 gap refuting the constant-rate shifted single-exponential model), compare three zero-radiation Radiative mimics (natural convection, a finite reservoir, and a Bi = 2 slab surface whose center is SubGeometric), and inspect oscillatory aliasing hiding sign flips as exact Geometric even steps.",
+      "credit": "@GavinNull · #553"
+    },
+    "zh": {
+      "topic": "热力学",
+      "title": "三次冷却读数偏离指数衰减，就能证明存在辐射吗？",
+      "question": "三个等间隔读数 (5, 3, 2) 满足 3² < 5 × 2，符合辐射超线性判据。这能证明存在辐射，还是只是未知的室温零点？",
+      "check": "扣除假想环境偏移 s* = 1 即可还原精确等比衰减 (4, 2, 1)——最小整数偏移辐射超线性见证（注：(5, 2, 1) 亦为辐射超线性，对应有理偏移 s* = 1/2）。再用第四次读数的平移不变相邻温降检验常物性集总热容 1000 °C 铁板 ODE（未舍入 RK4 高估 +38.52 K，证伪常速率平移单指数模型），对照三类零辐射超线性伪装（自然对流、有限热容槽与表面辐射超线性、中心亚几何的 Bi = 2 平板），以及把符号振荡伪装成偶步精确等比的振荡混叠。",
+      "credit": "@GavinNull · #553"
+    }
+  },
+  {
+    "path": "dublin.html",
+    "updated": "2026-12-20T08:36:00Z",
+    "source": "https://github.com/Ephemeral6/OpenSciLang/pull/511",
+    "en": {
+      "topic": "Sea level",
+      "title": "Did the tide rise by 199 mm?",
+      "question": "Four annual readings from Dublin Port seem to tell one story. Do the middle two years and the fitted line always agree?",
+      "check": "Move the gauge zero, compare two archives and prove the exact interval where the signs disagree.",
+      "credit": "Based on @UknownPerson’s proposal · #511"
+    },
+    "zh": {
+      "topic": "海平面",
+      "title": "潮位真的上涨了 199 毫米吗？",
+      "question": "都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？",
+      "check": "移动标尺零点，核对两份档案，再证明两个方向相反的精确区间。",
+      "credit": "源自 @UknownPerson 的提案 · #511"
+    }
+  },
+  {
     "path": "bsm.html",
     "updated": "2026-12-20T06:19:00Z",
     "source": "https://github.com/Ephemeral6/OpenSciLang/tree/main/casebook/bsm",

@@ -4,10 +4,55 @@
   <id>https://ephemeral6.github.io/OpenSciLang/zh/feed.xml</id>
   <link rel="self" href="https://ephemeral6.github.io/OpenSciLang/zh/feed.xml" type="application/atom+xml" />
   <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/#experiments" type="text/html" />
-  <updated>2026-12-20T07:01:00Z</updated>
+  <updated>2026-12-20T11:30:00Z</updated>
   <author>
     <name>OpenSciLang contributors</name>
   </author>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/bns-disk-cusp.html</id>
+    <title>双中子星盘质量公式在何处变负？校准拆分如何改变误差？</title>
+    <updated>2026-12-20T11:30:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk-cusp.html" type="text/html" />
+    <category term="相对论天体物理" />
+    <summary>十个并合后吸积盘质量模型在 119 组 Nedora21 模拟上对照评测。式（11）的致密度 V 形尖点在何处产生负质量？在 56/63 与 48/71 校准代理拆分下误差如何跃升？</summary>
+    <content type="html">&lt;p&gt;十个并合后吸积盘质量模型在 119 组 Nedora21 模拟上对照评测。式（11）的致密度 V 形尖点在何处产生负质量？在 56/63 与 48/71 校准代理拆分下误差如何跃升？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk-cusp.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对照全部 6 条刊印符号回归公式、式 (15)+ 符号翻转诊断与 3 条文献基线，切换等质量、不等质量、56/63 与 48/71 拆分，并探测式 (11) 在 1126/6026 处的 C₁ 致密度 V 形尖点。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/552"&gt;@GavinNull · #552&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html</id>
+    <title>同一组预测能同时复现表 1 中的 MSE 和 R² 吗？</title>
+    <updated>2026-12-20T10:28:37Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html" type="text/html" />
+    <category term="双中子星并合" />
+    <summary>式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？</summary>
+    <content type="html">&lt;p&gt;式（11）预测两颗中子星并合后的盘质量。给 119 次模拟相同的权重，同一组预测能算出论文报告的两项指标吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比原始预测和两种处理负质量的方法，再检查舍入给两项指标各留了多少余地。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk"&gt;@Monkeypox966 · #318 和 @GavinNull · #519&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html</id>
+    <title>模拟降温时，读数之和能一步增加 50% 吗？</title>
+    <updated>2026-12-20T09:24:43Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html" type="text/html" />
+    <category term="热扩散" />
+    <summary>两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？</summary>
+    <content type="html">&lt;p&gt;两端保持为零，最高温度也没上升。仅靠舍入，所有节点的读数之和就能增加一半吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/heat-dissipation.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;对比三种舍入规则，找出抛物线初值下累计误差首次严格小于上界的步数。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/521"&gt;@GavinNull · #521&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/cooling-identifiability.html</id>
+    <title>三次冷却读数偏离指数衰减，就能证明存在辐射吗？</title>
+    <updated>2026-12-20T09:05:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/cooling-identifiability.html" type="text/html" />
+    <category term="热力学" />
+    <summary>三个等间隔读数 (5, 3, 2) 满足 3² &lt; 5 × 2，符合辐射超线性判据。这能证明存在辐射，还是只是未知的室温零点？</summary>
+    <content type="html">&lt;p&gt;三个等间隔读数 (5, 3, 2) 满足 3² &amp;lt; 5 × 2，符合辐射超线性判据。这能证明存在辐射，还是只是未知的室温零点？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/cooling-identifiability.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;扣除假想环境偏移 s* = 1 即可还原精确等比衰减 (4, 2, 1)——最小整数偏移辐射超线性见证（注：(5, 2, 1) 亦为辐射超线性，对应有理偏移 s* = 1/2）。再用第四次读数的平移不变相邻温降检验常物性集总热容 1000 °C 铁板 ODE（未舍入 RK4 高估 +38.52 K，证伪常速率平移单指数模型），对照三类零辐射超线性伪装（自然对流、有限热容槽与表面辐射超线性、中心亚几何的 Bi = 2 平板），以及把符号振荡伪装成偶步精确等比的振荡混叠。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/553"&gt;@GavinNull · #553&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
+  <entry>
+    <id>https://ephemeral6.github.io/OpenSciLang/zh/dublin.html</id>
+    <title>潮位真的上涨了 199 毫米吗？</title>
+    <updated>2026-12-20T08:36:00Z</updated>
+    <link rel="alternate" href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html" type="text/html" />
+    <category term="海平面" />
+    <summary>都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？</summary>
+    <content type="html">&lt;p&gt;都柏林港的四个年度读数，中间两年的变化方向与四年的拟合斜率一定一致吗？&lt;/p&gt;&lt;p&gt;&lt;a href="https://ephemeral6.github.io/OpenSciLang/zh/dublin.html"&gt;动手复算&lt;/a&gt;&lt;/p&gt;&lt;p&gt;移动标尺零点，核对两份档案，再证明两个方向相反的精确区间。&lt;/p&gt;&lt;p&gt;&lt;a href="https://github.com/Ephemeral6/OpenSciLang/pull/511"&gt;源自 @UknownPerson 的提案 · #511&lt;/a&gt;&lt;/p&gt;</content>
+  </entry>
   <entry>
     <id>https://ephemeral6.github.io/OpenSciLang/zh/six-checks.html</id>
     <title>两条路径结果相同，跟对了波谷吗？</title>
