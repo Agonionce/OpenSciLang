@@ -77,6 +77,7 @@ h2 {letter-spacing:-.025em;font-size:clamp(27px,2.6vw,36px);margin:16px 0}
 #daily h1 {font-size:clamp(35px,4.2vw,62px);text-wrap:balance}
 #daily h1 em {white-space:normal}
 #daily h1:lang(zh) br {display:block}
+#daily .pair-mode {margin-top:18px;font-size:15px;width:fit-content}
 #daily .actions {margin:24px 0 18px;gap:12px 18px}
 #daily .actions a {margin:0}
 #daily-load:disabled {opacity:.7;cursor:progress}
@@ -150,6 +151,21 @@ summary:hover {color:var(--accent)}
 #task {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.65 system-ui,sans-serif;margin:0 0 17px}
 .record {border-top:1px solid var(--edge)}
 .record h2 {font-size:clamp(25px,2.3vw,34px)}
+#jump-response {margin-top:12px;color:#ffd298}
+#record-source {font:14px/1.5 var(--mono);overflow-wrap:anywhere;margin-bottom:10px;scroll-margin-top:20px}
+.pair-mode,#pair-status {display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:10px 14px;margin-bottom:14px;background:var(--faint);border-radius:5px}
+.pair-mode {cursor:pointer}
+.pair-mode input {width:18px;height:18px;accent-color:var(--ink);margin:0}
+.pair-mode span {flex:1;min-width:0}
+#pair-help {margin-bottom:12px}
+.response-heading,.pair-files {display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.response-heading select {font:inherit;font-size:16px;background:var(--paper);max-width:100%;color:inherit;border:1px solid #8a9c94;padding:6px;border-radius:4px}
+#offline-pair {margin-top:16px;border-block:1px solid var(--edge);padding-bottom:4px}
+#offline-pair[open] {padding-bottom:14px}
+.pair-files {justify-content:flex-start;margin:6px 0}
+.pair-files .jump {min-height:40px}
+#pair-message:not(:empty) {margin-bottom:12px;color:var(--accent);font-size:14px}
+#pair-status {justify-content:space-between;font-size:14px}
 .record .btn,#compare {margin-top:16px}
 #compare {border-block:1px solid var(--edge)}
 #compare .jump {display:inline-block;margin:8px 0 16px}
@@ -172,5 +188,6 @@ footer {flex-wrap:wrap;gap:12px 24px}
   .sheet-top {font-size:12px}
   .sheet-top svg {width:60px}
   .sheet .btn {font-size:14px;padding:10px}
+  .entry {display:grid;grid-template-columns:minmax(0,1fr)}
   .entry .btn {font-size:14px;padding:8px 10px}
 }

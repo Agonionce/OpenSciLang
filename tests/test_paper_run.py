@@ -94,7 +94,8 @@ for trig in (2**-20, 2**-21):
                 handout = (directory / f"{n:02}-{lang}.txt").read_text("utf-8")
                 self.assertEqual((run / "prompts" / (row["id"] + ".txt")).read_bytes(), handout.encode())
                 self.assertEqual(row["input"], handout)
-        self.assertEqual(self.cli("--version").strip(), "paper-run-3")
+            self.assertEqual(json.loads((run / "run.json").read_text("utf-8"))["version"], "paper-run-3")
+        self.assertEqual(self.cli("--version").strip(), "paper-run-3.1")
 
     def test_handout_order_failures_and_translation_guard(self):
         run = self.draw("study", "--papers", "09", "1", "04")
@@ -226,6 +227,45 @@ process.stdout.write(P.promptJSONL(P.listOf(ids),template));
             info["selection"]["references"].reverse()
             manifest.write_text(json.dumps(info), "utf-8")
             self.cli("review", run, "altered", code=2)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for the website comparison")
+    def test_one_prompt_set_with_two_web_exports(self):
+        script = r"""
+const P = require("./web/papers/paper-source.js");
+const lang = process.argv[1];
+const template = require("node:fs").readFileSync("prompts/paper-"+lang+".txt","utf8").replace(/\r\n/g,"\n").trimEnd();
+const items = P.listOf([P.example,"2612.27739v1","2612.27739v2"]);
+const drafts = new Map([
+  [items[0].url,[{kind:"reply",text:"A\n首答"},{kind:"error",text:"error-note"}]],
+  [items[1].url,[{kind:"reply",text:"  "},{kind:"access",text:"access-note"}]],
+  [items[2].url,[{kind:"reply",text:"A v2"},{kind:"reply",text:"B v2"}]]
+]);
+Promise.all([0,1].map(s=>P.agentJSONL(items,template,drafts,s))).then(files=>
+  process.stdout.write(JSON.stringify([P.promptJSONL(items,template),...files])));
+"""
+        for lang in ("en", "zh"):
+            files = json.loads(subprocess.check_output(["node", "-e", script, lang], cwd=release.ROOT))
+            prompts, a, b = [self.work / (lang + suffix) for suffix in ("-prompts", "-a", "-b")]
+            for file, data in zip((prompts, a, b), files):
+                file.write_bytes(data.encode())
+            self.assertEqual(rows(a)[0]["reply"], "A\n首答")
+            self.assertEqual([r["id"] for r in rows(a)], ["paper-01", "paper-03"])
+            for name, batch, outcomes in (("a", a, ["reply", "missing", "reply"]),
+                                          ("b", b, ["error", "access", "reply"])):
+                run = self.draw(lang + name, "--lang", lang, "--prompts", prompts)
+                out = self.work / (lang + name + "-review")
+                self.cli("review", run, out, "--jsonl", batch, code=1)
+                report = json.loads((out / "summary.json").read_bytes())
+                self.assertEqual(report["total"], 3)
+                self.assertEqual(report["outcomes"], {f"paper-{n:02}": k for n, k in enumerate(outcomes, 1)})
+                html = (out / "review.html").read_text("utf-8")
+                self.assertIn(name.upper() + " v2", html)
+                for private in ("error-note", "access-note", "A v2" if name == "b" else "B v2"):
+                    self.assertNotIn(private, html)
+            wrong = rows(b)
+            wrong[1]["key"] = wrong[2]["key"]
+            b.write_bytes(("\n".join(map(json.dumps, wrong)) + "\n").encode())
+            self.cli("review", run, "wrong-edition", "--jsonl", b, code=2)
 
     @unittest.skipUnless(shutil.which("node"), "Node is required for the website comparison")
     def test_daily_papers_only_send_pinned_sources(self):

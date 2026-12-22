@@ -6,6 +6,9 @@
   const template = get("paper-" + lang).textContent;
   get("locate-link").href = new URL("zotero/locate.html?lang=" + lang,window.OSL.root);
   const input = get("identifier"), answer = get("response");
+  const second = get("response-b"), paired = get("paired");
+  const [kindA, kindB] = document.querySelectorAll("#record [data-outcome]");
+  const placeholders = [answer.placeholder,second.placeholder];
   const neutral = get("input-note").textContent;
   const drafts = new Map();
   const pool = JSON.parse(get("paper-pool").textContent);
@@ -93,16 +96,78 @@
     get("manual").value = "";
   }
 
+  function remember() {
+    if (current) drafts.set(current.url, [
+      {kind:kindA.value, text:answer.value}, {kind:kindB.value, text:second.value}
+    ]);
+    get("pair-message").textContent = "";
+  }
+
+  function progress() {
+    if (!current || !paired.checked) return;
+    const {filled,total,next} = P.pairProgress(group?.items || [current],drafts,group?.number || 1);
+    const message = t("Records · ", "已填记录 ") + filled + "/" + total;
+    if (get("pair-count").textContent !== message) get("pair-count").textContent = message;
+    get("pair-next").hidden = !next;
+  }
+
+  function mode() {
+    const on = paired.checked;
+    get("daily-paired").checked = on;
+    for (const id of ["pair-help","pair-second","pair-status","save-pair","offline-pair"]) get(id).hidden = !on;
+    get("save").hidden = on;
+    // A previously recorded failure must remain labelled when returning to solo mode.
+    kindA.hidden = get("pair-label").hidden = !on && kindA.value === "reply";
+    get("solo-label").hidden = !kindA.hidden;
+    [kindA,kindB].forEach((field,i) => {
+      const box = i ? second : answer;
+      box.placeholder = field.value === "reply" ? placeholders[i] :
+        t("Describe the failure without sensitive information.", "简要记录失败原因，去除敏感信息。");
+    });
+    get("save-pair").textContent = group ? t("All pairs · Markdown ↓","整组对照 · Markdown ↓") :
+      t("Both records · Markdown ↓","本篇对照 · Markdown ↓");
+    progress();
+  }
+
+  paired.onchange = mode;
+  get("daily-paired").onchange = event => {
+    paired.checked = event.target.checked;
+    mode();
+  };
+  get("jump-response").onclick = () => {
+    (paired.checked ? answer : paired).focus({preventScroll:true});
+    get("record-source").scrollIntoView({block:"start"});
+  };
+  answer.oninput = second.oninput = () => { remember(); progress(); };
+  kindA.onchange = kindB.onchange = () => { remember(); mode(); };
+  get("pair-next").onclick = () => {
+    const {next} = P.pairProgress(group.items,drafts,group.number);
+    if (next) {
+      openList(P.listLink(group.items,lang,next));
+      get("copy").focus({preventScroll:true});
+      get("task-heading").scrollIntoView({block:"center"});
+    }
+  };
+
   function show(item) {
-    if (current) drafts.set(current.url, answer.value);
+    remember();
     current = item;
     feedback();
     get("preview").open = get("compare").open = get("notes").open = false;
+    const figure = item?.kind === "doi" && item.id.toLowerCase() === P.example;
+    get("figure-comparison").hidden = !figure;
+    get("reference").textContent = figure ? t("Compare the loss and orbit checks ↗", "对照损失函数与轨道复算 ↗")
+      : t("View comparison ↗", "查看对照实验 ↗");
     get("notes").hidden = !doiFor(item);
     get("notes-list").replaceChildren();
     get("ready").hidden = get("record").hidden = !item;
     get("no-task").hidden = !!item;
-    answer.value = item ? drafts.get(item.url) || "" : "";
+    const replies = item && drafts.get(item.url);
+    answer.value = replies?.[0]?.text || "";
+    second.value = replies?.[1]?.text || "";
+    kindA.value = replies?.[0]?.kind || "reply";
+    kindB.value = replies?.[1]?.kind || "reply";
+    mode();
     get("task").textContent = prompt = item ? P.task(item, template) : "";
     if (!item) {
       for (const button of document.querySelectorAll("[data-id]")) button.setAttribute("aria-pressed","false");
@@ -112,6 +177,7 @@
     }
     get("source").href = item.url;
     get("source").textContent = item.label + " ↗";
+    get("record-source").textContent = (group ? group.number + "/" + group.items.length + " · " : "") + item.label;
     get("edition").textContent = P.needsEdition(item)
       ? t("This may open the latest version. Enter the arXiv ID with a version such as v1 to fix the edition.",
           "这可能指向最新版。要固定版本，请直接输入带 v1 等后缀的 arXiv 编号。")
@@ -600,6 +666,31 @@
     copy(request, t("Request copied. Use OpenSciLang MCP 0.2.0 or later.", "指令已复制，请使用 OpenSciLang MCP 0.2.0 或更高版本。"));
   };
   get("badge").onclick = () => copy(P.badge(current,lang), t("Badge copied. Paste the Markdown into your README.", "已复制徽章。把 Markdown 粘贴进你的 README。"));
-  get("save").onclick = () => save("review-" + lang + (group ? "-" + group.number : "") + ".md", P.review(current,lang,prompt,answer.value), "text/markdown");
+  get("save").onclick = () => save("review-" + lang + (group ? "-" + group.number : "") + ".md", P.review(current,lang,prompt,answer.value,kindA.value), "text/markdown");
+  get("save-pair").onclick = () => {
+    remember();
+    save("paired-review-" + lang + ".md",P.pairedReview(group?.items || [current],lang,template,drafts),"text/markdown");
+  };
+  get("pair-prompts").onclick = () => savePrompts(group?.items || [current]);
+  for (const [side,name] of ["a","b"].entries()) {
+    const button = get("pair-" + name);
+    button.onclick = async () => {
+      remember();
+      button.disabled = true;
+      const source = current;
+      try {
+        const jsonl = await P.agentJSONL(group?.items || [current],template,drafts,side);
+        if (source === current) save("agent-" + name + "-" + lang + ".jsonl",jsonl,"application/x-ndjson");
+      } catch (error) {
+        if (source === current) get("pair-message").textContent = error.paper ?
+          t("Paper " + error.paper + " exceeds 128 KiB. Keep the original in Markdown.",
+            "第 " + error.paper + " 篇的记录超过 128 KiB。请下载 Markdown 保留原文。") :
+          t("Cannot create this file. Use the HTTPS site or keep the Markdown draft.",
+            "无法生成文件。请使用 HTTPS 网站或保留 Markdown 草稿。");
+      } finally {
+        button.disabled = false;
+      }
+    };
+  }
   load();
 })();

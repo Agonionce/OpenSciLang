@@ -57,6 +57,11 @@ table {border-collapse:collapse;font-variant-numeric:tabular-nums}
  .specimen {padding:18px}
  .pair td {width:clamp(30px,8vw,54px);height:clamp(30px,8vw,54px)}
 }
+.mistake-control {display:none}
+@media(max-width:620px), (pointer:coarse) {
+ .mistake-control {display:flex;align-items:center;gap:12px;font-size:14px;white-space:nowrap}
+ .mistake-control input {flex:1}
+}
 @media(max-width:480px){
  .specimen,.detail-study {padding:16px 12px}
  .pair {gap:8px}

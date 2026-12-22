@@ -147,13 +147,14 @@ class DiscoveryTests(unittest.TestCase):
             paths, dates = [], []
             for entry in feed.findall("a:entry", ns):
                 path = entry.findtext("a:id", namespaces=ns).removeprefix(home)
-                self.assertIn(f'href="./{path}"', listing)
+                destination = "six-checks.html#frames/900" if path == "six-checks.html" else path
+                self.assertIn(f'href="./{destination}"', listing)
                 paths.append(path)
                 date = entry.findtext("a:updated", namespaces=ns)
                 datetime.strptime(date, "%Y-%m-%dT%H:%M:%SZ")
                 dates.append(date)
                 target = entry.find("a:link", ns).get("href")
-                self.assertEqual(target.replace("?lang=en", ""), home + path)
+                self.assertEqual(target.replace("?lang=en", ""), home + destination)
                 page, _, anchor = path.partition("#")
                 self.assertIn(page.removesuffix(".html"), PAGES)
                 if anchor:
@@ -166,6 +167,7 @@ class DiscoveryTests(unittest.TestCase):
                     self.assertTrue(value.strip())
                     self.assertEqual(bool(re.search(r"[\u4e00-\u9fff]", value)), zh)
             self.assertEqual(len(set(paths)), len(paths))
+            self.assertIn("six-checks.html", paths)
             self.assertGreaterEqual(len(paths), 5)
             self.assertEqual(dates, sorted(dates, reverse=True))
             self.assertEqual(feed.findtext("a:updated", namespaces=ns), dates[0])

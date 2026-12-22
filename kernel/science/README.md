@@ -2,6 +2,8 @@
 
 This verifier compares the twelve libraries and two programs in the [local review](../../evidence/rattle/kernel-review/). The [earlier hosted build](../../evidence/rattle/github-source/) covers the circuit. Each mode below has a separate evidence boundary.
 
+[Cross-host source result](../../evidence/rattle/kernel-review/) · [Run 50576926014](https://github.com/Ephemeral6/OpenSciLang/actions/runs/50576926014/job/156061293183) · [Earlier replay](../../evidence/rattle/kernel-review/hosted/)
+
 ## Offline
 
 From the project root, run `python -IB kernel/science/audit.py`. This checks 70 input files against the original receipts and fixed package digests. It constructs all 68 negative inputs and verifies their combined digest. It also regenerates expected requests and replies with integer arithmetic and checks the two ELF digests as data. It runs no compiler or ELF. Input mutations are pinned to the reviewed source bytes and line numbers. A new baseline requires a new review.
@@ -16,5 +18,7 @@ The [science workflow](../../.github/workflows/rattle-science.yml) accepts a man
 Only a completed job with a matching commit and final `SCIENCE_RESULT` line counts. In source mode, also inspect all 14 `SCIENCE_THEOREM` and 68 `SCIENCE_REJECTION` lines. Check the mode before comparing outputs. A reference calculation, a replay and a source rebuild support different claims. No mode validates the underlying physics.
 
 ## 中文
+
+[跨主机源码复现与独立回放记录](../../evidence/rattle/kernel-review/)
 
 离线检查核对输入，重建 68 个错误变体并重算参考输出。默认托管模式还会运行两份固定摘要的程序，核对完整输入和残帧。只有单独选择源码模式并取得完整成功回执，才能说明在另一台主机上重新检查了 14 个目标的定理。编译器和物理前提仍在证明范围之外。

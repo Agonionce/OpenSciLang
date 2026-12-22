@@ -1,6 +1,8 @@
 .experiment,.lab-notes {display:grid;grid-template-columns:minmax(0,0.86fr) minmax(0,1.14fr);align-items:center;gap:clamp(36px,6vw,86px);padding:clamp(36px,4vw,64px) 0}
-.experiment h1 {max-width:14ch;line-height:1.09;font-size:clamp(44px,5vw,72px);text-wrap:balance}
-:lang(zh) .experiment h1 {font-size:clamp(42px,4.5vw,65px);max-width:8em;line-height:1.25;letter-spacing:0}
+.experiment {padding-top:var(--page-start)}
+.experiment h1 {max-width:14ch;line-height:1.09;text-wrap:balance}
+:lang(zh) .experiment h1 {max-width:10em;line-height:1.25;letter-spacing:0;text-wrap:pretty}
+:lang(zh) .experiment h1 span {display:inline-block}
 .intro {font-size:clamp(17px,1.42vw,21px);max-width:46ch;line-height:1.62}
 .probe-inputs {margin-top:30px}
 .probe-inputs div,.legend,.result {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px}
@@ -8,7 +10,7 @@
 .probe-inputs output,.readings strong,.result b {font-family:var(--mono);font-variant-numeric:tabular-nums}
 .probe-inputs output {font-size:1.05em}
 .probe-inputs input[type=range] {display:block;margin:0 0 8px;width:100%;height:40px;background:linear-gradient(to right,var(--accent) var(--position),#c7cebf var(--position)) center/100% 4px no-repeat;cursor:pointer}
-#reset-lab,.lab-notes a,footer a {text-decoration:underline;text-underline-offset:4px;text-decoration-color:#a6ada0}
+#reset-lab,.lab-notes a,footer a {text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--edge-strong)}
 #reset-lab,.note,#copy-state {font-size:14px;color:var(--muted)}
 .lab-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px}
 #copy-window {font-size:15px;font-weight:600;border:1px solid var(--ink);border-radius:4px;padding:6px 13px}
@@ -57,13 +59,13 @@ footer {justify-content:space-between;gap:18px;flex-wrap:wrap}
  .instrument {padding:24px}
 }
 @media(max-width:550px) {
- .experiment {padding:24px 0 36px;gap:16px}
- .experiment h1,:lang(zh) .experiment h1 {font-size:36px;margin:11px 0}
+ .experiment {padding:var(--page-start) 0 36px;gap:16px}
+ .experiment h1,:lang(zh) .experiment h1 {margin:11px 0}
  .intro {font-size:16px}
  .probe-inputs div {font-size:14px}
  .probe-inputs input[type=range] {margin-bottom:0}
  .instrument {padding:15px}
- .instrument text {font-size:25px}
+ .instrument text {font-size:32px}
  .axis {font-size:12px}
  .legend {font-size:14px;gap:8px 16px;margin-bottom:12px}
  .legend span::before {width:18px}

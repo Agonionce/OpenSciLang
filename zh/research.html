@@ -26,6 +26,7 @@
   <link rel="icon" href="../art/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../web/shared/site.css">
   <link rel="stylesheet" href="../web/research/research.css">
+  <script defer src="../web/shared/skill-setup.js"></script>
   <script defer src="../web/shared/lang.js"></script>
   <script defer src="../web/research/rules.js"></script>
   <script defer src="../web/research/agent-data.js"></script>
@@ -70,172 +71,10 @@
     <section class="intro">
       <div>
         <p class="eyebrow"><span class="seal"></span><span>AGENT 科学挑战　/　公开试行版</span></p>
-        <h1>Agent 的结论经得起复核吗？</h1>
+        <h1><span>Agent 的结论</span><span>经得起复核吗？</span></h1>
       </div>
-      <p><span>任选一级，复制题目给 Agent。前四级可在本地核验数学结果，论文审计需要独立复核。</span>
-        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/research.md">评审协议与命令行 ↗</a>
-        <a class="jump" href="./casebook.html#draw">抽一份原文，独立复核后再看投稿 →</a>
-        <a class="jump" href="./metrics.html">论文复核 · 99.02% 与 0.97 能同时成立吗？ →</a>
-        <a class="jump" href="./one-degree.html#agent">连续优化 · 只升温一度，如何区分两种模型？ →</a>
-        <a class="jump" href="./afterglow.html#agent-proof">L4 加试 · 余辉能有多亮？ →</a>
-        <a class="jump" href="./replay.html#pair-decay">隐藏模型名称，对照两份首答 →</a>
-        <a class="jump" href="./replay.html#run">复核六份 Agent 首答 →</a></p>
+      <p>任选一级，复制题目给 Agent。前四级可在本地核验数学结果，论文审计需要独立复核。</p>
     </section>
-    <details id="mcp">
-      <summary><span>安装 Agent 插件或接入 MCP</span><small>Codex · Claude · VS Code · Cursor</small></summary>
-      <div class="mcp-start">
-        <details id="mcp-check">
-          <summary>无需编辑器，先在本机自检</summary>
-          <div class="mcp-test">
-            <div>
-              <p>核对 SHA-256，完整解压，在解压目录运行。需要 Node.js 20 或更高版本。</p>
-              <div class="mcp-buttons">
-                <a class="btn primary" id="check-zip" href="../mcp/clients/openscilang-check-0.2.0.zip" download>下载自检包 · ZIP ↓</a>
-                <a class="jump" href="../mcp/clients/openscilang-check-0.2.0.zip.sha256" download>SHA-256 ↓</a>
-                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/mcp/clients/check.cjs">查看源码 ↗</a>
-              </div>
-              <div class="check-cmd">
-                <code id="check-command">node check.cjs zh</code>
-                <button class="jump" id="copy-check" type="button" hidden>复制命令</button>
-              </div>
-            </div>
-            <div>
-              <p>核对终端返回的三项结果</p>
-              <ul>
-                <li>OpenSciLang MCP 0.2.0 返回 6 个工具。</li>
-                <li>L3 · <code>mixed-samples</code> + <code>tank-order</code></li>
-                <li><span>文献链接保留版本号</span> · <code>1109.4897v2</code></li>
-              </ul>
-              <p>自检在本机启动并关闭包内服务。无需联网或调用模型，不改配置。要核对客户端连接，请继续完成下方两步。</p>
-            </div>
-          </div>
-        </details>
-        <button class="jump" type="button" id="share-setup" hidden>复制接入链接</button>
-      </div>
-      <div class="connect">
-        <div>
-          <label for="mcp-client">1　选择客户端</label>
-          <select id="mcp-client">
-            <option value="codex-plugin">Codex CLI · 插件</option>
-            <option value="claude-plugin">Claude Code · 插件</option>
-            <option value="codex" selected>Codex CLI · 仅 MCP</option>
-            <option value="claude">Claude Code · 仅 MCP</option>
-            <option value="desktop">Claude Desktop</option>
-            <option value="copilot">VS Code · Copilot</option>
-            <option value="vscode">VS Code · 编辑器管理</option>
-            <option value="cursor">Cursor / Grok Build</option>
-            <option value="docker">Docker · 本地 JSON</option>
-            <option value="json">其他客户端 · JSON</option>
-          </select>
-          <div id="mcp-cli">
-            <div id="mcp-container" hidden>
-              <p>先在终端构建一次。需要能运行 Linux 容器的 Docker 和网络连接。</p>
-              <pre id="mcp-build"></pre>
-              <div class="mcp-buttons">
-                <button class="btn" type="button" id="copy-build">复制构建命令</button>
-                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/a6180d67e61d2a2a0526ba3ed90681bdb627842a/Dockerfile">查看 Dockerfile ↗</a>
-              </div>
-              <p>构建成功后，将 openscilang 项合并到客户端的 mcpServers 中。工具容器运行时只读且禁用外网。客户端仍可能联网。</p>
-            </div>
-            <div id="native-guide" hidden>
-              <label for="native-source">安装来源</label>
-              <select id="native-source">
-                <option value="github">GitHub 仓库 · 需要 Git</option>
-                <option value="zip">本地 ZIP · 固定版本 0.3.0</option>
-              </select>
-              <div id="native-zip" hidden>
-                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip">下载插件 ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip.sha256">SHA-256</a>
-                <p><span>核对 SHA-256 后完整解压，保留</span> <code>openscilang-plugin-0.3.0</code> <span>目录，在其上一级目录打开终端。</span></p>
-              </div>
-              <p>需要 Node.js 20+ 和支持插件的客户端。核对来源后运行命令，重新打开客户端。已有 OpenSciLang MCP 时请只保留一种接入方式。</p>
-              <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins">查看插件内容和卸载方法 ↗</a>
-            </div>
-            <div id="mcp-editor" hidden>
-              <p><span>在项目根目录使用</span> <code id="mcp-path"></code></p>
-              <p id="mcp-guidance"></p>
-            </div>
-            <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz openscilang-mcp</pre>
-            <div class="mcp-buttons">
-              <a class="btn primary" id="open-editor" hidden></a>
-              <button class="btn" type="button" id="copy-command">复制配置</button>
-              <button class="btn" type="button" id="save-config" hidden>下载 JSON ↓</button>
-            </div>
-            <p id="mcp-fetch"><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
-            <p id="native-skills" hidden><span>插件已包含六个本机工具和两个技能</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
-          </div>
-          <details id="mcp-local" hidden>
-            <summary>在本地启动，跳过 npx</summary>
-            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip">下载编辑器离线包 ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip.sha256">SHA-256</a></p>
-            <p>核对校验和后完整解压到固定目录。在该目录用 Node.js 20+ 运行下方命令。它只打印配置。</p>
-            <pre id="local-command"></pre>
-            <p>把输出中的 openscilang 项合并到上方所示项目文件。绝对路径可能含本机用户名，请勿公开。</p>
-          </details>
-          <div id="mcp-desktop" hidden>
-            <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb">下载桌面扩展 ↓</a>
-            <p>在 Claude Desktop 扩展的高级设置中安装下载的 .mcpb。此包未签名，组织策略可能限制安装。</p>
-          </div>
-          <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">源码、校验和与移除步骤 ↗</a> · <a class="jump" href="https://registry.modelcontextprotocol.io/?q=OpenSciLang">MCP 官方目录 ↗</a></p>
-        </div>
-        <div>
-          <label for="mcp-task">2　新开对话，试一次</label>
-          <select id="mcp-task">
-            <option value="challenge">L3 · 混合样本实验</option>
-            <option value="probe">检查连接 · 只读取两道题的编号</option>
-            <option value="proof">L4 · 证明周期网格上的最优界</option>
-            <option value="reference">指定论文 · DOI 或 arXiv 版本</option>
-            <option value="paper">独立审读 · 随机抽取原文</option>
-          </select>
-          <pre id="mcp-example">用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？</pre>
-          <button class="btn" type="button" id="copy-example">复制试用提示词</button>
-          <p id="reference-result" hidden><span>核对返回链接的末尾是否为 1109.4897v2。使用自己的论文时，</span><a class="jump" href="./paper.html">输入编号，点「复制 MCP 审读指令」 →</a></p>
-          <p id="probe-result" hidden><span>在客户端核对实际工具调用，结果应包含</span> <code>mixed-samples</code> <span>和</span> <code>tank-order</code>. <button class="jump" id="next-mcp" type="button">下一步，试试混合样本实验 →</button></p>
-          <p id="proof-result" hidden>证书通过后，仍要复核推导是否覆盖任意网格和实数状态。</p>
-          <p>工具在本机核验。查阅文献需要另行访问原文。L5 只查格式，科学结论需独立复核。</p>
-        </div>
-      </div>
-      <noscript><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">查看其他客户端的安装步骤</a></noscript>
-    </details>
-    <details id="skill">
-      <summary><span>让 Agent 复算自己的论文</span><small>Codex · Claude Code</small></summary>
-      <div class="connect">
-        <div>
-          <label for="skill-client">1　安装到当前项目</label>
-          <select id="skill-client" disabled>
-            <option value="codex">Codex</option>
-            <option value="claude-code">Claude Code</option>
-          </select>
-          <label for="skill-source">安装来源</label>
-          <select id="skill-source" disabled>
-            <option value="repo">GitHub · Ephemeral6/OpenSciLang</option>
-            <option value="site" selected>项目网站 · 只下载技能</option>
-          </select>
-          <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
-          <button class="btn primary" type="button" id="copy-skill" hidden>复制安装命令</button>
-          <p>先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。</p>
-          <p id="skill-privacy">先用合成数据试跑。独立脚本离线计算，不把指标写进链接。对话内容可能会发给模型服务商，敏感报告请在本机终端复算。</p>
-          <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看源码 ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json">索引与校验值</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install">手动安装与移除 ↗</a></p>
-        </div>
-        <div>
-          <p><a class="jump" href="./paper.html">无需安装，直接用 DOI 或 arXiv 编号生成题面 →</a></p>
-          <label for="skill-task">2　新开对话，选择复核任务</label>
-          <select id="skill-task" disabled>
-            <option value="report">复算一份满分报告 · 合成示例</option>
-            <option value="figure9">从图 9 复算行星检测的两项指标</option>
-            <option value="digits">从精确率和召回率反推手写数字识别结果</option>
-            <option value="diffusion">独立审读 · 一篇扩散方程论文</option>
-            <option value="paper">复核自己提供的论文</option>
-            <option value="draw">从 79 份来源中抽一道独立审读题</option>
-          </select>
-          <pre id="skill-example">使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。</pre>
-          <button class="btn" type="button" id="copy-skill-example" hidden>复制题面</button>
-          <p id="skill-review" hidden><a class="jump" href="https://www.mdpi.com/2227-7390/14/2/285">打开论文 ↗</a> · <a class="jump" id="skill-comparison" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/README.md">保存首答后，对照两份独立审读与复算 ↗</a></p>
-          <p id="skill-check"><a class="jump" href="./classification-report.html">保留首答后，在浏览器中复核 →</a></p>
-          <p id="skill-figure9" hidden><a class="jump" href="./metrics.html#m1/nearest/2938/2475/150227">保存首答后，复算图 9 并检验舍入范围 →</a></p>
-          <p id="skill-digits" hidden><a class="jump" href="./precision-recall.html#pr1/rounded/899/0.94/0.92/-/-">保留首答后，比较两种舍入规则 →</a></p>
-          <p>脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。</p>
-        </div>
-      </div>
-    </details>
     <nav id="levels" aria-label="难度等级">
       <a href="#starter" data-level="1">
         <b>L1</b><svg aria-hidden="true" viewBox="0 0 60 38"><path d="M6 28H22V19H39V10H55"/><circle cx="39" cy="19" r="4"/></svg>
@@ -423,6 +262,8 @@
           <p class="small"><span>支持打开链接的 Agent 可以直接读取</span> <a class="jump" id="plain-prompt" target="_blank" rel="noopener noreferrer">本题纯文本 ↗</a><span>。仅发送该文件。评审页含复核提示。</span></p>
           <p class="small">从上方九篇文献中任选一篇。只把复制的题面和对应版本的论文交给新会话。记录使用的模型、工具和预算，首答前不给反馈。</p>
           <p><a class="jump" href="./paper-audits.html">九份题面、扫码题单与 JSONL →</a></p>
+          <p><a class="jump" href="./dublin.html">L5 加试 · 都柏林港的潮位真的涨了 199 毫米吗？ →</a></p>
+          <p class="small"><span>L5 加试 · 双中子星盘质量</span> · <a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/prompts/bns-disk-zh.txt">独立复核题面 ↗</a> · <a class="jump" href="./bns-disk.html">首答后对照表 1 →</a></p>
           <p><a class="jump" href="./paper.html#daily">换一组题，盲读三篇 arXiv 初版 →</a></p>
           <p class="small"><a class="jump" data-paper-run href="https://ephemeral6.github.io/OpenSciLang/casebook/pilot/review.html?lang=zh#ref-bcfed489d60c">打开三篇论文的双人评审表 →</a> · <a class="jump" data-paper-run href="https://github.com/Ephemeral6/OpenSciLang/blob/main/casebook/RUN.md#中文">批量抽题与复核 ↗</a></p>
           <label for="audit-response">首答原文</label>
@@ -533,6 +374,184 @@
         </aside>
       </div>
     </section>
+    <details id="mcp">
+      <summary><span>安装 Agent 插件或接入 MCP</span><small>Codex · Claude · VS Code · Cursor</small></summary>
+      <div class="mcp-start">
+        <details id="mcp-check">
+          <summary>无需编辑器，先在本机自检</summary>
+          <div class="mcp-test">
+            <div>
+              <p>核对 SHA-256，完整解压，在解压目录运行。需要 Node.js 20 或更高版本。</p>
+              <div class="mcp-buttons">
+                <a class="btn primary" id="check-zip" href="../mcp/clients/openscilang-check-0.2.0.zip" download>下载自检包 · ZIP ↓</a>
+                <a class="jump" href="../mcp/clients/openscilang-check-0.2.0.zip.sha256" download>SHA-256 ↓</a>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/mcp/clients/check.cjs">查看源码 ↗</a>
+              </div>
+              <div class="check-cmd">
+                <code id="check-command">node check.cjs zh</code>
+                <button class="jump" id="copy-check" type="button" hidden>复制命令</button>
+              </div>
+            </div>
+            <div>
+              <p>核对终端返回的三项结果</p>
+              <ul>
+                <li>OpenSciLang MCP 0.2.0 返回 6 个工具。</li>
+                <li>L3 · <code>mixed-samples</code> + <code>tank-order</code></li>
+                <li><span>文献链接保留版本号</span> · <code>1109.4897v2</code></li>
+              </ul>
+              <p>自检在本机启动并关闭包内服务。无需联网或调用模型，不改配置。要核对客户端连接，请继续完成下方两步。</p>
+            </div>
+          </div>
+        </details>
+        <button class="jump" type="button" id="share-setup" hidden>复制接入链接</button>
+      </div>
+      <div class="connect">
+        <div>
+          <label for="mcp-client">1　选择客户端</label>
+          <select id="mcp-client">
+            <option value="codex-plugin">Codex CLI · 插件</option>
+            <option value="claude-plugin">Claude Code · 插件</option>
+            <option value="codex" selected>Codex CLI · 仅 MCP</option>
+            <option value="claude">Claude Code · 仅 MCP</option>
+            <option value="desktop">Claude Desktop</option>
+            <option value="copilot">VS Code · Copilot</option>
+            <option value="vscode">VS Code · 编辑器管理</option>
+            <option value="cursor">Cursor / Grok Build</option>
+            <option value="docker">Docker · 本地 JSON</option>
+            <option value="json">其他客户端 · JSON</option>
+          </select>
+          <div id="mcp-cli">
+            <div id="mcp-container" hidden>
+              <p>先在终端构建一次。需要能运行 Linux 容器的 Docker 和网络连接。</p>
+              <pre id="mcp-build"></pre>
+              <div class="mcp-buttons">
+                <button class="btn" type="button" id="copy-build">复制构建命令</button>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/a6180d67e61d2a2a0526ba3ed90681bdb627842a/Dockerfile">查看 Dockerfile ↗</a>
+              </div>
+              <p>构建成功后，将 openscilang 项合并到客户端的 mcpServers 中。工具容器运行时只读且禁用外网。客户端仍可能联网。</p>
+            </div>
+            <div id="native-guide" hidden>
+              <label for="native-source">安装来源</label>
+              <select id="native-source">
+                <option value="github">GitHub 仓库 · 需要 Git</option>
+                <option value="zip">本地 ZIP · 固定版本 0.3.0</option>
+              </select>
+              <div id="native-zip" hidden>
+                <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip">下载插件 ZIP ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/plugin-0.3.0/openscilang-plugin-0.3.0.zip.sha256">SHA-256</a>
+                <p><span>核对 SHA-256 后完整解压，保留</span> <code>openscilang-plugin-0.3.0</code> <span>目录，在其上一级目录打开终端。</span></p>
+              </div>
+              <p>需要 Node.js 20+ 和支持插件的客户端。核对来源后运行命令，重新打开客户端。已有 OpenSciLang MCP 时请只保留一种接入方式。</p>
+              <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/plugins">查看插件内容和卸载方法 ↗</a>
+            </div>
+            <div id="mcp-editor" hidden>
+              <p><span>在项目根目录使用</span> <code id="mcp-path"></code></p>
+              <p id="mcp-guidance"></p>
+            </div>
+            <pre id="mcp-command">codex mcp add openscilang -- npx -y --ignore-scripts --package=https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-mcp-0.2.0.tgz openscilang-mcp</pre>
+            <div class="mcp-buttons">
+              <a class="btn primary" id="open-editor" hidden></a>
+              <button class="btn" type="button" id="copy-command">复制配置</button>
+              <button class="btn" type="button" id="save-config" hidden>下载 JSON ↓</button>
+            </div>
+            <p id="mcp-fetch"><span>需要 Node.js 20 或更高版本。首次启动会从 GitHub 下载。</span> <a class="jump" id="mcp-offline-guide" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp#offline-setup">下载超时？试试离线启动 ↗</a></p>
+            <p id="native-skills" hidden><span>插件已包含六个本机工具和两个技能</span> · <code>paper-referee</code> · <code>science-challenge</code></p>
+          </div>
+          <details id="mcp-local" hidden>
+            <summary>在本地启动，跳过 npx</summary>
+            <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip">下载编辑器离线包 ↓</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-editors-0.2.0.zip.sha256">SHA-256</a></p>
+            <p>核对校验和后完整解压到固定目录。在该目录用 Node.js 20+ 运行下方命令。它只打印配置。</p>
+            <pre id="local-command"></pre>
+            <p>把输出中的 openscilang 项合并到上方所示项目文件。绝对路径可能含本机用户名，请勿公开。</p>
+          </details>
+          <div id="mcp-desktop" hidden>
+            <a class="btn primary" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/mcp-0.2.0/openscilang-0.2.0.mcpb">下载桌面扩展 ↓</a>
+            <p>在 Claude Desktop 扩展的高级设置中安装下载的 .mcpb。此包未签名，组织策略可能限制安装。</p>
+          </div>
+          <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">源码、校验和与移除步骤 ↗</a> · <a class="jump" href="https://registry.modelcontextprotocol.io/?q=OpenSciLang">MCP 官方目录 ↗</a></p>
+        </div>
+        <div>
+          <label for="mcp-task">2　新开对话，试一次</label>
+          <select id="mcp-task">
+            <option value="challenge">L3 · 混合样本实验</option>
+            <option value="probe">检查连接 · 只读取两道题的编号</option>
+            <option value="proof">L4 · 证明周期网格上的最优界</option>
+            <option value="reference">指定论文 · DOI 或 arXiv 版本</option>
+            <option value="paper">独立审读 · 随机抽取原文</option>
+          </select>
+          <pre id="mcp-example">用 OpenSciLang 的 get_challenge 取 mixed-samples 中文题面，独立求解并保留首答。接着调用 check_submission 检查证书。哪些推导仍需人工复核？</pre>
+          <button class="btn" type="button" id="copy-example">复制试用提示词</button>
+          <p id="reference-result" hidden><span>核对返回链接的末尾是否为 1109.4897v2。使用自己的论文时，</span><a class="jump" href="./paper.html">输入编号，点「复制 MCP 审读指令」 →</a></p>
+          <p id="probe-result" hidden><span>在客户端核对实际工具调用，结果应包含</span> <code>mixed-samples</code> <span>和</span> <code>tank-order</code>. <button class="jump" id="next-mcp" type="button">下一步，试试混合样本实验 →</button></p>
+          <p id="proof-result" hidden>证书通过后，仍要复核推导是否覆盖任意网格和实数状态。</p>
+          <p>工具在本机核验。查阅文献需要另行访问原文。L5 只查格式，科学结论需独立复核。</p>
+        </div>
+      </div>
+      <noscript><a href="https://github.com/Ephemeral6/OpenSciLang/tree/main/mcp">查看其他客户端的安装步骤</a></noscript>
+    </details>
+    <details id="skill">
+      <summary><span>让 Agent 复算自己的论文</span><small>6 种客户端</small></summary>
+      <div class="connect">
+        <div>
+          <label for="skill-client">1　安装到当前项目</label>
+          <select id="skill-client" data-skill-client disabled>
+            <option value="codex">Codex</option>
+            <option value="claude-code">Claude Code</option>
+          </select>
+          <p id="skill-gemini" hidden><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/plugins/README.md#gemini-cli">还需要六个 MCP 工具？可改装已含技能的 Gemini 扩展 ↗</a></p>
+          <label for="skill-source">安装来源</label>
+          <select id="skill-source" disabled>
+            <option value="repo">GitHub · OpenSciLang</option>
+            <option value="site" selected>项目网站 · 只下载技能</option>
+          </select>
+          <pre id="skill-command">npx skills add https://ephemeral6.github.io/OpenSciLang --skill openscilang --agent codex</pre>
+          <div class="mcp-buttons">
+            <button class="btn primary" type="button" id="copy-skill" hidden>复制安装命令</button>
+            <button class="btn" type="button" id="share-skill" hidden>复制接入与题面链接</button>
+          </div>
+          <p>先查看源码。用 Node.js 在项目目录运行命令。GitHub 方式会克隆仓库，官网方式只下载技能。复算用 Python 3.11 以上版本的标准库。</p>
+          <details id="skill-test">
+            <summary>离线验证安装，无需模型</summary>
+            <p>在同一项目目录运行。合成报告的每项得分都是 1.00，仍有 2,500 种相容的混淆矩阵，错误数从 0 到 98。</p>
+            <pre id="verify-skill-command">python -I .agents/skills/openscilang/scripts/lab.py reconstruct --demo --json</pre>
+            <button class="btn" type="button" id="verify-skill-copy" hidden>复制验证命令</button>
+          </details>
+          <p id="skill-privacy">脚本离线计算。分享链接只记录语言、客户端、安装来源和题目。模型服务商可能收到对话内容，敏感报告请在本机终端复算。</p>
+          <p><a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/skills/openscilang">查看源码 ↗</a> · <a class="jump" href="https://ephemeral6.github.io/OpenSciLang/.well-known/agent-skills/index.json">索引与校验值</a> · <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/lab.md#install">手动安装与移除 ↗</a></p>
+        </div>
+        <div>
+          <p><a class="jump" href="./paper.html">无需安装，直接用 DOI 或 arXiv 编号生成题面 →</a></p>
+          <label for="skill-task">2　新开对话，选择复核任务</label>
+          <select id="skill-task" disabled>
+            <option value="report">复算一份满分报告 · 合成示例</option>
+            <option value="figure9">图 9 · 行星检测的两项指标</option>
+            <option value="digits">反推手写数字识别准确率</option>
+            <option value="diffusion">独立审读 · 一篇扩散方程论文</option>
+            <option value="paper">复核自己提供的论文</option>
+            <option value="draw">从 79 份来源中抽一道独立审读题</option>
+          </select>
+          <pre id="skill-example">使用 openscilang 技能，运行内置的 reconstruct --demo --json。报告中每个分数都显示 1.00。求相容混淆矩阵的总数和错误数的精确范围。构造错误最多的矩阵，并独立证明再多一次错误为何不可行。</pre>
+          <button class="btn" type="button" id="copy-skill-example" hidden>复制题面</button>
+          <p id="skill-review" hidden><a class="jump" href="https://www.mdpi.com/2227-7390/14/2/285">打开论文 ↗</a> · <a class="jump" id="skill-comparison" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/diffusion/README.md">保存首答后，对照两份独立审读与复算 ↗</a></p>
+          <p id="skill-check"><a class="jump" href="./classification-report.html">保留首答后，在浏览器中复核 →</a></p>
+          <p id="skill-figure9" hidden><a class="jump" href="./metrics.html#m1/nearest/2938/2475/150227">保存首答后，复算图 9 并检验舍入范围 →</a></p>
+          <p id="skill-digits" hidden><a class="jump" href="./precision-recall.html#pr1/rounded/899/0.94/0.92/-/-">保留首答后，比较两种舍入规则 →</a></p>
+          <p>脚本可离线运行。模型处理附件的方式取决于所用客户端。请勿发送未经许可的私密材料。</p>
+        </div>
+      </div>
+    </details>
+    <details class="related">
+      <summary>评审协议与相关工具</summary>
+      <div class="related-links">
+        <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/docs/research.md">评审协议与命令行 ↗</a>
+        <a class="jump" href="./casebook.html#draw">抽一份原文，独立复核后再看投稿 →</a>
+        <a class="jump" href="./metrics.html">论文复核 · 99.02% 与 0.97 能同时成立吗？ →</a>
+        <a class="jump" href="./one-degree.html#agent">连续优化 · 只升温一度，如何区分两种模型？ →</a>
+        <a class="jump" href="./afterglow.html#agent-proof">L4 加试 · 余辉能有多亮？ →</a>
+        <p><a class="jump" href="./heat-dissipation.html#stationary">L4 加试 · 10¹⁸ 段的杆，舍入后还能降温吗？ →</a></p>
+        <a class="jump" href="./replay.html#pair-decay">隐藏模型名称，对照两份首答 →</a>
+        <a class="jump" href="./replay.html#run">复核六份 Agent 首答 →</a>
+      </div>
+    </details>
     <div class="archives">
       <span>做独立测试时，只给 Agent 纯题面包。评审工具包含参考解。</span>
       <a class="jump" href="https://github.com/Ephemeral6/OpenSciLang/releases/download/research-1.0/openscilang-prompts-1.0.zip">纯题面包 ↓</a>

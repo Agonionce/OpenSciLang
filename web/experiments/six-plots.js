@@ -18,7 +18,7 @@
     let svg = "";
     // Each dip marks a valley. Only the horizontal position represents data.
     for (const [offset,y,label] of [[-440,45,"CH₄"], [0,119,"N₂"], [v,193,"He"]]) {
-      svg += text(9,y-2,label,chalk,"start",19) + text(9,y+19,signed(offset)+" pm",faint,"start",15);
+      svg += text(9,y-6,label,chalk,"start",19) + text(9,y+21,signed(offset)+" pm",faint,"start",15);
       const points = [];
       for (let w=-2000; w<=2000; w+=10) {
         const nearest = w - offset - Math.round((w-offset)/1700)*1700;
@@ -33,6 +33,12 @@
       svg += line(X(-440),45,x,193,sand,3,"6 5") + point(x,193,sand,9);
     }
     for (const pos of r.last) svg += point(X(pos),193,mint,5);
+    if (r.match==="both-shifted") {
+      // Both estimated endpoints coincide. Mark the known synthetic valley separately.
+      const x = X(v);
+      svg += text(x,152,t("Original","原谷"),chalk,"middle",17)
+        + line(x,158,x,184,chalk,2) + line(x-5,178,x,185,chalk,2) + line(x+5,178,x,185,chalk,2);
+    }
     svg += point(X(-440),45,chalk) + point(X(0),119,mint,6);
     svg += line(100,230,131,230,mint,3) + text(140,236,t("via N₂","经氮气"),mint,"start");
     svg += line(302,230,333,230,sand,3,"6 4") + text(342,236,t("skip N₂","跳过氮气"),sand,"start");
@@ -56,7 +62,7 @@
 
   function drag(r,v,t) {
     const y = c => 117 - (c-.7)*1030;
-    let svg = text(12,19,"C",faint,"start");
+    let svg = text(72,21,"C",faint,"start");
     for(const c of [.62,.7,.78]) svg += text(55,y(c)+5,fixed(c,2),faint,"end") + line(68,y(c),498,y(c),faint,1,"3 5");
     const curve = Array.from({length:101},(_,i)=>[72+4.14*i,y(M.coefficient(7.95+5.11*i/100,r.bend))]);
     svg += poly(curve,mint,4) + line(72,117,160,y(.7+r.bend*88/414),sand,3,"7 4");
@@ -96,7 +102,8 @@
   }
 
   function energy(r,v,t) {
-    const X = n => 94 + n*458;
+    // Leave the label column clear at the larger mobile type size.
+    const X = n => 130 + n*458;
     let svg = text(94,25,t("Components of energy (m²/s²)","能量分量 (m²/s²)"),faint,"start");
     for(const [label,y,w,k] of [[t("Stored","存档"),80,r.w,"W"],[t("Estimate","估算"),166,r.v,"V"]]) {
       svg += text(8,y+5,label,chalk,"start");

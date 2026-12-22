@@ -93,6 +93,7 @@
   .legend {font-size:11px;letter-spacing:0;gap:4px}
   .display {padding:18px 14px 12px}
   #cycle {margin:12px 0}
+  .rate-label {font-size:20px}
   #grid button {font-size:15px}
   #grid .long {font-size:12px}
   #tables .wide td {font-size:13px}

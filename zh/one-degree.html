@@ -29,7 +29,7 @@
   <script defer src="../web/shared/lang.js"></script>
   <script defer src="../web/experiments/one-degree.js"></script>
 </head>
-<body>
+<body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
       <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
@@ -56,7 +56,7 @@
     <section class="experiment" aria-labelledby="headline">
       <div class="setup">
         <p class="eyebrow"><i class="seal"></i><span>社区实验　/　储热</span></p>
-        <h1 id="headline">只升温 1 °C，从几度开始测？</h1>
+        <h1 id="headline"><span>只升温 1 °C，</span><span>从几度开始测？</span></h1>
         <p class="intro">把 2 kg 材料从 44 °C 加热到 50 °C，两种熔化模型预测的吸热量分别为 443.6 kJ 和 443.4 kJ。若只升温 1 °C，从几度开始能让预测值相差最大？</p>
         <div class="probe-inputs">
           <div><label for="probe">测量温区</label><output id="from" for="probe">46.00 → 47.00 °C</output></div>
@@ -77,11 +77,11 @@
           <span class="key-b">B　46–48 °C</span>
         </div>
         <p class="axis">升高 1 °C 所需热量（kJ）</p>
-        <svg viewBox="0 0 680 278" role="img" aria-labelledby="chart-desc">
+        <svg viewBox="-20 0 700 298" role="img" aria-labelledby="chart-desc">
           <desc id="chart-desc">横轴为起始温度（°C），纵轴为升温 1 °C 所需的热量（kJ）。</desc>
           <path d="M50 42H652M50 142H652M50 242H652" class="gridline"/>
-          <text x="22" y="49">200</text><text x="22" y="149">100</text><text x="22" y="249">0</text>
-          <text x="50" y="267">43</text><text x="136" y="267">44</text><text x="222" y="267">45</text><text x="308" y="267">46</text><text x="394" y="267">47</text><text x="480" y="267">48</text><text x="566" y="267">49</text><text x="652" y="267">50</text>
+          <text x="12" y="49">200</text><text x="12" y="149">100</text><text x="12" y="249">0</text>
+          <g transform="translate(0 12)"><text x="50" y="267">43</text><text x="136" y="267">44</text><text x="222" y="267">45</text><text x="308" y="267">46</text><text x="394" y="267">47</text><text x="480" y="267">48</text><text x="566" y="267">49</text><text x="652" y="267">50</text></g>
           <rect id="band" y="12" height="230"/>
           <polyline id="curve-a" points="50,238.2 136,238.2 222,28.1 308,28.1 394,238 652,238"/>
           <polyline id="curve-b" points="50,238.2 222,238.2 308,28.1 394,28.1 480,238 652,238"/>

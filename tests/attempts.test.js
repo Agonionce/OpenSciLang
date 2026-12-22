@@ -161,6 +161,14 @@ test("CLI replays the published file from a different directory", () => {
   assert.equal(cli("check","zh",input).status,2);
   assert.equal(R.open(cli("packet","en",input,"entropy-flux").stdout,"en").id,"entropy-flux");
   assert.deepEqual(cli("tasks","zh").stdout.trim().split("\n").map(s=>JSON.parse(s)),A.tasks("zh"));
+  for (const args of [[], ["--help"], ["tasks"], ["unknown"], ["check", "en"]]) {
+    const r = cli(...args);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /node attempts\.cjs tasks en\|zh/);
+  }
+  const badLang = cli("tasks", "fr");
+  assert.equal(badLang.status, 2);
+  assert.match(badLang.stderr, /Use en or zh/);
 });
 
 test("the browser and the bilingual sites include review and pilot links", () => {

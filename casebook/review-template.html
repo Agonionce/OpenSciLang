@@ -31,7 +31,11 @@ a{text-underline-offset:4px}
 .counts{justify-content:flex-start;gap:8px 28px;border-block:1px solid var(--edge);padding:13px 0;margin:22px 0}
 .counts b{font:700 24px var(--serif);color:var(--ink);margin-right:7px}
 .toolbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin-bottom:28px}
-#source{width:100%;text-overflow:ellipsis}
+/* Keep the native picker and let the selected citation wrap above its text. */
+.picker{display:grid;min-width:0}
+#source,#selection{grid-area:1/1;min-width:0}
+#source{width:100%;height:100%}
+#selection{position:relative;pointer-events:none;overflow-wrap:anywhere;margin:2px 24px 2px 2px;padding:7px 0 7px 9px;background:#fffef9}
 #source-url{font-weight:600;font-size:15px}
 .split{display:grid;grid-template-columns:1.25fr 1fr;align-items:start;gap:clamp(24px,4vw,56px)}
 article{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;padding-right:14px;scrollbar-color:#a8b4aa transparent}
@@ -44,7 +48,7 @@ article details{margin:15px 0;border-block:1px solid var(--edge)}
 #worksheet{border-top:3px solid var(--ink);padding-top:16px}
 #worksheet>p{margin-top:8px}
 .criterion{margin-top:18px;padding-top:15px;border-top:1px solid var(--edge)}
-.criterion select{font-size:15px}
+.criterion select{font-size:16px}
 .criterion p{margin:6px 0}
 textarea{width:100%;resize:vertical;display:block}
 #export,#compare{background:var(--ink);color:white;border-color:var(--ink)}
@@ -62,7 +66,7 @@ textarea{width:100%;resize:vertical;display:block}
 #result details{border-top:1px solid var(--edge)}
 .difference{border-left:3px solid var(--accent);background:#f7ece1;padding:1px 12px}
 .reason{margin:4px 0 12px}
-@media(max-width:840px){.split{grid-template-columns:1fr}article{position:static;max-height:none;overflow:visible;padding:0}.toolbar{grid-template-columns:1fr auto;gap:8px}#source{grid-column:1/-1;grid-row:2}.files,.pair{grid-template-columns:1fr}.save{position:static}}
+@media(max-width:1080px),(max-height:540px){.split{grid-template-columns:1fr}article{position:static;max-height:none;overflow:visible;padding:0}.toolbar{grid-template-columns:1fr auto;gap:8px}.picker{grid-column:1/-1;grid-row:2}.files,.pair{grid-template-columns:1fr}.save{position:static}}
 @media print{article{position:static;max-height:none;overflow:visible}.split{display:block}.save,button,.files{display:none}}
 </style>
 </head>
@@ -80,7 +84,10 @@ textarea{width:100%;resize:vertical;display:block}
   <div class="counts" id="counts"></div>
   <div class="toolbar">
     <label for="source" data-zh="选择文献">Choose a source</label>
-    <select id="source" autocomplete="off"></select>
+    <div class="picker">
+      <select id="source" autocomplete="off"></select>
+      <span id="selection" aria-hidden="true"></span>
+    </div>
     <a id="source-url" target="_blank" rel="noopener noreferrer" data-zh="阅读原文 ↗">Read source ↗</a>
   </div>
   <div class="split">
@@ -169,6 +176,7 @@ function progress() {
 }
 function show() {
   const r = run.rows[$("source").selectedIndex];
+  $("selection").textContent = $("source").selectedOptions[0].text;
   $("item").textContent = ($("source").selectedIndex+1)+" / "+run.rows.length+"   ·   "+r.id;
   $("title").textContent = paper(r);
   $("prompt").textContent = r.input;
@@ -233,18 +241,24 @@ function download(kind) {
 }
 $("export").onclick = () => download("review");
 $("save-draft").onclick = () => download("draft");
+// File reads may finish out of order. Restoring notes and comparing reviews are independent.
+let draftRequest = 0, comparisonRequest = 0;
 $("resume").onchange = async () => {
+  const request = ++draftRequest;
   const file = $("resume").files[0];
   $("resume").value = "";
   if (!file) return;
+  $("draft-note").textContent = "";
   try {
     const restored = await load(file,true);
+    if (request !== draftRequest) return;
     if (Object.values(reviews).some(row=>Object.values(row).some(a=>a.rating || a.reason)) &&
         !confirm(t("Replace the current notes with this draft?", "用草稿替换本页已有意见？"))) return;
     Object.assign(reviews,restored);
     $("draft-note").textContent = t("Draft loaded.","已载入草稿。");
     show();
   } catch {
+    if (request !== draftRequest) return;
     $("draft-note").textContent = t("Choose a draft from this batch.","请使用本批次的草稿。");
   }
 };
@@ -295,12 +309,25 @@ function compare() {
   }
   $("message").textContent = t("Judgments that differ","判断分歧")+"  "+count+" / "+rows.length*keys.length;
 }
-$("review-a").onchange = $("review-b").onchange = () => { pair = null; compare(); };
+function resetComparison() {
+  comparisonRequest++;
+  pair = null;
+  compare();
+}
+$("review-a").onchange = $("review-b").onchange = resetComparison;
 $("compare").onclick = async () => {
   const files = [$("review-a").files[0],$("review-b").files[0]];
-  pair = null; compare();
-  try { pair = await Promise.all(files.map(file => load(file))); compare(); }
-  catch { $("message").textContent = t("Choose two complete review files from this batch.","请选择本批次的两份完整评审文件。"); }
+  resetComparison();
+  const request = comparisonRequest;
+  try {
+    const result = await Promise.all(files.map(file => load(file)));
+    if (request !== comparisonRequest) return;
+    pair = result;
+    compare();
+  } catch {
+    if (request !== comparisonRequest) return;
+    $("message").textContent = t("Choose two complete review files from this batch.","请选择本批次的两份完整评审文件。");
+  }
 };
 render();
 main.hidden = $("language").hidden = false;

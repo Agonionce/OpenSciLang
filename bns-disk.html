@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Audit Table 1 of arXiv:2511.08784v1. Recalculate two disk mass fits on 119 neutron star merger simulations and test six-place rounding." data-zh-content="重算 arXiv:2511.08784v1 表 1 中的盘质量预测指标。用 119 组双中子星并合模拟比较两条符号回归公式，检验六位小数舍入能否解释差异。">
+  <title data-zh="双中子星并合后的盘质量预测，MSE 和 R² 能同时成立吗？ · OpenSciLang">Neutron star disk mass predictions · Can MSE and R² agree? · OpenSciLang</title>
+  <link rel="canonical" href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html">
+  <link rel="alternate" hreflang="en" href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://ephemeral6.github.io/OpenSciLang/zh/bns-disk.html">
+  <link rel="alternate" hreflang="x-default" href="https://ephemeral6.github.io/OpenSciLang/bns-disk.html">
+  <link rel="alternate" type="application/atom+xml" title="OpenSciLang experiments" href="https://ephemeral6.github.io/OpenSciLang/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="OpenSciLang">
+  <meta property="og:title" content="Neutron star disk mass predictions · Can MSE and R² agree? · OpenSciLang">
+  <meta property="og:description" content="Audit Table 1 of arXiv:2511.08784v1. Recalculate two disk mass fits on 119 neutron star merger simulations and test six-place rounding.">
+  <meta property="og:url" content="https://ephemeral6.github.io/OpenSciLang/bns-disk.html">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/bns-disk-en.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta property="og:image:alt" content="Can one set of neutron star disk mass predictions give both MSE 0.003340 and R² 0.520834?">
+  <meta name="twitter:card" content="summary_large_image">
+  <script id="bns-rows" type="application/json">[["0.162009902718476","1.364","1.364","0.166486817944122"],["0.16212867830698","1.365","1.365","0.209004517295398"],["0.148887613324882","1.259","1.482","0.183504317093778"],["0.139665511348034","1.184","1.581","0.19211098845199"],["0.135060591716582","1.146","1.635","0.265352063844384"],["0.129957317612353","1.104","1.699","0.307516857429787"],["0.125249681140683","1.065","1.772","0.288530117010803"],["0.119837852304679","1.02","1.856","0.097585980780423"],["0.119837852304679","1.02","1.856","0.170260149445822"],["0.152494871185453","1.364","1.364","0.153505985154693"],["0.152494871185453","1.364","1.364","0.111221484737975"],["0.13974729004164","1.246","1.497","0.261330405801655"],["0.138569618653502","1.235","1.509","0.209102625103831"],["0.128955061289992","1.146","1.635","0.303654981801864"],["0.158360903159239","1.364","1.364","0.072664626370197"],["0.158360903159239","1.364","1.364","0.072006555584974"],["0.154137988012499","1.33","1.4","0.072717887349427"],["0.150308741312372","1.298","1.435","0.094729167642072"],["0.146714477966245","1.268","1.469","0.127629934344441"],["0.132179255690912","1.146","1.635","0.177803266909905"],["0.122819686851119","1.065","1.772","0.068401402801278"],["0.169125486358989","1.364","1.364","0.0000300952566368862"],["0.169125486358989","1.364","1.364","0.018550733311039"],["0.158725425634319","1.283","1.452","0.04587369962309"],["0.141302789693965","1.146","1.635","0.236334092449397"],["0.141302789693965","1.146","1.635","0.13372722061144"],["0.131150586548713","1.065","1.772","0.177288172773724"],["0.171086248008979","1.364","1.364","0.071042259248417"],["0.160381317345681","1.283","1.452","0.163858141545697"],["0.142661420718318","1.146","1.635","0.188731688540429"],["0.132282875797484","1.065","1.772","0.137975506135664"],["0.161","1.44","1.44","0.1"],["0.134","1.2","1.32","0.12"],["0.134","1.2","1.44","0.17"],["0.134","1.2","1.56","0.221"],["0.175","1.44","1.44","0.043"],["0.146","1.2","1.32","0.121"],["0.146","1.2","1.44","0.164"],["0.146","1.2","1.56","0.193"],["0.148","1.2","1.32","0.121"],["0.148","1.2","1.44","0.164"],["0.148","1.2","1.56","0.179"],["0.15103","1.35","1.35","0.1275"],["0.13477","1.2","1.4","0.2256"],["0.15103","1.35","1.35","0.1616"],["0.13477","1.2","1.4","0.1948"],["0.15686","1.35","1.35","0.0906"],["0.13872","1.2","1.4","0.2338"],["0.1675","1.35","1.35","0.0123"],["0.14824","1.2","1.4","0.1565"],["0.15103","1.35","1.35","0.1445"],["0.13477","1.2","1.4","0.2074"],["0.15646","1.4","1.4","0.0705"],["0.15538","1.39","1.44","0.0828"],["0.16739","1.5","1.5","0.0193"],["0.17841","1.6","1.6","0.0009"],["0.15103","1.35","1.35","0.1569"],["0.13477","1.2","1.4","0.1926"],["0.15646","1.4","1.4","0.1236"],["0.15538","1.39","1.44","0.144"],["0.16739","1.5","1.5","0.167"],["0.17841","1.6","1.6","0.0196"],["0.13872","1.2","1.2","0.1743"],["0.15686","1.35","1.35","0.0725"],["0.13872","1.2","1.4","0.2282"],["0.16308","1.4","1.4","0.0458"],["0.16182","1.39","1.44","0.0391"],["0.1694","1.45","1.45","0.0205"],["0.17586","1.5","1.5","0.0016"],["0.18926","1.6","1.6","0.0007"],["0.205","1.71","1.71","0.0006"],["0.1675","1.35","1.35","0.0623"],["0.14824","1.2","1.4","0.1173"],["0.17405","1.4","1.4","0.0001"],["0.17271","1.39","1.44","0.0009"],["0.18202","1.46","1.46","0.0002"],["0.195","1.375","1.375","0.001"],["0.172","1.2","1.55","0.023"],["0.194","1.375","1.375","0.001"],["0.171","1.2","1.55","0.029"],["0.193","1.375","1.375","0.0027"],["0.191","1.375","1.375","0.001"],["0.168","1.2","1.55","0.036"],["0.19","1.375","1.375","0.001"],["0.167","1.2","1.55","0.038"],["0.189","1.375","1.375","0.0078"],["0.185","1.375","1.375","0.001"],["0.184","1.375","1.375","0.0019"],["0.161","1.2","1.55","0.063"],["0.183","1.375","1.375","0.031"],["0.161","1.2","1.55","0.12"],["0.176","1.375","1.375","0.018"],["0.176","1.375","1.375","0.016"],["0.153","1.2","1.55","0.087"],["0.153","1.2","1.55","0.12"],["0.163","1.375","1.375","0.053"],["0.164","1.375","1.375","0.12"],["0.14","1.2","1.55","0.16"],["0.164","1.375","1.375","0.2"],["0.15","1.375","1.375","0.23"],["0.177","1.375","1.375","0.23"],["0.147","1.222","1.527","0.23"],["0.157","1.222","1.527","0.2"],["0.134","1.1","1.65","0.2"],["0.121","1.1","1.65","0.26"],["0.142","1.098","1.65","0.14"],["0.141","1.167","1.75","0.2"],["0.128","1.167","1.75","0.26"],["0.15","1.167","1.75","0.14"],["0.123","1.0","1.75","0.26"],["0.129","1.0","1.75","0.18"],["0.147","1.35","1.35","0.085"],["0.161","1.35","1.35","0.211"],["0.174","1.35","1.35","0.096"],["0.161","1.25","1.45","0.111"],["0.167350683274021","1.35","1.35","0.05"],["0.16477906049026","1.33","1.37","0.06"],["0.160888375767012","1.3","1.4","0.09"],["0.154500505904397","1.25","1.45","0.12"]]</script>
+  <link rel="icon" href="./art/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./web/shared/site.css">
+  <link rel="stylesheet" href="./web/experiments/bns-disk.css">
+  <script defer src="./web/shared/lang.js"></script>
+  <script defer src="./web/experiments/bns-model.js"></script>
+  <script defer src="./web/experiments/bns-disk.js"></script>
+</head>
+<body id="top" class="bns-disk-page">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="mark" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3">
+      <path d="M22 38C20 25 14 21 3 21v11c8 0 13 2 19 6 6-4 11-6 19-6V21c-11 0-17 4-19 17Z"/>
+      <path d="M22 37C22 23 16 16 7 12v6m30 0v-6c-9 4-15 11-15 25M22 6v10m-9-9 4 6m14-6-4 6"/>
+    </symbol>
+    <symbol id="out" viewBox="0 0 20 20"><path d="M4 16 16 4M5 4h11v11"/></symbol>
+    <symbol id="copy" viewBox="0 0 20 20"><rect x="7" y="7" width="10" height="11" rx="1.5"/><path d="M13 4V2H3v11h1"/></symbol>
+  </svg>
+  <a class="skip" href="#main" data-zh="跳到主要内容">Skip to content</a>
+  <header class="wrap masthead">
+    <a class="brand" href="./"><svg aria-hidden="true"><use href="#mark"/></svg>OpenSciLang</a>
+    <nav aria-label="Main navigation" data-zh-aria-label="网站导航">
+      <a href="./challenges.html" data-zh="科学挑战">Challenges</a>
+      <a href="./explorer.html" data-zh="研究任务库">Research atlas</a>
+      <a href="./#join" data-zh="参与研究">Contribute</a>
+    </nav>
+    <div class="utilities">
+      <a href="./zh/bns-disk.html" id="language" lang="zh-CN">中文</a>
+      <a class="repo" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path d="m10 1 2.7 5.65L19 7.6l-4.5 4.45 1.05 6.22L10 15.3l-5.55 2.97 1.05-6.22L1 7.6l6.3-.95Z"/></svg><span class="star-label" data-zh="在 GitHub 加星">Star on GitHub</span><span class="star-short">GitHub</span></a>
+    </div>
+  </header>
+  <main id="main" class="wrap" itemscope itemtype="https://schema.org/WebPage">
+    <section class="opening" aria-labelledby="problem">
+      <div class="lead">
+        <p class="eyebrow"><span class="seal"></span><span data-zh="L5　/　双中子星并合">L5　/　BINARY NEUTRON STARS</span></p>
+        <h1 id="problem"><span data-zh="同一组预测，">One set of predictions.</span> <em data-zh="两个分数都对吗？">Can both scores be right?</em></h1>
+        <p class="question" data-zh="两颗中子星合并后，周围的盘有多重？论文用 119 次模拟评估预测。假设每行权重相等，使用标准 R²，结果舍入到六位小数，表 1 里的这两个数能同时出现吗？">How much mass remains in a disk after two neutron stars merge? A paper scores predictions against 119 simulations. With equal weights, standard R² and rounding to six decimal places, can one set of predictions give both numbers in Table 1?</p>
+      </div>
+      <figure class="binary">
+        <svg viewBox="0 0 600 260" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="star"><stop stop-color="#fff"/><stop offset=".55" stop-color="#edffff"/><stop offset="1" stop-color="#58c9fc"/></radialGradient>
+            <radialGradient id="halo"><stop stop-color="#bffaff"/><stop offset=".16" stop-color="#6bc6ff" stop-opacity=".7"/><stop offset=".45" stop-color="#3c88ee" stop-opacity=".29"/><stop offset="1" stop-color="#1b448b" stop-opacity="0"/></radialGradient>
+            <pattern id="sky" patternUnits="userSpaceOnUse" width="145" height="128" fill="#c5e2ff">
+              <circle cx="21" cy="9" r=".9"/><circle cx="73" cy="45" r="1.1" opacity=".6"/><circle cx="135" cy="80" r="1"/><circle cx="56" cy="94" r=".6"/><circle cx="89" cy="117" r=".6"/><circle cx="12" cy="69" r=".8" opacity=".5"/>
+            </pattern>
+            <g id="waves" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M107 0C110 47 -101 95 -175 17S-130 -137 106 -143"/>
+              <path d="M107 0C110 55 -116 104 -199 17S-130 -160 147 -163" opacity=".8"/>
+              <path d="M107 0C110 64 -133 113 -224 17S-131 -182 184 -185" opacity=".6"/>
+              <path d="M107 0C110 74 -150 125 -251 17S-137 -212 220 -210" opacity=".4"/>
+              <path d="M107 0C110 85 -170 139 -281 17S-149 -249 260 -245" opacity=".25"/>
+            </g>
+          </defs>
+          <path fill="url(#sky)" d="M0 0h600v260H0z"/>
+          <g transform="translate(300 136) rotate(-18)">
+            <use href="#waves" color="#68c4ff"/><use href="#waves" transform="rotate(180)" color="#f5bc7c"/>
+            <ellipse rx="107" ry="45" fill="none" stroke="#94a9d5" stroke-dasharray="4 7"/>
+            <circle cx="-107" r="133" fill="url(#halo)"/><circle cx="107" r="136" fill="url(#halo)"/>
+            <circle cx="-107" r="20" fill="url(#star)"/><circle cx="107" r="24" fill="url(#star)"/>
+          </g>
+        </svg>
+        <div class="pair">
+          <div><span data-zh="均方误差 · M☉²">MSE · M☉²</span><strong>0.003340</strong></div>
+          <div><span data-zh="决定系数 · R²">R²</span><strong>0.520834</strong></div>
+        </div>
+        <figcaption><a href="https://arxiv.org/pdf/2511.08784v1#page=4" data-zh="表 1 · PySR_Free_Core ↗">Table 1 · PySR_Free_Core ↗</a><span data-zh="双星示意图">Schematic</span></figcaption>
+      </figure>
+      <div class="decision">
+        <div class="actions" id="vote" hidden>
+          <button type="button" class="btn" value="yes" data-zh="可以">Yes</button>
+          <button type="button" class="btn" value="no" data-zh="不可以">No</button>
+          <button type="button" class="btn" value="test" data-zh="直接看检验方法 →">Show the test →</button>
+        </div>
+        <div class="links">
+          <a id="blind" href="./prompts/bns-disk-en.txt" data-zh-href="../prompts/bns-disk-zh.txt" data-zh="给 Agent 的纯题面 ↗">Blind task for an agent ↗</a>
+          <button type="button" data-share="question" hidden data-zh="复制题目链接">Copy question link</button>
+        </div>
+        <p class="notice" role="status"></p>
+        <input type="text" hidden readonly aria-label="Question link" data-zh-aria-label="题目链接">
+      </div>
+    </section>
+    <noscript><p data-zh="开启 JavaScript 可切换公式。也可以直接阅读下文的推导和来源。">Enable JavaScript to switch models, or read the derivation and sources below.</p></noscript>
+    <section id="proof" class="section" aria-labelledby="proof-title" hidden>
+      <div>
+        <p class="eyebrow" data-zh="01　/　检验表 1 · 全部 119 行">01　/　TABLE 1 · ALL 119 ROWS</p>
+        <h2 id="proof-title" tabindex="-1"></h2>
+        <div id="outcome" role="status"></div>
+        <p id="why"></p>
+        <p data-zh="固定模拟给出的盘质量 y 后，均方误差越小，R² 就必须越大。把两个分数各自允许的区间画在同一条均方误差轴上。区间不相交就排除了所有可能的预测，包括使用更多位系数的预测。">Fix the simulated masses y. A smaller mean squared error must give a larger R². Convert both scores to ranges on the same MSE axis. Separated ranges rule out every prediction vector, even one made with more precise coefficients.</p>
+        <p class="identity">MSE = Var(y) × (1 − R²)</p>
+        <button type="button" class="text" id="expand" data-zh="查看推导与假设 ↓">Derivation and assumptions ↓</button>
+      </div>
+      <figure class="ranges">
+        <figcaption id="range-label"></figcaption>
+        <div class="band">
+          <p id="mse-title"></p><div class="axis"><i id="mse-band"></i></div>
+          <strong id="mse-bound"></strong>
+        </div>
+        <div class="band">
+          <p id="r2-title"></p><div class="axis"><i id="r2-band"></i></div>
+          <strong id="r2-bound"></strong>
+        </div>
+        <p id="gap"></p>
+        <p class="fine" data-zh="同一横轴，单位 M☉²。端点显示到小数点后 10 位，是否相交按原始十进制数精确判定。">Shared scale in M☉². Endpoints shown to ten decimal places. The overlap test uses exact decimal inputs.</p>
+      </figure>
+    </section>
+    <section id="lab" class="section" aria-labelledby="lab-title" hidden>
+      <div>
+        <p class="eyebrow" data-zh="02　/　复算两条公式">02　/　RECALCULATE TWO FITS</p>
+        <h2 id="lab-title" data-zh="哪些预测落在零以下？">Which predictions fall below zero?</h2>
+        <p data-zh="选另一条公式，再试着把负值归零或取绝对值。两种操作都能让预测非负，打分会一样吗？">Switch equations. Try replacing negative outputs with zero or taking the absolute value. Both give nonnegative masses. Do they give the same scores?</p>
+        <fieldset id="equation">
+          <legend data-zh="论文公式">Published fit</legend>
+          <button type="button" value="11" data-zh="式 (11) · PySR">Eq. (11) · PySR</button>
+          <button type="button" value="3" data-zh="式 (3) · PyOperon">Eq. (3) · PyOperon</button>
+        </fieldset>
+        <p id="formula"></p>
+        <fieldset id="mode">
+          <legend data-zh="公式输出">Prediction rule</legend>
+          <button type="button" value="raw" data-zh="原值">As printed</button>
+          <button type="button" value="abs" data-zh="取绝对值">Absolute value</button>
+          <button type="button" value="clamp0" data-zh="负数归零">Clip at zero</button>
+        </fieldset>
+        <fieldset id="group">
+          <legend data-zh="双星质量比 q = M₁ / M₂">Mass ratio q = M₁ / M₂</legend>
+          <button type="button" value="all" data-zh="全部 119 行">All 119</button>
+          <button type="button" value="equal">q = 1</button>
+          <button type="button" value="unequal">q &lt; 1</button>
+        </fieldset>
+        <p class="fine" data-zh="C₁ 是较轻星的致密度，等质量时沿用数据顺序。第 2 页脚注写 q &lt; 1，但样本含等质量双星。切换样本只改变本节复算，表 1 的检验始终用全部 119 行。">C₁ is the lighter star’s compactness, using catalog order for ties. The footnote on p. 2 says q &lt; 1, yet the sample includes equal masses. Filtering changes only this experiment. The Table 1 test always uses all 119 rows.</p>
+      </div>
+      <div class="results">
+        <div class="legend"><span data-zh="模拟盘质量">Simulated mass</span><span data-zh="预测">Prediction</span><span data-zh="原值为负">Originally negative</span></div>
+        <svg id="plot" viewBox="0 0 540 302" role="img" aria-labelledby="plot-title"><title id="plot-title"></title><g id="points"></g></svg>
+        <p class="fine" data-zh="横轴为致密度 C₁，纵轴为盘质量（M☉）。同一坐标可能有多行重叠。">Compactness C₁ on the horizontal axis. Disk mass in solar masses (M☉) on the vertical axis. Some points coincide.</p>
+        <div class="readings" aria-live="polite" aria-atomic="true">
+          <dl>
+            <div><dt data-zh="原始负值">Raw negatives</dt><dd id="negative"></dd></div>
+            <div><dt>MSE · M☉²</dt><dd id="mse"></dd></div>
+            <div><dt>R²</dt><dd id="r2"></dd></div>
+          </dl>
+          <p id="interpret"></p>
+        </div>
+        <button type="button" class="text" id="show-proof"></button>
+        <div class="links">
+          <button type="button" data-share="view" data-zh="复制本次设置链接">Copy this setup</button>
+          <a id="download" download data-zh="下载含逐行数据的复算单 ↓">Save report with rows ↓</a>
+        </div>
+        <p class="notice" role="status"></p>
+        <input type="text" hidden readonly aria-label="Replay link" data-zh-aria-label="回放链接">
+      </div>
+    </section>
+    <section class="section evidence" id="evidence">
+      <div>
+        <p class="eyebrow" data-zh="03　/　核对原文">03　/　CHECK THE SOURCES</p>
+        <h2 data-zh="自己验证一次">Reproduce the check</h2>
+        <p><a class="text" href="https://arxiv.org/abs/2511.08784v1">Darc et al. · arXiv:2511.08784v1 ↗</a><br>Symbolic Regression Is All You Need: From Simulations to Scaling Laws in Binary Neutron Star Mergers</p>
+        <p><a class="text" href="https://arxiv.org/pdf/2511.08784v1#page=4" data-zh="第 4 页 · 表 1 和式 (3)">p. 4 · Table 1 and Eq. (3)</a>　<a class="text" href="https://arxiv.org/pdf/2511.08784v1#page=8" data-zh="第 8 页 · 式 (11)">p. 8 · Eq. (11)</a></p>
+        <p><a class="text" href="https://doi.org/10.5281/zenodo.4283517">Nedora et al. · summary_table.csv ↗</a>　<a class="text" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        <p class="fine" data-zh="取有盘质量记录的 119 行，按恒星质量排序并选取四列。第 2 页说明评估集包含 56 个标定样本。合并得分无法单独衡量在新样本上的表现。">We retain 119 rows with disk masses, order the stars by mass and select four columns. Page 2 describes an evaluation set including 56 calibration cases. A pooled score cannot isolate performance on new cases.</p>
+      </div>
+      <div>
+        <details id="derivation">
+          <summary data-zh="推导与结论 · 展开后可见答案">Derivation and answer</summary>
+          <p data-zh="令 n = 119，S 为预测误差的平方和，T 为模拟盘质量相对均值的离差平方和。按等权定义，MSE = S/n，R² = 1 − S/T，Var(y) = T/n ≈ 0.006950435557 M☉²。消去 S 就得到上面的关系式。">Let S be the sum of squared prediction errors and T the sum of squared deviations of the simulated masses from their mean. With n = 119 equal weights, MSE = S/n, R² = 1 − S/T and Var(y) = T/n ≈ 0.006950435557 M☉². Eliminate S to obtain the identity.</p>
+          <p data-zh="六位小数最近舍入时，向两侧各放宽 0.0000005。式 (11) 的 MSE 至少为 0.0033395，但从 R² 换算的 MSE 至多约 0.003330416。即使允许两个中点也没有交集。作为对照，式 (3) 的两个区间有交集。">Allow ±0.0000005 for rounding each score to the nearest sixth decimal place. For Eq. (11) the MSE must be at least 0.0033395. Its R² implies an MSE of at most about 0.003330416. Even including both ties leaves a gap. As a control, Eq. (3) has overlapping ranges.</p>
+          <p data-zh="以上检验要求两个指标共用同一组目标、预测和权重。不同样本、不同预处理或其他指标定义可能改变结果。仅凭表格无法还原作者的实际流程。">This test requires identical targets, predictions and weights across both scores. Different samples, transformations or metric definitions can change the result. The table alone cannot tell us how the authors computed it.</p>
+        </details>
+        <details id="table-only">
+          <summary data-zh="进阶 · 如果拿不到模拟数据呢？">What if the simulation data are missing?</summary>
+          <p data-zh="两个模型可以给出不同的预测，只要它们对同一批等权目标评分，目标方差就必须相同。每个模型的两项评分仍须共用该模型的预测。用表中两项分数反推方差，给每个数的末位留出半个单位。">The models can make different predictions. The variance of the targets must still agree if both use the same equally weighted sample and each uses one prediction vector for both metrics. Allow half a unit in each last place and solve for the variance.</p>
+          <p class="identity">Var(y) = MSE / (1 − R²)</p>
+          <p>PySR_Free_Core · 0.006969394 – 0.006971495 M☉²<br>PyOperon · 0.006949089 – 0.006951684 M☉²</p>
+          <p data-zh="这里显示近似值。按精确分数，第一行的下界 6679/958333 大于第二行的上界 5395/776071。两个区间不相交。仅凭这一步，无法判断具体哪一行有出入。">The displayed bounds are approximate. The first lower bound, 6679/958333, exceeds the second upper bound, 5395/776071. The ranges are disjoint. This check alone cannot identify which row differs.</p>
+          <a class="text" href="https://github.com/Ephemeral6/OpenSciLang/blob/main/audits/bns-disk/check.py" data-zh="仅用表 1 复算 · Python ↗">Recheck with Table 1 alone · Python ↗</a>
+        </details>
+        <details>
+          <summary data-zh="两位投稿者的复算与 Python 代码">Two community checks and Python code</summary>
+          <p><a class="text" href="./community.html#pr-318">@Monkeypox966 · #318</a> <span data-zh="式 (3) 与标定样本">Eq. (3) and calibration overlap</span></p>
+          <p><a class="text" href="./community.html#pr-519">@GavinNull · #519</a> <span data-zh="式 (11) 与六公式对照">Eq. (11) and a six-equation comparison</span></p>
+          <p data-zh="在仓库根目录使用 Python 3.11 或更高版本运行">Run at the repository root with Python 3.11 or later.</p>
+          <code>python tools/bns_disk_benchmark.py --json</code>
+          <p><a class="text" href="https://github.com/Ephemeral6/OpenSciLang/tree/main/audits/bns-disk" data-zh="原表复算与数据说明 ↗">Verify against the original CSV ↗</a></p>
+        </details>
+        <div class="links">
+          <a href="./paper.html#p/2511.08784v1" data-zh="独立审读论文 →">Review this paper →</a>
+          <a href="./metrics.html#test" data-zh="下一题 · 系外行星 →">Next · Exoplanets →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><a href="#top" data-zh="回到顶部 ↑">Back to top ↑</a></footer>
+</body>
+</html>

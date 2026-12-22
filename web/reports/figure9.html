@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta property="og:title" content="Can 99.02% accuracy and 0.97 TSS both fit? · OpenSciLang">
+  <meta property="og:description" content="Test the two reported scores on one table, then switch between published and synthetic counts. 先判断，再复算。">
+  <meta property="og:image" content="https://ephemeral6.github.io/OpenSciLang/art/social/figure9-quiz.png">
+  <meta property="og:image:alt" content="Can a single table give 99.02% accuracy and 0.97 TSS? Open the quiz to see the counts.">
+  <meta name="twitter:card" content="summary_large_image">
+  <title data-zh="行星凌星识别挑战 · OpenSciLang">Planet detection quiz · OpenSciLang</title>
+  <link rel="stylesheet" href="figure9.css">
+  <script defer src="metrics.js"></script>
+  <script defer src="figure9.js"></script>
+</head>
+<body>
+  <noscript><a href="../../metrics.html">Open Figure 9 · 查看图 9</a></noscript>
+  <main hidden>
+    <header>
+      <a class="brand" href="https://github.com/Ephemeral6/OpenSciLang" target="_blank" rel="noopener noreferrer">OpenSciLang ↗</a>
+      <button id="share" type="button" hidden></button>
+      <a id="open-quiz" hidden target="_blank" rel="noopener noreferrer" data-zh="单独打开 ↗">Open quiz ↗</a>
+      <a id="language"></a>
+    </header>
+    <p id="share-note" role="status"></p>
+    <input id="manual-link" hidden readonly aria-labelledby="share-note">
+    <p id="invalid" role="alert" hidden data-zh="链接无效，已恢复图 9 原表。">Invalid link. Showing Figure 9.</p>
+    <h1 id="question" data-zh="这张表能同时得到 99.02% 的准确率和 0.97 的 TSS 吗？">Can this table give 99.02% accuracy and 0.97 TSS?</h1>
+    <p id="assumptions"></p>
+    <section>
+      <div class="legend"><b id="kind"></b><span data-zh="30 万条光变曲线">300,000 light curves</span></div>
+      <table>
+        <thead><tr><th scope="col" data-zh="凌星">Transit</th><th scope="col" data-zh="预测无">Predict no</th><th scope="col" data-zh="预测有">Predict yes</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-zh="无">Absent</th><td id="tn"></td><td id="fp" class="error"></td></tr>
+          <tr><th scope="row" data-zh="有">Present</th><td id="fn" class="error"></td><td id="tp"></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p data-zh="TSS = 命中率 − 误报率。橙色是误判。">TSS = hit rate − false alarm rate. Orange cells are errors.</p>
+    <div class="choice">
+      <button id="yes" type="button" data-zh="可以">Yes</button>
+      <button id="no" type="button" data-zh="不可以">No</button>
+    </div>
+    <div role="status" aria-atomic="true">
+      <div id="feedback" hidden>
+        <strong id="verdict"></strong>
+        <p id="acc"></p>
+        <p id="tss"></p>
+      </div>
+    </div>
+    <footer>
+      <button id="swap" type="button"></button>
+      <a id="replay" target="_blank" rel="noopener noreferrer" data-zh="复算与原文 ↗">Explore the evidence ↗</a>
+    </footer>
+  </main>
+</body>
+</html>

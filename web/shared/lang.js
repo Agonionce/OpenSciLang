@@ -44,6 +44,24 @@
     if (!target.pathname.endsWith("/") && !target.pathname.endsWith(".html")) continue;
     link.href = pageURL(link.getAttribute("href"));
   }
+  // Skip to the content without replacing the experiment state in the URL.
+  for (const link of document.querySelectorAll('a.skip[href="#main"]')) {
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey) return;
+      const main = document.getElementById("main");
+      if (!main) return;
+      event.preventDefault();
+      if (!main.hasAttribute("tabindex")) {
+        main.setAttribute("tabindex", "-1");
+        main.addEventListener("blur", () => {
+          if (main.getAttribute("tabindex") === "-1") main.removeAttribute("tabindex");
+        }, {once:true});
+      }
+      main.focus({preventScroll:true});
+      main.scrollIntoView();
+    });
+  }
   const toggle = document.getElementById("language");
   toggle.textContent = t("中文", "English");
   toggle.lang = t("zh-CN","en");
@@ -85,4 +103,145 @@
       });
     }
   } catch { /* Optional. */ }
+
+  // Keep the static links as a no-JavaScript navigation, then present one
+  // consistent set of routes on every page when scripting is available.
+  const nav = document.querySelectorAll(".masthead nav")[0];
+  if (nav) {
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = new URL("web/shared/nav.css", root);
+    document.head.append(stylesheet);
+
+    const groups = [
+      [t("Explore", "实验室"), [
+        ["./#experiments", t("Featured experiments", "精选实验")],
+        ["./#experiment-index", t("All experiments", "全部实验")],
+        ["community.html", t("Community experiments", "社区实验")],
+        ["challenges.html", t("Try the challenges", "亲自挑战")],
+        ["agent.html", t("Test your agent", "测试 Agent")],
+        ["research.html", t("L1–L5 challenges", "L1–L5 研究挑战")],
+        ["replay.html", t("Answers & blind review", "回答与盲评")],
+        ["afterglow.html", t("Afterglow", "余辉实验")],
+        ["domains.html", t("Velocity limits", "速度合成")],
+        ["x024.html", t("X024 mapping", "X024 参数分配")],
+        ["one-degree.html", t("One-degree heat test", "一度升温实验")],
+        ["rods.html", t("Two rods", "双圆杆实验")]
+      ]],
+      [t("Research", "研究"), [
+        ["casebook.html", t("Casebook", "科学复核案例")],
+        ["conjectures.html", t("Conjectures", "科学猜想")],
+        ["metrics.html", t("Paper audit", "论文复算")],
+        ["classification-report.html", t("Classification report tool", "分类报告工具")],
+        ["paper-audits.html", t("Paper audits", "论文审计")],
+        ["paper.html", t("Read a paper", "阅读论文")],
+        ["paper.html#daily", t("Compare two agents", "对照两个 Agent")],
+        ["./#notes", t("Featured research", "精选研究")],
+        ["featured.html#sources", t("Primary sources", "原始文献")],
+        ["./#principle-title", t("Scope of verification", "核验边界")]
+      ]],
+      [t("Contribute", "参与"), [
+        ["first.html", t("First contribution", "首次贡献")],
+        ["./#tasks", t("Featured desk", "精选认领台")],
+        ["featured.html", t("All featured tasks", "全部精选任务")],
+        ["explorer.html", t("Candidate task atlas", "候选任务库")],
+        ["https://github.com/Ephemeral6/OpenSciLang/blob/main/AGENTS.md", t("Agent protocol ↗", "Agent 协议 ↗")]
+      ]]
+    ];
+    // Keep page-specific routes that the common navigation does not cover.
+    const existing = [...nav.querySelectorAll("a[href]")];
+    const destinations = new Set(groups.flatMap(([, links]) => links.map(([href]) =>
+      (href.startsWith("https://") ? new URL(href) : pageURL(href)).href)));
+    const additional = existing.filter(a => !destinations.has(a.href));
+    nav.classList.add("site-navigation");
+    nav.setAttribute("aria-label", t("Main navigation", "网站导航"));
+    nav.replaceChildren();
+    const menus = groups.map(([label, links]) => {
+      const details = document.createElement("details");
+      details.className = "nav-group";
+      const summary = document.createElement("summary");
+      summary.textContent = label;
+      details.append(summary);
+      const list = document.createElement("ul");
+      list.className = "nav-menu";
+      for (const [href, text] of links) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = href.startsWith("https://") ? href : pageURL(href);
+        // Keep the in-memory replies when opening the comparison from a bare paper URL.
+        if (href === "paper.html#daily" && a.pathname === location.pathname) a.href = "#daily";
+        a.textContent = text;
+        if (!a.hash && a.pathname === location.pathname) a.setAttribute("aria-current", "page");
+        if (href.startsWith("https://")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        li.append(a);
+        list.append(li);
+      }
+      details.append(list);
+      nav.append(details);
+      return details;
+    });
+    if (additional.length) {
+      const list = menus[1].querySelector("ul");
+      for (const a of additional) {
+        const li = document.createElement("li");
+        li.append(a);
+        list.append(li);
+      }
+    }
+    function closeMenus(except) {
+      for (const menu of menus) if (menu !== except) menu.open = false;
+    }
+    for (const menu of menus) {
+      menu.addEventListener("toggle", () => { if (menu.open) closeMenus(menu); });
+    }
+    nav.addEventListener("click", event => {
+      if (event.target.closest("a")) closeMenus();
+    });
+    document.addEventListener("click", event => {
+      if (!nav.contains(event.target)) closeMenus();
+    });
+    nav.addEventListener("keydown", event => {
+      if (event.key !== "Escape") return;
+      const open = menus.find(menu => menu.open);
+      if (open) {
+        event.preventDefault();
+        open.open = false;
+        open.querySelector("summary").focus();
+      }
+    });
+  }
+  const footer = document.querySelectorAll("body:not(.home-page) footer")[0];
+  if (footer) {
+    const github = "https://github.com/Ephemeral6/OpenSciLang";
+    const related = document.createElement("div");
+    related.className = "wrap page-related";
+    for (const a of footer.querySelectorAll("a")) {
+      if (a.textContent.trim() === "OpenSciLang" || a.href === github ||
+          a.hash === "#top" ||
+          a.href === pageURL("featured.html#sources").href) continue;
+      related.append(a);
+    }
+    const row = document.createElement("div");
+    row.className = "wrap";
+    row.append(document.querySelector(".masthead .brand").cloneNode(true));
+    for (const [href, label] of [
+      [pageURL("featured.html#sources"), t("Sources", "原始文献")],
+      [github + "/blob/main/AGENTS.md", t("Protocol", "协作协议")],
+      [github, "GitHub"],
+      ["#top", t("Back to top ↑", "回到顶部 ↑")]
+    ]) {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = label;
+      row.append(a);
+    }
+    footer.className = "page-footer";
+    footer.replaceChildren();
+    if (related.childElementCount) footer.append(related);
+    footer.append(row);
+    if (footer.closest("main")) footer.closest("main").after(footer);
+  }
 })();

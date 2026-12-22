@@ -26,10 +26,14 @@ const byId = new Map(readings.map(item => [item.id,item]));
 const all = new Map([...readings,...casebook].map(item => [item.id,item]));
 const refKey = item => item && (item.kind === "doi" ? item.id.toLowerCase() : item.id);
 
-function list({lang = "en", level}) {
+const checkLang = lang => { if (!sources.has(lang)) throw Error("Unknown language. Use en or zh."); };
+
+function list({lang = "en", level} = {}) {
+  checkLang(lang);
+  if (level !== undefined && (!Number.isInteger(level) || level < 1 || level > 5)) throw Error("Level must be an integer from 1 to 5.");
   return {
     version:lab.version,
-    challenges:lab.cases.filter(c => !level || c.level === level).map(c => ({
+    challenges:lab.cases.filter(c => level === undefined || c.level === level).map(c => ({
       id:c.id, level:c.level, title:c.title[lang], summary:c.summary[lang]
     }))
   };
@@ -45,7 +49,10 @@ function check({id,lang = "en",answer_json,derivation = ""}) {
   const scope = level === 1 ? "finite-grid" : level === 5 ? "report-format-only" : "certificate-only";
   return {id,level,scope,...result,reviewQuestions:lab.rubric(id,lang)};
 }
-function search({query = "",offset = 0,collection}) {
+function search({query = "",offset = 0,collection} = {}) {
+  if (typeof query !== "string" || query.length > 1024) throw Error("Query must be a string up to 1024 characters.");
+  if (!Number.isInteger(offset) || offset < 0 || offset > 235) throw Error("Offset must be an integer from 0 to 235.");
+  if (collection !== undefined && collection !== "casebook" && collection !== "readings") throw Error("Collection must be casebook or readings.");
   const text = query.trim();
   const exact = paper.source(text);
   const pool = collection === "readings" ? readings :
@@ -61,7 +68,8 @@ function search({query = "",offset = 0,collection}) {
     nextOffset:offset+10 < matches.length ? offset+10 : null
   };
 }
-function reference({reference,lang = "en"}) {
+function reference({reference,lang = "en"} = {}) {
+  checkLang(lang);
   const item = paper.source(reference);
   if (!item) throw Error(lang === "zh" ?
     "请提供 DOI、arXiv 编号或对应的 doi.org、arxiv.org 链接。" :
@@ -70,7 +78,8 @@ function reference({reference,lang = "en"}) {
   return {id:item.id, url:item.url, needsEdition:paper.needsEdition(item),
     input:paper.task(item,template)};
 }
-function audit({id,lang = "en"}) {
+function audit({id,lang = "en"} = {}) {
+  checkLang(lang);
   const inputs = sources.get(lang);
   if (id === undefined) id = [...inputs.keys()][randomInt(inputs.size)];
   if (!inputs.has(id) && byId.has(id)) {

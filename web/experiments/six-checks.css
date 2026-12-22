@@ -68,8 +68,7 @@ article {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.12fr);alig
   #choices button {font-size:14px;padding:6px 10px}
   #display {padding:14px}
   #chart text {font-weight:600}
-  #chart text[font-size="16"],#chart text[font-size="15"] {font-size:19px}
-  #chart text[font-size="17"] {font-size:18px}
+  #chart text:is([font-size="15"],[font-size="16"],[font-size="17"]) {font-size:21px}
   #numbers {gap:8px;font-size:13px}
   #numbers strong {font-size:clamp(16px,4.6vw,21px)}
   #share-row {gap:9px}

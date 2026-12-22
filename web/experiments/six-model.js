@@ -17,8 +17,13 @@
   // At half a spacing, a nearest-valley tracker cannot choose between orders.
   function frames(helium) {
     const nearest = d => d === 850 ? [-850, 850] : [d < 850 ? d : d - 1700];
-    const last = nearest(helium);
-    return {via:last.map(d => 440 + d), direct:nearest(440 + helium), last};
+    // Only the synthetic translation tells us where the original order ends up.
+    const sameOrder = 440 + helium;
+    const last = nearest(helium), via = last.map(d => 440 + d), direct = nearest(sameOrder);
+    const match = via.length > 1 || direct.length > 1 ? "tie"
+      : via[0] !== direct[0] ? "different"
+      : via[0] === sameOrder ? "same-order" : "both-shifted";
+    return {via, direct, last, sameOrder, match};
   }
 
   // #399. Printed axes, not directed vectors. The last case is a synthetic control.
