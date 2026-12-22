@@ -17,13 +17,14 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 
 ---
 
-## 2. Three Computable Multi-Paper Graphs (`knowledge/graphs/`)
+## 2. Four Computable Multi-Paper Graphs (`knowledge/graphs/`)
 
 | Graph | Nodes | `depends_on` | `cites` (source / node) | Verified Links (`rattle` / `repo`) | Core Scientific Structure |
 |---|---:|---:|---:|---:|---|
 | `pendulum.json` | `14` | `17` | `25 / 2` | `0 / 0` | Galileo (1638) -> Huygens (1673) -> Nelson & Olsson (1986) -> OpenStax §15.4: separates nonlinear EOM, small-angle `T0`, exact AGM elliptic period, `L_center = L_top + R` adapter, finite-sphere `L_eff = L_center + 2R^2/(5 L_center)`, and discrepancy ledger. |
 | `oscillator_rlc_transfer.json` | `18` | `19` | `18 / 4` | `4 / 8` | Exact force-voltage isomorphism `(m, c, k, x, F) <-> (L, R, 1/C, q, V)` linked to merged `kernel/hooke`, `kernel/parallel`, `kernel/kirchhoff`, and pinned `kernel/` DC circuit, plus Coulomb dry-friction & Hookean yield-limit breakdown counterexamples. |
 | `cross_kernel_composition.json` | `14` | `6` | `14 / 5` | `8 / 14` | Connects merged kernels & audits across 4 domains: Coulomb (1785) total torsion vs `289/288` micrometer-only trap; Newton (1701) cooling vs Stefan-Boltzmann $T^4$ vs 1D Heat FTCS; Einstein (1905) vs Galilean velocity (`pq <= 65`); ESR `x^x` & PySR halo DF symbolic-regression audits. |
+| `gas_laws.json` | `12` | `9` | `17 / 3` | `1 / 6` | Boyle (1662) -> ideal gas law -> van der Waals (1873): the premises behind `PV = const`, linked to `kernel/boyle` and `contributions/boyle-source`, and the pressure at which a real gas departs from Boyle by 1%. |
 
 ---
 
@@ -38,6 +39,7 @@ python3 -B -I tools/knowledge_graph.py validate --all
 # 2. Compute exact minimal invalidated vs reusable closure (proving cites-only preservation):
 python3 -B -I tools/knowledge_graph.py revise --graph pendulum --drop pendulum.assumption.small_angle
 python3 -B -I tools/knowledge_graph.py revise --graph oscillator_rlc_transfer --drop osc.assumption.linear_viscous_damping
+python3 -B -I tools/knowledge_graph.py revise --graph gas_laws --drop gas.assumption.dilute
 
 # 3. "4th researcher" pendulum composer (enforces L_center = L_top + R, separates error budgets):
 python3 -B -I tools/knowledge_graph.py query-pendulum --l-top 0.15 --bob-radius 0.05 --theta0-deg 45 --g 9.80665 --tol 0.01
@@ -65,6 +67,14 @@ python3 -B -I tools/knowledge_graph.py discriminate --pair oscillator_viscous_vs
   - `cooling_newton_vs_stefan_boltzmann`: peaks at `1000 C` (`29.15x` radiative ratio, `302.50 K` backward geometric error).
   - `coulomb_r2_vs_r1_vs_r3`: peaks at `d1 = 36 deg, d2 = 9 deg` (`ratio = 4.0`, `0.94% <= 1%` dipole image residual, `75%` worst-case separation from `1/r`).
   - `oscillator_viscous_vs_dry_friction`: zero separation at `n = 1` by calibration, peaking strictly at the clipped-envelope cutoff `n* = 10` (`A_dry = 0` vs `A_visc = 0.3487 m`).
+
+### Example: when does Boyle's `PV = const` fail?
+
+`gas_laws.json` lists four premises for Boyle's law: constant temperature (Boyle 1662 p. 61), a sealed amount of air (p. 66), absolute pressure `D = B + C` (p. 60) and a dilute gas. Dropping `gas.assumption.dilute` invalidates `3/12` nodes: the premise, the ideal gas law and Boyle's law. The 1/80 check on Boyle's table in `kernel/boyle` stays reusable, and so does van der Waals's equation, which only cites the ideal gas law. `tests/test_gas_laws_graph.py` checks the closures and the numbers below.
+
+At 0 C, the gas root of the van der Waals equation puts the 1% departure of `PV` from its low-pressure value at `9.99 atm` for N2 and `1.89 atm` for CO2 (OpenStax Chemistry 2e, Table 9.3). Van der Waals's own constants (1873, pp. 67-69, pressures in metres of mercury) give `9.64 m` (`12.7 atm`) for air and `1.19 m` for CO2. Hydrogen reaches `+1%` at `14.48 m`, since its `PV` rises with pressure. Over Boyle's range, 29 1/8 to 117 9/16 inches of mercury, the model lowers `PV` by `0.24%` for air and `0.30%` for N2. Boyle's table instead rises by up to `1.23%`, so non-ideality does not explain his residuals. CO2 would fall by `1.6%` to `1.9%`, outside the kernel's 1/80 bound.
+
+These numbers come from the model, not from measurements. Van der Waals says his air constants overstate the compressibility (p. 67). Boyle did not record the temperature.
 
 ---
 
