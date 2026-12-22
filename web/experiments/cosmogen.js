@@ -115,7 +115,8 @@
       $("model").value = rank;
       plot(models[rank - 1]);
       readout();
-      $("fate").textContent = fate(models[rank - 1]);
+      $("fate").textContent = "log₁₀D = " + models[rank - 1].log10D.toFixed(3).replace("-", "−") + t(". ", "。") +
+        fate(models[rank - 1]);
     }
   }
 
@@ -141,7 +142,7 @@
   for (const m of models) {
     const card = document.createElement("button");
     card.type = "button";
-    for (const text of ["#" + m.rank + " · D = " + m.D.toFixed(3), m.formula, ""]) {
+    for (const text of ["#" + m.rank + " · D ≈ " + m.D.toFixed(3), m.formula, ""]) {
       const span = document.createElement("span");
       span.textContent = text;
       card.append(span);
@@ -174,7 +175,8 @@
     $("a").value = A_MIN + (px - LEFT) / (RIGHT - LEFT) * (A_MAX - A_MIN);
     readout();
   };
-  window.addEventListener("hashchange", route);
+  // Page anchors such as the footer's #top scroll the page. Put the experiment state back in the URL.
+  window.addEventListener("hashchange", () => $(location.hash.slice(1)) ? update() : route());
   $("lab").hidden = false;
   route();
 })();
