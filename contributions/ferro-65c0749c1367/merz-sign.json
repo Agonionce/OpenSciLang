@@ -1,0 +1,18 @@
+{
+  "task": "ferro-65c0749c1367",
+  "source": "ref-65c0749c1367",
+  "kind": "counterexample",
+  "draft": {
+    "summary": "Kondratyuk 与 Chouprik 式 (6) 刊印为 t_Lorentz=t_inf·exp(V_set/V_α)。代入表 1 第 2 行 t_inf=0.1 ns、α=13 MV/cm 和 10 nm 膜厚，−2.5 V 只得约 0.12 ns，且时间随 |V| 增大而变长，与同节的 20 ns 及 −5 V 降到 2 ns 相反。取倒数 exp(V_α/|V_set|)，即与式 (5)、(11) 一致的 Merz 形式，得 18 ns 和 1.35 ns。式 (6) 的分式应是印反了。",
+    "artifact": "式 (6) 按刊印的形式，能否给出同节报告的切换时间？\n\n**原文定位** Kondratyuk、Chouprik，Nanomaterials 12, 4126 (2022)，出版版 PDF 第 6 页 §3.1。式 (5) 写 log t_Lorentz ≈ α/E，α 称为激活场。式 (6) 用来把 t_Lorentz 外推到高压（图 2d），刊印为\n\nt_Lorentz = t_inf · exp(V_set / V_α)，\n\n其中 t_inf 是特征切换时间（最短切换时间），V_α 是与 α 对应的电压。HTML 版 MathML 与 PDF 一致，V_set 在分子。紧接着正文给出三个锚点：−2.5 V 时平均切换时间 20 ns；−5 V（略高于 4.7–4.8 V 击穿）时“降到” 2 ns；特征切换时间 0.1 ns。第 12 页表 1 第 2 行（Lorentz 分布 NLS，本文）列 t_inf=1×10⁻¹⁰ s，α=13 MV/cm，HZO 10 nm。§3.3 式 (11) 的单畴翻转率写作 exp(−α/(E_appl+E_dep))/t_inf，同样是 α 在分子的 Merz 形式。\n\n**单位** α=13 MV/cm，膜厚 d=10 nm=10⁻⁶ cm，若外加电压全部落在铁电层，V_α=α·d=13 V。这是附加假设，§3.2 本身指出界面层和电荷注入会降低实际场强。\n\n**计算**（t_inf=0.1 ns，V_α=13 V）\n\n|V_set|刊印式 (6)|倒数形式 exp(V_α/\\|V\\|)|原文|\n|---|---:|---:|---:|\n|−2.5 V|0.121 ns|18.1 ns|20 ns|\n|−5 V|0.147 ns|1.35 ns|2 ns|\n\n刊印式在 V_α>0 且取 |V_set| 时随电压增大而变慢，与“降到 2 ns”方向相反；按带符号的 V_set=−2.5 V 代入则给出 0.083 ns，小于“最短”的 t_inf。若允许 V_α 取负号来让时间随 |V| 变短，两锚点要求 V_α 分别为 −0.47 V 和 −1.67 V，没有单一常数。刊印式下 ln t 对 V 线性，图 2d 的半对数坐标中应是直线；图中虚线朝 −1 V 方向明显上翘（目测，未数字化）。倒数形式从两锚点反推 V_α 为 13.2 V 和 15.0 V，与表 1 的 13 MV/cm 同量级；只用两锚点求解则得 V_α=11.5 V，t_inf=0.2 ns。三个刊印数字之间约有 1.5–2 倍的出入，可能来自读图或取整，这里不再细究。\n\n**最小模型** 输入 V_set（V，非零，测量范围 0.9–3 V，2.5 V 以上为外推），t_inf>0（s），V_α>0（V）。返回 t=t_inf·exp(V_α/|V_set|)（s）。后置条件：t>t_inf；|V_set| 增大时 t 严格减小；ln(t/t_inf)·|V_set| 恒等于 V_α。应拒绝 V_set=0（t 发散）和 V_α≤0。正例：V_set=−2.5 V、t_inf=0.1 ns、V_α=13 V 得 18.1 ns。刊印式违反前两条后置条件。exp 需要实数运算，这里不给 Rattle 代码。\n\n**任务探针** “同一场强下比较上行支与下行支”不适用。§2 的测量先用 3 V/10 µs 预置单畴，再加反极性 set 脉冲，只测单一方向的翻转；回线仅给出不对称矫顽电压 −1.1 V 与 1 V。比较两支需要另一极性的动力学数据。\n\n```python\nfrom math import exp, log\n\ndef t_merz(v, t_inf=1e-10, va=13.0):\n    if v == 0 or t_inf <= 0 or va <= 0:\n        raise ValueError(\"need v != 0, t_inf > 0, va > 0\")\n    return t_inf * exp(va / abs(v))\n\ndef t_printed(v, t_inf=1e-10, va=13.0):  # Eq. (6) as typeset\n    return t_inf * exp(abs(v) / va)\n\nfor v, quoted in ((-2.5, 20e-9), (-5.0, 2e-9)):\n    print(v, t_printed(v), t_merz(v), quoted)\n    assert t_printed(v) < 2e-10 and 0.5 < t_merz(v) / quoted < 1\nassert t_printed(-5) > t_printed(-2.5)  # slower at higher field\nassert t_merz(-5) < t_merz(-2.5)\nprint(\"V_a from anchors\", 2.5 * log(200), 5 * log(20))\nprint(\"signed printed form at -2.5 V\", 1e-10 * exp(-2.5 / 13))\n```",
+    "evidence": [
+      "Ekaterina Kondratyuk, Anastasia Chouprik (2022), Polarization Switching Kinetics in Thin Ferroelectric HZO Films, Nanomaterials 12(23), 4126，出版版 PDF 第 6 页 §3.1 式 (5)、(6) 及其后段落，第 7 页图 2d，第 8 页 §3.3 式 (11)，第 12 页表 1 第 2 行；§2 测量协议。https://doi.org/10.3390/nano12234126",
+      "HTML 全文 https://www.mdpi.com/2079-4991/12/23/4126/htm 中式 (6) 的 MathML 为 mfrac(V_set, V_α)，与 PDF 文本提取一致。2026-12-22 检索时文章页未见更正声明。",
+      "本地运行上面的 Python 脚本（Python 3，仅标准库），断言全部通过，输出与表中数值一致。"
+    ],
+    "limitations": [
+      "V_α=α·d 假设电压全落在 10 nm 铁电层上，未扣除界面层或注入电荷；未重拟合原始数据，也未数字化图 2d，只用文中三个锚点和表 1 参数。",
+      "未查式 (6) 所引 Tagantsev 等 (2002) 原文的写法，也未核对作者前作 [4] 是否沿用同一形式。未比较对读文献 ref-3019febaba5c（JAP 2024）的变量定义。"
+    ]
+  }
+}
