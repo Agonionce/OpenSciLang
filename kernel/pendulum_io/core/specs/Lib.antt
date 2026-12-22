@@ -1,0 +1,229 @@
+-- First-principles anti-cheating rational specifications for Stage 2/3 Multi-Paper
+-- Pendulum Measurement Adapter, Elliptic-Integral Rational Brackets, & Finite-Sphere
+-- Rotational Inertia (`openscilang_pendulum_core`; Galileo 1638, Huygens 1673,
+-- Nelson & Olsson 1986 *Am. J. Phys.* 54(2), OpenStax Univ. Phys. Vol. 1 §15.4).
+--
+-- Unifies all four multi-paper pendulum invariants directly in `native.Rat` (Q):
+--   1. Mandatory pivot-to-COM measurement adapter enforced INSIDE the kernel:
+--        - `l_center l_top r = l_top + r` (omitting bob radius `r` is structurally impossible).
+--        - `ValidPendulumInput l_top r tn td tol`:
+--            `0 < l_top`, `l_top + r <= 65535`, `0 < td`, `(tn // td) <= (157 // 100)`,
+--            `0 < tol`, `tol <= 10000`.
+--        - `AdapterOptionalRat`: `(l_top + r) // l_top <= (1 + 1 // tol)^2` in Q.
+--        - `AdapterRequiredRat`: `(1 + 1 // tol)^2 < (l_top + r) // l_top` in Q.
+--   2. Exact rational small-angle period-ratio brackets on `0 <= theta <= 1.57 rad < pi/2`:
+--        - Lower bracket: `agm_lower_rat tn td = 1 + theta^2 / 16`  (<= (2/pi)*K(sin(theta/2)))
+--        - Upper bracket: `agm_upper_rat tn td = 16 / (16 - theta^2)` (>= (2/pi)*K(sin(theta/2)))
+--        - `SmallAngleCertifiedRat`: `agm_upper_rat tn td <= 1 + 1 // tol` in Q.
+--        - `SmallAngleRefutedRat`:   `1 + 1 // tol < agm_lower_rat tn td` in Q.
+--   3. Exact finite-sphere rotational inertia (`L_eff / L_center = 1 + (2/5)*(r/L_center)^2`):
+--        - `PointMassValidRat`:       `eff_length_ratio_rat (l_top + r) r <= (1 + 1 // tol)^2` in Q.
+--        - `FiniteSphereRequiredRat`: `(1 + 1 // tol)^2 < eff_length_ratio_rat (l_top + r) r` in Q.
+--   4. Sound combined small-angle + finite-sphere certificate (catching compounding errors):
+--        - `CombinedSmallPointCertifiedRat`: BOTH `agm_upper_rat <= 1 + 1/(2*tol + 1)` AND
+--          `eff_length_ratio_rat <= (1 + 1/(2*tol + 1))^2`, formally proved in proofs/Lib.antt
+--          to imply `eff_length_ratio_rat * agm_upper_rat^2 < (1 + 1/tol)^2` in Q!
+--
+-- Anti-cheating design:
+--   * Every predicate and every bit of `pendulum_flags_spec` is stated DIRECTLY in
+--     `native.Rat` (Q) without pre-clearing denominators.
+
+from Prim.Native.Nat use suc, zero, ℕ, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+from native.Bool use leb
+from native.Rat use
+    leb as rat_leb, nat, ℚ, 𝟙,
+    ◌*◌ as ◌*ℚ◌, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌/◌ as ◌/ℚ◌, ◌//◌, ◌<◌ as ◌<ℚ◌, ◌≤◌ as ◌≤ℚ◌
+from std.Bool use Bool, cond, false, not, true, ◌&&◌
+
+abbrev pub MAX_U16 : ℕ
+MAX_U16 = 65535
+
+abbrev pub TOL_DEN_MAX : ℕ
+TOL_DEN_MAX = 10000
+
+abbrev pub nat_pos_b : ℕ → Bool
+nat_pos_b zero = false
+nat_pos_b (suc _) = true
+
+abbrev pub rat_ltb : ℚ → ℚ → Bool
+rat_ltb x y = not (rat_leb y x)
+
+-- ---- 1. Mandatory pivot-to-COM measurement adapter & domain ----
+
+abbrev pub l_center : ℕ → ℕ → ℕ
+l_center l_top r = l_top + r
+
+unfoldable pub ValidPendulumInput : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+ValidPendulumInput l_top r tn td tol =
+    (0 < l_top)
+    × (l_top + r ≤ MAX_U16)
+    × (0 < td)
+    × ((tn // td) ≤ℚ (157 // 100))
+    × (0 < tol)
+    × (tol ≤ TOL_DEN_MAX)
+
+abbrev pub tol_factor : ℕ → ℚ
+tol_factor tol = 𝟙 +ℚ (1 // tol)
+
+abbrev pub tol_sq_factor : ℕ → ℚ
+tol_sq_factor tol = tol_factor tol *ℚ tol_factor tol
+
+abbrev pub half_tol_factor : ℕ → ℚ
+half_tol_factor tol = 𝟙 +ℚ (1 // (2 * tol + 1))
+
+abbrev pub half_tol_sq_factor : ℕ → ℚ
+half_tol_sq_factor tol = half_tol_factor tol *ℚ half_tol_factor tol
+
+abbrev pub adapter_ratio_rat : ℕ → ℕ → ℚ
+adapter_ratio_rat l_top r = l_center l_top r // l_top
+
+unfoldable pub AdapterOptionalRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+AdapterOptionalRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (adapter_ratio_rat l_top r ≤ℚ tol_sq_factor tol)
+
+unfoldable pub AdapterRequiredRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+AdapterRequiredRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (tol_sq_factor tol <ℚ adapter_ratio_rat l_top r)
+
+-- ---- 2. Exact rational AGM period-ratio brackets on [0, 1.57] rad ----
+
+abbrev pub theta_sq_rat : ℕ → ℕ → ℚ
+theta_sq_rat tn td = (tn // td) *ℚ (tn // td)
+
+abbrev pub agm_lower_rat : ℕ → ℕ → ℚ
+agm_lower_rat tn td = 𝟙 +ℚ (theta_sq_rat tn td /ℚ nat 16)
+
+abbrev pub agm_upper_rat : ℕ → ℕ → ℚ
+agm_upper_rat tn td = nat 16 /ℚ (nat 16 -ℚ theta_sq_rat tn td)
+
+unfoldable pub SmallAngleCertifiedRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SmallAngleCertifiedRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (agm_upper_rat tn td ≤ℚ tol_factor tol)
+
+unfoldable pub SmallAngleRefutedRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+SmallAngleRefutedRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (tol_factor tol <ℚ agm_lower_rat tn td)
+
+-- ---- 3. Exact finite-sphere rotational inertia L_eff / L_center = 1 + (2/5)*(r/L_center)^2 ----
+
+abbrev pub eff_length_ratio_rat : ℕ → ℕ → ℚ
+eff_length_ratio_rat l_c r = 𝟙 +ℚ ((2 // 5) *ℚ ((r // l_c) *ℚ (r // l_c)))
+
+unfoldable pub PointMassValidRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+PointMassValidRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (eff_length_ratio_rat (l_center l_top r) r ≤ℚ tol_sq_factor tol)
+
+unfoldable pub FiniteSphereRequiredRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+FiniteSphereRequiredRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (tol_sq_factor tol <ℚ eff_length_ratio_rat (l_center l_top r) r)
+
+-- ---- 4. Combined small-angle + finite-sphere sound certificate ----
+
+unfoldable pub CombinedSmallPointCertifiedRat : ℕ → ℕ → ℕ → ℕ → ℕ → Type 0
+CombinedSmallPointCertifiedRat l_top r tn td tol =
+    ValidPendulumInput l_top r tn td tol
+    × (agm_upper_rat tn td ≤ℚ half_tol_factor tol)
+    × (eff_length_ratio_rat (l_center l_top r) r ≤ℚ half_tol_sq_factor tol)
+
+-- ---- 5. Pure anti-cheating decidable Q evaluators for all 8 output flag bits ----
+
+abbrev pub valid_pendulum_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+valid_pendulum_b l_top r tn td tol =
+    nat_pos_b l_top
+    && leb (l_top + r) MAX_U16
+    && nat_pos_b td
+    && rat_leb (tn // td) (157 // 100)
+    && nat_pos_b tol
+    && leb tol TOL_DEN_MAX
+
+abbrev pub adapter_optional_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+adapter_optional_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_leb (adapter_ratio_rat l_top r) (tol_sq_factor tol))
+      false
+
+abbrev pub adapter_required_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+adapter_required_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_ltb (tol_sq_factor tol) (adapter_ratio_rat l_top r))
+      false
+
+abbrev pub small_angle_certified_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+small_angle_certified_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_leb (agm_upper_rat tn td) (tol_factor tol))
+      false
+
+abbrev pub small_angle_refuted_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+small_angle_refuted_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_ltb (tol_factor tol) (agm_lower_rat tn td))
+      false
+
+abbrev pub point_mass_valid_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+point_mass_valid_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_leb (eff_length_ratio_rat (l_center l_top r) r) (tol_sq_factor tol))
+      false
+
+abbrev pub finite_sphere_required_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+finite_sphere_required_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_ltb (tol_sq_factor tol) (eff_length_ratio_rat (l_center l_top r) r))
+      false
+
+abbrev pub combined_certified_b : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
+combined_certified_b l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (rat_leb (agm_upper_rat tn td) (half_tol_factor tol)
+       && rat_leb (eff_length_ratio_rat (l_center l_top r) r) (half_tol_sq_factor tol))
+      false
+
+abbrev pub flag_bit : Bool → ℕ → ℕ
+flag_bit b mask = cond b mask 0
+
+-- 8-bit status word computed directly from the anti-cheating Q predicates.
+abbrev pub pendulum_flags_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+pendulum_flags_spec l_top r tn td tol =
+    flag_bit (valid_pendulum_b l_top r tn td tol) 1
+    + flag_bit (adapter_optional_b l_top r tn td tol) 2
+    + flag_bit (adapter_required_b l_top r tn td tol) 4
+    + flag_bit (small_angle_certified_b l_top r tn td tol) 8
+    + flag_bit (small_angle_refuted_b l_top r tn td tol) 16
+    + flag_bit (point_mass_valid_b l_top r tn td tol) 32
+    + flag_bit (finite_sphere_required_b l_top r tn td tol) 64
+    + flag_bit (combined_certified_b l_top r tn td tol) 128
+
+-- Exact cleared-denominator rational witnesses emitted in output frames (0 if invalid).
+abbrev pub l_eff_num_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+l_eff_num_spec l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (5 * ((l_top + r) * (l_top + r)) + 2 * (r * r))
+      0
+
+abbrev pub l_eff_den_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+l_eff_den_spec l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (5 * ((l_top + r) * (l_top + r)))
+      0
+
+abbrev pub agm_hi_num_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+agm_hi_num_spec l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (16 * (td * td))
+      0
+
+abbrev pub agm_hi_den_spec : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
+agm_hi_den_spec l_top r tn td tol =
+    cond (valid_pendulum_b l_top r tn td tol)
+      (16 * (td * td) - tn * tn)
+      0
+
+abbrev pub u16_le : ℕ → ℕ → ℕ
+u16_le b0 b1 = b0 + 256 * b1

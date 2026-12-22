@@ -1,0 +1,72 @@
+Computing main repo mapping: 
+Loading: 
+Loading: 0 packages loaded
+Analyzing: target //osc_pendulum_io_pf5whz2e/app:pendulum_io (1 packages loaded, 0 targets configured)
+Analyzing: target //osc_pendulum_io_pf5whz2e/app:pendulum_io (1 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //osc_pendulum_io_pf5whz2e/app:pendulum_io (2 packages loaded, 13 targets configured).
+ERROR: $BUILD_ROOT/rattle/osc_pendulum_io_pf5whz2e/core/BUILD.bazel:3:15: Checking the theorem of //osc_pendulum_io_pf5whz2e/core:openscilang_pendulum_core failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //osc_pendulum_io_pf5whz2e/core:openscilang_pendulum_core) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name openscilang_pendulum_core --output bazel-out/k8-fastbuild/bin/osc_pendulum_io_pf5whz2e/core/openscilang_pendulum_core.theorem --threads 12 ... (remaining 96 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `valid_pendulum_input` has goals that its tactic doesn't prove
+  --> osc_pendulum_io_pf5whz2e/core/src/lib.rt:10:1
+   |
+10 | pub fn valid_pendulum_input(l_top: u16, r: u16, tn: u16, td: u16, tol: u16) -> bool
+   | ^
+      this-call : ThisCall
+      args : { l_top : ℕ; r : ℕ; tn : ℕ; td : ℕ; tol : ℕ; }
+      ranges : { l_top : args.l_top < (2 ^ 16); r : args.r < (2 ^ 16); tn : args.tn < (2 ^ 16); td : args.td < (2 ^ 16); tol : args.tol < (2 ^ 16); }
+      l_c : { result : ℕ; is : l_c.result ≡ args.l_top + args.r; range : l_c.result < (2 ^ 32); }
+      tn_s : { result : ℕ; is : tn_s.result ≡ 100 * args.tn; range : tn_s.result < (2 ^ 32); }
+      td_s : { result : ℕ; is : td_s.result ≡ 200 * args.td; range : td_s.result < (2 ^ 32); }
+      after-if-l_top-gt0 : { value : Bool; branch :
+      | inl way
+        if-l_top-gt0 : { is : 0 < args.l_top; }
+        if-l_c-le65535 : { is : l_c.result ≤ 65535; }
+        if-td-gt0 : { is : 0 < args.td; }
+        if-tn_s-td_s : { is : tn_s.result ≤ td_s.result; }
+        if-tol-gt0 : { is : 0 < args.tol; }
+        if-tol-le10000 : { is : args.tol ≤ 10000; }
+        value-is : after-if-l_top-gt0.value ≡ true
+      | inr way
+        not-then-l_top-gt0 : { branch :
+        | inl way
+          if-l_top-gt0 : { is : args.l_top ≤ 0; }
+        | inr (inl way)
+          if-l_top-gt0 : { is : 0 < args.l_top; }
+          if-l_c-le65535 : { is : 65535 < l_c.result; }
+        | inr (inr (inl way))
+          -- as in the way before, through if-l_top-gt0
+          if-l_c-le65535 : { is : l_c.result ≤ 65535; }
+          if-td-gt0 : { is : args.td ≤ 0; }
+        | inr (inr (inr (inl way)))
+          -- as in the way before, through if-l_c-le65535
+          if-td-gt0 : { is : 0 < args.td; }
+          if-tn_s-td_s : { is : td_s.result < tn_s.result; }
+        | inr (inr (inr (inr (inl way))))
+          -- as in the way before, through if-td-gt0
+          if-tn_s-td_s : { is : tn_s.result ≤ td_s.result; }
+          if-tol-gt0 : { is : args.tol ≤ 0; }
+        | inr (inr (inr (inr (inr way))))
+          -- as in the way before, through if-tn_s-td_s
+          if-tol-gt0 : { is : 0 < args.tol; }
+          if-tol-le10000 : { is : 10000 < args.tol; }
+        }
+        value-is : after-if-l_top-gt0.value ≡ false
+      }
+    goal returns, line 16 : ⟦(result ≡ true) ↔ specs.ValidPendulumInput l_top r tn td tol⟧ where l_top = args.l_top, r = args.r, tn = args.tn, td = args.td, tol = args.tol, result = after-if-l_top-gt0.value
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.openscilang_pendulum_core.crate.needs use valid_pendulum_input-returns-goal
+      pub valid_pendulum_input-returns {𝓁} : valid_pendulum_input-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      valid_pendulum_input-returns known = grind_qf
+
+found 1 error
+Target //osc_pendulum_io_pf5whz2e/app:pendulum_io failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.415s, Critical Path: 1.28s
+INFO: 12 processes: 6 internal, 6 linux-sandbox.
+ERROR: Build did NOT complete successfully
