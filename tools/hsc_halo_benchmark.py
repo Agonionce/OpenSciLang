@@ -135,11 +135,15 @@ def unit_gap(row, s, c):
     The two parameters are solved exactly at R_MIN and R_MAX, and the largest
     mismatch at three radii between them is returned, divided by the largest target
     value so that a large c cannot turn rounding into a gap. The solution is unique, so a
-    nonzero gap proves the rescaled profile is outside the family. s, c > 0.
+    nonzero gap proves the rescaled profile is outside the family.
 
-    The log in rank 21 (38) fails only where the target equals 1/r (1). No rank-21 member
-    reaches 1/r, and a rank-38 member that reaches 1 is constant, so the gap is infinite.
+    Domain 0.5 <= s <= 2 and 1e-12 <= c <= 1e12, where every sampled density is a normal
+    float. There the log in rank 21 (38) fails only where the target equals 1/r (1). No
+    rank-21 member reaches 1/r, and a rank-38 member that reaches 1 is constant, so the gap
+    is infinite.
     """
+    if not (0.5 <= s <= 2 and 1e-12 <= c <= 1e12):
+        raise ValueError("unit_gap needs 0.5 <= s <= 2 and 1e-12 <= c <= 1e12")
     transform, fixed, f, g = row.linear
 
     def target(r):

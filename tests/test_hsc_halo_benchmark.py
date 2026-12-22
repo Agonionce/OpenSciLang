@@ -64,6 +64,8 @@ class HscHaloBenchmarkTest(unittest.TestCase):
             # Rescaled so that the target equals 1/r (rank 21) or 1 (rank 38) at R_MIN.
             c = scale(row.rho(mod.R_MIN, *row.sample))
             self.assertGreater(mod.unit_gap(row, 1.0, c), 1e-2, rank)
+        with self.assertRaises(ValueError):  # density would underflow, not a real gap
+            mod.unit_gap(mod.BY_RANK[38], 10.0, 1.0)
 
     def test_centre_values_fixed_by_the_formula(self):
         for p, q in ((0.3, 5.0), (4.0, 0.2)):
