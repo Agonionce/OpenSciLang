@@ -17,7 +17,7 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 
 ---
 
-## 2. Four Computable Multi-Paper Graphs (`knowledge/graphs/`)
+## 2. Six Computable Multi-Paper Graphs (`knowledge/graphs/`)
 
 | Graph | Nodes | `depends_on` | `cites` (source / node) | Verified Links (`rattle` / `repo`) | Core Scientific Structure |
 |---|---:|---:|---:|---:|---|
@@ -26,6 +26,7 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 | `cross_kernel_composition.json` | `14` | `6` | `14 / 5` | `8 / 14` | Connects merged kernels & audits across 4 domains: Coulomb (1785) total torsion vs `289/288` micrometer-only trap; Newton (1701) cooling vs Stefan-Boltzmann $T^4$ vs 1D Heat FTCS; Einstein (1905) vs Galilean velocity (`pq <= 65`); ESR `x^x` & PySR halo DF symbolic-regression audits. |
 | `gas_laws.json` | `12` | `12` | `17 / 2` | `1 / 6` | Boyle (1662) -> ideal gas law -> van der Waals (1873): the premises behind `PV = const`, linked to `kernel/boyle` and `contributions/boyle-source`, and the pressure at which a real gas departs from Boyle by 1%. |
 | `cooling_laws.json` | `16` | `16` | `24 / 8` | `0 / 15` | Newton (1701) -> Dulong & Petit (1817) -> Stefan (1879) -> Lienhard (2024): which premises are needed to infer the ambient temperature, and which to infer the heat-transfer coefficient, from three readings. |
+| `kepler_orbits.json` | `14` | `17` | `15 / 5` | `1 / 20` | Kepler (1619) -> Newton two-body (Prop. XV & LX) -> Gauss secular rings & `kernel/kepler`: separates shared-center, negligible-mass, isolated-two-body, and integer-box rounding premises, showing what survives each revision. |
 
 ---
 
@@ -42,6 +43,7 @@ python3 -B -I tools/knowledge_graph.py revise --graph pendulum --drop pendulum.a
 python3 -B -I tools/knowledge_graph.py revise --graph oscillator_rlc_transfer --drop osc.assumption.linear_viscous_damping
 python3 -B -I tools/knowledge_graph.py revise --graph gas_laws --drop gas.assumption.dilute
 python3 -B -I tools/knowledge_graph.py revise --graph cooling_laws --drop cooling.assumption.uniform_interior
+python3 -B -I tools/knowledge_graph.py revise --graph kepler_orbits --drop kepler.assumption.isolated_two_body
 
 # 3. "4th researcher" pendulum composer (enforces L_center = L_top + R, separates error budgets):
 python3 -B -I tools/knowledge_graph.py query-pendulum --l-top 0.15 --bob-radius 0.05 --theta0-deg 45 --g 9.80665 --tol 0.01
@@ -94,6 +96,14 @@ The 1817 and 1879 radiation laws stay reusable in every row, because they contra
 Dependencies are joint requirements. The engine cannot express "either forced flow or a small excess justifies a constant `h`". Dropping `small_excess` alone therefore removes only the linear radiation formula. If radiation matters and the excess is large, drop `constant_coefficient`. The numerical checks use the published laws without noise. They are not new measurements.
 
 A good one-term fit does not certify the inferred ambient, which depends on the second difference of the readings. For a slab at `Bi = 0.1` read at `Fo = 0.50, 0.55, 0.60`, the formula returns `-580.1 C` without any noise. Readings at `Fo = 1, 1.5, 2` return `19.97 C`.
+
+### Example: which premises does Kepler's `T^2 / a^3 = const` need?
+
+`kepler_orbits.json` separates four premises behind Kepler's harmonic third law — a shared central body, negligible orbiting mass (`m << M`), isolated Newtonian two-body attraction, and bound elliptical orbits — plus the `u64` integer-box rounding assumption on `kernel/kepler` (`T <= 3300, a <= 1900`, tolerance `1/200`). `tests/test_kepler_orbits_graph.py` verifies every revision closure and quantitative check:
+
+- Dropping `kepler.assumption.negligible_orbiting_mass` (or `same_central_body`) invalidates `4/14` nodes (`harmonic_ratio`, `box_rounding_verdict`, `principia_phenomenon_iv`, and the premise itself), while keeping `newton_two_body`, `newton_mass_correction`, `gauss_secular_rings`, and the cited Rattle kernel `integer_rattle_kernel` reusable.
+- Dropping `kepler.assumption.isolated_two_body` invalidates `7/14` nodes (the bare two-body branch and its comparison), while leaving `gauss_secular_rings` reusable: adding the interior circular rings of Jupiter (`954.8 ppm`) and Saturn (`285.9 ppm`) shifts Neptune's predicted `T^2 / a^3` from `-13.7 ppm` (bare two-body) to `-1369.8 ppm`, cutting the JPL Table 2a residual (`-1240.7 ppm`) by `9.5x` to `+129.1 ppm`, and matching the Earth-Moon barycenter (`+34.0` vs. `+34.3 ppm`) within `0.3 ppm`.
+- Dropping `kepler.assumption.negligible_input_rounding` invalidates only `box_rounding_verdict` (`2/14` nodes): scaling real JPL Table 1 pairs into `(3300, 1900)` causes `9/28` false rejections (and rejects an exact Keplerian pair at axis ratio `3.7662`, rounding the inner orbit to `(452, 504)`), without impugning the proved integer arithmetic in `kernel/kepler`.
 
 ---
 
