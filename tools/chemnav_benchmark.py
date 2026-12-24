@@ -19,6 +19,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 from typing import Callable, NamedTuple
 
 CHEMNAV_COMMIT = "8db0e393b94424904f676e36acc1eb15cd44b0ba"
@@ -828,6 +829,8 @@ def main(argv: list[str] | None = None) -> int:
     cli.add_argument("--json", action="store_true", help="emit structured JSON report")
     cli.add_argument("--raw-dir", type=Path, help="verify five pinned files (flat or repository layout, PDF optional)")
     args = cli.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     report = evaluate()
     if args.raw_dir is not None:
         report["raw_verification"] = verify_raw_dir(args.raw_dir)

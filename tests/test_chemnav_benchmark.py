@@ -298,9 +298,9 @@ class ChemNavBenchmarkTests(unittest.TestCase):
 
     def test_cli_json_and_text_in_isolated_optimized_python(self):
         command = [sys.executable, "-I", "-O", str(SCRIPT)]
-        output = subprocess.check_output([*command, "--json"], text=True)
+        output = subprocess.check_output([*command, "--json"], encoding="utf-8")
         self.assertEqual(json.loads(output), self.report)
-        self.assertEqual(subprocess.check_output(command, text=True), cb.format_text(self.report) + "\n")
+        self.assertEqual(subprocess.check_output(command, encoding="utf-8"), cb.format_text(self.report) + "\n")
         with tempfile.TemporaryDirectory() as td:
             p = subprocess.run([*command, "--raw-dir", td], capture_output=True, text=True)
             self.assertNotEqual(p.returncode, 0)
