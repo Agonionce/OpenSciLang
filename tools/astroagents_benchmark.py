@@ -21,6 +21,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 from typing import NamedTuple
 
 
@@ -1127,4 +1128,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     raise SystemExit(main())

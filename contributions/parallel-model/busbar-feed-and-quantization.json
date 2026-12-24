@@ -15,7 +15,7 @@
     ],
     "limitations": [
       "The busbar calculation assumes linear steady-state DC, two equal lumped rail resistances and an ideal voltmeter. Positive branch resistances are required by the grounded nodal solver (collapsed drive terminals fall outside its contract); at r = 0 each rail merges its two nodes.",
-      "The modular and fixed-point calculations model unguarded arithmetic patterns rather than existing kernel bugs: kernel/parallel uses u8 inputs (products fit in u16), and kernel/parallel_io widens both operations to u64. At scale S = 65536, controls with R2 >= 65536 use unbounded integers exceeding u16 input and u32 product ranges.",
+      "The modular and fixed-point calculations model unguarded arithmetic patterns rather than existing kernel bugs: kernel/parallel uses u8 inputs (products fit in u16), and kernel/parallel_io widens both operations to u64. At S = 65536, 10 of the 14 boundary pairs have R2 outside the u16 input range. The products of all three named examples fit in u32. Only (65536, 65536) and (65536, 65537) have R1 × R2 above the u32 maximum.",
       "Python integer and rational calculations only (rattle_build_executed: false). No Rattle or AnTT build was run, and the physical models have no experimental validation here.",
       "Prepared with assistance from OpenAI Codex CLI (GPT-6.3 Astra) and Antigravity (Gemini Carbon). No independent human review has been performed."
     ]

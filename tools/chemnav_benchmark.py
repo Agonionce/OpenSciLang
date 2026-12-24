@@ -829,8 +829,6 @@ def main(argv: list[str] | None = None) -> int:
     cli.add_argument("--json", action="store_true", help="emit structured JSON report")
     cli.add_argument("--raw-dir", type=Path, help="verify five pinned files (flat or repository layout, PDF optional)")
     args = cli.parse_args(argv)
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
     report = evaluate()
     if args.raw_dir is not None:
         report["raw_verification"] = verify_raw_dir(args.raw_dir)
@@ -839,4 +837,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     raise SystemExit(main())

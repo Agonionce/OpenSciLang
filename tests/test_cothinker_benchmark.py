@@ -1,9 +1,11 @@
 """Offline tests for the CoThinker audit and its constructive counterexamples."""
 from dataclasses import replace
+import errno
 from fractions import Fraction as F
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +24,14 @@ CLI = [sys.executable, "-I", "-O", str(ROOT / "tools/cothinker_benchmark.py")]
 MODELS = (cb.M1, cb.M2, cb.M3, cb.M4)
 ACETATE, ETHANOL = "CH3COO-", "C2H5OH"
 NOTE = ROOT / "contributions/cothinker-ketene/cothinker-ketene-pathway-benchmark.json"
+_POSIX_SYMLINK_SKIP_ERRNOS = frozenset({errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EPERM})
+_WINDOWS_SYMLINK_SKIP_WINERRORS = frozenset({1, 1314})
+
+
+def _is_symlink_capability_error(exc: OSError) -> bool:
+    if os.name == "nt" and exc.winerror in _WINDOWS_SYMLINK_SKIP_WINERRORS:
+        return True
+    return exc.errno in _POSIX_SYMLINK_SKIP_ERRNOS
 
 
 class ManuscriptTests(unittest.TestCase):
@@ -270,6 +280,38 @@ class EquivalenceTests(unittest.TestCase):
             self.assertEqual(s["falling_j_total_ratio"], F(9, 10) * s["j_total_ratio"])
             self.assertEqual((s["falling_r_acetate"], s["falling_j_acetate"]), (F(9, 80), F(9, 10)))
 
+    def test_replicate_pairing_counterexample(self):
+        demo = cb.replicate_pairing_demo()
+        self.assertTrue(demo["synthetic_demo"])
+        self.assertIn("not from Choudhury et al.", demo["scope"])
+        self.assertEqual(demo["threshold_mean_x_ratio"], F(1501, 1603))
+        self.assertEqual(demo["mean_j_ratio"], F(1))
+        self.assertGreater(demo["mean_j_ratio"], demo["threshold_mean_x_ratio"])
+
+        low = demo["ph_6.8"]
+        fall = demo["ph_7.5_falling_pairing"]
+        rise = demo["ph_7.5_rising_pairing"]
+        self.assertEqual(low["mean_j"], F(1))
+        self.assertEqual(low["mean_x"], F(1501, 5000))
+        self.assertEqual(low["mean_j_acetate"], F(4503, 15000))
+        self.assertEqual(low["mean_j_acetate_over_15000"], "4503/15000")
+
+        self.assertEqual((fall["mean_j"], fall["mean_x"]), (F(1), F(1603, 5000)))
+        self.assertEqual((rise["mean_j"], rise["mean_x"]), (F(1), F(1603, 5000)))
+        self.assertEqual(fall["mean_j_acetate"], F(4309, 15000))
+        self.assertEqual(fall["mean_j_acetate_over_15000"], "4309/15000")
+        self.assertEqual(rise["mean_j_acetate"], F(5309, 15000))
+        self.assertEqual(rise["mean_j_acetate_over_15000"], "5309/15000")
+        self.assertLess(fall["mean_j_acetate"], low["mean_j_acetate"])
+        self.assertGreater(rise["mean_j_acetate"], low["mean_j_acetate"])
+
+        record = json.loads(NOTE.read_text(encoding="utf-8"))
+        artifact = record["draft"]["artifact"]
+        for expected in ("4503/15000", "4309/15000", "5309/15000", "1501/1603", "not paper data"):
+            self.assertIn(expected, artifact)
+        protocol = cb.evaluate()["experiments"]["mechanism"]["total_current_ratio"]["protocol"]
+        self.assertIn("pair J and x per run", protocol)
+
     def test_balance_checks_reject_wrong_stoichiometry(self):
         _, bar = cb.FIG5B["4:1", "6.8"]
         p = cb.parameterizations(bar)[cb.M1]
@@ -359,8 +401,18 @@ class OfflineTests(unittest.TestCase):
                     for opts in ([], ["-O"])]
             self.assertEqual(*runs)
         text = subprocess.check_output(CLI, encoding="utf-8")
-        for expected in ("+2.01 pp", "6.04 -> 16.09", "1501/1603", "15/16", "10% less acetate"):
+        for expected in ("+2.01 pp", "6.04 -> 16.09", "1501/1603", "15/16", "10% less acetate",
+                         "4503/15000 -> 4309/15000"):
             self.assertIn(expected, text)
+
+    def test_cp1252_legacy_stdout_encoding(self):
+        script = CLI[-1]
+        env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        for flags in ([], ["--json"]):
+            normal = subprocess.check_output([sys.executable, "-I", script, *flags])
+            legacy = subprocess.check_output([sys.executable, script, *flags], env=env)
+            self.assertEqual(legacy, normal)
+            self.assertTrue(legacy.decode("utf-8"))
 
     RGB = b"\x00\xff\x80\x40\x20\x10"
 
@@ -442,22 +494,28 @@ class OfflineTests(unittest.TestCase):
             self.assertIn("PDF size mismatch", run.stderr)
             self.assertEqual(run.stdout, "")
 
-    def test_symlinks_and_nonregular_pdf_rejected(self):
-        with TemporaryDirectory() as tmp, TemporaryDirectory() as outside_tmp:
+    def test_nonregular_pdf_rejected(self):
+        with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            outside = Path(outside_tmp)
             (root / "paper.pdf").mkdir()
             with self.assertRaisesRegex(ValueError, "regular PDF"):
                 cb.verify_raw_dir(root)
             (root / "paper.pdf").rmdir()
 
+    def test_symlinks_rejected(self):
+        with TemporaryDirectory() as tmp, TemporaryDirectory() as outside_tmp:
+            root = Path(tmp)
+            outside = Path(outside_tmp)
             target_pdf = outside / "real.pdf"
             target_pdf.write_bytes(b"%PDF-1.7\nfixture")
             try:
                 dir_link = outside / "raw_link"
                 dir_link.symlink_to(root, target_is_directory=True)
+            # defensive-ok: skip only when OS privilege or filesystem capability forbids symlink creation
             except OSError as exc:
-                self.skipTest(f"symlinks unavailable: {exc}")
+                if _is_symlink_capability_error(exc):
+                    self.skipTest(f"symlinks unavailable: {exc}")
+                raise
             with self.assertRaisesRegex(ValueError, "Symlinked raw directory"):
                 cb.verify_raw_dir(dir_link)
 
@@ -470,6 +528,15 @@ class OfflineTests(unittest.TestCase):
             (root / "paper.pdf").symlink_to(target_pdf)
             with self.assertRaisesRegex(ValueError, "Symlinked PDF"):
                 cb.verify_raw_dir(root)
+
+    def test_symlink_unexpected_oserrors_propagate(self):
+        for code, message in ((errno.EIO, "I/O error"), (errno.ENOSPC, "No space left on device")):
+            with self.subTest(errno=code), patch.object(
+                Path, "symlink_to", side_effect=OSError(code, message)
+            ):
+                with self.assertRaises(OSError) as ctx:
+                    self.test_symlinks_rejected()
+                self.assertEqual(ctx.exception.errno, code)
 
 
 if __name__ == "__main__":

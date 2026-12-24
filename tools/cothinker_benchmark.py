@@ -503,6 +503,60 @@ def denominator_shifts(rows: list[dict]) -> list[dict]:
     return shifts
 
 
+def replicate_pairing_demo() -> dict:
+    """Synthetic equal-area, equal-duration 3-run pairing counterexample (not paper data)."""
+    j_low = (F(1), F(1), F(1))
+    x_low = (F("0.3002"), F("0.3002"), F("0.3002"))
+    x_high = (F("0.2206"), F("0.3206"), F("0.4206"))
+    j_fall = (F("1.5"), F(1), F("0.5"))
+    j_rise = tuple(reversed(j_fall))
+
+    def summarize(j_runs: tuple[F, ...], x_runs: tuple[F, ...]) -> dict:
+        n = len(j_runs)
+        paired = tuple(j * x for j, x in zip(j_runs, x_runs, strict=True))
+        mean_j = sum(j_runs) / n
+        mean_x = sum(x_runs) / n
+        mean_j_ac = sum(paired) / n
+        return {
+            "j_runs": list(j_runs),
+            "x_runs": list(x_runs),
+            "j_acetate_runs": list(paired),
+            "mean_j": mean_j,
+            "mean_x": mean_x,
+            "mean_j_acetate": mean_j_ac,
+            "mean_j_acetate_over_15000": f"{int(mean_j_ac * 15000)}/15000",
+        }
+
+    low = summarize(j_low, x_low)
+    fall = summarize(j_fall, x_high)
+    rise = summarize(j_rise, x_high)
+    threshold = low["mean_x"] / fall["mean_x"]
+    mean_j_ratio = fall["mean_j"] / low["mean_j"]
+    if (threshold != F(1501, 1603)
+            or mean_j_ratio != F(1)
+            or not (mean_j_ratio > threshold)
+            or low["mean_j_acetate"] != F(4503, 15000)
+            or fall["mean_j_acetate"] != F(4309, 15000)
+            or rise["mean_j_acetate"] != F(5309, 15000)
+            or (fall["mean_j"], fall["mean_x"]) != (rise["mean_j"], rise["mean_x"])
+            or not (fall["mean_j_acetate"] < low["mean_j_acetate"] < rise["mean_j_acetate"])):
+        raise ArithmeticError("Synthetic replicate pairing counterexample failed")
+    return {
+        "synthetic_demo": True,
+        "scope": "Synthetic demonstration only (equal electrode area and duration across three runs); "
+                 "values are not from Choudhury et al. (p. 15 reports means of >= 3 independent runs).",
+        "single_run_rule": "For one measurement or steady-state model, j_acetate = J * x and the eight "
+                           "pH-pair thresholds hold. Across replicates, pair J and x per run before "
+                           "averaging (or weight consistently by total charge, duration and area); "
+                           "arithmetic means of J and x alone do not fix the direction of mean production.",
+        "threshold_mean_x_ratio": threshold,
+        "mean_j_ratio": mean_j_ratio,
+        "ph_6.8": low,
+        "ph_7.5_falling_pairing": fall,
+        "ph_7.5_rising_pairing": rise,
+    }
+
+
 def kinetics() -> dict:
     """Conditional Fig. 3 estimates. Only the exponential needs floating point."""
     temperature = F("298.15")
@@ -591,7 +645,10 @@ def experiment_matrix(rows: list[dict]) -> dict:
             "j_acetate / j_C2H4."),
         "total_current_ratio": (
             lambda k: [hi["j_total"] / lo["j_total"] for _, _, lo, hi in ph_pairs(rows, k)],
-            "Measure the current ratio across each pH pair to test the M4 threshold."),
+            "For one measurement or steady-state model, j_acetate = J * x tests the eight M4 thresholds. "
+            "Across replicates (p. 15 reports >= 3 independent runs), pair J and x per run before averaging "
+            "(or weight consistently by total charge, time and area); arithmetic means of J and x alone do "
+            "not fix the direction of mean acetate production."),
         "ketene_ir": (
             lambda k: [p[k]["aqueous"] > 0 for p in points],
             "Test a solution-assigned operando ATR-SEIRAS C=C=O band "
@@ -648,6 +705,7 @@ def evaluate() -> dict:
             },
             "conclusion": "The plotted FEs identify neither ketene release nor the sign of the rate change.",
             "denominator_shifts": denominator_shifts(rows),
+            "replicate_pairing_demo": replicate_pairing_demo(),
             "rows": rows,
         },
         "experiments": experiment_matrix(rows),
@@ -687,9 +745,14 @@ def format_text(report: dict) -> str:
         "Exact carbon and charge balances passed. Acetate/ethanol FE ratio = 2/3 × molar ratio.",
     ])
     lines.extend(f"{tag}  {eq['routes'][model]}" for tag, model in MODELS.items())
+    demo = eq["replicate_pairing_demo"]
     lines.extend([
         "M4 holds r_acetate = 1/8 and j_acetate = 1 in arbitrary units.",
         "Scaling high-pH inputs by 9/10 gives 10% less acetate with every FE unchanged.",
+        "Synthetic 3-run pairing demo (not paper data): mean J ratio 1 > 1501/1603, yet mean j_acetate "
+        f"moves {demo['ph_6.8']['mean_j_acetate_over_15000']} -> "
+        f"{demo['ph_7.5_falling_pairing']['mean_j_acetate_over_15000']} (J=1.5,1,0.5) or "
+        f"{demo['ph_7.5_rising_pairing']['mean_j_acetate_over_15000']} (J=0.5,1,1.5) at identical means.",
         "", "Prospective tests for these witnesses",
     ])
     for name, probe in probes["mechanism"].items():
@@ -720,5 +783,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     raise SystemExit(main())

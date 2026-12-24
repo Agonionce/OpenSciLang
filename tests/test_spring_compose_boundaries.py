@@ -396,6 +396,18 @@ class SpringComposeBoundaryTests(unittest.TestCase):
         env = os.environ.copy()
         env["PYTHONIOENCODING"] = "cp1252"
         env["PYTHONUTF8"] = "0"
+        normal_text = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT)],
+            check=True,
+            capture_output=True,
+        )
+        legacy_text = subprocess.run(
+            [sys.executable, str(SCRIPT)],
+            check=True,
+            capture_output=True,
+            env=env,
+        )
+        self.assertEqual(legacy_text.stdout, normal_text.stdout)
         legacy = subprocess.run(
             [sys.executable, str(SCRIPT), "--json"],
             check=True,
@@ -403,6 +415,34 @@ class SpringComposeBoundaryTests(unittest.TestCase):
             env=env,
         )
         self.assertEqual(json.loads(legacy.stdout.decode("utf-8")), self.report)
+
+    def test_double_optimize_flag_help_and_json_byte_identical(self) -> None:
+        normal_help = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), "--help"],
+            check=True,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        oo_help = subprocess.run(
+            [sys.executable, "-I", "-OO", str(SCRIPT), "--help"],
+            check=True,
+            capture_output=True,
+            encoding="utf-8",
+        )
+        self.assertIn("Exact checks for Featured Issue #19 (spring-compose).", oo_help.stdout)
+        self.assertEqual(oo_help.stdout, normal_help.stdout)
+
+        normal_json = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT), "--json"],
+            check=True,
+            capture_output=True,
+        )
+        oo_json = subprocess.run(
+            [sys.executable, "-I", "-OO", str(SCRIPT), "--json"],
+            check=True,
+            capture_output=True,
+        )
+        self.assertEqual(oo_json.stdout, normal_json.stdout)
 
     def test_isolated_cli_byte_identical_with_optimize_flag(self) -> None:
         normal = subprocess.run(

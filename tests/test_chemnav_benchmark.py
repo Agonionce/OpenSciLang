@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from fractions import Fraction as F
+import errno
 import hashlib
 import itertools
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -20,6 +22,14 @@ from tools import chemnav_benchmark as cb
 SCRIPT = ROOT / "tools/chemnav_benchmark.py"
 NOTE = ROOT / "contributions/chemnav-carbonyl/chemnav-6-rules-unified-benchmark.json"
 KEYS = ["ether", "carbonyl", "halogen", "conjugation", "cyano", "amine"]
+_POSIX_SYMLINK_SKIP_ERRNOS = frozenset({errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EPERM})
+_WINDOWS_SYMLINK_SKIP_WINERRORS = frozenset({1, 1314})
+
+
+def _is_symlink_capability_error(exc: OSError) -> bool:
+    if os.name == "nt" and exc.winerror in _WINDOWS_SYMLINK_SKIP_WINERRORS:
+        return True
+    return exc.errno in _POSIX_SYMLINK_SKIP_ERRNOS
 
 
 class ChemNavBenchmarkTests(unittest.TestCase):
@@ -302,9 +312,17 @@ class ChemNavBenchmarkTests(unittest.TestCase):
         self.assertEqual(json.loads(output), self.report)
         self.assertEqual(subprocess.check_output(command, encoding="utf-8"), cb.format_text(self.report) + "\n")
         with tempfile.TemporaryDirectory() as td:
-            p = subprocess.run([*command, "--raw-dir", td], capture_output=True, text=True)
+            p = subprocess.run([*command, "--raw-dir", td], capture_output=True, encoding="utf-8")
             self.assertNotEqual(p.returncode, 0)
             self.assertIn("seed_molecules.csv", p.stderr)
+
+    def test_cli_cp1252_legacy_stdout_encoding(self):
+        env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        for flags in ([], ["--json"]):
+            normal = subprocess.check_output([sys.executable, "-I", str(SCRIPT), *flags])
+            legacy = subprocess.check_output([sys.executable, str(SCRIPT), *flags], env=env)
+            self.assertEqual(legacy, normal)
+            self.assertTrue(legacy.decode("utf-8"))
 
     def test_contribution_schema_sources_and_results(self):
         self.assertLessEqual(NOTE.stat().st_size, 128 * 1024)
@@ -475,7 +493,7 @@ class RawDirectoryTests(unittest.TestCase):
                     cb.verify_raw_dir(self.directory)
                 path.write_bytes(data)
 
-    def test_symlinks_nonregular_files_and_extreme_t_bounds(self):
+    def test_nonregular_files_and_extreme_t_bounds(self):
         self.assertEqual(cb.t_two_sided(1e-200, 146.0), 1.0)
         self.assertEqual(cb.t_two_sided(1e200, 146.0), 0.0)
         pdf_dir = self.directory / "paper.pdf"
@@ -484,14 +502,18 @@ class RawDirectoryTests(unittest.TestCase):
             cb.verify_raw_dir(self.directory)
         pdf_dir.rmdir()
 
+    def test_symlinks_rejected(self):
         outside = Path(self.enterContext(tempfile.TemporaryDirectory()))
         outside_file = outside / "outside.csv"
         outside_file.write_bytes(self.files["seed_molecules.csv"])
         try:
             root_link = outside / "raw_link"
             root_link.symlink_to(self.directory, target_is_directory=True)
+        # defensive-ok: skip only when OS privilege or filesystem capability forbids symlink creation
         except OSError as exc:
-            self.skipTest(f"symlinks unavailable: {exc}")
+            if _is_symlink_capability_error(exc):
+                self.skipTest(f"symlinks unavailable: {exc}")
+            raise
         with self.assertRaisesRegex(ValueError, "Symlinked raw directory"):
             cb.verify_raw_dir(root_link)
 
@@ -514,6 +536,15 @@ class RawDirectoryTests(unittest.TestCase):
             cb.verify_raw_dir(self.directory)
         seed_path.unlink()
         seed_path.write_bytes(self.files["seed_molecules.csv"])
+
+    def test_symlink_unexpected_oserrors_propagate(self):
+        for code, message in ((errno.EIO, "I/O error"), (errno.ENOSPC, "No space left on device")):
+            with self.subTest(errno=code), mock.patch.object(
+                Path, "symlink_to", side_effect=OSError(code, message)
+            ):
+                with self.assertRaises(OSError) as ctx:
+                    self.test_symlinks_rejected()
+                self.assertEqual(ctx.exception.errno, code)
 
     def test_malformed_and_nonfinite_seed_rows_even_with_matching_digest(self):
         name = "seed_molecules.csv"

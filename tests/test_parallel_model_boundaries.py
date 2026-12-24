@@ -269,6 +269,43 @@ class ParallelModelBoundariesTests(unittest.TestCase):
         self.assertEqual(cq["failure_mode_3_total_conductance_zero"]["g_total"], 0)
         self.assertNotIn("R_q_exact_ohm", cq["failure_mode_3_total_conductance_zero"])
 
+    def test_s65536_boundary_input_and_product_bitwidths(self):
+        u16_max = (1 << 16) - 1
+        u32_max = (1 << 32) - 1
+        boundary_pairs = [
+            (a, b)
+            for a in (1, 10, 100, 1000, 65536)
+            for b in (65535, 65536, 65537)
+            if b >= a
+        ]
+        self.assertEqual(len(boundary_pairs), 14)
+        self.assertEqual(sum(b > u16_max for _, b in boundary_pairs), 10)
+
+        named_examples = [
+            ((1000, 65536), 65_536_000),
+            ((1000, 65537), 65_537_000),
+            ((10, 65537), 655_370),
+        ]
+        for (r1, r2), expected_product in named_examples:
+            self.assertIn((r1, r2), boundary_pairs)
+            self.assertGreater(r2, u16_max)
+            self.assertEqual(r1 * r2, expected_product)
+            self.assertLessEqual(r1 * r2, u32_max)
+
+        above_u32 = [(r1, r2, r1 * r2) for r1, r2 in boundary_pairs if r1 * r2 > u32_max]
+        self.assertEqual(
+            above_u32,
+            [
+                (65536, 65536, 4_294_967_296),
+                (65536, 65537, 4_295_032_832),
+            ],
+        )
+
+        limitation = contribute.read(CONTRIB_PATH)["draft"]["limitations"][1]
+        self.assertIn("10 of the 14 boundary pairs have R2 outside the u16 input range.", limitation)
+        self.assertIn("The products of all three named examples fit in u32.", limitation)
+        self.assertIn("Only (65536, 65536) and (65536, 65537) have R1 × R2 above the u32 maximum.", limitation)
+
     def test_strict_floor_equality_and_neighboring_remainders(self):
         ghost = self.report["conductance_quantization"]["failure_mode_1_ghost_open"]
         for row, g1, rem, exact, floor in (
@@ -313,6 +350,18 @@ class ParallelModelBoundariesTests(unittest.TestCase):
         env = os.environ.copy()
         env["PYTHONIOENCODING"] = "cp1252"
         env["PYTHONUTF8"] = "0"
+        proc_norm_txt = subprocess.run(
+            [sys.executable, "-I", str(SCRIPT_PATH)],
+            capture_output=True,
+            check=True,
+        )
+        proc_legacy_txt = subprocess.run(
+            [sys.executable, str(SCRIPT_PATH)],
+            capture_output=True,
+            check=True,
+            env=env,
+        )
+        self.assertEqual(proc_legacy_txt.stdout, proc_norm_txt.stdout)
         proc_legacy = subprocess.run(
             [sys.executable, str(SCRIPT_PATH), "--json"],
             capture_output=True,

@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import csv
+import errno
 from fractions import Fraction
 import hashlib
 from io import StringIO
 import json
 import math
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -389,7 +391,7 @@ class AstroAgentsBenchmarkTests(unittest.TestCase):
                 self.assertIn(f"{row[kind + '_variance']} → {row[kind + '_sd']:.6f}", artifact)
 
     def test_isolated_optimized_cli(self) -> None:
-        command = [sys.executable, "-I", "-O", "-X", "utf8", str(ROOT / "tools" / "astroagents_benchmark.py")]
+        command = [sys.executable, "-I", "-O", str(ROOT / "tools" / "astroagents_benchmark.py")]
         report = ab.evaluate()
         structured = subprocess.check_output([*command, "--json"], encoding="utf-8")
         self.assertEqual(json.loads(structured), report)
@@ -398,6 +400,18 @@ class AstroAgentsBenchmarkTests(unittest.TestCase):
         for phrase in ("H_final_thirteen", "gemini-7-one", "claude-9-three", "10878383/7878000",
                        "24/36 (66.67%)", "60/149 (40.27%)", "M/Z 128.17"):
             self.assertIn(phrase, text)
+
+    def test_cp1252_legacy_stdout_and_stringio_main(self) -> None:
+        script = str(ROOT / "tools" / "astroagents_benchmark.py")
+        env = {**os.environ, "PYTHONUTF8": "0", "PYTHONIOENCODING": "cp1252"}
+        for flags in ([], ["--json"]):
+            normal = subprocess.check_output([sys.executable, "-I", script, *flags])
+            legacy = subprocess.check_output([sys.executable, script, *flags], env=env)
+            self.assertEqual(legacy, normal)
+            self.assertTrue(legacy.decode("utf-8"))
+        with mock.patch.object(sys, "stdout", StringIO()) as text_out:
+            self.assertEqual(ab.main([]), 0)
+        self.assertEqual(text_out.getvalue(), ab.format_text(ab.evaluate()) + "\n")
 
 
 class RawVerificationTests(unittest.TestCase):
@@ -567,6 +581,15 @@ class RawVerificationTests(unittest.TestCase):
             ab.verify_raw_dir(self.raw)
         prompt_path.unlink()
         prompt_path.write_bytes(original_prompt)
+
+    def test_symlink_unexpected_oserrors_propagate(self) -> None:
+        for code, message in ((errno.EIO, "I/O error"), (errno.ENOSPC, "No space left on device")):
+            with self.subTest(errno=code), mock.patch.object(
+                Path, "symlink_to", side_effect=OSError(code, message)
+            ):
+                with self.assertRaises(OSError) as ctx:
+                    self.test_symlinks_and_nonregular_files_rejected()
+                self.assertEqual(ctx.exception.errno, code)
 
 
 if __name__ == "__main__":
