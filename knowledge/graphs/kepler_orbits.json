@@ -1,0 +1,502 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "kepler_orbits",
+  "title": "Kepler (1619) to Newton two-body and Gauss rings: which premises does T^2 / a^3 = const need?",
+  "summary": "Kepler's harmonic third law (1619), Newton's two-body mass law (Principia Book I Prop. XV and Prop. LX), the Rattle integer-box kernel, input-rounding limits, and Gauss secular circular rings. T^2 / a^3 = const requires a shared central mass M, negligible orbiting mass m << M, isolated two-body inverse-square attraction, and bound elliptical orbits. Dropping negligible orbiting mass removes Kepler's common-constant ratio while keeping Newton's two-body law and the proved integer-box arithmetic in kernel/kepler intact. Dropping isolated two-body invalidates the bare two-body predictions while leaving the Gauss secular ring model reusable, which shrinks Neptune's JPL Table 2a residual by 9.5x (from -1227 ppm to +129 ppm). Dropping negligible input rounding invalidates box-rounded verdicts on real orbits (9 of 28 JPL pairs falsely rejected) without touching the proved integer kernel.",
+  "sources": {
+    "kepler_1619": {
+      "citation": "J. Kepler, Harmonices Mundi Libri V, Linz, 1619 (Smithsonian Libraries scan, archive.org ioanniskepplerih00kepl)",
+      "year": 1619,
+      "locator": "Lib. V, Cap. III, Item VIII (pp. 189-190, scans n280-n281), Item XI (p. 190, scan n281), Item XII (p. 191, scan n282)",
+      "url_or_doi": "https://archive.org/details/ioanniskepplerih00kepl/page/n280/mode/2up"
+    },
+    "newton_principia_1846": {
+      "citation": "I. Newton, The Mathematical Principles of Natural Philosophy, Motte translation, 1846 American edition (Wikisource)",
+      "year": 1846,
+      "locator": "Book I Sec. III Prop. XV (Theorem VII); Book I Sec. XI Prop. LX (Theorem XXIII, two-body S + P); Book III Phaenomenon IV (pp. 388-389, djvu/394-395)",
+      "url_or_doi": "https://en.wikisource.org/wiki/Page:Newton%27s_Principia_(1846).djvu/394"
+    },
+    "jpl_ssd": {
+      "citation": "NASA/JPL Solar System Dynamics, Approximate Positions of the Planets (Table 1: 1800-2050 AD; Table 2a: 3000 BC-3000 AD) and Astrodynamic Parameters (DE440 GM values, IAU 2012 exact AU)",
+      "year": 2021,
+      "locator": "approx_pos.html Tables 1 and 2a; astro_par.html DE440 planetary and solar GM constants",
+      "url_or_doi": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+    },
+    "nssdc_factsheets": {
+      "citation": "NASA/GSFC NSSDC Planetary, Sun, Moon, and Jovian Satellite Fact Sheets",
+      "year": 2024,
+      "locator": "Planetary Fact Sheet, Sun Fact Sheet, Moon Fact Sheet, and Jovian Satellite Fact Sheet",
+      "url_or_doi": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/"
+    }
+  },
+  "nodes": [
+    {
+      "id": "kepler.assumption.same_central_body",
+      "kind": "assumption",
+      "title": "Both bodies orbit the same central mass",
+      "statement": "The two compared orbits share a single dominant central body of mass M, so the proportionality constant K = T^2 / a^3 is the same for both.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "M", "meaning": "Mass of the central attracting body", "unit": "kg", "historical_symbol": "S (Newton Prop. LX)", "modern_symbol": "M" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_solar_system",
+          "text": "Kepler states the sesquialterate proportion for the primary planets around the Sun; applying one K across two different centers mixes distinct gravitational parameters GM.",
+          "provenance": "stated_in_source",
+          "source_locator": "Kepler (1619) Lib. V Cap. III Item VIII, pp. 189-190; contributions/kepler-model/same-center-boundary.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "kepler_1619", "target_kind": "source", "locator": "pp. 189-190", "note": "Primary planets orbiting the Sun." },
+        { "target": "nssdc_factsheets", "target_kind": "source", "locator": "Moon and Jovian Satellite Fact Sheets", "note": "Earth-Moon and Jovian moon systems have distinct K." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Cross-central-body misuse: applying solar K = 1 yr^2/AU^3 to the Moon",
+          "witness": "contributions/kepler-model/same-center-boundary.json, Sec. 4",
+          "quantitative_effect": "Using a = 384,400 km (0.00256956 AU) with solar K predicts T = 1.142 h against the observed sidereal month 27.3217 d (factor 574.3x off, matching sqrt(M_sun / (M_earth + M_moon)) = 573.5). Galilean moons obey the law internally with K in [1046.6, 1047.4] yr^2/AU^3 (0.074% spread), not 1."
+        }
+      ],
+      "repo_links": [
+        "contributions/kepler-model/same-center-boundary.json"
+      ]
+    },
+    {
+      "id": "kepler.assumption.negligible_orbiting_mass",
+      "kind": "assumption",
+      "title": "Orbiting mass is negligible compared to the central mass",
+      "statement": "Each orbiting body satisfies m << M, so M + m can be replaced by M and K = 4 pi^2 / (G (M + m)) is independent of the orbiting body.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "m", "meaning": "Mass of the orbiting body", "unit": "kg", "historical_symbol": "P (Newton Prop. LX)", "modern_symbol": "m" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_test_particle",
+          "text": "Newton Book I Prop. LX proves the two-body period scales with (S + P)^(-1/2) rather than S^(-1/2); Kepler's universal K holds only in the limit P / S -> 0.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton Principia (1846) Book I Sec. XI Prop. LX"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "newton_principia_1846", "target_kind": "source", "locator": "Book I Sec. XI Prop. LX", "note": "Two-body barycentric correction S + P." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Massive planet or comparable-mass binary star",
+          "witness": "Jupiter GM_J / GM_sun = 954.8 ppm (JPL DE440); equal-mass binary m = M",
+          "quantitative_effect": "Jupiter shifts two-body K by -953.9 ppm relative to a massless test particle. For an equal-mass binary (m = M), omitting m doubles K (+100%) and overpredicts orbital period by sqrt(2) (+41.4%)."
+        }
+      ]
+    },
+    {
+      "id": "kepler.assumption.isolated_two_body",
+      "kind": "assumption",
+      "title": "Isolated Newtonian two-body inverse-square gravity",
+      "statement": "Only the mutual Newtonian 1/r^2 attraction between the central body and the single orbiting body acts; perturbations from other planets and relativistic corrections are neglected.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "G", "meaning": "Newtonian gravitational constant", "unit": "m^3/(kg s^2)", "historical_symbol": "implicit in centripetal force ratio", "modern_symbol": "G" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_isolated_pair",
+          "text": "Newton derives the harmonic law for an isolated pair attracting as 1/r^2; multi-body solar-system orbits include secular radial attraction from interior and exterior planets.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton Principia (1846) Book I Prop. XV and Prop. LX"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "newton_principia_1846", "target_kind": "source", "locator": "Book I Prop. XV", "note": "Single inverse-square center." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Outer giant planets orbiting outside Jupiter and Saturn",
+          "witness": "contributions/kepler-model/scan-p190-and-barycentric-residuals.json, Sec. 2",
+          "quantitative_effect": "In JPL Table 2a, Neptune's T^2/a^3 sits at -1240.7 ppm against 1, whereas bare two-body predicts only -13.7 ppm (a -1226.9 ppm gap driven primarily by the interior mass of Jupiter and Saturn)."
+        }
+      ],
+      "repo_links": [
+        "contributions/kepler-model/scan-p190-and-barycentric-residuals.json"
+      ]
+    },
+    {
+      "id": "kepler.assumption.bound_elliptical_orbit",
+      "kind": "assumption",
+      "title": "Bound elliptical orbit with strictly positive T and a",
+      "statement": "The trajectory is a closed ellipse (0 <= e < 1) with strictly positive semi-major axis a > 0 and orbital period T > 0; parabolic/hyperbolic escapes and zero inputs are excluded.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "a", "meaning": "Semi-major axis of the elliptical orbit", "unit": "AU or m", "historical_symbol": "media distantia / semidiameter orbis", "modern_symbol": "a" },
+        { "symbol": "T", "meaning": "Orbital period", "unit": "yr or s", "historical_symbol": "tempus periodicum", "modern_symbol": "T" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_positive_bound",
+          "text": "Kepler notes the arithmetic mean of the ellipse diameters is slightly smaller than the major axis; Rattle's ValidKeplerPair enforces 0 < t1, 0 < a1, 0 < t2, 0 < a2 to eliminate zero-input vacuity.",
+          "provenance": "stated_in_source",
+          "source_locator": "Kepler (1619) p. 190; kernel/kepler/specs/Lib.antt"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "kepler_1619", "target_kind": "source", "locator": "p. 190, Items VIII and XI", "note": "Bound elliptical mean distance and aphelion/perihelion example." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Degenerate eccentricity e = 1 in Kepler Item XI and zero-input vacuity",
+          "witness": "contributions/kepler-model/scan-p190-and-barycentric-residuals.json, Sec. 1 and Sec. 3",
+          "quantitative_effect": "Omitting (1 - e^2)^(1/4) in Kepler Item XI produces r_aph = 18 = 2 a_1 (degenerate e = 1 vs. exact second-law root e = 0.695415, r_aph = 15.2587). Allowing t1 = a1 = 0 makes T1^2 a2^3 = T2^2 a1^3 = 0 hold vacuously."
+        }
+      ],
+      "repo_links": [
+        "contributions/kepler-model/scan-p190-and-barycentric-residuals.json"
+      ]
+    },
+    {
+      "id": "kepler.adapter.julian_year_au_units",
+      "kind": "adapter",
+      "title": "Bare-Sun Julian-year / AU baseline constant K0 = 1.0000377735",
+      "statement": "Using JPL DE440 GM_sun = 1.32712440041279419e11 km^3/s^2, IAU 2012 exact AU = 149,597,870.700 km, and the Julian year T_Jul = 365.25 * 86400 s, a massless test particle around the bare Sun has K0 = 4 pi^2 AU^3 / (GM_sun T_Jul^2) = 1.0000377735 (+37.77 ppm), not identically 1.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "K0", "meaning": "Bare-Sun test-particle harmonic constant in Julian yr^2 / AU^3", "unit": "yr^2/AU^3", "historical_symbol": "implicit unit normalization (Earth = 1)", "modern_symbol": "K0 = 4 pi^2 AU^3 / (GM_sun T_Jul^2)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_de440_iau2012",
+          "text": "DE440 GM_sun and exact IAU 2012 AU define the conversion between SI gravitational parameter and Julian-year / AU units.",
+          "provenance": "stated_in_source",
+          "source_locator": "JPL SSD astro_par.html; contributions/kepler-model/scan-p190-and-barycentric-residuals.json Sec. 2"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "jpl_ssd", "target_kind": "source", "locator": "astro_par.html", "note": "DE440 GM_sun and planetary GM values." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kepler-model/scan-p190-and-barycentric-residuals.json",
+        "tests/test_kepler_orbits_graph.py"
+      ]
+    },
+    {
+      "id": "kepler.law.newton_two_body",
+      "kind": "equation",
+      "title": "Newton's two-body harmonic law",
+      "statement": "T^2 = 4 pi^2 a^3 / (G (M + m)) for an isolated Newtonian two-body elliptical orbit.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "GM_tot", "meaning": "Combined gravitational parameter G(M + m)", "unit": "m^3/s^2", "historical_symbol": "S + P (Newton Prop. LX)", "modern_symbol": "G(M + m)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_prop_xv_lx",
+          "text": "Combines Newton Book I Prop. XV (fixed center) with Prop. LX (mutual revolution around the barycenter).",
+          "provenance": "derived",
+          "source_locator": "Newton Principia (1846) Book I Prop. XV and Prop. LX"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.assumption.isolated_two_body", "relation": "requires_assumption", "note": "Requires isolated Newtonian 1/r^2 pair." },
+        { "target": "kepler.assumption.bound_elliptical_orbit", "relation": "requires_assumption", "note": "Requires bound ellipse with a > 0 and T > 0." }
+      ],
+      "cites": [
+        { "target": "newton_principia_1846", "target_kind": "source", "locator": "Book I Prop. XV and Prop. LX", "note": "Derivation of the two-body period-axis law." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "kepler.law.harmonic_ratio",
+      "kind": "equation",
+      "title": "Kepler's harmonic third law (common constant)",
+      "statement": "T1^2 / a1^3 = T2^2 / a2^3 = K for two bound orbits sharing a central mass M in the negligible-mass limit m << M.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "K", "meaning": "Shared harmonic constant T^2 / a^3", "unit": "time^2 / length^3", "historical_symbol": "proportio sesquialtera (Kepler p. 189)", "modern_symbol": "T^2 / a^3" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_kepler_limit",
+          "text": "Obtained from Newton's two-body law when both orbits share M and satisfy m1, m2 << M.",
+          "provenance": "derived",
+          "source_locator": "Kepler (1619) pp. 189-190; Newton Principia (1846) Book I Prop. XV"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.law.newton_two_body", "relation": "approximates", "note": "Drops the m / M term in M + m." },
+        { "target": "kepler.assumption.same_central_body", "relation": "requires_assumption", "note": "Both orbits must share the same M." },
+        { "target": "kepler.assumption.negligible_orbiting_mass", "relation": "requires_assumption", "note": "Requires m1, m2 << M." }
+      ],
+      "cites": [
+        { "target": "kepler_1619", "target_kind": "source", "locator": "Lib. V Cap. III Item VIII (pp. 189-190) and Item XI (27:8 -> 9:4)", "note": "Original statement and exact integer example." }
+      ],
+      "disputes": [],
+      "failure_records": []
+    },
+    {
+      "id": "kepler.model.integer_rattle_kernel",
+      "kind": "model",
+      "title": "Rattle/AnTT proved integer-box harmonic kernel",
+      "statement": "In kernel/kepler, total functions check exact rational equality (KeplerExactRat) and 1/200 relative tolerance (KeplerWithinTolRat <-> KeplerWithinTolNat) on the safe u64 box 0 < t <= 3300, 0 < a <= 1900, proving zero overflow (201 * 3300^2 * 1900^3 < 2^64) and rejecting 75-bit Uranus-Neptune wraparound and zero-input vacuity.",
+      "status": "verified_in_rattle",
+      "variables": [
+        { "symbol": "t, a", "meaning": "Positive integer period and semi-major axis in caller-chosen units", "unit": "1 (scaled integers)", "historical_symbol": "27, 8 and 9, 4 (Kepler Item XI)", "modern_symbol": "t in [1, 3300], a in [1, 1900]" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_integer_contract",
+          "text": "The AnTT proof certifies arithmetic equivalence on positive integers inside the safe u64 box; physical applicability (same center, negligible mass, rounding error) remains outside the integer contract.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "kernel/kepler/specs/Lib.antt; kernel/kepler/README.md"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.assumption.bound_elliptical_orbit", "relation": "requires_assumption", "note": "Strict positivity 0 < t, 0 < a." }
+      ],
+      "cites": [
+        { "target": "kepler_1619", "target_kind": "source", "locator": "p. 190 Item XI", "note": "Exact integer witness (27, 9, 8, 4) -> 46,656." },
+        { "target": "kepler.law.harmonic_ratio", "target_kind": "node", "locator": "this graph", "note": "Formalizes the arithmetic predicate without depending on the physical approximations of the law." }
+      ],
+      "rattle_link": {
+        "path": "kernel/kepler/specs/Lib.antt",
+        "symbols": ["ValidKeplerPair", "SafeKeplerU64", "kepler_ratio", "KeplerExactRat", "KeplerWithinTolRat", "KeplerWithinTolNat"]
+      },
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "75-bit u64 wraparound outside the safe box",
+          "witness": "kernel/kepler/README.md; Uranus-Neptune (60190, 19189, 30687, 30070) in (days, mAU)",
+          "quantitative_effect": "True relative difference is -2.38e-4, whereas unchecked u64 arithmetic wraps to -33.06%; SafeKeplerU64 rejects it via Option::None."
+        }
+      ],
+      "repo_links": [
+        "kernel/kepler/README.md",
+        "kernel/kepler/negative_control_kepler.py",
+        "evidence/rattle/kepler-classics/README.md",
+        "contributions/kepler-model/rattle-kepler-kernel.json"
+      ]
+    },
+    {
+      "id": "kepler.assumption.negligible_input_rounding",
+      "kind": "assumption",
+      "title": "Integer box quantization error stays well below 1/200",
+      "statement": "Rounding real orbital elements (T, a) to positive integers inside (T <= 3300, a <= 1900) introduces negligible distortion to K = T^2 / a^3 compared to the 0.50% kernel tolerance.",
+      "status": "falsified_outside_domain",
+      "variables": [
+        { "symbol": "delta_K / K", "meaning": "First-order rounding bound 1/t + 3/(2a) per orbit", "unit": "1", "historical_symbol": "not analyzed by Kepler", "modern_symbol": "1/t + 3/(2a)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_rounding_budget",
+          "text": "Each rounded integer stands for any real value in [n - 1/2, n + 1/2], so small inner coordinates amplify into >0.5% shifts in a^3.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "contributions/kepler-model/rounding-can-decide-the-verdict.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "jpl_ssd", "target_kind": "source", "locator": "Table 1", "note": "Unrounded planetary elements all agree within 0.13%." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Wide semi-major-axis ratios scaled into (3300, 1900)",
+          "witness": "contributions/kepler-model/rounding-can-decide-the-verdict.json",
+          "quantitative_effect": "Even for an exactly Keplerian pair with exact outer orbit (3300, 1900), rounding first triggers a false rejection at axis ratio 3.7662 (inner rounds to (452, 504), K shift -0.51%); 9 of 28 JPL planet pairs are falsely rejected despite agreeing within 0.13%."
+        }
+      ],
+      "repo_links": [
+        "contributions/kepler-model/rounding-can-decide-the-verdict.json"
+      ]
+    },
+    {
+      "id": "kepler.model.box_rounding_verdict",
+      "kind": "model",
+      "title": "Interpreting a box-rounded kernel verdict on real orbits",
+      "statement": "Accepting or rejecting real planetary pairs from a single rounded call to kepler_within_tolerance inside (3300, 1900). Only 3 of 18 benchmark pairs pass across all half-unit pre-images; 9 of 28 JPL pairs are falsely rejected.",
+      "status": "falsified_outside_domain",
+      "variables": [
+        { "symbol": "a2 / a1", "meaning": "Outer-to-inner semi-major axis ratio", "unit": "1", "historical_symbol": "ratio of mean distances", "modern_symbol": "a2 / a1" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_point_verdict",
+          "text": "Treats rounded integers as exact orbital values rather than half-unit intervals.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "contributions/kepler-model/rounding-can-decide-the-verdict.json"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.model.integer_rattle_kernel", "relation": "measures_via", "note": "Evaluates kepler_within_tolerance." },
+        { "target": "kepler.assumption.negligible_input_rounding", "relation": "requires_assumption", "note": "Requires quantization error not to cross 1/200." },
+        { "target": "kepler.law.harmonic_ratio", "relation": "measures_via", "note": "Tests common-K compatibility." }
+      ],
+      "cites": [
+        { "target": "jpl_ssd", "target_kind": "source", "locator": "Table 1", "note": "28 planetary pairs tested after scaling to (3300, 1900)." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Mercury-Saturn scaled to (3300, 1900)",
+          "witness": "contributions/kepler-model/rounding-can-decide-the-verdict.json, Sec. 2",
+          "quantitative_effect": "Mercury rounds to (27, 77), producing an apparent K shift of -0.57% (rejected at 1/200) while unrounded JPL Table 1 elements differ by only -0.02%."
+        }
+      ],
+      "repo_links": [
+        "contributions/kepler-model/rounding-can-decide-the-verdict.json",
+        "tests/test_kepler_orbits_graph.py"
+      ]
+    },
+    {
+      "id": "kepler.model.newton_mass_correction",
+      "kind": "correction",
+      "title": "Finite-mass two-body shift K(m) = K0 / (1 + m / M_sun)",
+      "statement": "Including each planet's own mass shifts K from bare-Sun K0 = 1.0000377735 (+37.77 ppm) to K0 / (1 + m / M_sun): +34.7 ppm for EMB, -916.1 ppm for Jupiter, -248.0 ppm for Saturn, -5.9 ppm for Uranus, and -13.7 ppm for Neptune.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "m / M_sun", "meaning": "Planet-to-Sun mass ratio GM_p / GM_sun", "unit": "1", "historical_symbol": "P / S (Newton Prop. LX)", "modern_symbol": "m / M_sun" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_self_mass_only",
+          "text": "Retains each planet's self-mass m_p in M_sun + m_p while ignoring all other planets.",
+          "provenance": "derived",
+          "source_locator": "Newton Principia (1846) Book I Prop. LX; contributions/kepler-model/scan-p190-and-barycentric-residuals.json Sec. 2"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.law.newton_two_body", "relation": "derives_from", "note": "Applies T^2 = 4 pi^2 a^3 / (G(M_sun + m_p))." },
+        { "target": "kepler.adapter.julian_year_au_units", "relation": "measures_via", "note": "Normalizes to Julian years and AU via K0." }
+      ],
+      "cites": [
+        { "target": "jpl_ssd", "target_kind": "source", "locator": "astro_par.html", "note": "DE440 planetary GM values." },
+        { "target": "kepler.law.harmonic_ratio", "target_kind": "node", "locator": "this graph", "note": "Quantifies the error omitted by the massless approximation." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kepler-model/scan-p190-and-barycentric-residuals.json",
+        "tests/test_kepler_orbits_graph.py"
+      ]
+    },
+    {
+      "id": "kepler.model.gauss_secular_rings",
+      "kind": "model",
+      "title": "Gauss coplanar circular-ring secular gravity model",
+      "statement": "Replaces the isolated two-body premise by smearing every other planet's mass along its circular orbit: interior rings (a_j < a_p) pull inward by (m_j/M_sun)(1 + 3/4 alpha^2 + 45/64 alpha^4 + ...), while exterior rings (a_j > a_p) pull outward by -(m_j/M_sun)(1/2 alpha^3 + 9/16 alpha^5 + ...). Predictions relative to 1: EMB +34.0 ppm, Jupiter -887.3 ppm, Saturn -1498.5 ppm, Uranus -1364.4 ppm, Neptune -1369.8 ppm.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "mu_eff", "meaning": "Dimensionless effective central gravitational parameter relative to GM_sun", "unit": "1", "historical_symbol": "Gauss secular ring radial force", "modern_symbol": "1 + m_p/M_sun + sum_j (m_j/M_sun) F_ring(a_p, a_j)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_coplanar_circular_rings",
+          "text": "Assumes coplanar, zero-eccentricity time-averaged circular rings and neglects mean-motion resonances (such as the 5:2 Jupiter-Saturn Great Inequality) and inclination.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "contributions/kepler-model/scan-p190-and-barycentric-residuals.json, Sec. 2"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.assumption.bound_elliptical_orbit", "relation": "requires_assumption", "note": "Requires bound quasi-circular orbits." },
+        { "target": "kepler.adapter.julian_year_au_units", "relation": "measures_via", "note": "Expresses K = K0 / mu_eff in Julian yr^2 / AU^3." }
+      ],
+      "cites": [
+        { "target": "jpl_ssd", "target_kind": "source", "locator": "astro_par.html and Table 2a", "note": "DE440 masses and 6000-year mean semi-major axes." },
+        { "target": "kepler.law.newton_two_body", "target_kind": "node", "locator": "this graph", "note": "Generalizes bare two-body by replacing isolated attraction with ring-averaged multi-body gravity; does not depend on isolated_two_body." },
+        { "target": "kepler.model.newton_mass_correction", "target_kind": "node", "locator": "this graph", "note": "Reduces to two-body self-mass correction when all other planetary masses vanish." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Saturn near the 5:2 Jupiter-Saturn Great Inequality (~883 yr)",
+          "witness": "contributions/kepler-model/scan-p190-and-barycentric-residuals.json, Sec. 2",
+          "quantitative_effect": "Circular-ring model predicts -1498.5 ppm for Saturn vs. JPL Table 1 (-182.5 ppm, 250 yr window) and Table 2a (-1079.1 ppm, 6000 yr window), leaving a +419.4 ppm residual on Table 2a."
+        }
+      ],
+      "repo_links": [
+        "contributions/kepler-model/scan-p190-and-barycentric-residuals.json",
+        "tests/test_kepler_orbits_graph.py"
+      ]
+    },
+    {
+      "id": "kepler.discrepancy.outer_planet_residuals",
+      "kind": "discrepancy",
+      "title": "Two-body mass misses outer-planet residuals; interior rings shrink Neptune's gap 9.5x",
+      "statement": "In JPL Table 2a (3000 BC-3000 AD), Uranus (-862.0 ppm) and Neptune (-1240.7 ppm) depart from 1 by ~20x more than two-body self-mass predicts (-5.9 and -13.7 ppm). Adding the Gauss circular rings of Jupiter (954.8 ppm) and Saturn (285.9 ppm) shifts Neptune to -1369.8 ppm, cutting the residual 9.5x from -1226.9 ppm to +129.1 ppm, while matching EMB (+34.0 vs. +34.3 ppm) to 0.3 ppm.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "Delta K", "meaning": "Deviation (T^2 / a^3 - 1) in parts per million", "unit": "ppm", "historical_symbol": "not resolved in 1619", "modern_symbol": "(K - 1) * 1e6" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_mean_longitude_proxy",
+          "text": "JPL Table 1/2a periods use T = 36000 / L_dot (Julian years from mean longitude rate), which is a fitted mean-element proxy rather than osculating elements.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "contributions/kepler-model/scan-p190-and-barycentric-residuals.json, limitations"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.model.newton_mass_correction", "relation": "measures_via", "note": "Two-body baseline being compared." },
+        { "target": "kepler.model.gauss_secular_rings", "relation": "measures_via", "note": "Multi-body ring prediction being compared." },
+        { "target": "kepler.adapter.julian_year_au_units", "relation": "requires_assumption", "note": "Both predictions rely on K0 = 1.0000377735." }
+      ],
+      "cites": [
+        { "target": "jpl_ssd", "target_kind": "source", "locator": "Tables 1 and 2a", "note": "Observed mean elements across 250 yr and 6000 yr spans." }
+      ],
+      "disputes": [
+        {
+          "summary": "Remaining 129-503 ppm residuals on outer planets in JPL Table 2a involve orbital eccentricity, inclination, finite fit spans, and Table 2b long-period terms beyond coplanar circular rings.",
+          "source_locator": "contributions/kepler-model/scan-p190-and-barycentric-residuals.json, limitations",
+          "status": "open"
+        }
+      ],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kepler-model/scan-p190-and-barycentric-residuals.json",
+        "tests/test_kepler_orbits_graph.py"
+      ]
+    },
+    {
+      "id": "kepler.discrepancy.principia_phenomenon_iv",
+      "kind": "discrepancy",
+      "title": "Only 6 of 15 Principia Phenomenon IV planet pairs meet the 1/200 tolerance",
+      "statement": "Newton's Principia Book III Phaenomenon IV prints planetary distances by Kepler and by Bullialdus and says they differ 'insensibly' from T^(2/3). Checked with exact rationals at 1/200 (0.50%), only 6 of 15 pairs pass in each table (Kepler's Mercury-Saturn differs by 1.64% in K), because a 0.25% distance error triples to 0.75% in a^3.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "3 da / a", "meaning": "Cubic amplification of distance error in K = T^2 / a^3", "unit": "1", "historical_symbol": "mean distances (Principia pp. 388-389)", "modern_symbol": "3 |da| / a" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_phenomenon_iv_digits",
+          "text": "Evaluated directly on the six-planet printed periods and distances in the 1846 Motte transcription without box rounding.",
+          "provenance": "stated_in_source",
+          "source_locator": "Newton Principia (1846) Book III Phaenomenon IV, pp. 388-389; contributions/kepler-model/rounding-can-decide-the-verdict.json Sec. 4"
+        }
+      ],
+      "depends_on": [
+        { "target": "kepler.law.harmonic_ratio", "relation": "measures_via", "note": "Tests common-K agreement across the 15 pairs." }
+      ],
+      "cites": [
+        { "target": "newton_principia_1846", "target_kind": "source", "locator": "Book III Phaenomenon IV, pp. 388-389", "note": "Printed periods and Kepler/Bullialdus distances." },
+        { "target": "kepler.model.integer_rattle_kernel", "target_kind": "node", "locator": "this graph", "note": "Uses the same 1/200 exact rational tolerance without the u64 box cap." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kepler-model/rounding-can-decide-the-verdict.json",
+        "tests/test_kepler_orbits_graph.py"
+      ]
+    }
+  ]
+}
