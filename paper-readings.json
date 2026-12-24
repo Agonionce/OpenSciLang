@@ -1,5 +1,5 @@
 {
-  "revision": "fe6a7eed3bf89f3b932c5b9e5833a08dd6c54d56",
+  "revision": "aed1b266894d59b85ac99e485c1be304610c9649",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -125,6 +125,13 @@
           "en": "In a free, lossless isotropic plate, scaling both bulk wave speeds and thickness together preserves the Lamb mode group speed ratio. This leaves the absolute scale undetermined.",
           "zh": "自由、无耗、各向同性板的两种体波速度和厚度同比缩放后，兰姆波群速度比不变。单靠这个比值无法确定绝对尺度。"
         }
+      }
+    ],
+    "10.3390/jmse5040056": [
+      {
+        "path": "contributions/acoustic-fd87fea28760/resonator-compliance.json",
+        "kind": "replication",
+        "summary": "Liu 与 Yang（2017）印出的气水混合腔容抗为 C_H=V_cw/κ_w²+V_ca/κ_a²，单位是 m³/Pa²，混合腔惯性也改用颈长 l_n。取 §3 的几何与介质参数复算：只有 C_H=V/κ 并用有效颈长 l_ne=l_n+1.4r_n，才得到 f_H=13.32 Hz、禁带 9.04–453.00 Hz 与 781.26–1036.24 Hz，与文中 13.3 Hz、9 Hz、宽 444 Hz、781–1036 Hz 一致。按 κ² 得约 5 kHz，按 l_n 得 17.6 Hz。另外，式 (9) 只固定 Bragg 下沿 c/2l_a；上沿从约 1092 Hz 降到 1036 Hz，与文中“带宽不变”的说法不符。"
       }
     ],
     "10.3390/rs13030344": [
@@ -253,6 +260,13 @@
         }
       }
     ],
+    "10.3390/batteries9090459": [
+      {
+        "path": "contributions/battery-a30c518f6b84/conventional-soe-sign.json",
+        "kind": "counterexample",
+        "summary": "Bašić 等表 4 的 Conventional 期末 SOE 能否由式 (15) 算出？以 η=1 的 Nominal 行反推同一循环的端口净电能 ΔE=E_ch−E_dis，得 0.960、0.708 Wh。刊印值恰等于 η·ΔE/E_av,Conv（9.054%、6.380%），相当于放电项乘以 η，而式 (15) 规定除以 η。按式 (15)，期末 SOE 为正需 E_ch<7.1 Wh，低于表 2 全部容量，所以应为负。再按 Proposed 行反推能量，式 (15) 约给 −5.0%、−3.9%。Proposed 仍最准，但基线误差的大小和符号需作者用原始数据核对。"
+      }
+    ],
     "10.1088/1742-6596/3370/1/012009": [
       {
         "path": "contributions/bifurcation-01baa3d6b138/asymmetric-impact-energy.json",
@@ -319,6 +333,13 @@
         }
       }
     ],
+    "10.3390/math11081942": [
+      {
+        "path": "contributions/bifurcation-df4fee123171/sink-side-reversed.json",
+        "kind": "counterexample",
+        "summary": "Jin 与 Li 定理 3 第 2(a) 条称 a<a₀=(2b−1)/3 时正不动点 E₊ 为汇，定理 4 称吸引闭曲线在 a>a₀ 出现。按文中引理 A1，q=2b−3a>1 时两乘子都在单位圆外，结论应对调。式 (13) 的 |λ|²=1−3a* 和第 4 节对 b=1.4 的数值描述也指向 a<a₀。复算 b=1.4：a=0.59 时轨道停在振幅约 0.078 的闭曲线上，a=0.61 时收敛到 E₊。定理 2 对 E₀ 有同样颠倒。b=7/2 处 λ³=1，应从定理 4 中排除。"
+      }
+    ],
     "10.3390/fractalfract9040231": [
       {
         "path": "contributions/bifurcation-faa6b734d74a/period2-closed-form.json",
@@ -359,6 +380,13 @@
           "en": "For a rotating quantum-corrected BTZ black hole, recomputing the stress tensor from the metric swaps the off-diagonal indices printed in equation (3.3). The difference vanishes for zero rotation.",
           "zh": "从量子修正的旋转 BTZ 黑洞度规重算应力张量，非对角项的混合指标与式 (3.3) 印刷次序相反。无旋转时差异消失。"
         }
+      }
+    ],
+    "10.3390/universe11120415": [
+      {
+        "path": "contributions/blackhole-577c4aad48d7/eddington-ratio-transcription.json",
+        "kind": "replication",
+        "summary": "Kuo (2025) 综述表 3 定义 λ_Edd≡L_bol/L_Edd。按同表 log M 和 log L_bol 复算，取 L_Edd≈1.26×10³⁸(M/M⊙) erg/s 并允许末位舍入，21 行中有 7 行不相容。其中 NGC 1194、5495、5765b、UGC 6093、NGC 3079 偏高 3–8 倍。表注所引 Kuo 等 (2020) 表 5 中可检验的 20 行都可复算，所以很可能是转录错误。按表 3，三峰盘中 λ≥0.1 的有 3 个，按源表只有 1 个。"
       }
     ],
     "10.1093/mnras/stag652": [
@@ -431,6 +459,13 @@
         }
       }
     ],
+    "10.3390/app11146386": [
+      {
+        "path": "contributions/boltzmann-911ac9857ce3/boussinesq-label.json",
+        "kind": "counterexample",
+        "summary": "Baakeem 等表 8 把 Ra=10⁶ 的差温方腔标为 2 cm 空气腔，热壁 1549.27 K，仍用室温 β=3.4×10⁻³ K⁻¹，得 βΔT≈4.25。按式 (96) 的线性 Boussinesq 力、取两壁平均参考温度，密度因子 1−β(T−T_ref) 在热壁为 −1.13。格子只看 Ra、Pr 和乘积 gβΔΘ。改取 ΔT=10 K、H≈0.100 m，Ra、Pr、τ_e、u_LS 不变，密度因子在 1±0.017 内。表 9 可作无量纲基准，物理尺度一列却不是该模型能描述的空气流。"
+      }
+    ],
     "10.3390/math10213928": [
       {
         "path": "contributions/boltzmann-fdf9113cc740/collision-entropy.json",
@@ -457,6 +492,13 @@
           "en": "At b = 0.2, a variational calculation gives finite-time growth of 0.06574 in one direction. That single measurement cannot determine the asymptotic largest Lyapunov exponent.",
           "zh": "取 b = 0.2，变分计算得到单一方向的有限时间增长率 0.06574。仅凭这一读数无法确定渐近最大李雅普诺夫指数。"
         }
+      }
+    ],
+    "10.3390/math10224374": [
+      {
+        "path": "contributions/chaos-9231ab047d2f/escape-rate.json",
+        "kind": "counterexample",
+        "summary": "Bouteraa 等 2022 年式 (1)、(3) 给出带唯一非线性项的 4D 混沌系统，称 a2=1.3 时 LE 为 1.71、0、−1.08、−3.42。按刊印方程，x 被压小后 (y,z,w) 线性块的 Hurwitz 条件 99.45>120.042 不成立，复根实部 0.148，且与 a1、a2 无关。RK4 增长率不随步长和初值扰动变化，属方程本身。|w| 冲破 10⁶ 的时刻随步长推迟，属刚度误差。原文 a2 各例同一初值都外逃，正文、§3 和图 3 对 a2=1.3 的读数也互相矛盾。"
       }
     ],
     "10.3390/e24121807": [
@@ -525,6 +567,13 @@
           "en": "Even allowing for rounding, Table 3’s count statistic Z = 1.90 gives a two-sided normal p-value above 0.0567. The reported 0.048 would change the decision at 5%.",
           "zh": "表 3 计数行的 Z = 1.90 即使计入舍入，双侧标准正态 p 值也大于 0.0567。采用表列 0.048 会改变 5% 水平下的显著性判断。"
         }
+      }
+    ],
+    "10.5194/acp-19-13227-2019": [
+      {
+        "path": "contributions/cloud-bdc8d7ead862/sen-share-table6.json",
+        "kind": "counterexample",
+        "summary": "Nyeki et al. (2019) Table 6 gives each cloud-free longwave discrepancy trend as a percentage of the Table 3 cloud-free DLR trend. All four LLS rows follow from the printed numbers when rounding is allowed at both ends. Two Sen's-slope rows do not: PAY 1.3/2.5 can be 49.0-55.1 % but is printed as 46 %, and DAV 3.1/5.8 can be 52.1-54.8 % but is printed as 60 %. The 2019 discussion paper prints the same values."
       }
     ],
     "10.5194/acp-20-9895-2020": [
@@ -625,6 +674,20 @@
         }
       }
     ],
+    "10.3390/app14093673": [
+      {
+        "path": "contributions/conductivity-f1e400c3a910/dry-anchor.json",
+        "kind": "proposal",
+        "summary": "Liu 等图 8 对 Akrouch 砂（n=0.45）取干态等效颗粒导热 λes_dry=1.60 W/(m·°C)。代入式 (7) 得干砂 λ≈0.889，与图中空心圆相符，故并非图例笔误。同文图 4 在 n≈0.43–0.48 的 λes_dry 最高约 0.49，回代得 λ≈0.279，图 8 是其 3.2 倍。把 Sr=0.015 视为干态也解释不了：文中五组双曲线在该饱和度最多补 0.28。第 4 节因此没有检验图 4 的干态孔隙率关系，需核对 Akrouch 原始干态测值。"
+      }
+    ],
+    "10.3390/en10081183": [
+      {
+        "path": "contributions/convection-2524e206603a/fifteen-percent-band.json",
+        "kind": "counterexample",
+        "summary": "Kang 等 (2017) §3 称式 (13) 预测表 3 实验 Nu_L 的误差在 ±15% 内。按表 4 物性复算全部 75 行，10 行超出（+27.3% 至 −19.7%），与图 7 落在虚线外的点一致；只看 Ra_H≥1000 的 70 行仍有 7 行。图 9 中 H=1 cm、N=36 两点的热阻偏差约 −21%、−19%。两端极值出现在 ΔT 均约 10 K 的两行，比值 1.585（限于 Ra_H≥1000 为 1.541）大于 1.15/0.85，统一改物性、g 或 C₁ 无法同时纳入。另，表 3 的 Nu_L 须取 η≡1 才与 R 逐行相符，按式 (6) 取 k_s=138 会使 Nu_L 偏高至多 0.81%。"
+      }
+    ],
     "10.3390/en11040836": [
       {
         "path": "contributions/convection-76f608fe1509/effective-area.json",
@@ -707,6 +770,13 @@
           "en": "Three synthetic dispersion curves share the same order-30 minimum at 1,500 nm. Their next minima lie 51.72, 50.00 and 34.09 nm away, exposing the spacing estimate’s sensitivity to dispersion.",
           "zh": "三条合成色散曲线在 1500 nm 共用第 30 阶谷，长波侧相邻谷距却为 51.72、50.00 和 34.09 nm，显示色散影响谷距估计。"
         }
+      }
+    ],
+    "10.3390/polym12040802": [
+      {
+        "path": "contributions/crystal-12e4b2e5c0b7/lattice-order.json",
+        "kind": "counterexample",
+        "summary": "Chen 等 §3 末段给出位置 0–0.4 mm 的晶格常数，依次为 198.6、199.1、200.2、201、201.9 nm。同一位置序列上，图 6b 的反射峰从 604 nm 降到 594 nm。按式 (1)（m=1，法向入射），n 固定时 d=λ/2n，d 应随 λ 一起下降。按刊印顺序配对，隐含的 n 从 1.521 漂到 1.472，相差 3.3%。倒序配对时五点 n≈1.496，离散只有 0.05%。所以列表与位置顺序是反的，倒序才与正文的“收缩”一致。另外 d 由 λ 反推，本身不能区分间距变化和有效折射率变化。"
       }
     ],
     "10.3390/s23187703": [
@@ -793,6 +863,13 @@
         }
       }
     ],
+    "10.1103/physrevlett.120.151301": [
+      {
+        "path": "contributions/dark-51abdf3c3bfd/maxwellian-dfsz-coverage.json",
+        "kind": "counterexample",
+        "summary": "ADMX 2018 正文称，等温晕（ρ=0.45 GeV/cm³）与 N 体线形（ρ=0.63）两种情形都在 645–676 MHz 排除了 DFSZ。读取出版版图 4 的矢量数据：红线（麦克斯韦，0.45）在 53% 的频率列高于 DFSZ，取系统误差带下沿也仍有 38%，只有蓝线基本低于 DFSZ。蓝红之比恒为约 0.76，其中密度先验按式 (1) 只贡献 √(0.45/0.63)=0.845。单换密度或单换线形都不足以在全段排除 DFSZ。"
+      }
+    ],
     "10.1103/physrevd.100.095018": [
       {
         "path": "contributions/dark-be9b7793f6a2/sequential-freezein-kappa.json",
@@ -877,6 +954,13 @@
         }
       }
     ],
+    "10.3389/fphy.2023.1229142": [
+      {
+        "path": "contributions/diffusion-9c1c38bf4841/sphere-extrapolated-radius.json",
+        "kind": "counterexample",
+        "summary": "El-Ajou et al. (2023) Table 5 gives 6.9138 cm for the Pu-239 sphere under the extrapolated boundary, flux zero at a_c + 2D. Their own D and B make that rule give π/B − 2D = 6.7439 cm. The same rule reproduces their hemisphere entry, 12.5674 − 2D = 10.5249, and their ZFBC and RBC sphere radii reproduce. The %Error column is relative to RBC diffusion. Against the 6.082547 cm transport radius for the same cross sections (Sood et al.), RBC is +6.9% and is still closest."
+      }
+    ],
     "10.3390/math7111067": [
       {
         "path": "contributions/diffusion-d100adae32a7/quantile-step.json",
@@ -917,6 +1001,13 @@
           "en": "The five printed composite specimens average 1,308.608 N at failure. None of their 31 nonempty subsets gives the reported 1,228.79 N under equal weighting, even allowing for rounding.",
           "zh": "五件复合材料试样的平均失效载荷为 1308.608 N。即使容许输入和均值舍入，31 种非空子集的等权平均都无法得到所报的 1228.79 N。"
         }
+      }
+    ],
+    "10.3390/infrastructures11030099": [
+      {
+        "path": "contributions/elastic-0bddb4c8eeb6/fatigue-strata.json",
+        "kind": "replication",
+        "summary": "Chen 与 Du 的六组钢筋混凝土弯曲疲劳数据中，以归一化应力范围作含截距线性回归，稳定段相对模量衰减速率 |Kmid| 的 R² 为 0.7371，高于全程相对模量曲线面积 AUC 的 0.3760。固定最低应力水平 0.10 或 0.25 后，每层三组均为 AUC 的 R² 更高。固定名义载荷档位，表 7 各读数允许末位半格舍入，三项排序仍成立。"
       }
     ],
     "10.3390/met9091005": [
@@ -1101,6 +1192,13 @@
         }
       }
     ],
+    "10.1103/prxquantum.3.030201": [
+      {
+        "path": "contributions/entropy-748a54a2a697/equal-size-crossover.json",
+        "kind": "replication",
+        "summary": "Bianchi 等 §V C 称 f=½ 时平移不变自由费米子环的体积律系数 0.5378 低于高斯态 w=0 的 0.5573。图 16 将 V=36 的环与高斯态极限曲线对照。复算得极限值 2−1/ln2≈0.55730。用式 (113)、(117) 精确计算同尺寸高斯平均，并对 V≤20 的环全枚举 2^V 个本征态。V≤20 时环逐点高于同尺寸高斯平均。若环按插图自下而上单调趋近 0.5378(1)，次序在 V=32 与 34 之间翻转。按插图拟合估计，V=36 的同尺寸差约 0.0017，不到极限差 0.0195 的十分之一。极限结论成立，但小尺寸同尺寸比较给出相反符号。"
+      }
+    ],
     "10.3390/e21050539": [
       {
         "path": "contributions/entropy-c4dfda734be3/tsallis-variance-domain.json",
@@ -1113,6 +1211,13 @@
           "en": "At m = n = 2 and q = −3/4, the Tsallis entropy variance diverges. Analytically continuing the formula gives a negative value outside its convergence domain.",
           "zh": "取 m = n = 2、q = −3/4 时，Tsallis 熵方差发散。将公式解析延拓到收敛域外会得到负值。"
         }
+      }
+    ],
+    "10.3390/atmos15121465": [
+      {
+        "path": "contributions/evap-133c0a1a956f/sobol-input-ranges.json",
+        "kind": "counterexample",
+        "summary": "GAIA 式 (7) 对 T、RH、Ra 是线性的，输入独立时一阶 Sobol 指数等于 bᵢ²Var xᵢ / Var f。T 与 RH 两项之比和 Ra 的取法无关：按 §2.4 的区间（T 1.63–46.97 °C、RH 0–100%）同形取样得 0.428，表 3 的 0.147/0.715 却只有 0.206。由纬度 33–41° 和全年日序算 Ra，复算 S1 为 (0.223, 0.521, 0.255)，Monte Carlo 结果一致。表 3 的值与文中所写设置不符，可能源于未说明的取样分布、估计误差或实现差异。式 (7) 在同一输入盒内可低至 −2.35 mm/d。"
       }
     ],
     "10.33619/2414-2948/60/21": [
@@ -1185,6 +1290,20 @@
         }
       }
     ],
+    "10.3389/fspas.2021.625250": [
+      {
+        "path": "contributions/exoplanet-69b1b1f76ab0/projected-pair.json",
+        "kind": "proposal",
+        "summary": "用 Gaia DR2 复核宽双星表 1。HD 23472 的角距、视差和投影间距可由末位舍入协调。L2 Pup 的 1998 au 可由外侧候选星视差得到，换用宿主视差约为 2101 au。V 1298 Tau 的 117.0″ 与两条候选角距的平均相符，14795 au 却与其中较长一条及刊印宿主视差相符。两列不能据此认作同一对方向的测量。"
+      }
+    ],
+    "10.3390/app12062840": [
+      {
+        "path": "contributions/exoplanet-7fd1f91c2a4b/fringe-direction.json",
+        "kind": "proposal",
+        "summary": "旋转剪切干涉图中，沿哪个方向走，灰度保持不变？从 Strojnik 式 (16) 的单源项可见，条纹平行于参考方位，最短周期沿其法线。合成例中从亮纹中心沿两方向各走 0.5 mm，一处仍亮，另一处变暗。把条纹与相位梯度对调仍能算对最短周期，却会把亮暗预测颠倒。单幅余弦强度图只能给出模 180° 的轴向。"
+      }
+    ],
     "10.3389/fspas.2021.635864": [
       {
         "path": "contributions/exoplanet-8053e54cdcff/blended-host-identifiability.json",
@@ -1197,6 +1316,13 @@
           "en": "Two possible hosts fit the entire unresolved transit light curve. In this example, observing each star separately over time in the same band distinguishes them.",
           "zh": "两种宿主假设都能拟合整条未分辨的凌星光变曲线。此例中，在同一波段分别记录两颗星随时间的亮度可区分两种假设。"
         }
+      }
+    ],
+    "10.3390/galaxies12060086": [
+      {
+        "path": "contributions/exoplanet-9e1ae763050c/celsius-percent.json",
+        "kind": "replication",
+        "summary": "Jiang 等式 (1) 取地球的 A=0.306、k=1.13 估算行星平均表面温度，§3 称其与 NASA 太阳系平均温度相差 6–37%，金星除外。按 IAU 太阳标称值和 JPL 半长轴复算，这一范围只在用摄氏度求相对差时出现：天王星 6.5%、火星 37.5%。改用开尔文为 0.4%（地球）至 30.2%（土星），华氏度又是另一组数。文中太阳宜居带宽 0.51 AU、中点 0.85 AU 和 k=1.13 均可复现。金星的 k=3.17 在固定 A=0.306 时应为 2.47，需 A≈0.745 才能得到。"
       }
     ],
     "10.3390/axioms12040348": [
@@ -1251,6 +1377,13 @@
           "en": "Three GJ 1214 b transits arrive late against the old ephemeris. Removing a linear trend using orbit counts leaves a 0.064-second middle residual, insufficient to infer period change.",
           "zh": "GJ 1214 b 的三次凌星相对旧星历都偏晚。按实际圈数消去线性星历后，中间一次仅偏 0.064 秒，不足以断定周期在变。"
         }
+      }
+    ],
+    "10.3390/nano12234126": [
+      {
+        "path": "contributions/ferro-65c0749c1367/merz-sign.json",
+        "kind": "counterexample",
+        "summary": "Kondratyuk 与 Chouprik 式 (6) 刊印为 t_Lorentz=t_inf·exp(V_set/V_α)。代入表 1 第 2 行 t_inf=0.1 ns、α=13 MV/cm 和 10 nm 膜厚，按刊印的带符号 V_set，−2.5 V 和 −5 V 只得 0.083 与 0.068 ns，低于“最短”的 t_inf，比同节的 20 ns 和 2 ns 短约 240 与 29 倍；改取 |V_set| 则时间随电压变长。取倒数 exp(V_α/|V_set|)，即与式 (5)、(11) 一致的 Merz 形式，得 18 ns 和 1.35 ns。式 (6) 的分式应是印反了。"
       }
     ],
     "10.3390/cryst7050135": [
@@ -1351,6 +1484,13 @@
         }
       }
     ],
+    "10.3390/chemengineering2020014": [
+      {
+        "path": "contributions/fluid-d8d2e1e98a38/pump-power-coefficient.json",
+        "kind": "counterexample",
+        "summary": "Ahmadi 与 Sefidvash (2018) 的式 (14) 用 PP=0.1×ΔP×V 计算泵功率密度（W/cm³、bar/cm、m/s），但附录 A 自己的单位换算链条结果是 10 W/cm³：1 bar/cm×1 m/s=10⁷ W/m³=10 W/cm³。图 22 各曲线在 10 m/s 的端点数值等于表 5 的 ΔP，说明该图按 0.1 绘制，整体低 100 倍。例如 BCC、20 °C、10 m/s 应约为 713 W/cm³，而非 7.13。另外，表 6 的密度比 1.35 和 6.09 与表 4 的密度不符，隐含 ρ(300 °C)≈738 kg/m³。"
+      }
+    ],
     "10.3389/feart.2023.1180636": [
       {
         "path": "contributions/fracture-225d531e1651/angle-only-coalescence.json",
@@ -1379,6 +1519,13 @@
         }
       }
     ],
+    "10.3390/coatings9030152": [
+      {
+        "path": "contributions/fracture-3dbfd0961306/interface-phase-window.json",
+        "kind": "replication",
+        "summary": "Massabò 等 (2019) 称式 (16) 的 ω 展开在 0.4≤Σ≤3.2（−0.65≤α≤0.51）内误差低于 0.2°，但这两组端点并不对应。用附录式 (A1)、(A3) 数值积分，表 2 的 17 个 ω 值全部复现。式 (16) 误差低于 0.2° 的区间向内取整为 0.207≤Σ≤3.138（−0.657≤α≤0.516）。α 范围成立。Σ=3.2 处偏差 0.213°，超出界限；下端 0.4 远在界内。表 3–5 的括号解析值可由表 2 按式 (9)–(10) 得到。表 3 α=−0.99 的有限元值 45.2° 与解析值 45.553° 至少差 0.30°，超过 §3.1 所称的 0.2°。"
+      }
+    ],
     "10.3390/c11030040": [
       {
         "path": "contributions/fracture-44a741f1ca13/anisotropic-k-label-ambiguity.json",
@@ -1391,6 +1538,13 @@
           "en": "For a blunt Mode I crack at 300 K, recalibrating the same displacement field at fixed Poisson ratio changes the critical stress intensity ratio. The original modulus choice remains unclear.",
           "zh": "300 K 下的 I 型钝裂尖，固定泊松比并用不同模量重标定同一位移场，临界应力强度因子之比随之改变。原文所取模量待核。"
         }
+      }
+    ],
+    "10.3390/ma14247538": [
+      {
+        "path": "contributions/fracture-6405f293974f/projected-growth.json",
+        "kind": "counterexample",
+        "summary": "Masuda 等（Materials 2021，doi:10.3390/ma14247538）图10把挤压 A2024-T3 短裂纹投影后测速。按图估读，铝基体 g–h 段比棒状组织 i–j 段快约 13 倍。若两段沿路径等速且投影增量口径一致，即使放宽读图误差，i–j 的路程也须超过水平投影的 9.8 倍。二维且两个坐标都单调的路径达不到这一条件，但端点相同的细折线可以。仅凭图中端点不能把速率差唯一归因于组织阻力。"
       }
     ],
     "10.3390/met15040410": [
@@ -1463,6 +1617,13 @@
         }
       }
     ],
+    "10.3847/2041-8213/adbc6e": [
+      {
+        "path": "contributions/galaxy-a01e817764c5/crossing-epoch.json",
+        "kind": "replication",
+        "summary": "Nadler (2025) 图 2 左栏有四条中位 f_gal 曲线，分别对应 NGM23、BF20 两种阈值和 z∘=1、0 两个区间。只用文中的式 (1)、(2)、图 1 的 Mcrit(z)、Diemer & Joyce 浓度和 σ_log(c)=0.16，能否复算这些曲线？可以。取 Δ=0 时，f=0.16、0.5、0.84 处的质量与矢量读数相差均不超过 0.08 dex。附录 C 把阈值压缩为单点 z*=10。把同一设定用于 z∘=1 和 0 时，M50 偏高：NGM23 分别为 0.54、0.32 dex，BF20 分别为 0.09、0.81 dex。原因是中位晕穿越 Mcrit 的红移随 z∘ 改变：NGM23 从 15.5 变为 11.5，BF20 从 7.0（与 7.5 几乎并列）变为 5.5。"
+      }
+    ],
     "10.1093/mnras/stag147": [
       {
         "path": "contributions/galaxy-b2002e285283/kappa-threshold-misalignment.json",
@@ -1519,6 +1680,13 @@
         }
       }
     ],
+    "10.5194/tc-20-1895-2026": [
+      {
+        "path": "contributions/glacier-699c67376162/debris-resistance.json",
+        "kind": "counterexample",
+        "summary": "Lirung 冰川碎屑厚度从 30 改为 44 cm，固定导热率与粗糙度。若表面正温积分不变，稳态线性热阻近似预测累计融化由 2.34 降至 1.60 m 水当量，DEB_CF 模拟为 1.82 m 水当量。表 5 八个单因素比较都能预测方向，却都高估降幅。2014 年同站观测还显示，六月至七月气温正温积分上升，长波反演的表面正温积分下降。"
+      }
+    ],
     "10.5194/tc-16-3249-2022": [
       {
         "path": "contributions/glacier-6ed51cf83303/disappeared-outlines.json",
@@ -1531,6 +1699,13 @@
           "en": "Which Swiss glaciers disappeared? Checking overlap with the modern map and checking for missing IDs disagree on 101 old outlines. Both groups account for 3.6% of net ice loss after rounding.",
           "zh": "哪些瑞士冰川消失了？按新旧轮廓有无交叠和按现代编号有无缺失筛选，101 个旧轮廓的归属不同。两组净冰损失占比四舍五入后却同为 3.6%。"
         }
+      }
+    ],
+    "10.5194/essd-12-3039-2020": [
+      {
+        "path": "contributions/glacier-8ba27e0e5ad0/profile-units.json",
+        "kind": "replication",
+        "summary": "GlaThiDa 调查 2086 的测线总长从 2940 变成 2.940，测点仍为 624 个。这是同一调查从米到千米的修订。2085–2089 五行按 ID 换算后全部相符。乌鲁木齐一号冰川东西支的长度相加等于整条冰川的记录，但全表错用千倍单位或交换两支长度都能通过这项加和检查。"
       }
     ],
     "10.3390/jmse14010036": [
@@ -1589,6 +1764,20 @@
         }
       }
     ],
+    "10.3390/pr10112190": [
+      {
+        "path": "contributions/graphene-57b405128a1e/cycle-grid.json",
+        "kind": "counterexample",
+        "summary": "Strimaitis 等报告了四种活性炭超级电容器一万次循环的比放电容量及线性趋势。若每次循环都等权进入带截距的线性回归和标准差计算，四组的斜率、标准差与 R² 即使容许末位舍入也无法同时成立。改用同一组 51 个循环编号，四组均能构造出符合首末容量、留存率、均值、标准差和全部回归量的正值序列。仅凭这些统计量不能确定实际取样方式。"
+      }
+    ],
+    "10.3390/nano13091548": [
+      {
+        "path": "contributions/graphene-5c8b4aff90ba/landau-sum-emp.json",
+        "kind": "counterexample",
+        "summary": "Myers 等图 7 称单层石墨烯 Otto 机的最大功率效率恰等于 CA，双层最高，三层略低。这依赖式 (12) 的连续积分。精确谱同样按 B^{N/2} 标度，因此式 (29) 不变，只需换内能。改用作者图 2–3 的朗道能级求和，在图 7 的 θ_N B_2/k_BT_l=20、T_l/T_h=0.1 下，单层为 0.7831，CA 为 0.6838，排序反转为三层>双层>单层。在这一点上超过 CA 仍成立，后两条结论不成立。"
+      }
+    ],
     "10.1063/1.5054823": [
       {
         "path": "contributions/graphene-ecc31f93e6bf/normalization-gap.json",
@@ -1629,6 +1818,13 @@
           "en": "Near GW170817, the 80–160 Hz mean square of the strain difference between releases is about 253,000 times the largest Livingston control with sin⁴ weights. This flagged window is for instrument checks only.",
           "zh": "GW170817 事件前，使用 sin⁴ 窗时利文斯顿 80 至 160 Hz 带内应变版本差的均方约为最大对照的 25.3 万倍。该窗未通过 BURST_CAT2，仅用于仪器诊断。"
         }
+      }
+    ],
+    "10.3390/universe7050137": [
+      {
+        "path": "contributions/gravity-e8dcc98bec03/frame-chirp-mass.json",
+        "kind": "replication",
+        "summary": "Królak 与 Verma 综述 §6.2 给 GW190425 源系啁啾质量 1.44±0.02 M⊙。Abbott 等 (2020) 表 1 高自旋列的探测器系值为 1.4873 (−0.0006/+0.0008) M⊙。按原文宇宙学把光度距离 88、159、228 Mpc 换成红移，再除以 1+z，复得 1.4369 (−0.0201/+0.0218)，即 ±0.02。源系区间约为探测器系的 30 倍，误差几乎全部来自距离，不来自相位。改用印刷的红移区间传播会得到 −0.01/+0.03，与表不符。"
       }
     ],
     "10.1103/g96h-6dg6": [
@@ -1799,6 +1995,13 @@
         }
       }
     ],
+    "10.3390/cryst10060430": [
+      {
+        "path": "contributions/magnetic-48f593b44581/relaxed-volume-k1.json",
+        "kind": "replication",
+        "summary": "Kyvala et al. state per-cell anisotropy energies and moments for Fe-Hf-Sb together with cell volumes of 173 and 179 Å³. Table 2's relaxed row fits Ms normalised by the relaxed 179 Å³ cell (0.57 MA/m) but K1 by the unrelaxed 173 Å³ cell. Using one volume, K1 is 1.23, not 1.27 MJ/m³, and μ0H_A = 2K1/Ms is 4.33 T, not 4.5 T. Three other entries match within rounding. Two differ only in the last digit."
+      }
+    ],
     "10.3390/geosciences8080302": [
       {
         "path": "contributions/magnetic-6b1ee5c456cc/normalized-tensor-premise.json",
@@ -1853,6 +2056,13 @@
           "en": "Transforming fields into the medium’s rest frame and back checks the constitutive law. A transverse example exposes a wrong-frame substitution even when the units agree.",
           "zh": "先将场变换到介质共动系，应用本构关系再变回实验室系。横向算例能识别量纲相容却用错参考系的代入。"
         }
+      }
+    ],
+    "10.3390/math10214118": [
+      {
+        "path": "contributions/maxwell-7993d46b8c7f/odd-harmonic-window.json",
+        "kind": "counterexample",
+        "summary": "Ene 等用 26 个奇次谐波给出 Maxwell–Bloch 方程的 OHAM 闭式解 (A1)，并称周期性足以只看 0≤t≤20。但只含 ω₀ 的奇次倍频意味着 v̄(t+π/ω₀)=−v̄(t)，其周期 51.83 是真解周期 13.4928 的 3.84 倍，非整数倍。高精度复算显示，(x,y,z) 误差在 [0,20] 内为 2.0×10⁻⁵，t≈21.22 后超过 0.01；t=25.92 时 (A1) 回到初值的 Oz 镜像点，真解却在下转折点附近。表 A1 的数值列本身也与参考解差 6.5×10⁻⁶，大于其所报 ε_v。"
       }
     ],
     "10.3390/math14214081": [
@@ -1939,6 +2149,13 @@
         }
       }
     ],
+    "10.5194/essd-10-61-2018": [
+      {
+        "path": "contributions/moisture-8bb2e2cd4a85/temperature-window.json",
+        "kind": "replication",
+        "summary": "用 Raam 站 7、13 在 5 cm 深度的 15 分钟含水率与温度序列复核图 12。按文件标签取连续两个 08:00 之间的读数，扣去首尾连线后，两版数据均得到图示温度斜率 0.0026 和 0.0019 m³ m⁻³ °C⁻¹。改扣全窗最小二乘直线，两站均不再吻合。站 13 两版有效配对数不同。仅凭四位小数的斜率无法辨别版本。图 12b 首尾温升约 0.8 °C，与 V1 一致，V2 为 0.9 °C。这个差别有助于判断温度序列的来源，仍不足以确定作者实际采用的文件与处理步骤。"
+      }
+    ],
     "10.5194/hess-21-6049-2017": [
       {
         "path": "contributions/moisture-cf2ee7898327/rover-n0-theta-interface.json",
@@ -2009,6 +2226,13 @@
         }
       }
     ],
+    "10.3390/app8071066": [
+      {
+        "path": "contributions/ns-e5cfc731620b/truncation-signs.json",
+        "kind": "counterexample",
+        "summary": "De Angelis 等 (2018) §2.1–2.4 印出 11 个截断误差常数。用文中系数做周期傅里叶展开精确复算，10 个绝对值相符，式 (12) 的 1/270 应为 1/240。符号无法用任一约定统一，按式 (1)(2) 的“数值−精确”约定有 6 个反号。与约定无关的是，新格式 4SH-D1、4CH-D2 的首项与对应经典格式反号：4SH-D1 在 w<0.944π 内 w′>w（相位超前），原文印成同号。表 2 的 40 个值全部可复现，但 e 须取“最大”而非“最短”波数，eI 按 1−(2/π²)∫|w′−w|ᵏdw 可拟合，与式 (34) 不同；格式排序不变。"
+      }
+    ],
     "10.1007/jhep06(2020)067": [
       {
         "path": "contributions/ns-f4342eea3386/bdnk-conformal-large-k-causality.json",
@@ -2049,6 +2273,13 @@
           "en": "The review defines daytime sea temperature anomalies relative to the preceding night. In a separate synthetic test, changing the climate baseline preserves the trend but changes threshold counts.",
           "zh": "综述用前一夜的基础温度定义白天海温异常。另做的合成检验中，更换气候基准期保留了趋势，却改变了越过阈值的次数。"
         }
+      }
+    ],
+    "10.3390/rs13050841": [
+      {
+        "path": "contributions/ocean-acb564184b85/noon-one-station.json",
+        "kind": "counterexample",
+        "summary": "用 BODC 的 62 站数据可复现 Brewin 等表 1 的全部 48 个数。正午 Smartfin 比船载 CTD、TidbiT 和 iButton 略暖（+0.03 至 +0.04 K），但只要去掉 15 号站，三项均值就都变负，去掉其他任何一站都不会。只用刊印值也能证明，其余 30 个正午站对 CTD 的平均差在 −0.0147 至 −0.0040 K 之间。黎明前偏冷和比 ISAR 偏暖两项，去掉任何一站都不变号。"
       }
     ],
     "10.3390/rs11010005": [
@@ -2233,6 +2464,13 @@
         }
       }
     ],
+    "10.3390/photonics9110791": [
+      {
+        "path": "contributions/perovskite-c1251c3aad0a/tolerance-factor-arithmetic.json",
+        "kind": "replication",
+        "summary": "Terada 等表 1 的容忍因子 t 用名义组分即可复现。按 MA₀.₉₅₋ₓEAₓK₀.₀₅PbI₃₋₃ₓBr₃ₓ 对 A、X 位取摩尔平均半径（MA 2.17、EA 2.74、K 1.64、Pb 1.19、I 2.20、Br 1.96 Å），六行 t 全部复现，不需表 2 的实测晶格。x=0 行要求 MA 在 2.1699–2.1746 Å，2.16 Å 不符；六配位 K 1.38 Å 在此 MA 范围内配任何 EA 都不符。t 随 x 单调升，最接近 1 的 x=0.5 恰是效率最低、膜不均匀的一行，故 t 列不能单独支撑“共掺稳定结构”。η 与 J_SC·V_OC·FF 在舍入内相容，扫描方向和稳态输出未报告。"
+      }
+    ],
     "10.3390/condmat5040079": [
       {
         "path": "contributions/phonon-191545d1da3f/debye-waller.json",
@@ -2303,6 +2541,13 @@
         }
       }
     ],
+    "10.3390/en17225551": [
+      {
+        "path": "contributions/photovoltaic-218f3582086d/wattage-scaling.json",
+        "kind": "proposal",
+        "summary": "Krauter 和 Bendfeld 表 4 用 y=ax+b，把各配置的日发电量 y 映射到 Enphase M215 配单块 215 Wp 组件的参考日发电量 x。Deye Sun 600 G3 和 Envertech EVT 560 各有 2×215 与 2×360 Wp 两行。在图 10–11 覆盖的 x≈110–1510 Wh 内，把 2×215 行按 360/215 缩放，晴天端误差不超过 1.7%，阴天端分别为 +3.4% 和 −7.9%。截距不随瓦数成比例。单一固定日损耗也解释不了这两对数据。系数应限于实测配置和拟合区间使用。"
+      }
+    ],
     "10.3390/en19102441": [
       {
         "path": "contributions/photovoltaic-88d57e9c1b70/bifacial-30pct-trace.json",
@@ -2359,6 +2604,13 @@
         }
       }
     ],
+    "10.3390/app11104411": [
+      {
+        "path": "contributions/porous-2adf13e29d5e/regression-refit.json",
+        "kind": "counterexample",
+        "summary": "Yang et al. (2021) fit D = aK + bu + c to their Tables 3–4. An exact least-squares fit to Table 4 gives a = +3.0806×10⁻⁶, b = 0.5514, c = −0.0041. That is Eq. (2) with the sign of a flipped. As printed, Eq. (2) underpredicts every core by 0.0035–0.0044 cm²/s. Rounding D alone can shift a by up to 1.0×10⁻⁵, so Table 4 cannot fix the sign of the permeability effect. Eq. (1) does not follow from Table 3: the fit gives b = 1.82 and c = 0.0377, against the printed 0.104 and 0.0675."
+      }
+    ],
     "10.3390/math10142455": [
       {
         "path": "contributions/porous-664d11b70093/moving-front.json",
@@ -2371,6 +2623,13 @@
           "en": "In the laboratory frame, a spreading flow’s left edge reverses at x = −2 when t = 1. Omitting translation preserves the integral and violates the local equation.",
           "zh": "矩形通道中的流层在随动系向两侧扩展，实验室系左缘却在 t = 1 时到达 x = −2 后折返。漏掉平移仍守恒，却不满足局部方程。"
         }
+      }
+    ],
+    "10.5194/npg-25-279-2018": [
+      {
+        "path": "contributions/porous-7d68c544c72b/flowing-porosity.json",
+        "kind": "proposal",
+        "summary": "砾石柱中，若把拟合热对流速度完全归因于固定流量下流动孔隙率减小，热速只能不低于孔隙水平均速度。Pastore 等表 2 的中砾有三行即使允许末位舍入仍不满足。极粗砾四行逐次可行，却不能共用同一流动比例。补充包中两种介质各有一个不同 Re 标签对应数值完全相同的矩阵，去掉这对工况仍能检出两种限制。"
       }
     ],
     "10.1088/1742-6596/3041/1/012020": [
@@ -2401,6 +2660,13 @@
         }
       }
     ],
+    "10.3390/app10124152": [
+      {
+        "path": "contributions/porous-fd953112eceb/paired-shear-rates.json",
+        "kind": "proposal",
+        "summary": "Tahir 等表 5 用两式估算微模型中的表观剪切率。若两式逐点共用流速、流变指数和孔隙几何，并在同一范围取极值，Gogarty 值应为 Littmann 值的 5/√3 倍。允许末位舍入，最小值相容，最大值不相容。即使另选一个固定倍率也无法兼顾两端，需核对两法实际取样范围和速度定义。"
+      }
+    ],
     "10.1093/mnras/stag444": [
       {
         "path": "contributions/pulsar-225330b9e0b0/wideband-toa-units.json",
@@ -2427,6 +2693,13 @@
           "en": "In HTML Table A2, 4 of 372 pulses fit both the printed bandwidth ratio and receiver band under the column headings. Swapping the two MHz columns makes all 372 fit. The four ambiguous rows cannot decide the order.",
           "zh": "按 HTML 表 A2 的列标题读取，372 行中仅 4 行同时符合相对带宽与接收频段。交换两列 MHz 数值后，372 行均符合。其中 4 行两种读法都成立。"
         }
+      }
+    ],
+    "10.3847/1538-4357/ada897": [
+      {
+        "path": "contributions/pulsar-79e9e045961b/xray-distance.json",
+        "kind": "counterexample",
+        "summary": "Strader 等（2025）表 2 注明 PSR J1947−1120 的光度都按光变距离 5.4 kpc 换算。γ 射线行成立：3.4×10⁻¹² erg s⁻¹ cm⁻² 乘 4πd² 得 1.19×10³⁴ erg s⁻¹。两条 X 射线行却低同一倍数 2.68：XMM 流量 4.0×10⁻¹⁴ 应给 1.40×10³²，刊印 5.2×10³¹；Swift 流量 1.0×10⁻¹³ 应给 3.5×10³²，刊印 1.3×10³²。按末位舍入，两对刊印值只共容 d≈3.26–3.33 kpc，不是文中任何一个距离。同文质量函数和质量比可复算。J1947 仍比 J1417 暗，但差约 7 倍而非 20 倍。"
       }
     ],
     "10.3390/universe11110358": [
@@ -2457,6 +2730,13 @@
         }
       }
     ],
+    "10.3847/1538-4357/aea6af": [
+      {
+        "path": "contributions/pulsar-ff6ea610fd04/inclination-feasibility.json",
+        "kind": "proposal",
+        "summary": "M10A 与 M92B 的计时表均报最低伴星质量 0.20 M☉。试取 0.210 M☉，按 M10A 总质量中心值 2.5 M☉ 无可行倾角，按 M92B 固定脉冲星质量 1.35 M☉ 则有解。正质量域内只需比较质量函数乘总质量平方与伴星质量立方。M10A 的总质量取表列中心值减一倍标准差后，判定翻转，显示下限不能直接作精确阈值。"
+      }
+    ],
     "10.3390/app112311152": [
       {
         "path": "contributions/quake-2e6e6a232826/duration-controls.json",
@@ -2469,6 +2749,13 @@
           "en": "With fixed windows and definitions, uniform amplitude scaling preserves both earthquake duration measures. Reordering samples can change both, leaving the actual spectral adjustment procedure undetermined.",
           "zh": "时间窗和指标定义固定时，整条加速度记录等比例缩放无法解释两种地震时长的变化。只重排样值也能改变两项，无法反推出具体调谱方法。"
         }
+      }
+    ],
+    "10.3390/geosciences10080282": [
+      {
+        "path": "contributions/quake-7bce9087308d/soil-ratio-small-mw.json",
+        "kind": "counterexample",
+        "summary": "Olteanu 与 Vacareanu（2020）第 11 页称 Mw≤6.5 时 C 类场地位移只比 B 类大 15–30%。用附录表 A1、A2（第 1 组，式 1 中位数）在震中距 100 km 处复算，可重现图 8。10 个周期都有 b_C>b_B，所以 C/B 随震级单调增大。0.2–0.8 s 在 Mw≤6.5 时 C/B 都低于 1。1.5–4 s 的 C/B 只在 Mw 约 6.40–6.60 的窄窗内落在 1.15–1.30；Mw 6.5 时为 1.17–1.33，Mw 6.4 时为 1.01–1.15。15–30% 只能近似描述 6.5 级附近的长周期结果。"
       }
     ],
     "10.5194/essd-18-7403-2026": [
@@ -2569,6 +2856,13 @@
         }
       }
     ],
+    "10.3390/math7070648": [
+      {
+        "path": "contributions/rain-cb313194899c/max-share-size.json",
+        "kind": "counterexample",
+        "summary": "Korolev 等 (2019) §2.3 先推出单个湿期总量占 m 个总量之和的份额服从 beta 分布，再把同一阈值用于其中最大的总量，并称误报率等于 α。零假设下超过阈值的份额个数期望恰为 mα。阈值高于 1/2 时至多一个份额能超过它，最大值的误报率恰为 mα。按表 1 的 r=0.847，30 天窗口（m=5，α=0.05）阈值 0.5555，误报率为 0.25。360 天窗口（m=60）模拟约 0.99。改用 1−α/m 分位数可回到 α。统计量只用湿期总量，相同总量、不同历时的事件得到同一判定。"
+      }
+    ],
     "10.5194/essd-18-7455-2026": [
       {
         "path": "contributions/rain-e79cd4737107/hourly-concentration.json",
@@ -2637,6 +2931,13 @@
         }
       }
     ],
+    "10.1103/physrevd.104.074013": [
+      {
+        "path": "contributions/schrodinger-6711c63b32f6/table-row-typos.json",
+        "kind": "counterexample",
+        "summary": "Ahmady 等用 σ 纵向势式 (43) 加横向式 (16)–(18) 算出 PRD 表 V–VII。逐行反求整数 n∥ 和横向指标 j，121 个不同的刊印行中 119 行三列都在 ±1 MeV 内复现。只有两行不相容：表 VI 的 Ξb(5790) 印 M∥=5597，任何整数 n∥ 都给不出，同行总质量 5908 却对应 M∥=5560；表 VII 的 Υ(2S) 印 M⊥=1513（Υ(1S) 的值），同行总质量 9990 要求 M⊥=2621。两处都像单列誊写错误，arXiv v2 与正式版相同。"
+      }
+    ],
     "10.3390/math7100908": [
       {
         "path": "contributions/schrodinger-b6735e9e92c6/soliton-structural-and-reality-audit.json",
@@ -2663,6 +2964,13 @@
           "en": "A Florida inundation scenario assumes 12.7 mm of sea level rise per year. Its tidal datum alone leaves the baseline year, reference frame and vertical land motion unspecified.",
           "zh": "佛罗里达淹没地图情景采用每年 12.7 mm 的海平面升幅。仅凭潮位基准无法确定起算年、参考框架和垂直地面运动。"
         }
+      }
+    ],
+    "10.5194/isprs-annals-iv-2-w5-601-2019": [
+      {
+        "path": "contributions/sea-206035b0cc57/land-motion-epoch.json",
+        "kind": "replication",
+        "summary": "Zhou 等（2019）表 3 的绝对速率逐行等于 GNSS 垂直速度加验潮相对速率，正文区域均值可复算。同表测高列给出渤海西北两站与交界五站的绝对上升差为 0.60 mm/yr，GNSS+TG 只给 0.12（文作 0.13）。按测高反推的 1993–2012 年陆地运动只解释 1.21 mm/yr 相对差的一半，2009–2017 年 GNSS 解释九成。若站间误差独立，两种残差都不显著，图 5 的九点相关系数复算为 0.92，而非 0.78。"
       }
     ],
     "10.3390/rs10010040": [
@@ -2819,6 +3127,13 @@
         }
       }
     ],
+    "10.3390/w17182703": [
+      {
+        "path": "contributions/shallow-e1ef7ac199be/tld-table1-units.json",
+        "kind": "counterexample",
+        "summary": "Khanpour 等 (2025) 表 1 的 SDOF 刚度标为 4997.5 kN/m、阻尼 4.75 kN·s/m、质量 282 kg。按此单位，式 (22) 给 f_s≈21.2 Hz，并非正文的 0.67 Hz。改按 N/m、N·s/m 读则 f_s=0.6700 Hz、ζ=0.200%，与正文及 0.1%–1% 阻尼扫描相符。若 282 kg 无误，表头 KN 应为 N（质量改读 282 t 亦可自洽）。另外 §4.4 求解的线性浅水模型，其水箱频率按式 (13) 为 0.681 Hz，比式 (15) 高 1.2%。§3.5 称 H/L≤0.23 时式 (13) 足够准确，但在 H/L=0.23 处两式相差 8.1%。"
+      }
+    ],
     "10.3390/w14132065": [
       {
         "path": "contributions/shallow-e384346c7a87/wet-uniform-rest-d2q9.json",
@@ -2917,6 +3232,13 @@
         }
       }
     ],
+    "10.3847/2515-5172/ae244d": [
+      {
+        "path": "contributions/stellar-b7b63a961713/duplicate-age-row.json",
+        "kind": "counterexample",
+        "summary": "Claret 与 Torres 称机读表 1 按年龄给出 β 等量。1.5 M☉ 轨迹却有两行印同一年龄 2.328205×10⁹ yr，且彼此不同（前一行减后一行）：Δlog L=−0.0081，Δlog Teff=−0.0018，Δβ=+0.0029，ΔM=+1.5×10⁻⁴ M☉。前一行插在 2.054 与 2.109 Gyr 之间，是全表 19510 行里唯一的年龄倒退，但其 M 与 log g 落在 2.273 与 2.328 Gyr 两行之间。按年龄插值前应先处理这一行。表中无法判定它的年龄是否另有小误差，也无法判定哪一行是作者本意。"
+      }
+    ],
     "10.3847/1538-4357/ae5d36": [
       {
         "path": "contributions/stellar-c99ce3cd7960/helium-prior-band.json",
@@ -2929,6 +3251,13 @@
           "en": "With fixed enrichment parameters and Z = 0.001, the initial helium relation gives Y = 0.2485 at both one and two solar masses. The formula contains no mass term.",
           "zh": "在氦富集参数固定、Z = 0.001 时，一倍和两倍太阳质量模型的初始氦丰度均为 Y = 0.2485，所用关系式不含质量项。"
         }
+      }
+    ],
+    "10.3390/en14164852": [
+      {
+        "path": "contributions/storage-17ce6bceed59/celsius-activity.json",
+        "kind": "counterexample",
+        "summary": "Wisutthimateekorn 与 Lerkkasemsan 表 2 的 14 个活度系数和 14 个过量吉布斯能，只有把式 (3)–(5) 的温度代入摄氏度、并让 J/g 焓直接除以摩尔气体常数时，才能在刊印位数下全部复现。改用开尔文和摩尔焓，并只在析出固相所在的一支计算，γ 落在 0.81–1.14，不是 1.21–4.97。理想液相线给出共晶点 77.6 °C、质量分数约 0.50，与 DSC 的 76.4 °C 接近。“活度系数约为 2”来自单位处理，不是测得的非理想性。"
       }
     ],
     "10.3390/en18236331": [
@@ -2999,6 +3328,13 @@
           "en": "The proposed weak-coupling BCS calculation bounds the temperature where the mean-field gap vanishes. Matching that temperature to resistive onset, midpoint or zero resistance requires additional criteria.",
           "zh": "弱耦合 BCS 计算草案为平均场能隙消失温度给出毫开尔文上下界。原文未提供与电阻起始点、半高或零电阻温度对应的判据。"
         }
+      }
+    ],
+    "10.3390/cryst13050792": [
+      {
+        "path": "contributions/superconductivity-54fc242bc299/allen-dynes-recompute.json",
+        "kind": "counterexample",
+        "summary": "Yan 等 (2023) §3.2 称以 μ*=0.1 用 Allen–Dynes 修正 McMillan 方程估算 Tc。把文中五组 λ、ω_log 代入对照文献 Plekhanov 等式 (1)（f1=f2=1），计入末位舍入后只有 P-1 ErH6 的 9.3 K 相符。ErH6 100 GPa 与 ErH4 150 GPa 的刊印值 130.9、74.4 K 低于下界 170.4、79.7 K。由于 f1、f2≥1，任何写法都到不了。另两行高于式 (1)。逐行反解 μ* 在 0.082–0.262 之间，ErH4 的 Tc 随压强变化的趋势也与公式相反。"
       }
     ],
     "10.3390/ma15217694": [
@@ -3099,6 +3435,13 @@
         }
       }
     ],
+    "10.3390/en14113189": [
+      {
+        "path": "contributions/thermoelectric-cbf5018b6d21/power-matching.json",
+        "kind": "proposal",
+        "summary": "固定各片冷热面温度、采用同向正电动势和正内阻的线性模型时，热电模块串成支路再并联，单个可调电阻能取得逐片独立匹配的总功率，当且仅当每支内开路电压与内阻之比相同，且各支的开路电压总和相同。三组合成阵列的等效端口均为 4 V、1 Ω，输出峰值均为 4 W，逐片独立匹配却分别可得 4、5、5 W。仅凭端口曲线无法判断失配发生在哪一级。"
+      }
+    ],
     "10.3390/coatings15060679": [
       {
         "path": "contributions/thermoelectric-f1edbd913ed1/power-factor-contract.json",
@@ -3111,6 +3454,13 @@
           "en": "The coating study labels a resistivity unit as conductivity. Recalculating the Seebeck coefficient gives 133.54 μV/K, with the reported 132.35 μV/K inside the range allowed by slope rounding.",
           "zh": "涂层研究表中电导率一栏使用了电阻率单位。塞贝克系数复算得 133.54 μV/K，所报 132.35 μV/K 落在斜率舍入容许范围内。"
         }
+      }
+    ],
+    "10.3390/mi13020233": [
+      {
+        "path": "contributions/thermoelectric-f2ef13f4dfca/transverse-dt-mismatch.json",
+        "kind": "counterexample",
+        "summary": "用表 1 与式 (3)–(9) 复算，ZTzx 最优点确为 δ=0.49、θ=14°（T=300 K 时 0.1525），模型部分可复现。器件数据跨图不一致：图 8a 给出 Szx≈27 μV/K，而给出 3.87 mW 的图 8b，其 V–I 截距按式 (1) 只对应约 17 μV/K，内阻 0.27 mΩ；ΔT=20 K 的图 7 内阻却是 2.6 mΩ。图 8b 的 ΔT 很可能是台面温差 TH−TC，而不是多层体两面的 ΔTz，两者不能共用一个 Szx。"
       }
     ],
     "10.5194/wes-3-257-2018": [
@@ -3167,6 +3517,13 @@
           "en": "Across nine wind speed bins, averaging individual delay reductions gives 69.2%. Comparing mean delays gives 70.7%. The reported data split alone cannot distinguish interpolation from extrapolation.",
           "zh": "九档风速分别计算延迟降幅再平均得到 69.2%，比较两组平均延迟则得到 70.7%。仅凭数据划分比例无法区分内插和外推。"
         }
+      }
+    ],
+    "10.3390/en10070908": [
+      {
+        "path": "contributions/turbine-6d98952724df/friction-line-rounding.json",
+        "kind": "replication",
+        "summary": "Bastankhah 与 Porté-Agel (2017) 图 9 的黑线可由表 1 额定点 KI_N−Q_N 与空载点 KI_n 两点连线复现，截距约 0.070、0.005、0.359 mNm。这条线的斜率是相近小数之差。按刊印末位半格取极值，只有 II 号电机斜率必为正，I、III 号正负皆可，III 号刊印斜率本身微负。I 号即使取最有利的舍入，斜率上限 0.014 mNm/krpm 也只有图 9a 实测升幅下限的约六成，失配不只来自位数。III 号上限 0.048 接近目测的 0.05–0.06，表 1 难以检验其摩擦斜率。"
       }
     ],
     "10.3390/smartcities9010011": [
@@ -3321,6 +3678,13 @@
           "en": "The turbulence spectrum at Reλ = 70 lacks a fitted exponent and interval. The comparison at Reλ = 30 reports no clear inertial range, limiting cross-study slope checks.",
           "zh": "Reλ = 70 的湍流谱图未给出拟合指数和区间。对读论文在 Reλ = 30 时未发现清晰惯性区，两篇均不足以直接比较拟合斜率。"
         }
+      }
+    ],
+    "10.5194/wes-11-825-2026": [
+      {
+        "path": "contributions/turbulence-db4580bc861b/beam-covariance.json",
+        "kind": "proposal",
+        "summary": "两台五束激光雷达相对偏航 45°，哪一项观测能分辨水平速度协方差的正负？按 Thiébaut 与 Luxcey 图 4 的理想几何，构造两组风速统计，让 A 台逐束方差和 B 台方差总和都不变。B 台两对斜束的平均方差互换，揭示协方差从 +1 变成 −1 m²/s²。在同一风向下，顺风方差从 3.88 降至 1.96 m²/s²。这个合成对照能检出仅看总和会漏掉的旋转符号错误。"
       }
     ],
     "10.3390/acoustics3020021": [
