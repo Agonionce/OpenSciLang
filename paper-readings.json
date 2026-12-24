@@ -1,5 +1,5 @@
 {
-  "revision": "aed1b266894d59b85ac99e485c1be304610c9649",
+  "revision": "a7b66afd7067edfc7e0003356451dc76fc23313e",
   "papers": {
     "10.3390/app152011132": [
       {
@@ -134,6 +134,13 @@
         "summary": "Liu 与 Yang（2017）印出的气水混合腔容抗为 C_H=V_cw/κ_w²+V_ca/κ_a²，单位是 m³/Pa²，混合腔惯性也改用颈长 l_n。取 §3 的几何与介质参数复算：只有 C_H=V/κ 并用有效颈长 l_ne=l_n+1.4r_n，才得到 f_H=13.32 Hz、禁带 9.04–453.00 Hz 与 781.26–1036.24 Hz，与文中 13.3 Hz、9 Hz、宽 444 Hz、781–1036 Hz 一致。按 κ² 得约 5 kHz，按 l_n 得 17.6 Hz。另外，式 (9) 只固定 Bragg 下沿 c/2l_a；上沿从约 1092 Hz 降到 1036 Hz，与文中“带宽不变”的说法不符。"
       }
     ],
+    "10.5194/gi-9-417-2020": [
+      {
+        "path": "contributions/aerosol-06e8388646d6/caelis-aod-pwv-and-matrix-audit.json",
+        "kind": "counterexample",
+        "summary": "Independent published-PDF audit and counterexamples for González et al. (Geosci. Instrum. Method. Data Syst., 9, 417–433, 2020, doi:10.5194/gi-9-417-2020) paired with Ahn et al. (Sensors, 24(5), 1490, 2024, doi:10.3390/s24051490). (CE1) Printed daytime Eq. (4) (p. 423) places the leading minus sign outside the bracket -[ln(V/(V0 R^-2)) - tau_R m_R - tau_g m_g]/m_a, adding Rayleigh and gas optical depths instead of subtracting them and biasing tau_a by +2(tau_R m_R + tau_g m_g)/m_a (+1.40 at 340 nm where tau_R=0.70, 140x WMO U95 at m=2; +0.0292 at 1640 nm), whereas lunar Eq. (7) (p. 425) keeps the correct subtraction signs as an internal passing control. (CE2) Printed PWV Eq. (6) (p. 424) contradicts Eq. (5) (p. 423) by omitting the minus sign in (ln(T_w)/a)^(1/b) (evaluating a non-integer power of a strictly negative real number, yielding a non-real complex value +0.500-0.866j at a=b=0.6, m_w=2, u=1 cm while equating opposite-sign numerators across '=') and omits the Earth–Sun distance term -2 ln(R) in its second expression (inducing -9.18%/+9.37% bias at u=1 cm and -34.40%/+39.25% at u=0.10 cm between perihelion R=0.9833 and aphelion R=1.0167 AU, or a negative radicand at ultra-dry perihelion u=0.008 cm). (CE3) Figure 6 (p. 424) labels NO2 and O3 column-density histograms and all four inset statistics in hPa (pressure) instead of Dobson units (DU) stated in its caption and Sect. 2.3.3. (CE4) Figure 7 caption (p. 428) reverses the subtraction sign ('AERONET-CÆLIS') relative to its own y-axes, plotted skew, and Sect. 6.2 ('CÆLIS-AERONET'), while the 340 nm SD is reported as 8.2e-4 on p. 427 versus 8.1e-4 in the Abstract (p. 417) and p. 429. (CE5) Sect. 6.4 (p. 430) swaps row 1 and row 2 of Fig. 9's confusion matrix, which under the prose's literal mapping moves agreement to the anti-diagonal (336/260681 = 0.1289% agreement vs Fig. 9's actual 260345/260681 = 99.8711%). (CE6) Sect. 2.3.1 (p. 421) claims '>180 000' pressure pairs in Fig. 3a whereas Fig. 3a (p. 422) prints N=171 689 (-8311), and Sect. 5 (p. 426) turns the '<3 observations or <10%' floor into a redundant '<3% or <10%' stopping rule. Cross-paper comparison proves 'daytime/nighttime' AOD contracts are physically incompatible between direct Sun/Moon transmittance (340–1640 nm total AOD) and GK-2A TIR dust-mask LUT + piecewise-cubic CDF remapping (which itself jumps +0.3744 at DAOD=1.6 and is non-monotone near 0). Uncompiled Rattle/AnTT model sketch included; live CÆLIS source code was not audited."
+      }
+    ],
     "10.3390/rs13030344": [
       {
         "path": "contributions/aerosol-2f0f61aeec15/critical-albedo.json",
@@ -146,6 +153,13 @@
           "en": "Changing surface albedo from 1/5 to 8/25 raises the worst aerosol optical depth error from 1/560 to 5/268, exceeding 0.01 despite a unique inverse in both cases.",
           "zh": "地表反照率从 1/5 改为 8/25，气溶胶光学厚度最坏误差从 1/560 升至 5/268。两次反演都唯一，后者仍超过 0.01。"
         }
+      }
+    ],
+    "10.5194/amt-14-2787-2021": [
+      {
+        "path": "contributions/aerosol-3904c0a9a49d/knn-realtime-monotonicity-and-scaling-audit.json",
+        "kind": "counterexample",
+        "summary": "Independent primary-source observable audit and algorithmic counterexamples for Schenzinger & Kreuter (2021, Atmos. Meas. Tech. 14, 2787–2798, doi:10.5194/amt-14-2787-2021). Tracing Figs. 3–7 and Eqs. (1)–(3) back to the single Innsbruck PMOD/WRC PFR instrument separates direct voltage/meteorological readings from Beer–Lambert and Ångström retrievals and shows that the aerosol track's cross-instrument colocation probe does not directly apply (one instrument, two screening algorithms, with different air-mass cutoffs: Multiplet enforces m <= 6 while Clustering has no air-mass cutoff). Three verified quantitative/mathematical counterexamples are proved: (CE1) Section 4 (p. 2794) asserts real-time one-way monotonicity (\"points identified as clear once will be labelled as clear regardless of additional measurements\"), which is mathematically FALSE in the paper's own adaptive-k real-time startup regime (5 <= k < 20, Sect. 2.3 p. 2789) under ALL rescaling laws (literal 20/k, exact 4D Gamma-ratio C_4(k), and unscaled mean) whenever a passing cloud arrives, and also fails at fixed k = 20 (N >= 21) if the unspecified finite-difference stencil for dtau/dt is non-causal (central/forward), whereas fixed k = 20 with causal backward differences is verified as a passing control; (CE2) Sect. 2.3 (p. 2789) multiplies the mean k-NN distance by 20/k, which over-inflates 4D homogeneous Poisson distances by 2.89x at k = 5 (C_4(5) = 1.3834 vs 4.0) and 1.69x at k = 10 (C_4(10) = 1.1803 vs 2.0), is empirically contradicted by the paper's own Fig. 7 subsampling ratios (5x sparser 5-min data raise the threshold only 1.583x, near 5^(1/4) = 1.495x), and algebraically reverses the stated goal of the k = 10 post-processing rerun (2*d_10 > d_20 whenever d_{11..20}/d_10 < 3, holding in all uniform D = 1..4 geometries, reducing rather than increasing clear-point retention); (CE3) Sect. 2.1 (p. 2788) specifies the fourth PFR channel as 864 nm while Sect. 3 (p. 2792) reports mean clear-sky AOD at 862 nm (tau_862 = 0.05), Eqs. (2)–(3) omit wavelength units inside ln(lambda) (leaving alpha_l = 1.5689 and gamma_q = -0.5841 invariant as a passing control while flipping alpha_q from +2.212 in um to -5.857 in nm), and Sect. 3 (p. 2789) states \"for 5 d\" while Fig. 4 (p. 2791) plots 6 days. As an additional passing control, all 9 rounded percentages in Sect. 3 and Fig. 5 (p. 2792) are proved simultaneously feasible."
       }
     ],
     "10.5194/amt-12-6465-2019": [
@@ -176,6 +190,13 @@
         }
       }
     ],
+    "10.5194/amt-18-5783-2025": [
+      {
+        "path": "contributions/aerosol-a6352d0c2b8c/posp-angstrom-rtm-table2-and-claims-audit.json",
+        "kind": "counterexample",
+        "summary": "Published-PDF and Supplement audit of Ji et al. (AMT 18, 5783-5803, 2025; doi:10.5194/amt-18-5783-2025; no corrigendum on Crossref/Copernicus). Six verified defects: (1) Eq. (1) (p. 5785) omits ln in the Angstrom exponent denominator, inverting the sign and scaling alpha by -0.6565 at 440/675 nm (+82% / -42% tau_550 errors for fine mode); (2) Supplement Eq. (S10) (Supp. p. 9) omits atmospheric spherical albedo S on -S*exp(-tau/mu_s)*|R|*exp(-tau/mu_v), violating vacuum conservation (rho_TOA = rho - |R| != rho) and S=0 linearity, while Figs. 10 & S6 plot only SCA in [82.5, 127.5] deg (omitting the >135 deg hotspot regime with opposite-sign anisotropy); (3) Table 2 (p. 5789) site counts and percentages are arithmetically impossible under any common integer N (nearest, floor, or ceil): 10 cells intersect uniquely at N=272 (not stated 276), whereas |Bias|<0.02 [182 (77%)] requires N in [235, 237] and GCOS>30% [266 (86%)] requires N in [308, 311] (>276 total sites); (4) Table 1 (p. 5787) prints rho_443 < 0.2 or rho_443 > 0.4 as Cloud, contradicting Sect. 3.3 and flagging clear-sky 443 nm land pixels (0.108-0.156) as clouds; (5) Eq. (3) (p. 5786) defines Nash-Sutcliffe Efficiency (confirmed on all 9 panels of Figs. 2-4 and 10 matched pairs of Figs. 11-13) but falsely claims range [0, 1] (counterexample: R^2 = -4); (6) verbatim reversals across Abstract, Results, Figures, and Conclusions (180-deg seasonal accuracy flip, 180-deg scattering-angle uncertainty flip, MODIS DT beating POSP over Forest in Fig. 13C despite Conclusions, DJF R^2 0.854 vs 0.864, and Fig. 15 RMSE/caption mismatches), plus five contract incompatibilities against compare source Gupta et al. (AMT 2018, ref-9668554d3dc2)."
+      }
+    ],
     "10.5194/amt-16-4667-2023": [
       {
         "path": "contributions/aerosol-a6e8546bd7f5/spectral-pairing.json",
@@ -188,6 +209,13 @@
           "en": "Using the wrong channel’s timestamps still produces 292 pairs. All miss the 120-second window, yet the mean aerosol optical depth difference changes by only 0.000051 across 286 shared rows.",
           "zh": "错用 1020 nm 时间戳仍配出 292 对，实际全部超出 120 秒窗口。286 条共有记录的平均气溶胶光学厚度差仅改变约 0.000051。"
         }
+      }
+    ],
+    "10.5194/amt-16-2575-2023": [
+      {
+        "path": "contributions/aerosol-c3bef8f7fc1e/iaerus-geo-rtm-kernel-defects.json",
+        "kind": "counterexample",
+        "summary": "Audit of Ceamanos et al. (2023, Atmos. Meas. Tech. 16, 2575-2599; iAERUS-GEO) identifies five mathematical and radiative-transfer defects in the published retrieval equations: (1) flipped odd-power signs in the Pade [4/3] approximant R_{4/3} (Eq. B3) create a spurious pole at m*tau = 5.6485 (tau = 0.9659 at 70 deg; 0.7310 at 75 deg), breaching the claimed 99.7% precision for every m*tau > 0.0035, while Eq. (B2) double-counts tau in Eq. (5); (2) Eq. (A20) places the Cox-Munk slope quadratic outside exp(-0.5), giving zero specular sun glint and a divergent integral; (3) Eq. (A22) omits 1/pi^2 (yielding a_s = pi^2*rho_0 > 1 and negative Eq. 1 coupling) and drops d(theta_v), d(theta_s); (4) Eqs. (A15)-(A17) contradict Eq. (2)'s scattering-angle convention, inverting the Maignan hotspot to forward scattering (-99.17% at nadir), breaking f_1^l nadir normalization (-1 vs 0), omitting the square inside cos(t) (yielding complex values), and leaving Delta undefined; and (5) Eqs. (6)-(8) transpose A relative to A^T b / A^T A, divide by C_k^{-1}, break covariance symmetry in Eq. (8), and Sect. 2.5.1 omits weight normalization in super-pixel averaging."
       }
     ],
     "10.5194/acp-18-3885-2018": [
@@ -539,6 +567,13 @@
           "en": "With fixed clear and overcast downward fluxes, confusing 0.5 cloud fraction with 0.5% changes the surface shortwave effect from −75 to −0.75 W m⁻².",
           "zh": "固定晴空与全阴下行通量，若把 0.5 的云量分数误填成 0.5%，示例中的地表短波效应就从 −75 变为 −0.75 W m⁻²。"
         }
+      }
+    ],
+    "10.5194/acp-24-613-2024": [
+      {
+        "path": "contributions/cloud-2127aef9a3f9/domec-slwc-radiative-audit.json",
+        "kind": "counterexample",
+        "summary": "Counterexample audit of Ricaud et al. (Atmos. Chem. Phys. 24, 613–630, 2024, https://doi.org/10.5194/acp-24-613-2024, CC BY 4.0, no corrigendum in Crossref or on the Copernicus landing page). Six quantitative defects are verified against the published PDF (pp. 613–630, PDF pp. 1–18), JATS XML, and embedded figures, together with the cloud-track flux-sign contract comparison against ref-dc27c0559d15 (Rana & Sathiyamoorthy 2018): (1) Cauchy–Schwarz impossibility and exact 10x decimal shift in Sect. 5.5 / Fig. 10(c) (pp. 625–626, PDF pp. 13–14): reported RMSE = 0.000446 (text 0.0004) < MAE = 0.003 by 5.6x–7.5x, while exact 24-hour orthogonal Fourier regression on Fig. 10(a)'s legend forces RMSE = 0.004436 (0.004460 at R^2 = 0.99293 -> 0.993, corroborated by digitized Fig. 10(c) RMSE = 0.004242, R^2 = 0.99360), and Fig. 10(b) plots amplitudes (~0.0577, ~0.0156) 0.8x smaller than its own legend (|-0.072| exceeds the panel's 0.06 y-axis limit); (2) Eq. (5) dimensional defect (1 + IWV) and 10x unit error (g cm^-2 vs kg m^-2, pp. 617–618, 622): evaluating Eqs. (4)–(5) with published d = 0.723, e = 3.58 kg^-1 m^2, f = 1.0 gives clear-sky eps_a = 0.950–0.985 (FCF_LW^Down = 188.3–195.3 W m^-2 at -30 C), capping blackbody cloud forcing on 27 Dec 2021 (Fig. 1d max column T <= -27 C, sigma T^4 = 208.17 W m^-2) at <= 19.84 W m^-2 and contradicting the paper's measured dF_LW^Down = +80 to +90 W m^-2, whereas converting IWV to Prata (1996) units w = 0.08–0.12 g cm^-2 restores eps_a = 0.606–0.646 and +88 W m^-2 headroom; (3) Table 3 (p. 621) misassigns linear-slope units (degC g^-1 m^2 and W g^-1 instead of degC and W m^-2) to the logarithmic coefficient beta, includes undefined ln(0) in [0.0; 6.5], contradicts Sect. 4.2 p. 620's Eq. (14) upper bound LWP = 3.0 g m^-2 (which gives 58.90, max band 68.90 < 70 W m^-2) vs 3.5 g m^-2 (69.69 W m^-2), and fails Eqs. (1)–(2) additive radiative closure by -23 + 25 ln(LWP) (-18.44 W m^-2 at LWP = 1.2; slope 70 vs 45); (4) Eq. (17) continental extrapolation (pp. 613, 626–627) yields 3.5 and 28.0 W m^-2 from the stated summer eta_CF = 5% and 40% (not 7.0 and 40.0 W m^-2, which require 10% and 57.1%), and Conclusions p. 627 states West Antarctica is '2 to 3 times larger (up to 40 W m^-2)' than 7.0 W m^-2 (2–3x = 14–21 W m^-2; 40/7 = 5.71x vs '3 to 5 times' on the same page); (5) Sect. 5.1 (pp. 622–623) misinterprets Sippola & Taskinen (2018) Eq. (15) liquid water density (which rises only +1.72% from -34 to -16 C and is strictly concave) as confirming Eq. (13)'s convex +1495% (15.95x) cloud LWP growth; (6) Sect. 5.3 (p. 624) understates SW bin standard errors (0.3–0.7 W m^-2) by assuming N = 1000–3000 per 5 W m^-2 bin when Table 2 and Figs. 5c, 6c, 8c, 9c show peak counts of 230–450 (actual SE_SW = 1.32–2.83 W m^-2)."
       }
     ],
     "10.5194/acp-24-3093-2024": [
@@ -1248,6 +1283,27 @@
         }
       }
     ],
+    "10.5194/gmd-17-7083-2024": [
+      {
+        "path": "contributions/evap-686229882f6c/pyet-equation-code-metric-audit.json",
+        "kind": "counterexample",
+        "summary": "Primary-source equation, dimensional, and archived-code audit (kind=counterexample, AI-assisted; static uncompiled Rattle/AnTT draft, rattle_build_executed: false) of Vremec, Collenteur & Birk (2024, doi:10.5194/gmd-17-7083-2024) and its archived PyEt v1.3.1 release (doi:10.5281/zenodo.10822068; no published corrigendum). Five quantitative counterexample groups are established. CE1 (Kimberly-Penman, Eq. B8 p. 7096 & combination.py:909-918, unbenchmarked): both paper and code omit Wright's 6.43 MJ m^-2 d^-1 kPa^-1 scaling and swap/corrupt aw/bw (0.14 vs 1.4), while code additionally wraps the intercept inside wind*(...) and evaluates exp((j-243)/80)**2 = exp((j-243)/40) instead of exp(-((j-243)/80)^2), creating a 216.07x exponential blow-up on j=365, a 6.96x spike on archived De Bilt 2018-12-08 (1.4775 vs 0.2122 mm d^-1), and a 5.69x December total inflation (16.67 vs 2.93 mm) vs Eq. (B8). CE2 (Penman Eq. B6 p. 7095 & Thom-Oliver Eq. B9 p. 7096): Eq. (B6) divides the aerodynamic term by lambda*rho_w whereas combination.py:175-176 does not (exact lambda~2.45x mismatch), while default aw=1, bw=0.537 underestimates Penman (1948) aw=2.626, bw=1.381 (used in tests/test_rpackage.py:142-143) by 2.60x; Thom-Oliver Eq. (B9) and combination.py:1084-1088 double-divide aw=2.6 by lambda (~2.45x aerodynamic loss). CE3: four direct Appendix B vs code contradictions—pm_asce Eq. (B4) omits '1+' in denominator (+35.35% at u2=2, +46.54% at u2=0), makkink Eq. (B22) omits k=0.65 (exact 20/13 = +53.85%), makkink_knmi p. 7097 prints lambda in J kg^-1 (10^6x mismatch with Table A1 MJ kg^-1, plus 2.375 vs 2.38), and jensen_haise Method 1 Eq. (B17) contradicts radiation.py:108 while radiation.py:107 calls extraterrestrial_r(index, lat, tmean) with 3 args against meteo_utils.py:381's 2-parameter definition (unconditional TypeError). CE4: fao_24 Eq. (B20) & radiation.py:273 drop the exponent on -0.0011*u2^2 (+8.52% on b at RH=50%, u2=10 m s^-1); linacre Eq. (B13) & temperature.py:386 omit |lat_deg| (-25.52% on Adelaide Day-1 benchmark, 4.4461 vs 5.9697 mm d^-1); turc radiation.py:49 computes tmean/tmean -> NaN at T=0 C; blaney_criddle Eq. (B10) swaps Method 0/1 coefficients and method=2 silently overwrites py. CE5 (Fig. 5 p. 7090 vs Appendix B22 p. 7097): Eq. (B26) prints NSE rather than SpotPy's squared Pearson r^2 (McGuinness-Bordne default r^2=0.81 vs NSE=0.5012 on archived Graz klima_daily.csv, n=7986), and 10_example_paper.ipynb Cells 75-76 reverse (obs, sim) in spotpy.kge(sim, obs), inverting (alpha, beta) to (1/alpha, 1/beta) and inflating Fig. 5 KGE (McGuinness-Bordne 0.66 vs true 0.5627; Hamon 0.71 vs true 0.6531) while also swapping Fig. 5's x/y axis labels. Passing controls (FAO-56 Ex. 18, Priestley-Taylor S19.109, Oudin) verify baseline agreement."
+      }
+    ],
+    "10.5194/bg-17-5183-2020": [
+      {
+        "path": "contributions/evap-722823101c33/table4-bias-dilution-and-appendix-a-audit.json",
+        "kind": "counterexample",
+        "summary": "Primary-source audit of Markwitz, Knohl, & Siebicke (Biogeosciences 17, 5183–5208, 2020; https://doi.org/10.5194/bg-17-5183-2020) establishes four quantitative internal contradictions: (1) Table 4 (p. 5192) violates the exact paired-difference identity RMSE^2 = ((n-1)/n)*SD^2 + Bias^2 (and population-SD RMSE^2 = SD^2 + Bias^2) beyond worst-case half-ULP rounding in 13 of 17 rows, by up to +10.14 W m^-2 in RMSE (Forst MC ECEB/EC: 74.7 vs. 64.56 W m^-2; Mariensee AF ECEB/EC: 79.8 vs. 69.67 W m^-2) and up to 5.62x in |Bias| (Forst AF EC-LC/EC: -2.1 vs. implied [11.62, 11.98] W m^-2; Reiffenhausen AF EC-LC/EC: -2.7 vs. [14.59, 14.93] W m^-2); cross-checking the authors' Zenodo campaign CSVs (10.5281/zenodo.4038399) traces this across 14 of 17 rows to dividing sum(d, na.rm=TRUE) by total campaign length N_total (including NA gaps) instead of n; (2) Section 3.5.4 (p. 5197) reports r_ah = 41.5 and 10.3 s m^-1 (75.2% drop) for h = 1 and 5 m, whereas Eq. (A15) (p. 5201) evaluates to 73.05 and 23.24 s m^-1 (68.2% drop), and a quadratic discriminant bound (Delta <= -3.37 < 0 across the full half-ULP box) proves no real constant pair (psi_m, psi_h) satisfies Eq. (A15) for those outputs; (3) Appendix A3 Eq. (A13) prints s = eps*L*q_sat/(R_v*T) (dimensionless: 0.1618 at 20 C vs. Clausius-Clapeyron 144.59 Pa K^-1 = 1.4459 hPa K^-1, 893x/8.93x off), while Eqs. (A12) and (A14) omit air density rho_a (-15.8% error in r_c alone; -57.4% to -62.6% with literal Eq. A13), alongside unit errors in Eq. (A1), Eqs. (A5)-(A8), Table B2, and Table 3; and (4) text-vs-table contradictions reverse the 3.5 m vs. 10 m EC-LC bias sign (Sec. 3.6 p. 5198 vs. Table 4), misstate EC-LC slope/R^2 ranges in the Abstract (p. 5183) and EC min R^2 in Sec. 3.4.1 (p. 5190), and label n = 12 191 half-hourly records in 2016 as 'hourly averages' (Sec. 3.6 p. 5199, exceeding 366*24 = 8784 h). Comparison with ref-ae8a38bc8cd9 (Markwitz & Siebicke, AMT 2019) further exposes a shared 1000x molar-mass unit mismatch in C_H2Ov and a +2.89% saturation vapour pressure discrepancy caused by AMT Eq. (11) transposing Tetens 17.2694 to 17.6294."
+      }
+    ],
+    "10.5194/essd-16-1811-2024": [
+      {
+        "path": "contributions/evap-92d94f453c01/camele-collocation-kge-and-metrics-audit.json",
+        "kind": "counterexample",
+        "summary": "Primary-source equation, figure/table, and archived-code audit (kind=counterexample, AI-assisted, with unbuilt static Rattle/AnTT contract draft, rattle_build_executed: false) of Li et al. (2024, Earth Syst. Sci. Data, 16, 1811–1846, https://doi.org/10.5194/essd-16-1811-2024) and its Zenodo v202306 MATLAB code (https://doi.org/10.5281/zenodo.8047038, inspected read-only). Six independent quantitative defects are verified: (CE1) Abstract (p. 1811) and Conclusions (p. 1841) report RMSE = 0.81, 0.73 mm d⁻¹ alongside ubRMSE = 1.20, 1.04 mm d⁻¹ (violating RMSE² = ubRMSE² + bias² >= ubRMSE² even under worst-case 2-decimal rounding: implied bias² <= -0.7638 and -0.5310 < 0), with RMSE equal to the Table 3 / Fig. 6 MAE values while also mismatching Table 3 KGE(0.1°)=0.61 vs 0.60 and R(0.25°)=0.68 vs 0.65. (CE2) Core EIVD Eq. (13) (p. 1817) swaps indices and reverses subtraction, evaluating identically to -σ_{ε_i}² < 0; Eq. (14) fuses two equations into a false chained product; and uncentered L_{ii} = <i_t i_{t-1}> (Eqs. 9, 12; EIVD_example.m L120–123) combined with ECC-biased TC rescaling (Sect. 3.4 p. 1818; EIVD_example.m L109–114) collapses population ECC from 0.500 to 0.084 (-83.1%) at realistic μ = 3 mm d⁻¹. (CE3) Sect. 3.6 cites Kling et al. (2012) modified KGE, prints a corrupted Eq. (27) (p. 1820) omitting bias ratio β = μ_sim/μ_obs so +1000 mm d⁻¹ additive bias still scores KGE = +0.0020 > 0, misstates the mean-observation benchmark as KGE < 0 rather than 1 - √2 ≈ -0.4142 (Knoben et al., 2019), while Zenodo code implements Gupta et al. (2009) KGE. (CE4) Zenodo IVD_example.m (L103–127) locks lag offset to 1, reads wrong covariance indices (producing negative variance -0.4 while ignoring Var(Y)), emits weights summing to 4/3 != 1, and stores variance in rho2; Eq. (22) (p. 1818) lacks non-negativity constraints, yielding ω₁ = -5/129 < 0 for a valid PSD covariance matrix, while Fig. 17 (p. 1838) shows EIVD ECC > 1.5. (CE5) Fig. 8 (p. 1828) contains two multi-PFT blocks of repeated values (5 PFTs and 3 PFTs with 50/50 identical cells), 19 strict violations of ubRMSE <= RMSE (8 in WET) and MAE <= RMSE (11, 9 in PMLV2 up to 1.20 > 0.72), site-weighted averages diverging up to 0.339 mm d⁻¹ from Table 4 (p. 1826), and mis-bolded winners in Table 4, Fig. 8, and Table 5 (p. 1829). (CE6) Eq. (6) text (p. 1816) inverts SNR_i domain ([0, 1] vs [0, ∞)) and limits (claiming SNR = 0 is 'noise-free' when fMSE = 1, R² = 0), and Sect. 4.1 / Figs. 2–4 (pp. 1820–1823) label variance σ_{ε_i}² in linear units mm d⁻¹ instead of (mm d⁻¹)²."
+      }
+    ],
     "10.3390/hydrology10030064": [
       {
         "path": "contributions/evap-c8070c7cd3dc/aridity-label-mismatch.json",
@@ -1638,6 +1694,13 @@
         }
       }
     ],
+    "10.5194/tc-16-647-2022": [
+      {
+        "path": "contributions/glacier-000996a703dd/table4-area-density-audit.json",
+        "kind": "counterexample",
+        "summary": "In Robson et al. (2022, The Cryosphere 16, 647–665), Table 4 (p. 655) reports total-glacier (clean + debris-covered ice) surface lowering, geodetic mass balance, and volume change for Tapado Glacier, but three quantitative checks fail under exact decimal half-ULP bounds: (1) on all six rows, both Volume change and its uncertainty equal the rounded two-decimal total-glacier dh/dt and σ_dh multiplied by the end-of-period clean-ice-only area from Table 3 (0.9260–1.2386 km², 20.1%–25.9% below end-of-period total glacier area and up to 36.8% below period-mean total area); (2) on the 1956–2020 row, mass balance (−0.11 ± 0.05 m w.e. a⁻¹) exceeds mean surface lowering (−0.08 ± 0.05 m a⁻¹) in magnitude, implying an effective density of 1375 kg m⁻³ (half-ULP interval [1235, 1533] kg m⁻³, above liquid water and the stated 860 ± 60 kg m⁻³), while Sec. 5.2 (p. 653) states −7.44 m total lowering (−0.116 m a⁻¹ over 64 a) and the five sub-periods average −0.133 m a⁻¹ and −0.106 m w.e. a⁻¹; (3) Sec. 6.2 (p. 659) cites Table 4's dh/dt values (−0.21 ± 0.18 and −0.64 ± 0.11) as mass balance in m w.e. a⁻¹ against Guanaco Glacier, and Sec. 5.1 (p. 653) pairs 1978–2000's −6818 m² a⁻¹ area-loss rate with 2000–2012's −0.60 % a⁻¹."
+      }
+    ],
     "10.5194/tc-19-525-2025": [
       {
         "path": "contributions/glacier-097745300b6e/rain-speed.json",
@@ -1687,6 +1750,13 @@
         "summary": "Lirung 冰川碎屑厚度从 30 改为 44 cm，固定导热率与粗糙度。若表面正温积分不变，稳态线性热阻近似预测累计融化由 2.34 降至 1.60 m 水当量，DEB_CF 模拟为 1.82 m 水当量。表 5 八个单因素比较都能预测方向，却都高估降幅。2014 年同站观测还显示，六月至七月气温正温积分上升，长波反演的表面正温积分下降。"
       }
     ],
+    "10.5194/gmd-16-6671-2023": [
+      {
+        "path": "contributions/glacier-6dc4bbd5d3e1/sia-stencil-adjoint-units-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of Bolibar et al. (Geosci. Model Dev. 16, 6671–6687, 2023) and archived ODINN.jl v0.2.0 (Zenodo 10.5281/zenodo.8033313, inspected read-only; no corrigendum published). (1) Appendix A Eqs. (A2)–(A3) (p. 6681) differentiate ice thickness H instead of surface elevation S = B + H (plus index i/j collision in Eq. A3), yielding D = 0 on an inclined uniform-thickness slab (exact D = 2085.02 m^2/yr) and a 16x underestimate on a sloped wedge, contradicting ODINN.jl's SIA code. (2) Appendix A Eqs. (A7)–(A12) (p. 6682) claim H^{i+1} >= 0 whenever b_dot = 0 and dt <= dx^2/(4 D_max), refuted on a 5x5 sloped-margin grid at dt = 0.9*dt_CFL (exact H^{i+1}_{2,2} = -3.25 m); meanwhile ODINN.jl v0.2.0 (iceflow.jl lines 540–544, 588–592) implements an undocumented two-sided limiter [-min(H_L,H_R), +min(H_L,H_R)] that forces zero flux across every ice-free margin edge, permanently blocking glacier advance. (3) Appendix B2 Eq. (B8) (p. 6683) prints d(lambda)/d(theta) (n x 83 matrix) instead of d(lambda)/dt (n x 1 vector) and omits the terminal-loss jump condition for Eq. (6). (4) Sect. 3.2 (pp. 6675–6676) misprints sigmoid bounds as 8^-20 to 8^-17 yr^-1 Pa^-3 (10.84x and 5.55x above ODINN.jl/Fig. 3a's 8e-20 to 8e-17). (5) Eq. (6) (p. 6674) and iceflow.jl use omega_k = 1/||u_0^k||_F rather than 1/||u_0^k||_F^2 (leaving a 10x velocity-scale bias), Eq. (8) (p. 6676) substitutes total loss L for L_k (flipping gradient sign on a 2-glacier witness), and UDE code leaves SMB surface S frozen while averaging initial and final velocities. (6) Addressing the glacier track probe, ODINN.jl adds SMB computed in m w.e. 1:1 to ice thickness H in m i.e. (omitting rho_ice/rho_w = 0.9, a 10% |dH| error), accompanied by an uncompiled Rattle/AnTT update-rule draft."
+      }
+    ],
     "10.5194/tc-16-3249-2022": [
       {
         "path": "contributions/glacier-6ed51cf83303/disappeared-outlines.json",
@@ -1699,6 +1769,13 @@
           "en": "Which Swiss glaciers disappeared? Checking overlap with the modern map and checking for missing IDs disagree on 101 old outlines. Both groups account for 3.6% of net ice loss after rounding.",
           "zh": "哪些瑞士冰川消失了？按新旧轮廓有无交叠和按现代编号有无缺失筛选，101 个旧轮廓的归属不同。两组净冰损失占比四舍五入后却同为 3.6%。"
         }
+      }
+    ],
+    "10.5194/tc-19-645-2025": [
+      {
+        "path": "contributions/glacier-8814e1e0c5c9/pinn-velocity-autograd-mass-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative and mathematical audit of Steidl, Bamber & Zhu (2025, The Cryosphere 19, 645–661; archived code DOI 10.5281/zenodo.13834016) identifies four independent defects in the physics-aware glacier-thickness PINN formulation, implementation, and reported evaluation metrics: (1) the published component-wise depth-averaged velocity bound Eq. (3) is empty and piecewise loss Eq. (6) is overlapping/multi-valued and strictly positive for all real v_bar whenever v_s < 0 (westward or southward flow); (2) automatic differentiation of L_mc (Eq. 5) and L_smooth (Eq. 7) differentiates only with respect to coordinates (x, y) while holding eight spatially varying auxiliary network inputs fixed, omitting first-order multivariable chain-rule terms so L_mc = L_smooth = 0 does not enforce physical mass conservation; (3) the archived preprocessing forces glacier-wide equilibrium surface mass balance (sum b_dot = 0) before subtracting non-zero thinning rates dh/dt, contradicting Section 3.3 and violating the Divergence Theorem on thinning land-terminating glaciers with a strict Jensen/Cauchy-Schwarz floor Mean(L_mc) >= (mean dh/dt)^2 > 0; and (4) four verified reporting/parameter contradictions: Section 4.1 writes LOGO mean MAPD as 0.58 % instead of 58 % (100x error vs Table 2's 0.58 and reversing the comparison against 36 % in-sample), Appendix E claims average ablation differences are below 5 % despite Table E2 reporting -0.075 (-7.5 %) for velocity loss, Section 3.2 reports velocity accuracy with inverted units 10 yr m^-1, and Appendix B specifies Fourier matrix B variance 10.0 whereas model.py multiplies standard normals by 10.0 (variance 100.0, 10x larger)."
       }
     ],
     "10.5194/essd-12-3039-2020": [
@@ -1720,6 +1797,20 @@
           "en": "Within the stated tolerances, two Pine Island Ice Shelf peaks fit either two free or two fixed ends. The uniform shear model gives identical positive frequencies for both.",
           "zh": "在指定容差内，松岛浮冰架的两个谱峰同时符合双自由端和双固定端。均匀剪切模型中两者正频谱相同，无法单凭峰频分辨。"
         }
+      }
+    ],
+    "10.5194/tc-13-2189-2019": [
+      {
+        "path": "contributions/glacier-a15762390f7b/glate-equations-and-stencil-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative audit of Langhammer et al. (2019, The Cryosphere 13, 2189–2202, doi:10.5194/tc-13-2189-2019) and its June 29, 2019 MATLAB release (gitlab.com/hmaurer/glate, commit ab632a60) reveals six concrete mathematical, dimensional, conservation-law, operator, and data/code defects: (1) Eq. (5) omits parentheses around (rho*g*sin(phi))^2, breaking dimensional homogeneity (Pa^(4/5) m^(1/5) vs Pa) and underestimating basal shear stress and uncalibrated ice thickness by (rho*g)^(1/5) = 6.168x (-83.79%); (2) Eq. (4) integrates apparent mass balance only over single zone Omega_{D_i} rather than the cumulative upstream catchment, yielding negative discharge and negative ice thickness across the entire ablation zone, while Eq. (6) drops a 1/cos(phi) factor implemented in the code (+7.85% at 22 deg, +10.34% at 25 deg); (3) Eq. (8) declares an M x M matrix L for the 2D gradient nabla h^{glac}, and the code's 16-difference sum collapses to (1+sqrt(2)) d_c + d_r + (1/sqrt(5))(d_cc + d_rr), annihilating all planar ramps along c - (1+sqrt(2))r while outputting -2/sqrt(5) at a zero-gradient dome apex; (4) the stated 10 m DTM resolution contradicts both the ~320,000 x 90,000 matrix size (15.3 km^2 at 10 m requires >=153,000 glacier cells alone) and all three archived 25 m DEM/mask rasters (Morteratsch 367x243 = 89,181 cols, 3M+N_GPR = 320,790 rows); (5) printed mass-balance gradients (0.05, 0.09) are 10x larger than Farinotti et al. (2009) and the 2019 code (0.005, 0.009 yr^-1), while the 2019 code omits yr-to-s conversion on q and sets A = 2.4e-15 instead of 2.4e-24 Pa^-3 s^-1 (net 0.5010x uncalibrated thickness error); (6) Eqs. (12), (15), and (16) omit h^{min}=5.0 m from the GPR accuracy denominator (p. 2192), Sect. 3 p. 2198 misstates Morteratsch's 41 profiles as 43, and glate.m lines 81-82 contain a parenthesis-precedence bug isnan(bzone(...) == 1) that silently drops N/S glacier margins."
+      }
+    ],
+    "10.5194/essd-14-4171-2022": [
+      {
+        "path": "contributions/glacier-bcd9e9e43645/ladakh-inventory-accounting-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of Soheb et al. (Earth Syst. Sci. Data, 14, 4171-4185, 2022, doi:10.5194/essd-14-4171-2022, CC BY 4.0; no corrigendum in Crossref/Copernicus) with corroboration from Supplement Tables S1-S3 and PANGAEA archive doi:10.1594/PANGAEA.940994 (GeoPackage & Shapefile). First, the glacier-track thickness/water-equivalent probe does not apply directly because Soheb et al. (2022) and comparison source Hartl et al. (The Cryosphere, 20, 5157-5180, 2026, doi:10.5194/tc-20-5157-2026) are 2D planimetric optical outline inventories without ice-thickness or mass-balance measurements; we propose an inventory-accounting contract instead. Five verified counterexamples violate elementary accounting invariants: (1) Table 2 (p. 4177) lists 47 Tsomoriri glaciers in the 0.5-1 km^2 class totaling 22 km^2 < 47*0.5 = 23.5 km^2 (mean 0.4681 km^2, mathematically impossible; row deficit -11 km^2 vs 135 km^2, column deficit -10.5 km^2 vs 694 km^2); PANGAEA 2019 gives 33.238 km^2 (33->22 typo), and Table 2 Basin Area sums to 133,181 vs printed 132,180 km^2 (-1,001 km^2); (2) four mutually inconsistent glacier counts appear across Table 2 and PANGAEA: printed All=2257, All class sum=2258, basin-total sum=2259 (Shayok 1268 vs class sum 1267), and PANGAEA GPKG/SHP=2251 per epoch (including 2 glaciers <0.5 km^2 in 2009 and 2 in 2019); (3) Sect. 2 (p. 4172) reports all-sizes RGI 6.0 area as 8,931 km^2 (UIB 8,302 + IDBs 629), yet Table 3 (p. 4179) reports >0.5 km^2 RGI 6.0 area as 9,212 km^2 (+281 km^2 overall; UIB 8,746 > 8,302 by +444 km^2, violating subset monotonicity); (4) Table 3 uses (Other-Present)/Other across all 17 distinguishing non-Total integer cells (and Tsokar unrounded 3.727 km^2), then flips to /Present in the Total row (RGI 14% vs 12%, GAMDAM 11% vs 10%), omits Pangong (320 km^2) inconsistently for ICIMOD (Total -533 km^2 vs 7223-8096=-873 km^2, non-Pangong -553 km^2, basin diff sum -554 km^2, class diff sum -876 km^2, and unproducible 0.5-1/1-5/5-10 % values), and Sect. 7 (p. 4181) attaches 2009 Table 3 % values to the 2019 area 7923 km^2 with inverted base wording; (5) area uncertainty ranges conflict across Abstract/Conclusions (2.6-5.1%, mean 3.2%), Sect. 3.4/Table S2 (2.1-7.2%, mean 4.2% unweighted per-glacier mean), and sum(U)/sum(A) (5.05%, 2.63%, 2.64%, 1.34%; mean 2.92%), Table S2 length classes (all <=1.0%) cannot average to 1.8%, and Table S3 divides all 10 Negi et al. 1994-2019 (25 yr) retreat totals by 42 yr (1.68x understatement). Includes comparison with Hartl et al. (2026) on inventory/decades, an uncompiled Rattle/AnTT draft, and a -O-safe Python 3 verification script."
       }
     ],
     "10.3390/rs9040388": [
@@ -2156,6 +2247,13 @@
         "summary": "用 Raam 站 7、13 在 5 cm 深度的 15 分钟含水率与温度序列复核图 12。按文件标签取连续两个 08:00 之间的读数，扣去首尾连线后，两版数据均得到图示温度斜率 0.0026 和 0.0019 m³ m⁻³ °C⁻¹。改扣全窗最小二乘直线，两站均不再吻合。站 13 两版有效配对数不同。仅凭四位小数的斜率无法辨别版本。图 12b 首尾温升约 0.8 °C，与 V1 一致，V2 为 0.9 °C。这个差别有助于判断温度序列的来源，仍不足以确定作者实际采用的文件与处理步骤。"
       }
     ],
+    "10.5194/hess-28-2401-2024": [
+      {
+        "path": "contributions/moisture-c7f324802ccb/table2-ndvi-column-swap.json",
+        "kind": "counterexample",
+        "summary": "In Scholz et al. (HESS 28, 2401–2419, 2024), Table 2 (p. 2406) and Table 4 (p. 2410) are mathematically incompatible: no set of 64 sensors drawn from the 72-sensor network (24 locations × 3 depths) can yield the PC2-loading correlations in Table 4 from the printed Table 2 columns. Across all 16 depth–pair tests involving NDVI 31 May or 6 Jul 2021, the 3×3 Gram-matrix positive-semidefiniteness (Cauchy–Schwarz) bounds from Table 4 have the exact opposite sign to the pairwise correlations of Table 2, even under worst-case exclusion of any 8 sensors and half-ULP rounding on both tables (all-depths gaps 1.12–1.20; single-depth gaps 0.70–0.90; 5×5 multiple correlation R² = 86.49–98.75 > 1). Swapping the '31 May 2021' and '6 Jul 2021' NDVI columns in Table 2 restores all 24 pairwise bounds, brings 5×5 R² to 0.8105–0.9350 ≤ 1, restores evaporative cooling on 31 May (r = −0.9530 vs +0.8895 printed) and monotonic summer-crop growth (12/12 vs 0/12), and matches the authors' 2023 EGUsphere preprint single-date 31 May NDVI (r = +0.9945, MAE 0.0210 vs r = −0.9299 printed). The paper's PCA interpretation in §3.2.2 and Table 4 remains coherent; the defect is a column transposition in published Table 2."
+      }
+    ],
     "10.5194/hess-21-6049-2017": [
       {
         "path": "contributions/moisture-cf2ee7898327/rover-n0-theta-interface.json",
@@ -2245,6 +2343,13 @@
           "en": "For the conformal BDNK fluid model, two large-wavenumber criteria agree on 200,000 exact rational test cases. The paper supplies no numerical scheme for evaluating discrete dissipation.",
           "zh": "共形 BDNK 流体模型的两个大波数判据在 20 万组有理数精确测试中一致。原文未给出可评估离散耗散的数值格式。"
         }
+      }
+    ],
+    "10.5194/os-19-629-2023": [
+      {
+        "path": "contributions/ocean-6602a725e289/bulk-flux-table-clim-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative audit and counterexamples for Guinaldo et al. (2023, Ocean Sci. 19, 629-647; DOI 10.5194/os-19-629-2023; Zenodo 10.5281/zenodo.7194099) identifying five distinct, reproducible mathematical, physical, statistical, and code-level defects: (1) Eqs. (3)-(4) (p. 632) reuse seawater density rho_0 (~1025 kg m^-3) instead of air density rho_a (~1.20 kg m^-3, ~854x error), pair L_v with Delta q in g kg^-1 (1000x unit mismatch), and prescribe boiling-point L_v = 2.26 MJ kg^-1 (-7.2% to -8.1% below COARE 3.0 values at 17.6-28.3 C; combined literal Eq. 4 error ~7.91e5x at 26.1 C); (2) Table 2 (31 Jul-13 Aug subset) maximum daily spatially averaged SST strictly exceeds Table 1 (1 Jun-31 Aug full summer) in EC (19.2 > 18.7 C, rounding-irreducible gap >= +0.40 C) and BB (22.2 > 21.8 C, gap >= +0.30 C), root-caused in archived plot_sst_cartopy.py (L79, L104) to computing mean_space(max_time(T)) rather than max_time(mean_space(T)), alongside spatial-vs-temporal SD mislabeling (L99 vs Sect. 4.2) and subtracting August climatology from 24-30 July observations (L84, L90); (3) NWM summer mean net heat flux (125 W m^-2) equals its reported anomaly (125 W m^-2; heatwaves 156.7 vs 158 W m^-2, implying CLIM = -1.3 W m^-2) and contradicts the constant-h (12.5 m) 92-day integral ratio Fig. 8d/Fig. 8c (~15.2/19.7 C -> ~96.3 W m^-2), while Sect. 2.4.4's fixed-2022-SST CLIM design injects a -83.2 to -124.1 W m^-2 cooling bias (U_10 = 5-8 m s^-1) that omits SST damping and introduces a WND x SST interaction confounder, and Appendix Figs. A1c-d/A2c-d/A3c-d invert the Eq. (6) turbulent-flux sign; (4) Sect. 5 contradicts Tables 1-2 for all three basins, EC's claimed 70% weekly anomaly increase lies outside the 1-decimal rounding interval (72.22%, 107.14%) (point value 87.5%), and Sect. 3's three heatwave windows sum to 34 d rather than 33 d; (5) Sect. 4.3 reports physically/internally contradicted positive correlations (+0.90 SSR vs negative cloud cover; +0.6 wind vs SST contradicting Sect. 4.4.2's 'negative correlation'), while Fig. 5 swaps panels (a)/(b) relative to its caption and plots fractional ERA5 cloud cover [-0.2, 0.2] on a '%' axis (100x scale mismatch, confirmed in plot_atmos_anomalies.py)."
       }
     ],
     "10.5194/os-19-729-2023": [
@@ -2497,6 +2602,13 @@
           "en": "Omitting 2π when converting Raman shifts to angular frequency raises the thermal occupation from 1.557 to 12.17 at 100 cm⁻¹ and 290 K. At fixed frequency the polarization pattern survives.",
           "zh": "在 290 K、100 cm⁻¹ 下，把拉曼位移换算为角频率时漏乘 2π，热占据数会从 1.557 变为 12.17。固定频率下偏振图样不变。"
         }
+      }
+    ],
+    "10.3389/fphy.2024.1402002": [
+      {
+        "path": "contributions/phonon-77c345125c1a/width-floor.json",
+        "kind": "counterexample",
+        "summary": "Liu 等在标题、摘要和结论中称 LN 环形波导声子频率可调 1–31 GHz，但文中自己的结果只到 2.6 GHz：图 5 正文写 2.6–31 GHz，图 4D 本征频率为 2.6024–31.244 GHz。用文中声速 6570 m/s 估算宽度驻波 f=mv/(2w)，宽 600–1200 nm 时一阶模在 2.74–5.48 GHz；落到 1 GHz 需宽约 3.29 µm，超出全文的宽度范围。标题称“高增益”的 1.34 W⁻¹m⁻¹ 比同文引用的硅实测 3218 W⁻¹m⁻¹ 小约 2400 倍。"
       }
     ],
     "10.3390/app14051686": [
@@ -2786,6 +2898,13 @@
         }
       }
     ],
+    "10.5194/nhess-21-577-2021": [
+      {
+        "path": "contributions/quake-99c18ff5b3c1/seafloor-elasticity-flac3d-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of Lan, Liu & Song (NHESS 21, 577–585, 2021) reveals six quantitative and structural defects affecting its published elastic parameterisation and its attribution of ground-motion differences to overlying seawater and seafloor soft soil: (1) Eq. (9) has a sign error in bulk modulus (K = V_P²ρ + (4/3)G instead of −(4/3)G) and Eq. (8) divides by zero (1 − 2μ' = 0) for all four Table 1 layers (μ' = 0.5); (2) Table 1 bulk moduli for the soft and first soil layers drop a factor of 10 (354 vs 3539 MPa and 478 vs 4782 MPa, implying unphysical V_P = 528 and 598 m/s) while Second-layer G is 221 vs 259.2 MPa (−14.7%); (3) Table 3 El Centro SV Model 4 β = 3.57 violates Table 2's 0.705/0.20 = 3.525 outside all rounding intervals (gap 0.0375) and no common bedrock PGA reconciles Models 2 and 4; (4) Eqs. (10)–(11) mesh sizes (3 m vs 17 m) violate V_P,min/V_S,min = 8.61 > 17.5/2.5 = 7.0; (5) Eqs. (3)–(4) omit restoring and damping forces (−Cu̇ − Ku); and (6) the archived FLAC3D script disables Mohr–Coulomb yielding (cohesion=1e10, tension=1e10, no friction), applies 30 m water pressure instead of Fig. 1's 60 m, discards the entire seawater/pore-water stage via `model restore 'part1'` immediately before dynamic loading in all 8 marine runs, duplicates Model 2's soft-soil layer inside all 4 Model 1 runs, and introduces a First-layer bulk modulus of 9400 MPa (V_P = 2368 m/s, velocity inversion)."
+      }
+    ],
     "10.3390/e28090972": [
       {
         "path": "contributions/quake-a057421b7059/quake-unit-floor-site-distance.json",
@@ -2828,6 +2947,13 @@
         }
       }
     ],
+    "10.5194/amt-14-3169-2021": [
+      {
+        "path": "contributions/rain-9b28c44fdb17/rainforest-qpe-mathematical-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative audit of Wolfensberger et al. (Atmos. Meas. Tech., 14, 3169-3193, 2021; DOI: 10.5194/amt-14-3169-2021; no corrigendum on Crossref/Copernicus) identifies seven mathematical, dimensional, statistical, optimization, mass-conservation, and score-tally defects across the published RainForest QPE algorithm: (1) the 3x3 local z-score outlier filter (|z| > 3, Sect. 5.1) is mathematically vacuous by Samuelson's inequality (max |z| <= sqrt(8) = 2.8284 < 3 for pop SD and <= 8/3 = 2.6667 < 3 for sample SD); (2) 5-min temporal disaggregation (Sect. 5.2, Eq. 9 & Steps 1-3) strictly violates 10-min rainfall mass conservation via Jensen's inequality on concave z^(2/3) (up to 1 - 2^(-1/3) = 20.63% loss on a 5-min burst vs a steady 10-min event of identical mean reflectivity) and has a 0/0 singularity at z = 0; (3) altitude weighting Eq. (1) w(h) = exp(-beta*h)*VIS/100 with reported optimal beta = -0.5 reverses physical decay into exponential growth with height, while Sect. 2.3.1's meter-unit specification of exp(-0.3*h) underflows IEEE-754 float64 to 0.0 at h >= 2484 m; (4) Eq. (4) inverts the logBias ratio (Y/Yhat), flipping overestimation to negative dB in direct contradiction to Figs. 4, 8, 15 and Sect. 4.4, while Eq. (3) prose specifies observed weights Y but prints predicted weights Yhat; (5) Energy Distance Eq. (5) is misstated as unitless (actual dimension [mm h^-1]^(1/2)) and misdefines Y' as successive values instead of i.i.d. copies, breaking both non-negativity (imaginary output) and identity of indiscernibles; (6) hyperparameter objective Eqs. (6)-(8) adds unstandardized Cost_computation = d*t (SD(0.3*d*t) = 139.23) to z-scored Cost_performance (upper-bound SD(0.7*Cost_perf) <= 2.80, a 49.7x scale mismatch) and computes |logBias_z| rather than (|logBias|)_z, penalizing zero bias whenever grid-mean bias != 0; and (7) Sect. 5.3 claims RF_dualpol beats RZC in ED on 4/6 case-study events, whereas Fig. 15 reports lower ED on only 2/6 events (1 equal, 3 worse)."
+      }
+    ],
     "10.1088/1748-9326/ae4117": [
       {
         "path": "contributions/rain-a09638e696c5/cre-gamma-unit-chain.json",
@@ -2861,6 +2987,13 @@
         "path": "contributions/rain-cb313194899c/max-share-size.json",
         "kind": "counterexample",
         "summary": "Korolev 等 (2019) §2.3 先推出单个湿期总量占 m 个总量之和的份额服从 beta 分布，再把同一阈值用于其中最大的总量，并称误报率等于 α。零假设下超过阈值的份额个数期望恰为 mα。阈值高于 1/2 时至多一个份额能超过它，最大值的误报率恰为 mα。按表 1 的 r=0.847，30 天窗口（m=5，α=0.05）阈值 0.5555，误报率为 0.25。360 天窗口（m=60）模拟约 0.99。改用 1−α/m 分位数可回到 α。统计量只用湿期总量，相同总量、不同历时的事件得到同一判定。"
+      }
+    ],
+    "10.5194/hess-27-169-2023": [
+      {
+        "path": "contributions/rain-e323ea887373/smpd-equations-csi-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative audit and algebraic counterexamples for He et al. (2023), Hydrol. Earth Syst. Sci., 27, 169–190 (DOI: 10.5194/hess-27-169-2023; verified against the published Copernicus PDF pp. 1–22 and JATS XML, with no erratum or corrigendum on Crossref or the publisher landing page). Five independent, verifiable defects are established: (1) Eq. (12) (p. 175 / PDF p. 7) merges both squared-deviation sums inside a single summation under one square root, breaking the [-1, 1] Pearson correlation bound (yielding CC = sqrt(n), e.g., 2.0 for n = 4 and 10.0 for n = 100 on identical alternating series, and 0/0 on non-degenerate orthogonal series); (2) Eqs. (9)–(11) (pp. 174–175 / PDF pp. 6–7) fail their stated coarse-cell mean-rate value-preservation invariant by a factor of n (n = 100 for 10 km -> 1 km), restoring only 1/n (1%) of the coarse residual (e.g., 12.08 instead of 20.00 mm d^-1 for p_o = 20, p_m = 12 mm d^-1), alongside a nonlinear Jensen-inequality gap between Eq. (9) and its prose definition, symbol overloading of p^m_{1 km,ij}, a zero-denominator singularity, and index collision; (3) the pooled daily downscaled metrics in Fig. 7b, Sect. 4.3.1, and Sect. 6 (pp. 177, 178, 185 / PDF pp. 9, 10, 17; POD = 0.88, FAR = 0.47, CSI = 0.48) violate the exact Eqs. (15)–(17) contingency-table identity even across full half-ULP rounding bounds (feasible CSI in [21/43, 0.50022] = [0.48837, 0.50022], strictly above 0.485), and the station-level original metrics in Fig. 8j, m, p (p. 180 / PDF p. 12; POD <= 0.84, mean FAR = 0.50, mean CSI = 0.47, min CSI = 0.44) violate both a 1-D Jensen concavity upper bound (E[CSI] <= 0.46219 < 0.465) and a pointwise bound at FAR = 0.54 (CSI <= 0.42845 < 0.435); (4) monthly daily validation in Table 1 (p. 179 / PDF p. 11) shows POD decreasing in all 12 months (mean 0.8867 -> 0.8392, explicitly explained on p. 178), contradicting the +0.04 POD increases reported in Figs. 7 and 8 (0.84 -> 0.88; 0.83 -> 0.87) and violating pooled convex-hull bounds on Downscaled POD (0.88 > 0.865), Downscaled FAR (0.47 > 0.455), and Original CSI (0.44 < 0.455); (5) adjacent paragraphs in Sect. 4.3.2 (p. 179 / PDF p. 11) report conflicting daily RMSE station-improvement counts (728 vs. 886 of 1027 stations), Sect. 5.1 (p. 183 / PDF p. 15) reverses the RMSE comparison with Yan et al. (2021) in Table 3 (6.06 mm is +25.5% higher, not lower, than 4.83 mm), Table 2 (p. 181 / PDF p. 13) misaligns its (mm) and (%) unit headers and contains deteriorations contradicting its summary prose, and Table 1 March BIAS worsens from -3% to -6%."
       }
     ],
     "10.5194/essd-18-7455-2026": [
@@ -3043,6 +3176,13 @@
         }
       }
     ],
+    "10.5194/os-21-2085-2025": [
+      {
+        "path": "contributions/sea-d042a7cb6061/budget-vlm-taylor-and-qc-count-audit.json",
+        "kind": "counterexample",
+        "summary": "Primary-source audit of Jeong et al. (Ocean Sci., 21, 2085–2099, 2025; CC BY 4.0 VoR, no corrigendum) traces I-ORS relative sea-level height (SLH), vertical land motion (VLM), validation statistics, and QC counts and establishes four quantitative internal contradictions: (1) Sea-level budget & VLM arithmetic (Sect. 3.3, Sect. 4, Fig. 12b): printed STERO (0.73 ± 0.34) + BARY (1.85 ± 0.02) + GIA (−0.11 ± 0.00) = 2.47 ± 0.34 mm yr⁻¹ (half-ULP [2.455, 2.485]), disjoint from printed Sum = 2.57 ± 0.35 mm yr⁻¹ ([2.565, 2.575]); GIA's share is misstated as '0.04 %' instead of −4.28% (100× decimal-to-percent error); VLM_local is defined as Sum − OBS (2.57 − 5.27 = −2.70 ± 0.58 mm yr⁻¹) yet reported two sentences later as −2.67 ± 0.60 mm yr⁻¹ (shifting VLM_total from −2.17 ± 0.89 to −2.20 ± 0.87 or −2.30 ± 0.87 mm yr⁻¹); and Sect. 4 cites OBS − Satellite as '2.67 mm yr⁻¹' versus Sect. 3.3's 2.51 ± 0.62 mm yr⁻¹. (2) Taylor-diagram Law of Cosines (Sect. 3.2, Fig. 11b): Satellite's reported SD_obs = 0.16 m, SD_sat = 0.10 m, r = 0.71 force centered RMSE = 0.1135 m (half-ULP [0.1085, 0.1189] m; reverse-triangle floor ≥ 0.050 m), contradicting text RMSE = 0.04 m (which requires SD_obs ≤ 0.0644 m), while HYCOM (r = −0.08, RMSE = 0.10 m) and HYCOM-S (r = −0.39, RMSE = 0.12 m) violate RMSE ≥ SD_obs for both text daily (0.16 m) and Fig. 11b monthly (0.133 m) scales; moreover Fig. 11b is first-quadrant-only (r ∈ [0, 1]) and plots HYCOM at r ≈ +0.51 and HYCOM-S at r ≈ +0.12. (3) Fig. 12a mislabels deseasonalized monthly SLA as 'SLA [mm]' instead of cm (10× error: BARY rises ~3.8–4.1 axis units vs 34.8 mm expected at 1.85 mm yr⁻¹ over 18.8 yr). (4) QC integer accounting (Sect. 2.1, Sect. 3.1, Table 3): 1,011,584 − 165,702 = 845,882 ≠ 886,128 (mixing 19.25-yr post-start slots with 20-yr NaNs, off by 40,336 pre-start padding slots verified in archived KIOST NetCDF I-ORS_2003_2022_D_SLH.nc), and Table 3 non-NaN counts sum to 793,034 + 93,184 = 886,218 ≠ 886,128 (digit transposition, off by 90)."
+      }
+    ],
     "10.3390/fluids5030149": [
       {
         "path": "contributions/shallow-0bc8a663250c/parabolic-bowl-shoreline.json",
@@ -3083,6 +3223,13 @@
           "en": "Exchanging opposite relative vorticities can change integrated squared potential vorticity while preserving coarse measurements. At positive depths, lossless coarsening requires equal potential vorticity in both cells.",
           "zh": "交换两格相反的相对涡度，粗格观测不变，细格势涡平方积分却可改变。水深为正时，粗化无损的充要条件是两格势涡相同。"
         }
+      }
+    ],
+    "10.5194/gmd-16-1265-2023": [
+      {
+        "path": "contributions/shallow-56ce60d7fa5b/mixed-fe-operator-table-audit.json",
+        "kind": "counterexample",
+        "summary": "Audit of Kent, Melvin & Wimmer (2023, GMD 16, 1265–1276) against its published PDF and archived LFRic r39707 (Zenodo 7446738 / v1.1) code identifies seven concrete defects: (1) Table 1 C96 Williamson 2 l2_hat(Phi) = 2.22e-4 gives negative refinement rate -1.094 and violates the exact spherical L2/Linf bound (1.2335) by 5.68x (ratio 7.003 vs. 0.700 if 2.22e-5); (2) Eq. (33) vs. Eq. (37) transposes both off-diagonal blocks of the mixed saddle-point matrix, yielding non-conformable products (6n^2 x 12n^2 on 6n^2 and 12n^2 x 6n^2 on 12n^2); (3) Eq. (36) pulls latitude-varying f outside the global spherical integral and writes J*(w_j^perp) instead of (J*w_j)^perp, breaking Coriolis skew-symmetry on non-orthogonal cubed-sphere cells (||sym||/||skew|| = 0.493 on C24 corner RT0 elements, producing nonzero spurious work); (4) Eq. (31) omits dt in tau*f*(u')^perp (m s^-2 added to m s^-1), contradicting Eq. (33); (5) Eq. (13) defines time-integrated flux int s*u dt while Eq. (14) multiplies div(F) by dt again; (6) Eq. (17) omits cell area A_k required under Eq. (19)'s integral=1 condition (off by ~9.2e9x on C96, whereas archived LFRic code multiplies by area); and (7) archived LFRic v1.1 omits Coriolis from apply_swe_mixed_operator, uses constant scalar ref_gp instead of Phi*=Phi^n, and runs Williamson 2 with quartic coord_order=4 rather than quadratic."
       }
     ],
     "10.3390/math13152476": [
@@ -3204,6 +3351,13 @@
         }
       }
     ],
+    "10.5194/npg-32-309-2025": [
+      {
+        "path": "contributions/solar-d7825e5963fe/hvg-lambda-and-complexity-defects.json",
+        "kind": "counterexample",
+        "summary": "Independent audit of Koikkalainen et al. (2025, Nonlin. Processes Geophys. 32, 309-327, doi:10.5194/npg-32-309-2025; no corrigendum on Copernicus or Crossref) reports four quantitative defects: (1) all 48 HVG decay exponents and 48 SDs in Table 1 (p. 316) are underestimated by an exact factor of 9/10 (-10%; true k=4..13 OLS slope is 10/9 = +11.11% higher) because L_fitting.py fits the 10-bin slice degree_freq[4:14] (excluding k=14 despite Sect. 3.3 claiming 4th to 14th degree) against np.linspace(4, 14, 10) (step 10/9), while HVG_fortran.f90 uses non-strict <= on float32 instead of Eq. (1) strict < (adding 895 spurious edges across 48 series; MC1 B shifts from 0.617 to 0.701, MC3 B to 0.610 on k=4..14); (2) Eq. (5) (p. 312) has a spurious minus sign giving H(P) in [-1, 0], Eq. (7) (p. 313) mixes Eq. (4) log2 with ln (inflating Q_J and C_js by 1/ln 2 = 1.442695; C_max peak 0.6129 vs Fig. 1 0.4248), Eq. (6) has undefined n and sums to (N-d)/(N-d+1) < 1, and printed sqrt(d!/N-(d-1)r) has negative radicands (-79.99, -1199.99); (3) Eq. (8)-(9) FIM has a factor-of-2 discontinuity at the monotonic boundary permutations e_1 and e_120, explaining why 99.63%-monotonic MC1 B (r=300, H=0.0051) gets FIM=0.5019 instead of 1.0000 (while shannon_fisher.py omits F0=1 entirely); and (4) the r=20 vs r=300 split in the self-similar fBm curves (Figs. 1-4) is a finite-sample overlapping-window bias (N/r ~ 48 < 120), alongside direct text contradictions for fast3 B and MC2/MC3 B. Single-spacecraft WIND data cannot separate spatial from temporal changes without Taylor's hypothesis; contract compatibility with Kilpua et al. (2024, doi:10.5194/angeo-42-163-2024) holds only for repaired permutation (H, C_js)."
+      }
+    ],
     "10.5194/angeo-39-811-2021": [
       {
         "path": "contributions/solar-de4bbfac628f/venus-disk.json",
@@ -3216,6 +3370,13 @@
           "en": "With uniform sky weighting and a stable baseline, Venus can block at most 3.3684% of the cosmic ray proxy at closest approach. The observed decline was about 12%.",
           "zh": "假设全天方向等权且基线稳定，金星在最近点最多遮挡宇宙线代理计数的 3.3684%。观测下降约 12%，差额成因仍不确定。"
         }
+      }
+    ],
+    "10.5194/angeo-36-527-2018": [
+      {
+        "path": "contributions/solar-e121a0795521/anisotropy-index-cutoff-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative audit of O. W. Roberts, Y. Narita, and C.-P. Escoubet (Ann. Geophys. 36, 527-539, 2018, https://doi.org/10.5194/angeo-36-527-2018; CC BY 4.0; no published corrigendum/erratum per Crossref and publisher landing page). Four concrete mathematical, physical-domain, parameter-accounting, and figure-vs-text contradictions are verified from the published JATS XML, full PDF (pp. 1-13 / journal pp. 527-539), extracted vector graphics of Figs. 1-3, and cited Comisel et al. (2014, NPG 21, 1075): (1) Eq. (2) (PDF p. 5 / p. 531) prints a linear first-moment ratio A = sum_k k_perp P / sum_k k_par P that omits the squares of its cited quadratic Shebalin (1983)/Saito (2008)/Comisel (2014) definition (scaling as aspect ratio lam rather than lam^2, making it mathematically incommensurable with Comisel et al.'s quadratic empirical curve A = 2.035*beta^-0.295 overlaid in Fig. 2a), collapses to denominator 0 under Hermitian symmetry P(-k_par, k_perp) = P(k_par, k_perp) over full k-space, and yields A_iso = pi/2 = 1.571 (linear) or 2 (quadratic) rather than 1 under 3D wavevector weighting (5 of 12 Fig. 2a points lie inside (1, pi/2)); (2) The stated common upper cutoff k*v_A/Omega_p = 1.4 (PDF p. 5 / p. 531) is unattainable for Interval I1 (n = 10.1 cm^-3 => d_i = 71.65 km, spatial Nyquist k_max*d_i = 1.1255 at d = 200 km; actual PDF vector domain ends at 1.1992 in Fig. 1a-c and 1.2646 in Fig. 3a-c, missing 26.6% of [0,1.4]^2); (3) Table 1 (PDF p. 4 / p. 530) prints an impossible negative time window for I3 (18:52-18:24 UT, duration -28 min), disagrees with Figs. 1-3 on beta (I2: 0.75 vs 0.78; I4: 2.78 vs 2.52, +10.3%) and V_sw (I1: 385 vs 388; I3: 369 vs 370; I4 three-way 601/602/603 km/s), and yields single-species beta(B,n,T) strictly outside half-ULP rounding intervals for I1 (+19.6%), I2 (+11.5%), and I4 (-19.7%) with opposite signs; (4) Exact vector-extracted Fig. 2a values refute p. 533's monotonicity claim (A(n_e) jumps +68.3% and A(|B|) drops -35.2% from I2 to I3; conditioned on wind type, A(|B|) decreases -8.0% in slow wind and is flat +1.2% in fast wind while tracking V_sw at r = +0.983), Fig. 3 violates p. 535's 'all components steeper in k_par' claim in 3/24 slope pairs (3d inertial equal, 3j and 3l kinetic shallower in k_par) plus kinetic flattening in 3c, Section 3.1 misidentifies slow-wind Fig. 1i as a fast-wind ICW interval, and p. 535 mislabels 1/(rho_i+d_i) as 'their sum' (factor 4.00x-4.20x smaller than 1/rho_i+1/d_i). Includes the solar-track spatial/temporal separation probe, cross-reading against ref-09b61f084a3c, an uncompiled Rattle/AnTT minimal-model draft, and a zero-dependency -O-safe Python 3.12 verification script."
       }
     ],
     "10.1093/mnras/staf937": [
@@ -3610,6 +3771,20 @@
         }
       }
     ],
+    "10.5194/wes-11-1989-2026": [
+      {
+        "path": "contributions/turbine-fd978282e0ea/rom-units-rews-profit-audit.json",
+        "kind": "counterexample",
+        "summary": "Quantitative audit of Anand & Bottasso (2026, Wind Energy Science 11, 1989-2008; https://doi.org/10.5194/wes-11-1989-2026, CC BY 4.0) finds four independent internal contradictions in the published version of record (no corrigendum or erratum found): (1) the REWS aerodynamic torque estimator Eq. (20) (p. 1996) adds power P_gen [W] to torque J_r*omega_dot [N*m] and divides by omega [rad s^-1], yielding an inertial term in N*m*s scaled by 1/omega (+38.39% at 0.7226 rad s^-1, -21.08% at 1.2671 rad s^-1), and omits eta_gen = 0.944 (steady-state -5.60% bias vs Eqs. 2 and 9); (2) Table 1 (p. 1997) prints s_4 = 1.947e4 with dimensionally impossible unit kg m^-2 (Eq. 3b requires m^-1), causing a 10^6x unit-system clash with Eq. (2) (-45,439.5 m vs -0.04544 m static tower deflection at rated torque), lists 4 values for 3 fore-aft parameters f_1..f_3, and prints one scalar 0.01 under b_1, b_1 (omitting b_2); (3) Fig. 8 (p. 2003) ENMPC Anemometer relative profit (0.92) contradicts Profit = Revenue - Cost beyond half-ULP bounds ([0.9286, 0.9415] independent; [0.9293, 0.9414] coupled) given Fig. 6 baseline (3.547, 3.883, 0.337 EUR), corroborated to 14 digits in archived Figure8.pickle (0.917970 vs 0.933285); and (4) Fig. 6 (p. 2001) torque travel (8364 and 2790 MNm) exceeds the 600 s Eq. (15f) rate bound (873.0 MNm) by 9.58x and 3.20x, while 10-min revenue (3.883 EUR at 0.2 EUR kWh^-1) implies only 116.49 kW (2.33% of 5 MW). A corrected SI Rattle/AnTT minimal model contract and zero-dependency Python 3 verification script are provided."
+      }
+    ],
+    "10.5194/npg-31-219-2024": [
+      {
+        "path": "contributions/turbulence-0ec221f17af0/stratified-turbulence-equations-audit.json",
+        "kind": "counterexample",
+        "summary": "Mathematical, physical, and dimensional audit of Ostrovsky, Soustova, Troitskaya, and Gladskikh (2024), 'Evolution of small-scale turbulence at large Richardson numbers' (Nonlin. Processes Geophys., 31, 219-227, https://doi.org/10.5194/npg-31-219-2024; CC BY 4.0, no corrigendum on Crossref or Copernicus). Four distinct, quantitatively verified defects break the paper's published equations when implemented as printed: (1) Central stationary solution Eqs. (4)-(5) (p. 221) defines the Richardson number inverted as Ri = V_z^2 / N^2 instead of N^2 / V_z^2 (causing +49.97% to +58.78% TKE error, -78.00% to -89.72% TPE error, +83.66% to +100.08% dissipation-rate error, and ODE residuals up to 21.50x shear production over the paper's Ri = 10-23 range, while inverting the N^2 -> 0 and N^2 -> inf limits) and omits the C/D ratio in both P_st and f(Ri), violating Eq. (3) for all C != D and yielding unphysical negative potential energy P_st < 0 whenever C/D < f(r)/2 (all C/D < 0.6 at G = 0.5 for every r >= 0). (2) Full 1D PDE Eq. (2) (p. 220) substitutes anisotropy parameter G = 0.5 for dissipation constant C = 0.09 in -G K^(3/2)/L (reducing asymptotic K by 73.3%-76.3% and epsilon by 86.3%-88.5% relative to local Eq. (3), refuting Sect. 4's 'practically identical' claim), uses undefined sqrt(b), pulls 1/(N^2 R^2) inside d/dz in the P-diffusion operator (violating conservation of integrated density variance int <rho'^2> dz by -30.04% toward the AM-HM limit -32.66% on a 10x pycnocline), and pairs it with mismatched boundary flux F_P = sqrt(K) dP/dz in Eq. (7) (p. 223). (3) Appendix A 3D closure Eqs. (A2)-(A8) (pp. 224-225) flips the sign of beta_z to +beta_z in Eq. (A7) (and +g beta_i in Eq. (A6)) against -g beta_i in Eqs. (A2) and (A8), creating a spurious energy source +6 G N^2 L P / sqrt(K) > 0 that sustains a linearly stable perpetual-motion turbulent attractor at zero shear (V_z = 0: K* = 3.312e-4 m^2 s^-2, 331.2x spontaneous amplification from K_0 = P_0 = 1e-6 m^2 s^-2); prints dimensionally invalid D K^(1/3) <rho'^2> / L in Eq. (A8) (off by L^(-1/3) T^(+1/3)); omits the 1/2 factor in Eq. (A7) shear production (doubling 1D shear production and inflating K by 35.60x and epsilon by 212.37x at Ri = 23) while adding an inconsistent factor of 2 in Eq. (A6); and embeds d/dz_1 <rho' rho'> inside the denominator norm of Eq. (A3) (illegally subtracting M^2 L^-6 from L). (4) Page 220 states a downward z-axis (contradicting Appendix A's upward-z / +g_i sign convention under both g_z = -g and g_z = +g) and labels K, P as energies 'per unit volume' (M L^-1 T^-2) whereas Eq. (1), Eq. (6), and Figs. 2-11 define specific energies per unit mass (m^2 s^-2, W kg^-1; differing by rho_0 ~ 10^3 kg m^-3)."
+      }
+    ],
     "10.3390/en14051410": [
       {
         "path": "contributions/turbulence-22e2e951a389/annular-average-reference.json",
@@ -3664,6 +3839,13 @@
           "en": "The optical turbulence model fixes its 5/3 exponent. In a synthetic step test, extending the fitting interval to 20–511 m reverses the reconstructed slope relative to the true slope.",
           "zh": "光学湍流模型预设 5/3 次幂，无法按原文改变拟合区间比较指数。替代阶跃算例中，区间扩至 20–511 米时，重建斜率与真值反号。"
         }
+      }
+    ],
+    "10.5194/acp-21-12291-2021": [
+      {
+        "path": "contributions/turbulence-b7b8d8d8d698/vit-gaussian-exponent-and-energy-audit.json",
+        "kind": "counterexample",
+        "summary": "In Makar et al. (2021, Atmos. Chem. Phys. 21, 12291-12316), the Gaussian vehicle-induced turbulence (VIT) parameterization in Eqs. (4) and (8) contradicts its own 2 m and 4 m calibration formulae in Eq. (3) for all three vehicle classes: every Gaussian decay exponent is halved (2.40e-2, 1.18e-1, 3.61e-2 vs exact 4.79e-2, 2.35e-1, 7.23e-2 m^-2), and the mid-sized prefactor is inflated by sqrt(2*pi) (15.58 vs 6.21 m^2 s^-1), giving 15.56 and 9.26 instead of 6.2 and 2.2 at z = 2 and 4 m (+151% and +321%). All three mixing lengths (13.56, 6.25, 11.28 m) fall outside the half-ULP bands of the Table 1 definition z_0.01 = h_q + sqrt(ln(100)/k_q), matching offset-dropped half-widths under the halved exponents instead. Digitizing native Fig. 4b confirms that the halved exponents were executed (R^2 >= 0.99975); over the lowest model layer [0, 49.8 m], printed Eq. (8) inflates fleet-mean K_VIT by 1.34x-1.85x (2.00x-2.86x for mid-sized vehicles). Three additional internal contradictions are verified: Eq. (13) evaluates to 42.36 kg s^-3 (half of printed 84.8) and scales quadratically with F_c while text scales linearly (84.8 -> 848); 7 of 16 Table 1 rows shift by +/-0.10 m relative to their printed h_q; and Abstract/Sec. 3.3 flip baseline vs post-VIT denominators while Table 3 July PM2.5 VIT violates Table S1's IOA = (1 + COE)/2 identity (0.467 vs 0.4695)."
       }
     ],
     "10.1103/physrevfluids.5.044308": [
