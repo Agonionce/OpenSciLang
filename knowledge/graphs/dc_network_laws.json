@@ -1,0 +1,682 @@
+{
+  "schema_version": "1.0.0",
+  "graph_id": "dc_network_laws",
+  "title": "Ohm (1827/1841) and Kirchhoff (1845) to Rattle kernels and two-rail busbars: which DC network laws survive?",
+  "summary": "Traces direct-current network theory from Ohm's whole-circuit and homogeneous-segment laws (1827, 1841) and Kirchhoff's junction, loop, and Wheatstone bridge equations (1845) to OpenStax series/parallel reductions, three formally verified Rattle kernels (kernel/, kernel/parallel, kernel/kirchhoff), two-rail finite-busbar networks, Rayleigh-Carson four-terminal transfer reciprocity, and fixed-width u16/quantization failure boundaries. Five orthogonal assumptions (steady_charge_conservation, electrostatic_loop_closure, linear_ohmic_elements, equipotential_busbars, unbounded_exact_arithmetic) and one historical-to-modern element adapter (whole_circuit_to_element) isolate distinct survival closures under `revise` without ever falsely invalidating `cites`-only counterexamples or proved mathematical Rattle contracts.",
+  "sources": {
+    "ohm_1827": {
+      "citation": "G. S. Ohm, Die galvanische Kette, mathematisch bearbeitet, Berlin: T. H. Riemann, 1827 (TextGrid TEI 4bpj1.0)",
+      "year": 1827,
+      "locator": "pp. [35]-[36] (homogeneous-segment rule), §11-[119] & §12-[120]-[121] (sign convention), §18-[147]-[148] (A and ganze reduzirte Länge L), §20-[155]-[156], §24-[177]-[179] (S = A / L)",
+      "url_or_doi": "https://textgridrep.de/browse/4bpj1.0"
+    },
+    "ohm_1841": {
+      "citation": "G. S. Ohm, 'The Galvanic Circuit investigated Mathematically', in R. Taylor (ed.), Scientific Memoirs, Vol. II, London, 1841 (Wikisource)",
+      "year": 1841,
+      "locator": "pp. 415-416 (S = IH'/lambda' and S = A/L), pp. 451-452 (§§11-13), pp. 463-464 (§18), p. 467 (§§19-20), pp. 477-478 (§24, djvu/490)",
+      "url_or_doi": "https://en.wikisource.org/wiki/Page:Scientific_Memoirs,_Vol._2_(1841).djvu/490"
+    },
+    "kirchhoff_1845": {
+      "citation": "G. Kirchhoff, 'Ueber den Durchgang eines elektrischen Stromes durch eine Ebene, insbesondere durch eine kreisförmige', Annalen der Physik und Chemie, Bd. 64, No. 4, 1845 (Zenodo CC0 scan 2422851)",
+      "year": 1845,
+      "locator": "pp. 513-514 & Taf. V Fig. 4 (junction law sum I_k = 0, closed-loop law sum I_k omega_k = sum K_k, and Wheatstone bridge balance w1/w2 = w3/w4)",
+      "url_or_doi": "10.1002/andp.18451400402"
+    },
+    "maxwell_faraday_1865": {
+      "citation": "J. C. Maxwell, 'A Dynamical Theory of the Electromagnetic Field', Philosophical Transactions of the Royal Society of London, Vol. 155, 1865 (extending Faraday 1832)",
+      "year": 1865,
+      "locator": "Part III, General Equations of the Electromagnetic Field (Faraday induction oint E . dl = -dPhi_B/dt and displacement current dD/dt)",
+      "url_or_doi": "10.1098/rstl.1865.0008"
+    },
+    "openstax_up2_2016": {
+      "citation": "S. J. Ling, J. Sanny, and W. Moebs, University Physics Volume 2, OpenStax, 2016",
+      "year": 2016,
+      "locator": "§9.3 Resistivity and Resistance (Eq. 9.9), §9.4 Ohm's Law (Example 9.8), §10.2 Resistors in Series and Parallel (Eqs. 10.2-10.3, Figs. 10.11 & 10.14)",
+      "url_or_doi": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel"
+    }
+  },
+  "nodes": [
+    {
+      "id": "dc.assumption.steady_charge_conservation",
+      "kind": "assumption",
+      "title": "Steady-state nodal charge conservation without unmodeled shunt leakage",
+      "statement": "Local charge density is stationary (d(rho)/dt = 0, zero capacitor or parasitic node displacement current C_p dV/dt) and zero unmodeled shunt current leaks out of conductor surfaces or intermediate series junctions (Ohm §11 air-loss coefficient b = 0).",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "rho", "meaning": "Free electric charge density at junctions and along conductors", "unit": "C/m^3", "historical_symbol": "Elektricität am Berührungspunkte (Kirchhoff p. 514)", "modern_symbol": "rho" },
+        { "symbol": "I_shunt", "meaning": "Unmodeled surface or intermediate-junction leakage current", "unit": "A", "historical_symbol": "(bc/omega) u atmosphere loss (Ohm §11)", "modern_symbol": "I_leak = 0" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_steady_junction_continuity",
+          "text": "Kirchhoff derives sum I_k = 0 from equal electricity arriving at and leaving each contact point in steady state; series current equality additionally requires no unmodeled shunt branch at the intermediate node.",
+          "provenance": "stated_in_source",
+          "source_locator": "Kirchhoff (1845) pp. 513-514; Ohm (1841) p. 451 (§11) & p. 478 (§24); OpenStax Vol. 2 §10.2"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "pp. 513-514", "note": "Junction receives as much electricity as is withdrawn." },
+        { "target": "ohm_1841", "target_kind": "source", "locator": "p. 451 (§11) & p. 478 (§24)", "note": "Permanent state unaffected by surrounding atmosphere." },
+        { "target": "maxwell_faraday_1865", "target_kind": "source", "locator": "Part III", "note": "Non-steady dD/dt displacement current adds C_p dV/dt at capacitive nodes." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "High-frequency parasitic node capacitance (Maxwell displacement current C_p dV/dt)",
+          "witness": "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json, Regime 2",
+          "quantitative_effect": "For R = 100 kOhm and C_p = 10 pF, conduction-only KCL error delta = x / sqrt(1 + x^2) (x = 2 pi f R C_p) reaches 1% at 1.592 kHz and 50% at 91.89 kHz; during RC charging (1 kOhm, 1 uF, 10 V at t = 1 ms), 3.679 mA enters the capacitor plate with zero conduction outflow."
+        },
+        {
+          "regime": "Unmodeled intermediate shunt resistor across the second series element",
+          "witness": "contributions/series-model/shunt-boundary.json, Sec. 3",
+          "quantitative_effect": "At I = 2 A with R1 = 12 Ohm and R2 = 18 Ohm shunted by 36 Ohm, R2 carries 4/3 A != 2 A; effective resistance drops from 30 Ohm to 24 Ohm and terminal voltage drops from 60 V to 48 V (or 12 Ohm and 24 V under a 0 Ohm short across R2)."
+        }
+      ],
+      "repo_links": [
+        "contributions/kirchhoff-source/annalen-p513-two-laws.json",
+        "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json",
+        "contributions/series-model/shunt-boundary.json"
+      ]
+    },
+    {
+      "id": "dc.assumption.electrostatic_loop_closure",
+      "kind": "assumption",
+      "title": "Quasi-static conservative electric field (dPhi_B/dt = 0) and zero stray loop EMFs",
+      "statement": "Magnetic flux linking every circuit loop is time-invariant (dPhi_B/dt = 0, circuit scale << electromagnetic wavelength) and no unmodeled contact or thermoelectric parasite EMFs act outside declared sources, so scalar nodal potentials V_u are single-valued and branch potential differences telescope around every closed path.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "Phi_B", "meaning": "Magnetic flux linking a closed circuit loop", "unit": "Wb", "historical_symbol": "not included in Kirchhoff 1845 localized K_i", "modern_symbol": "Phi_B" },
+        { "symbol": "V_u", "meaning": "Single-valued electrostatic nodal scalar potential", "unit": "V", "historical_symbol": "Spannung m_i (Kirchhoff p. 514)", "modern_symbol": "V_u" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_conservative_loop",
+          "text": "Kirchhoff p. 514 proves closed-loop balance by telescoping localized contact jumps K_i across single-valued wire tensions; Faraday induction oint E . dl = -dPhi_B/dt != 0 makes two-terminal voltmeter readings path-dependent.",
+          "provenance": "stated_in_source",
+          "source_locator": "Kirchhoff (1845) p. 514; Maxwell (1865) Part III; contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "pp. 513-514", "note": "Telescoping tension chain m_i - n_i l'_i + K_i = m_{i+1}." },
+        { "target": "maxwell_faraday_1865", "target_kind": "source", "locator": "Part III", "note": "Non-conservative Faraday induction breaks curl E = 0." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Time-varying magnetic flux threading a resistive loop or Wheatstone sub-loop",
+          "witness": "dc.counterexample.inductive_faraday_loop; contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json, Regime 1",
+          "quantitative_effect": "A 1 Wb/s solenoid enclosed by R1 = 100 Ohm and R2 = 900 Ohm causes two ideal open-circuit voltmeters on the same nodes (A, B) to read +1/10 V and -9/10 V, and two 10 MOhm voltmeters to read +100009/1000018 V and -900009/1000018 V (V1 - V2 = 1 V identically in both cases); on unbalanced bridge w = (10, 21, 15, 30, 5) Ohm, stray Loop-1 EMF -10/327 V creates a false galvanometer null I5 = 0."
+        }
+      ],
+      "repo_links": [
+        "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json"
+      ]
+    },
+    {
+      "id": "dc.assumption.linear_ohmic_elements",
+      "kind": "assumption",
+      "title": "Isothermal linear Ohmic constitutive proportionality on passive branches",
+      "statement": "Each passive resistive branch k operates at constant temperature and exhibits a current-independent non-negative resistance R_k >= 0 (where R_k = 0 models an ideal wire/short under prescribed finite current, while reciprocal conductance 1/R_k, strict parallel monotonicity R_p < min(R_1, R_2), and Wheatstone arm ratios require R_k > 0), excluding semiconductor junctions and Joule self-heating drift.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "R_k", "meaning": "Current-independent passive branch resistance", "unit": "Ohm", "historical_symbol": "lambda_k (Ohm 1827) / omega_k (Kirchhoff 1845)", "modern_symbol": "R_k" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_isothermal_linear_conduction",
+          "text": "Conductivity kappa is independent of electric current and held at fixed temperature; OpenStax §9.4 notes Ohm's law is an empirical material property rather than a universal law of nature.",
+          "provenance": "stated_in_source",
+          "source_locator": "Ohm (1841) pp. 415-416; Kirchhoff (1845) pp. 513-514; OpenStax Vol. 2 §9.4"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "ohm_1841", "target_kind": "source", "locator": "pp. 415-416", "note": "Constant conductibility chi on homogeneous prismatic conductors." },
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "pp. 513-514", "note": "Linear I_k omega_k terms in closed-loop and bridge equations." },
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§9.4 Example 9.8", "note": "Distinguishes ohmic devices from nonlinear elements and temperature drift." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Nonlinear DC Shockley diode in series with R = 100 Ohm",
+          "witness": "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json, Finding K4",
+          "quantitative_effect": "Calibrating chord resistance w_D = 133.5207 Ohm at E = 2 V (I = 8.5646 mA) and doubling to E = 4 V yields true I = 27.9728 mA (where electrostatic KVL V_D + I R = 4 V holds identically) vs Ohmic prediction 17.1291 mA (-38.77% current error, +2.5322 V or 63.31% Ohmic residual)."
+        },
+        {
+          "regime": "Joule or ambient temperature drift on a carbon resistor",
+          "witness": "OpenStax Vol. 2 §9.4 Example 9.8; contributions/voltage-model/local-law.json, Sec. 2",
+          "quantitative_effect": "Heating from 20 C to 60 C (alpha = -0.0005 /C) shifts R from 3.00 kOhm to 2.94 kOhm (-2.0%), raising current at 9.00 V from 3.00 mA to 3.0612 mA."
+        }
+      ],
+      "repo_links": [
+        "contributions/voltage-model/local-law.json",
+        "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json"
+      ]
+    },
+    {
+      "id": "dc.adapter.whole_circuit_to_element",
+      "kind": "adapter",
+      "title": "Adapter from Ohm's whole-circuit S = A / L to passive SI terminal drop Delta V = I R",
+      "statement": "Bridges Ohm's whole-circuit galvanic law S = A / (L_int + sum_k L_k) (1827 §24 pp. [177]-[179]; 1841 p. 478) and homogeneous-segment rule S = IH' / lambda' (1827 pp. [35]-[36]; 1841 p. 416) to modern passive two-terminal SI drop Delta V_k = I_k R_k: maps electroscopic force difference Delta u_k to potential difference Delta V_k, calibrates reduced length lambda_k = l_k / (kappa_k omega_k) to SI resistance R_k, restricts to source-free passive branches (Delta O = 0), and separates total circuit EMF A from loaded terminal voltage V_term = A - I R_int.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "A", "meaning": "Algebraic sum of all contact electromotive tensions around the complete circuit", "unit": "V", "historical_symbol": "A (Summe aller Spannungen, Ohm §18)", "modern_symbol": "E_total" },
+        { "symbol": "L_int", "meaning": "Internal source reduced length / battery internal resistance", "unit": "Ohm", "historical_symbol": "lambda_0 (internal liquid segment)", "modern_symbol": "R_int" },
+        { "symbol": "V_term", "meaning": "External two-terminal potential difference A - I R_int", "unit": "V", "historical_symbol": "IH' = A lambda / (Lambda + lambda) (Ohm §20)", "modern_symbol": "Delta V_ext" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_passive_si_element_calibration",
+          "text": "Requires source-free passive segments (Delta O = 0) and SI Volt/Ampere/Ohm calibration; confounding total circuit EMF A with passive terminal voltage fails whenever L_int > 0.",
+          "provenance": "derived",
+          "source_locator": "Ohm (1827) pp. [35]-[36], [147]-[148], [155]-[156], [177]-[179]; Ohm (1841) pp. 416, 464, 467, 478; contributions/voltage-model/local-law.json J1-J6"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "ohm_1827", "target_kind": "source", "locator": "pp. [35]-[36], §18 pp. [147]-[148], §24 pp. [177]-[179]", "note": "Whole-circuit ganze reduzirte Länge L vs segment reduced length lambda." },
+        { "target": "ohm_1841", "target_kind": "source", "locator": "pp. 415-416, 463-464, 467, 478", "note": "English translation of S = IH'/lambda', tension divider A lambda / (Lambda + lambda), and S = A/L." },
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§9.3 Eq. 9.9 & §9.4", "note": "SI resistivity R = rho L / A and passive resistor V = I R." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Mistaking whole-circuit EMF A for loaded external terminal voltage when L_int > 0",
+          "witness": "contributions/ohm-source/local-rule-and-sign.json, Secs. 3-4; contributions/voltage-model/local-law.json, Sec. 1 (J4)",
+          "quantitative_effect": "For A = 3/2, internal L_int = 1/2, and external L_ext = 5/2 (L = 3, S = 1/2), true external drop is 5/4 = A - S L_int; plugging in A = 3/2 overestimates external drop by +20% (1/5). For a 12 V battery with R_int = 1 Ohm driving 2 A into 5 Ohm, terminal voltage is 10 V while I * R_int = 2 V."
+        }
+      ],
+      "repo_links": [
+        "contributions/ohm-source/symbols.json",
+        "contributions/ohm-source/local-rule-and-sign.json",
+        "contributions/voltage-model/local-law.json"
+      ]
+    },
+    {
+      "id": "dc.assumption.equipotential_busbars",
+      "kind": "assumption",
+      "title": "Zero-resistance connecting rails (R_bus = 0) enforcing equal parallel branch voltage",
+      "statement": "Interconnect wires and busbar rails joining parallel branches have zero resistance (R_bus = 0), so all parallel branches share an identical node-to-node voltage V_1 = V_2 = V independent of where source and sense leads attach.",
+      "status": "empirical_bounded",
+      "variables": [
+        { "symbol": "r", "meaning": "Lumped series resistance of each busbar rail segment between adjacent branches", "unit": "Ohm", "historical_symbol": "negligible wire resistance", "modern_symbol": "R_bus = 0" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_zero_rail_drop",
+          "text": "OpenStax §10.2 Fig. 10.14 explicitly assumes connecting wires of negligible resistance so every parallel resistor experiences the exact same potential drop.",
+          "provenance": "stated_in_source",
+          "source_locator": "OpenStax Vol. 2 §10.2 Fig. 10.14; contributions/parallel-model/busbar-feed-and-quantization.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2 Fig. 10.14 & Eq. 10.3", "note": "Equal potential drop across parallel branches requires zero-resistance leads." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Finite busbar rail resistance r > 0 across two-rail parallel branches",
+          "witness": "tools/parallel_model_boundaries.py; contributions/parallel-model/busbar-feed-and-quantization.json, Sec. 1",
+          "quantitative_effect": "For R1 = 3 Ohm, R2 = 6 Ohm (ideal R_p = 2 Ohm) with r = 1/2 Ohm per rail (D = 10 Ohm), driving-point resistance splits into 21/10 Ohm (near end A1,B1), 12/5 Ohm (far end A2,B2), and 91/40 Ohm (diagonal A1,B2), while branch current sharing shifts from 2 to 7/3 (ladder) or 13/7 (diagonal)."
+        }
+      ],
+      "repo_links": [
+        "tools/parallel_model_boundaries.py",
+        "contributions/parallel-model/busbar-feed-and-quantization.json"
+      ]
+    },
+    {
+      "id": "dc.assumption.unbounded_exact_arithmetic",
+      "kind": "assumption",
+      "title": "Exact rational/natural arithmetic without fixed-width modular wraparound or floor quantization",
+      "statement": "Series sums, voltage products, and parallel harmonic compositions are evaluated in unbounded exact arithmetic (N or Q, or widened machine types proved overflow-free), without narrow u8/u16 modular wraparound or floored integer conductance ticks floor(S / R).",
+      "status": "falsified_outside_domain",
+      "variables": [
+        { "symbol": "M", "meaning": "Fixed-width unsigned modular modulus (2^8 = 256 or 2^16 = 65536)", "unit": "1", "historical_symbol": "not applicable in continuum algebra", "modern_symbol": "2^w" },
+        { "symbol": "S", "meaning": "Fixed-point integer conductance ticks per siemens", "unit": "Ohm", "historical_symbol": "not applicable", "modern_symbol": "S" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_no_wrap_or_tick_truncation",
+          "text": "Parallel composition is not closed over Z (1 || 1 = 1/2 Ohm), and unguarded fixed-width u8/u16 arithmetic wraps products/sums or zeroes high-resistance conductance ticks.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "contributions/parallel-model/busbar-feed-and-quantization.json Secs. 2-3; contributions/voltage-attack/narrow-sum.json"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2 Example 10.3", "note": "Integer ohm inputs produce non-integer rational parallel resistance (1 || 2 || 2 = 0.50 Ohm)." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Unwidened u8 series addition and pure u16 parallel product/sum wraparound",
+          "witness": "contributions/voltage-attack/narrow-sum.json; tools/parallel_model_boundaries.py u16_wrap_section",
+          "quantitative_effect": "Unwidened u8 series sum wraps (200 + 100) mod 256 = 44 and (1 + 255) mod 256 = 0 (vs widened max 255 * (255 + 255) = 130,050 V). On u16 inputs [1, 65535]^2, wraparound destroys the correctness guarantee: (256 * 256) mod 65536 = 0 (and (1000 * 8192) mod 65536 = 0), (32768, 32769) has product 1,073,774,592 > 65535 and wrapped sum 1 giving 32768 Ohm >= min(R1, R2), 8,001 unordered u16 pairs exceed both branches (e.g. (363, 65174) -> 65202 Ohm), and 32,768 hit zero divisors, even though exactly 3 unordered double-wrapped pairs accidentally match exact R_p < min(R1, R2): (810, 64800) -> 59200/74 = 800 Ohm, (1599, 63960) -> 35880/23 = 1560 Ohm, and (21846, 43692) -> 29128/2 = 14564 Ohm."
+        },
+        {
+          "regime": "Floored integer conductance quantization g_i = S // R_i at S = 65536",
+          "witness": "tools/parallel_model_boundaries.py conductance_quantization_section",
+          "quantitative_effect": "Across the 14 boundary pairs at S = 65536 (10 with R2 > 65535 above the u16 input range), all 5 pairs with R2 > S give g2 = 0 and R_q_floor >= R1 (e.g. (1000, 65537) -> 1008 Ohm > 1000 Ohm), and 14 distinct high-resistance pairs (65536, R2) for R2 in 65537..65550 collapse to identical 65536 Ohm."
+        }
+      ],
+      "repo_links": [
+        "tools/parallel_model_boundaries.py",
+        "contributions/parallel-model/busbar-feed-and-quantization.json",
+        "contributions/voltage-attack/narrow-sum.json"
+      ]
+    },
+    {
+      "id": "dc.law.kcl_node",
+      "kind": "equation",
+      "title": "Kirchhoff's First Law (topological nodal current conservation)",
+      "statement": "At any node where mu conductors meet, the algebraic sum of signed branch currents oriented toward the node vanishes: sum_{k=1}^{mu} I_k = 0 (Kirchhoff 1845, p. 513). In an n-node connected network, any n - 1 node equations imply the n-th node equation regardless of branch constitutive linearity or Faraday loop induction.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "I_k", "meaning": "Signed electric current in branch k oriented toward the junction", "unit": "A", "historical_symbol": "I_1, ..., I_mu (Intensitäten der Ströme, Kirchhoff p. 513)", "modern_symbol": "I_k" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_topological_kcl",
+          "text": "Depends solely on steady-state junction charge continuity; requires neither conservative loop fields nor linear Ohmic resistors.",
+          "provenance": "derived",
+          "source_locator": "Kirchhoff (1845) pp. 513-514; contributions/kirchhoff-source/annalen-p513-two-laws.json Sec. 2"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.assumption.steady_charge_conservation", "relation": "requires_assumption", "note": "Zero charge accumulation dQ_node/dt = 0 at every junction." }
+      ],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "p. 513, Satz Part 1", "note": "I_1 + I_2 + ... + I_mu = 0 with currents toward the contact point counted positive." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kirchhoff-source/annalen-p513-two-laws.json"
+      ]
+    },
+    {
+      "id": "dc.law.kvl_loop",
+      "kind": "equation",
+      "title": "Kirchhoff's Second Law (electrostatic closed-loop potential closure)",
+      "statement": "Around any oriented closed loop of lumped circuit elements, single-valued nodal potentials V_u telescope so the signed sum of branch potential differences vanishes: sum_{loop} Delta V_k = 0 (holding for arbitrary nonlinear DC elements whenever dPhi_B/dt = 0, and surviving capacitive nodal displacement currents).",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "Delta V_k", "meaning": "Signed branch potential difference V_start - V_end along loop traversal", "unit": "V", "historical_symbol": "m_k - m_{k+1} = n_k l'_k - K_k (Kirchhoff p. 514)", "modern_symbol": "Delta V_k" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_electrostatic_telescoping",
+          "text": "Modern electrostatic KVL separates potential telescoping sum (V_{u_k} - V_{u_{k+1}}) = 0 from Ohm's linear constitutive law, so it remains valid across nonlinear diodes when dPhi_B/dt = 0.",
+          "provenance": "derived",
+          "source_locator": "Kirchhoff (1845) p. 514; OpenStax Vol. 2 §10.3; contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json Finding K4"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.assumption.electrostatic_loop_closure", "relation": "requires_assumption", "note": "Requires curl-free electric field (dPhi_B/dt = 0) so nodal potentials V_u are single-valued." }
+      ],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "pp. 513-514, Satz Part 2", "note": "Closed-polygon tension telescoping chain." },
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2-§10.3", "note": "Potential-difference loop rule around closed DC paths." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kirchhoff-source/annalen-p513-two-laws.json",
+        "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json"
+      ]
+    },
+    {
+      "id": "dc.counterexample.inductive_faraday_loop",
+      "kind": "counterexample",
+      "title": "Faraday non-conservative loop induction refutes single-valued nodal potential and null-bridge KVL",
+      "statement": "When a closed loop of resistors R_1 = 100 Ohm and R_2 = 900 Ohm encloses dPhi_B/dt = +1 Wb/s, induced current I = 1/1000 A makes two ideal open-circuit voltmeters attached to the exact same node pair (A, B) on opposite sides of the solenoid read V_1 = +1/10 V and V_2 = -9/10 V, while two finite 10 MOhm voltmeters (effective parallel arcs 100 || 10^7 = 10000000/100001 Ohm and 900 || 10^7 = 90000000/100009 Ohm) read V_1 = +100009/1000018 V and V_2 = -900009/1000018 V (with V_1 - V_2 = 1 V != 0 identically in both cases, while nodal KCL still holds). On Kirchhoff's unbalanced bridge w = (10, 21, 15, 30, 5) Ohm (E = 2 V, r_b = 1 Ohm), an induced Loop-1 EMF of -10/327 V drives exact currents (20, -20, 14, -14, 0, 34)/327 A with a false galvanometer null I_5 = 0.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "dPhi_B/dt", "meaning": "Rate of change of enclosed magnetic flux", "unit": "Wb/s (V)", "historical_symbol": "Faraday magneto-electric induction", "modern_symbol": "-oint E . dl" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_faraday_solenoid_witness",
+          "text": "Applies Maxwell-Faraday's law oint E . dl = -dPhi_B/dt to stationary lumped resistive paths outside a confined magnetic flux core.",
+          "provenance": "derived",
+          "source_locator": "Maxwell (1865) Part III; contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json Regime 1"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "maxwell_faraday_1865", "target_kind": "source", "locator": "Part III", "note": "Closed-loop electromotive force equals -dPhi_B/dt." },
+        { "target": "dc.assumption.electrostatic_loop_closure", "target_kind": "node", "locator": "this graph", "note": "Demonstrates physical violation when dPhi_B/dt != 0 without depending on the electrostatic premise." },
+        { "target": "dc.law.kvl_loop", "target_kind": "node", "locator": "this graph", "note": "Contrasts path-dependent V_1 != V_2 and -10/327 V false bridge null against electrostatic potential telescoping." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kirchhoff-source/maxwell-lumped-and-kernel-bounds.json",
+        "tests/test_dc_network_laws_graph.py"
+      ]
+    },
+    {
+      "id": "dc.law.series_sum",
+      "kind": "equation",
+      "title": "Unbranched series resistance addition R_s = R_1 + R_2 and terminal voltage drop",
+      "statement": "For two passive linear Ohmic resistors connected sequentially with no intermediate shunt branch, junction conservation enforces shared current I_1 = I_2 = I and electrostatic loop closure sums the passive drops Delta V = I R_1 + I R_2 = I (R_1 + R_2), giving R_s = R_1 + R_2 (OpenStax §10.2 Eq. 10.2).",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "R_s", "meaning": "Equivalent two-terminal series resistance", "unit": "Ohm", "historical_symbol": "sum of reduced lengths L_1 + L_2 (Ohm 1827 §18)", "modern_symbol": "R_1 + R_2" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_unbranched_passive_series",
+          "text": "Requires single-path current continuity at the internal junction, conservative voltage addition, passive SI element calibration, and constant Ohmic resistances.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Vol. 2 §10.2 Eq. 10.2; contributions/series-model/shunt-boundary.json"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.law.kcl_node", "relation": "derives_from", "note": "Zero intermediate shunt branch forces I_1 = I_2 = I." },
+        { "target": "dc.law.kvl_loop", "relation": "derives_from", "note": "Total two-terminal potential drop equals Delta V_1 + Delta V_2." },
+        { "target": "dc.assumption.linear_ohmic_elements", "relation": "requires_assumption", "note": "Each passive element obeys Delta V_k = I R_k." },
+        { "target": "dc.adapter.whole_circuit_to_element", "relation": "measures_via", "note": "Expresses passive terminal drop separately from whole-circuit battery EMF A." }
+      ],
+      "cites": [
+        { "target": "ohm_1827", "target_kind": "source", "locator": "§18 pp. [147]-[148] & §24 pp. [177]-[179]", "note": "Reduced lengths add along an unbranched galvanic chain." },
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2 Eq. 10.2 & Fig. 10.11", "note": "Textbook series resistance formula." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/series-model/shunt-boundary.json",
+        "contributions/voltage-model/local-law.json"
+      ]
+    },
+    {
+      "id": "dc.law.ideal_parallel_harmonic",
+      "kind": "equation",
+      "title": "Ideal two-terminal parallel harmonic resistance law 1/R_p = 1/R_1 + 1/R_2",
+      "statement": "For two strictly positive passive linear Ohmic resistors R_1, R_2 > 0 joined by zero-resistance equipotential rails (V_1 = V_2 = V), nodal current addition I = I_1 + I_2 = V/R_1 + V/R_2 yields 1/R_p = 1/R_1 + 1/R_2, or R_p = R_1 R_2 / (R_1 + R_2), satisfying min(R_1, R_2)/2 <= R_p < min(R_1, R_2) and 4 R_p <= R_1 + R_2 (OpenStax §10.2 Eq. 10.3). Under prescribed finite total current, a single ideal short (R_1 = 0, R_2 > 0 or R_1 > 0, R_2 = 0) gives R_p = 0 Ohm (where 1/R_k and strict R_p < min(R_1, R_2) do not apply), whereas a double short (0, 0) leaves current sharing indeterminate (0/0 excluded).",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "R_p", "meaning": "Ideal two-terminal parallel equivalent resistance", "unit": "Ohm", "historical_symbol": "not derived in Ohm 1827", "modern_symbol": "(1/R_1 + 1/R_2)^(-1)" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_ideal_parallel_reduction",
+          "text": "Jointly requires KCL current splitting, KVL loop closure across zero-drop connecting rails (equipotential_busbars), passive SI element calibration, and linear Ohmic branches.",
+          "provenance": "derived",
+          "source_locator": "OpenStax Vol. 2 §10.2 Eq. 10.3 & Fig. 10.14; contributions/parallel-model/rational-closure.json"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.law.kcl_node", "relation": "derives_from", "note": "Total current equals branch sum I = I_1 + I_2." },
+        { "target": "dc.law.kvl_loop", "relation": "derives_from", "note": "Closed branch-to-branch loop enforces V_1 - V_2 = 0 when rail drops vanish." },
+        { "target": "dc.assumption.linear_ohmic_elements", "relation": "requires_assumption", "note": "Branch currents satisfy I_k = V / R_k." },
+        { "target": "dc.adapter.whole_circuit_to_element", "relation": "measures_via", "note": "Defines passive terminal V / I ratio in Ohms." },
+        { "target": "dc.assumption.equipotential_busbars", "relation": "requires_assumption", "note": "Zero rail resistance is required for V_1 = V_2 across all feed points." }
+      ],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2 Eq. 10.3, Figs. 10.11 & 10.14", "note": "Harmonic reciprocal sum and strict inequality R_p < min(R_1, R_2)." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/parallel-model/rational-closure.json",
+        "contributions/parallel-model/busbar-feed-and-quantization.json"
+      ]
+    },
+    {
+      "id": "dc.law.wheatstone_bridge_balance",
+      "kind": "equation",
+      "title": "Kirchhoff (1845) Wheatstone bridge null-balance ratio w_1 / w_2 = w_3 / w_4",
+      "statement": "In Kirchhoff's four-arm bridge (Taf. V Fig. 4, arms w_1..w_4 > 0, galvanometer w_5 oriented C -> D) under nonzero excitation (I_1 != 0), zero galvanometer current I_5 = 0 holds if and only if w_1 / w_2 = w_3 / w_4 (equivalently w_1 w_4 = w_2 w_3), invariant to battery internal resistance r_b, external lead resistance, and reduced-length unit scale. Perturbing w = (10, 20, 15, 30, 5) Ohm to w_2 = 21 Ohm at E = 2 V, r_b = 1 Ohm drives I_5 = 3/3203 A; reversing the galvanometer sign in Loop 2 creates an exact -2 I_5 w_5 = -30/3203 V false residual.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "w_1..w_4", "meaning": "Positive resistances of the four Wheatstone bridge arms", "unit": "Ohm (or arbitrary common reduced-length unit)", "historical_symbol": "omega_1, omega_2, omega_3, omega_4 (Kirchhoff p. 514)", "modern_symbol": "R_1, R_2, R_3, R_4" },
+        { "symbol": "I_5", "meaning": "Galvanometer current from node C to node D across w_5", "unit": "A", "historical_symbol": "I_5 (Kirchhoff p. 514)", "modern_symbol": "I_G" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_bridge_null_derivation",
+          "text": "Derived from KCL at nodes C, D (I_1 + I_2 = 0, I_3 + I_4 = 0 at I_5 = 0) and KVL around inner loops A-C-D-A and B-C-D-B with linear Ohmic arms; dimensionless ratio w_1/w_2 = w_3/w_4 cancels battery internal drop I_b r_b and SI unit scale.",
+          "provenance": "derived",
+          "source_locator": "Kirchhoff (1845) p. 514 & Taf. V Fig. 4; contributions/kirchhoff-source/annalen-p513-two-laws.json Sec. 4"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.law.kcl_node", "relation": "derives_from", "note": "At I_5 = 0, nodal KCL at C and D forces I_2 = -I_1 and I_4 = -I_3." },
+        { "target": "dc.law.kvl_loop", "relation": "derives_from", "note": "At I_5 = 0, inner-loop KVL forces I_1 w_1 = I_3 w_3 and I_2 w_2 = I_4 w_4." },
+        { "target": "dc.assumption.linear_ohmic_elements", "relation": "requires_assumption", "note": "Proportional arm drops I_k w_k cancel currents to yield constant ratio w_1/w_2 = w_3/w_4." }
+      ],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "p. 514 & Taf. V Fig. 4", "note": "Original proof of (AC):(BC) = (AD):(BD), i.e., w_1/w_2 = w_3/w_4." },
+        { "target": "dc.adapter.whole_circuit_to_element", "target_kind": "node", "locator": "this graph", "note": "Unlike direct V/I terminal ohmmetry, null-balance ratio comparison cancels source internal droop I_b r_b and common resistance-unit scaling." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "contributions/kirchhoff-source/annalen-p513-two-laws.json",
+        "tests/test_dc_network_laws_graph.py"
+      ]
+    },
+    {
+      "id": "dc.model.two_rail_busbar_network",
+      "kind": "model",
+      "title": "Two-rail finite-busbar network model (r >= 0) and feed-geometry resistance splitting",
+      "statement": "Models two parallel branches R_1 (A1-B1) and R_2 (A2-B2) joined by top rail A1-r-A2 and bottom rail B1-r-B2 with r >= 0 and D = R_1 + R_2 + 2r > 0. Driving-point resistance splits into near-end R_in(A1,B1) = R_1(R_2 + 2r)/D, far-end R_in(A2,B2) = R_2(R_1 + 2r)/D, and diagonal R_in(A1,B2) = (R_1 + r)(R_2 + r)/D; for strictly positive branches R_1, R_2 > 0 under nonzero drive current, branch current sharing satisfies I_R1/I_R2 = (R_2 + 2r)/R_1 (near ladder) vs (R_2 + r)/(R_1 + r) (diagonal), whereas a single near-end short (R_1 = 0, R_2 = 1, r = 1 Ohm) collapses A1 to B1 with I_R2 = 0 and R_in(A1,B1) = 0 Ohm (far-end and diagonal R_in = 2/3 Ohm). At R_1 = 3, R_2 = 6, r = 1/2 Ohm (ideal R_p = 2 Ohm), inputs are 21/10, 12/5, and 91/40 Ohm with current ratios 7/3 and 13/7 (and 21/10, 5/2, 12/5 Ohm on Issue #20 R_1 = 3, R_2 = 5, r = 1 Ohm vs R_p = 15/8 Ohm), collapsing back to R_p as r -> 0.",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "R_in", "meaning": "Two-terminal driving-point input resistance V_src / I_src at selected port pair", "unit": "Ohm", "historical_symbol": "port equivalent reduced length", "modern_symbol": "R_in(X,Y)" },
+        { "symbol": "D", "meaning": "Two-rail loop resistance denominator R_1 + R_2 + 2r", "unit": "Ohm", "historical_symbol": "sum of loop resistances", "modern_symbol": "R_1 + R_2 + 2r" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_lumped_two_rail_nodal",
+          "text": "Replaces the equipotential_busbars idealization with explicit lumped rail resistances r >= 0 on the 4-node graph {A1, A2, B1, B2} solved over Q via grounded nodal KCL.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "tools/parallel_model_boundaries.py; contributions/parallel-model/busbar-feed-and-quantization.json Sec. 1"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.law.kcl_node", "relation": "derives_from", "note": "Four-node KCL conservation across branches and rails." },
+        { "target": "dc.law.kvl_loop", "relation": "derives_from", "note": "Single-valued nodal potentials V_{A1}, V_{A2}, V_{B1}, V_{B2}." },
+        { "target": "dc.assumption.linear_ohmic_elements", "relation": "requires_assumption", "note": "Linear conductance on R_1, R_2, and both r rails." },
+        { "target": "dc.adapter.whole_circuit_to_element", "relation": "measures_via", "note": "Passive SI port resistances and branch drops." }
+      ],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2-§10.3", "note": "Multi-loop DC resistive network reduction." },
+        { "target": "dc.law.ideal_parallel_harmonic", "target_kind": "node", "locator": "this graph", "note": "Recovers ideal R_p = R_1 R_2 / (R_1 + R_2) in the limit r -> 0 without requiring equipotential_busbars." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "tools/parallel_model_boundaries.py",
+        "contributions/parallel-model/busbar-feed-and-quantization.json",
+        "tests/test_dc_network_laws_graph.py"
+      ]
+    },
+    {
+      "id": "dc.law.rayleigh_carson_reciprocity",
+      "kind": "equation",
+      "title": "Rayleigh-Carson four-terminal transfer reciprocity and exact Joule power closure",
+      "statement": "Because any passive bilateral linear resistive network has a symmetric grounded nodal conductance matrix G = G^T, loaded four-terminal transresistance is invariant under exchanging current-drive and ideal voltage-sense ports (u^T G v = v^T G u), and input power equals total Joule dissipation P_in = V_src I_src = sum_e I_e^2 R_e even when opposite-end driving-point resistances differ. On the two-rail network (D > 0), Z_trans(A1B1 <-> A2B2) = R_1 R_2 / D (9/5 Ohm for 3, 6, 1/2; 3/2 Ohm for 3, 5, 1) and Z_sense(A1B2 <-> A2B1) = (R_1 R_2 - r^2) / D (71/40 Ohm for 3, 6, 1/2; 7/5 Ohm for 3, 5, 1) hold identically in both directions, with R_in(A1,B2) - Z_sense = r, Z_trans - Z_sense = r^2 / D, and strict bracket Z_trans < R_p < R_in(A1,B1) under near-end drive at (A1,B1) with open far port (I_port2 = 0 external port current at (A2,B2)) whenever R_1 > 0, R_2 > 0, and r > 0 (degenerating to Z_trans = R_p = R_in(A1,B1) = 0 Ohm at single short R_1 = 0, R_2 = 1, r = 1).",
+      "status": "recomputed_exact",
+      "variables": [
+        { "symbol": "Z_trans", "meaning": "Loaded four-terminal transresistance (V_sense+ - V_sense-) / I_src", "unit": "Ohm", "historical_symbol": "mutual transfer resistance", "modern_symbol": "Z_trans" },
+        { "symbol": "P_in", "meaning": "Steady-state electrical power V_src I_src = sum_e I_e^2 R_e", "unit": "W", "historical_symbol": "galvanic heating power", "modern_symbol": "P_in" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_symmetric_nodal_conductance",
+          "text": "Holds for every passive bilateral linear resistive graph (G = G^T) with high-impedance zero-current voltage sensing, surviving arbitrary finite busbar resistance r > 0.",
+          "provenance": "derived",
+          "source_locator": "tools/parallel_model_boundaries.py _solve_busbar; contributions/parallel-model/busbar-feed-and-quantization.json Sec. 1"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.model.two_rail_busbar_network", "relation": "derives_from", "note": "Evaluates symmetric nodal conductance G and edge Joule sum on the 4-terminal two-rail graph." }
+      ],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "pp. 513-514", "note": "Linear nodal and loop equations underlying symmetric conductance matrices." },
+        { "target": "dc.law.ideal_parallel_harmonic", "target_kind": "node", "locator": "this graph", "note": "Strict bracket Z_trans < R_p < R_in(A1,B1) under near-end drive at (A1,B1) with open far port (I_port2 = 0 at (A2,B2)) holds for all R_1 > 0, R_2 > 0, and r > 0, collapsing to equality at r = 0 (or to 0 = 0 = 0 at R_1 = 0, R_2 > 0)." }
+      ],
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "tools/parallel_model_boundaries.py",
+        "contributions/parallel-model/busbar-feed-and-quantization.json",
+        "tests/test_dc_network_laws_graph.py"
+      ]
+    },
+    {
+      "id": "dc.model.quantized_u16_parallel",
+      "kind": "model",
+      "title": "Fixed-width u16 product-over-sum and floored integer conductance approximation",
+      "statement": "Approximates ideal parallel resistance R_p = R_1 R_2 / (R_1 + R_2) using unwidened 16-bit modular arithmetic ((R_1 * R_2) mod 65536) / ((R_1 + R_2) mod 65536) or integer conductance ticks S // ((S // R_1) + (S // R_2)), losing any general correctness guarantee once products/sums overflow u16 or R_2 > S zeroes conductance ticks.",
+      "status": "falsified_outside_domain",
+      "variables": [
+        { "symbol": "R_q", "meaning": "Fixed-width wrapped or conductance-quantized parallel resistance estimate", "unit": "Ohm", "historical_symbol": "not applicable", "modern_symbol": "R_q" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_unguarded_u16_eval",
+          "text": "Treats fixed-width u16 intermediate products/sums and integer reciprocal ticks as faithful to exact rational harmonic composition.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "tools/parallel_model_boundaries.py; contributions/parallel-model/busbar-feed-and-quantization.json Secs. 2-3"
+        }
+      ],
+      "depends_on": [
+        { "target": "dc.law.ideal_parallel_harmonic", "relation": "approximates", "note": "Attempts to evaluate the ideal two-terminal harmonic formula." },
+        { "target": "dc.assumption.unbounded_exact_arithmetic", "relation": "requires_assumption", "note": "Without overflow-free arithmetic, u16 modular wraparound and g_2 = 0 conductance tick truncation destroy the correctness guarantee (even though 3 double-wrapped u16 pairs accidentally match exact R_p)." }
+      ],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2 Eq. 10.3", "note": "Destroys the universal strict monotonicity guarantee R_p < min(R_1, R_2) under u16 wraparound or R_2 > S tick truncation." }
+      ],
+      "disputes": [],
+      "failure_records": [
+        {
+          "regime": "Pure u16 product and sum wraparound on [1, 65535]^2",
+          "witness": "tools/parallel_model_boundaries.py u16_wrap_section; tests/test_dc_network_laws_graph.py",
+          "quantitative_effect": "Wraparound destroys the correctness guarantee: (256, 256) and (1000, 8192) wrap to 0 Ohm (true 128 and 8192000/9192 = 1024000/1149 Ohm); (32768, 32769) wraps true product 1,073,774,592 and sum 65537 to 32768 / 1 = 32768 Ohm >= min(R1, R2); (363, 65174) wraps to 65202 Ohm > max(R1, R2) (one of 8,001 unordered pairs above both inputs); and 32,768 unordered pairs hit division by zero. Of the 124 unordered double-wrap pairs that agree after flooring both results, 3 also match the exact rational resistance (the other 121 agree only after flooring): (810, 64800) -> 52488000/65610 = 59200/74 = 800 Ohm, (1599, 63960) -> 102272040/65559 = 35880/23 = 1560 Ohm, and (21846, 43692) -> 954495432/65538 = 29128/2 = 14564 Ohm."
+        },
+        {
+          "regime": "Floored conductance ticks g_i = S // R_i at S = 65536 and S = 1000",
+          "witness": "tools/parallel_model_boundaries.py conductance_quantization_section",
+          "quantitative_effect": "At S = 65536, 5 of 14 boundary pairs have R2 > S -> g2 = 0 and R_q_floor >= R1 ((1000, 65537) -> 1008 Ohm > 1000 Ohm), while 14 distinct pairs (65536, 65537..65550) collapse to 65536 Ohm; at S = 1000 on [1..200] x [R1..1050], 10,000 of 190,100 pairs have g2 = 0 (7,100 with R_q_floor > R1)."
+        }
+      ],
+      "repo_links": [
+        "tools/parallel_model_boundaries.py",
+        "contributions/parallel-model/busbar-feed-and-quantization.json",
+        "tests/test_dc_network_laws_graph.py"
+      ]
+    },
+    {
+      "id": "dc.kernel.series_voltage_rattle",
+      "kind": "model",
+      "title": "Rattle/AnTT proved widened DC series-voltage kernel (kernel/specs/Lib.antt)",
+      "statement": "In kernel/, total functions series(r1: u8, r2: u8) -> u16, voltage(i: u8, r: u16) -> u32, and circuit(i: u8, r1: u8, r2: u8) -> u32 widen inputs before arithmetic and prove exact natural-number postconditions (max circuit drop 255 * (255 + 255) = 130,050 V, max voltage 255 * 65,535 = 16,711,425 V < 2^32) plus distributivity split_voltage, eliminating u8 narrow-sum wraparound.",
+      "status": "verified_in_rattle",
+      "variables": [
+        { "symbol": "i, r1, r2", "meaning": "Widened natural-number current and series resistance inputs", "unit": "1 (caller-assigned A, Ohm, V)", "historical_symbol": "S, lambda_1, lambda_2", "modern_symbol": "i in u8, r1, r2 in u8 -> u32" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_pinned_dc_kernel_contract",
+          "text": "The AnTT proof certifies widened arithmetic totality and distributivity over N; physical series topology, steady state, and unit assignment remain caller responsibilities outside the proved arithmetic contract.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "kernel/specs/Lib.antt; kernel/src/lib.rt; kernel/README.md"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§9.4 & §10.2 Eq. 10.2", "note": "Arithmetic specification for V = I R and R_s = R_1 + R_2." },
+        { "target": "dc.law.series_sum", "target_kind": "node", "locator": "this graph", "note": "Formalizes the widened natural-number arithmetic of series voltage drop without depending on physical circuit assumptions." }
+      ],
+      "rattle_link": {
+        "path": "kernel/specs/Lib.antt",
+        "symbols": ["series", "voltage", "circuit"]
+      },
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "kernel/README.md",
+        "contributions/series-model/shunt-boundary.json",
+        "contributions/voltage-attack/narrow-sum.json"
+      ]
+    },
+    {
+      "id": "dc.kernel.parallel_harmonic_rattle",
+      "kind": "model",
+      "title": "Rattle/AnTT proved exact-rational parallel harmonic kernel (kernel/parallel/specs/Lib.antt)",
+      "statement": "In kernel/parallel, total functions widen u8 inputs and return exact unreduced rational pairs Option<(u16, u16)> and Option<(u32, u16)> proved in native.Rat (Q) across three explicit domains of ParallelRatPair: (1) double short (0, 0) is excluded by ParallelDefined (0 < r1 + r2, returning None); (2) single ideal short (r1 = 0, r2 > 0 or r1 > 0, r2 = 0) satisfies ClearedParallelEq and returns 0 // (r1 + r2) == 0 in Q (where 1/0 and strict req < min(r1, r2) do not apply); and (3) strictly positive inputs (0 < r1, 0 < r2) satisfy unsimplified ReciprocalLawRat (1/req = 1/r1 + 1/r2), strict monotonicity req < min(r1, r2), AM-HM separation 4 R_p <= R_1 + R_2, non-closure over N (1 || 1 = 1/2), and u32 voltage bound I r1 r2 <= 16,581,375 < 2^32.",
+      "status": "verified_in_rattle",
+      "variables": [
+        { "symbol": "num, den", "meaning": "Exact rational numerator and positive denominator representing R_p or V_p in Q", "unit": "1 (exact rational pair)", "historical_symbol": "harmonic mean pair", "modern_symbol": "(num // den) in Q" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_parallel_rat_kernel_contract",
+          "text": "The zero-axiom AnTT proof certifies exact rational equivalence and u16/u32 overflow safety on u8 inputs; equipotential rail wiring and steady-state Ohmic linearity are caller-side physical premises.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "kernel/parallel/specs/Lib.antt; kernel/parallel/README.md"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "openstax_up2_2016", "target_kind": "source", "locator": "§10.2 Eq. 10.3", "note": "Direct reciprocal specification harmonic_eq_rat = inv(inv r1 + inv r2)." },
+        { "target": "dc.law.ideal_parallel_harmonic", "target_kind": "node", "locator": "this graph", "note": "Certifies the exact Q harmonic-sum algebra independently of physical busbar premises." },
+        { "target": "dc.model.quantized_u16_parallel", "target_kind": "node", "locator": "this graph", "note": "Avoids both integer truncation and u16 overflow by returning widened (num, den) pairs on u8 inputs." }
+      ],
+      "rattle_link": {
+        "path": "kernel/parallel/specs/Lib.antt",
+        "symbols": ["inv_sum_rat", "harmonic_eq_rat", "ReciprocalLawRat", "ParallelDefined", "ParallelRatPair", "ParallelVoltagePair"]
+      },
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "kernel/parallel/README.md",
+        "contributions/parallel-model/rattle-parallel-kernel.json",
+        "contributions/parallel-model/rational-closure.json"
+      ]
+    },
+    {
+      "id": "dc.kernel.kirchhoff_bridge_rattle",
+      "kind": "model",
+      "title": "Rattle/AnTT proved Kirchhoff KCL/KVL and Wheatstone bridge kernel (kernel/kirchhoff/specs/Lib.antt)",
+      "statement": "In kernel/kirchhoff, zero-axiom AnTT proofs over Z and native.Rat (Q) verify 4-node bridge KCL rank-(n-1) redundancy (Nodes C, D, A imply Node B), i64-widened inner/outer/battery KVL loop residuals (ruling out the -2 I_5 w_5 = -30/3203 V Loop-2 sign bug and 3-term i32 overflow up to 6,442,352,640), anti-cheating rational balance BridgeBalancedRat ((w1 // w2) == (w3 // w4)) <=> BridgeBalancedNat (w1 * w4 == w2 * w3) with 0 < w1..w4, and Kirchhoff's p. 514 direct derivation from KCL + KVL + (I_5 = 0, I_1 != 0).",
+      "status": "verified_in_rattle",
+      "variables": [
+        { "symbol": "ib, i1..i5", "meaning": "Integer-scaled signed branch currents in Z matching Taf. V Fig. 4 arrows", "unit": "1 (scaled integers)", "historical_symbol": "I_1..I_5 (Kirchhoff 1845 Taf. V Fig. 4)", "modern_symbol": "i in i16 -> i64 KVL sums" }
+      ],
+      "assumptions": [
+        {
+          "id": "a_kirchhoff_rattle_contract",
+          "text": "The AnTT proof certifies algebraic KCL/KVL deduction and u32 cross-product balance equivalence over Z and Q; physical quasi-static field conservation and i16 current scaling remain caller-side modeling obligations.",
+          "provenance": "introduced_in_modeling",
+          "source_locator": "kernel/kirchhoff/specs/Lib.antt; kernel/kirchhoff/README.md"
+        }
+      ],
+      "depends_on": [],
+      "cites": [
+        { "target": "kirchhoff_1845", "target_kind": "source", "locator": "pp. 513-514 & Taf. V Fig. 4", "note": "Formalizes Kirchhoff's fixed-arrow 4-node bridge equations and balance theorem." },
+        { "target": "dc.law.kcl_node", "target_kind": "node", "locator": "this graph", "note": "Proves 3-node to 4-node KCL algebraic implication over Z." },
+        { "target": "dc.law.kvl_loop", "target_kind": "node", "locator": "this graph", "note": "Proves potential telescoping and inner-to-outer loop cancellation over Z." },
+        { "target": "dc.law.wheatstone_bridge_balance", "target_kind": "node", "locator": "this graph", "note": "Proves KCL + KVL + (I_5 = 0, I_1 != 0) => (w1 // w2) == (w3 // w4) in Q." }
+      ],
+      "rattle_link": {
+        "path": "kernel/kirchhoff/specs/Lib.antt",
+        "symbols": ["Kcl3Holds", "BridgeKclHolds", "BridgeKvlHolds", "kvl_outer_res", "kvl_loop2_wrong_res", "BridgeBalancedRat", "BridgeBalancedNat"]
+      },
+      "disputes": [],
+      "failure_records": [],
+      "repo_links": [
+        "kernel/kirchhoff/README.md",
+        "contributions/kirchhoff-source/rattle-kirchhoff-kernel.json",
+        "contributions/kirchhoff-source/annalen-p513-two-laws.json"
+      ]
+    }
+  ]
+}

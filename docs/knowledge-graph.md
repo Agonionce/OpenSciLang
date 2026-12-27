@@ -17,7 +17,7 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 
 ---
 
-## 2. Six Computable Multi-Paper Graphs (`knowledge/graphs/`)
+## 2. Seven Computable Multi-Paper Graphs (`knowledge/graphs/`)
 
 | Graph | Nodes | `depends_on` | `cites` (source / node) | Verified Links (`rattle` / `repo`) | Core Scientific Structure |
 |---|---:|---:|---:|---:|---|
@@ -27,6 +27,7 @@ Strictly additive, zero-dependency implementation of composable multi-paper scie
 | `gas_laws.json` | `12` | `12` | `17 / 2` | `1 / 6` | Boyle (1662) -> ideal gas law -> van der Waals (1873): the premises behind `PV = const`, linked to `kernel/boyle` and `contributions/boyle-source`, and the pressure at which a real gas departs from Boyle by 1%. |
 | `cooling_laws.json` | `16` | `16` | `24 / 8` | `0 / 15` | Newton (1701) -> Dulong & Petit (1817) -> Stefan (1879) -> Lienhard (2024): which premises are needed to infer the ambient temperature, and which to infer the heat-transfer coefficient, from three readings. |
 | `kepler_orbits.json` | `14` | `17` | `15 / 5` | `1 / 20` | Kepler (1619) -> Newton two-body (Prop. XV & LX) -> Gauss secular rings & `kernel/kepler`: separates shared-center, negligible-mass, isolated-two-body, and integer-box rounding premises, showing what survives each revision. |
+| `dc_network_laws.json` | `18` | `21` | `27 / 11` | `3 / 43` | Ohm (1827/1841) -> Kirchhoff (1845) -> OpenStax §9.4/§10.2 -> `kernel/`, `kernel/parallel`, `kernel/kirchhoff`: separates steady KCL, electrostatic KVL, linear Ohmic conduction, `S = A / L` to terminal `Delta V = I R` calibration, equipotential vs two-rail busbars & Rayleigh-Carson reciprocity, and `u16`/tick quantization limits. |
 
 ---
 
@@ -44,6 +45,7 @@ python3 -B -I tools/knowledge_graph.py revise --graph oscillator_rlc_transfer --
 python3 -B -I tools/knowledge_graph.py revise --graph gas_laws --drop gas.assumption.dilute
 python3 -B -I tools/knowledge_graph.py revise --graph cooling_laws --drop cooling.assumption.uniform_interior
 python3 -B -I tools/knowledge_graph.py revise --graph kepler_orbits --drop kepler.assumption.isolated_two_body
+python3 -B -I tools/knowledge_graph.py revise --graph dc_network_laws --drop dc.assumption.equipotential_busbars
 
 # 3. "4th researcher" pendulum composer (enforces L_center = L_top + R, separates error budgets):
 python3 -B -I tools/knowledge_graph.py query-pendulum --l-top 0.15 --bob-radius 0.05 --theta0-deg 45 --g 9.80665 --tol 0.01
@@ -104,6 +106,14 @@ A good one-term fit does not certify the inferred ambient, which depends on the 
 - Dropping `kepler.assumption.negligible_orbiting_mass` (or `same_central_body`) invalidates `4/14` nodes (`harmonic_ratio`, `box_rounding_verdict`, `principia_phenomenon_iv`, and the premise itself), while keeping `newton_two_body`, `newton_mass_correction`, `gauss_secular_rings`, and the cited Rattle kernel `integer_rattle_kernel` reusable.
 - Dropping `kepler.assumption.isolated_two_body` invalidates `7/14` nodes (the bare two-body branch and its comparison), while leaving `gauss_secular_rings` reusable: adding the interior circular rings of Jupiter (`954.8 ppm`) and Saturn (`285.9 ppm`) shifts Neptune's predicted `T^2 / a^3` from `-13.7 ppm` (bare two-body) to `-1369.8 ppm`, cutting the JPL Table 2a residual (`-1240.7 ppm`) by `9.5x` to `+129.1 ppm`, and matching the Earth-Moon barycenter (`+34.0` vs. `+34.3 ppm`) within `0.3 ppm`.
 - Dropping `kepler.assumption.negligible_input_rounding` invalidates only `box_rounding_verdict` (`2/14` nodes): scaling real JPL Table 1 pairs into `(3300, 1900)` causes `9/28` false rejections (and rejects an exact Keplerian pair at axis ratio `3.7662`, rounding the inner orbit to `(452, 504)`), without impugning the proved integer arithmetic in `kernel/kepler`.
+
+### Example: which DC circuit and parallel-busbar laws survive?
+
+`dc_network_laws.json` separates five orthogonal premises — steady nodal charge conservation (`d(rho)/dt = 0`, no intermediate shunt), electrostatic loop closure (`dPhi_B/dt = 0`), isothermal linear Ohmic elements, equipotential connecting rails (`R_bus = 0`), and unbounded exact arithmetic — plus the historical-to-modern passive-element adapter (`whole_circuit_to_element`) from Ohm's whole-circuit `S = A / (L_int + L_ext)` (`+20%` external terminal overestimate when `A = 3/2, L_int = 1/2, L_ext = 5/2`). `tests/test_dc_network_laws_graph.py` verifies all six revision closures and exact `Fraction` checks:
+
+- Dropping `dc.assumption.steady_charge_conservation` (`8/18` invalidated) keeps electrostatic `kvl_loop`, whereas dropping `dc.assumption.electrostatic_loop_closure` (`8/18` invalidated) keeps topological `kcl_node` and `cites`-only `inductive_faraday_loop` (a `1 Wb/s` solenoid inside `100 + 900 Ohm` makes two ideal open-circuit voltmeters on the same nodes read `+1/10 V` and `-9/10 V`, and two `10 MOhm` voltmeters read `+100009/1000018 V` and `-900009/1000018 V`, with `V_1 - V_2 = 1 V` in both cases; `-10/327 V` in Loop 1 of unbalanced `w = (10, 21, 15, 30, 5) Ohm` spoofs `I_5 = 0`). Dropping `dc.assumption.linear_ohmic_elements` (`7/18` invalidated) preserves **both** `kcl_node` and `kvl_loop`, while dropping `dc.adapter.whole_circuit_to_element` (`6/18` invalidated) additionally preserves `wheatstone_bridge_balance` (`w_1 / w_2 = w_3 / w_4` cancels battery droop `I_b r_b` and unit scale; flipping the Loop-2 galvanometer sign on `w_2 = 21` at `E = 2 V, r_b = 1 Ohm` creates the `-30/3203 V` false residual).
+- Dropping `dc.assumption.equipotential_busbars` invalidates only ideal two-terminal parallel reduction and its `u16` approximation (`3/18` nodes), while keeping `kcl_node`, `kvl_loop`, `series_sum`, `wheatstone_bridge_balance`, `two_rail_busbar_network`, `rayleigh_carson_reciprocity`, and all three cited Rattle kernels (`kernel/`, `kernel/parallel`, `kernel/kirchhoff`). For positive branches `R_1 = 3 Ohm, R_2 = 6 Ohm` (`R_p = 2 Ohm`) with `r = 1/2 Ohm` rails (`D = 10 Ohm`), driving-point resistance splits into `21/10 Ohm` (near end `A1,B1`), `12/5 Ohm` (far end `A2,B2`), and `91/40 Ohm` (diagonal `A1,B2`) with current ratios `7/3` vs `13/7`, while four-terminal transfer stays strictly reciprocal (`9/5 Ohm` ladder, `71/40 Ohm` diagonal, `Z_trans < R_p < R_in(A1,B1)` under near-end drive with open far port `I_port2 = 0` for `R_1, R_2, r > 0`, collapsing to `0 = 0 = 0` at single short `R_1 = 0, R_2 = 1, r = 1` and to `2 Ohm` at `r = 0`; Issue #20 `3, 5, 1 Ohm` gives inputs `21/10, 5/2, 12/5 Ohm` and reciprocal transfers `3/2` and `7/5 Ohm`).
+- Dropping `dc.assumption.unbounded_exact_arithmetic` invalidates only `quantized_u16_parallel` (`2/18` nodes) — where fixed-width `u16` wraparound on `[1, 65535]^2` destroys the correctness guarantee (turning `(256, 256)` and `(1000, 8192)` into `0`, `(32768, 32769)` with product `1,073,774,592 > 65535` into `32768 / 1 = 32768 Ohm >= min(R_1, R_2)`, `(363, 65174)` into `65202 Ohm > max(R_1, R_2)`, and `32,768` pairs into zero divisors, even though exactly 3 unordered double-wrapped `u16` pairs `(810, 64800) -> 800 Ohm`, `(1599, 63960) -> 1560 Ohm`, and `(21846, 43692) -> 14564 Ohm` accidentally match exact `R_p < min(R_1, R_2)`), and `S = 65536` floored conductance ticks (`10` of `14` boundary pairs with `R_2 > 65535`) give `g_2 = 0` whenever `R_2 > S` (`(1000, 65537) -> 1008 Ohm > 1000 Ohm`, collapsing `(65536, 65537..65550)` to `65536 Ohm`) — without touching the widened/rational Rattle contracts (`255 * (255 + 255) = 130,050 V` in `kernel/`, and `kernel/parallel`'s 3-domain `ParallelRatPair`: `(0, 0)` excluded, single short `0`, positive `1/req = 1/r1 + 1/r2` with `req < min(r1, r2)`).
 
 ---
 

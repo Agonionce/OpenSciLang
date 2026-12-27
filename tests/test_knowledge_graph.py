@@ -48,6 +48,7 @@ class KnowledgeGraphTests(unittest.TestCase):
             "gas_laws": {"nodes": 12, "rattle": 1, "repo": 6, "cites_node": 2},
             "cooling_laws": {"nodes": 16, "rattle": 0, "repo": 15, "cites_node": 8},
             "kepler_orbits": {"nodes": 14, "rattle": 1, "repo": 20, "cites_node": 5},
+            "dc_network_laws": {"nodes": 18, "rattle": 3, "repo": 43, "cites_node": 11},
         }
         found = sorted(p.stem for p in GRAPHS.glob("*.json"))
         self.assertEqual(found, sorted(expected.keys()))
